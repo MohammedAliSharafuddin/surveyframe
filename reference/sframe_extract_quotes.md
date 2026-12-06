@@ -44,6 +44,12 @@ A data.frame with columns `topic`, `rank`, `respondent` (the original
 row index in the data the model's `text` argument came from, not a
 document-matrix or corpus row index) and `quote`.
 
+## Personal data
+
+The quotes are respondents' answers word for word, and an answer may
+name or identify a person. Read them before a report that prints them is
+shared.
+
 ## See also
 
 Other Text analysis functions:

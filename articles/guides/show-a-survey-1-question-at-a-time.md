@@ -12,7 +12,8 @@ on a phone.
     demo** and pick `conversational_survey`.
 2.  Open **Survey settings**. On **General**, set **Presentation mode**
     to Conversational: one question at a time.
-3.  On **Preview**, step through the questions with the Next button.
+3.  On **Design**, choose **Try it** and step through the questions with
+    the Next button.
 
 ## In R
 

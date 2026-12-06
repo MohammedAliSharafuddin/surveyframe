@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -131,7 +132,9 @@ moderation.</p>
 <p>The example in this guide is <em>Does content quality bring people
 back?</em> A measurement and structural model study: whether the quality
 of a programme’s content builds satisfaction, and satisfaction the
-intention to return.</p>
+intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to
+fit in lavaan and seminr; the mediation and moderation are estimated
+directly.</p>
 <div class="section level2">
 <h2 id="in-surveystudio">In SurveyStudio<a class="anchor" aria-label="anchor" href="#in-surveystudio"></a>
 </h2>
@@ -141,10 +144,11 @@ intention to return.</p>
 <code>sem_pls</code>.</li>
 <li>On <strong>Design</strong>, see the 3 scales. Each construct of the
 model is 1 scale.</li>
-<li>On <strong>Design</strong>, choose <strong>Plan</strong>. RQ1, RQ2,
-RQ4 and RQ5 write the model syntax: lavaan for CFA and covariance-based
-SEM, seminr for PLS-SEM. RQ3 and RQ6 estimate mediation and moderation
-by regression.</li>
+<li>On <strong>Design</strong>, choose <strong>Plan</strong>. RQ1, RQ2
+and RQ4 write the model syntax: lavaan for CFA and covariance-based SEM,
+seminr for PLS-SEM. You fit these models by running the syntax in lavaan
+or seminr. RQ3 and RQ5 estimate mediation and moderation by
+regression.</li>
 <li>On <strong>Analyse</strong>, copy each syntax block into lavaan or
 seminr to fit the model, and read the mediation and moderation
 estimates.</li>
@@ -182,7 +186,7 @@ bring people back? study open.</div>
 <td>The model syntax, ready for you to fit in lavaan or seminr</td>
 </tr>
 <tr class="even">
-<td>And the seminr syntax for a PLS estimate?</td>
+<td>What seminr syntax would estimate the model by PLS?</td>
 <td>PLS structural equation model (seminr syntax)</td>
 <td>The model syntax, ready for you to fit in lavaan or seminr</td>
 </tr>
@@ -198,12 +202,8 @@ one</td>
 <td>The model syntax, ready for you to fit in lavaan or seminr</td>
 </tr>
 <tr class="odd">
-<td>And what seminr code would estimate the PLS model?</td>
-<td>PLS structural equation model</td>
-<td>The model syntax, ready for you to fit in lavaan or seminr</td>
-</tr>
-<tr class="even">
-<td>Does content quality matter more to some attendees than others?</td>
+<td>Does satisfaction change how much content quality matters to
+intention?</td>
 <td>Moderation analysis</td>
 <td>The APA 7 sentence and a table, with a chart where the method has
 one</td>

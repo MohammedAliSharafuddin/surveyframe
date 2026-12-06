@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "f8d89092bd31f0906c2272af6b8eaaed6c9942191b8c19d8ec1ae352836027c9",
+    "value": "86076e2fa86484e41d4b012f87709fcb46423797eebac162c2a43585c52ed09a",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -18,14 +18,16 @@
   "items": [
     {
       "id": "sessions_attended",
-      "label": "How many times did you use the service this year?",
+      "label": "How many times did you use the service in the last 12 months?",
       "type": "numeric",
       "required": true,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 0,
+      "slider_max": 52
     },
     {
       "id": "will_return",
-      "label": "Will you use the service again next year?",
+      "label": "Will you use the service again in the next 12 months?",
       "type": "single_choice",
       "required": true,
       "choice_set": "yn",
@@ -100,7 +102,7 @@
     },
     {
       "id": "RQ2",
-      "research_question": "Does attending more sessions predict a higher satisfaction rating?",
+      "research_question": "Does using the service more predict a higher satisfaction rating?",
       "family": "regression",
       "method": "regression_logistic_ordinal",
       "roles": {
@@ -123,14 +125,14 @@
     },
     {
       "id": "RQ3",
-      "research_question": "Does attending more sessions predict which session type an attendee prefers?",
+      "research_question": "Does using the service more predict which offer a customer values most?",
       "family": "regression",
       "method": "regression_logistic_multinomial",
       "roles": {
         "predictors": "sessions_attended",
         "dependent": "preferred_session_type"
       },
-      "objective": "O2",
+      "objective": "O3",
       "hypotheses": {
         "null": "Use does not change which offer is preferred.",
         "alternative": "Use changes which offer is preferred."
@@ -159,7 +161,7 @@
     }
   },
   "study": {
-    "problem": "A provider wants to know whether customers who use a service more are the ones who come back.",
+    "problem": "A training provider wants to know whether customers who use its services more are the ones who come back.",
     "objectives": [
       {
         "id": "O1",
@@ -167,11 +169,15 @@
       },
       {
         "id": "O2",
-        "text": "Test whether use predicts satisfaction and the offer preferred."
+        "text": "Test whether use predicts satisfaction."
+      },
+      {
+        "id": "O3",
+        "text": "Test whether use predicts the offer a customer prefers."
       }
     ],
     "sampling": {
-      "population": "Customers who used the service in the last year",
+      "population": "Customers of a training provider who used its services in the last 12 months",
       "method": "simple_random",
       "planned_n": 150
     }

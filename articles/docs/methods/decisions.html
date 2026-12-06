@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -127,7 +128,7 @@
     
 <p><a href="../../docs.html">Documentation</a> / <a href="../../docs.html#methods">Methods</a></p>
 <p>These methods weigh each criterion and rank the options.</p>
-<p><strong>Assumptions.</strong> Use consistent pairwise judgements,
+<p><strong>Assumptions:</strong> use consistent pairwise judgements,
 with a consistency ratio below .10, and give each option a performance
 score on each criterion.</p>
 <p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
@@ -145,14 +146,35 @@ question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1.</strong> What weight does each criterion carry?
+<p><strong>RQ1:</strong> What weight does each criterion carry?
 <strong>Planned decision rule:</strong> Accept the pairwise judgements
 when the consistency ratio is below .10.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>AHP’s weights are the principal eigenvector of the judgement matrix
+(T. L. Saaty, 1980). Its consistency ratio divides the consistency index
+by the random index for n criteria: 0.58, 0.90, 1.12, 1.24, 1.32, 1.41,
+1.45 and 1.49 for n = 3 to 10, the values R. W. Saaty (1987, p. 171)
+gives from 500 random reciprocal matrices. Other software, ahpsurvey
+among them, uses its own simulated random index values, so ratios can
+differ by a few per cent. A ratio below 0.10 passes, and a ratio of 0.10
+or more is flagged as inconsistent, since R. W. Saaty (1987, p. 171)
+asks for the judgements to be revised when the ratio is not less than
+0.10. On pp. 165 and 172 the same paper describes 0.10 as a tolerance,
+so a ratio just above it is a prompt to look at the judgements again.
+<code>cr_filter = TRUE</code> keeps the matrices below 0.10. AHP
+compares at most 10 criteria: R. W. Saaty (1987, p. 172) keeps the
+elements compared below 10, so that each priority stays above about 10
+per cent, and the random index table ends at 10. SurveyBuilder, Studio
+and <code><a href="../../../reference/validate_sframe.html">validate_sframe()</a></code> refuse an 11th criterion in an item
+and say why, and warn about a research question that brings more than 10
+in its options. If a matrix with more reaches the runner, the weights
+are reported with the consistency ratio not available and a note.</p>
 <p>References: Saaty, T. L. (1980). <em>The analytic hierarchy
-process</em>. McGraw-Hill.</p>
+process</em>. McGraw-Hill. Saaty, R. W. (1987). The analytic hierarchy
+process: What it is and how it is used. <em>Mathematical Modelling</em>,
+<em>9</em>(3-5), 161-176. <a href="https://doi.org/10.1016/0270-0255(87)90473-8" class="external-link uri">https://doi.org/10.1016/0270-0255(87)90473-8</a></p>
 </div>
 <div class="section level2">
 <h2 id="analytic-network-process-anp">Analytic network process (ANP)<a class="anchor" aria-label="anchor" href="#analytic-network-process-anp"></a>
@@ -164,11 +186,18 @@ question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ2.</strong> What weight does each criterion carry when
+<p><strong>RQ2:</strong> What weight does each criterion carry when
 network dependence is allowed?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>ANP normalises each column of the supermatrix to sum to 1 and takes
+its limit (Saaty, 1996), by power iteration when the network is
+primitive and as the stationary eigenvector when it is periodic. A
+reducible network is refused, since its limit depends on where it
+starts. That includes a hierarchy written as a supermatrix, with a goal
+node and alternatives that feed nothing back: a plain hierarchy goes to
+AHP.</p>
 <p>References: Saaty, T. L. (1996). <em>Decision making with dependence
 and feedback: The analytic network process</em>. RWS Publications.</p>
 </div>
@@ -182,7 +211,7 @@ Analysis Plan dialog for a DEMATEL research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ3.</strong> Which criteria drive the others?</p>
+<p><strong>RQ3:</strong> Which criteria drive the others?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -204,10 +233,13 @@ Analysis Plan dialog for a TOPSIS research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ4.</strong> Which venue ranks best overall?</p>
+<p><strong>RQ4:</strong> Which venue ranks best overall?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>TOPSIS normalises each criterion by its vector (Euclidean) norm,
+weights it, and ranks the alternatives by their relative closeness to
+the ideal point (Hwang &amp; Yoon, 1981).</p>
 <p>References: Hwang, C.-L., &amp; Yoon, K. (1981). <em>Multiple
 attribute decision making: Methods and applications</em>. Springer.</p>
 </div>
@@ -221,11 +253,15 @@ Analysis Plan dialog for a VIKOR research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ5.</strong> Which venue ranks highest by compromise
+<p><strong>RQ5:</strong> Which venue ranks highest by compromise
 ranking?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>VIKOR ranks by Q, which blends group utility S and individual regret
+R with v = 0.5 by default, and checks Opricovic and Tzeng’s (2004) 2
+acceptance conditions: acceptable advantage and acceptable stability. A
+lower Q ranks higher.</p>
 <p>References: Opricovic, S., &amp; Tzeng, G.-H. (2004). Compromise
 solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS.
 <em>European Journal of Operational Research</em>, <em>156</em>(2),
@@ -241,11 +277,15 @@ Analysis Plan dialog for a MOORA research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ6.</strong> Which venue ranks highest by ratio
+<p><strong>RQ6:</strong> Which venue ranks highest by ratio
 analysis?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>MOORA’s ranking is the ratio system: each criterion divided by its
+vector norm and weighted, benefit criteria summed and cost criteria
+subtracted (Brauers &amp; Zavadskas, 2006). The reference point method,
+on the same weighted matrix, is reported beside it as a check.</p>
 <p>References: Brauers, W. K. M., &amp; Zavadskas, E. K. (2006). The
 MOORA method and its application to privatization in a transition
 economy. <em>Control and Cybernetics</em>, <em>35</em>(2), 445-469.</p>
@@ -260,11 +300,15 @@ Analysis Plan dialog for a SMART research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ7.</strong> Which venue ranks highest by simple
+<p><strong>RQ7:</strong> Which venue ranks highest by simple
 multi-attribute rating?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>SMART scores each criterion with a linear min-max value function, 0
+for the worst and 1 for the best alternative (a criterion on which all
+alternatives are equal scores 1), and sums the weighted values (Edwards,
+1977).</p>
 <p>References: Edwards, W. (1977). How to use multiattribute utility
 measurement for social decisionmaking. <em>IEEE Transactions on Systems,
 Man, and Cybernetics</em>, <em>7</em>(5), 326-340. <a href="https://doi.org/10.1109/TSMC.1977.4309720" class="external-link uri">https://doi.org/10.1109/TSMC.1977.4309720</a></p>
@@ -279,11 +323,14 @@ Analysis Plan dialog for a WASPAS research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ8.</strong> Which venue ranks highest by weighted
+<p><strong>RQ8:</strong> Which venue ranks highest by weighted
 aggregated sum product?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>WASPAS normalises a benefit criterion as x / max and a cost criterion
+as min / x, then blends the weighted sum and the weighted product with
+lambda = 0.5 by default (Zavadskas et al., 2012).</p>
 <p>References: Zavadskas, E. K., Turskis, Z., Antucheviciene, J., &amp;
 Zakarevicius, A. (2012). Optimization of weighted aggregated sum product
 assessment. <em>Elektronika ir Elektrotechnika</em>, <em>122</em>(6),
@@ -299,14 +346,20 @@ Analysis Plan dialog for a PROMETHEE research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ9.</strong> Which venue ranks highest by outranking
+<p><strong>RQ9:</strong> Which venue ranks highest by outranking
 flows?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
-<p>References: Brans, J. P., &amp; Vincke, P. (1985). A preference
-ranking organisation method: The PROMETHEE method for multiple criteria
-decision-making. <em>Management Science</em>, <em>31</em>(6), 647-656.
+<p>PROMETHEE II uses the usual preference function (type I) by default.
+The linear function is type III with a preference threshold alone and
+type V with an indifference threshold as well, and the level function is
+type IV, which gives 1/2 at a gap equal to the preference threshold
+(Brans &amp; Vincke, 1985). Both need thresholds declared for every
+criterion: surveyframe does not derive them from the data.</p>
+<p>References: Brans, J. P., &amp; Vincke, Ph. (1985). A preference
+ranking organisation method (The PROMETHEE method for multiple criteria
+decision-making). <em>Management Science</em>, <em>31</em>(6), 647-656.
 <a href="https://doi.org/10.1287/mnsc.31.6.647" class="external-link uri">https://doi.org/10.1287/mnsc.31.6.647</a></p>
 </div>
 <div class="section level2">
@@ -319,15 +372,26 @@ Analysis Plan dialog for a ELECTRE research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ10.</strong> Which venue ranks highest by outranking with
+<p><strong>RQ10:</strong> Which venue ranks highest by outranking with
 thresholds?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
+<p>ELECTRE I divides each criterion’s largest gap in the discordance
+index by that criterion’s observed range across the alternatives, a
+common generalisation of Roy (1968) for criteria on different scales.
+Roy divides by the extent of the scale, one common value. With the range
+rule, adding or removing an alternative can change the discordance
+between 2 others. Set <code>discordance_scale = "scale"</code> in the
+plan options for Roy’s rule, with <code>scale_extent</code> (1 number,
+or 1 per criterion) or, for rated criteria, each matrix item’s declared
+scale. 2 alternatives with identical scores outrank each other, so they
+form a cycle and no kernel is reported. Roy (1968, p. 72) contracts such
+circuits into 1 node first, which surveyframe does not.</p>
 <p>References: Roy, B. (1968). Classement et choix en presence de points
 de vue multiples (la methode ELECTRE). <em>Revue Francaise
 d’Informatique et de Recherche Operationnelle</em>, <em>2</em>(1),
-57-75.</p>
+57-75. <a href="https://www.numdam.org/item/RO_1968__2_1_57_0/" class="external-link uri">https://www.numdam.org/item/RO_1968__2_1_57_0/</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

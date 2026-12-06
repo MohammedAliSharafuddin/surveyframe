@@ -8,29 +8,32 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Before and after the workshop
+**Questionnaire:** Before and after the workshop
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`a434cf3124068b9cf27eb900f591c582c3383707ef4d47a2dd94968c87890a72`
+`27bf8a418f96a03574531b6be650cf1b6f15d8cb21ea0890caabf236d9e712b9`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
 
-**Purpose:** A pre and post training evaluation: participants rate their
-confidence, and say whether they would recommend the training, before
-and after it.
+**Purpose:** A training evaluation taken at the end of a one-day
+workshop: in one sitting, participants rate their confidence and say
+whether they would recommend the training, as they recall it before the
+workshop and as it is now.
 
 **Research problem:** A training unit needs evidence that a one-day
 workshop changes participants’ confidence, not only that they enjoyed
@@ -38,8 +41,8 @@ it.
 
 | Objective | Research questions |
 |----|----|
-| O1: Measure the change in confidence from before to after the training. | RQ1 (Did confidence change from before to after the training?); RQ2 (Did confidence change, without assuming normality?) |
-| O2: Measure the change in willingness to recommend it. | RQ3 (Did willingness to recommend change?) |
+| O1: Measure the change in confidence from before to after the training. | RQ 1: Did confidence change from before to after the training? RQ 2: Did confidence change, without assuming normality? |
+| O2: Measure the change in willingness to recommend it. | RQ 3: Did willingness to recommend change? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
@@ -68,9 +71,9 @@ answers to be used for this study.
 The questions in the order respondents see them.
 
 1.  Before the training, how confident were you applying this skill? (0
-    to 100) (Slider).
+    to 100) (Slider). Accepted values 0 to 100.
 2.  After the training, how confident are you applying this skill? (0
-    to 100) (Slider).
+    to 100) (Slider). Accepted values 0 to 100.
 3.  Before the training, would you have recommended it to a colleague?
     (Single choice). Options: No, Yes.
 4.  After the training, would you recommend it to a colleague? (Single
@@ -78,11 +81,11 @@ The questions in the order respondents see them.
 
 ## Scales and scoring
 
-The instrument declares no scales.
+The questionnaire has no scales.
 
 ## Pre-declared analysis plan
 
-### RQ1: Did confidence change from before to after the training?
+### RQ 1: Did confidence change from before to after the training?
 
 **Null hypothesis (H0):** Mean confidence is the same before and after
 the training.
@@ -95,14 +98,16 @@ size with its 95% confidence interval.
 
 **Method:** Paired samples t-test
 
-**Variables:** confidence_before, confidence_after
+**Variables:** Before the training, how confident were you applying this
+skill? (0 to 100) (confidence_before); After the training, how confident
+are you applying this skill? (0 to 100) (confidence_after)
 
 **Significance level:** alpha = .05, the package default
 
-**Method reference:** (Field, 2018) (Cohen, 1988) (Fisher, 1925)
-(Shapiro & Wilk, 1965)
+**Method references:** (Cohen, 1988; Field, 2018; Fisher, 1925; Shapiro
+& Wilk, 1965)
 
-### RQ2: Did confidence change, without assuming normality?
+### RQ 2: Did confidence change, without assuming normality?
 
 **Null hypothesis (H0):** Confidence ratings are not shifted from before
 to after the training.
@@ -115,13 +120,15 @@ test, and report the effect size with its 95% confidence interval.
 
 **Method:** Wilcoxon signed-rank test
 
-**Variables:** confidence_before, confidence_after
+**Variables:** Before the training, how confident were you applying this
+skill? (0 to 100) (confidence_before); After the training, how confident
+are you applying this skill? (0 to 100) (confidence_after)
 
 **Significance level:** alpha = .05, the package default
 
-**Method reference:** (Cohen, 1988) (Shapiro & Wilk, 1965)
+**Method references:** (Cohen, 1988; Shapiro & Wilk, 1965)
 
-### RQ3: Did willingness to recommend change?
+### RQ 3: Did willingness to recommend change?
 
 **Null hypothesis (H0):** The share willing to recommend is the same
 before and after.
@@ -134,13 +141,15 @@ size with its 95% confidence interval.
 
 **Method:** McNemar test
 
-**Variables:** recommend_before, recommend_after
+**Variables:** Before the training, would you have recommended it to a
+colleague? (recommend_before); After the training, would you recommend
+it to a colleague? (recommend_after)
 
 **Significance level:** alpha = .05, the package default
 
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -156,40 +165,4 @@ None. This is the instrument as first planned.
   normality. *Biometrika*, *52*(3-4), 591–611.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

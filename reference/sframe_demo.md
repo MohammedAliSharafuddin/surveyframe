@@ -1,10 +1,12 @@
 # Load one bundled demo
 
 One of the 25 demos in the teaching library: 19 analysis examples, 3
-presentation examples and 3 provenance examples. Or 1 of the 2 reference
-datasets: `"tourism_services"`, a realistic multi-scale instrument, and
+presentation examples and 3 provenance examples. Or 1 of the 3 reference
+datasets: `"tourism_services"`, a realistic multi-scale instrument,
 `"input_types"`, which uses every input type SurveyBuilder and
-SurveyStudio support in a single instrument.
+SurveyStudio support in a single instrument, and
+`"collected_elsewhere"`, which reads 2,800 published responses from
+[`psych::bfi`](https://rdrr.io/pkg/psych/man/bfi.html).
 
 ## Usage
 
@@ -46,22 +48,27 @@ teaches, its size, its files and the commands to try next. The parts are
 value labels, so the data means something outside R. The results table
 is what surveyframe reports for this demo, which is the reference to
 compare against when you run the same data through another package. The
-2 reference datasets omit codebook or results table, so those 2 paths
+3 reference datasets omit codebook or results table, so those 2 paths
 are `NA`.
 
 ## How the demos may be used
 
-The demos' responses are simulated. Each respondent id starts with
-`DEMO-`, and a `data_status` column says "Demonstration data, not
-collected from participants". Every output made from data that carries
-it says so too: each APA sentence from
+The responses of the 25 teaching demos and of `"tourism_services"` and
+`"input_types"` are simulated. Each respondent id starts with `DEMO-`,
+and a `data_status` column says "Demonstration data, not collected from
+participants". Every output made from data that carries it says so too:
+each APA sentence from
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
 ends with "(demonstration data)", and a report's title, its opening line
 and each table and figure title carry the same, also after the data is
-copied into another project. Use the demos to learn, teach and test a
-method or an instrument. Presenting their results as findings, or
-editing the data to hide where it came from, is fabrication. The stamp
-makes a copied output visible to a reader.
+copied into another project. The demos are made for learning, teaching
+and testing a method or an instrument, and for comparing surveyframe
+with another package on the same data. Their results describe simulated
+respondents, so they are not findings about anyone. The stamp keeps that
+clear to every reader of a copied output. `"collected_elsewhere"` holds
+2,800 published responses from
+[`psych::bfi`](https://rdrr.io/pkg/psych/man/bfi.html), so its ids, its
+data and its outputs carry no such stamp.
 
 ## See also
 

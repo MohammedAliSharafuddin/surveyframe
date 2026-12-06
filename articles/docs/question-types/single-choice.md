@@ -22,11 +22,11 @@ The single-choice question as the respondent sees it.
 
 ## Settings
 
-- **Choice set.** Add the answer options, each with the label
+- **Answer options:** add the answer options, each with the label
   respondents see and the code stored in the data.
-- **Other, please specify.** Tick it to add a text box for an answer the
+- **Other, please specify:** tick it to add a text box for an answer the
   options miss, kept beside the code.
-- **Ordered.** Tick it when the options follow a meaningful sequence,
+- **Ordered:** tick it when the options follow a meaningful sequence,
   such as low, medium and high, so the analysis treats them as ranked.
 
 ## Best practices for research

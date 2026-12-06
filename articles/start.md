@@ -55,21 +55,23 @@ in the left menu.
 
 Each [questionnaire
 template](https://surveyframe.org/articles/templates.md) has a
-**download the instrument (.sframe)** link. To make it your own study:
+**download the questionnaire (.sframe)** link. To make it your own
+study:
 
 1.  Download the `.sframe` file from the template page and save it in
     your project folder.
 2.  In RStudio, open the **Addins** menu and choose **surveyframe: Open
-    analysis workspace**.
-3.  In SurveyStudio’s left menu, choose **Open Instrument**, then
+    a questionnaire**.
+3.  In SurveyStudio’s left menu, choose **Open Questionnaire**, then
     **Browse .sframe file**, and select the file.
 4.  On the Design screen, edit the title, the questions and the answer
     options for your study. Choose **Plan** to adapt the research
-    questions, then press **Save to Studio**.
-5.  On the Report screen, press **Download copy** to save your study as
-    a new `.sframe` file. If SurveyStudio offers **Save as a new
-    instrument**, tick it, since your study starts a new record. This is
-    the file to keep, share with your supervisor and use to collect
+    questions, then press **Save to Studio**. Save to Studio keeps your
+    edits in this session, and the next step writes the file you keep.
+5.  On the Report screen, press **Download .sframe** to save your study
+    as a new `.sframe` file. If SurveyStudio offers **Save as a new
+    questionnaire**, tick it, since your study starts a new record. This
+    is the file to keep, share with your supervisor and use to collect
     responses.
 
 The downloaded template has no responses. Your own responses arrive once

@@ -7,7 +7,7 @@ These methods check whether items measure the factors assumed, write the
 lavaan or seminr syntax for a declared model, and estimate mediation and
 moderation.
 
-**Assumptions.** Use enough respondents for the number of items, and use
+**Assumptions:** use enough respondents for the number of items, and use
 items that correlate. surveyframe writes the CFA, SEM and PLS-SEM
 syntax, and you fit it in lavaan or seminr. It estimates factor
 analysis, mediation and moderation itself.
@@ -30,7 +30,7 @@ the `factor_structure` demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Is this data suitable for factor analysis? **Planned decision
+> **RQ1:** Is this data suitable for factor analysis? **Planned decision
 > rule:** Proceed when KMO is .60 or above and Bartlett’s test has p \<
 > .05.
 
@@ -49,9 +49,9 @@ Exploratory factor analysis research question, from the
 
 In the pre-analysis plan:
 
-> **RQ2.** How many factors, and which items load where? **Planned
-> decision rule:** Retain the factors parallel analysis supports, and
-> read loadings of .40 or above.
+> **RQ2:** What factor structure do the items form? **Planned decision
+> rule:** Retain the factors parallel analysis supports, and read
+> loadings of .40 or above.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -68,7 +68,7 @@ Confirmatory factor analysis (lavaan syntax) research question, from the
 
 In the pre-analysis plan:
 
-> **RQ4.** What CFA syntax does the measurement model generate?
+> **RQ4:** What CFA syntax does the measurement model generate?
 
 In the report: the model syntax, ready for you to fit in lavaan or
 seminr.
@@ -85,7 +85,7 @@ Structural equation model (lavaan syntax) research question, from the
 
 In the pre-analysis plan:
 
-> **RQ1.** What lavaan syntax does this model generate? **Null
+> **RQ1:** What lavaan syntax does this model generate? **Null
 > hypothesis (H0):** The declared model reproduces the observed
 > covariances. **Alternative hypothesis (H1):** The declared model does
 > not reproduce the observed covariances. **Planned decision rule:**
@@ -107,29 +107,11 @@ structural equation model (seminr syntax) research question, from the
 
 In the pre-analysis plan:
 
-> **RQ2.** And the seminr syntax for a PLS estimate?
+> **RQ2:** What seminr syntax would estimate the model by PLS?
 
 In the report: the model syntax, ready for you to fit in lavaan or
-seminr.
-
-## PLS structural equation model syntax
-
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-PLS structural equation model syntax research question, from the sem_pls
-demo.](../../../docs/methods/pls_sem.png)
-
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a PLS
-structural equation model syntax research question, from the `sem_pls`
-demo.
-
-In the pre-analysis plan:
-
-> **RQ5.** And what seminr code would estimate the PLS model? **Planned
-> decision rule:** Report a path as supported when its bootstrap
-> confidence interval excludes 0.
-
-In the report: the model syntax, ready for you to fit in lavaan or
-seminr.
+seminr. A plan may also name this method `pls_sem`, its other name. Both
+names write the same seminr syntax, and you fit the model in seminr.
 
 ## Mediation analysis
 
@@ -142,7 +124,7 @@ Mediation analysis research question, from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Does satisfaction carry content quality through to intention?
+> **RQ3:** Does satisfaction carry content quality through to intention?
 > **Null hypothesis (H0):** Satisfaction does not carry the effect of
 > content quality to intention. **Alternative hypothesis (H1):**
 > Satisfaction carries part of the effect of content quality to
@@ -166,11 +148,11 @@ Moderation analysis research question, from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
-> **RQ6.** Does content quality matter more to some attendees than
-> others? **Null hypothesis (H0):** The effect of content quality on
-> intention does not depend on the moderator. **Alternative hypothesis
-> (H1):** The effect of content quality on intention depends on the
-> moderator. **Planned decision rule:** Reject H0 if p \< .05, and
+> **RQ5:** Does satisfaction change how much content quality matters to
+> intention? **Null hypothesis (H0):** The effect of content quality on
+> intention does not depend on satisfaction. **Alternative hypothesis
+> (H1):** The effect of content quality on intention depends on
+> satisfaction. **Planned decision rule:** Reject H0 if p \< .05, and
 > report the effect size with its 95% confidence interval.
 
 In the report: the APA 7 sentence and a table, with a chart where the

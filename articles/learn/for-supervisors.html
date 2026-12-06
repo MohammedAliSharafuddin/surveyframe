@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -133,37 +134,30 @@ and compare it with the report afterwards.</p>
 <h2 id="before-collection-review-the-plan">Before collection: review the plan<a class="anchor" aria-label="anchor" href="#before-collection-review-the-plan"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>
-<strong>Ask for 2 files:</strong> the pre-analysis plan the student
-exported from SurveyStudio, and the <code>.sframe</code> file it was
-written from.</li>
-<li>
-<strong>Read the plan.</strong> It lists the study, the
-questionnaire, the scales and each research question with its
-hypotheses, method and decision rule. <a href="analysis-plan.html">The
-analysis plan</a> explains each part.</li>
-<li>
-<strong>Keep the agreed version.</strong> Store the
-<code>.sframe</code> file and the plan you approved. The plan names the
-file’s hash, a fingerprint of its contents.</li>
+<li>Ask the student for 2 files: the pre-analysis plan they exported
+from SurveyStudio, and the <code>.sframe</code> file it was written
+from.</li>
+<li>Read the plan. It lists the study, the questionnaire, the scales and
+each research question with its hypotheses, method and decision rule. <a href="analysis-plan.html">The analysis plan</a> explains each part.</li>
+<li>Store the <code>.sframe</code> file and the plan you approved, so
+you keep the agreed version. The plan names the file’s hash, a
+fingerprint of its contents.</li>
 </ol>
 </div>
 <div class="section level2">
 <h2 id="after-analysis-compare-the-report-with-the-plan">After analysis: compare the report with the plan<a class="anchor" aria-label="anchor" href="#after-analysis-compare-the-report-with-the-plan"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>
-<strong>Check the version.</strong> The report’s Provenance section
-names the hash of the questionnaire analysed. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code>
+<li>Check the version. The top of the report gives the first 8
+characters of the questionnaire’s hash, and the full report’s Provenance
+section gives the whole hash. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code>
 file</a> to see whether it matches the version you kept.</li>
-<li>
-<strong>Compare each research question.</strong> The report prints
-each result beside the decision rule from the plan, with the student’s
-interpretation.</li>
-<li>
-<strong>Inspect the amendments.</strong> The Reproducibility section
-lists each recorded change to the plan with its reason. The list holds
-the changes the student recorded, so compare it with the plan you
+<li>Compare each research question. The report prints each result beside
+the decision rule from the plan, with the student’s interpretation.</li>
+<li>Inspect the amendments. The full report’s Reproducibility section
+(<code>sections = "full"</code>, or Full in SurveyStudio’s Sections
+choice) lists each recorded change to the plan with its reason. The list
+holds the changes the student recorded, so compare it with the plan you
 kept.</li>
 </ol>
 </div>

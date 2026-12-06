@@ -48,10 +48,10 @@ sframe_save_figures(
 
 ## Value
 
-The paths written, named by block id, invisibly. Only blocks that drew a
-chart write a file. A block with a second chart, a linear regression's
-standardised coefficients or a mediation's path diagram, writes it as
-`<id>_2`.
+The paths written, named by research question id, invisibly. Only
+research questions that drew a chart write a file. A research question
+with a second chart, a linear regression's standardised coefficients or
+a mediation's path diagram, writes it as `<id>_2`.
 
 ## See also
 
@@ -64,6 +64,9 @@ Other Report functions:
 [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
+[`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),
+[`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md),
 [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md),
 [`sframe_reports`](https://surveyframe.org/reference/sframe_reports.md),
 [`sframe_show()`](https://surveyframe.org/reference/sframe_show.md)

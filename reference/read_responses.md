@@ -15,7 +15,8 @@ read_responses(
   submitted_at = NULL,
   meta_cols = NULL,
   strict = TRUE,
-  delim = NULL
+  delim = NULL,
+  values = c("warn", "error")
 )
 ```
 
@@ -23,7 +24,9 @@ read_responses(
 
 - x:
 
-  A file path to a delimited text file, a `data.frame` or a `tibble`.
+  A file path to a delimited text file, a `data.frame` or a `tibble`. An
+  SPSS, Stata, SAS or Excel file is read with haven or readxl first and
+  passed in as a data frame; a path to one is refused with that advice.
 
 - instrument:
 
@@ -54,7 +57,8 @@ read_responses(
   Logical. When `TRUE` (default), a column outside the declared item
   IDs, their expansion columns and the metadata columns is an error,
   naming the columns. When `FALSE`, such columns are kept, placed last,
-  with a warning.
+  with a warning. `strict` concerns the file's columns only. Values are
+  governed by `values`.
 
 - delim:
 
@@ -65,6 +69,17 @@ read_responses(
   decimal locale, so a comma is the decimal mark in its numeric columns
   (`3,5` reads as 3.5). A byte order mark is ignored. Not used for data
   frames.
+
+- values:
+
+  `"warn"` (default) or `"error"`. What a value the codebook does not
+  accept does (see Codebook check): an undeclared code, a value outside
+  the limits, a fraction on a whole-number scale, a label typed as a
+  code, a repeated respondent id or a time that cannot be read. Under
+  `"warn"` the file loads with 1 warning, the problems are listed in
+  `attr(responses, "sframe_problems")`, and every analysis treats those
+  values as missing and says how many it set aside. Under `"error"` the
+  read stops, naming the first few. Trimmed spaces never stop a read.
 
 ## Value
 
@@ -113,6 +128,29 @@ of a single choice item that allows Other, and every `<id>__other_text`
 column, stay text. Data frames go through the same conversion, so a CSV
 file and a data frame holding the same responses read the same.
 
+## Codebook check
+
+Every coded value is then checked against the instrument
+([`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)):
+a code the choice set does not declare, a label typed in place of its
+code, a fraction on a scale of whole numbers, and a value outside a
+numeric, slider or rating item's limits. A respondent id given more than
+once, a start or submission time that cannot be read, and a submission
+before its start are checked too. The problems are returned as a table
+(column, problem, value, count, rows) in
+`attr(responses, "sframe_problems")`, with 1 warning summarising them,
+and the file loads. With `values = "error"` any of these problems stops
+the read instead, naming the first few. Nothing is recoded but spaces
+around a code (`"online "` is read as `"online"`, and listed); text
+answers keep their spaces. Every analysis treats a value the check names
+as missing and says how many it set aside, as
+[`score_scales()`](https://surveyframe.org/reference/score_scales.md)
+does.
+
+A code declared in a scale's choices is scored as a value. Leave
+non-substantive answers out of the scale's choices, or treat them as
+missing before scoring.
+
 ## See also
 
 [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
@@ -123,7 +161,9 @@ Other Responses functions:
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
 [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
-[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
+[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
 
 ## Examples
 
@@ -140,4 +180,8 @@ responses <- read_responses(
   meta_cols = "started_at"
 )
 head(responses[, c("respondent_id", "format", "sessions_attended")])
+
+# Values the codebook does not accept load with a warning and are listed
+# here. Read with values = "error" to stop on them instead.
+attr(responses, "sframe_problems")
 ```

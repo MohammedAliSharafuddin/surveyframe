@@ -8,22 +8,24 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Employee engagement at work
+**Questionnaire:** Employee engagement at work
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`4b6fcc73ca2bd9a0762fa4eab731c8c318b94ee0831e1b3a7a1262aa77ce8dff`
+`6f3721ab85ecaa7510cf027934abececdc5e89d598c00fd04f7deb5597b6673d`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
@@ -38,8 +40,8 @@ that before reporting 2 scores.
 
 | Objective | Research questions |
 |----|----|
-| O1: Check that the data are suitable for factor analysis. | RQ1 (Is this data suitable for factor analysis?) |
-| O2: Find how many factors the items form, and which items load where. | RQ2 (How many factors, and which items load where?) |
+| O1: Check that the data are suitable for factor analysis. | RQ 1: Is this data suitable for factor analysis? |
+| O2: Find the factor structure the items form. | RQ 2: What factor structure do the items form? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
@@ -73,7 +75,7 @@ The questions in the order respondents see them.
 2.  I know where to find what I need to do my job. (Rating scale).
     Options: Strongly disagree, Disagree, Neither agree nor disagree,
     Agree, Strongly agree.
-3.  My manager helps when I have a question. (Rating scale). Options:
+3.  My tasks are shared out fairly in my team. (Rating scale). Options:
     Strongly disagree, Disagree, Neither agree nor disagree, Agree,
     Strongly agree.
 4.  My workplace suits the work I do. (Rating scale). Options: Strongly
@@ -85,12 +87,11 @@ The questions in the order respondents see them.
 6.  My work challenges me enough. (Rating scale). Options: Strongly
     disagree, Disagree, Neither agree nor disagree, Agree, Strongly
     agree.
-7.  The people I work with know their subject. (Rating scale). Options:
+7.  My work makes good use of my skills. (Rating scale). Options:
     Strongly disagree, Disagree, Neither agree nor disagree, Agree,
     Strongly agree.
-8.  The tools I am given are useful. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
+8.  My work is interesting. (Rating scale). Options: Strongly disagree,
+    Disagree, Neither agree nor disagree, Agree, Strongly agree.
 
 ## Scales and scoring
 
@@ -104,27 +105,37 @@ The questions in the order respondents see them.
 
 ## Pre-declared analysis plan
 
-### RQ1: Is this data suitable for factor analysis?
+### RQ 1: Is this data suitable for factor analysis?
 
 **Planned decision rule:** Proceed when KMO is .60 or above and
 Bartlett’s test has p \< .05.
 
 **Method:** Factorability checks (KMO and Bartlett’s test)
 
-**Variables:** org_1, org_2, org_3, org_4, con_1, con_2, con_3, con_4
+**Variables:** My work is planned well in advance. (org_1); I know where
+to find what I need to do my job. (org_2); My tasks are shared out
+fairly in my team. (org_3); My workplace suits the work I do. (org_4);
+My work is relevant to my goals. (con_1); My work challenges me enough.
+(con_2); My work makes good use of my skills. (con_3); My work is
+interesting. (con_4)
 
-### RQ2: How many factors, and which items load where?
+### RQ 2: What factor structure do the items form?
 
 **Planned decision rule:** Retain the factors parallel analysis
 supports, and read loadings of .40 or above.
 
 **Method:** Exploratory factor analysis
 
-**Variables:** org_1, org_2, org_3, org_4, con_1, con_2, con_3, con_4
+**Variables:** My work is planned well in advance. (org_1); I know where
+to find what I need to do my job. (org_2); My tasks are shared out
+fairly in my team. (org_3); My workplace suits the work I do. (org_4);
+My work is relevant to my goals. (con_1); My work challenges me enough.
+(con_2); My work makes good use of my skills. (con_3); My work is
+interesting. (con_4)
 
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -132,40 +143,4 @@ None. This is the instrument as first planned.
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

@@ -2,7 +2,7 @@
 
 Evaluates collected response data against the instrument specification
 and produces a structured quality report. The report covers attention
-check performance, completion time, straight-lining within scale blocks,
+check performance, completion time, straight-lining within scales,
 item-level missingness, respondent-level missingness and duplicate
 respondent IDs where supplied.
 
@@ -12,13 +12,16 @@ respondent IDs where supplied.
 sframe_quality_results(
   data,
   instrument,
-  respondent_id = NULL,
-  submitted_at = NULL,
+  respondent_id = "respondent_id",
+  submitted_at = "submitted_at",
   started_at = NULL,
   time_min = NULL,
   straightline_scales = TRUE,
   straightline_min_items = 4L,
-  missing_threshold = 0.2
+  missing_threshold = 0.2,
+  speed_ratio = NULL,
+  duplicate_window = 60,
+  exclude = NULL
 )
 ```
 
@@ -37,12 +40,17 @@ sframe_quality_results(
 - respondent_id:
 
   Character or NULL. The column name holding unique respondent
-  identifiers. Used for duplicate detection.
+  identifiers. Used for duplicate detection. Defaults to
+  `"respondent_id"`, the column
+  [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  and surveyframe's collectors write, and is skipped when the data have
+  no such column.
 
 - submitted_at:
 
   Character or NULL. The column name holding submission timestamps. Used
-  for completion time analysis.
+  for completion time analysis. Defaults to `"submitted_at"`, skipped
+  when absent.
 
 - started_at:
 
@@ -59,7 +67,7 @@ sframe_quality_results(
 - straightline_scales:
 
   Logical. Whether to check for straight-lining within each defined
-  scale block. Defaults to `TRUE`.
+  scale. Defaults to `TRUE`.
 
 - straightline_min_items:
 
@@ -77,20 +85,58 @@ sframe_quality_results(
   on a 3-item scale as a prompt to look at the respondent, since
   identical answers to 3 items are common among attentive respondents.
   The printed report names each scale it skipped and the setting that
-  would check it. In an analysis plan, pass it on the quality block as
-  `options = list(straightline_min_items = 3)`.
+  would check it. In an analysis plan, pass it on the quality check's
+  research question as `options = list(straightline_min_items = 3)`.
 
 - missing_threshold:
 
   Numeric. The proportion of missing item responses above which a
   respondent is flagged. Defaults to `0.2`.
 
+- speed_ratio:
+
+  Numeric or NULL. A cut-off as a share of the median completion time:
+  `1/3` flags anyone who took less than a third of the median, a common
+  rule for speeders. With `time_min` as well, the larger cut-off
+  applies. Without either, no one is flagged as too fast.
+
+- duplicate_window:
+
+  Numeric. Minutes. A respondent whose answers to every question match
+  an earlier respondent's, and who started within this many minutes of
+  them, is flagged as a duplicate submission, such as a form sent twice
+  under a new id. It needs a start-time column and at least 3 answers.
+  Defaults to `60`. Set `0` to turn the check off.
+
+- exclude:
+
+  Character or NULL. Which flags exclude a respondent from the analysis:
+  any of `"speed"`, `"straightline"`, `"missing"`, `"duplicate"` and
+  `"range"`. A failed attention check excludes when its `fail_action` is
+  `"exclude"`, whatever this says. A duplicate excludes the later copy
+  and keeps the first. The excluded rows are in `$exclusions`, and
+  [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
+  leaves them out of every research question but the quality check when
+  the plan's quality question sets this.
+
 ## Value
 
 An object of class `sframe_quality_report`, a named list with elements:
-`summary`, `attention`, `timing`, `straightline`, `missing` and
-`duplicates`. Use [`print()`](https://rdrr.io/r/base/print.html) for a
-formatted summary.
+`summary`, `attention`, `timing`, `straightline`, `missing`,
+`duplicates`, `range` (answers to a numeric or slider question outside
+its `slider_min` and `slider_max`), `problems` (every value the codebook
+does not accept, as
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
+lists them, taken from `attr(data, "sframe_problems")` when
+[`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+read the data), `nonsubstantive` (each scale choice labelled as a
+non-substantive answer, such as "Don't know", with whether
+[`score_scales()`](https://surveyframe.org/reference/score_scales.md)
+scores its code; see that function's help for the labels), `flags` (1
+row per respondent and reason, with the respondent, the check, the
+reason and whether it excludes) and `exclusions` (the rows excluded,
+with their reasons). Use [`print()`](https://rdrr.io/r/base/print.html)
+for a formatted summary.
 
 ## Details
 
@@ -110,7 +156,9 @@ Other Responses functions:
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
-[`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md)
+[`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
 
 ## Examples
 
@@ -119,20 +167,15 @@ instr <- read_sframe(
   system.file("extdata", "demos", "first_survey.sframe",
               package = "surveyframe")
 )
+# The demo holds an age of 330 on purpose: the read keeps it, names it
+# with a warning, and every analysis treats it as missing.
 responses <- read_responses(
   system.file("extdata", "demos", "first_survey_responses.csv",
               package = "surveyframe"),
   instr,
-  respondent_id = "respondent_id",
-  submitted_at = "submitted_at",
-  meta_cols = "started_at"
+  meta_cols = "data_status"
 )
-qr <- sframe_quality_results(
-  responses,
-  instr,
-  respondent_id = "respondent_id",
-  submitted_at = "submitted_at",
-  started_at = "started_at"
-)
+qr <- sframe_quality_results(responses, instr)
 print(qr)
+qr$problems
 ```

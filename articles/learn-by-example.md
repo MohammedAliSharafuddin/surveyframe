@@ -1,14 +1,16 @@
 # Learn by example: 25 small surveys
 
-Every function in surveyframe is documented. That is a different thing
-from knowing which survey to build, so this article works the other way
-round: it starts from the survey you are trying to run and shows the
-whole path, from the questionnaire to the report.
+This article is for readers who learn from worked studies. It starts
+from the survey you are trying to run and shows the whole path, from the
+questionnaire to the report.
 
-There are **25 demos**: 19 analysis examples, 3 presentation examples,
-and 3 provenance examples. Each has an instrument, response data, a
-codebook, and surveyframe’s expected results. Presentation and
-provenance demos reuse the matching analysis data where appropriate.
+There are 25 teaching demos: 19 analysis examples, 3 presentation
+examples and 3 provenance examples.
+[`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md)
+also lists 3 reference datasets, described below the table. Each has an
+instrument, response data, a codebook, and surveyframe’s expected
+results. Presentation and provenance demos reuse the matching analysis
+data where appropriate.
 
 ``` r
 
@@ -24,8 +26,8 @@ results <- run_analysis_plan(demo$responses, demo$instrument)
 sframe_demo_qmd("first_survey") # write an editable Quarto notebook
 ```
 
-The package stores the 25 compact instruments and datasets, and
-generates a notebook only when you ask:
+The package stores the compact instruments and datasets, and generates a
+notebook only when you ask:
 [`sframe_demo_qmd()`](https://surveyframe.org/reference/sframe_demo_qmd.md)
 creates one for whichever demo you choose.
 
@@ -72,25 +74,40 @@ it.
 | Fewer than 30 respondents | Small-sample methods | `small_sample` |
 | Tick-all-that-apply, or a ranking | Items that expand | `multi_response` |
 
-The remaining 5 demos teach presentation and provenance, not a new
-statistical method:
+The 6 demos below teach presentation and provenance, and each reuses a
+method from the tables above:
 
 | You want to learn | Demo |
 |----|----|
 | A welcome page, logo, colour, and thank-you page | `branded_survey` |
 | One-question-at-a-time presentation | `conversational_survey` |
 | Conversational presentation with skip logic | `conversational_branching` |
-| A disclosed mid-study revision | `instrument_revision` |
+| An amendment recorded mid-study | `instrument_revision` |
 | Integrity checking and a deliberately altered file | `verification` |
+| Citing the sources of a scale and a method where they are used | `citing_sources` |
+
+Beside the 25 teaching demos, 3 larger reference datasets serve as test
+material. `tourism_services` is a multi-scale instrument with 120
+responses, `input_types` holds every input type SurveyBuilder and
+SurveyStudio support, and `collected_elsewhere` reads 2,800 published
+responses from the psych package’s `bfi` data.
 
 ## The shape of every study
 
 The path is the same each time, and surveyframe holds the questionnaire,
 the plan, the data contract and the report together as one object.
 
-        design ->  export  ->  collect  ->  read  ->  analyse  ->  report
-      sframe_instrument()   export_survey()   read_responses()   render_report()
-                        run_survey(mode = "shiny")   run_analysis_plan()
+    Build     sframe_instrument(), sframe_plan()
+       |
+    Collect   export_survey(), run_survey(), read_responses()
+       |
+    Analyse   sframe_quality_results(), run_analysis_plan()
+       |
+    Report    render_report()
+       |
+    Record    amend_sframe(), sframe_get_amendments()
+
+The 5 stages are the groups in SurveyStudio’s left menu.
 
 The step that matters is the first one. The analysis plan is declared
 **inside the instrument, before any data exists**, so running it later
@@ -105,13 +122,13 @@ demo <- sframe_demo("first_survey")
 demo$instrument
 ```
 
-4 questions, a section break, and a plan with 4 blocks. This is what a
-respondent sees:
+5 questions, 1 of them an attention check, a section break and a plan
+with 4 research questions. This is what a respondent sees:
 
 ![The Event feedback survey as a respondent sees it: a required question
-on whether they attended before, age, the day attended, then an optional
-section asking what to do differently next year, and a Submit
-button.](figures/survey-first-survey.png)
+on whether they attended before, age, the day attended, an attention
+check that asks for Agree, then an optional section asking what to do
+differently next year.](figures/survey-first-survey.png)
 
 The plan was written at design time:
 
@@ -130,7 +147,7 @@ results <- run_analysis_plan(demo$responses, demo$instrument)
 results[[1]]$apa
 ```
 
-**Adapt this for your own survey.** Replace the items with your
+**Adapt this for your own survey:** replace the items with your
 questions, declare your own plan, and the rest is unchanged.
 
 ## Compare groups
@@ -159,8 +176,9 @@ label it as such when reporting both.
 ### The same people, measured twice
 
 ![The Before and after the workshop survey: 2 sliders from 0 to 100 for
-confidence before today and now, then 2 yes or no questions on
-recommending the event before today and now.](figures/survey-paired.png)
+confidence before and after the training, then 2 yes or no questions on
+recommending it to a colleague, before and
+after.](figures/survey-paired.png)
 
 ``` r
 
@@ -191,8 +209,9 @@ for (b in run_analysis_plan(mg$responses, mg$instrument)[1:2]) {
 
 ### A scale, and whether it holds together
 
-![The Was the event well organised survey: 4 statements, each rated on 5
-labelled buttons from 1, strongly disagree, to 5, strongly
+![The Was the event well organised survey: 4 statements and an attention
+check that asks for Disagree, each rated on 5 labelled buttons from 1,
+strongly disagree, to 5, strongly
 agree.](figures/survey-likert-scale.png)
 
 ``` r
@@ -209,9 +228,10 @@ scoring handles it and remembers for you.
 
 `factor_structure` asks whether the data supports the factors you
 assumed. `sem_pls` declares 3 constructs and a path model, and generates
-the syntax for both lavaan and seminr. The model type decides which:
-asking for PLS syntax from a covariance-based model is refused, because
-it would estimate a different model from the one you declared.
+the syntax for both lavaan and seminr, which you then fit in those
+packages. The model type decides which: asking for PLS syntax from a
+covariance-based model is refused, because it would estimate a different
+model from the one you declared.
 
 ``` r
 
@@ -223,9 +243,10 @@ vapply(sframe_get_models(sem$instrument), function(m) m$type, character(1))
 
 ### A matrix item, and the columns it becomes
 
-![The Rate each session survey: a grid with 4 sessions as rows and 5
-rating columns from poor to excellent, then a question on how the
-respondent attended.](figures/survey-matrix-likert.png)
+![The Rate each part of the course survey: a grid with lectures,
+seminars, assessment and reading materials as rows and 5 rating columns
+from poor to excellent, an attention check that asks for Good, then how
+the respondent took the course.](figures/survey-matrix-likert.png)
 
 A matrix does not write one column named after the item. It **expands**,
 one column per row:
@@ -239,7 +260,7 @@ grep("^session__", names(ml$responses), value = TRUE)
 `multiple_choice` and `ranking` expand the same way, one column per
 option. See `sframe_demo("multi_response")`.
 
-**A trap worth knowing.** When a matrix row label contains a space, the
+**A trap worth knowing:** when a matrix row label contains a space, the
 column does too, and
 [`read.csv()`](https://rdrr.io/r/utils/read.table.html) will quietly
 rewrite `session__Reading materials` as `session__Reading.materials`,
@@ -249,8 +270,8 @@ which no longer matches the contract the instrument declares. Read with
 ### Questions only some people see
 
 ![The Questions that depend on who you are survey: 1 required question,
-what brought you here, with 4 options. Later questions appear only for
-some answers.](figures/survey-branching.png)
+the role the respondent attended in, with 4 options. Later questions
+appear only for some answers.](figures/survey-branching.png)
 
 ``` r
 
@@ -277,7 +298,7 @@ head(tf$table, 5)
 
 Every demo above ships with plain welcome, consent and thank-you screens
 and the default look. The whole appearance of a survey lives in one
-`render` block, which you can read, change and paste into your own
+`render` field, which you can read, change and paste into your own
 instrument:
 
 ``` r
@@ -296,14 +317,14 @@ sframe_demo("two_group", branded = TRUE)
 Plain, then the welcome page a respondent meets first, then the
 questions:
 
-![The plain Event feedback survey: all 4 questions on 1 page with a
+![The plain Event feedback survey: all 5 questions on 1 page with a
 Submit button and no branding.](figures/presentation-plain.png)
 
 ![A welcome page headed Thank you for coming, with the Riverside
 Conference Centre name, the expected time, a consent checkbox and a
 Start button.](figures/presentation-welcome.png)
 
-![The same 4 questions in the branded version: the conference centre
+![The same 5 questions in the branded version: the conference centre
 name above the title and a Send my feedback
 button.](figures/presentation-branded.png)
 
@@ -315,7 +336,7 @@ without ticking the box refuses to continue.
 `render$mode` takes `"standard"`, which is everything on one page, or
 `"conversational"`, which is one question at a time with a progress bar.
 
-![Conversational mode: 1 question per screen, here question 1 of 6 with
+![Conversational mode: 1 question per screen, here question 1 of 7 with
 2 options, a progress bar at the top and a Next
 button.](figures/presentation-conversational.png)
 
@@ -323,8 +344,8 @@ Conversational mode works with skip logic, which is the combination most
 likely to surprise: a hidden question is stepped over without leaving
 the respondent on a blank card.
 
-![Conversational mode with skip logic: question 1 of 3, what brought you
-here, with 4 options and a Next
+![Conversational mode with skip logic: question 1 of 3, the role the
+respondent attended in, with 4 options and a Next
 button.](figures/presentation-conversational-branching.png)
 
 ## Collect responses, and share the results
@@ -374,8 +395,9 @@ log <- as.data.frame(sframe_get_amendments(rev$instrument))
 log[, c("reason_code", "tier", "reason_text")]
 ```
 
-The amendment carries a reason code, a tier, an author and a deviation
-report, and it travels inside the instrument.
+The amendment carries a reason code, its kind (a correction or a design
+amendment), an author and a deviation report, and it travels inside the
+questionnaire file.
 
 ### Proving a file is the one you think it is
 
@@ -392,14 +414,14 @@ read_sframe(tampered)
 #> ! Integrity check failed for:
 #> /home/runner/work/_temp/Library/surveyframe/extdata/demos/verification_tampered.sframe
 #> The file may have been modified after it was written.
-#> Expected hash: 47782aa2fb0b2d2ad1f23fd31aac7f7d502f85b7669f2c6679b8fc1b9c6335a1
-#> Stored hash:   3db2149ca3c347d2f503c525ee9704fcb302fcf5887585e6cd211c9a0b8c9a12
+#> Expected hash: ef5bdc06dbcb59bf55bac2db447d16de40b62e4c5bb2e479ee8b462e4ba95b37
+#> Stored hash:   8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5
 ```
 
 The altered file refuses to load because its content no longer matches
-its stored digest. This detects an undisclosed content change alone:
-authorship, research quality, and full amendment disclosure each need
-separate evidence. A file can also be checked outside R, on the
+its stored digest. This detects an unrecorded change to the content
+alone: authorship, research quality, and full amendment disclosure each
+need separate evidence. A file can also be checked outside R, on the
 documentation site’s **Verify a file** page.
 
 ## Are you an instructor? Do you want to verify against established software?

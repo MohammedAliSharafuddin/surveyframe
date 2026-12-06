@@ -43,7 +43,10 @@ sframe_instrument(
 
 - authors:
 
-  Character vector or NULL. Author names, used in codebooks and reports.
+  Character vector, list or NULL. Author names, used in codebooks, plans
+  and reports. A list may hold
+  [`sframe_author()`](https://surveyframe.org/reference/sframe_author.md)
+  entries, which add an optional ORCID iD and affiliation to a name.
 
 - languages:
 
@@ -72,7 +75,7 @@ sframe_instrument(
 
 - analysis_plan:
 
-  List. Optional pre-planned analysis blocks created in the HTML
+  List. Optional pre-planned research questions created in the HTML
   SurveyBuilder Plan mode.
 
 - models:
@@ -113,6 +116,7 @@ Other Design functions:
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md),
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
+[`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),

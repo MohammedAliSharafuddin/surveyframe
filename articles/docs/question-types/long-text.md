@@ -21,7 +21,7 @@ The open-ended question as the respondent sees it.
 
 ## Settings
 
-- **Required.** Leave it off for an open comment, so a respondent with
+- **Required:** leave it off for an open comment, so a respondent with
   nothing to add moves on and the comments you receive are considered
   ones.
 

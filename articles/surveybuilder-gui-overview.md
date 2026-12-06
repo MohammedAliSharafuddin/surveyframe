@@ -78,22 +78,23 @@ Apps Script collector.
 ## SurveyStudio: the screens
 
 SurveyStudio is a Shiny application, so it can run R. Its left
-navigation follows the study. Open Instrument comes first, then 5
-groups: Build (Design, Plan and Preview), Collect (Collect and
-Responses), Analyse (Quality, Explore, Reliability and Analyse), Report,
-and Record (References and Amendments). Design holds the SurveyBuilder,
-and Plan opens it in its Plan mode.
+navigation follows the study. Open Questionnaire comes first, then 5
+groups: Build (Design and Plan), Collect (Collect and Responses),
+Analyse (Quality, Explore, Reliability and Analyse), Report, and Record
+(References and Amendments). Design holds the SurveyBuilder, and Plan
+opens it in its Plan mode.
 
 ![SurveyStudio's Responses screen. The left navigation lists the screens
-in their groups. The main panel has a CSV file chooser, respondent ID
-and submitted-at column fields, a strict column check, and help on
-loading responses collected elsewhere or from a Google
-Sheet.](figures/gui-studio-responses.png)
+in their groups. The main panel reads responses from a deployed Google
+Sheet, with fields for the sheet's ID or URL, its tab and the response
+ID and time columns, and below it loads a CSV file, with fields for the
+respondent ID and submitted-at columns and a strict column
+check.](figures/gui-studio-responses.png)
 
 Every change Studio records as an amendment goes through 1 dialog. It
-shows the scales, models and plan blocks the change touches, suggests
-the next version and says why (a design amendment moves the minor
-number, a pipeline amendment the patch number), then records it with
+shows the scales, models and research questions the change touches,
+suggests the next version and says why (a design amendment moves the
+minor number, a correction the patch number), then records it with
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md) or
 cancels. Studio opens it from 5 places: a save from Design of an
 instrument with a history, a revised `.sframe` imported on the
@@ -101,7 +102,7 @@ Amendments screen, “Drop from scale” under a result that flags an item,
 “Put back” for an item dropped in the session, and “Record as amendment”
 on Quality and Responses after removing bots or correcting data. Put
 back is a second amendment, so the history keeps both. The Amendments
-screen lists that history oldest first, with the date, tier, reason,
+screen lists that history oldest first, with the date, kind, reason,
 what changed and the content hashes before and after, and the status
 line gives the version and the count, such as “1.1.0, 2 amendments”.
 Exporting the amended instrument keeps the log inside the `.sframe`
@@ -136,8 +137,9 @@ write_sframe(amended, path)
 rerun <- run_analysis_plan(d$responses, read_sframe(path))
 ```
 
-`render_report(read_sframe(path), d$responses)` then writes the report,
-whose Reproducibility block gives the version and the amendment list.
+`render_report(read_sframe(path), d$responses, sections = "full")` then
+writes the full report, whose Reproducibility section gives the version
+and the amendment list.
 
 The References screen lists the works the instrument cites and adds more
 from pasted BibTeX, each with where the instrument cites it. Citing a
@@ -145,32 +147,36 @@ source needs no amendment, and the references travel in the exported
 `.sframe` file. It is the only place a source is added: on the Report
 screen, type @ in an interpretation to cite one of them, and “Manage
 references” leads back here, so a report never cites a source the
-`.sframe` file does not record. A reference can be cited by a plan
-block’s hypotheses or by the study once they are written.
+`.sframe` file does not record. A reference can be cited by a research
+question’s hypotheses or by the study once they are written.
 
-The Preview screen renders the exact deployable survey, identical to the
-exported HTML.
+Design’s canvas has 2 modes. Edit draws the selected question as
+respondents see it, beside its editor. Try it runs the whole survey,
+working, from the edits made so far, saved or not, with collection
+switched off: the page is the exported HTML, so limits, skip logic and
+pages behave as they will for respondents. Share this survey, in
+Design’s head, goes on to Collect.
 
 The Analyse screen runs the declared plan. It shows the plan read-only,
-with each block’s method, variables, declared hypotheses and, for a
-cross-tab, the percentages, and “Change plan” opens Plan, the only plan
-editor. When response data have been loaded, it calls
+with each research question’s method, variables, declared hypotheses
+and, for a cross-tab, the percentages, and “Change plan” opens Plan, the
+only plan editor. When response data have been loaded, it calls
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
 and shows a card for each research question: the APA result, the effect
 size, a formatted table and the chart, across the width of the screen. A
 plan changed once responses are loaded is a design amendment, so the
-save opens the amendment dialog with the changed blocks in the deviation
-report.
+save opens the amendment dialog with the changed research questions in
+the deviation report.
 
 The Report screen produces the written report through
 [`render_report()`](https://surveyframe.org/reference/render_report.md),
 in 4 tabs: Interpret (read each result and write what it means),
 Configure (the report’s options, including the reference style), Export
 report and Reproduce. A choice made in 1 tab stays when you switch to
-another, and “Download copy” beside the title saves the `.sframe` file.
-Its options include the codebook, quality, missing data, descriptives,
-reliability, the saved analysis-plan results, and the model appendices.
-The per-question report produced by
+another, and “Download .sframe” beside the title saves the `.sframe`
+file. Its options include the codebook, quality, missing data,
+descriptives, reliability, the saved analysis-plan results, and the
+model appendices. The per-question report produced by
 [`render_results()`](https://surveyframe.org/reference/render_results.md)
 in an R session is a separate route to a written report and is covered
 in the main vignette. The screen makes 2 products. Export report writes
@@ -203,32 +209,40 @@ every number and checks it.
 ## RStudio Addins
 
 In RStudio, the same tools open from the **Addins** menu in the toolbar.
-The 4 commands are listed under **surveyframe:** and are searchable by
+The 5 commands are listed under **surveyframe:** and are searchable by
 that prefix in the command palette. Each one needs the rstudioapi
 package.
 
-![The RStudio Addins menu filtered by the word surveyframe, listing 4
-commands: Design an instrument, Open analysis workspace, Analyse an
-existing instrument, and Insert starter
-instrument.](figures/gui-rstudio-addins.png)
+![The RStudio Addins menu, searched for sur, listing 5 commands under
+SURVEYFRAME: Try a demo, Build a new questionnaire, Open a
+questionnaire, Analyse a saved questionnaire, and Insert starter
+questionnaire.](figures/gui-rstudio-addins.png)
 
 | Command | What opens | What it needs |
 |----|----|----|
-| surveyframe: Design an instrument | SurveyBuilder in the browser | RStudio alone |
-| surveyframe: Open analysis workspace | SurveyStudio, on Open Instrument | RStudio alone, open a `.sframe` there |
-| surveyframe: Analyse an existing instrument | SurveyStudio, on Responses, with the instrument loaded | a `.sframe` file, chosen in a dialog |
-| surveyframe: Insert starter instrument | a template in the active R script, at the cursor | an open R script |
+| surveyframe: Try a demo | SurveyStudio, on Design, with a demo’s questionnaire, plan and responses loaded | RStudio alone, the demo chosen in a dialog |
+| surveyframe: Build a new questionnaire | SurveyStudio, on Design, with an empty questionnaire | RStudio alone |
+| surveyframe: Open a questionnaire | SurveyStudio, on Open Questionnaire | RStudio alone, open a `.sframe` there |
+| surveyframe: Analyse a saved questionnaire | SurveyStudio, on Responses, with the questionnaire loaded | a `.sframe` file, chosen in a dialog |
+| surveyframe: Insert starter questionnaire | a template in the active R script, at the cursor | an open R script |
 
-The commands follow the workflow above:
+The commands follow SurveyStudio’s 5 stages, Build, Collect, Analyse,
+Report and Record:
 
 ``` text
-Design an instrument -> save .sframe -> Analyse an existing instrument ->
-upload responses -> run the plan -> export the report
+Build a new questionnaire -> design and plan -> save .sframe ->
+Analyse a saved questionnaire -> upload responses -> run the plan ->
+export the report
 ```
 
-The starter instrument holds a 5-point choice set, 3 items, 1 scale, and
-a reliability plan, and it validates as inserted. It ends with a
-commented
+SurveyBuilder, the standalone builder, opens from the console with
+[`launch_builder()`](https://surveyframe.org/reference/launch_builder.md).
+
+The starter questionnaire holds the study (a problem statement, 2
+objectives and the sampling plan), a 5-point set of answer options, a
+group question, 3 items, 1 scale, and 2 research questions, each naming
+the objective it serves: a reliability check and a comparison of the 2
+groups. It validates as inserted. It ends with a commented
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
 line for saving it. When a command has to stop, because RStudio is
 closed, the console has focus, or a file fails to load, it prints one
@@ -242,16 +256,16 @@ examples and vignettes leave browsers closed.
 ``` r
 
 launch_builder(demo = "input_types")
-launch_studio(demo = "input_types", screen = "preview")
-launch_studio(demo = "input_types", screen = "dashboard")
+launch_studio(demo = "first_survey", screen = "preview")
+launch_studio(demo = "first_survey", screen = "dashboard")
 ```
 
 `launch_builder(demo = "input_types")` injects the demo state into a
 temporary copy of `survey_builder.html` and opens it, so the demo
 questions, scales, and analysis plan are visible at once.
-`launch_studio(demo = "input_types", screen = "preview")` opens the
-studio with an instrument and response data already loaded. Any name
-from
+`launch_studio(demo = "first_survey", screen = "preview")` opens the
+studio with a short instrument and its response data already loaded. Any
+name from
 [`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md)
 works as `demo`. Setting `screen = "dashboard"` opens the Explore screen
 with the same demo data.
@@ -282,8 +296,9 @@ launch_studio(
 SurveyStudio reads the objects passed by
 [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md).
 With response data present, `screen = "auto"` opens Explore. With an
-instrument alone it opens Preview, and with neither it opens Open
-Instrument. `screen = "analysis"` opens the Analyse screen explicitly.
+instrument alone it opens Design in Try it, and with neither it opens
+Open Questionnaire. `screen = "analysis"` opens the Analyse screen
+explicitly.
 
 ## Explore
 
@@ -303,8 +318,8 @@ follows `submitted_at`.
 
 ![SurveyStudio's Explore screen on its Overview tab: 3 filters named by
 their questions and a date range on submitted_at, tiles for 120
-responses, 120 filtered responses, 19 items, 2 scales, 1 check and the
-date range, and the instrument summary.](figures/gui-dashboard.png)
+responses, 120 filtered responses, 22 items, 2 scales, 1 check and the
+date range, and the questionnaire summary.](figures/gui-dashboard.png)
 
 ## Known limitations
 

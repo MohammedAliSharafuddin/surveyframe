@@ -6,7 +6,7 @@
 These methods test whether an outcome differs between 2 or more groups
 of respondents.
 
-**Assumptions.** Use responses from independent respondents. The t-test
+**Assumptions:** use responses from independent respondents. The t-test
 and ANOVA assume a roughly normal outcome in each group and similar
 spread, the rank-based tests do not. ANCOVA adds a straight-line
 relation with the covariate.
@@ -20,20 +20,21 @@ hypotheses and the decision rule before collecting responses.
 ## Independent samples t-test
 
 ![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Independent samples t-test research question, from the two_group
+Independent samples t-test research question, from the first_survey
 demo.](../../../docs/methods/t_test_ind.png)
 
 SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Independent samples t-test research question, from the `two_group` demo.
+Independent samples t-test research question, from the `first_survey`
+demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Do in-person and online attendees reach a different number of
-> sessions? **Null hypothesis (H0):** Mean sessions attended do not
-> differ between in-person and online attendees. **Alternative
-> hypothesis (H1):** Mean sessions attended differ between in-person and
-> online attendees. **Planned decision rule:** Reject H0 if p \< .05,
-> and report the effect size with its 95% confidence interval.
+> **RQ3:** Do first-time and returning attendees differ in age? **Null
+> hypothesis (H0):** Mean age does not differ between first-time and
+> returning attendees. **Alternative hypothesis (H1):** Mean age differs
+> between first-time and returning attendees. **Planned decision rule:**
+> Reject H0 if p \< .05, and report the effect size with its 95%
+> confidence interval.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -53,7 +54,7 @@ Mann-Whitney U test research question, from the `two_group` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Do in-person and online attendees differ in sessions
+> **RQ2:** Do in-person and online attendees differ in sessions
 > attended, without assuming normality? **Null hypothesis (H0):** The
 > distribution of sessions attended is the same for both formats.
 > **Alternative hypothesis (H1):** Sessions attended tend to be higher
@@ -81,7 +82,7 @@ One-way ANOVA research question, from the `multi_group` demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Do the 3 attendee roles differ in sessions attended? **Null
+> **RQ1:** Do the 3 attendee roles differ in sessions attended? **Null
 > hypothesis (H0):** Mean sessions attended are equal across the 3
 > roles. **Alternative hypothesis (H1):** Mean sessions attended differ
 > for at least 1 role. **Planned decision rule:** Reject H0 if p \< .05,
@@ -108,7 +109,7 @@ Kruskal-Wallis test research question, from the `multi_group` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Do the 3 attendee roles differ in sessions attended according
+> **RQ2:** Do the 3 attendee roles differ in sessions attended according
 > to a Kruskal-Wallis test? **Null hypothesis (H0):** Sessions attended
 > have the same distribution across roles. **Alternative hypothesis
 > (H1):** Sessions attended differ in distribution for at least 1 role.
@@ -134,7 +135,7 @@ Two-way ANOVA research question, from the `multi_group` demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Do role and format both matter? **Null hypothesis (H0):**
+> **RQ3:** Do role and format both matter? **Null hypothesis (H0):**
 > Neither role, format nor their interaction affects sessions attended.
 > **Alternative hypothesis (H1):** Role, format or their interaction
 > affects sessions attended. **Planned decision rule:** Reject H0 if p
@@ -161,7 +162,7 @@ Analysis of covariance (ANCOVA) research question, from the
 
 In the pre-analysis plan:
 
-> **RQ4.** Does the role difference survive adjusting for age? **Null
+> **RQ4:** Does the role difference survive adjusting for age? **Null
 > hypothesis (H0):** Adjusted for age, mean sessions attended are equal
 > across roles. **Alternative hypothesis (H1):** Adjusted for age, mean
 > sessions attended differ for at least 1 role. **Planned decision

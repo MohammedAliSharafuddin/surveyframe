@@ -328,10 +328,10 @@ Each old name in the table opens this page, as `?sf_item` does.
 | `sframe_demo_data()` | [`sframe_demo()`](https://surveyframe.org/reference/sframe_demo.md) with `"tourism_services"` |
 | `sframe_input_types_demo_data()` | [`sframe_demo()`](https://surveyframe.org/reference/sframe_demo.md) with `"input_types"` |
 | `launch_builder_demo()` | [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md) with `demo = "input_types"` |
-| `launch_studio_demo()` | [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md) with `demo = "input_types"` |
+| `launch_studio_demo()` | [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md) with `demo = "first_survey"` |
 | `preview_demo()` | [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md) |
 | `launch_dashboard()` | [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md) with `screen = "dashboard"` |
-| `launch_dashboard_demo()` | [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md) with `demo = "input_types"` and `screen = "dashboard"` |
+| `launch_dashboard_demo()` | [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md) with `demo = "first_survey"` and `screen = "dashboard"` |
 | `sf_plan(x) <- value` | [sframe_plan\<-](https://surveyframe.org/reference/sframe_plan.md) |
 
 ## Examples

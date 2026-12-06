@@ -4,8 +4,8 @@ Opens the SurveyStudio Shiny application, the visual interface for
 working with an instrument. Its sidebar follows the study: open an
 instrument, then Build (design it, plan its analysis and preview it),
 Collect (set up collection and load the responses), Analyse (check their
-quality, explore them, inspect reliability and run the plan), Report and
-Record (its references and amendments).
+quality, explore them, check reliability and validity and run the plan),
+Report and Record (its references and amendments).
 
 ## Usage
 
@@ -59,9 +59,10 @@ launch_studio(
 
   The screen to open on. One of `"auto"`, which picks by what you
   supply, or a screen name, given here with its sidebar label: `"open"`
-  (Open Instrument), `"design"` (Design), `"preview"` (Preview),
-  `"collect"` (Collect), `"responses"` (Responses), `"quality"`
-  (Quality), `"dashboard"` (Explore), `"reliability"` (Reliability),
+  (Open Questionnaire), `"design"` (Design), `"preview"` (Design with
+  its canvas in Try it, the whole survey working), `"collect"`
+  (Collect), `"responses"` (Responses), `"quality"` (Quality),
+  `"dashboard"` (Explore), `"reliability"` (Reliability and validity),
   `"analysis"` (Analyse), `"export"` (Report), `"references"`
   (References) or `"amendments"` (Amendments). `"data"` is accepted for
   `"responses"`.
@@ -116,8 +117,8 @@ Other Entry points:
 if (FALSE) { # \dontrun{
 launch_studio()
 
-# A demo, opened on the preview screen
-launch_studio(demo = "two_group", screen = "preview")
+# A demo, opened on its Design screen
+launch_studio(demo = "two_group", screen = "design")
 
 demo <- sframe_demo("two_group")
 launch_studio(instrument = demo$instrument, launch.browser = FALSE)

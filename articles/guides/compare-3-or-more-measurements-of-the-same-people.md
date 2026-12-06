@@ -2,9 +2,9 @@
 
 Compare 3 or more measurements taken from the same respondents.
 
-The example in this guide is *A 3-day event*. A pre and post training
-evaluation over 3 days: the same participants rate each day of a
-training course.
+The example in this guide is *Rating each day of a 3-day course*. A
+training evaluation over 3 days: the same participants rate each day of
+a training course.
 
 ## In SurveyStudio
 

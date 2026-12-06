@@ -119,8 +119,8 @@ sframe_assumption_results(
 
 ## Define the plan
 
-Each block binds a research question to a technique and to the variables
-that fill each role. A correlation expects `x` and `y`. A regression
+Each entry binds a research question to a method and to the variables
+named in its `roles`. A correlation expects `x` and `y`. A regression
 expects `predictors` and a `dependent` variable. A group comparison
 expects a `group` and an `outcome`.
 
@@ -156,7 +156,7 @@ results_table(results)
 
 Pass `plots = TRUE` to attach a brand-styled `ggplot2` chart to each
 result that supports one (descriptive, correlation, chi-square, and
-regression blocks). The chart sits in `$plot` alongside the existing
+regression analyses). The chart sits in `$plot` alongside the existing
 `$table` and `$apa` elements.
 
 ``` r

@@ -19,7 +19,7 @@ sframe_plan(x) <- value
 
 - value:
 
-  A list of analysis blocks.
+  A list of research questions.
 
 ## Value
 

@@ -61,6 +61,7 @@ respondents it concerns."><meta property="og:image" content="https://surveyframe
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -92,7 +93,7 @@ respondents it concerns.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sframe_warn_quality</span><span class="op">(</span><span class="va">message</span>, respondent_ids <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sframe_warn_quality</span><span class="op">(</span><span class="va">message</span>, respondent_ids <span class="op">=</span> <span class="cn">NULL</span>, class <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -105,6 +106,11 @@ respondents it concerns.</p>
 
 <dt id="arg-respondent-ids">respondent_ids<a class="anchor" aria-label="anchor" href="#arg-respondent-ids"></a></dt>
 <dd><p>Character vector or NULL. IDs of affected respondents.</p></dd>
+
+
+<dt id="arg-class">class<a class="anchor" aria-label="anchor" href="#arg-class"></a></dt>
+<dd><p>Character or NULL. A more specific condition class, placed before
+<code>sframe_quality_warning</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -11,13 +11,13 @@ objects are the only exceptions.
 
 **Rule 2.** Every reporting function returns a structured object first
 and prints second. The object should be useful to downstream code. The
-print method is a convenience, not the primary output.
+print method is a convenience on top of that object.
 
 **Rule 3.** Every validator fails with a custom condition class from
-`R/conditions.R`. Raw [`stop()`](https://rdrr.io/r/base/stop.html) calls
-are not permitted in exported functions. Use
+`R/conditions.R`. Exported functions call
 [`rlang::abort()`](https://rlang.r-lib.org/reference/abort.html) with a
-named class from the `sframe_` family.
+named class from the `sframe_` family in place of a raw
+[`stop()`](https://rdrr.io/r/base/stop.html).
 
 ## Condition classes
 
@@ -41,7 +41,7 @@ content with the `hash.value` field set to an empty string. The full
 field-by-field format is documented independently of the R source in
 `inst/schema/sframe_schema.json` (a JSON Schema, so a reviewer or a
 second tool can validate a `.sframe` file without installing this
-package). Do not modify the payload’s top-level keys without updating,
+package). A change to the payload’s top-level keys updates these places
 together: `sframe_serialization_payload()` and
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md)’s
 reconstruction in `R/read_write_sframe.R`, the schema file, and this
@@ -50,19 +50,18 @@ document.
 An `.sframe` file’s SHA-256 hash proves the file on disk is unchanged
 since
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
-produced it. It proves nothing about the content’s methodological
-quality, and it cannot be a substitute for disclosed revision –
+produced it. The hash says nothing about the content’s methodological
+quality, and it cannot replace a disclosed revision.
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
-gives legitimate revision a structured, recorded path, but it is opt-in:
-nothing stops a contributor from reconstructing an instrument and
-writing it fresh instead of calling
-[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
-first. Do not describe the hash, the amendment log, or
+gives a legitimate revision a structured, recorded path. That path is
+opt-in, because a contributor can rebuild an instrument and write it
+fresh and skip
+[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md).
+Documentation describes the hash, the amendment log and
 [`link_git_commit()`](https://surveyframe.org/reference/superseded.md)
-in documentation as detecting or preventing undisclosed change beyond
-what they actually do. The hash detects that a file changed, and the
-amendment log records a change the researcher chose to disclose. Neither
-compels disclosure.
+only by what they do. The hash detects that a file changed, and the
+amendment log records a change the researcher chose to disclose.
+Disclosure itself stays with the researcher.
 
 ## Stability policy
 

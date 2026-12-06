@@ -61,6 +61,7 @@ Design a questionnaire, declare its analysis plan and seal both in 1 verifiable 
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -97,62 +98,66 @@ Design a questionnaire, declare its analysis plan and seal both in 1 verifiable 
 <h3 id="start-here">Start here<a class="anchor" aria-label="anchor" href="#start-here"></a></h3>
 
 
-<p><code><a href="launch_studio.html">launch_studio()</a></code> opens SurveyStudio, where you point and click an
-instrument through every stage below. <code>launch_studio(demo = "first_survey")</code>
-opens it on a whole survey to try. In code, <code>sframe_demo("first_survey")</code>
-loads the same survey, and <code><a href="sframe_list_demos.html">sframe_list_demos()</a></code> lists 25 teaching demos,
-each one instrument, its responses and the results surveyframe produced.
-<code><a href="../articles/learn-by-example.html">vignette("learn-by-example")</a></code> teaches from the same library.</p>
-<p>The stages follow, in order. Each names where it lives in SurveyStudio or
-SurveyBuilder and the function that does it in code.</p>
+<p><code><a href="launch_studio.html">launch_studio()</a></code> opens SurveyStudio, which takes a study through 5
+stages in the order its left menu lists them: Build, Collect, Analyse,
+Report and Record. <code>launch_studio(demo = "first_survey")</code> opens it on a
+whole survey to try, and in RStudio the Addins menu opens the same
+screens. In code, <code>sframe_demo("first_survey")</code> loads the same survey,
+and <code><a href="sframe_list_demos.html">sframe_list_demos()</a></code> lists 25 teaching demos.</p>
+<p>The functions fall into the 9 groups below, in the order of the stages.
+Build holds Design and Plan, Collect holds Preview and Collect, Analyse
+holds Responses and Analyse, Report is its own group, and Record holds
+References and Amendments. Each group names its SurveyStudio screen and
+the functions that do it in code.</p>
 </div>
 
 <div class="section">
 <h3 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a></h3>
 
 
-<p>In SurveyBuilder, <code><a href="launch_builder.html">launch_builder()</a></code>, the Build mode. In code,
-<code><a href="sframe_instrument.html">sframe_instrument()</a></code> and its makers: <code><a href="sframe_item.html">sframe_item()</a></code>,
-<code><a href="sframe_choice_set.html">sframe_choice_set()</a></code>, <code><a href="sframe_scale.html">sframe_scale()</a></code>, <code><a href="sframe_branch.html">sframe_branch()</a></code> and
-<code><a href="sframe_attention_check.html">sframe_attention_check()</a></code>. <code><a href="validate_sframe.html">validate_sframe()</a></code> checks the instrument and
-<code><a href="write_sframe.html">write_sframe()</a></code> saves it as a <code>.sframe</code> file. <code><a href="validate_sframe.html">validate_sframe()</a></code>
-returns an <code>sframe_validation</code> diagnostic, and <code><a href="as_sframe.html">as_sframe()</a></code> recovers the
-validated instrument.</p>
+<p>In SurveyStudio, the Design screen, under Build. In SurveyBuilder,
+<code><a href="launch_builder.html">launch_builder()</a></code>, the Build mode. In code, <code><a href="sframe_instrument.html">sframe_instrument()</a></code> and its
+makers: <code><a href="sframe_item.html">sframe_item()</a></code>, <code><a href="sframe_choice_set.html">sframe_choice_set()</a></code>, <code><a href="sframe_scale.html">sframe_scale()</a></code>,
+<code><a href="sframe_branch.html">sframe_branch()</a></code> and <code><a href="sframe_attention_check.html">sframe_attention_check()</a></code>. <code><a href="validate_sframe.html">validate_sframe()</a></code>
+checks the questionnaire and <code><a href="write_sframe.html">write_sframe()</a></code> saves it as a <code>.sframe</code>
+file. <code><a href="validate_sframe.html">validate_sframe()</a></code> returns an <code>sframe_validation</code> diagnostic, and
+<code><a href="as_sframe.html">as_sframe()</a></code> recovers the validated instrument.</p>
 </div>
 
 <div class="section">
 <h3 id="plan">Plan<a class="anchor" aria-label="anchor" href="#plan"></a></h3>
 
 
-<p>In SurveyBuilder, the Plan mode. In code, <code>sframe_plan(x) &lt;- plan</code>,
-read back with <code><a href="sframe_plan.html">sframe_plan()</a></code>. <code><a href="sframe_sample_size_plan.html">sframe_sample_size_plan()</a></code> says how many
-responses the plan needs.</p>
+<p>In SurveyStudio, Plan, under Build. In SurveyBuilder, the Plan mode. In
+code, <code>sframe_plan(x) &lt;- plan</code>, read back with <code><a href="sframe_plan.html">sframe_plan()</a></code>.
+<code><a href="sframe_sample_size_plan.html">sframe_sample_size_plan()</a></code> says how many responses the plan needs.</p>
 </div>
 
 <div class="section">
 <h3 id="preview">Preview<a class="anchor" aria-label="anchor" href="#preview"></a></h3>
 
 
-<p>In SurveyStudio, the Preview screen. In code, <code><a href="preview_survey.html">preview_survey()</a></code>, which
-collects nothing, or <code><a href="run_survey.html">run_survey()</a></code> for a local Shiny survey.</p>
+<p>In SurveyStudio, Try it on the Design screen. In code, <code><a href="preview_survey.html">preview_survey()</a></code>,
+which collects nothing, or <code><a href="run_survey.html">run_survey()</a></code> for a local Shiny survey.</p>
 </div>
 
 <div class="section">
 <h3 id="collect">Collect<a class="anchor" aria-label="anchor" href="#collect"></a></h3>
 
 
-<p>In SurveyBuilder, Export survey. In code, <code><a href="export_survey.html">export_survey()</a></code> writes a
-standalone page, optionally saving answers to a Google Sheet through
-<code><a href="export_google_sheet.html">export_google_sheet()</a></code>. <code><a href="sframe_survey_ui.html">sframe_survey_ui()</a></code> and
-<code><a href="sframe_survey_server.html">sframe_survey_server()</a></code> put the survey inside your own Shiny app.</p>
+<p>In SurveyStudio, the Collect screen. In SurveyBuilder, Export survey. In
+code, <code><a href="export_survey.html">export_survey()</a></code> writes a standalone page, optionally saving
+answers to a Google Sheet through <code><a href="export_google_sheet.html">export_google_sheet()</a></code>.
+<code><a href="sframe_survey_ui.html">sframe_survey_ui()</a></code> and <code><a href="sframe_survey_server.html">sframe_survey_server()</a></code> put the survey inside
+your own Shiny app.</p>
 </div>
 
 <div class="section">
 <h3 id="responses">Responses<a class="anchor" aria-label="anchor" href="#responses"></a></h3>
 
 
-<p>In SurveyStudio, the Responses and Quality screens. In code,
-<code><a href="read_responses.html">read_responses()</a></code> or <code><a href="read_sheet_responses.html">read_sheet_responses()</a></code>, then
+<p>In SurveyStudio, the Responses and Quality screens, under Analyse. In
+code, <code><a href="read_responses.html">read_responses()</a></code> or <code><a href="read_sheet_responses.html">read_sheet_responses()</a></code>, then
 <code><a href="sframe_quality_results.html">sframe_quality_results()</a></code>. <code><a href="export_responses.html">export_responses()</a></code> writes them with labels
 for SPSS or Stata.</p>
 </div>
@@ -161,10 +166,11 @@ for SPSS or Stata.</p>
 <h3 id="analyse">Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a></h3>
 
 
-<p>In SurveyStudio, the Explore, Reliability and Analyse screens. In
-code, <code><a href="score_scales.html">score_scales()</a></code> and <code><a href="run_analysis_plan.html">run_analysis_plan()</a></code>, which runs every block of
-the plan, decision-analysis blocks included. The <code>_results</code> functions,
-such as <code><a href="sframe_reliability_results.html">sframe_reliability_results()</a></code>, run one analysis on its own.</p>
+<p>In SurveyStudio, the Explore, Reliability and validity, and Analyse
+screens. In code, <code><a href="score_scales.html">score_scales()</a></code> and <code><a href="run_analysis_plan.html">run_analysis_plan()</a></code>, which runs
+every research question of the plan, decision analyses included. The
+<code>_results</code> functions, such as <code><a href="sframe_reliability_results.html">sframe_reliability_results()</a></code>, run one
+analysis on its own.</p>
 </div>
 
 <div class="section">
@@ -179,16 +185,17 @@ such as <code><a href="sframe_reliability_results.html">sframe_reliability_resul
 <h3 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h3>
 
 
-<p>In SurveyStudio, the References screen. In code, <code><a href="sframe_reference.html">sframe_reference()</a></code> and
-<code><a href="sframe_add_references.html">sframe_add_references()</a></code>. The report lists each work once, at the end.</p>
+<p>In SurveyStudio, the References screen, under Record. In code,
+<code><a href="sframe_reference.html">sframe_reference()</a></code> and <code><a href="sframe_add_references.html">sframe_add_references()</a></code>. The report lists each
+work once, at the end.</p>
 </div>
 
 <div class="section">
 <h3 id="amendments">Amendments<a class="anchor" aria-label="anchor" href="#amendments"></a></h3>
 
 
-<p>In SurveyStudio, the Amendments screen. In code, <code><a href="amend_sframe.html">amend_sframe()</a></code>, read
-back with <code><a href="sframe_get_amendments.html">sframe_get_amendments()</a></code>.</p>
+<p>In SurveyStudio, the Amendments screen, under Record. In code,
+<code><a href="amend_sframe.html">amend_sframe()</a></code>, read back with <code><a href="sframe_get_amendments.html">sframe_get_amendments()</a></code>.</p>
 </div>
 
 <div class="section">

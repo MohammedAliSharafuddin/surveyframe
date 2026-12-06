@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -212,16 +213,16 @@ generate the Apps Script collector.</p>
 <h2 id="surveystudio-the-screens">SurveyStudio: the screens<a class="anchor" aria-label="anchor" href="#surveystudio-the-screens"></a>
 </h2>
 <p>SurveyStudio is a Shiny application, so it can run R. Its left
-navigation follows the study. Open Instrument comes first, then 5
-groups: Build (Design, Plan and Preview), Collect (Collect and
-Responses), Analyse (Quality, Explore, Reliability and Analyse), Report,
-and Record (References and Amendments). Design holds the SurveyBuilder,
-and Plan opens it in its Plan mode.</p>
-<p><img src="figures/gui-studio-responses.png" class="r-plt" alt="SurveyStudio's Responses screen. The left navigation lists the screens in their groups. The main panel has a CSV file chooser, respondent ID and submitted-at column fields, a strict column check, and help on loading responses collected elsewhere or from a Google Sheet." width="100%"></p>
+navigation follows the study. Open Questionnaire comes first, then 5
+groups: Build (Design and Plan), Collect (Collect and Responses),
+Analyse (Quality, Explore, Reliability and Analyse), Report, and Record
+(References and Amendments). Design holds the SurveyBuilder, and Plan
+opens it in its Plan mode.</p>
+<p><img src="figures/gui-studio-responses.png" class="r-plt" alt="SurveyStudio's Responses screen. The left navigation lists the screens in their groups. The main panel reads responses from a deployed Google Sheet, with fields for the sheet's ID or URL, its tab and the response ID and time columns, and below it loads a CSV file, with fields for the respondent ID and submitted-at columns and a strict column check." width="100%"></p>
 <p>Every change Studio records as an amendment goes through 1 dialog. It
-shows the scales, models and plan blocks the change touches, suggests
-the next version and says why (a design amendment moves the minor
-number, a pipeline amendment the patch number), then records it with
+shows the scales, models and research questions the change touches,
+suggests the next version and says why (a design amendment moves the
+minor number, a correction the patch number), then records it with
 <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code> or cancels. Studio opens it from 5 places: a
 save from Design of an instrument with a history, a revised
 <code>.sframe</code> imported on the Amendments screen, “Drop from
@@ -229,7 +230,7 @@ scale” under a result that flags an item, “Put back” for an item dropped
 in the session, and “Record as amendment” on Quality and Responses after
 removing bots or correcting data. Put back is a second amendment, so the
 history keeps both. The Amendments screen lists that history oldest
-first, with the date, tier, reason, what changed and the content hashes
+first, with the date, kind, reason, what changed and the content hashes
 before and after, and the status line gives the version and the count,
 such as “1.1.0, 2 amendments”. Exporting the amended instrument keeps
 the log inside the <code>.sframe</code> file, readable later with
@@ -259,9 +260,9 @@ again and report.</p>
 <span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".sframe"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_sframe.html">write_sframe</a></span><span class="op">(</span><span class="va">amended</span>, <span class="va">path</span><span class="op">)</span></span>
 <span><span class="va">rerun</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">responses</span>, <span class="fu"><a href="../reference/read_sframe.html">read_sframe</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code>render_report(read_sframe(path), d$responses)</code> then
-writes the report, whose Reproducibility block gives the version and the
-amendment list.</p>
+<p><code>render_report(read_sframe(path), d$responses, sections = "full")</code>
+then writes the full report, whose Reproducibility section gives the
+version and the amendment list.</p>
 <p>The References screen lists the works the instrument cites and adds
 more from pasted BibTeX, each with where the instrument cites it. Citing
 a source needs no amendment, and the references travel in the exported
@@ -269,25 +270,31 @@ a source needs no amendment, and the references travel in the exported
 the Report screen, type @ in an interpretation to cite one of them, and
 “Manage references” leads back here, so a report never cites a source
 the <code>.sframe</code> file does not record. A reference can be cited
-by a plan block’s hypotheses or by the study once they are written.</p>
-<p>The Preview screen renders the exact deployable survey, identical to
-the exported HTML.</p>
+by a research question’s hypotheses or by the study once they are
+written.</p>
+<p>Design’s canvas has 2 modes. Edit draws the selected question as
+respondents see it, beside its editor. Try it runs the whole survey,
+working, from the edits made so far, saved or not, with collection
+switched off: the page is the exported HTML, so limits, skip logic and
+pages behave as they will for respondents. Share this survey, in
+Design’s head, goes on to Collect.</p>
 <p>The Analyse screen runs the declared plan. It shows the plan
-read-only, with each block’s method, variables, declared hypotheses and,
-for a cross-tab, the percentages, and “Change plan” opens Plan, the only
-plan editor. When response data have been loaded, it calls
-<code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code> and shows a card for each research
-question: the APA result, the effect size, a formatted table and the
-chart, across the width of the screen. A plan changed once responses are
-loaded is a design amendment, so the save opens the amendment dialog
-with the changed blocks in the deviation report.</p>
+read-only, with each research question’s method, variables, declared
+hypotheses and, for a cross-tab, the percentages, and “Change plan”
+opens Plan, the only plan editor. When response data have been loaded,
+it calls <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code> and shows a card for each
+research question: the APA result, the effect size, a formatted table
+and the chart, across the width of the screen. A plan changed once
+responses are loaded is a design amendment, so the save opens the
+amendment dialog with the changed research questions in the deviation
+report.</p>
 <p>The Report screen produces the written report through
 <code><a href="../reference/render_report.html">render_report()</a></code>, in 4 tabs: Interpret (read each result and
 write what it means), Configure (the report’s options, including the
 reference style), Export report and Reproduce. A choice made in 1 tab
-stays when you switch to another, and “Download copy” beside the title
-saves the <code>.sframe</code> file. Its options include the codebook,
-quality, missing data, descriptives, reliability, the saved
+stays when you switch to another, and “Download .sframe” beside the
+title saves the <code>.sframe</code> file. Its options include the
+codebook, quality, missing data, descriptives, reliability, the saved
 analysis-plan results, and the model appendices. The per-question report
 produced by <code><a href="../reference/render_results.html">render_results()</a></code> in an R session is a separate
 route to a written report and is covered in the main vignette. The
@@ -322,10 +329,10 @@ exploration with filters.</li>
 <h2 id="rstudio-addins">RStudio Addins<a class="anchor" aria-label="anchor" href="#rstudio-addins"></a>
 </h2>
 <p>In RStudio, the same tools open from the <strong>Addins</strong> menu
-in the toolbar. The 4 commands are listed under
+in the toolbar. The 5 commands are listed under
 <strong>surveyframe:</strong> and are searchable by that prefix in the
 command palette. Each one needs the rstudioapi package.</p>
-<p><img src="figures/gui-rstudio-addins.png" class="r-plt" alt="The RStudio Addins menu filtered by the word surveyframe, listing 4 commands: Design an instrument, Open analysis workspace, Analyse an existing instrument, and Insert starter instrument."></p>
+<p><img src="figures/gui-rstudio-addins.png" class="r-plt" alt="The RStudio Addins menu, searched for sur, listing 5 commands under SURVEYFRAME: Try a demo, Build a new questionnaire, Open a questionnaire, Analyse a saved questionnaire, and Insert starter questionnaire."></p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -339,35 +346,48 @@ command palette. Each one needs the rstudioapi package.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>surveyframe: Design an instrument</td>
-<td>SurveyBuilder in the browser</td>
+<td>surveyframe: Try a demo</td>
+<td>SurveyStudio, on Design, with a demo’s questionnaire, plan and
+responses loaded</td>
+<td>RStudio alone, the demo chosen in a dialog</td>
+</tr>
+<tr class="even">
+<td>surveyframe: Build a new questionnaire</td>
+<td>SurveyStudio, on Design, with an empty questionnaire</td>
 <td>RStudio alone</td>
 </tr>
-<tr class="even">
-<td>surveyframe: Open analysis workspace</td>
-<td>SurveyStudio, on Open Instrument</td>
+<tr class="odd">
+<td>surveyframe: Open a questionnaire</td>
+<td>SurveyStudio, on Open Questionnaire</td>
 <td>RStudio alone, open a <code>.sframe</code> there</td>
 </tr>
-<tr class="odd">
-<td>surveyframe: Analyse an existing instrument</td>
-<td>SurveyStudio, on Responses, with the instrument loaded</td>
+<tr class="even">
+<td>surveyframe: Analyse a saved questionnaire</td>
+<td>SurveyStudio, on Responses, with the questionnaire loaded</td>
 <td>a <code>.sframe</code> file, chosen in a dialog</td>
 </tr>
-<tr class="even">
-<td>surveyframe: Insert starter instrument</td>
+<tr class="odd">
+<td>surveyframe: Insert starter questionnaire</td>
 <td>a template in the active R script, at the cursor</td>
 <td>an open R script</td>
 </tr>
 </tbody>
 </table>
-<p>The commands follow the workflow above:</p>
-<pre class="text"><code>Design an instrument -&gt; save .sframe -&gt; Analyse an existing instrument -&gt;
-upload responses -&gt; run the plan -&gt; export the report</code></pre>
-<p>The starter instrument holds a 5-point choice set, 3 items, 1 scale,
-and a reliability plan, and it validates as inserted. It ends with a
-commented <code><a href="../reference/write_sframe.html">write_sframe()</a></code> line for saving it. When a command
-has to stop, because RStudio is closed, the console has focus, or a file
-fails to load, it prints one message saying why and what to do next.</p>
+<p>The commands follow SurveyStudio’s 5 stages, Build, Collect, Analyse,
+Report and Record:</p>
+<pre class="text"><code>Build a new questionnaire -&gt; design and plan -&gt; save .sframe -&gt;
+Analyse a saved questionnaire -&gt; upload responses -&gt; run the plan -&gt;
+export the report</code></pre>
+<p>SurveyBuilder, the standalone builder, opens from the console with
+<code><a href="../reference/launch_builder.html">launch_builder()</a></code>.</p>
+<p>The starter questionnaire holds the study (a problem statement, 2
+objectives and the sampling plan), a 5-point set of answer options, a
+group question, 3 items, 1 scale, and 2 research questions, each naming
+the objective it serves: a reliability check and a comparison of the 2
+groups. It validates as inserted. It ends with a commented
+<code><a href="../reference/write_sframe.html">write_sframe()</a></code> line for saving it. When a command has to
+stop, because RStudio is closed, the console has focus, or a file fails
+to load, it prints one message saying why and what to do next.</p>
 </div>
 <div class="section level2">
 <h2 id="demo-launchers">Demo launchers<a class="anchor" aria-label="anchor" href="#demo-launchers"></a>
@@ -376,15 +396,15 @@ fails to load, it prints one message saying why and what to do next.</p>
 examples and vignettes leave browsers closed.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/launch_builder.html">launch_builder</a></span><span class="op">(</span>demo <span class="op">=</span> <span class="st">"input_types"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/launch_studio.html">launch_studio</a></span><span class="op">(</span>demo <span class="op">=</span> <span class="st">"input_types"</span>, screen <span class="op">=</span> <span class="st">"preview"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/launch_studio.html">launch_studio</a></span><span class="op">(</span>demo <span class="op">=</span> <span class="st">"input_types"</span>, screen <span class="op">=</span> <span class="st">"dashboard"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/launch_studio.html">launch_studio</a></span><span class="op">(</span>demo <span class="op">=</span> <span class="st">"first_survey"</span>, screen <span class="op">=</span> <span class="st">"preview"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/launch_studio.html">launch_studio</a></span><span class="op">(</span>demo <span class="op">=</span> <span class="st">"first_survey"</span>, screen <span class="op">=</span> <span class="st">"dashboard"</span><span class="op">)</span></span></code></pre></div>
 <p><code>launch_builder(demo = "input_types")</code> injects the demo
 state into a temporary copy of <code>survey_builder.html</code> and
 opens it, so the demo questions, scales, and analysis plan are visible
 at once.
-<code>launch_studio(demo = "input_types", screen = "preview")</code>
-opens the studio with an instrument and response data already loaded.
-Any name from <code><a href="../reference/sframe_list_demos.html">sframe_list_demos()</a></code> works as
+<code>launch_studio(demo = "first_survey", screen = "preview")</code>
+opens the studio with a short instrument and its response data already
+loaded. Any name from <code><a href="../reference/sframe_list_demos.html">sframe_list_demos()</a></code> works as
 <code>demo</code>. Setting <code>screen = "dashboard"</code> opens the
 Explore screen with the same demo data.</p>
 </div>
@@ -410,7 +430,7 @@ Response exploration and plan execution belong in SurveyStudio.</p>
 <p>SurveyStudio reads the objects passed by
 <code><a href="../reference/launch_studio.html">launch_studio()</a></code>. With response data present,
 <code>screen = "auto"</code> opens Explore. With an instrument alone it
-opens Preview, and with neither it opens Open Instrument.
+opens Design in Try it, and with neither it opens Open Questionnaire.
 <code>screen = "analysis"</code> opens the Analyse screen
 explicitly.</p>
 </div>
@@ -427,7 +447,7 @@ explicitly.</p>
 <p>Use the Explore screen after data collection to explore responses.
 Each filter takes the question’s label and choice labels, and the date
 range follows <code>submitted_at</code>.</p>
-<p><img src="figures/gui-dashboard.png" class="r-plt" alt="SurveyStudio's Explore screen on its Overview tab: 3 filters named by their questions and a date range on submitted_at, tiles for 120 responses, 120 filtered responses, 19 items, 2 scales, 1 check and the date range, and the instrument summary." width="100%"></p>
+<p><img src="figures/gui-dashboard.png" class="r-plt" alt="SurveyStudio's Explore screen on its Overview tab: 3 filters named by their questions and a date range on submitted_at, tiles for 120 responses, 120 filtered responses, 22 items, 2 scales, 1 check and the date range, and the questionnaire summary." width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="known-limitations">Known limitations<a class="anchor" aria-label="anchor" href="#known-limitations"></a>

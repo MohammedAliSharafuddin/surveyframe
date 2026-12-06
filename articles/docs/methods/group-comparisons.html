@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -128,7 +129,7 @@
 <p><a href="../../docs.html">Documentation</a> / <a href="../../docs.html#methods">Methods</a></p>
 <p>These methods test whether an outcome differs between 2 or more
 groups of respondents.</p>
-<p><strong>Assumptions.</strong> Use responses from independent
+<p><strong>Assumptions:</strong> use responses from independent
 respondents. The t-test and ANOVA assume a roughly normal outcome in
 each group and similar spread, the rank-based tests do not. ANCOVA adds
 a straight-line relation with the covariate.</p>
@@ -142,19 +143,19 @@ responses.</p>
 <h2 id="independent-samples-t-test">Independent samples t-test<a class="anchor" aria-label="anchor" href="#independent-samples-t-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/t_test_ind.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Independent samples t-test research question, from the two_group demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
+<img src="../../../docs/methods/t_test_ind.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Independent samples t-test research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
 Analysis Plan dialog for a Independent samples t-test research question,
-from the <code>two_group</code> demo.</div>
+from the <code>first_survey</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1.</strong> Do in-person and online attendees reach a
-different number of sessions? <strong>Null hypothesis (H0):</strong>
-Mean sessions attended do not differ between in-person and online
-attendees. <strong>Alternative hypothesis (H1):</strong> Mean sessions
-attended differ between in-person and online attendees. <strong>Planned
-decision rule:</strong> Reject H0 if p &lt; .05, and report the effect
-size with its 95% confidence interval.</p>
+<p><strong>RQ3:</strong> Do first-time and returning attendees differ in
+age? <strong>Null hypothesis (H0):</strong> Mean age does not differ
+between first-time and returning attendees. <strong>Alternative
+hypothesis (H1):</strong> Mean age differs between first-time and
+returning attendees. <strong>Planned decision rule:</strong> Reject H0
+if p &lt; .05, and report the effect size with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -173,7 +174,7 @@ the <code>two_group</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ2.</strong> Do in-person and online attendees differ in
+<p><strong>RQ2:</strong> Do in-person and online attendees differ in
 sessions attended, without assuming normality? <strong>Null hypothesis
 (H0):</strong> The distribution of sessions attended is the same for
 both formats. <strong>Alternative hypothesis (H1):</strong> Sessions
@@ -199,7 +200,7 @@ Analysis Plan dialog for a One-way ANOVA research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1.</strong> Do the 3 attendee roles differ in sessions
+<p><strong>RQ1:</strong> Do the 3 attendee roles differ in sessions
 attended? <strong>Null hypothesis (H0):</strong> Mean sessions attended
 are equal across the 3 roles. <strong>Alternative hypothesis
 (H1):</strong> Mean sessions attended differ for at least 1 role.
@@ -226,7 +227,7 @@ the <code>multi_group</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ2.</strong> Do the 3 attendee roles differ in sessions
+<p><strong>RQ2:</strong> Do the 3 attendee roles differ in sessions
 attended according to a Kruskal-Wallis test? <strong>Null hypothesis
 (H0):</strong> Sessions attended have the same distribution across
 roles. <strong>Alternative hypothesis (H1):</strong> Sessions attended
@@ -252,7 +253,7 @@ Analysis Plan dialog for a Two-way ANOVA research question, from the
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ3.</strong> Do role and format both matter? <strong>Null
+<p><strong>RQ3:</strong> Do role and format both matter? <strong>Null
 hypothesis (H0):</strong> Neither role, format nor their interaction
 affects sessions attended. <strong>Alternative hypothesis (H1):</strong>
 Role, format or their interaction affects sessions attended.
@@ -277,7 +278,7 @@ question, from the <code>multi_group</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ4.</strong> Does the role difference survive adjusting for
+<p><strong>RQ4:</strong> Does the role difference survive adjusting for
 age? <strong>Null hypothesis (H0):</strong> Adjusted for age, mean
 sessions attended are equal across roles. <strong>Alternative hypothesis
 (H1):</strong> Adjusted for age, mean sessions attended differ for at

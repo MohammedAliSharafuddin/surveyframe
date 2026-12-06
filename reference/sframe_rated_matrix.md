@@ -27,9 +27,9 @@ sframe_rated_matrix(data, instrument, items, statistic = c("mean", "median"))
   Character vector of `"matrix"` item ids, one per criterion, in the
   intended criterion order. Every item must declare the same
   `matrix_items` (the alternatives) in the same order. When a decision
-  block also collects weights through a `weights_item` whose criterion
-  names differ from these ids, the items pair with its criteria in this
-  order, and the result notes each pairing.
+  research question also collects weights through a `weights_item` whose
+  criterion names differ from these ids, the items pair with its
+  criteria in this order, and the result notes each pairing.
 
 - statistic:
 

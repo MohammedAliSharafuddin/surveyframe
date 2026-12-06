@@ -63,6 +63,7 @@ unique id within the instrument it is added to."><meta property="og:image" conte
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -147,7 +148,14 @@ respondent.</p></dd>
 
 <dt id="arg-required">required<a class="anchor" aria-label="anchor" href="#arg-required"></a></dt>
 <dd><p>Logical. Whether the respondent must answer this item.
-Defaults to <code>FALSE</code>.</p></dd>
+Defaults to <code>FALSE</code>. A <code>text</code> or <code>textarea</code> answer of only spaces or line
+breaks counts as unanswered, on the survey page and in the Shiny module,
+and an answer with text in it is stored as typed, spaces included. A
+<code>text</code> or <code>textarea</code> answer, and the text typed for "Other, please
+specify", is capped at 50,000 characters on the survey page and in the
+Shiny module, because a Google Sheets cell holds no more. A longer paste
+is cut in the form, where the respondent sees it, rather than later in
+the Sheet.</p></dd>
 
 
 <dt id="arg-choice-set">choice_set<a class="anchor" aria-label="anchor" href="#arg-choice-set"></a></dt>
@@ -183,7 +191,11 @@ At least 2 entries, all distinct. A <code>"saaty"</code> pairwise item renders
 <code>n(n-1)/2</code> unordered pair rows, an <code>"influence"</code> item renders <code>n(n-1)</code>
 ordered rows, and a <code>"criteria_weight"</code> item renders one numeric input
 per entry. An advisory warning is raised above 7 items (<code>"saaty"</code>) or 6
-(<code>"influence"</code>), and above 10 the item is rejected.</p></dd>
+(<code>"influence"</code>), and above 10 the item is rejected. For a <code>"saaty"</code>
+item the reason is the consistency ratio: the random index table ends
+at 10 criteria (R. W. Saaty, 1987, p. 171), and R. W. Saaty (1987,
+p. 172) advises comparing fewer than 10 elements, so that each priority stays
+above about 10% and small errors do not change the order.</p></dd>
 
 
 <dt id="arg-comparison-scale">comparison_scale<a class="anchor" aria-label="anchor" href="#arg-comparison-scale"></a></dt>
@@ -194,11 +206,19 @@ influence scale used by DEMATEL.</p></dd>
 
 
 <dt id="arg-slider-min">slider_min<a class="anchor" aria-label="anchor" href="#arg-slider-min"></a></dt>
-<dd><p>Numeric or NULL. Minimum value for <code>"slider"</code> type.</p></dd>
+<dd><p>Numeric or NULL. The lowest accepted value for a
+<code>"slider"</code> or <code>"numeric"</code> question. A slider starts at this value. On a
+numeric question the respondent page refuses a lower answer, and
+<code><a href="sframe_quality_results.html">sframe_quality_results()</a></code> flags one that arrives anyway, for example in
+responses collected elsewhere. Either limit may be given alone. The
+names keep the slider_ prefix for both types, so files written earlier
+read the same.</p></dd>
 
 
 <dt id="arg-slider-max">slider_max<a class="anchor" aria-label="anchor" href="#arg-slider-max"></a></dt>
-<dd><p>Numeric or NULL. Maximum value for <code>"slider"</code> type.</p></dd>
+<dd><p>Numeric or NULL. The highest accepted value for a
+<code>"slider"</code> or <code>"numeric"</code> question, enforced in the same way. When both
+limits are given, <code>slider_min</code> has to be below <code>slider_max</code>.</p></dd>
 
 
 <dt id="arg-slider-step">slider_step<a class="anchor" aria-label="anchor" href="#arg-slider-step"></a></dt>
@@ -243,6 +263,7 @@ influence scale used by DEMATEL.</p></dd>
 <code><a href="launch_builder.html">launch_builder()</a></code>,
 <code><a href="read_sframe.html">read_sframe()</a></code>,
 <code><a href="sframe_attention_check.html">sframe_attention_check()</a></code>,
+<code><a href="sframe_author.html">sframe_author()</a></code>,
 <code><a href="sframe_branch.html">sframe_branch()</a></code>,
 <code><a href="sframe_choice_set.html">sframe_choice_set()</a></code>,
 <code><a href="sframe_conjoint_design.html">sframe_conjoint_design()</a></code>,

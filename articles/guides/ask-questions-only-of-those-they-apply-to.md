@@ -14,8 +14,8 @@ them, to separate a skipped question from a missing answer.
 2.  On **Design**, select the question that depends on an earlier answer
     and open **Add Branching Rule**. Choose the controlling question,
     the condition and whether the question is shown or hidden.
-3.  On **Preview**, answer the first question in different ways to see
-    the dependent question appear.
+3.  On **Design**, choose **Try it** and answer the first question in
+    different ways to see the dependent question appear.
 4.  In the data, a question skipped by a rule is left blank as
     structural, separate from a missing answer.
 
@@ -32,8 +32,9 @@ results <- run_analysis_plan(d$responses, d$instrument)
 
 | Research question | Method | What the report gives |
 |----|----|----|
-| Who attended, and in what proportions? | Frequencies and percentages | The APA 7 sentence and a table, with a chart where the method has one |
+| What share of attendees came in each role? | Frequencies and percentages | The APA 7 sentence and a table, with a chart where the method has one |
 | Among those asked, how many sessions did they attend? | Descriptive statistics | The APA 7 sentence and a table, with a chart where the method has one |
+| How many of those asked left a question unanswered? | Missing-data summary | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as
 demonstration data.

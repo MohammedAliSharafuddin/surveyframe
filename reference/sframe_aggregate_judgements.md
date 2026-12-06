@@ -5,7 +5,10 @@ element-wise geometric mean is the standard choice for reciprocal AHP
 matrices, because it is the only mean that preserves reciprocity: the
 arithmetic mean of `m[a, b]` and the arithmetic mean of `m[b, a]` are
 not reciprocals of each other. DEMATEL matrices are not reciprocal, so
-they aggregate arithmetically.
+they aggregate arithmetically. Averaging reciprocal matrices
+arithmetically signals a warning of class `sframe_design_warning` and
+records it in `note`, because the result is no longer reciprocal and AHP
+weights refuse it.
 
 ## Usage
 
@@ -36,9 +39,10 @@ sframe_aggregate_judgements(
 
 ## Value
 
-A list with `matrix`, `method`, `n_respondents`, `n_dropped`,
-`n_dropped_consistency` and `consistency` (the per-respondent CR
-distribution, or `NULL` for a non-reciprocal set).
+A list with `matrix`, `method`, `note` (the reciprocity warning or
+`NULL`), `n_respondents`, `n_dropped`, `n_dropped_consistency` and
+`consistency` (the per-respondent CR distribution, or `NULL` for a
+non-reciprocal set).
 
 ## See also
 

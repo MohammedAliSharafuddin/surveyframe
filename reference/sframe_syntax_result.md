@@ -20,11 +20,12 @@ sframe_syntax_result(x, which = NULL, data_expr = "scored", header = FALSE)
 
   An `sframe_analysis_results` object from
   [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md),
-  or one block's result from it.
+  or one research question's result from it.
 
 - which:
 
-  Character or NULL. One block id, when `x` holds more than 1 block.
+  Character or NULL. One research question id, when `x` holds more than
+  1 research question.
 
 - data_expr:
 
@@ -40,7 +41,7 @@ sframe_syntax_result(x, which = NULL, data_expr = "scored", header = FALSE)
 ## Value
 
 A character vector of R code lines, or `NULL` for a method this does not
-cover. For more than 1 block, a named list of such vectors.
+cover. For more than 1 research question, a named list of such vectors.
 
 ## Details
 

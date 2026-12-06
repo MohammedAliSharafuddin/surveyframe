@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -128,7 +129,7 @@
 <p><a href="../../docs.html">Documentation</a> / <a href="../../docs.html#methods">Methods</a></p>
 <p>These methods describe who answered what, how complete the answers
 are, and which responses the quality checks flag.</p>
-<p><strong>Assumptions.</strong> None beyond the data: these describe,
+<p><strong>Assumptions:</strong> none beyond the data: these describe,
 they do not test.</p>
 <p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
 a research question and choose the method. Set the answers to describe.
@@ -144,7 +145,8 @@ question, from the <code>first_survey</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1.</strong> Who came to the event?</p>
+<p><strong>RQ1:</strong> What share of attendees came for the first
+time?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -159,7 +161,7 @@ from the <code>first_survey</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ2.</strong> How old are attendees?</p>
+<p><strong>RQ2:</strong> How old are attendees?</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -168,15 +170,16 @@ method has one, each titled with the research question.</p>
 <h2 id="missing-data-summary">Missing-data summary<a class="anchor" aria-label="anchor" href="#missing-data-summary"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/missing_data.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Missing-data summary research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
+<img src="../../../docs/methods/missing_data.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Missing-data summary research question, from the branching demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
 Analysis Plan dialog for a Missing-data summary research question, from
-the <code>first_survey</code> demo.</div>
+the <code>branching</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ3.</strong> How complete is the data? <strong>Planned
-decision rule:</strong> Treat a question with more than 10% missing
-answers as a problem to report.</p>
+<p><strong>RQ3:</strong> How many of those asked left a question
+unanswered? <strong>Planned decision rule:</strong> Report a question as
+a problem when more than 10% of the respondents it was shown to left it
+unanswered.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -191,9 +194,12 @@ from the <code>first_survey</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ4.</strong> Are there inattentive responses?
-<strong>Planned decision rule:</strong> Flag a response as inattentive
-when it fails the quality checks, and report the count.</p>
+<p><strong>RQ4:</strong> Which respondents does the plan exclude, and
+why? <strong>Planned decision rule:</strong> Exclude a respondent who
+took less than a third of the median time, left more than 20% of the
+questions shown unanswered, or sent an earlier respondent’s answers
+again within an hour (the later copy). A failed attention check is
+reported and excludes no one on its own.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>

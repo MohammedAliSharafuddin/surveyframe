@@ -32,11 +32,16 @@ sframe_validity_results(
   that construct's item-level responses. When supplied, `htmt` is the
   Henseler heterotrait-monotrait ratio: the mean absolute
   heterotrait-heteromethod correlation over the geometric mean of the 2
-  constructs' mean absolute monotrait-heteromethod correlations.
-  Constructs with a single item have no monotrait correlations, so their
-  HTMT entries are `NA`. Without this argument, `htmt` falls back to the
-  absolute inter-construct correlation matrix from `construct_scores`
-  (the pre-0.3.4 behaviour). The `htmt_method` element records which was
+  constructs' mean absolute monotrait-heteromethod correlations
+  (Henseler, Ringle & Sarstedt, 2015). The correlations are pairwise,
+  each from the respondents who answered both items. This is the
+  original, arithmetic HTMT, which `semTools::htmt()` gives with
+  `htmt2 = FALSE`. Its default, HTMT2 (Roemer, Schuberth & Henseler,
+  2021), takes geometric means and gives lower values. Constructs with a
+  single item have no monotrait correlations, so their HTMT entries are
+  `NA`. Without this argument, `htmt` falls back to the absolute
+  inter-construct correlation matrix from `construct_scores` (the
+  pre-0.3.4 behaviour). The `htmt_method` element records which was
   computed.
 
 ## Value

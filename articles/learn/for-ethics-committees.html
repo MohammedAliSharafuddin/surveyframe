@@ -17,8 +17,8 @@
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Reviewing survey studies for an ethics committee: surveyframe">
-<meta name="description" content="Guidance for ethics committees: review the proposed questionnaire and study plan before collection, identify the submitted instrument version, then review the completed report and its recorded changes.">
-<meta property="og:description" content="Guidance for ethics committees: review the proposed questionnaire and study plan before collection, identify the submitted instrument version, then review the completed report and its recorded changes.">
+<meta name="description" content="Guidance for ethics committees: review the proposed questionnaire and study plan before collection, identify the submitted questionnaire version, then review the completed report and its recorded changes.">
+<meta property="og:description" content="Guidance for ethics committees: review the proposed questionnaire and study plan before collection, identify the submitted questionnaire version, then review the completed report and its recorded changes.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -133,17 +134,13 @@ changes afterwards.</p>
 <h2 id="before-collection-the-proposed-study">Before collection: the proposed study<a class="anchor" aria-label="anchor" href="#before-collection-the-proposed-study"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>
-<strong>Ask for the pre-analysis plan and the <code>.sframe</code>
-file.</strong> The plan sets out the study, the participant information,
-the questionnaire and the planned analyses.</li>
-<li>
-<strong>Review the questionnaire.</strong> The plan lists every
-question and the participant information. The researcher can also send
-the survey web page as a preview, so you see it as respondents
-will.</li>
-<li>
-<strong>Identify the submitted version.</strong> The plan names the
+<li>Ask for the pre-analysis plan and the <code>.sframe</code> file. The
+plan sets out the study, the participant information, the questionnaire
+and the planned analyses.</li>
+<li>Review the questionnaire. The plan lists every question and the
+participant information. The researcher can also send the survey web
+page as a preview, so you see it as respondents will.</li>
+<li>Identify the submitted version. The plan names the
 <code>.sframe</code> file’s hash. Keep the file and the plan you
 approved with your decision.</li>
 </ol>
@@ -152,15 +149,15 @@ approved with your decision.</li>
 <h2 id="after-the-study-the-completed-report">After the study: the completed report<a class="anchor" aria-label="anchor" href="#after-the-study-the-completed-report"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>
-<strong>Check the version analysed.</strong> The report’s Provenance
-section names the questionnaire’s hash. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code>
+<li>Check the version analysed. The top of the report gives the first 8
+characters of the questionnaire’s hash, and the full report’s Provenance
+section gives the whole hash. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code>
 file</a> to see whether it matches the version you approved.</li>
-<li>
-<strong>Review the recorded changes.</strong> The Reproducibility
-section lists each amendment the researcher recorded, with its reason
-and date. Compare it with the version you approved to see what was
-disclosed.</li>
+<li>Review the recorded changes. The full report’s Reproducibility
+section (<code>sections = "full"</code>, or Full in SurveyStudio’s
+Sections choice) lists each amendment the researcher recorded, with its
+reason and date. Compare it with the version you approved to see what
+was recorded.</li>
 </ol>
 </div>
 <div class="section level2">

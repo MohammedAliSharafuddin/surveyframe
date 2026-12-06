@@ -1,6 +1,6 @@
 # Read an instrument's amendment log
 
-Returns the disclosed-amendment history recorded by
+Returns the amendment history recorded by
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md) as
 a data frame, one row per amendment in the order they were recorded.
 

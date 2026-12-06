@@ -20,8 +20,8 @@ A data frame, with the columns listed above for the class given.
 
 - `sframe_validation`: one row per problem, with `check` and `problem`.
 
-- `sframe_analysis_results`: one row per block, with `block`,
-  `research_question`, `method` and `apa`.
+- `sframe_analysis_results`: one row per research question, with
+  `block`, `research_question`, `method` and `apa`.
 
 - `sframe_reliability_report`: one row per scale, with `scale_id`,
   `label`, `n_items`, `n`, `alpha` and `omega`.

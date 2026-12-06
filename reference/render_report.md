@@ -1,12 +1,12 @@
 # Render a reproducible survey report
 
-Generates an HTML report that includes the instrument codebook, data
-quality summary, reliability diagnostics and analysis-plan content.
-Quarto is the report engine. Without Quarto, surveyframe writes a short
-plain results page with the numbers, tables, charts and APA result
-lines, under a banner that links to the Quarto installation page. That
-page gets no new features and is not promised to match the Quarto
-report.
+Writes the study's report as HTML, Word, PDF or OpenDocument: the study,
+data quality, descriptives, reliability and validity, the result of each
+research question, the codebook and the references, with a record of the
+files it was made from. Quarto is the report engine. Where Quarto is not
+installed yet, surveyframe still writes a plain results page with the
+numbers, tables, charts and APA result lines, under a banner that links
+to the Quarto installation page; the full report needs Quarto.
 
 ## Usage
 
@@ -17,13 +17,18 @@ render_report(
   output_file = NULL,
   output_path = NULL,
   format = c("html", "pdf", "docx", "odt", "qmd"),
-  include_quality = TRUE,
-  include_reliability = TRUE,
-  include_codebook = TRUE,
-  include_missing = TRUE,
-  include_descriptives = TRUE,
-  include_analysis = TRUE,
-  include_models = TRUE,
+  include_quality = NULL,
+  include_reliability = NULL,
+  include_codebook = NULL,
+  include_missing = NULL,
+  include_descriptives = NULL,
+  include_analysis = NULL,
+  include_models = NULL,
+  include_study = NULL,
+  include_distributions = NULL,
+  include_references = NULL,
+  include_provenance = NULL,
+  include_reproducibility = NULL,
   plot_palette = c("web", "print"),
   interpretations = NULL,
   show_code = TRUE,
@@ -33,7 +38,8 @@ render_report(
   authors = NULL,
   figures = getOption("surveyframe.figures"),
   figure_dir = NULL,
-  open = interactive()
+  open = interactive(),
+  sections = getOption("surveyframe.report_sections", "standard")
 )
 ```
 
@@ -52,9 +58,10 @@ render_report(
   information, the questionnaire in order with its branching in words,
   the scales and their scoring, each research question with its
   hypotheses, method in words, reference, variables, significance level
-  and decision rule, the models and amendments, the references and a
-  section, "To complete before submission", that prompts for what a
-  preregistration asks and the instrument does not hold. Quarto writes
+  and decision rule, the models and amendments, and the references. It
+  states only what was planned: what a preregistration also asks for and
+  the instrument does not hold is named in a message, and listed on
+  SurveyStudio's Report screen under Before you register. Quarto writes
   it in every format, and the built-in engine writes a plain HTML
   version.
 
@@ -75,9 +82,9 @@ render_report(
   and OpenDocument go through Quarto, styled by bundled APA 7 reference
   documents (Times New Roman 12, double spacing, APA headings), and stop
   with a message when Quarto is not found. PDF goes through Quarto and
-  LaTeX when a LaTeX engine is found (TinyTeX, or xelatex, lualatex or
-  pdflatex on the PATH), through the Typst Quarto bundles otherwise, and
-  without Quarto prints the built-in HTML page through
+  LaTeX when a LaTeX engine is found (TinyTeX, or xelatex or lualatex on
+  the PATH), through the Typst Quarto bundles otherwise, and without
+  Quarto prints the built-in HTML page through
   [`pagedown::chrome_print()`](https://rdrr.io/pkg/pagedown/man/chrome_print.html),
   which needs the pagedown package (in Suggests) and a local Chrome or
   Chromium. The returned path's `"converter"` attribute names the route:
@@ -94,39 +101,76 @@ render_report(
 
 - include_quality:
 
-  Logical. Whether to include the data quality report. Requires `data`.
-  Defaults to `TRUE`.
+  Logical or NULL. Whether to include the data quality report. Requires
+  `data`. `NULL` (default) follows `sections`: off in standard, on in
+  full.
 
 - include_reliability:
 
-  Logical. Whether to include reliability diagnostics. Requires `data`.
-  Defaults to `TRUE`.
+  Logical or NULL. Whether to include reliability diagnostics. Requires
+  `data`. `NULL` (default): on.
 
 - include_codebook:
 
-  Logical. Whether to include the instrument codebook. Defaults to
-  `TRUE`.
+  Logical or NULL. Whether to include the instrument codebook. `NULL`
+  (default) follows `sections`.
 
 - include_missing:
 
-  Logical. Whether to include the missing-data report. Requires `data`.
-  Defaults to `TRUE`.
+  Logical or NULL. Whether to include the missing-data report. Requires
+  `data`. `NULL` (default) follows `sections`.
 
 - include_descriptives:
 
-  Logical. Whether to include descriptive statistics. Requires `data`.
-  Defaults to `TRUE`.
+  Logical or NULL. Whether to include descriptive statistics. Requires
+  `data`. `NULL` (default): on. In standard, the table leaves out the
+  items a descriptive or frequency research question already reports,
+  and names those research questions; when nothing is left the section
+  is left out.
 
 - include_analysis:
 
-  Logical. Whether to include analysis-plan results when `data` are
-  supplied and the instrument has an `analysis_plan`. Defaults to
-  `TRUE`.
+  Logical or NULL. Whether to include analysis-plan results when `data`
+  are supplied and the instrument has an `analysis_plan`. `NULL`
+  (default): on.
 
 - include_models:
 
-  Logical. Whether to include saved model JSON and generated syntax
-  blocks. Defaults to `TRUE`.
+  Logical or NULL. Whether to include saved model JSON and generated
+  syntax. `NULL` (default) follows `sections`.
+
+- include_study:
+
+  Logical or NULL. Whether to open the report with the study: its
+  problem, the sample, and its objectives with the research questions
+  that serve them. `NULL` (default) follows `include_analysis` when that
+  is set, and is on otherwise.
+
+- include_distributions:
+
+  Logical or NULL. Whether to include the response distribution charts.
+  Requires `data`. `NULL` (default) follows `sections`, and is off when
+  `include_descriptives` is `FALSE`.
+
+- include_references:
+
+  Logical or NULL. Whether to list the references cited at the end of
+  the main text. Citations in the text stay. `NULL` (default): on.
+
+- include_provenance:
+
+  Logical or NULL. Whether to include the provenance appendix: the
+  hashes of the instrument, the responses and the results record. `NULL`
+  (default) follows `sections`, except for `format = "qmd"`: a report
+  source folder always has it, since it says there whether the numbers
+  still match. The top of every report gives the instrument's short hash
+  either way.
+
+- include_reproducibility:
+
+  Logical or NULL. Whether to include the reproducibility appendix: the
+  instrument version and hash, the engine, the analysis seed and the
+  amendments. `NULL` (default) follows `sections`.
 
 - plot_palette:
 
@@ -137,23 +181,23 @@ render_report(
 
 - interpretations:
 
-  Named list or NULL. Written interpretations keyed by analysis-plan
-  block id, added after the results are known. Each block's section
-  prints the hypotheses and planned decision rule it declared before its
-  result, with or without an entry. An entry prints after the result
-  under "Interpretation (written after the results)", in place of any
-  interpretation the block holds. Interpretations are report content
-  only and are never written into the instrument.
+  Named list or NULL. Written interpretations keyed by research question
+  id, added after the results are known. Each research question's
+  section prints the hypotheses and planned decision rule it declared
+  before its result, with or without an entry. An entry prints after the
+  result and its chart, as a paragraph with no label, in place of any
+  interpretation the research question holds. Interpretations are report
+  content only and are never written into the instrument.
 
 - show_code:
 
-  Logical. Whether each result carries a folded "Show R code" block with
-  the statistical call that produced it, built by
+  Logical. Whether each result carries a folded "Show R code" section
+  with the statistical call that produced it, built by
   [`sframe_syntax_result()`](https://surveyframe.org/reference/sframe_syntax_result.md)
   from the same resolved specification the analysis ran. Defaults to
   `TRUE`. A method
   [`sframe_syntax_result()`](https://surveyframe.org/reference/sframe_syntax_result.md)
-  does not cover shows no block.
+  does not cover shows no such section.
 
 - references:
 
@@ -215,6 +259,17 @@ render_report(
   Defaults to `TRUE` in an interactive session and `FALSE` in a script.
   Nothing opens during a knitr or Quarto render.
 
+- sections:
+
+  `"standard"` (default) or `"full"`: which sections a report has when
+  their `include_*` argument is left `NULL`. Standard is the report a
+  student writes: the study, descriptives, reliability and validity, the
+  results and the references. Full adds the quality and missing-data
+  reports, the response distributions, the codebook, the saved models,
+  and the provenance and reproducibility appendices. An `include_*`
+  argument set to `TRUE` or `FALSE` overrides either. The option
+  `surveyframe.report_sections` sets the default for a session.
+
 ## Value
 
 The output file path, invisibly.
@@ -274,9 +329,10 @@ the same values give the same hash in any file format.
 The Quarto report cites in text, author and year, and lists every work
 it cites once, in a References section at the end, formatted by pandoc's
 citation processor in the chosen style. That covers the methods' own
-references, the sources the instrument cites for its items, scales, plan
-blocks and models, and `references`. The built-in HTML engine, used when
-Quarto is unavailable, lists the methods' references the same way.
+references, the sources the instrument cites for its items, scales,
+research questions and models, and `references`. The built-in HTML
+engine, used when Quarto is unavailable, lists the methods' references
+the same way.
 
 ## See also
 
@@ -289,6 +345,9 @@ Other Report functions:
 [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
+[`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),
+[`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md),
 [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md),
 [`sframe_reports`](https://surveyframe.org/reference/sframe_reports.md),
 [`sframe_save_figures()`](https://surveyframe.org/reference/sframe_save_figures.md),

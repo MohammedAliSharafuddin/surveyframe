@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -252,9 +253,9 @@ influence for a regression.</p>
 <div class="section level2">
 <h2 id="define-the-plan">Define the plan<a class="anchor" aria-label="anchor" href="#define-the-plan"></a>
 </h2>
-<p>Each block binds a research question to a technique and to the
-variables that fill each role. A correlation expects <code>x</code> and
-<code>y</code>. A regression expects <code>predictors</code> and a
+<p>Each entry binds a research question to a method and to the variables
+named in its <code>roles</code>. A correlation expects <code>x</code>
+and <code>y</code>. A regression expects <code>predictors</code> and a
 <code>dependent</code> variable. A group comparison expects a
 <code>group</code> and an <code>outcome</code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -285,9 +286,9 @@ variables that fill each role. A correlation expects <code>x</code> and
 <span><span class="fu">results_table</span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <p>Pass <code>plots = TRUE</code> to attach a brand-styled
 <code>ggplot2</code> chart to each result that supports one
-(descriptive, correlation, chi-square, and regression blocks). The chart
-sits in <code>$plot</code> alongside the existing <code>$table</code>
-and <code>$apa</code> elements.</p>
+(descriptive, correlation, chi-square, and regression analyses). The
+chart sits in <code>$plot</code> alongside the existing
+<code>$table</code> and <code>$apa</code> elements.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instr</span>, plots <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">results_plots</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>

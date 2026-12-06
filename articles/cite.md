@@ -5,8 +5,8 @@ If surveyframe helped your research, please cite it. In R,
 
 ## APA 7
 
-Sharafuddin, M. A. (2026). *surveyframe: Survey instrument workflows* (R
-package version 0.4.3) \[Computer software\].
+Sharafuddin, M. A. (2026). *surveyframe: Design, plan, seal and report
+questionnaire studies* (R package version 0.4.3) \[Computer software\].
 <https://doi.org/10.32614/CRAN.package.surveyframe>
 
 ## BibTeX

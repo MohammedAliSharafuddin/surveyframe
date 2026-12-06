@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -121,18 +122,21 @@
 
     
     
-<p>A study in surveyframe passes through 5 stages: design the
-questionnaire and its analysis plan, collect the answers, check them,
-run the planned analyses, and write the report. This page runs each
-stage in R. The <code>.sframe</code> file it writes opens in
-SurveyStudio too, so a study can move between the 2.</p>
+<p>A study in surveyframe passes through 5 stages, the same 5 that
+SurveyStudio’s left menu lists. Build writes the questionnaire and its
+analysis plan, Collect gathers the answers, Analyse checks them and runs
+the plan, Report writes the APA 7 report, and Record keeps the
+references and every amendment. This page runs each stage in R. The
+<code>.sframe</code> file it writes opens in SurveyStudio too, so a
+study can move between the 2. This page is for readers who keep their
+analysis in R scripts.</p>
 <p>The examples use the <code>paired</code> demo, a training evaluation
 measured before and after. Its data is demonstration data, not collected
 from participants, and every output made from it says so.</p>
 <p>For a guided tour at the R console, run
 <code>demo("tour", package = "surveyframe")</code>. The
-<code>verify</code> guided tour seals an instrument, changes a copy and
-shows the integrity check with
+<code>verify</code> guided tour saves an instrument with its hash,
+changes a copy and shows the integrity check with
 <code>demo("verify", package = "surveyframe")</code>.</p>
 <div class="section level2">
 <h2 id="open-a-study">Open a study<a class="anchor" aria-label="anchor" href="#open-a-study"></a>
@@ -146,60 +150,93 @@ shows the integrity check with
 <code class="sourceCode R"><span><span class="va">ins</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_sframe.html">read_sframe</a></span><span class="op">(</span><span class="st">"my_study.sframe"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="design">1. Design<a class="anchor" aria-label="anchor" href="#design"></a>
+<h2 id="build">1. Build<a class="anchor" aria-label="anchor" href="#build"></a>
 </h2>
+<div class="section level3">
+<h3 id="design-the-questionnaire">Design the questionnaire<a class="anchor" aria-label="anchor" href="#design-the-questionnaire"></a>
+</h3>
 <p>The parts are built with <code><a href="../reference/sframe_item.html">sframe_item()</a></code>,
 <code><a href="../reference/sframe_choice_set.html">sframe_choice_set()</a></code>, <code><a href="../reference/sframe_scale.html">sframe_scale()</a></code> and
-<code><a href="../reference/sframe_instrument.html">sframe_instrument()</a></code>. The plan is a list of blocks in
-<code>sframe_instrument(analysis_plan = )</code>.
-<code><a href="../reference/write_sframe.html">write_sframe()</a></code> saves the file with its integrity hash.</p>
+<code><a href="../reference/sframe_instrument.html">sframe_instrument()</a></code>. <code><a href="../reference/write_sframe.html">write_sframe()</a></code> saves the
+file with its integrity hash.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/write_sframe.html">write_sframe</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, <span class="st">"paired.sframe"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="plan-the-analysis">Plan the analysis<a class="anchor" aria-label="anchor" href="#plan-the-analysis"></a>
+</h3>
+<p>The plan is a list of research questions, each built with
+<code><a href="../reference/sframe_plan.html">sframe_plan()</a></code> and passed to
+<code>sframe_instrument(analysis_plan = )</code>. Each records the
+question, the objective it serves, the variables in their roles, the
+method, the hypotheses and the decision rule.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">$</span><span class="va">analysis_plan</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <p>Before collecting, write the plan down. <code><a href="../reference/render_report.html">render_report()</a></code>
 given the instrument alone writes the pre-analysis plan, a document to
 submit to OSF, Zenodo or an ethics committee.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, output_file <span class="op">=</span> <span class="st">"paired-plan.pdf"</span>, format <span class="op">=</span> <span class="st">"pdf"</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="collect">2. Collect<a class="anchor" aria-label="anchor" href="#collect"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/export_survey.html">export_survey</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, <span class="st">"paired-survey.html"</span>,</span>
 <span>              endpoint_url <span class="op">=</span> <span class="st">"https://script.google.com/macros/s/.../exec"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/export_google_sheet.html">export_google_sheet</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, sheet_url <span class="op">=</span> <span class="st">"https://docs.google.com/spreadsheets/d/..."</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="check">3. Check<a class="anchor" aria-label="anchor" href="#check"></a>
+<h2 id="analyse">3. Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="check-the-answers">Check the answers<a class="anchor" aria-label="anchor" href="#check-the-answers"></a>
+</h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_responses.html">read_responses</a></span><span class="op">(</span><span class="st">"paired-responses.csv"</span>, <span class="va">d</span><span class="op">$</span><span class="va">instrument</span>,</span>
 <span>                            respondent_id <span class="op">=</span> <span class="st">"respondent_id"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sframe_quality_results.html">sframe_quality_results</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/sframe_reliability_results.html">sframe_reliability_results()</a></code> reports how well each scale
+holds together.</p>
 </div>
-<div class="section level2">
-<h2 id="analyse">4. Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a>
-</h2>
+<div class="section level3">
+<h3 id="run-the-plan">Run the plan<a class="anchor" aria-label="anchor" href="#run-the-plan"></a>
+</h3>
 <p><code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code> runs the declared plan, as
 declared.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">responses</span>, <span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>
 <span><span class="va">results</span></span></code></pre></div>
 </div>
+</div>
 <div class="section level2">
-<h2 id="report">5. Report<a class="anchor" aria-label="anchor" href="#report"></a>
+<h2 id="report">4. Report<a class="anchor" aria-label="anchor" href="#report"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, <span class="va">d</span><span class="op">$</span><span class="va">responses</span>, output_file <span class="op">=</span> <span class="st">"paired-report.docx"</span>,</span>
 <span>              format <span class="op">=</span> <span class="st">"docx"</span><span class="op">)</span></span></code></pre></div>
 <p>The report names the instrument’s hash, so a reader can check that
 the questionnaire analysed is the one planned.</p>
 </div>
 <div class="section level2">
+<h2 id="record">5. Record<a class="anchor" aria-label="anchor" href="#record"></a>
+</h2>
+<p><code><a href="../reference/sframe_get_references.html">sframe_get_references()</a></code> lists the sources the
+questionnaire and plan cite. A change after collection starts goes
+through <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>, with its reason, and
+<code><a href="../reference/sframe_get_amendments.html">sframe_get_amendments()</a></code> lists every recorded change.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sframe_get_references.html">sframe_get_references</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sframe_get_amendments.html">sframe_get_amendments</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="prefer-to-point-and-click">Prefer to point and click?<a class="anchor" aria-label="anchor" href="#prefer-to-point-and-click"></a>
 </h2>
 <p>The same 5 stages run in SurveyStudio. See <a href="run-a-study-in-surveystudio.html">Run a study in
 SurveyStudio</a>.</p>
+<p>To practise on a study close to yours, <a href="learn-by-example.html">Learn by example</a> walks through 25
+teaching demos, from a first survey to models and provenance.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

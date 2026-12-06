@@ -17,9 +17,9 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><script src="extra.js"></script><meta property="og:title" content="Plan, run and report survey research: surveyframe">
-<meta name="description" content="Design your questionnaire, plan your analysis and prepare an APA 7 report. Work visually in SurveyStudio or use R. For people conducting, supervising, reviewing or planning survey research.
+<meta name="description" content="Design your questionnaire, plan your analysis and prepare an APA 7 report, in SurveyStudio or in R, for survey research.
 ">
-<meta property="og:description" content="Design your questionnaire, plan your analysis and prepare an APA 7 report. Work visually in SurveyStudio or use R. For people conducting, supervising, reviewing or planning survey research.
+<meta property="og:description" content="Design your questionnaire, plan your analysis and prepare an APA 7 report, in SurveyStudio or in R, for survey research.
 ">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
@@ -89,6 +89,7 @@
     <li><a class="dropdown-item" href="articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -119,7 +120,7 @@
 </h1>
 </div>
 <p>Design your questionnaire, plan your analysis and prepare an APA 7 report. Work visually in SurveyStudio or use R.</p>
-<p>For people conducting, supervising, reviewing or planning survey research.</p>
+<p>It serves people who conduct, supervise, review or plan survey research.</p>
 <p class="home-actions">
 <a class="btn btn-primary" href="articles/templates.html">Explore templates</a> <a class="btn btn-outline-primary" href="articles/start.html">Get started</a>
 </p>
@@ -150,46 +151,155 @@
 </h2>
 <p>Save your questions, scoring rules, analysis plan and references in a portable <code>.sframe</code> file. Collect responses using your chosen setup, check their quality and prepare a report that presents the planned analyses alongside the results and your interpretation.</p>
 <p>Record later changes with their reasons so readers can follow the study’s development.</p>
-<p><strong>Plan your study before collecting responses.</strong> Record your research questions, hypotheses and analysis choices alongside the questionnaire. <a href="articles/learn/analysis-plan.html">How to write the analysis plan</a>.</p>
-<p><strong>Move from responses to a research report.</strong> Check the collected responses, run the planned analyses and prepare APA 7 tables, figures and references for supported methods. <a href="articles/run-a-study-in-surveystudio.html#report">See the report stage</a>.</p>
-<p><strong>Keep a record of your research design.</strong> Preserve the questionnaire version, sources and disclosed amendments with the design file. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code> file</a> to check that it matches the hash recorded when it was saved.</p>
+<p>Record your research questions, hypotheses and analysis choices with the questionnaire before you collect responses. <a href="articles/learn/analysis-plan.html">How to write the analysis plan</a>.</p>
+<p>When the responses arrive, check them, run the planned analyses and prepare APA 7 tables, figures and references for the supported methods. <a href="articles/run-a-study-in-surveystudio.html#report">See the report stage</a>.</p>
+<p>The design file keeps the questionnaire version, its sources and every disclosed amendment as a record of your research design. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code> file</a> to check that it matches the hash recorded when it was saved.</p>
 <p>For example, start with the <a href="articles/templates/course-evaluation-survey.html">course evaluation survey</a>, plan how you will summarise the ratings, collect responses and prepare a report for the teaching team. It is an example to adapt to your own course and questions.</p>
 </div>
 <div class="section level2">
 <h2 id="start-from-a-template">Start from a template<a class="anchor" aria-label="anchor" href="#start-from-a-template"></a>
 </h2>
 <p>Each template holds a questionnaire and an example analysis plan to adapt to your own study.</p>
-<p><strong>Psychology and measurement.</strong> <a href="articles/templates/likert-scale-questionnaire.html">Likert scale questionnaire</a>, <a href="articles/templates/measurement-model-questionnaire.html">Measurement model questionnaire (CFA and SEM)</a>.</p>
-<p><strong>Education.</strong> <a href="articles/templates/course-evaluation-survey.html">Course evaluation survey</a>, <a href="articles/templates/training-evaluation-before-and-after.html">Training evaluation before and after</a>.</p>
-<p><strong>Business.</strong> <a href="articles/templates/customer-satisfaction-survey.html">Customer satisfaction survey</a>, <a href="articles/templates/employee-engagement-survey.html">Employee engagement survey</a>, <a href="articles/templates/supplier-and-venue-selection.html">Supplier and venue selection (decision making)</a>.</p>
-<p><strong>Events and tourism.</strong> <a href="articles/templates/open-ended-feedback-survey.html">Open-ended feedback survey</a>.</p>
-<p><strong>Research methods.</strong> <a href="articles/templates/pilot-survey-small-sample.html">Pilot survey with a small sample</a>, <a href="articles/templates/pre-registered-survey-sealed-and-amended.html">Preparing a survey study for preregistration</a>.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Field</th>
+<th>Templates</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Psychology and measurement</td>
+<td>
+<a href="articles/templates/likert-scale-questionnaire.html">Likert scale questionnaire</a>, <a href="articles/templates/measurement-model-questionnaire.html">Measurement model questionnaire (CFA and SEM)</a>
+</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>
+<a href="articles/templates/course-evaluation-survey.html">Course evaluation survey</a>, <a href="articles/templates/training-evaluation-before-and-after.html">Training evaluation before and after</a>
+</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>
+<a href="articles/templates/customer-satisfaction-survey.html">Customer satisfaction survey</a>, <a href="articles/templates/employee-engagement-survey.html">Employee engagement survey</a>, <a href="articles/templates/supplier-and-venue-selection.html">Supplier and venue selection (decision making)</a>
+</td>
+</tr>
+<tr>
+<td>Events and tourism</td>
+<td><a href="articles/templates/open-ended-feedback-survey.html">Open-ended feedback survey</a></td>
+</tr>
+<tr>
+<td>Research methods</td>
+<td>
+<a href="articles/templates/pilot-survey-small-sample.html">Pilot survey with a small sample</a>, <a href="articles/templates/pre-registered-survey-sealed-and-amended.html">Preparing a survey study for preregistration</a>
+</td>
+</tr>
+</tbody>
+</table>
 <p><a href="articles/templates.html">All questionnaire templates</a></p>
 </div>
 <div class="section level2">
 <h2 id="how-a-study-runs">How a study runs<a class="anchor" aria-label="anchor" href="#how-a-study-runs"></a>
 </h2>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Design</strong> the questionnaire and write the analysis plan, with hypotheses and decision rules, before collecting responses.</li>
-<li>
-<strong>Collect</strong> responses with a survey web page, stored where you choose, such as a Google Sheet you own.</li>
-<li>
-<strong>Check</strong> responses for failed attention checks, speeding, identical answers across a scale and missing answers.</li>
-<li>
-<strong>Analyse</strong> the responses with the plan as written. A later change is recorded as an amendment with its reason.</li>
-<li>
-<strong>Report</strong> in APA 7, as HTML, Word, PDF or OpenDocument.</li>
-</ol>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Stage</th>
+<th>What you do</th>
+<th>In R</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Build</strong></td>
+<td>Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses</td>
+<td>
+<code><a href="reference/sframe_instrument.html">sframe_instrument()</a></code>, <code><a href="reference/sframe_plan.html">sframe_plan()</a></code>
+</td>
+</tr>
+<tr>
+<td><strong>Collect</strong></td>
+<td>Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them</td>
+<td>
+<code><a href="reference/export_survey.html">export_survey()</a></code>, <code><a href="reference/read_responses.html">read_responses()</a></code>
+</td>
+</tr>
+<tr>
+<td><strong>Analyse</strong></td>
+<td>Look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written</td>
+<td>
+<code><a href="reference/sframe_quality_results.html">sframe_quality_results()</a></code>, <code><a href="reference/run_analysis_plan.html">run_analysis_plan()</a></code>
+</td>
+</tr>
+<tr>
+<td><strong>Report</strong></td>
+<td>Write the report in APA 7, as HTML, Word, PDF or OpenDocument</td>
+<td><code><a href="reference/render_report.html">render_report()</a></code></td>
+</tr>
+<tr>
+<td><strong>Record</strong></td>
+<td>Keep the references and every amendment, each with its reason, inside the file</td>
+<td>
+<code><a href="reference/sframe_get_references.html">sframe_get_references()</a></code>, <code><a href="reference/amend_sframe.html">amend_sframe()</a></code>, <code><a href="reference/sframe_get_amendments.html">sframe_get_amendments()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
 <p><a href="articles/run-a-study-in-surveystudio.html">Run a study in SurveyStudio</a> shows each stage by point and click, and <a href="articles/run-a-study-in-r.html">Run a study in R</a> shows the same stages in R.</p>
+</div>
+<div class="section level2">
+<h2 id="which-statistical-test-should-i-use">Which statistical test should I use?<a class="anchor" aria-label="anchor" href="#which-statistical-test-should-i-use"></a>
+</h2>
+<p>It depends on what the research question asks, the level of measurement of the answers (scale, ordinal or nominal) and the design. <a href="articles/docs/methods/choose-a-method.html">Which statistical test should I use?</a> walks through 8 charts to the right test, and each of the 58 tests has its own page. In SurveyStudio, <strong>Help me choose</strong> in the Plan dialog asks the same questions and sets the test.</p>
 <details><summary>
-Already use R? Open a first study from the Console
-</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+Show the chart for differences between groups or conditions
+</summary><p><img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the outcome's level of measurement. Scale: if normality is met and n is at least 30, the paired or independent samples t test, then repeated-measures, one-way or two-way ANOVA or ANCOVA for k of 3 or more; otherwise the rank tests. Ordinal: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when expected counts are under 5."></p>
+</details>
+</div>
+<div class="section level2">
+<h2 id="from-plan-to-preregistration">From plan to preregistration<a class="anchor" aria-label="anchor" href="#from-plan-to-preregistration"></a>
+</h2>
+<div class="row">
+<div class="col-md-6">
+<img src="docs/methods/t_test_ind.png" alt="SurveyStudio's Plan dialog for an independent samples t test: the research question, the objective it serves, the grouping variable and the outcome, the hypotheses and the decision rule" class="img-fluid"><p>
+Each research question is tied to its test and variables in the Plan dialog.
+</p>
+</div>
+<div class="col-md-6">
+<img src="home/plan-document.png" alt="Page 1 of the pre-analysis plan document written by render_report() before any data: the instrument hash, the study purpose, and a table of objectives and research questions" class="img-fluid"><p>
+The plan document, with the file’s hash, is ready to upload to OSF before data collection.
+</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="the-same-study-in-r">The same study in R<a class="anchor" aria-label="anchor" href="#the-same-study-in-r"></a>
+</h2>
+<p>Every step in SurveyStudio has an R function, and both write the same <code>.sframe</code> file, so you can switch between them at any point.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"surveyframe"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://surveyframe.org">surveyframe</a></span><span class="op">)</span></span>
-<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"first_survey"</span><span class="op">)</span></span></code></pre></div>
-<p>Then read the <a href="reference/index.html">R reference</a>, the <a href="articles/learn-by-example.html">worked examples</a> and the <a href="news/index.html">changelog</a>.</p>
-</details>
+<span><span class="va">demo</span>    <span class="op">&lt;-</span> <span class="fu"><a href="reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"first_survey"</span><span class="op">)</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">responses</span>, <span class="va">demo</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span>, data <span class="op">=</span> <span class="va">demo</span><span class="op">$</span><span class="va">responses</span><span class="op">)</span></span></code></pre></div>
+<p>Already have data from Google Forms, Qualtrics or REDCap? Describe the questions, then load the CSV with <code><a href="reference/read_responses.html">read_responses()</a></code>. The <a href="reference/index.html">R reference</a>, the <a href="articles/learn-by-example.html">worked examples</a> and the <a href="news/index.html">changelog</a> go further.</p>
+</div>
+<div class="section level2">
+<h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
+</h2>
+<p><strong>Do I need to know R?</strong> You can work without R. SurveyStudio covers every stage, and each stage also has an R function for when you want to script it.</p>
+<p><strong>Which statistical test should I use?</strong> It depends on what your question asks, the level of measurement of your answers and the design. The <a href="articles/docs/methods/choose-a-method.html">method chooser</a> walks through it, and Help me choose in the Plan dialog does the same.</p>
+<p><strong>Can I use data I have already collected?</strong> Collected data works too: describe the questions, then load the CSV with <code><a href="reference/read_responses.html">read_responses()</a></code>.</p>
+<p><strong>What is a pre-declared analysis plan?</strong> It is your research questions, each tied to a test and its variables, written before any response arrives.</p>
+<p><strong>Can I preregister the plan on OSF?</strong> <code><a href="reference/render_report.html">render_report()</a></code> without data writes the pre-analysis plan with the file’s hash, ready to upload to OSF or AsPredicted, and <a href="articles/learn/register-on-osf.html">Register on OSF</a> shows each step.</p>
+<p><strong>How long will it be available?</strong> The GitHub repository is the canonical source, and every CRAN release is deposited on Zenodo with its own DOI.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

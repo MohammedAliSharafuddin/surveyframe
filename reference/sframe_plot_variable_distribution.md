@@ -9,7 +9,12 @@ this looks at one variable in detail, from the response data itself.
 ## Usage
 
 ``` r
-sframe_plot_variable_distribution(data, variable, palette = c("web", "print"))
+sframe_plot_variable_distribution(
+  data,
+  variable,
+  palette = c("web", "print"),
+  instrument = NULL
+)
 ```
 
 ## Arguments
@@ -27,6 +32,15 @@ sframe_plot_variable_distribution(data, variable, palette = c("web", "print"))
   One of `"web"` (brand colours) or `"print"` (black, grey and white).
   See
   [`theme_surveyframe()`](https://surveyframe.org/reference/theme_surveyframe.md).
+
+- instrument:
+
+  Optional `sframe` instrument. When given, the titles and axes name the
+  variable by its question label (a matrix row reads as its question and
+  its row), an answer coded on a choice set is marked with its choice
+  labels on the value axis, and a value outside the declared codes or
+  limits is treated as missing, as in every analysis. Without it the
+  column name is tidied into a title.
 
 ## Value
 
@@ -48,7 +62,9 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

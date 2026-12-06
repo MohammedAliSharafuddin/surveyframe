@@ -2,9 +2,10 @@
 
 Compare answers from the same respondents before and after an activity.
 
-The example in this guide is *Before and after the workshop*. A pre and
-post training evaluation: participants rate their confidence, and say
-whether they would recommend the training, before and after it.
+The example in this guide is *Before and after the workshop*. A training
+evaluation taken at the end of a one-day workshop: in one sitting,
+participants rate their confidence and say whether they would recommend
+the training, as they recall it before the workshop and as it is now.
 
 ## In SurveyStudio
 

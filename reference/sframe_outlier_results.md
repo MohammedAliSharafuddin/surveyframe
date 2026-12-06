@@ -58,7 +58,9 @@ Other Responses functions:
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
-[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
+[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
 
 ## Examples
 

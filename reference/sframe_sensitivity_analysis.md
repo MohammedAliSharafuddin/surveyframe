@@ -61,8 +61,10 @@ sframe_sensitivity_analysis(
 
 - ...:
 
-  Passed to the underlying method, for example `v` for VIKOR or `lambda`
-  for WASPAS.
+  Passed to the underlying method, for example `v` for VIKOR, `lambda`
+  for WASPAS, or `discordance_scale` and `scale_extent` for ELECTRE (see
+  the ELECTRE discordance section of
+  [`sframe_decision_options()`](https://surveyframe.org/reference/sframe_decision_options.md)).
 
 ## Value
 

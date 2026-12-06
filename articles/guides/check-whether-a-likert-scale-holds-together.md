@@ -12,8 +12,8 @@ a 4-item Likert scale with 1 reverse-worded item.
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `likert_scale`.
 2.  On **Design**, select an item and check its **Scale** and
-    **Reverse-scored** settings. Every item of the scale shares 1 choice
-    set.
+    **Reverse-scored** settings. Every item of the scale uses the same
+    answer options.
 3.  Open **Reliability** to see the scale’s reliability and how each
     item relates to the rest.
 4.  On **Analyse**, read the item diagnostics before reporting the scale
@@ -42,6 +42,7 @@ results <- run_analysis_plan(d$responses, d$instrument)
 | Is the scale internally consistent? | Cronbach’s alpha (internal consistency) | The APA 7 sentence and a table, with a chart where the method has one |
 | Is the scale internally consistent according to omega? | McDonald’s omega (internal consistency) | The APA 7 sentence and a table, with a chart where the method has one |
 | Does any item sit poorly with the rest? | Item diagnostics | The APA 7 sentence and a table, with a chart where the method has one |
+| Which respondents does the plan exclude, and why? | Response quality checks | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as
 demonstration data.

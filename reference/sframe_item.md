@@ -58,7 +58,14 @@ sframe_item(
 - required:
 
   Logical. Whether the respondent must answer this item. Defaults to
-  `FALSE`.
+  `FALSE`. A `text` or `textarea` answer of only spaces or line breaks
+  counts as unanswered, on the survey page and in the Shiny module, and
+  an answer with text in it is stored as typed, spaces included. A
+  `text` or `textarea` answer, and the text typed for "Other, please
+  specify", is capped at 50,000 characters on the survey page and in the
+  Shiny module, because a Google Sheets cell holds no more. A longer
+  paste is cut in the form, where the respondent sees it, rather than
+  later in the Sheet.
 
 - choice_set:
 
@@ -94,7 +101,12 @@ sframe_item(
   unordered pair rows, an `"influence"` item renders `n(n-1)` ordered
   rows, and a `"criteria_weight"` item renders one numeric input per
   entry. An advisory warning is raised above 7 items (`"saaty"`) or 6
-  (`"influence"`), and above 10 the item is rejected.
+  (`"influence"`), and above 10 the item is rejected. For a `"saaty"`
+  item the reason is the consistency ratio: the random index table ends
+  at 10 criteria (R. W. Saaty, 1987, p. 171), and R. W. Saaty
+  (1987, p. 172) advises comparing fewer than 10 elements, so that each
+  priority stays above about 10% and small errors do not change the
+  order.
 
 - comparison_scale:
 
@@ -105,11 +117,20 @@ sframe_item(
 
 - slider_min:
 
-  Numeric or NULL. Minimum value for `"slider"` type.
+  Numeric or NULL. The lowest accepted value for a `"slider"` or
+  `"numeric"` question. A slider starts at this value. On a numeric
+  question the respondent page refuses a lower answer, and
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  flags one that arrives anyway, for example in responses collected
+  elsewhere. Either limit may be given alone. The names keep the
+  slider\_ prefix for both types, so files written earlier read the
+  same.
 
 - slider_max:
 
-  Numeric or NULL. Maximum value for `"slider"` type.
+  Numeric or NULL. The highest accepted value for a `"slider"` or
+  `"numeric"` question, enforced in the same way. When both limits are
+  given, `slider_min` has to be below `slider_max`.
 
 - slider_step:
 
@@ -156,6 +177,7 @@ Other Design functions:
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md),
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
+[`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),

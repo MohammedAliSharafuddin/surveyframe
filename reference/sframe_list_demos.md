@@ -25,10 +25,12 @@ full table.
 
 ## Details
 
-The 25 teaching demos come first. The last 2 rows, with focus
+The 25 teaching demos come first. The last 3 rows, with focus
 `"reference"`, are larger datasets: `"tourism_services"`, a realistic
-multi-scale instrument, and `"input_types"`, which uses every input type
-SurveyBuilder and SurveyStudio support.
+multi-scale instrument, `"input_types"`, which uses every input type
+SurveyBuilder and SurveyStudio support, and `"collected_elsewhere"`,
+which reads 2,800 published responses from
+[`psych::bfi`](https://rdrr.io/pkg/psych/man/bfi.html).
 
 ## See also
 

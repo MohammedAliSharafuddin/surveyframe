@@ -63,6 +63,7 @@ with the observed value."><meta property="og:image" content="https://surveyframe
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -98,7 +99,7 @@ with the observed value.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sframe_bootstrap_ci</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
 <span>  FUN <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span>,</span>
-<span>  R <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>  R <span class="op">=</span> <span class="fl">5000</span>,</span>
 <span>  conf.level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -118,7 +119,7 @@ to <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">sta
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
-<dd><p>Integer. Number of bootstrap resamples. Defaults to 2000.</p></dd>
+<dd><p>Integer. Number of bootstrap resamples. Defaults to 5000, the count surveyframe uses for every bootstrap.</p></dd>
 
 
 <dt id="arg-conf-level">conf.level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>

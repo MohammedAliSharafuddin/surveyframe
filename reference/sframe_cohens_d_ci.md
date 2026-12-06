@@ -8,7 +8,7 @@ within each group, preserving the group sizes.
 ## Usage
 
 ``` r
-sframe_cohens_d_ci(x, y, R = 2000, conf.level = 0.95, seed = NULL)
+sframe_cohens_d_ci(x, y, R = 5000, conf.level = 0.95, seed = NULL)
 ```
 
 ## Arguments
@@ -19,7 +19,8 @@ sframe_cohens_d_ci(x, y, R = 2000, conf.level = 0.95, seed = NULL)
 
 - R:
 
-  Integer. Number of bootstrap resamples. Defaults to 2000.
+  Integer. Number of bootstrap resamples. Defaults to 5000, the count
+  surveyframe uses for every bootstrap.
 
 - conf.level:
 

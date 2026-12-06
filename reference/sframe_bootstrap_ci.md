@@ -10,7 +10,7 @@ with the observed value.
 sframe_bootstrap_ci(
   x,
   FUN = stats::median,
-  R = 2000,
+  R = 5000,
   conf.level = 0.95,
   seed = NULL
 )
@@ -29,7 +29,8 @@ sframe_bootstrap_ci(
 
 - R:
 
-  Integer. Number of bootstrap resamples. Defaults to 2000.
+  Integer. Number of bootstrap resamples. Defaults to 5000, the count
+  surveyframe uses for every bootstrap.
 
 - conf.level:
 

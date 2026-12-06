@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -149,14 +150,15 @@ pre.sourceCode a:empty { display: none; }
 <div class="section level2">
 <h2 id="about-this-vignette">About this vignette<a class="anchor" aria-label="anchor" href="#about-this-vignette"></a>
 </h2>
-<p>This vignette follows a single instrument through the complete
-surveyframe workflow: design the questionnaire, export it as a hosted
-survey with a Google Sheets backend, collect responses, clean and score
-them, run the analysis plan, and render a results report. The results
-section uses 60 simulated responses so the vignette builds offline.
-Replacing the simulated data with a call to
-<code><a href="../reference/read_sheet_responses.html">read_sheet_responses()</a></code> connects the same workflow to live
-responses that grow with each submission.</p>
+<p>This vignette is for readers who want the complete workflow in R on 1
+real questionnaire. It follows a single instrument through every stage:
+design the questionnaire, export it as a hosted survey with a Google
+Sheets backend, collect responses, clean and score them, run the
+analysis plan, and render a results report. The results section uses 60
+simulated responses so the vignette builds offline. Replacing the
+simulated data with a call to <code><a href="../reference/read_sheet_responses.html">read_sheet_responses()</a></code>
+connects the same workflow to live responses that grow with each
+submission.</p>
 <p>Allow about 30 minutes for the complete case study. For a 5-minute
 runnable introduction, begin with the “Learn by example” vignette and
 its <code>first_survey</code> demo. Return here for the full
@@ -547,34 +549,35 @@ package and the published format describe the same file.
 any source file does. If <code>tourism_services_v1.sframe</code> were
 committed to a Git repository, revising it and running
 <code>git diff</code> on the file would show exactly which lines, which
-item, which choice, which plan block, changed, alongside Git’s own
-commit history for who changed it and when. That diff is Git’s job, and
-the next section shows how the 2 connect.</p>
+item, which choice, which research question, changed, alongside Git’s
+own commit history for who changed it and when. That diff is Git’s job,
+and the next section shows how the 2 connect.</p>
 </div>
 <div class="section level3">
-<h3 id="disclosed-revision-amend_sframe">Disclosed revision: <code>amend_sframe()</code><a class="anchor" aria-label="anchor" href="#disclosed-revision-amend_sframe"></a>
+<h3 id="recording-an-amendment-amend_sframe">Recording an amendment: <code>amend_sframe()</code><a class="anchor" aria-label="anchor" href="#recording-an-amendment-amend_sframe"></a>
 </h3>
 <p>A hash mismatch shows that the content changed. A legitimate
 correction (fixing a data-entry error, removing bot responses,
-correcting a misspecified model) and an undisclosed change move the hash
-in the same way. <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code> gives legitimate revision a
-structured, disclosed path instead: it compares the instrument before
-and after a change, and appends a record of what changed and why,
-directly inside the <code>.sframe</code> file next to the content it
-explains, never overwriting an earlier entry.</p>
-<p>Amendments come in 2 tiers, because not every change carries the same
-risk to the plan’s design-time-binding logic:</p>
+correcting a misspecified model) and an unrecorded change move the hash
+in the same way. <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code> gives a legitimate change a
+structured record instead: it compares the instrument before and after a
+change, and appends a record of what changed and why, directly inside
+the <code>.sframe</code> file next to the content it explains, never
+overwriting an earlier entry.</p>
+<p>Amendments are of 2 kinds, because not every change carries the same
+risk to a plan fixed before the data:</p>
 <ul>
 <li>
-<strong><code>"pipeline"</code></strong> amendments
-(<code>data_correction</code>, <code>bot_removal</code>) are expected
+<strong>Corrections</strong> (<code>tier = "pipeline"</code>:
+<code>data_correction</code>, <code>bot_removal</code>) are expected
 researcher hygiene and stay low-friction: a reason code and a short
 explanation are enough.</li>
 <li>
-<strong><code>"design"</code></strong> amendments (anything touching
-the analysis plan or a model, <code>model_respecification</code>, or
+<strong>Design amendments</strong> (<code>tier = "design"</code>:
+anything touching the analysis plan or a model,
+<code>model_respecification</code>, or
 <code>instrument_revision</code>/<code>other</code> by default) are
-exactly the kind of post-hoc change the design-time plan binding exists
+exactly the kind of post-hoc change a plan fixed before the data exists
 to guard against. They require a <code>deviation_report</code>
 describing what changed in the research question, method, or model and
 why, and record <code>signoff</code> explicitly, as a reviewer’s name or
@@ -605,25 +608,26 @@ empty field would read as a sign-off.</li>
 <span></span>
 <span><span class="fu"><a href="../reference/sframe_get_amendments.html">sframe_get_amendments</a></span><span class="op">(</span><span class="va">study_amended</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="../reference/sframe_get_amendments.html">sframe_get_amendments()</a></code> returns the full history as a
-data frame, one row per disclosed change, printable or exported with
+data frame, one row per amendment, printable or exported with
 <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv()</a></code> for an external audit trail.
 <code><a href="../reference/write_sframe.html">write_sframe()</a></code> on the amended instrument persists the log
 in the file. A reviewer who later loads it with
 <code><a href="../reference/read_sframe.html">read_sframe()</a></code> sees both the current content and every
-disclosed step that produced it, and the hash check keeps its full
-force: an edit made directly to the file, bypassing
+recorded step that produced it, and the hash check keeps its full force:
+an edit made directly to the file, bypassing
 <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>, still fails <code><a href="../reference/read_sframe.html">read_sframe()</a></code>’s
 integrity check exactly as before.</p>
 <p>Be clear about what this does and does not guarantee.
-<code><a href="../reference/amend_sframe.html">amend_sframe()</a></code> records a disclosed change. It cannot compel
-disclosure, the same way a preregistration deviation report can’t be
-forced. Nothing prevents a researcher from reconstructing an instrument
-from scratch and calling <code><a href="../reference/write_sframe.html">write_sframe()</a></code> on it directly,
-skipping the amendment log entirely. What the mechanism actually
-guarantees is narrower and still useful: <em>if</em> a change is
-disclosed through <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>, the record is structured,
-timestamped, and permanent inside the file. It does not guarantee that
-every change is disclosed in the first place.</p>
+<code><a href="../reference/amend_sframe.html">amend_sframe()</a></code> records the changes a researcher chooses to
+record. It cannot compel disclosure, the same way a preregistration
+deviation report can’t be forced. Nothing prevents a researcher from
+reconstructing an instrument from scratch and calling
+<code><a href="../reference/write_sframe.html">write_sframe()</a></code> on it directly, skipping the amendment log
+entirely. What the mechanism actually guarantees is narrower and still
+useful: <em>if</em> a change is recorded through
+<code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>, the record is structured, timestamped, and
+permanent inside the file. It does not guarantee that every change is
+recorded in the first place.</p>
 </div>
 <div class="section level3">
 <h3 id="linking-a-saved-instrument-to-its-git-commit">Linking a saved instrument to its Git commit<a class="anchor" aria-label="anchor" href="#linking-a-saved-instrument-to-its-git-commit"></a>
@@ -674,8 +678,8 @@ shared by email, or opened directly from disk.</p>
 <span>  output_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"tourism_services_survey.html"</span><span class="op">)</span>,</span>
 <span>  open        <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Static survey written (103.3 KB):</span></span>
-<span><span class="co">#&gt; /tmp/RtmpsDBL1g/tourism_services_survey.html</span></span>
+<span><span class="co">#&gt; Static survey written (106.9 KB):</span></span>
+<span><span class="co">#&gt; /tmp/RtmpbG8pPy/tourism_services_survey.html</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">html_path</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -693,13 +697,13 @@ whole survey on its own.</p>
 <p>2 things about the export matter for planning a real deployment.</p>
 <ul>
 <li>
-<strong>It is designed for a phone first.</strong> Option cards and
+<strong>It is designed for a phone first:</strong> option cards and
 touch targets meet a 44 pixel minimum, and a matrix question (see the
 input-types demo in the SurveyBuilder vignette) reflows from a table
 into stacked, labelled cards below 600 pixels of width, so every
 question completes on a small screen within its width.</li>
 <li>
-<strong>It meets WCAG 2.2 AA.</strong> Every control carries an
+<strong>It meets WCAG 2.2 AA:</strong> every control carries an
 accessible name, keyboard focus is visible on option cards, a validation
 error is announced to assistive technology, and required questions are
 marked by more than colour alone.</li>
@@ -726,7 +730,7 @@ the splitting already done.</p>
 <span>  output_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Apps Script written:</span></span>
-<span><span class="co">#&gt; /tmp/RtmpsDBL1g/surveyframe_collector.gs</span></span>
+<span><span class="co">#&gt; /tmp/RtmpbG8pPy/surveyframe_collector.gs</span></span>
 <span><span class="co">#&gt; Follow the setup instructions inside the file to deploy it.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">script_path</span><span class="op">)</span></span></code></pre></div>
 <p><strong>To deploy the script:</strong></p>
@@ -999,8 +1003,8 @@ any other construct.</p>
 <h2 id="analysis-plan">Analysis plan<a class="anchor" aria-label="anchor" href="#analysis-plan"></a>
 </h2>
 <p>The plan binds each research question to a statistical technique and
-the variable roles it needs. <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code> executes
-every block and returns one result per question.</p>
+the variable roles it needs. <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code> runs every
+research question and returns one result per question.</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -1064,8 +1068,8 @@ pairs.</p>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Review the <code>$normality</code> and <code>$homogeneity</code>
 slots to decide whether parametric or non-parametric alternatives are
-appropriate. The analysis plan can override the test method per block
-wherever the default fits the data poorly.</p>
+appropriate. The analysis plan can override the test method per research
+question wherever the default fits the data poorly.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -1093,9 +1097,9 @@ significance are distinct judgements.</p>
 <h3 id="plots-on-demand">Plots on demand<a class="anchor" aria-label="anchor" href="#plots-on-demand"></a>
 </h3>
 <p>When ggplot2 is installed, <code>plots = TRUE</code> attaches a
-brand-styled chart to every supported block: bar charts for frequency
-and chi-square blocks, and scatter plots with a regression overlay for
-correlation and regression blocks. Plotting stays opt-in, so an
+brand-styled chart to every supported analysis: bar charts for frequency
+and chi-square analyses, and scatter plots with a regression overlay for
+correlation and regression analyses. Plotting stays opt-in, so an
 installation that skips ggplot2 keeps working as before.</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">scored</span>, <span class="va">study</span>, plots <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1103,8 +1107,8 @@ installation that skips ggplot2 keeps working as before.</p>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> score_scales() stores each score in a column named by its scale ID, so scoring would replace that data. Rename the scale, or drop the column first where it holds scores from an earlier run.</span></span>
 <span><span class="va">first_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Filter</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">plot</span><span class="op">)</span>, <span class="va">results_p</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">first_plot</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
-<p>Inferential blocks also return a <code>$table</code> data frame ready
-for <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code>, and the HTML report picks both up
+<p>Inferential analyses also return a <code>$table</code> data frame
+ready for <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code>, and the HTML report picks both up
 automatically.</p>
 <hr>
 </div>
@@ -1124,13 +1128,12 @@ and descriptives alongside the analysis results.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Results report written:"</span>, <span class="va">results_path</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Size:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.info.html" class="external-link">file.size</a></span><span class="op">(</span><span class="va">results_path</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1024</span>, <span class="fl">1</span><span class="op">)</span>, <span class="st">"KB\n"</span><span class="op">)</span></span></code></pre></div>
 <p>The results report contains one section per research question, with
-the APA statistic, effect size, writing prompt, and the reference for
-the chosen method, each paired with its own chart drawn directly beneath
-its table. A Likert item’s distribution renders as a diverging stacked
-bar, with agreement and disagreement categories running away from a
-shared zero line and any neutral category split evenly across it, so the
-balance of opinion is readable at a glance, where a plain frequency bar
-leaves it to be inferred.</p>
+the APA statistic and the effect size, each paired with its own chart
+drawn directly beneath its table. A Likert item’s distribution renders
+as a diverging stacked bar, with agreement and disagreement categories
+running away from a shared zero line and any neutral category split
+evenly across it, so the balance of opinion is readable at a glance,
+where a plain frequency bar leaves it to be inferred.</p>
 <div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/render_report.html">render_report</a></span><span class="op">(</span></span>
 <span>  <span class="va">study</span>,</span>
@@ -1148,7 +1151,7 @@ leaves it to be inferred.</p>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> score_scales() stores each score in a column named by its scale ID, so scoring would replace that data. Rename the scale, or drop the column first where it holds scores from an earlier run.</span></span>
 <span><span class="co">#&gt; Rendering the report with Quarto 1.11.9. This usually takes under a minute.</span></span>
 <span><span class="co">#&gt; Report rendered with the Quarto engine:</span></span>
-<span><span class="co">#&gt; /tmp/RtmpsDBL1g/tourism_report.html</span></span></code></pre></div>
+<span><span class="co">#&gt; /tmp/RtmpbG8pPy/tourism_report.html</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">

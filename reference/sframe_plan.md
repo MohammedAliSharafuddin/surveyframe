@@ -1,6 +1,6 @@
 # Get the pre-declared analysis plan
 
-Returns the ordered analysis blocks attached to an instrument or
+Returns the ordered research questions attached to an instrument or
 codebook.
 
 ## Usage
@@ -21,8 +21,8 @@ sframe_plan(x, ...)
 
 ## Value
 
-A list of analysis blocks for an instrument or a plan data frame for a
-codebook.
+A list of research questions for an instrument or a plan data frame for
+a codebook.
 
 ## See also
 
@@ -38,6 +38,6 @@ Other Plan functions:
 ``` r
 plan <- sframe_plan(sframe_demo("two_group")$instrument)
 length(plan)
-# 1 block, its fields
+# 1 research question, its fields
 str(plan[[1]], max.level = 1)
 ```

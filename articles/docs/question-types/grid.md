@@ -22,10 +22,10 @@ The grid of rating questions as the respondent sees it.
 
 ## Settings
 
-- **Rows.** List the things rated. Each row becomes its own column,
+- **Rows:** list the things rated. Each row becomes its own column,
   named after it.
-- **Choice set.** Choose the answer options that respondents use to rate
-  every row.
+- **Answer options:** choose the answer options that respondents use to
+  rate every row.
 
 ## Best practices for research
 

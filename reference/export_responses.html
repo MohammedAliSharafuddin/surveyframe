@@ -73,6 +73,7 @@ side by side."><meta property="og:image" content="https://surveyframe.org/refere
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -132,9 +133,9 @@ chosen from the extension.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The path, invisibly. When any name or label was changed, the path
+    <p>The path, invisibly. When any name, label or value was changed, the path
 carries an attribute <code>"renamed"</code>, a data frame with the columns <code>kind</code>
-(<code>"name"</code>, <code>"variable label"</code> or <code>"value label"</code>), <code>column</code>, <code>old</code> and
+(<code>"name"</code>, <code>"variable label"</code>, <code>"value label"</code> or <code>"value"</code>), <code>column</code>, <code>old</code> and
 <code>new</code>. An unchanged file returns silently with an empty attribute.</p>
     </div>
     <div class="section level2">
@@ -164,6 +165,26 @@ labels at 120 bytes for SPSS and 80 characters for Stata. Everything else
 keeps its full label. One message lists each change as old -&gt; new.</p>
     </div>
     <div class="section level2">
+    <h2 id="values-outside-the-codebook">Values outside the codebook<a class="anchor" aria-label="anchor" href="#values-outside-the-codebook"></a></h2>
+
+
+<p>A value the instrument does not accept, such as a code its choice set
+does not declare or a number outside an item's limits (see
+<code><a href="sframe_response_problems.html">sframe_response_problems()</a></code>), is written as missing, as every analysis
+treats it, so the column keeps its value labels. The message lists each
+such value, and <code>attr(path, "renamed")</code> holds it with <code>kind = "value"</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="text-answers">Text answers<a class="anchor" aria-label="anchor" href="#text-answers"></a></h2>
+
+
+<p>Open-ended answers are written as they are, in UTF-8, with line breaks,
+quotes, non-Latin scripts and long answers kept. Both files read back
+with <code><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">haven::read_sav()</a></code> or <code><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">haven::read_dta()</a></code>, and then
+<code><a href="read_responses.html">read_responses()</a></code>, as written, with one exception: SPSS pads text to a
+fixed width, so a <code>.sav</code> loses the spaces at the end of an answer.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="sframe_demo.html">sframe_demo()</a></code>, <code><a href="read_responses.html">read_responses()</a></code></p>
 <p>Other Responses functions:
@@ -171,7 +192,9 @@ keeps its full label. One message lists each change as old -&gt; new.</p>
 <code><a href="read_sheet_responses.html">read_sheet_responses()</a></code>,
 <code><a href="sframe_missing_data_results.html">sframe_missing_data_results()</a></code>,
 <code><a href="sframe_outlier_results.html">sframe_outlier_results()</a></code>,
-<code><a href="sframe_quality_results.html">sframe_quality_results()</a></code></p></div>
+<code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code>,
+<code><a href="sframe_quality_results.html">sframe_quality_results()</a></code>,
+<code><a href="sframe_response_problems.html">sframe_response_problems()</a></code></p></div>
     </div>
 
     <div class="section level2">

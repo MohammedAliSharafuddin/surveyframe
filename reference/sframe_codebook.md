@@ -26,11 +26,13 @@ sframe_codebook(instrument, format = c("html", "md"))
 
 An object of class `sframe_codebook`, a list with elements
 `instrument_meta`, `items_table` (1 row per item: `id`, `label`, `type`,
-`choice_set`, `scale_id`, `reverse`, `required` and `help`),
-`choices_table`, `scales_table`, `plan_table`, `models_table` and
-`format`, and with `format = "md"`, `markdown`: one character string
-holding the whole codebook as Markdown, with a pipe table per component.
-Save it with `writeLines(cb$markdown, "codebook.md")`. With `"html"`,
+`choice_set`, `scale_id`, `reverse`, `required`, `help` and
+`accepted_range`, the accepted values of a numeric or slider question
+such as `"18 to 99"`), `choices_table`, `scales_table`, `plan_table`,
+`models_table` and `format`, and with `format = "md"`, `markdown`: one
+character string holding the whole codebook as Markdown, with a pipe
+table per component. Save it with
+`writeLines(cb$markdown, "codebook.md")`. With `"html"`,
 [`print()`](https://rdrr.io/r/base/print.html) shows a compact summary,
 and
 [`render_report()`](https://surveyframe.org/reference/render_report.md)
@@ -45,6 +47,9 @@ Other Report functions:
 [`render_results()`](https://surveyframe.org/reference/render_results.md),
 [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
+[`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),
+[`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md),
 [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md),
 [`sframe_reports`](https://surveyframe.org/reference/sframe_reports.md),
 [`sframe_save_figures()`](https://surveyframe.org/reference/sframe_save_figures.md),

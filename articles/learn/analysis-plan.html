@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -128,41 +129,49 @@
 <p>For each research question, record what you expect to find, which
 measurements you will use and how you will analyse them, before any
 responses arrive. surveyframe keeps this plan in the questionnaire file.
-You enter each research question under <strong>Plan</strong> on the
-Design screen, and the analyses run as written.</p>
+In SurveyStudio, choose <strong>Plan</strong> in the left menu and add
+each research question in the Plan dialog. The analyses then run as
+written.</p>
 <div class="section level2">
 <h2 id="what-each-research-question-records">What each research question records<a class="anchor" aria-label="anchor" href="#what-each-research-question-records"></a>
 </h2>
+<p>Each research question records 7 things.</p>
 <ul>
-<li>
-<strong>The research question</strong>, in words.</li>
-<li>
-<strong>The hypotheses</strong>: the null hypothesis (H0), that
-there is no difference or relation, and the alternative hypothesis (H1),
-what you expect to find.</li>
-<li>
-<strong>The method</strong>, such as an independent samples t-test
-or a binary logistic regression.</li>
-<li>
-<strong>The variables</strong>, each in its role, such as the
-outcome you measure, the group you compare, or the predictors you
-use.</li>
-<li>
-<strong>The significance level</strong>, alpha, where the method
-tests a hypothesis.</li>
-<li>
-<strong>The decision rule</strong>: what result will count as
+<li>The research question itself, written in words.</li>
+<li>The hypotheses. The null hypothesis (H0) states that there is no
+difference or relation, and the alternative hypothesis (H1) states what
+you expect to find.</li>
+<li>The method, such as an independent samples t-test or a binary
+logistic regression.</li>
+<li>The variables, each in its role, such as the outcome you measure,
+the group you compare or the predictors you use.</li>
+<li>The significance level, alpha, for a method that tests a
+hypothesis.</li>
+<li>The decision rule, which says what result will count as
 support.</li>
-<li>
-<strong>The objective</strong> of the study it serves.</li>
+<li>The objective of the study that the question serves.</li>
+</ul>
+<p>Depending on the method, the Plan dialog also records 4 more
+choices.</p>
+<ul>
+<li>It records the direction of the test, 2-sided, or 1-sided when you
+expect a direction.</li>
+<li>It records the test to report if the assumption checks fail, with
+the planned test beside it.</li>
+<li>It works out how many respondents the test needs for the effect you
+expect.</li>
+<li>It lists the sources to cite for the method.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="why-before-the-data">Why before the data<a class="anchor" aria-label="anchor" href="#why-before-the-data"></a>
 </h2>
-<p>A plan written after seeing the data can bend to fit it. Declared
-first, and sealed in the file’s hash, it shows a reader which analyses
-were planned and which were added.</p>
+<p>A plan written after seeing the data can bend to fit it. A plan
+declared first is saved in the questionnaire file. The file carries a
+hash, a code calculated from its contents, so any change to the plan
+gives the file a new hash. A change can be recorded as an amendment with
+its reason, so a reader can tell the planned analyses from any added
+later.</p>
 </div>
 <div class="section level2">
 <h2 id="the-pre-analysis-plan">The pre-analysis plan<a class="anchor" aria-label="anchor" href="#the-pre-analysis-plan"></a>
@@ -178,9 +187,10 @@ and what a preregistration still asks for. See <a href="register-on-osf.html">Re
 <p>A change after the answers arrive is recorded as an
 <strong>amendment</strong>. Record what changed and why. The amendment
 record identifies the affected parts of the study, and the report shows
-each recorded change. Each amendment also carries a tier, which says how
-far the change reaches, from wording to the analysis itself. The
-amendment log stays in the file, so the change is on the record.</p>
+each recorded change. Each amendment is also either a correction, which
+fixes data or wording, or a design amendment, which changes what is
+measured or analysed. The amendment log stays in the file, so the change
+is on the record.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -244,8 +245,8 @@ receive different versions of the scale being compared.</p>
 <div class="section level2">
 <h2 id="the-analysis-plan">The analysis plan<a class="anchor" aria-label="anchor" href="#the-analysis-plan"></a>
 </h2>
-<p>Each block binds a research question to a technique and to the
-variables that fill each role. A reliability check expects
+<p>Each entry binds a research question to a method and to the variables
+named in its <code>roles</code>. A reliability check expects
 <code>items</code>. A group comparison expects a <code>group</code> and
 an <code>outcome</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -305,7 +306,7 @@ the result, and use the accessors to get at the parts.</p>
 <span><span class="co">#&gt; &lt;sframe validation&gt;</span></span>
 <span><span class="co">#&gt;   Instrument:  Digital marketing study (teaching slice) (1.0.0)</span></span>
 <span><span class="co">#&gt;   Status:      valid</span></span>
-<span><span class="co">#&gt;   Checks:      30 run, 0 with problems</span></span></code></pre></div>
+<span><span class="co">#&gt;   Checks:      32 run, 0 with problems</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_sframe.html">validate_sframe</a></span><span class="op">(</span><span class="va">instr</span>, strict <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sframe_is_valid.html">sframe_is_valid</a></span><span class="op">(</span><span class="va">validation</span><span class="op">)</span></span>
@@ -324,11 +325,12 @@ instrument with its validated stamp set.</p>
 <h2 id="cite-the-sources-the-instrument-draws-on">Cite the sources the instrument draws on<a class="anchor" aria-label="anchor" href="#cite-the-sources-the-instrument-draws-on"></a>
 </h2>
 <p>An instrument rests on published work: the source of each scale, and
-the method behind each plan block. <code><a href="../reference/sframe_reference.html">sframe_reference()</a></code>
-records a work as CSL-JSON, the format Zotero, Mendeley and pandoc
-share, and <code>cited_by</code> says where the instrument cites it:
-<code>"instrument"</code> as a whole, or <code>"item:&lt;id&gt;"</code>,
-<code>"scale:&lt;id&gt;"</code>, <code>"plan:&lt;block id&gt;"</code> or
+the method behind each research question.
+<code><a href="../reference/sframe_reference.html">sframe_reference()</a></code> records a work as CSL-JSON, the format
+Zotero, Mendeley and pandoc share, and <code>cited_by</code> says where
+the instrument cites it: <code>"instrument"</code> as a whole, or
+<code>"item:&lt;id&gt;"</code>, <code>"scale:&lt;id&gt;"</code>,
+<code>"plan:&lt;research question id&gt;"</code> or
 <code>"model:&lt;id&gt;"</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cronbach</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_reference.html">sframe_reference</a></span><span class="op">(</span></span>

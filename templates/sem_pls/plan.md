@@ -8,29 +8,33 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Does content quality bring people back?
+**Questionnaire:** Does content quality bring people back?
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`0c35b9e66a2ad4f8898892befea2eb9128a8d7fb72723468894fe6c3186e4631`
+`2f46579740798cf5d6cfe749243a24ab52197e17b526103160d48d74e088253c`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
 
 **Purpose:** A measurement and structural model study: whether the
 quality of a programme’s content builds satisfaction, and satisfaction
-the intention to return.
+the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax
+to fit in lavaan and seminr; the mediation and moderation are estimated
+directly.
 
 **Research problem:** A provider believes content quality drives return
 intention through satisfaction, and needs the measurement and the
@@ -38,8 +42,9 @@ structural paths tested together.
 
 | Objective | Research questions |
 |----|----|
-| O1: Specify the measurement model for the 3 constructs. | RQ1 (What lavaan syntax does this model generate?); RQ2 (And the seminr syntax for a PLS estimate?); RQ4 (What CFA syntax does the measurement model generate?) |
-| O2: Estimate the paths from content quality through satisfaction to intention. | RQ3 (Does satisfaction carry content quality through to intention?); RQ5 (And what seminr code would estimate the PLS model?); RQ6 (Does content quality matter more to some attendees than others?) |
+| O1: Specify the measurement model for the 3 constructs. | RQ 1: What lavaan syntax does this model generate? RQ 2: What seminr syntax would estimate the model by PLS? RQ 4: What CFA syntax does the measurement model generate? |
+| O2: Estimate the paths from content quality through satisfaction to intention. | RQ 3: Does satisfaction carry content quality through to intention? |
+| O3: Test whether satisfaction changes the effect of content quality on intention. | RQ 5: Does satisfaction change how much content quality matters to intention? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
@@ -107,7 +112,7 @@ The questions in the order respondents see them.
 
 ## Pre-declared analysis plan
 
-### RQ1: What lavaan syntax does this model generate?
+### RQ 1: What lavaan syntax does this model generate?
 
 **Null hypothesis (H0):** The declared model reproduces the observed
 covariances.
@@ -120,17 +125,23 @@ is .95 or above and RMSEA is .06 or below.
 
 **Method:** Structural equation model (lavaan syntax)
 
-**Variables:** m1
+**Model:** Content quality to intention (covariance-based SEM).
+Constructs: content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2,
+sa_3; intention: it_1, it_2, it_3. Paths: content_quality -\>
+satisfaction, satisfaction -\> intention, content_quality -\> intention.
 
 **Significance level:** alpha = .05, the package default
 
-### RQ2: And the seminr syntax for a PLS estimate?
+### RQ 2: What seminr syntax would estimate the model by PLS?
 
 **Method:** PLS structural equation model (seminr syntax)
 
-**Variables:** m2
+**Model:** The same paths, as PLS-SEM syntax (PLS-SEM). Constructs:
+content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
+intention: it_1, it_2, it_3. Paths: content_quality -\> satisfaction,
+satisfaction -\> intention, content_quality -\> intention.
 
-### RQ3: Does satisfaction carry content quality through to intention?
+### RQ 3: Does satisfaction carry content quality through to intention?
 
 **Null hypothesis (H0):** Satisfaction does not carry the effect of
 content quality to intention.
@@ -143,39 +154,34 @@ of content quality to intention.
 
 **Method:** Mediation analysis
 
-**Variables:** content_quality, satisfaction, intention
+**Variables:** Content quality (content_quality); Satisfaction
+(satisfaction); Intention to return (intention)
 
 **Significance level:** alpha = .05, the package default
 
-### RQ4: What CFA syntax does the measurement model generate?
+### RQ 4: What CFA syntax does the measurement model generate?
 
 **Method:** Confirmatory factor analysis (lavaan syntax)
 
-**Variables:** m3
+**Model:** Measurement model only (confirmatory factor analysis).
+Constructs: content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2,
+sa_3; intention: it_1, it_2, it_3.
 
-### RQ5: And what seminr code would estimate the PLS model?
-
-**Planned decision rule:** Report a path as supported when its bootstrap
-confidence interval excludes 0.
-
-**Method:** PLS structural equation model
-
-**Variables:** m2
-
-### RQ6: Does content quality matter more to some attendees than others?
+### RQ 5: Does satisfaction change how much content quality matters to intention?
 
 **Null hypothesis (H0):** The effect of content quality on intention
-does not depend on the moderator.
+does not depend on satisfaction.
 
 **Alternative hypothesis (H1):** The effect of content quality on
-intention depends on the moderator.
+intention depends on satisfaction.
 
 **Planned decision rule:** Reject H0 if p \< .05, and report the effect
 size with its 95% confidence interval.
 
 **Method:** Moderation analysis
 
-**Variables:** content_quality, satisfaction, intention
+**Variables:** Content quality (content_quality); Satisfaction
+(satisfaction); Intention to return (intention)
 
 **Significance level:** alpha = .05, the package default
 
@@ -183,13 +189,21 @@ size with its 95% confidence interval.
 
 ## Models
 
-- m1 (cb sem)
-- m2 (pls sem)
-- m3 (cfa)
+- Content quality to intention (covariance-based SEM). Constructs:
+  content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
+  intention: it_1, it_2, it_3. Paths: content_quality -\> satisfaction,
+  satisfaction -\> intention, content_quality -\> intention.
+- The same paths, as PLS-SEM syntax (PLS-SEM). Constructs:
+  content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
+  intention: it_1, it_2, it_3. Paths: content_quality -\> satisfaction,
+  satisfaction -\> intention, content_quality -\> intention.
+- Measurement model only (confirmatory factor analysis). Constructs:
+  content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
+  intention: it_1, it_2, it_3.
 
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -199,40 +213,4 @@ None. This is the instrument as first planned.
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

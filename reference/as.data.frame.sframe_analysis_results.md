@@ -1,7 +1,7 @@
 # Summarise analysis-plan results as a data frame
 
-Returns one row per analysis block, including its research question,
-method, APA summary and any error.
+Returns one row per research question, including its wording, method,
+APA summary and any error.
 
 ## Usage
 
@@ -34,7 +34,7 @@ as.data.frame(x, row.names = NULL, optional = FALSE, ...)
 
 ## Value
 
-A data frame with one row per analysis block.
+A data frame with one row per research question.
 
 ## See also
 

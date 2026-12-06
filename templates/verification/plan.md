@@ -8,43 +8,49 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Event feedback
+**Questionnaire:** Event feedback
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`3db2149ca3c347d2f503c525ee9704fcb302fcf5887585e6cd211c9a0b8c9a12`
+`8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
 
-**Purpose:** A short feedback survey for a one-day professional event,
-run to describe who attended and to check the quality of the answers
-before the programme is planned again.
+**Purpose:** A short feedback survey for a three-day professional event,
+run to find what share of attendees came for the first time and whether
+first-time attendees are a different age from returning ones, before the
+programme is planned again.
 
 **Research problem:** The organisers plan next year’s programme without
-knowing who attends or whether feedback forms are completed with care.
+knowing how many attendees are new, or whether the event draws a younger
+audience among first-time attendees than among returning ones.
 
 | Objective | Research questions |
 |----|----|
-| O1: Describe who attended and how old they are. | RQ1 (Who came to the event?); RQ2 (How old are attendees?) |
-| O2: Check how complete and attentive the responses are. | RQ3 (How complete is the data?); RQ4 (Are there inattentive responses?) |
+| O1: Describe the share of first-time and returning attendees. | RQ 1: What share of attendees came for the first time? |
+| O2: Describe the attendees’ ages. | RQ 2: How old are attendees? |
+| O3: Compare the age of first-time and returning attendees. | RQ 3: Do first-time and returning attendees differ in age? |
+| O4: Screen the answers for speeding, missing answers and repeated submissions, and set aside those the plan excludes. | RQ 4: Which respondents does the plan exclude, and why? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
 .table}
 
-**Population:** Registered attendees of the 2025 event
+**Population:** Registered attendees of the June 2026 event
 
 **Sampling method:** census
 
@@ -68,8 +74,12 @@ The questions in the order respondents see them.
 
 1.  Have you attended this event before? (Single choice, required).
     Options: This is my first time, I have attended before.
-2.  How old are you? (Number).
-3.  Which day did you attend? (Date).
+2.  How old are you? (Number). Accepted values 18 to 99.
+3.  Which day did you attend? If you came on more than one day, choose
+    the first. (Date).
+4.  To show you are reading each question, please choose Agree. (Rating
+    scale). Options: Strongly disagree, Disagree, Neither agree nor
+    disagree, Agree, Strongly agree.
 
 ### A few optional questions
 
@@ -77,86 +87,76 @@ These help us plan next year. Skip any you prefer to.
 
 We ask so we can improve the programme.
 
-4.  What should we do differently next year? (Short text).
+5.  What should we do differently next year? (Short text).
 
 ## Scales and scoring
 
-The instrument declares no scales.
+The questionnaire has no scales.
 
 ## Pre-declared analysis plan
 
-### RQ1: Who came to the event?
+### RQ 1: What share of attendees came for the first time?
 
 **Method:** Frequencies and percentages
 
-**Variables:** attendee_type
+**Variables:** Have you attended this event before? (attendee_type)
 
-### RQ2: How old are attendees?
+### RQ 2: How old are attendees?
 
 **Method:** Descriptive statistics
 
-**Variables:** age
+**Variables:** How old are you? (age)
 
-### RQ3: How complete is the data?
+### RQ 3: Do first-time and returning attendees differ in age?
 
-**Planned decision rule:** Treat a question with more than 10% missing
-answers as a problem to report.
+**Null hypothesis (H0):** Mean age does not differ between first-time
+and returning attendees.
 
-**Method:** Missing-data summary
+**Alternative hypothesis (H1):** Mean age differs between first-time and
+returning attendees.
 
-**Variables:** age, suggestion
+**Planned decision rule:** Reject H0 if p \< .05, and report the effect
+size with its 95% confidence interval.
 
-### RQ4: Are there inattentive responses?
+**Method:** Independent samples t-test
 
-**Planned decision rule:** Flag a response as inattentive when it fails
-the quality checks, and report the count.
+**Variables:** Have you attended this event before? (attendee_type); How
+old are you? (age)
+
+**Significance level:** alpha = .05, the package default
+
+**Method references:** (Cohen, 1988; Field, 2018)
+
+### RQ 4: Which respondents does the plan exclude, and why?
+
+**Planned decision rule:** Exclude a respondent who took less than a
+third of the median time, left more than 20% of the questions shown
+unanswered, or sent an earlier respondent’s answers again within an hour
+(the later copy). A failed attention check is reported and excludes no
+one on its own.
 
 **Method:** Response quality checks
 
+## Preregistration
+
+**Exclusion rules:** Exclude a respondent who took less than a third of
+the median time, left more than 20% of the questions shown unanswered,
+or sent an earlier respondent’s answers again within an hour (the later
+copy). A failed attention check is reported and excludes no one on its
+own.
+
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
+- Cohen, J. (1988). *Statistical power analysis for the behavioral
+  sciences* (2nd ed.). Lawrence Erlbaum.
+- Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
+  (5th ed.). SAGE.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

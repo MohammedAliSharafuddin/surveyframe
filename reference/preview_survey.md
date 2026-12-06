@@ -1,9 +1,9 @@
 # Preview a survey as a respondent sees it
 
 Opens an instrument as a respondent would meet it, either as a
-standalone page in the browser or on SurveyStudio's preview screen. The
-preview has its collector removed, so trying it is safe: no answer is
-sent anywhere.
+standalone page in the browser or in SurveyStudio's Design, with its
+canvas in Try it. The preview has its collector removed, so trying it is
+safe: no answer is sent anywhere.
 
 ## Usage
 
@@ -24,7 +24,7 @@ preview_survey(x, where = c("browser", "studio"), open = interactive())
 
   One of `"browser"`, a standalone HTML page written by
   [`export_survey()`](https://surveyframe.org/reference/export_survey.md),
-  or `"studio"`, the preview screen of
+  or `"studio"`, Design in Try it in
   [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md).
 
 - open:

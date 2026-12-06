@@ -6,7 +6,7 @@
 These methods estimate how much predictors explain a numeric outcome, or
 how they change the odds of a yes, an ordered rating or a choice.
 
-**Assumptions.** Use independent respondents and predictors that are
+**Assumptions:** use independent respondents and predictors that are
 only loosely related to each other. For linear regression, use a
 straight-line relation with roughly normal residuals. Firth’s correction
 suits small samples and rare outcomes.
@@ -30,7 +30,7 @@ demo.
 
 In the pre-analysis plan:
 
-> **RQ5.** How much value do sessions and networking together explain?
+> **RQ5:** How much of the value do use and staff time together explain?
 > **Null hypothesis (H0):** Use and staff time explain none of the
 > variance in value. **Alternative hypothesis (H1):** Use and staff time
 > explain some of the variance in value. **Planned decision rule:**
@@ -54,7 +54,7 @@ Binary logistic regression research question, from the `logistic` demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Does using the service more predict returning? **Null
+> **RQ1:** Does using the service more predict returning? **Null
 > hypothesis (H0):** Use does not change the odds of returning.
 > **Alternative hypothesis (H1):** Use changes the odds of returning.
 > **Planned decision rule:** Reject H0 if p \< .05 for the use
@@ -77,7 +77,7 @@ Ordinal logistic regression research question, from the `logistic` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Does attending more sessions predict a higher satisfaction
+> **RQ2:** Does using the service more predict a higher satisfaction
 > rating? **Null hypothesis (H0):** Use does not change the odds of a
 > higher satisfaction rating. **Alternative hypothesis (H1):** Use
 > changes the odds of a higher satisfaction rating. **Planned decision
@@ -102,10 +102,10 @@ demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Does attending more sessions predict which session type an
-> attendee prefers? **Null hypothesis (H0):** Use does not change which
-> offer is preferred. **Alternative hypothesis (H1):** Use changes which
-> offer is preferred. **Planned decision rule:** Reject H0 if the
+> **RQ3:** Does using the service more predict which offer a customer
+> values most? **Null hypothesis (H0):** Use does not change which offer
+> is preferred. **Alternative hypothesis (H1):** Use changes which offer
+> is preferred. **Planned decision rule:** Reject H0 if the
 > likelihood-ratio test of use has p \< .05.
 
 In the report: the APA 7 sentence and a table, with a chart where the
@@ -126,7 +126,7 @@ demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Does attending more sessions predict returning, with a
+> **RQ3:** Does attending more sessions predict returning, with a
 > small-sample correction? **Null hypothesis (H0):** Sessions attended
 > do not change the odds of returning. **Alternative hypothesis (H1):**
 > Sessions attended change the odds of returning. **Planned decision

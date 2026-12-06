@@ -6,7 +6,7 @@
 These methods find the words, phrases, contexts, tones and topics in
 open answers.
 
-**Assumptions.** Use enough text per answer for the method. Topic models
+**Assumptions:** use enough text per answer for the method. Topic models
 need many answers.
 
 In SurveyStudio, open **Plan** on the Design screen, add a research
@@ -26,7 +26,7 @@ frequencies research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Which words come up most often?
+> **RQ1:** Which words come up most often?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -42,7 +42,7 @@ Phrase frequencies research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Which pairs of words appear most often?
+> **RQ2:** Which pairs of words appear most often?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -58,7 +58,7 @@ Words in context research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** How is a key word actually used?
+> **RQ3:** How is a key word actually used?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -74,7 +74,7 @@ co-occurrence research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ4.** Which words appear together?
+> **RQ4:** Which words appear together?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -90,7 +90,7 @@ co-occurrence network research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ6.** Which words cluster together?
+> **RQ6:** Which words cluster together?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -114,10 +114,15 @@ Sentiment analysis research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ7.** Is the tone positive or negative?
+> **RQ7:** Is the tone positive or negative?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
+
+References: Hu, M., & Liu, B. (2004). Mining and summarizing customer
+reviews. *Proceedings of the Tenth ACM SIGKDD International Conference
+on Knowledge Discovery and Data Mining*, 168-177.
+<https://doi.org/10.1145/1014052.1014073>
 
 ## Document-feature matrix
 
@@ -130,7 +135,7 @@ Document-feature matrix research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ8.** What does a document-feature matrix show?
+> **RQ8:** What does a document-feature matrix show?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -146,7 +151,7 @@ Topic model (LDA) research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ9.** What topics are people writing about?
+> **RQ9:** What topics are people writing about?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -162,7 +167,7 @@ Structural topic model research question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
-> **RQ10.** What topics appear according to a structural topic model?
+> **RQ10:** What topics appear according to a structural topic model?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.

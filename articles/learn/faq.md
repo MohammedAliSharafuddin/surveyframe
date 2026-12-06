@@ -56,9 +56,11 @@ as on OSF.
 
 ## Are the demo data real?
 
-No. The demos’ responses are simulated. Each respondent id starts with
-`DEMO-`, and every result and report made from them says “demonstration
-data”.
+The 25 teaching demos and 2 of the 3 reference datasets hold simulated
+responses. Each of their respondent ids starts with `DEMO-`, and every
+result and report made from them says “demonstration data”. The
+`collected_elsewhere` demo holds 2,800 published responses from the
+psych package’s `bfi` data, and its reports leave that label out.
 
 ## How do I cite surveyframe?
 

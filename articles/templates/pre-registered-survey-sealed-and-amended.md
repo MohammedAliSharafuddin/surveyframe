@@ -1,10 +1,10 @@
 # Preparing a survey study for preregistration
 
-A survey study whose instrument and analysis plan are saved with a hash
-before data collection, with any later change recorded as a disclosed
+A survey study whose questionnaire and analysis plan are saved with a
+hash before data collection, with any later change recorded as an
 amendment. surveyframe writes a pre-analysis plan for you to complete
-and register on OSF or Zenodo, and a report that names the instrument it
-analysed.
+and register on OSF or Zenodo, and a report that names the questionnaire
+it analysed.
 
 ## Preview the questionnaire
 
@@ -21,12 +21,12 @@ hypotheses, method and decision rule, and the fields a preregistration
 still asks you to complete. [Read the Preparing a survey study for
 preregistration
 plan](https://surveyframe.org/templates/verification/plan.md), or
-[download the Preparing a survey study for preregistration instrument
+[download the Preparing a survey study for preregistration questionnaire
 (.sframe)](https://surveyframe.org/templates/verification/verification.sframe)
 to adapt it.
 
 Methods it declares: Frequencies and percentages, Descriptive
-statistics, Missing-data summary, Response quality checks.
+statistics, Independent samples t-test, Response quality checks.
 
 ## What you get
 
@@ -46,36 +46,36 @@ declared plan.](../../templates/verification/analyse.png)![The Preparing
 a survey study for preregistration study on the Report screen, which
 exports the report.](../../templates/verification/report.png)
 
-## Open this instrument in SurveyStudio
+## Open this questionnaire in SurveyStudio
 
 1.  Set up R, RStudio and surveyframe as [Get
     started](https://surveyframe.org/articles/start.md) shows.
 2.  To explore the example with its demonstration responses, open
     RStudio’s **Addins** menu, choose **surveyframe: Try a demo** and
     pick `verification`, which opens this template’s study.
-3.  To make it your own study, download the instrument above, choose
-    **surveyframe: Open analysis workspace** from the **Addins** menu,
-    then **Open Instrument** in SurveyStudio’s left menu, and select the
-    file.
+3.  To make it your own study, download the questionnaire file above,
+    choose **surveyframe: Open a questionnaire** from the **Addins**
+    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
+    select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
-    **Download copy** on the **Report** screen to save your study.
+    **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 
 ### How do I preregister the plan on OSF?
 
 Export the pre-analysis plan from SurveyStudio’s Report screen, or with
-render_report() and no data. Complete the fields it lists under To
-complete before submission, then upload it with the .sframe file. The
-plan names the file’s hash.
+render_report() and no data. Complete anything listed under Before you
+register on the Reproduce and register tab, then upload the plan with
+the .sframe file. The plan names the file’s hash.
 
 ### How does a reader check the questionnaire?
 
 Anyone can check the .sframe file at surveyframe.org/verify: the page
 reports whether it matches the hash recorded when it was saved, and
-reads its disclosed amendments. To identify the registered version,
-compare the hash with the one in the registered plan.
+reads its amendment log. To identify the registered version, compare the
+hash with the one in the registered plan.
 
 ### What if I must change the questionnaire?
 

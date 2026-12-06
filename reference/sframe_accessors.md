@@ -21,8 +21,8 @@ instrument, the component accessors return the component objects as an
 [sf_component_list](https://surveyframe.org/reference/sf_component_list.md),
 which prints as a list and is subset with `[` and `[[`. Given a
 codebook, the same verbs return the table the codebook already holds, a
-plain data frame with one row per item, scale, choice set, model or plan
-block.
+plain data frame with one row per item, scale, choice set, model or
+research question.
 
 |  |  |  |
 |----|----|----|
@@ -34,7 +34,7 @@ block.
 | [`sframe_get_branches()`](https://surveyframe.org/reference/sframe_get_branches.md) | `sf_component_list` of branching rules | use the instrument |
 | [`sframe_get_attention_checks()`](https://surveyframe.org/reference/sframe_get_attention_checks.md) | `sf_component_list` of checks | use the instrument |
 | [`sframe_get_models()`](https://surveyframe.org/reference/sframe_get_models.md) | `sf_component_list` of models | data frame of models |
-| [`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md) | list of plan blocks | data frame of plan blocks |
+| [`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md) | list of research questions | data frame of research questions |
 
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) on an
 instrument gives its items as a table, which is one part of it. A

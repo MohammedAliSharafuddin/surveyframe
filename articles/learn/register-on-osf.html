@@ -17,8 +17,8 @@
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Register your analysis plan on OSF: surveyframe">
-<meta name="description" content="How to preregister a surveyframe study on the Open Science Framework: write the pre-analysis plan, complete the remaining fields, and upload it with the .sframe file.">
-<meta property="og:description" content="How to preregister a surveyframe study on the Open Science Framework: write the pre-analysis plan, complete the remaining fields, and upload it with the .sframe file.">
+<meta name="description" content="Preregister a surveyframe study on the Open Science Framework in 5 steps, on the first_survey demo: the study's preregistration fields, the hypotheses, the plan and the registration answers, then OSF.">
+<meta property="og:description" content="Preregister a surveyframe study on the Open Science Framework in 5 steps, on the first_survey demo: the study's preregistration fields, the hypotheses, the plan and the registration answers, then OSF.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -126,46 +127,167 @@
     
     
 <p>A preregistration fixes your plan before you see the data.
-surveyframe prepares a readable draft from the study information and
-analysis plan you have entered. Review the draft and complete the
-remaining registration fields before you submit it.</p>
+surveyframe writes 2 documents for it from your <code>.sframe</code>
+file: the <strong>pre-analysis plan</strong>, and the
+<strong>registration answers</strong>, which put the same content in the
+order of the registry’s own questions. You review both, complete what is
+missing, and register. This walkthrough uses the
+<code>first_survey</code> demo, a short event feedback survey with 3
+research questions.</p>
 <div class="section level2">
-<h2 id="write-the-plan">1. Write the plan<a class="anchor" aria-label="anchor" href="#write-the-plan"></a>
+<h2 id="open-the-study">1. Open the study<a class="anchor" aria-label="anchor" href="#open-the-study"></a>
 </h2>
-<p>In SurveyStudio, open your study before loading any responses and
-export the report, or in R:</p>
+<p>In R, open SurveyStudio on the demo:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../../reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">instrument</span>, output_file <span class="op">=</span> <span class="st">"plan.pdf"</span>, format <span class="op">=</span> <span class="st">"pdf"</span><span class="op">)</span></span></code></pre></div>
-<p>The document is titled “Pre-analysis plan”. It names the instrument’s
-hash, and lists the study, the participant information, the
-questionnaire, the scales, and each research question with its
-hypotheses, method and decision rule.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../../reference/launch_studio.html">launch_studio</a></span><span class="op">(</span>demo <span class="op">=</span> <span class="st">"first_survey"</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="figures/osf-1-design.png" alt="The first_survey demo on SurveyStudio’s Design screen."><div class="figcaption">The first_survey demo on SurveyStudio’s Design
+screen.</div>
+</div>
 </div>
 <div class="section level2">
-<h2 id="complete-the-remaining-fields">2. Complete the remaining fields<a class="anchor" aria-label="anchor" href="#complete-the-remaining-fields"></a>
+<h2 id="fill-in-the-preregistration-fields">2. Fill in the preregistration fields<a class="anchor" aria-label="anchor" href="#fill-in-the-preregistration-fields"></a>
 </h2>
-<p>The plan ends with <strong>To complete before submission</strong>:
-exclusion rules, the stopping rule, primary and secondary outcomes,
-multiplicity and contingency decisions. Write them into the study’s
-Preregistration fields in SurveyStudio (Survey settings, Study), so they
-are saved in the file, or answer them in the registration form.</p>
+<p>Open <strong>Survey settings</strong> and choose the
+<strong>Study</strong> tab. Below the problem, objectives and sampling
+plan are the preregistration fields, grouped under Design, Sampling and
+data collection, Analysis and Other. Each is optional, and each serves
+any registry. For this study, write 3:</p>
+<ul>
+<li>
+<strong>Existing data:</strong> No responses have been collected.
+The survey opens after this registration.</li>
+<li>
+<strong>Data collection:</strong> Every registered attendee receives
+the link by email the day after the event. The survey closes 14 days
+later.</li>
+<li>
+<strong>Exclusion rules:</strong> Responses that do not answer both
+attendee type and age are left out of RQ 3.</li>
+</ul>
+<div class="float">
+<img src="figures/osf-2-study.png" alt="The Study tab’s preregistration fields, with Existing data written in."><div class="figcaption">The Study tab’s preregistration fields, with
+Existing data written in.</div>
+</div>
+<p>Your name goes under <strong>Authors</strong> on the General tab,
+with your ORCID iD if you have one. The iD is optional, and the plan and
+the answers print it as a link. Click <strong>Save
+settings</strong>.</p>
 </div>
 <div class="section level2">
-<h2 id="register">3. Register<a class="anchor" aria-label="anchor" href="#register"></a>
+<h2 id="check-the-hypotheses">3. Check the hypotheses<a class="anchor" aria-label="anchor" href="#check-the-hypotheses"></a>
 </h2>
-<p>On <a href="https://osf.io" class="external-link">osf.io</a>, create a project and add the
-plan and the <code>.sframe</code> file to it. Then start a registration
-from the project, choose a registration template and complete its
-fields, using the plan’s answers. OSF’s own <a href="https://help.osf.io/article/330-welcome-to-registrations" class="external-link">registration
-guide</a> explains each step. The file’s hash in the plan lets a reader
-check, at <a href="https://surveyframe.org/verify/">surveyframe.org/verify</a>, that
-the questionnaire you analysed is the one you registered.</p>
+<p>Open <strong>Plan</strong> and choose RQ 3, which compares the age of
+first-time and returning attendees with a t test. Its null and
+alternative hypotheses, its significance level and what happens if an
+assumption fails are all declared here, before the data.</p>
+<div class="float">
+<img src="figures/osf-3-hypotheses.png" alt="RQ 3’s plan, with its hypotheses."><div class="figcaption">RQ 3’s plan, with its hypotheses.</div>
+</div>
+<p>Click <strong>Save to Studio</strong> at the top of the Design screen
+when you are done.</p>
+</div>
+<div class="section level2">
+<h2 id="export-the-plan-and-the-answers">4. Export the plan and the answers<a class="anchor" aria-label="anchor" href="#export-the-plan-and-the-answers"></a>
+</h2>
+<p>On the <strong>Report</strong> screen, click <strong>Export
+pre-analysis plan</strong>. (Before responses are loaded, the main
+button writes the plan.) The plan names the file’s hash and states only
+what you planned. Anything a preregistration also asks for that is still
+to be written is listed under <strong>Before you register</strong> on
+the <strong>Reproduce and register</strong> tab.</p>
+<p>Then choose the <strong>Reproduce and register</strong> tab, pick
+<strong>OSF Preregistration</strong> under Registration answers, and
+click <strong>Download answers</strong>.</p>
+<div class="float">
+<img src="figures/osf-4-answers.png" alt="The Registration answers card on the Report screen."><div class="figcaption">The Registration answers card on the Report
+screen.</div>
+</div>
+<p>The answers follow OSF’s questions in OSF’s order. A question the
+file can answer is answered from it, and any other reads “Not specified”
+and names where to add it. A few of them:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ins</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"first_survey"</span>, preview <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">instrument</span></span>
+<span><span class="va">ins</span><span class="op">$</span><span class="va">study</span><span class="op">$</span><span class="va">preregistration</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  existing_data <span class="op">=</span> <span class="st">"No responses have been collected. The survey opens after this registration."</span>,</span>
+<span>  data_collection <span class="op">=</span> <span class="st">"Every registered attendee receives the link by email the day after the event. The survey closes 14 days later."</span>,</span>
+<span>  exclusion_rules <span class="op">=</span> <span class="st">"Responses that do not answer both attendee type and age are left out of RQ 3."</span><span class="op">)</span></span>
+<span><span class="va">osf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/sframe_registration_answers.html">sframe_registration_answers</a></span><span class="op">(</span><span class="va">ins</span>, <span class="st">"osf"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">osf</span><span class="op">$</span><span class="va">question</span>, <span class="st">":\n"</span>, <span class="va">osf</span><span class="op">$</span><span class="va">answer</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">23</span>, <span class="fl">26</span><span class="op">)</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Foreknowledge of data or evidence:</span></span>
+<span><span class="co">#&gt; The questionnaire says: No responses have been collected. The survey opens after this registration.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Statistical models:</span></span>
+<span><span class="co">#&gt; RQ 1: Frequencies and percentages; variables: attendee_type (Have you attended this event before?).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; RQ 2: Descriptive statistics; variables: age (How old are you?).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; RQ 3: Independent samples t-test; group: attendee_type (Have you attended this event before?); outcome: age (How old are you?).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; RQ 4: Response quality checks.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Data inclusion and exclusion:</span></span>
+<span><span class="co">#&gt; Responses that do not answer both attendee type and age are left out of RQ 3.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Attention check read_check on attention: a respondent who fails it is flagged, and kept.</span></span></code></pre></div>
+<p>The same in R, with the plan:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../../reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">ins</span>, output_file <span class="op">=</span> <span class="st">"plan.pdf"</span>, format <span class="op">=</span> <span class="st">"pdf"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../../reference/sframe_registration_answers.html">sframe_registration_answers</a></span><span class="op">(</span><span class="va">ins</span>, <span class="st">"osf"</span>, output_file <span class="op">=</span> <span class="st">"osf_answers.docx"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="register-on-osf">5. Register on OSF<a class="anchor" aria-label="anchor" href="#register-on-osf"></a>
+</h2>
+<p>OSF takes preregistrations through OSF Registries. Since November
+2026 a registration starts in Registries, outside any OSF project.</p>
+<ol style="list-style-type: decimal">
+<li>Sign in at <a href="https://osf.io" class="external-link">osf.io</a>, open
+<strong>Registries</strong> and choose <strong>Add New
+Registration</strong>.</li>
+<li>Confirm that you are submitting a research plan. Answer
+<strong>No</strong> to “Do you have content for registration in an
+existing OSF project?”, choose <strong>OSF Preregistration</strong> and
+select <strong>Create draft</strong>. OSF saves the draft as you go and
+emails you its link.</li>
+<li>Fill in the metadata (title, description, contributors, license,
+subjects), then paste each answer into its question, section by section.
+For the questions OSF answers with a choice, such as study type and
+foreknowledge of the data, choose the option that fits what the answer
+says.</li>
+<li>Attach the pre-analysis plan and the <code>.sframe</code> file where
+the template asks for files, so a reader can check the hash.</li>
+<li>On <strong>Review</strong>, read every answer, then select
+<strong>Register</strong>. Choose to make the registration public now or
+to embargo it for up to 4 years.</li>
+</ol>
+<p>OSF keeps a submitted registration as it is and allows only an update
+with a reason or a withdrawal, so check the draft before you register.
+OSF’s <a href="https://help.osf.io/article/330-welcome-to-registrations" class="external-link">registration
+guide</a> explains each step on its side. Once registered, anyone can
+check at <a href="https://surveyframe.org/verify/">surveyframe.org/verify</a> that
+the questionnaire you analyse later is the one you registered, by its
+hash.</p>
+</div>
+<div class="section level2">
+<h2 id="other-registries">Other registries<a class="anchor" aria-label="anchor" href="#other-registries"></a>
+</h2>
+<p>The <code>.sframe</code> file stays the same whichever registry you
+use. For <a href="https://aspredicted.org" class="external-link">AsPredicted</a>, choose
+<strong>AsPredicted</strong> in step 4, or
+<code>sframe_registration_answers(ins, "aspredicted")</code>: its 8
+questions, in its order. For any other registry, or an ethics
+application, <strong>Any other registry</strong> gives every field under
+surveyframe’s own headings. PROSPERO registers systematic reviews, so a
+survey goes to one of the others. For a registry that asks for a
+protocol document, such as ClinicalTrials.gov or ISRCTN, the
+pre-analysis plan is that document.</p>
 </div>
 <div class="section level2">
 <h2 id="after-registering">After registering<a class="anchor" aria-label="anchor" href="#after-registering"></a>
 </h2>
-<p>Change nothing silently. A change to the questionnaire or the plan is
-an amendment, recorded with its reason, and printed in the report.</p>
+<p>Make every later change to the questionnaire or the plan as an
+amendment. surveyframe records it with its reason, the top of the report
+counts the amendments, and the full report lists them.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

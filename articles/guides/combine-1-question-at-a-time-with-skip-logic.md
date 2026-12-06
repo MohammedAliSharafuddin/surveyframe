@@ -14,9 +14,9 @@ sees only the questions that apply to them.
 2.  Open **Survey settings**. On **General**, **Presentation mode** is
     Conversational. On **Design**, the dependent question has a
     branching rule.
-3.  On **Preview**, answer the first question in different ways. A
-    question hidden by its rule is stepped over, so the respondent moves
-    straight to the next question that applies.
+3.  On **Design**, choose **Try it** and answer the first question in
+    different ways. A question hidden by its rule is stepped over, so
+    the respondent moves straight to the next question that applies.
 
 ## In R
 

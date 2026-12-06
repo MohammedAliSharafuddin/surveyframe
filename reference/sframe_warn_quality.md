@@ -6,7 +6,7 @@ respondents it concerns.
 ## Usage
 
 ``` r
-sframe_warn_quality(message, respondent_ids = NULL, ...)
+sframe_warn_quality(message, respondent_ids = NULL, class = NULL, ...)
 ```
 
 ## Arguments
@@ -18,6 +18,11 @@ sframe_warn_quality(message, respondent_ids = NULL, ...)
 - respondent_ids:
 
   Character vector or NULL. IDs of affected respondents.
+
+- class:
+
+  Character or NULL. A more specific condition class, placed before
+  `sframe_quality_warning`.
 
 - ...:
 

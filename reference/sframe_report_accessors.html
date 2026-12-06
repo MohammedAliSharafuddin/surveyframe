@@ -61,6 +61,7 @@ sframe_flagged() returns the rows a quality report flagged."><meta property="og:
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -93,19 +94,19 @@ sframe_flagged() returns the rows a quality report flagged."><meta property="og:
 
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code><a href="sframe_apa.html">sframe_apa()</a></code> returns a character vector: one element per block, named
-by block, for analysis results, and one element for a single report.
+    <p><code><a href="sframe_apa.html">sframe_apa()</a></code> returns a character vector: one element per research question, named
+by research question, for analysis results, and one element for a single report.
 <code><a href="sframe_flagged.html">sframe_flagged()</a></code> returns an integer vector of row positions, sorted, each
 row once.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Given analysis results, <code><a href="sframe_apa.html">sframe_apa()</a></code> answers for every block at once, as a
-character vector named by block. Given one of the standalone reports that
+    <p>Given analysis results, <code><a href="sframe_apa.html">sframe_apa()</a></code> answers for every research question at once, as a
+character vector named by research question. Given one of the standalone reports that
 carry a sentence of their own, an assumption report, a descriptives report,
 a missing-data report or a validity report, it returns that single
 sentence. A result lacking a sentence gives an empty string, so the shape of
-the answer follows the number of blocks asked about.</p>
+the answer follows the number of research questions asked about.</p>
 <p>The sentence is plain text. APA 7 asks for italic Latin statistical symbols,
 so italicise <code>t</code>, <code>F</code>, <code>p</code>, <code>r</code>, <code>d</code> and the remaining Latin statistical
 symbols after pasting into a manuscript. Numbers are already

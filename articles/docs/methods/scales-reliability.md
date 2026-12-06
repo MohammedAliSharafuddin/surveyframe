@@ -6,7 +6,7 @@
 These methods give a scale’s score and test whether its items hold
 together.
 
-**Assumptions.** Use items that measure 1 idea, with reverse-worded
+**Assumptions:** use items that measure 1 idea, with reverse-worded
 items scored back. Alpha assumes items contribute equally, omega does
 not.
 
@@ -28,7 +28,7 @@ Scale score descriptive statistics research question, from the
 
 In the pre-analysis plan:
 
-> **RQ1.** How does the scale score overall?
+> **RQ1:** How does the scale score overall?
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -45,7 +45,7 @@ Cronbach’s alpha (internal consistency) research question, from the
 
 In the pre-analysis plan:
 
-> **RQ2.** Is the scale internally consistent? **Planned decision
+> **RQ2:** Is the scale internally consistent? **Planned decision
 > rule:** Treat the scale as reliable when Cronbach’s alpha is .70 or
 > above.
 
@@ -67,7 +67,7 @@ McDonald’s omega (internal consistency) research question, from the
 
 In the pre-analysis plan:
 
-> **RQ3.** Is the scale internally consistent according to omega?
+> **RQ3:** Is the scale internally consistent according to omega?
 > **Planned decision rule:** Treat the scale as reliable when omega is
 > .70 or above.
 
@@ -89,7 +89,7 @@ diagnostics research question, from the `likert_scale` demo.
 
 In the pre-analysis plan:
 
-> **RQ4.** Does any item sit poorly with the rest? **Planned decision
+> **RQ4:** Does any item sit poorly with the rest? **Planned decision
 > rule:** Review any item whose corrected item-total correlation is
 > below .30.
 

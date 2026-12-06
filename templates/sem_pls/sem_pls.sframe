@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "0c35b9e66a2ad4f8898892befea2eb9128a8d7fb72723468894fe6c3186e4631",
+    "value": "2f46579740798cf5d6cfe749243a24ab52197e17b526103160d48d74e088253c",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Does content quality bring people back?",
     "version": "1.0.0",
-    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return.",
+    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr; the mediation and moderation are estimated directly.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -157,7 +157,7 @@
     },
     {
       "id": "RQ2",
-      "research_question": "And the seminr syntax for a PLS estimate?",
+      "research_question": "What seminr syntax would estimate the model by PLS?",
       "family": "measurement",
       "method": "seminr_syntax",
       "roles": {
@@ -217,25 +217,7 @@
     },
     {
       "id": "RQ5",
-      "research_question": "And what seminr code would estimate the PLS model?",
-      "family": "measurement",
-      "method": "pls_sem",
-      "roles": {
-        "model": "m2"
-      },
-      "objective": "O2",
-      "decision_rule": "Report a path as supported when its bootstrap confidence interval excludes 0.",
-      "options": [],
-      "reporting_references": [],
-      "status": "draft",
-      "requires_data": true,
-      "test": "pls_sem",
-      "interpretation": "",
-      "citations": []
-    },
-    {
-      "id": "RQ6",
-      "research_question": "Does content quality matter more to some attendees than others?",
+      "research_question": "Does satisfaction change how much content quality matters to intention?",
       "family": "regression",
       "method": "moderation",
       "roles": {
@@ -243,10 +225,10 @@
         "moderator": "satisfaction",
         "outcome": "intention"
       },
-      "objective": "O2",
+      "objective": "O3",
       "hypotheses": {
-        "null": "The effect of content quality on intention does not depend on the moderator.",
-        "alternative": "The effect of content quality on intention depends on the moderator."
+        "null": "The effect of content quality on intention does not depend on satisfaction.",
+        "alternative": "The effect of content quality on intention depends on satisfaction."
       },
       "decision_rule": "Reject H0 if p < .05, and report the effect size with its 95% confidence interval.",
       "options": [],
@@ -432,6 +414,10 @@
       {
         "id": "O2",
         "text": "Estimate the paths from content quality through satisfaction to intention."
+      },
+      {
+        "id": "O3",
+        "text": "Test whether satisfaction changes the effect of content quality on intention."
       }
     ],
     "sampling": {

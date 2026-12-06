@@ -8,22 +8,24 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** A pilot with 18 attendees
+**Questionnaire:** A pilot with 18 attendees
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`06390f6257a5349ea9dc7808f4411ab9b2f53af746ac0901f227abe428db26f6`
+`9e62dde6a6a15521306555e7dbc4f91005c71f653f282613b0222c870b1ea255`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
@@ -37,8 +39,9 @@ methods.
 
 | Objective | Research questions |
 |----|----|
-| O1: Compare the 2 formats on sessions attended. | RQ1 (Do the 2 formats differ, without assuming normality?) |
-| O2: Test whether format and sessions attended relate to returning. | RQ2 (Is format associated with returning, on an exact test?); RQ3 (Does attending more sessions predict returning, with a small-sample correction?) |
+| O1: Compare the 2 formats on sessions attended. | RQ 1: Do the 2 formats differ, without assuming normality? |
+| O2: Test whether format is associated with returning. | RQ 2: Is format associated with returning, on an exact test? |
+| O3: Test whether sessions attended predict returning. | RQ 3: Does attending more sessions predict returning, with a small-sample correction? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
@@ -68,17 +71,18 @@ The questions in the order respondents see them.
 
 1.  How did you attend? (Single choice, required). Options: In person,
     Online.
-2.  How many sessions did you attend? (Number, required).
+2.  How many sessions did you attend? (Number, required). Accepted
+    values 0 to 20.
 3.  Will you attend next year? (Single choice, required). Options: No,
     Yes.
 
 ## Scales and scoring
 
-The instrument declares no scales.
+The questionnaire has no scales.
 
 ## Pre-declared analysis plan
 
-### RQ1: Do the 2 formats differ, without assuming normality?
+### RQ 1: Do the 2 formats differ, without assuming normality?
 
 **Null hypothesis (H0):** Sessions attended have the same distribution
 in both formats.
@@ -91,13 +95,14 @@ test, and report the effect size with its 95% confidence interval.
 
 **Method:** Mann-Whitney U test
 
-**Variables:** format, sessions_attended
+**Variables:** How did you attend? (format); How many sessions did you
+attend? (sessions_attended)
 
 **Significance level:** alpha = .05, the package default
 
-**Method reference:** (Cohen, 1988) (Mann & Whitney, 1947)
+**Method references:** (Cohen, 1988; Mann & Whitney, 1947)
 
-### RQ2: Is format associated with returning, on an exact test?
+### RQ 2: Is format associated with returning, on an exact test?
 
 **Null hypothesis (H0):** Format and returning are independent.
 
@@ -107,13 +112,14 @@ test, and report the effect size with its 95% confidence interval.
 
 **Method:** Fisher’s exact test
 
-**Variables:** format, will_return
+**Variables:** How did you attend? (format); Will you attend next year?
+(will_return)
 
 **Significance level:** alpha = .05, the package default
 
-**Method reference:** (Field, 2018) (Cohen, 1988)
+**Method references:** (Cohen, 1988; Field, 2018)
 
-### RQ3: Does attending more sessions predict returning, with a small-sample correction?
+### RQ 3: Does attending more sessions predict returning, with a small-sample correction?
 
 **Null hypothesis (H0):** Sessions attended do not change the odds of
 returning.
@@ -126,16 +132,17 @@ returning.
 
 **Method:** Firth logistic regression
 
-**Variables:** sessions_attended, will_return
+**Variables:** How many sessions did you attend? (sessions_attended);
+Will you attend next year? (will_return)
 
 **Significance level:** alpha = .05, the package default
 
-**Method reference:** (Hosmer et al., 2013) (Firth, 1993) (Heinze &
-Schemper, 2002)
+**Method references:** (Firth, 1993; Heinze & Schemper, 2002; Hosmer et
+al., 2013)
 
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -157,40 +164,4 @@ None. This is the instrument as first planned.
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

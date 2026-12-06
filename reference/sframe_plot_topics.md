@@ -1,7 +1,7 @@
 # Topic-model top-terms plot: faceted bars, one facet per topic
 
 Draws the top terms of each topic from a `topic_model_lda` or
-`stm_topics` block of
+`stm_topics` research question of
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md).
 Both methods give a `$table` with the same `topic`, `term` and `beta`
 columns (LDA's beta from
@@ -47,7 +47,9 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

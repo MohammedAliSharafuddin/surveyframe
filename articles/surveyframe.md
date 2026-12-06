@@ -2,12 +2,13 @@
 
 ## About this vignette
 
-This vignette follows a single instrument through the complete
-surveyframe workflow: design the questionnaire, export it as a hosted
-survey with a Google Sheets backend, collect responses, clean and score
-them, run the analysis plan, and render a results report. The results
-section uses 60 simulated responses so the vignette builds offline.
-Replacing the simulated data with a call to
+This vignette is for readers who want the complete workflow in R on 1
+real questionnaire. It follows a single instrument through every stage:
+design the questionnaire, export it as a hosted survey with a Google
+Sheets backend, collect responses, clean and score them, run the
+analysis plan, and render a results report. The results section uses 60
+simulated responses so the vignette builds offline. Replacing the
+simulated data with a call to
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md)
 connects the same workflow to live responses that grow with each
 submission.
@@ -445,37 +446,38 @@ jsonlite::fromJSON(schema_path, simplifyVector = FALSE)$required
 Because the file is plain text, 2 versions of it diff the same way any
 source file does. If `tourism_services_v1.sframe` were committed to a
 Git repository, revising it and running `git diff` on the file would
-show exactly which lines, which item, which choice, which plan block,
-changed, alongside Git’s own commit history for who changed it and when.
-That diff is Git’s job, and the next section shows how the 2 connect.
+show exactly which lines, which item, which choice, which research
+question, changed, alongside Git’s own commit history for who changed it
+and when. That diff is Git’s job, and the next section shows how the 2
+connect.
 
-### Disclosed revision: `amend_sframe()`
+### Recording an amendment: `amend_sframe()`
 
 A hash mismatch shows that the content changed. A legitimate correction
 (fixing a data-entry error, removing bot responses, correcting a
-misspecified model) and an undisclosed change move the hash in the same
+misspecified model) and an unrecorded change move the hash in the same
 way.
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
-gives legitimate revision a structured, disclosed path instead: it
-compares the instrument before and after a change, and appends a record
-of what changed and why, directly inside the `.sframe` file next to the
-content it explains, never overwriting an earlier entry.
+gives a legitimate change a structured record instead: it compares the
+instrument before and after a change, and appends a record of what
+changed and why, directly inside the `.sframe` file next to the content
+it explains, never overwriting an earlier entry.
 
-Amendments come in 2 tiers, because not every change carries the same
-risk to the plan’s design-time-binding logic:
+Amendments are of 2 kinds, because not every change carries the same
+risk to a plan fixed before the data:
 
-- **`"pipeline"`** amendments (`data_correction`, `bot_removal`) are
-  expected researcher hygiene and stay low-friction: a reason code and a
-  short explanation are enough.
-- **`"design"`** amendments (anything touching the analysis plan or a
-  model, `model_respecification`, or `instrument_revision`/`other` by
-  default) are exactly the kind of post-hoc change the design-time plan
-  binding exists to guard against. They require a `deviation_report`
-  describing what changed in the research question, method, or model and
-  why, and record `signoff` explicitly, as a reviewer’s name or the
-  literal value `"none"` when no second sign-off was given, so an
-  unreviewed design change stays visible to an auditor, where an empty
-  field would read as a sign-off.
+- **Corrections** (`tier = "pipeline"`: `data_correction`,
+  `bot_removal`) are expected researcher hygiene and stay low-friction:
+  a reason code and a short explanation are enough.
+- **Design amendments** (`tier = "design"`: anything touching the
+  analysis plan or a model, `model_respecification`, or
+  `instrument_revision`/`other` by default) are exactly the kind of
+  post-hoc change a plan fixed before the data exists to guard against.
+  They require a `deviation_report` describing what changed in the
+  research question, method, or model and why, and record `signoff`
+  explicitly, as a reviewer’s name or the literal value `"none"` when no
+  second sign-off was given, so an unreviewed design change stays
+  visible to an auditor, where an empty field would read as a sign-off.
 
 ``` r
 
@@ -503,7 +505,7 @@ sframe_get_amendments(study_amended)
 ```
 
 [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md)
-returns the full history as a data frame, one row per disclosed change,
+returns the full history as a data frame, one row per amendment,
 printable or exported with
 [`write.csv()`](https://rdrr.io/r/utils/write.table.html) for an
 external audit trail.
@@ -511,7 +513,7 @@ external audit trail.
 the amended instrument persists the log in the file. A reviewer who
 later loads it with
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md) sees
-both the current content and every disclosed step that produced it, and
+both the current content and every recorded step that produced it, and
 the hash check keeps its full force: an edit made directly to the file,
 bypassing
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
@@ -521,16 +523,17 @@ integrity check exactly as before.
 
 Be clear about what this does and does not guarantee.
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
-records a disclosed change. It cannot compel disclosure, the same way a
-preregistration deviation report can’t be forced. Nothing prevents a
-researcher from reconstructing an instrument from scratch and calling
+records the changes a researcher chooses to record. It cannot compel
+disclosure, the same way a preregistration deviation report can’t be
+forced. Nothing prevents a researcher from reconstructing an instrument
+from scratch and calling
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md) on
 it directly, skipping the amendment log entirely. What the mechanism
 actually guarantees is narrower and still useful: *if* a change is
-disclosed through
+recorded through
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
 the record is structured, timestamped, and permanent inside the file. It
-does not guarantee that every change is disclosed in the first place.
+does not guarantee that every change is recorded in the first place.
 
 ### Linking a saved instrument to its Git commit
 
@@ -587,8 +590,8 @@ html_path <- export_survey(
   output_path = file.path(tempdir(), "tourism_services_survey.html"),
   open        = FALSE
 )
-#> Static survey written (103.3 KB):
-#> /tmp/RtmpsDBL1g/tourism_services_survey.html
+#> Static survey written (106.9 KB):
+#> /tmp/RtmpbG8pPy/tourism_services_survey.html
 file.exists(html_path)
 ```
 
@@ -609,12 +612,12 @@ study$render$theme <- "#0f766e"
 
 2 things about the export matter for planning a real deployment.
 
-- **It is designed for a phone first.** Option cards and touch targets
+- **It is designed for a phone first:** option cards and touch targets
   meet a 44 pixel minimum, and a matrix question (see the input-types
   demo in the SurveyBuilder vignette) reflows from a table into stacked,
   labelled cards below 600 pixels of width, so every question completes
   on a small screen within its width.
-- **It meets WCAG 2.2 AA.** Every control carries an accessible name,
+- **It meets WCAG 2.2 AA:** every control carries an accessible name,
   keyboard focus is visible on option cards, a validation error is
   announced to assistive technology, and required questions are marked
   by more than colour alone.
@@ -640,7 +643,7 @@ script_path <- export_google_sheet(
   output_dir = tempdir()
 )
 #> Apps Script written:
-#> /tmp/RtmpsDBL1g/surveyframe_collector.gs
+#> /tmp/RtmpbG8pPy/surveyframe_collector.gs
 #> Follow the setup instructions inside the file to deploy it.
 file.exists(script_path)
 ```
@@ -942,7 +945,7 @@ any other construct.
 The plan binds each research question to a statistical technique and the
 variable roles it needs.
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
-executes every block and returns one result per question.
+runs every research question and returns one result per question.
 
 ``` r
 
@@ -1013,8 +1016,8 @@ if (requireNamespace("psych", quietly = TRUE)) {
 
 Review the `$normality` and `$homogeneity` slots to decide whether
 parametric or non-parametric alternatives are appropriate. The analysis
-plan can override the test method per block wherever the default fits
-the data poorly.
+plan can override the test method per research question wherever the
+default fits the data poorly.
 
 ------------------------------------------------------------------------
 
@@ -1053,10 +1056,10 @@ distinct judgements.
 ### Plots on demand
 
 When ggplot2 is installed, `plots = TRUE` attaches a brand-styled chart
-to every supported block: bar charts for frequency and chi-square
-blocks, and scatter plots with a regression overlay for correlation and
-regression blocks. Plotting stays opt-in, so an installation that skips
-ggplot2 keeps working as before.
+to every supported analysis: bar charts for frequency and chi-square
+analyses, and scatter plots with a regression overlay for correlation
+and regression analyses. Plotting stays opt-in, so an installation that
+skips ggplot2 keeps working as before.
 
 ``` r
 
@@ -1067,7 +1070,7 @@ first_plot <- Filter(function(r) !is.null(r$plot), results_p)[[1]]
 first_plot$plot
 ```
 
-Inferential blocks also return a `$table` data frame ready for
+Inferential analyses also return a `$table` data frame ready for
 [`knitr::kable()`](https://rdrr.io/pkg/knitr/man/kable.html), and the
 HTML report picks both up automatically.
 
@@ -1093,13 +1096,12 @@ cat("Size:", round(file.size(results_path) / 1024, 1), "KB\n")
 ```
 
 The results report contains one section per research question, with the
-APA statistic, effect size, writing prompt, and the reference for the
-chosen method, each paired with its own chart drawn directly beneath its
-table. A Likert item’s distribution renders as a diverging stacked bar,
-with agreement and disagreement categories running away from a shared
-zero line and any neutral category split evenly across it, so the
-balance of opinion is readable at a glance, where a plain frequency bar
-leaves it to be inferred.
+APA statistic and the effect size, each paired with its own chart drawn
+directly beneath its table. A Likert item’s distribution renders as a
+diverging stacked bar, with agreement and disagreement categories
+running away from a shared zero line and any neutral category split
+evenly across it, so the balance of opinion is readable at a glance,
+where a plain frequency bar leaves it to be inferred.
 
 ``` r
 
@@ -1119,7 +1121,7 @@ render_report(
 #> ℹ score_scales() stores each score in a column named by its scale ID, so scoring would replace that data. Rename the scale, or drop the column first where it holds scores from an earlier run.
 #> Rendering the report with Quarto 1.11.9. This usually takes under a minute.
 #> Report rendered with the Quarto engine:
-#> /tmp/RtmpsDBL1g/tourism_report.html
+#> /tmp/RtmpbG8pPy/tourism_report.html
 ```
 
 ------------------------------------------------------------------------

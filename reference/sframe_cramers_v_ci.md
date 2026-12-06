@@ -14,7 +14,7 @@ interval \[0.05, 0.50\] beside V = 0.
 ## Usage
 
 ``` r
-sframe_cramers_v_ci(tab, R = 2000, conf.level = 0.95, seed = NULL)
+sframe_cramers_v_ci(tab, R = 5000, conf.level = 0.95, seed = NULL)
 ```
 
 ## Arguments

@@ -105,9 +105,9 @@ sframe_reference(
 
   Character vector. Where the instrument cites this reference:
   `"instrument"`, `"item:<id>"`, `"scale:<id>"`, `"plan:<block id>"`,
-  `"model:<id>"`, `"hypothesis:<block id>"` (the hypotheses that plan
-  block declares) or `"study"` (the study's problem, objectives and
-  sampling). Optional.
+  `"model:<id>"`, `"hypothesis:<block id>"` (the hypotheses that
+  research question declares) or `"study"` (the study's problem,
+  objectives and sampling). Optional.
 
 ## Value
 

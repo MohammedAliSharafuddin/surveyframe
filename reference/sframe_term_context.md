@@ -42,6 +42,12 @@ sframe_term_context(text, term, window = 6L, max_matches = 20L)
 
 A data.frame with columns `respondent`, `before`, `match` and `after`.
 
+## Personal data
+
+The quotes are respondents' answers word for word, and an answer may
+name or identify a person. Read them before a report that prints them is
+shared.
+
 ## See also
 
 Other Text analysis functions:

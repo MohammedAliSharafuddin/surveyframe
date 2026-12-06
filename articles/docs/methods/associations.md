@@ -5,7 +5,7 @@
 
 These methods test whether 2 categorical answers go together.
 
-**Assumptions.** Use responses from independent respondents. The
+**Assumptions:** use responses from independent respondents. The
 chi-square test needs expected counts of about 5 or more per cell,
 Fisher’s exact test does not.
 
@@ -25,7 +25,7 @@ Cross-tabulation research question, from the `matrix_likert` demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Did in-person and online students rate the lectures
+> **RQ3:** Did in-person and online students rate the lectures
 > differently? **Null hypothesis (H0):** The rating of the lectures does
 > not depend on how the course was taken. **Alternative hypothesis
 > (H1):** The rating of the lectures depends on how the course was
@@ -47,7 +47,7 @@ demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Are format and preference associated? **Null hypothesis
+> **RQ2:** Are format and preference associated? **Null hypothesis
 > (H0):** Format and preferred session type are independent.
 > **Alternative hypothesis (H1):** Format and preferred session type are
 > associated. **Planned decision rule:** Reject H0 if p \< .05, and
@@ -71,7 +71,7 @@ Fisher’s exact test research question, from the `categorical` demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Are format and preference associated, on an exact test for
+> **RQ3:** Are format and preference associated, on an exact test for
 > the small cell? **Null hypothesis (H0):** Format and preferred session
 > type are independent. **Alternative hypothesis (H1):** Format and
 > preferred session type are associated. **Planned decision rule:**

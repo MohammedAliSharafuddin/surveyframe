@@ -56,6 +56,7 @@ body[data-only] .prog-bar-wrap,body[data-only] .sf-hdr{display:none!important}
 .ty-title{font-family:var(--serif);font-size:27px;font-weight:500;text-align:center;margin-bottom:8px}
 .ty-msg{color:var(--t2);text-align:center;font-size:15px;margin-bottom:22px;white-space:pre-wrap}
 .ty-status{font-weight:600;margin-bottom:10px}
+.outbox-note{max-width:640px;margin:12px auto}
 .ty-note{background:var(--tint);border:1px solid var(--tint-bd);border-radius:6px;
   padding:10px 14px;font-size:13px;color:var(--t2);text-align:center;margin-bottom:16px}
 .ty-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -327,7 +328,7 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 <div class="frame" id="app"></div>
 <div class="sf-footer">Built with <a href="https://cran.r-project.org/package=surveyframe" target="_blank" rel="noopener">surveyframe</a></div>
 
-<script type="application/json" id="sf-data">{"meta":{"title":"Was the event well organised?","description":"A thesis questionnaire measuring how well organised attendees found an event, on a 4-item Likert scale with 1 reverse-worded item."},"items":[{"id":"org_1","label":"The event ran to time.","type":"likert","required":false,"choice_set":"agree5"},{"id":"org_2","label":"It was easy to find my way around.","type":"likert","required":false,"choice_set":"agree5"},{"id":"org_3","label":"Staff were helpful when I had a question.","type":"likert","required":false,"choice_set":"agree5"},{"id":"org_4","label":"I struggled to work out where to go.","type":"likert","required":false,"choice_set":"agree5"}],"choices":[{"id":"agree5","values":[1,2,3,4,5],"labels":["Strongly disagree","Disagree","Neither agree nor disagree","Agree","Strongly agree"],"allow_other":false,"randomise":false}],"branching":[],"checks":[],"render":{"welcome":{"title":"Was the event well organised?","intro_text":"Thank you for taking part. This survey takes a few minutes.","consent_text":"I agree to take part, and for my answers to be used for this study.","consent_required":true,"start_label":"Start"},"thankyou":{"message":"Thank you for completing this survey."}}}</script>
+<script type="application/json" id="sf-data">{"meta":{"title":"Was the event well organised?","description":"A thesis questionnaire measuring how well organised attendees found an event, on a 4-item Likert scale with 1 reverse-worded item."},"items":[{"id":"org_1","label":"The event ran to time.","type":"likert","required":false,"choice_set":"agree5"},{"id":"org_2","label":"It was easy to find my way around.","type":"likert","required":false,"choice_set":"agree5"},{"id":"attention","label":"To show you are reading each statement, please choose Disagree.","type":"likert","required":false,"choice_set":"agree5"},{"id":"org_3","label":"Staff were helpful when I had a question.","type":"likert","required":false,"choice_set":"agree5"},{"id":"org_4","label":"I struggled to work out where to go.","type":"likert","required":false,"choice_set":"agree5"}],"choices":[{"id":"agree5","values":[1,2,3,4,5],"labels":["Strongly disagree","Disagree","Neither agree nor disagree","Agree","Strongly agree"],"allow_other":false,"randomise":false}],"branching":[],"checks":[{"item_id":"attention"}],"render":{"welcome":{"title":"Was the event well organised?","intro_text":"Thank you for taking part. This survey takes a few minutes.","consent_text":"I agree to take part, and for my answers to be used for this study.","consent_required":true,"start_label":"Start"},"thankyou":{"message":"Thank you for completing this survey."}}}</script>
 <script>
 'use strict';
 const SF       = JSON.parse(document.getElementById('sf-data').textContent);
@@ -340,8 +341,15 @@ const ENDPOINT = document.body.dataset.endpoint||'';
 // included, so a host's callback cannot receive a preview answer.
 const PREVIEW  = 'true'==='true';
 const MODE     = R.mode||'standard';
+// A Google Sheets cell holds at most 50,000 characters, so an open answer
+// is cut here, where the respondent sees it, not later in the Sheet.
+const TEXT_MAX = 50000;
 const WL       = R.welcome||{};
 const TY       = R.thankyou||{};
+// The thank-you redirect is followed only to an http or https address, after
+// dropping control characters and spaces as a browser does, so a javascript:
+// or data: address in a .sframe never runs.
+const TY_REDIRECT = /^https?:\/\//i.test(String(TY.redirect_url||"").replace(/[\x00-\x20]/g,"")) ? String(TY.redirect_url) : "";
 
 // Apply theme color
 document.documentElement.style.setProperty('--cp', THEME);
@@ -529,7 +537,7 @@ function renderItem(item){
   if(t==='ranking')       return wrapItem(item,renderRanking(item,cs));
   if(t==='pairwise_comparison') return wrapItem(item,renderPairwise(item));
   if(t==='criteria_weight')    return wrapItem(item,renderCriteriaWeight(item));
-  return wrapItem(item,'<p style="color:var(--t3);font-size:12px">Unsupported item type: '+esc(t)+'</p>');
+  return wrapItem(item,'<p style="color:var(--t3);font-size:12px">This question cannot be shown here (its type, '+esc(t)+', is not supported).</p>');
 }
 
 function renderSection(item){
@@ -743,6 +751,31 @@ function updateCwTotal(itemId){
   el.textContent=cwTotalText(t);
   el.className='cw-total '+(!t.invalid&&t.total===100?'cw-ok':'cw-bad');
 }
+// What is wrong with a numeric answer, or '' when nothing is: not a number,
+// or outside the item's bounds. validatePage() asks for it on Next and
+// Submit, and checkNumeric() as soon as the respondent leaves the field, so
+// a wrong value is named at once (owner review S-01, 2026-12-04).
+function numericProblem(item){
+  var s=String(responses[item.id]==null?'':responses[item.id]).trim();
+  if(s==='')return'';
+  var n=Number(s);
+  var hasMin=item.slider_min!=null,hasMax=item.slider_max!=null;
+  if(!isFinite(n))return'Please enter a number.';
+  if((hasMin&&n<+item.slider_min)||(hasMax&&n>+item.slider_max)){
+    return hasMin&&hasMax?'Please enter a number from '+(+item.slider_min)+' to '+(+item.slider_max)+'.'
+      :hasMin?'Please enter a number of '+(+item.slider_min)+' or more.'
+      :'Please enter a number of '+(+item.slider_max)+' or less.';
+  }
+  return'';
+}
+function checkNumeric(id){
+  var item=(SF.items||[]).filter(function(i){return i.id===id;})[0];
+  var err=document.getElementById('err_'+id);
+  if(!item||!err)return;
+  var msg=numericProblem(item);
+  if(msg){err.textContent=msg;err.classList.add('show');}
+  else if(err.classList.contains('show')&&/number/.test(err.textContent)){err.textContent='';err.classList.remove('show');}
+}
 function renderNumeric(item){
   var saved=responses[item.id]||'';
   // slider_min/slider_max are the bounds for numeric entry. What the
@@ -752,17 +785,17 @@ function renderNumeric(item){
   var mn=item.slider_min!=null?' min="'+(+item.slider_min)+'"':'';
   var mx=item.slider_max!=null?' max="'+(+item.slider_max)+'"':'';
   return'<input type="number" class="inp-std inp-narrow" id="inp_'+esc(item.id)+'" value="'+esc(saved)+'"'+mn+mx+ariaFor(item)
-    +' onchange="setResp(\''+esc(item.id)+'\',this.value)">';
+    +' onchange="setResp(\''+esc(item.id)+'\',this.value);checkNumeric(\''+esc(item.id)+'\')">';
 }
 function renderText(item){
   var saved=responses[item.id]||'';
   return'<input type="text" class="inp-std" id="inp_'+esc(item.id)+'" value="'+esc(saved)+'"'+ariaFor(item)
-    +' placeholder="'+esc(item.placeholder||'')+'"'
+    +' maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
     +' oninput="setResp(\''+esc(item.id)+'\',this.value)">';
 }
 function renderTextarea(item){
   var saved=responses[item.id]||'';
-  return'<textarea class="inp-std" id="inp_'+esc(item.id)+'"'+ariaFor(item)+' placeholder="'+esc(item.placeholder||'')+'"'
+  return'<textarea class="inp-std" id="inp_'+esc(item.id)+'"'+ariaFor(item)+' maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
     +' oninput="setResp(\''+esc(item.id)+'\',this.value)">'+esc(saved)+'</textarea>';
 }
 function renderDate(item){
@@ -849,7 +882,7 @@ function otherOption(item,cs,multi){
     +(on?' checked':'')+(item.required?' aria-required="true"':'')
     +' onchange="'+(multi?'toggleMulti(\''+id+'\',this)':'setResp(\''+id+'\',this.value)')+'">'
     +'<span class="opt-txt">Other, please specify</span></label>'
-    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify"'
+    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify" maxlength="'+TEXT_MAX+'"'
     +' value="'+esc(responses[item.id+'__other_text']||'')+'" oninput="setOther(\''+id+'\',this.value,'+(multi?'true':'false')+')">';
 }
 function setOther(id,val,multi){
@@ -999,17 +1032,7 @@ function validatePage(items){
   // optional item.
   items.forEach(function(item){
     if(item.type!=='numeric'||!isVisible(item.id))return;
-    var s=String(responses[item.id]==null?'':responses[item.id]).trim();
-    if(s==='')return;
-    var n=Number(s);
-    var hasMin=item.slider_min!=null,hasMax=item.slider_max!=null;
-    var msg='';
-    if(!isFinite(n))msg='Please enter a number.';
-    else if((hasMin&&n<+item.slider_min)||(hasMax&&n>+item.slider_max)){
-      msg=hasMin&&hasMax?'Please enter a number from '+(+item.slider_min)+' to '+(+item.slider_max)+'.'
-        :hasMin?'Please enter a number of '+(+item.slider_min)+' or more.'
-        :'Please enter a number of '+(+item.slider_max)+' or less.';
-    }
+    var msg=numericProblem(item);
     if(msg){
       var err=document.getElementById('err_'+item.id);
       if(err){err.textContent=msg;err.classList.add('show');}
@@ -1219,8 +1242,8 @@ function sendResponse(row){
     try{p=Promise.resolve(window.sframeSendResponse(row));}catch(e){p=Promise.reject(e);}
     p.then(function(res){
       deliveryState=(res===true||(res&&res.confirmed===true))?'confirmed':'sent';
-      clearDraft();renderScreen();
-    },function(){deliveryState='failed';renderScreen();});
+      clearDraft();outboxClear();renderScreen();
+    },function(){deliveryState='failed';outboxSave(row);renderScreen();});
     return;
   }
   // no-cors with a text/plain body: an application/json header triggers a
@@ -1228,8 +1251,34 @@ function sendResponse(row){
   // silently blocked in real deployments. Apps Script parses the body
   // regardless of content type.
   fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)})
-    .then(function(){deliveryState='sent';clearDraft();renderScreen();})
-    .catch(function(){deliveryState='failed';renderScreen();});
+    .then(function(){deliveryState='sent';clearDraft();outboxClear();renderScreen();})
+    .catch(function(){deliveryState='failed';outboxSave(row);renderScreen();});
+}
+// A response whose send failed is kept in this browser, and sent again
+// without asking when the page is next opened, then removed. It holds only
+// the respondent's own answers, on their own device, as the download does.
+function outboxKey(){return draftKey().replace('sframe_draft_','sframe_outbox_');}
+function outboxStore(){try{return window.localStorage||null;}catch(e){return null;}}
+function outboxSave(row){var st=outboxStore();if(!st)return;try{st.setItem(outboxKey(),JSON.stringify(row));}catch(e){}}
+function outboxClear(){var st=outboxStore();if(!st)return;try{st.removeItem(outboxKey());}catch(e){}}
+function outboxRetry(){
+  if(PREVIEW||!hasCollector())return;
+  var st=outboxStore();if(!st)return;
+  var row=null;try{row=JSON.parse(st.getItem(outboxKey())||'null');}catch(e){row=null;}
+  if(!row||typeof row!=='object')return;
+  var done=function(){outboxClear();outboxNote('Your earlier answers, which could not be sent before, have now been sent.');};
+  if(hostSender()){
+    var p;try{p=Promise.resolve(window.sframeSendResponse(row));}catch(e){p=Promise.reject(e);}
+    p.then(done,function(){});
+    return;
+  }
+  fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)})
+    .then(done).catch(function(){});
+}
+function outboxNote(text){
+  var n=document.createElement('div');
+  n.className='ty-note outbox-note';n.setAttribute('role','status');n.textContent=text;
+  var app=document.getElementById('app');if(app&&app.parentNode)app.parentNode.insertBefore(n,app);
 }
 function retrySubmission(){
   if(!window._lastRow)return;
@@ -1426,7 +1475,7 @@ function renderSurvey(){
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
     +'<h2 id="page-heading" class="sr-only">'+esc(SF.meta.title)
-    +(maxPage>1?' \u2014 page '+currentPage+' of '+maxPage:'')+'</h2>'
+    +(maxPage>1?' (page '+currentPage+' of '+maxPage+')':'')+'</h2>'
     +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(SF.meta.title)+'</h1>'+(SF.meta.description?'<div style="color:var(--t2);font-size:14px;line-height:1.55;margin-bottom:22px">'+esc(SF.meta.description)+'</div>':''):'')
     +paginationInfo
     +'<div id="survey-err" class="err-banner">Please answer all required questions before continuing.</div>'
@@ -1460,7 +1509,7 @@ function renderThankyou(){
   // prove exists, so it is offered whatever the designer chose.
   var showDl=(TY.show_download||!hasCollector()||failed||unconfirmed)&&window._lastCsv;
   var offlineNote=(!PREVIEW&&!hasCollector()&&window._lastCsv)
-    ?'<div class="ty-note">This survey has no online collector. Download your copy below and return the file to the researcher.</div>':'';
+    ?'<div class="ty-note">This survey cannot send answers online. Download your copy below and give the file to the researcher.</div>':'';
   var failNote=failed
     ?'<div class="ty-note" role="alert">Your answers are still held in this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.</div>':'';
   var dlBtn=showDl
@@ -1475,8 +1524,8 @@ function renderThankyou(){
   // thankyou$show_restart = false hides it, for a host that serves one
   // response per link.
   var again=(failed||unconfirmed||TY.show_restart===false)?'':'<button type="button" class="btn btn-s" onclick="restartSurvey()">Submit another response</button>';
-  var cont=(TY.redirect_url&&!failed)
-    ?'<a class="btn btn-s" style="text-decoration:none" href="'+esc(TY.redirect_url)+'">Continue</a>':'';
+  var cont=(TY_REDIRECT&&!failed)
+    ?'<a class="btn btn-s" style="text-decoration:none" href="'+esc(TY_REDIRECT)+'">Continue</a>':'';
   var title=failed?'Almost done':'Thank You';
   var icon=failed?'&#33;':'&#10004;';
   // Two voices, kept apart. The status line is the package's own and says
@@ -1487,9 +1536,12 @@ function renderThankyou(){
   // contact details in front of a respondent whose send can never be confirmed.
   var status=PREVIEW?'Preview only. Nothing was sent, and no response was recorded.'
     :failed?'Your answers could not be sent.'
-    :unconfirmed?'Your answers were sent, and this page cannot confirm the researcher’s collector stored them.'
+    :unconfirmed?'Your answers were sent, but this page cannot tell whether the researcher received them.'
     :!hasCollector()?'Your response has not been sent.'
-    :'Your response has been recorded.';
+    // Stored, with its id, only when the host's sender read its collector's
+    // answer and it said so.
+    :'Your answers were received and saved'
+      +(window._lastRow&&window._lastRow.respondent_id?', with the reference '+window._lastRow.respondent_id:'')+'.';
   var msg=failed?'':(TY.message||'Thank you for participating.');
   var unconfirmedNote=unconfirmed
     ?'<div class="ty-note">Download the file below to keep a copy you can '
@@ -1509,8 +1561,8 @@ function renderThankyou(){
   // yanked away and a failure is never redirected past. An unconfirmed send
   // always offers the download, so it never auto-redirects either: the Continue
   // link is still there for a participant who chooses to go on.
-  if(TY.redirect_url&&!showDl&&!failed&&deliveryState!=='sending'){
-    setTimeout(function(){window.location.href=TY.redirect_url;},2500);
+  if(TY_REDIRECT&&!showDl&&!failed&&deliveryState!=='sending'){
+    setTimeout(function(){window.location.href=TY_REDIRECT;},2500);
   }
 }
 // Reloading is the only way to clear the form for the next participant, and it
@@ -1548,9 +1600,20 @@ function renderOnly(){
   }
   el.setAttribute('inert','');
 }
+// Try it in SurveyBuilder's Design canvas opens the whole survey, working,
+// at the page of the question selected there. Asked for with data-start on
+// the body of a preview; a live survey never takes it (owner review S-02).
+const START_ID=PREVIEW?((document.body.dataset&&document.body.dataset.start)||''):'';
+function startAt(id){
+  for(var p=0;p<pages.length;p++){
+    if(pages[p].some(function(i){return i.id===id;})){screen='survey';currentPage=p+1;return;}
+  }
+}
 document.addEventListener('DOMContentLoaded',function(){
   if(ONLY_ID){renderOnly();return;}
+  if(START_ID)startAt(START_ID);
   renderScreen();
+  outboxRetry();
 });
 </script>
 </body>

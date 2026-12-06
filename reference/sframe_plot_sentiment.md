@@ -4,8 +4,8 @@ A ggplot2 diverging bar for a `tidy_sentiment` result by default:
 positive counts extend one direction and negative counts the other, so
 bar position carries the polarity and the chart reads without colour.
 Likert charts follow the same convention, with a darker shade toward
-each pole. Facets by group when `result$table` carries a `group` column,
-mirroring
+each pole. Facets by group when `result[["table"]]` carries a `group`
+column, mirroring
 [`sframe_plot_term_frequency()`](https://surveyframe.org/reference/sframe_plot_term_frequency.md)'s
 grouped branch.
 
@@ -58,7 +58,9 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

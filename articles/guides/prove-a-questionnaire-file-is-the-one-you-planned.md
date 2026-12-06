@@ -4,8 +4,9 @@ Check that a questionnaire file matches the hash recorded when it was
 saved.
 
 The example in this guide is *Event feedback*. A short feedback survey
-for a one-day professional event, run to describe who attended and to
-check the quality of the answers before the programme is planned again.
+for a three-day professional event, run to find what share of attendees
+came for the first time and whether first-time attendees are a different
+age from returning ones, before the programme is planned again.
 
 ## In SurveyStudio
 
@@ -13,7 +14,7 @@ check the quality of the answers before the programme is planned again.
     browser and drop the `.sframe` file on it. The check runs in the
     browser and the file stays on your computer.
 2.  The page reports whether the content matches its recorded hash, and
-    reads the disclosed-amendment log if the file has one.
+    reads the amendment log if the file has one.
 3.  To identify a registered version, compare the hash with the one in
     the plan you preserved, such as on OSF.
 

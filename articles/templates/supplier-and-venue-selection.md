@@ -20,7 +20,8 @@ hypotheses, method and decision rule, and the fields a preregistration
 still asks you to complete. [Read the Supplier and venue selection
 (decision making)
 plan](https://surveyframe.org/templates/mcdm_choice/plan.md), or
-[download the Supplier and venue selection (decision making) instrument
+[download the Supplier and venue selection (decision making)
+questionnaire
 (.sframe)](https://surveyframe.org/templates/mcdm_choice/mcdm_choice.sframe)
 to adapt it.
 
@@ -46,20 +47,20 @@ declared plan.](../../templates/mcdm_choice/analyse.png)![The Supplier
 and venue selection (decision making) study on the Report screen, which
 exports the report.](../../templates/mcdm_choice/report.png)
 
-## Open this instrument in SurveyStudio
+## Open this questionnaire in SurveyStudio
 
 1.  Set up R, RStudio and surveyframe as [Get
     started](https://surveyframe.org/articles/start.md) shows.
 2.  To explore the example with its demonstration responses, open
     RStudio’s **Addins** menu, choose **surveyframe: Try a demo** and
     pick `mcdm_choice`, which opens this template’s study.
-3.  To make it your own study, download the instrument above, choose
-    **surveyframe: Open analysis workspace** from the **Addins** menu,
-    then **Open Instrument** in SurveyStudio’s left menu, and select the
-    file.
+3.  To make it your own study, download the questionnaire file above,
+    choose **surveyframe: Open a questionnaire** from the **Addins**
+    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
+    select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
-    **Download copy** on the **Report** screen to save your study.
+    **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 

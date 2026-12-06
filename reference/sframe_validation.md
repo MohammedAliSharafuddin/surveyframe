@@ -43,6 +43,7 @@ Other Design functions:
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md),
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
+[`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),
@@ -70,5 +71,6 @@ v
 sframe_is_valid(v)
 sframe_problems(v)
 as.data.frame(v)
-summary(v)
+# One row per check, the first few shown here
+head(summary(v))
 ```

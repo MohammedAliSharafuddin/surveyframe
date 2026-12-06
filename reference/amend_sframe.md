@@ -1,10 +1,10 @@
-# Record a disclosed amendment to an instrument
+# Record an amendment to an instrument
 
-Appends a structured, disclosed-revision entry to an instrument's
-amendment log, comparing `previous` against `instrument` to record what
-changed and why: a data-entry correction, bot-response removal or a
-documented model respecification. The record is kept inside the file,
-beside the content it explains.
+Appends a structured entry to an instrument's amendment log, comparing
+`previous` against `instrument` to record what changed and why: a
+data-entry correction, bot-response removal or a documented model
+respecification. The record is kept inside the file, beside the content
+it explains.
 
 ## Usage
 
@@ -99,20 +99,20 @@ checks are local and the hashes are unsigned: someone who rewrites both
 a file and its log, and recomputes the hashes, is not detected, and
 nothing here establishes who made a change or when.
 
-Amendments come in 2 tiers. A `"pipeline"` amendment (data corrections,
-bot removal) needs only a reason. A `"design"` amendment also requires a
-`deviation_report` describing what changed in the research question,
-method or model, and why. The tier follows the change itself: an
-amendment that changes the analysis plan, a model, a conjoint design or
-how a scale is scored (its items, reverse keys, weights, method or
-minimum answered) is always design tier, whatever `reason_code` or
-`tier` says. So is a change to an item's own `reverse` or `scale_id`, to
-the choice codes of an item a scale scores, or to what an attention
-check tests and its pass values, since each moves scale scores or who is
-flagged. `second_signoff` is optional. When omitted, the entry records
-`signoff = "none"`, so the absence of a named reviewer is visible. The
-tier, report and signoff are what the author records. None of them is
-independent approval.
+Amendments are of 2 kinds. A correction (`tier = "pipeline"`: data
+corrections, bot removal) needs only a reason. A design amendment
+(`tier = "design"`) also requires a `deviation_report` describing what
+changed in the research question, method or model, and why. The kind
+follows the change itself: an amendment that changes the analysis plan,
+a model, a conjoint design or how a scale is scored (its items, reverse
+keys, weights, method or minimum answered) is always a design amendment,
+whatever `reason_code` or `tier` says. So is a change to an item's own
+`reverse` or `scale_id`, to the choice codes of an item a scale scores,
+or to what an attention check tests and its pass values, since each
+moves scale scores or who is flagged. `second_signoff` is optional. When
+omitted, the entry records `signoff = "none"`, so the absence of a named
+reviewer is visible. The kind, report and signoff are what the author
+records. None of them is independent approval.
 
 `previous_hash` and `new_hash` on each entry are a content fingerprint:
 a SHA-256 over a canonical serialisation of the instrument, with the
@@ -144,8 +144,8 @@ no amendment asked for. See the Revisions section of
 The welcome, consent and thank-you wording lives in `render`, and both
 hashes cover `render`, so editing that wording changes the instrument as
 much as editing an item does. On a published instrument, record it as a
-pipeline-tier amendment with `reason_code = "other"` and a `reason_text`
-saying what was reworded, then write the file with
+correction (`tier = "pipeline"`) with `reason_code = "other"` and a
+`reason_text` saying what was reworded, then write the file with
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md).
 This is the intended path for a host that lets researchers edit these
 screens. A file whose JSON is edited directly fails

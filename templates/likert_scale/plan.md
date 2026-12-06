@@ -8,22 +8,24 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Was the event well organised?
+**Questionnaire:** Was the event well organised?
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`fab7ddf43799e6e6f52be79a288a62dc103e2b291dc3abc2ee862bab96380147`
+`69013abf4e7c65c6f625f8cef01124334ee75c03d1a33c5cade4665e7208ef95`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
@@ -38,8 +40,9 @@ its score is used.
 
 | Objective | Research questions |
 |----|----|
-| O1: Describe how organised the event felt to attendees. | RQ1 (How does the scale score overall?) |
-| O2: Check that the organisation scale is reliable. | RQ2 (Is the scale internally consistent?); RQ3 (Is the scale internally consistent according to omega?); RQ4 (Does any item sit poorly with the rest?) |
+| O1: Describe how organised the event felt to attendees. | RQ 1: How does the scale score overall? |
+| O2: Check that the organisation scale is reliable. | RQ 2: Is the scale internally consistent? RQ 3: Is the scale internally consistent according to omega? RQ 4: Does any item sit poorly with the rest? |
+| O3: Screen the answers for speeding, straight-lining, missing answers and repeated submissions, and set aside those the plan excludes. | RQ 5: Which respondents does the plan exclude, and why? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
@@ -72,10 +75,13 @@ The questions in the order respondents see them.
 2.  It was easy to find my way around. (Rating scale). Options: Strongly
     disagree, Disagree, Neither agree nor disagree, Agree, Strongly
     agree.
-3.  Staff were helpful when I had a question. (Rating scale). Options:
+3.  To show you are reading each statement, please choose Disagree.
+    (Rating scale). Options: Strongly disagree, Disagree, Neither agree
+    nor disagree, Agree, Strongly agree.
+4.  Staff were helpful when I had a question. (Rating scale). Options:
     Strongly disagree, Disagree, Neither agree nor disagree, Agree,
     Strongly agree.
-4.  I struggled to work out where to go. (Rating scale). Options:
+5.  I struggled to work out where to go. (Rating scale). Options:
     Strongly disagree, Disagree, Neither agree nor disagree, Agree,
     Strongly agree.
 
@@ -90,11 +96,11 @@ The questions in the order respondents see them.
 
 ## Pre-declared analysis plan
 
-### RQ1: How does the scale score overall?
+### RQ 1: How does the scale score overall?
 
 **Method:** Scale score descriptive statistics
 
-### RQ2: Is the scale internally consistent?
+### RQ 2: Is the scale internally consistent?
 
 **Planned decision rule:** Treat the scale as reliable when Cronbach’s
 alpha is .70 or above.
@@ -103,25 +109,45 @@ alpha is .70 or above.
 
 **Method reference:** (Cronbach, 1951)
 
-### RQ3: Is the scale internally consistent according to omega?
+### RQ 3: Is the scale internally consistent according to omega?
 
 **Planned decision rule:** Treat the scale as reliable when omega is .70
 or above.
 
 **Method:** McDonald’s omega (internal consistency)
 
-**Method reference:** (Cronbach, 1951) (McDonald, 1999)
+**Method references:** (Cronbach, 1951; McDonald, 1999)
 
-### RQ4: Does any item sit poorly with the rest?
+### RQ 4: Does any item sit poorly with the rest?
 
 **Planned decision rule:** Review any item whose corrected item-total
 correlation is below .30.
 
 **Method:** Item diagnostics
 
+### RQ 5: Which respondents does the plan exclude, and why?
+
+**Planned decision rule:** Exclude a respondent who took less than a
+third of the median time, gave the same answer to every item of a scale
+or grid of 4 or more items, left more than 20% of the questions shown
+unanswered, or sent an earlier respondent’s answers again within an hour
+(the later copy). A failed attention check is reported and excludes no
+one on its own.
+
+**Method:** Response quality checks
+
+## Preregistration
+
+**Exclusion rules:** Exclude a respondent who took less than a third of
+the median time, gave the same answer to every item of a scale or grid
+of 4 or more items, left more than 20% of the questions shown
+unanswered, or sent an earlier respondent’s answers again within an hour
+(the later copy). A failed attention check is reported and excludes no
+one on its own.
+
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -133,40 +159,4 @@ None. This is the instrument as first planned.
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

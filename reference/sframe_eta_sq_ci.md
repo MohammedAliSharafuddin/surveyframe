@@ -13,7 +13,7 @@ means all had an interval above 0.
 ## Usage
 
 ``` r
-sframe_eta_sq_ci(outcome, group, R = 2000, conf.level = 0.95, seed = NULL)
+sframe_eta_sq_ci(outcome, group, R = 5000, conf.level = 0.95, seed = NULL)
 ```
 
 ## Arguments

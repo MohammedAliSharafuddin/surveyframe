@@ -2,11 +2,14 @@
 
 The dedicated DEMATEL chart: 1 point per criterion, prominence (D + R)
 on x and relation (D - R) on y, with a horizontal quadrant line at
-relation = 0 separating causes (above) from effects (below). This is
+relation = 0 separating causes (above) from effects (below). Causes are
+triangles and effects circles, so the 2 roles stay apart in greyscale,
+and an arrow runs from a criterion to each criterion it influences at or
+above the threshold, the mean of the total-relation matrix. This is
 deliberately a different shape from
 [`sframe_plot_decision_ranking()`](https://surveyframe.org/reference/sframe_plot_decision_ranking.md):
 DEMATEL classifies criteria on 2 axes. It produces a causal map in place
-of a single ranked score, so a ranking bar chart would misrepresent it.
+of a single ranked score, so a ranking chart would misrepresent it.
 
 ## Usage
 
@@ -20,7 +23,8 @@ sframe_plot_dematel_influence(result, palette = c("web", "print"))
 
   A `dematel` result list from
   [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md),
-  carrying `prominence`, `relation` and `criteria`.
+  carrying `prominence`, `relation` and `criteria`, and `total_relation`
+  and `threshold` for the arrows.
 
 - palette:
 
@@ -46,7 +50,9 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

@@ -45,7 +45,7 @@ temporary copy when `demo` or `instrument` is given.
 
 ## Details
 
-The builder includes a 3-mode interface.
+The builder has 3 modes.
 
 - Build:
 
@@ -56,7 +56,7 @@ The builder includes a 3-mode interface.
 
   The deployable survey, the page
   [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
-  writes with `preview = TRUE` and SurveyStudio's Preview screen shows.
+  writes with `preview = TRUE` and SurveyStudio's Try it shows.
   Answering, required checks and branching run as a respondent sees
   them, and nothing is collected: the collector endpoint and the
   completion redirect are removed.
@@ -66,10 +66,11 @@ The builder includes a 3-mode interface.
   A role-based analysis planner with method-specific options, planned
   outputs, reporting references and decision rules.
 
-The builder includes a pure-JavaScript SHA-256 fallback for browsers or
-security policies where `crypto.subtle` is unavailable on `file://`
-origins. Saved `.sframe` files can be loaded and validated with
-[`read_sframe()`](https://surveyframe.org/reference/read_sframe.md).
+Saving works in every current browser, also when the page is opened as a
+local file: the builder computes the file's SHA-256 hash itself when the
+browser does not offer it there.
+[`read_sframe()`](https://surveyframe.org/reference/read_sframe.md)
+loads and checks a saved `.sframe` file.
 
 ## See also
 
@@ -81,6 +82,7 @@ Other Design functions:
 [`as_sframe()`](https://surveyframe.org/reference/as_sframe.md),
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
+[`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),

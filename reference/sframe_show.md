@@ -42,6 +42,9 @@ Other Report functions:
 [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
+[`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),
+[`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md),
 [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md),
 [`sframe_reports`](https://surveyframe.org/reference/sframe_reports.md),
 [`sframe_save_figures()`](https://surveyframe.org/reference/sframe_save_figures.md)

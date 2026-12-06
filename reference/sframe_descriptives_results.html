@@ -63,6 +63,7 @@ skewness, kurtosis, standard error and confidence intervals."><meta property="og
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -139,6 +140,23 @@ researcher set. A named column missing from <code>data</code> is an error.</p></
 responses as given. A variable whose responses are not all numbers, such
 as a choice item's category codes, keeps those counts and has <code>NA</code> in
 every numeric column, since a mean or standard deviation does not apply.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="estimators">Estimators<a class="anchor" aria-label="anchor" href="#estimators"></a></h2>
+
+
+<p><code>skewness</code> is \(b_1 = m_3 / s^3\) and <code>kurtosis</code> is
+\(b_2 - 3 = m_4 / s^4 - 3\), where \(m_k\) is the \(k\)th central
+moment and \(s\) the sample standard deviation (divisor \(n - 1\)).
+These are type 3 in <code><a href="https://rdrr.io/pkg/e1071/man/skewness.html" class="external-link">e1071::skewness()</a></code> and <code><a href="https://rdrr.io/pkg/e1071/man/kurtosis.html" class="external-link">e1071::kurtosis()</a></code>, and give 0
+for a normal distribution. SPSS and jamovi print the bias-adjusted
+\(G_1\) and \(G_2\) instead, which lie a little further from 0 in a
+small sample. On 53 answers to a 5-point item, skewness was -0.71 here
+against \(G_1 = -0.75\), and kurtosis -0.25 against \(G_2 = -0.03\).
+Skewness needs 3
+answers and kurtosis 4, or the cell is <code>NA</code>. <code>se</code> is \(s / \sqrt{n}\) and
+the interval is the \(t\) interval for the mean on \(n - 1\) degrees
+of freedom.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

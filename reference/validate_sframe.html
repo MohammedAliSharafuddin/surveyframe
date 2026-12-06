@@ -65,6 +65,7 @@ independently at any point during instrument construction."><meta property="og:i
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -132,6 +133,9 @@ reserved metadata name such as <code>submitted_at</code>. A scale's score is sto
 in a column named by its ID, so a shared name would overwrite data</p></li>
 <li><p>Items with missing labels</p></li>
 <li><p>Items referencing a missing <code>choice_set</code> in the instrument</p></li>
+<li><p>A scale listing an item it cannot score: a text, long-text, date,
+multiple-choice, ranking, matrix or comparison item. A scale scores
+<code>likert</code>, <code>single_choice</code>, <code>numeric</code>, <code>slider</code> and <code>rating</code> items.</p></li>
 <li><p>Items referencing a missing <code>scale_id</code> in the instrument</p></li>
 <li><p>Items marked <code>reverse = TRUE</code> without a <code>scale_id</code></p></li>
 <li><p>Choice sets referenced by items but not present in the instrument</p></li>
@@ -145,7 +149,7 @@ number of items, and weights that are not positive finite numbers</p></li>
 <li><p>A choice code with white space at the start or end, such as <code>" 1"</code></p></li>
 <li><p>A scale <code>method</code> other than <code>"mean"</code> or <code>"sum"</code>, a choice set whose
 <code>values</code> and <code>labels</code> differ in length, a branching rule whose operator
-is unknown or missing or that depends on its own item, and a plan block
+is unknown or missing or that depends on its own item, and a research question
 whose <code>alpha</code> or <code>options$alpha</code> is not a number between 0 and 1</p></li>
 <li><p>Analysis plan roles referencing missing variables or models</p></li>
 <li><p>Model specifications referencing missing indicators or constructs</p></li>
@@ -179,6 +183,7 @@ in <code><a href="as_sframe.html">as_sframe()</a></code>.</p>
 <code><a href="launch_builder.html">launch_builder()</a></code>,
 <code><a href="read_sframe.html">read_sframe()</a></code>,
 <code><a href="sframe_attention_check.html">sframe_attention_check()</a></code>,
+<code><a href="sframe_author.html">sframe_author()</a></code>,
 <code><a href="sframe_branch.html">sframe_branch()</a></code>,
 <code><a href="sframe_choice_set.html">sframe_choice_set()</a></code>,
 <code><a href="sframe_conjoint_design.html">sframe_conjoint_design()</a></code>,

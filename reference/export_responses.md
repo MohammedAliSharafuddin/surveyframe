@@ -32,10 +32,11 @@ export_responses(data, instrument, path)
 
 ## Value
 
-The path, invisibly. When any name or label was changed, the path
+The path, invisibly. When any name, label or value was changed, the path
 carries an attribute `"renamed"`, a data frame with the columns `kind`
-(`"name"`, `"variable label"` or `"value label"`), `column`, `old` and
-`new`. An unchanged file returns silently with an empty attribute.
+(`"name"`, `"variable label"`, `"value label"` or `"value"`), `column`,
+`old` and `new`. An unchanged file returns silently with an empty
+attribute.
 
 ## Text codes in Stata
 
@@ -60,6 +61,28 @@ bytes for SPSS and 80 characters for Stata, and value labels at 120
 bytes for SPSS and 80 characters for Stata. Everything else keeps its
 full label. One message lists each change as old -\> new.
 
+## Values outside the codebook
+
+A value the instrument does not accept, such as a code its choice set
+does not declare or a number outside an item's limits (see
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)),
+is written as missing, as every analysis treats it, so the column keeps
+its value labels. The message lists each such value, and
+`attr(path, "renamed")` holds it with `kind = "value"`.
+
+## Text answers
+
+Open-ended answers are written as they are, in UTF-8, with line breaks,
+quotes, non-Latin scripts and long answers kept. Both files read back
+with
+[`haven::read_sav()`](https://haven.tidyverse.org/reference/read_spss.html)
+or
+[`haven::read_dta()`](https://haven.tidyverse.org/reference/read_dta.html),
+and then
+[`read_responses()`](https://surveyframe.org/reference/read_responses.md),
+as written, with one exception: SPSS pads text to a fixed width, so a
+`.sav` loses the spaces at the end of an answer.
+
 ## See also
 
 [`sframe_demo()`](https://surveyframe.org/reference/sframe_demo.md),
@@ -70,7 +93,9 @@ Other Responses functions:
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
 [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
-[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
+[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
 
 ## Examples
 

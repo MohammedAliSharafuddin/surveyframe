@@ -2,8 +2,9 @@
 
 ## Start here
 
-SurveyStudio opens an instrument and takes it through every stage below,
-by point and click. ?surveyframe is the map of the package, and
+SurveyStudio takes a questionnaire through 5 stages by point and click:
+Build, Collect, Analyse, Report and Record. The groups below follow
+them. ?surveyframe is the map of the package, and
 sframe_demo(“first_survey”) is a whole survey to start from.
 
 - [`surveyframe`](https://surveyframe.org/reference/surveyframe-package.md)
@@ -15,8 +16,8 @@ sframe_demo(“first_survey”) is a whole survey to start from.
 ## Design
 
 Make the instrument: its questions, choice sets, scales, branching and
-attention checks, saved as a portable .sframe file. In SurveyBuilder:
-the Build mode. In code:
+attention checks, saved as a portable .sframe file. In SurveyStudio: the
+Design screen, under Build. In SurveyBuilder: the Build mode. In code:
 [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md)
 and the makers listed here, then
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md).
@@ -29,6 +30,8 @@ and the makers listed here, then
   : The study an instrument serves
 - [`sframe_sampling_methods()`](https://surveyframe.org/reference/sframe_sampling_methods.md)
   : Sampling methods a study can declare
+- [`sframe_author()`](https://surveyframe.org/reference/sframe_author.md)
+  : An author with an optional ORCID iD
 - [`sframe_item()`](https://surveyframe.org/reference/sframe_item.md) :
   Define a survey item
 - [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md)
@@ -69,7 +72,7 @@ SurveyStudio: Plan, or the Analyse screen. In code:
 ## Preview
 
 See the survey as a respondent meets it, with nothing collected. In
-SurveyStudio: the Preview screen. In code:
+SurveyStudio: Try it on the Design screen. In code:
 [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md).
 
 - [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md)
@@ -81,7 +84,8 @@ SurveyStudio: the Preview screen. In code:
 
 Send the survey out: a standalone HTML page, optionally saving answers
 to a Google Sheet, or a Shiny module inside your own app. In
-SurveyBuilder: Export survey, with the Google Sheets settings. In code:
+SurveyStudio: the Collect screen. In SurveyBuilder: Export survey, with
+the Google Sheets settings. In code:
 [`export_survey()`](https://surveyframe.org/reference/export_survey.md).
 
 - [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
@@ -104,10 +108,14 @@ Responses and Quality screens. In code:
   : Read and validate survey responses
 - [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md)
   : Read survey responses from a Google Sheet
+- [`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
+  : Check response values against the codebook
 - [`export_responses()`](https://surveyframe.org/reference/export_responses.md)
   : Write responses to SPSS or Stata with the labels attached
 - [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
   : Generate a data quality report for survey responses
+- [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md)
+  : The quality screen the plan declares
 - [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md)
   : Missing-data report
 - [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md)
@@ -115,8 +123,9 @@ Responses and Quality screens. In code:
 
 ## Analyse
 
-Score the scales and run the plan, block by block. In SurveyStudio: the
-Explore, Reliability and Analyse screens. In code:
+Score the scales and run the plan, 1 research question at a time. In
+SurveyStudio: the Explore, Reliability and validity, and Analyse
+screens. In code:
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md).
 
 - [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
@@ -151,6 +160,12 @@ open a written file. In SurveyStudio: the Report screen. In code:
 
 - [`render_report()`](https://surveyframe.org/reference/render_report.md)
   : Render a reproducible survey report
+- [`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md)
+  : Answers for a registry's preregistration form
+- [`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md)
+  : Build the inputs of a report's sections
+- [`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md)
+  : Print 1 section of a report
 - [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md)
   : Recompute and check a report source folder
 - [`render_results()`](https://surveyframe.org/reference/render_results.md)
@@ -194,7 +209,7 @@ Amendments screen. In code:
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md).
 
 - [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
-  : Record a disclosed amendment to an instrument
+  : Record an amendment to an instrument
 - [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md)
   : Read an instrument's amendment log
 - [`sframe_drop_items()`](https://surveyframe.org/reference/sframe_drop_items.md)
@@ -336,9 +351,11 @@ Opt-in ggplot2 charts for analysis results, and the package theme.
 - [`sframe_plot_correlation_matrix()`](https://surveyframe.org/reference/sframe_plot_correlation_matrix.md)
   : Correlation matrix heatmap
 - [`sframe_plot_decision_ranking()`](https://surveyframe.org/reference/sframe_plot_decision_ranking.md)
-  : Ranked-score bar chart for a decision-family result
+  : Ranked dot plot for a decision-family result
 - [`sframe_plot_dematel_influence()`](https://surveyframe.org/reference/sframe_plot_dematel_influence.md)
   : Prominence-relation scatter for a DEMATEL result
+- [`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md)
+  : Outranking graph for an ELECTRE I result
 - [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md)
   : Distribution shape by variable, standardised
 - [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md)
@@ -355,6 +372,8 @@ Opt-in ggplot2 charts for analysis results, and the package theme.
   : Missing-data report plot: missingness rate by item
 - [`sframe_plot_paired_comparison()`](https://surveyframe.org/reference/sframe_plot_paired_comparison.md)
   : Paired-comparison slope plot
+- [`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md)
+  : Two-way ANOVA interaction plot
 - [`sframe_plot_quality()`](https://surveyframe.org/reference/sframe_plot_quality.md)
   : Quality report plot: straight-lining flag rate by scale
 - [`sframe_plot_regression_diagnostics()`](https://surveyframe.org/reference/sframe_plot_regression_diagnostics.md)
@@ -396,7 +415,7 @@ and test how stable a ranking is.
 - [`sframe_rated_matrix()`](https://surveyframe.org/reference/sframe_rated_matrix.md)
   : Build a performance matrix from rated matrix items
 - [`sframe_decision_options()`](https://surveyframe.org/reference/sframe_decision_options.md)
-  : Normalise the decision options of an analysis-plan block
+  : Normalise the decision options of a research question in the plan
 
 ## Text analysis
 
@@ -430,7 +449,7 @@ inferential runners.
 
 ## Demos
 
-25 small teaching demos, each doing one job, and 2 larger reference
+25 small teaching demos, each doing one job, and 3 larger reference
 datasets. Each comes with an instrument and response data, and the
 teaching demos with a codebook and the results surveyframe produced. See
 the “Learn by example” article.

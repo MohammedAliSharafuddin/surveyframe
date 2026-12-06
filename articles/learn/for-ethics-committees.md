@@ -7,25 +7,27 @@ afterwards.
 
 ## Before collection: the proposed study
 
-1.  **Ask for the pre-analysis plan and the `.sframe` file.** The plan
-    sets out the study, the participant information, the questionnaire
-    and the planned analyses.
-2.  **Review the questionnaire.** The plan lists every question and the
+1.  Ask for the pre-analysis plan and the `.sframe` file. The plan sets
+    out the study, the participant information, the questionnaire and
+    the planned analyses.
+2.  Review the questionnaire. The plan lists every question and the
     participant information. The researcher can also send the survey web
     page as a preview, so you see it as respondents will.
-3.  **Identify the submitted version.** The plan names the `.sframe`
-    file’s hash. Keep the file and the plan you approved with your
-    decision.
+3.  Identify the submitted version. The plan names the `.sframe` file’s
+    hash. Keep the file and the plan you approved with your decision.
 
 ## After the study: the completed report
 
-1.  **Check the version analysed.** The report’s Provenance section
-    names the questionnaire’s hash. [Verify a `.sframe`
+1.  Check the version analysed. The top of the report gives the first 8
+    characters of the questionnaire’s hash, and the full report’s
+    Provenance section gives the whole hash. [Verify a `.sframe`
     file](https://surveyframe.org/verify/) to see whether it matches the
     version you approved.
-2.  **Review the recorded changes.** The Reproducibility section lists
-    each amendment the researcher recorded, with its reason and date.
-    Compare it with the version you approved to see what was disclosed.
+2.  Review the recorded changes. The full report’s Reproducibility
+    section (`sections = "full"`, or Full in SurveyStudio’s Sections
+    choice) lists each amendment the researcher recorded, with its
+    reason and date. Compare it with the version you approved to see
+    what was recorded.
 
 ## Further guidance
 

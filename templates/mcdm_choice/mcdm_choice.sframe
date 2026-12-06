@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "4224221a18b60bea18c6e8984d39de1b485d2139af34e4d7ab165fb08ce02181",
+    "value": "429b0a83758576eac2f26a7802628821e9933cc75c916b0752c4f1ef757243ae",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Choosing next year's venue",
     "version": "1.0.0",
-    "description": "A decision study choosing next year's venue from candidate venues, weighting the criteria and ranking the venues by 10 methods.",
+    "description": "A decision study choosing next year's venue from candidate venues, weighting the criteria by 3 methods and ranking the venues by 7.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -35,7 +35,7 @@
     },
     {
       "id": "crit_influence",
-      "label": "How strongly does each factor influence the others?",
+      "label": "How strongly does each criterion influence the others?",
       "type": "pairwise_comparison",
       "required": true,
       "reverse": false,
@@ -322,7 +322,7 @@
       "family": "decision",
       "method": "smart",
       "roles": {
-        "weights_item": "crit_pairs"
+        "weights_item": "crit_points"
       },
       "options": {
         "matrix": [
@@ -619,13 +619,13 @@
       },
       {
         "id": "O2",
-        "text": "Rank the venues, and check whether the methods agree."
+        "text": "Rank the venues by each of 7 methods."
       }
     ],
     "sampling": {
       "population": "Members of the organising committee",
       "method": "purposive",
-      "planned_n": 10
+      "planned_n": 12
     }
   }
 }

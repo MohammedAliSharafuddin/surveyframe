@@ -20,7 +20,7 @@ The date question as the respondent sees it.
 
 ## Settings
 
-- **Required.** Tick it to require a date before the respondent goes on.
+- **Required:** tick it to require a date before the respondent goes on.
 
 ## Best practices for research
 

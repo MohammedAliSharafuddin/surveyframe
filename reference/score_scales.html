@@ -65,6 +65,7 @@ scale."><meta property="og:image" content="https://surveyframe.org/reference/fig
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -151,6 +152,13 @@ reversed on the run's ends (1 + 5 - x). A set with 2 equally long runs,
 such as 1, 2, 4, 5, has no clear run, and its scale is refused with an
 error. <code><a href="validate_sframe.html">validate_sframe()</a></code> notes such a choice set. Before 0.4.3 every numeric code was a score, so the reversal
 point moved to 1 + 99 and a 99 entered the mean.</p>
+<p>A code declared in a scale's choices is scored as a value. Leave
+non-substantive answers out of the scale's choices, or treat them as
+missing before scoring. <code><a href="sframe_quality_results.html">sframe_quality_results()</a></code> and the Check screen
+name each scale whose choices carry one, by its label, compared without
+regard to case: "Don't know", "Do not know", "Prefer not to say",
+"Prefer not to answer", "Rather not say", "Not applicable", "N/A",
+"Refused", "No opinion", "Can't say" and "Cannot say".</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

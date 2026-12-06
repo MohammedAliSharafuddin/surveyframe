@@ -45,6 +45,21 @@ sframe_scale(
   [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md)
   as separate components.
 
+  A scale scores items answered with 1 number: `likert`,
+  `single_choice`, `numeric`, `slider` and `rating`. A text, long-text,
+  date or other item has no number to score, and
+  [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md)
+  and
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  refuse a scale that lists one, naming it. A scale sees only ids, so
+  the check runs where the items and the scale meet.
+
+  A code declared in a scale's choices is scored as a value. Leave
+  non-substantive answers out of the scale's choices, or treat them as
+  missing before scoring. See
+  [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
+  for the labels the Check screen looks for.
+
 - method:
 
   Character. Scoring method. Either `"mean"` (default) or `"sum"`.
@@ -95,6 +110,7 @@ Other Design functions:
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md),
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
+[`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),

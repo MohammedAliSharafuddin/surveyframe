@@ -4,7 +4,7 @@ Find which measures go together with an outcome, and how much of it they
 explain together.
 
 The example in this guide is *What goes with getting value from the
-event?* A customer satisfaction study of what goes with the value
+service?* A customer satisfaction study of what goes with the value
 customers get from a service, by correlation and regression.
 
 ## In SurveyStudio
@@ -34,7 +34,7 @@ results <- run_analysis_plan(d$responses, d$instrument)
 | Do use and perceived value go together on ranks? | Spearman rank correlation | The APA 7 sentence and a table, with a chart where the method has one |
 | Do use and perceived value go together, by Kendall’s tau? | Kendall rank correlation | The APA 7 sentence and a table, with a chart where the method has one |
 | Does the relationship hold once age is held constant? | Partial correlation | The APA 7 sentence and a table, with a chart where the method has one |
-| How much value do sessions and networking together explain? | Linear regression | The APA 7 sentence and a table, with a chart where the method has one |
+| How much of the value do use and staff time together explain? | Linear regression | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as
 demonstration data.

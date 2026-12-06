@@ -56,6 +56,10 @@ The following checks are performed:
 
 - Items referencing a missing `choice_set` in the instrument
 
+- A scale listing an item it cannot score: a text, long-text, date,
+  multiple-choice, ranking, matrix or comparison item. A scale scores
+  `likert`, `single_choice`, `numeric`, `slider` and `rating` items.
+
 - Items referencing a missing `scale_id` in the instrument
 
 - Items marked `reverse = TRUE` without a `scale_id`
@@ -80,8 +84,8 @@ The following checks are performed:
 - A scale `method` other than `"mean"` or `"sum"`, a choice set whose
   `values` and `labels` differ in length, a branching rule whose
   operator is unknown or missing or that depends on its own item, and a
-  plan block whose `alpha` or `options$alpha` is not a number between 0
-  and 1
+  research question whose `alpha` or `options$alpha` is not a number
+  between 0 and 1
 
 - Analysis plan roles referencing missing variables or models
 
@@ -125,6 +129,7 @@ Other Design functions:
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md),
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
+[`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),

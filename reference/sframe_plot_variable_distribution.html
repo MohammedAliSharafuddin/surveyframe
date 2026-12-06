@@ -65,6 +65,7 @@ detail, from the response data itself."><meta property="og:image" content="https
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -98,7 +99,12 @@ detail, from the response data itself.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sframe_plot_variable_distribution</span><span class="op">(</span><span class="va">data</span>, <span class="va">variable</span>, palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"web"</span>, <span class="st">"print"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sframe_plot_variable_distribution</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">variable</span>,</span>
+<span>  palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"web"</span>, <span class="st">"print"</span><span class="op">)</span>,</span>
+<span>  instrument <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -116,6 +122,15 @@ detail, from the response data itself.</p>
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>One of <code>"web"</code> (brand colours) or <code>"print"</code> (black, grey and
 white). See <code><a href="theme_surveyframe.html">theme_surveyframe()</a></code>.</p></dd>
+
+
+<dt id="arg-instrument">instrument<a class="anchor" aria-label="anchor" href="#arg-instrument"></a></dt>
+<dd><p>Optional <code>sframe</code> instrument. When given, the titles and
+axes name the variable by its question label (a matrix row reads as its
+question and its row), an answer coded on a choice set is marked with its
+choice labels on the value axis, and a value outside the declared codes
+or limits is treated as missing, as in every analysis. Without it the
+column name is tidied into a title.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -136,7 +151,9 @@ white). See <code><a href="theme_surveyframe.html">theme_surveyframe()</a></code
 <code><a href="sframe_plot_descriptives.html">sframe_plot_descriptives()</a></code>,
 <code><a href="sframe_plot_efa_loadings.html">sframe_plot_efa_loadings()</a></code>,
 <code><a href="sframe_plot_efa_scree.html">sframe_plot_efa_scree()</a></code>,
+<code><a href="sframe_plot_electre_graph.html">sframe_plot_electre_graph()</a></code>,
 <code><a href="sframe_plot_group_comparison.html">sframe_plot_group_comparison()</a></code>,
+<code><a href="sframe_plot_interaction.html">sframe_plot_interaction()</a></code>,
 <code><a href="sframe_plot_likert_matrix.html">sframe_plot_likert_matrix()</a></code>,
 <code><a href="sframe_plot_likert_scale.html">sframe_plot_likert_scale()</a></code>,
 <code><a href="sframe_plot_missingness.html">sframe_plot_missingness()</a></code>,

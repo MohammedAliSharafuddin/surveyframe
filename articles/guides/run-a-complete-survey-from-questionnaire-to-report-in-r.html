@@ -87,6 +87,7 @@
     <li><a class="dropdown-item" href="../../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -129,9 +130,10 @@
 collect responses, check them, analyse them as planned and write the
 report.</p>
 <p>The example in this guide is <em>Event feedback</em>. A short
-feedback survey for a one-day professional event, run to describe who
-attended and to check the quality of the answers before the programme is
-planned again.</p>
+feedback survey for a three-day professional event, run to find what
+share of attendees came for the first time and whether first-time
+attendees are a different age from returning ones, before the programme
+is planned again.</p>
 <div class="section level2">
 <h2 id="in-surveystudio">In SurveyStudio<a class="anchor" aria-label="anchor" href="#in-surveystudio"></a>
 </h2>
@@ -141,9 +143,15 @@ planned again.</p>
 <code>first_survey</code>.</li>
 <li>Read the questionnaire on the <strong>Design</strong> screen, then
 choose <strong>Plan</strong> to see the 4 research questions and their
-methods.</li>
-<li>On <strong>Quality</strong>, review attention checks, speed and
-missing answers.</li>
+methods. RQ4, the data quality question, says which respondents the plan
+excludes.</li>
+<li>Open <strong>Quality</strong> and read <strong>Who was flagged, and
+why</strong>: 3 respondents rushed through in under a third of the
+median time, 1 sent another respondent’s answers again 4 minutes later,
+and 1 answered only the first question. The plan excludes all 5. Leave
+<strong>Apply the plan’s exclusions</strong> ticked to apply them, so
+<strong>Analyse</strong> and <strong>Report</strong> use the other 50
+respondents.</li>
 <li>On <strong>Analyse</strong>, run the plan, then export the report
 from <strong>Report</strong>.</li>
 </ol>
@@ -155,6 +163,7 @@ from <strong>Report</strong>.</li>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://surveyframe.org">surveyframe</a></span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"first_survey"</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>                          <span class="co"># the questionnaire and its plan</span></span>
+<span><span class="fu"><a href="../../reference/sframe_plan_quality.html">sframe_plan_quality</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">responses</span>, <span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span>   <span class="co"># who was flagged, and whom the plan excludes</span></span>
 <span><span class="fu"><a href="../../reference/export_survey.html">export_survey</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, <span class="st">"survey.html"</span><span class="op">)</span>   <span class="co"># the survey web page</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">responses</span>, <span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../../reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span>, <span class="va">d</span><span class="op">$</span><span class="va">responses</span>, output_file <span class="op">=</span> <span class="st">"report.html"</span><span class="op">)</span></span></code></pre></div>
@@ -175,7 +184,7 @@ from <strong>Report</strong>.</li>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Who came to the event?</td>
+<td>What share of attendees came for the first time?</td>
 <td>Frequencies and percentages</td>
 <td>The APA 7 sentence and a table, with a chart where the method has
 one</td>
@@ -187,13 +196,13 @@ one</td>
 one</td>
 </tr>
 <tr class="odd">
-<td>How complete is the data?</td>
-<td>Missing-data summary</td>
+<td>Do first-time and returning attendees differ in age?</td>
+<td>Independent samples t-test</td>
 <td>The APA 7 sentence and a table, with a chart where the method has
 one</td>
 </tr>
 <tr class="even">
-<td>Are there inattentive responses?</td>
+<td>Which respondents does the plan exclude, and why?</td>
 <td>Response quality checks</td>
 <td>The APA 7 sentence and a table, with a chart where the method has
 one</td>

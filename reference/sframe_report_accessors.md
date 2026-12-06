@@ -8,8 +8,9 @@ returns the rows a quality report flagged.
 ## Value
 
 [`sframe_apa()`](https://surveyframe.org/reference/sframe_apa.md)
-returns a character vector: one element per block, named by block, for
-analysis results, and one element for a single report.
+returns a character vector: one element per research question, named by
+research question, for analysis results, and one element for a single
+report.
 [`sframe_flagged()`](https://surveyframe.org/reference/sframe_flagged.md)
 returns an integer vector of row positions, sorted, each row once.
 
@@ -17,12 +18,13 @@ returns an integer vector of row positions, sorted, each row once.
 
 Given analysis results,
 [`sframe_apa()`](https://surveyframe.org/reference/sframe_apa.md)
-answers for every block at once, as a character vector named by block.
-Given one of the standalone reports that carry a sentence of their own,
-an assumption report, a descriptives report, a missing-data report or a
-validity report, it returns that single sentence. A result lacking a
-sentence gives an empty string, so the shape of the answer follows the
-number of blocks asked about.
+answers for every research question at once, as a character vector named
+by research question. Given one of the standalone reports that carry a
+sentence of their own, an assumption report, a descriptives report, a
+missing-data report or a validity report, it returns that single
+sentence. A result lacking a sentence gives an empty string, so the
+shape of the answer follows the number of research questions asked
+about.
 
 The sentence is plain text. APA 7 asks for italic Latin statistical
 symbols, so italicise `t`, `F`, `p`, `r`, `d` and the remaining Latin

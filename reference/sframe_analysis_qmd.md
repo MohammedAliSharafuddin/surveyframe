@@ -8,8 +8,11 @@ which only works for one of the bundled demo instruments (it looks
 this writes a runnable Quarto notebook for any instrument, using its own
 responses. It exposes the complete ordered plan, screening, run status,
 detailed results, plots and reports. The notebook reads the instrument
-and its responses back from 2 companion files written alongside it, so
-all 3 files must stay together.
+and its responses back from 2 companion files written alongside it, and
+lists its references from a third, so all 4 files must stay together.
+Word is its first format, so Render in RStudio gives a Word document,
+and it prints the study's problem and objectives and ends with
+References citing surveyframe and R.
 
 ## Usage
 
@@ -52,7 +55,7 @@ sframe_analysis_qmd(
 
 ## Value
 
-A list with `qmd`, `sframe` and `csv` paths, invisibly.
+A list with `qmd`, `sframe`, `csv` and `references` paths, invisibly.
 
 ## See also
 
@@ -65,6 +68,9 @@ Other Report functions:
 [`render_results()`](https://surveyframe.org/reference/render_results.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
+[`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),
+[`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md),
 [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md),
 [`sframe_reports`](https://surveyframe.org/reference/sframe_reports.md),
 [`sframe_save_figures()`](https://surveyframe.org/reference/sframe_save_figures.md),

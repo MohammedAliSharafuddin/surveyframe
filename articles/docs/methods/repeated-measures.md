@@ -6,7 +6,7 @@
 These methods test whether answers change between 2 or more measurements
 of the same respondents.
 
-**Assumptions.** Measure each respondent every time. The paired t-test
+**Assumptions:** measure each respondent every time. The paired t-test
 and repeated measures ANOVA assume roughly normal differences, the
 rank-based tests do not. McNemar and Cochran’s Q take yes or no answers.
 
@@ -27,7 +27,7 @@ Paired samples t-test research question, from the `paired` demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Did confidence change from before to after the training?
+> **RQ1:** Did confidence change from before to after the training?
 > **Null hypothesis (H0):** Mean confidence is the same before and after
 > the training. **Alternative hypothesis (H1):** Mean confidence differs
 > before and after the training. **Planned decision rule:** Reject H0 if
@@ -54,7 +54,7 @@ Wilcoxon signed-rank test research question, from the `paired` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Did confidence change, without assuming normality? **Null
+> **RQ2:** Did confidence change, without assuming normality? **Null
 > hypothesis (H0):** Confidence ratings are not shifted from before to
 > after the training. **Alternative hypothesis (H1):** Confidence
 > ratings are shifted from before to after the training. **Planned
@@ -80,7 +80,7 @@ McNemar test research question, from the `paired` demo.
 
 In the pre-analysis plan:
 
-> **RQ3.** Did willingness to recommend change? **Null hypothesis
+> **RQ3:** Did willingness to recommend change? **Null hypothesis
 > (H0):** The share willing to recommend is the same before and after.
 > **Alternative hypothesis (H1):** The share willing to recommend
 > differs before and after. **Planned decision rule:** Reject H0 if p \<
@@ -100,7 +100,7 @@ Repeated measures ANOVA research question, from the `repeated` demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Did ratings change across the 3 days? **Null hypothesis
+> **RQ1:** Did ratings change across the 3 days? **Null hypothesis
 > (H0):** Mean ratings are equal on the 3 days. **Alternative hypothesis
 > (H1):** Mean ratings differ on at least 1 day. **Planned decision
 > rule:** Reject H0 if p \< .05, and report the effect size with its 95%
@@ -124,7 +124,7 @@ Friedman test research question, from the `repeated` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Did ratings change across the 3 days, without assuming
+> **RQ2:** Did ratings change across the 3 days, without assuming
 > normality? **Null hypothesis (H0):** Ratings have the same
 > distribution on the 3 days. **Alternative hypothesis (H1):** Ratings
 > differ in distribution on at least 1 day. **Planned decision rule:**
@@ -145,7 +145,7 @@ Cochran’s Q test research question, from the `multi_response` demo.
 
 In the pre-analysis plan:
 
-> **RQ2.** Do the sessions differ in how often they were chosen? **Null
+> **RQ2:** Do the sessions differ in how often they were chosen? **Null
 > hypothesis (H0):** Every session is chosen equally often.
 > **Alternative hypothesis (H1):** At least 1 session is chosen more or
 > less often. **Planned decision rule:** Reject H0 if p \< .05, and

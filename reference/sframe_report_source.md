@@ -2,20 +2,21 @@
 
 The first chunk of the `report.qmd` that `render_report(format = "qmd")`
 writes calls this function. It reads the folder's `.sframe` and
-responses, recomputes the analysis plan and compares what it finds with
-the folder's `manifest.json`. The report's Provenance section then
-states the instrument hash and whether
+responses, recomputes the analysis plan and the report's other numbers
+(data quality, missing data, descriptives and reliability), and compares
+what it finds with the folder's `manifest.json`. The report's Provenance
+section then states the instrument hash and whether
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md)
 verified it, the amendments, whether the responses file is the one
-exported, whether the analysis plan results match the recorded results
-("The analysis plan results match the recorded results", or "differ"
-with both hashes), whether `report_results.json`, `references.json` and
+exported, whether the report's numbers match the recorded results ("The
+report's numbers match the recorded results", or "differ" with both
+hashes), whether `report_results.json`, `references.json` and
 `interpretations.json` are the files exported, whether `report.qmd` was
-edited after surveyframe wrote it, and which declared plan blocks the
-report includes. The plan results are recomputed and compared with the
-record's hash in the manifest. The record file itself is checked apart,
-so an edited or deleted record is reported even though the numbers it
-held still match.
+edited after surveyframe wrote it, and which declared research questions
+the report includes. The plan results are recomputed and compared with
+the record's hash in the manifest. The record file itself is checked
+apart, so an edited or deleted record is reported even though the
+numbers it held still match.
 
 ## Usage
 
@@ -50,7 +51,7 @@ recorded and recomputed hashes).
 
 ## Details
 
-Editing the `.qmd` stays allowed and is disclosed, as an amendment is.
+Editing the `.qmd` stays allowed and is recorded, as an amendment is.
 Someone can delete the provenance chunk, as they can edit any document.
 The tamper evidence a reviewer can check lives in the `.sframe`, the
 responses hash and the results record, all checkable without the report.
@@ -65,6 +66,9 @@ Other Report functions:
 [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
+[`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),
+[`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md),
 [`sframe_reports`](https://surveyframe.org/reference/sframe_reports.md),
 [`sframe_save_figures()`](https://surveyframe.org/reference/sframe_save_figures.md),
 [`sframe_show()`](https://surveyframe.org/reference/sframe_show.md)

@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -205,7 +206,12 @@ replacing any existing code, and save.</li>
 changing its values when this service is unavailable.</li>
 <li>Click Deploy, then New deployment. Set the type to Web app.</li>
 <li>Set “Who has access” to Anyone.</li>
-<li>Authorise the script when Google prompts you.</li>
+<li>Click Deploy and authorise the script when Google prompts you.
+Google warns that the app has not been verified, because you wrote it
+yourself and did not submit it for Google’s review. Choose
+<strong>Advanced</strong>, then <strong>Go to</strong> your project,
+check that it asks for your spreadsheets and for connecting to an
+external service, and click <strong>Allow</strong>.</li>
 <li>Copy the Web App URL. It ends in <code>/exec</code>.</li>
 </ol>
 <p>This URL is your collection endpoint. Keep it for the next step.</p>
@@ -280,11 +286,122 @@ conflicts with the Blogger theme. The same iframe works in Google Sites,
 WordPress, and most content systems.</p>
 </div>
 <div class="section level2">
+<h2 id="step-4c-host-on-netlify-drop">Step 4c: Host on Netlify Drop<a class="anchor" aria-label="anchor" href="#step-4c-host-on-netlify-drop"></a>
+</h2>
+<p>Netlify Drop puts a folder on the web without git.</p>
+<ol style="list-style-type: decimal">
+<li>Put <code>index.html</code> in a folder of its own.</li>
+<li>Open <a href="https://app.netlify.com/drop" class="external-link">app.netlify.com/drop</a>
+and drag the folder onto the page.</li>
+<li>Netlify gives the site an address ending in
+<code>netlify.app</code>. Sign in to a free Netlify account to keep the
+site. Netlify’s own <a href="https://docs.netlify.com/site-deploys/create-deploys/#netlify-drop" class="external-link">Drop
+documentation</a> says how long a site deployed without an account stays
+up.</li>
+</ol>
+<p>To update the survey, drag the folder with the new
+<code>index.html</code> onto the site’s Deploys page.</p>
+</div>
+<div class="section level2">
+<h2 id="step-4d-show-it-on-google-sites">Step 4d: Show it on Google Sites<a class="anchor" aria-label="anchor" href="#step-4d-show-it-on-google-sites"></a>
+</h2>
+<p>Google Sites cannot serve the survey file itself, but it can show a
+page hosted elsewhere.</p>
+<ol style="list-style-type: decimal">
+<li>Host <code>index.html</code> on GitHub Pages or Netlify Drop first
+(Step 4a or 4c).</li>
+<li>In Google Sites, choose Insert, then Embed, then By URL, and paste
+the survey’s address.</li>
+<li>Make the embedded frame tall enough for the longest page of the
+survey, then publish the site.</li>
+</ol>
+<p>The answers still go to your Google Sheet through the collector of
+Step 1.</p>
+</div>
+<div class="section level2">
+<h2 id="collecting-in-google-forms-instead">Collecting in Google Forms instead<a class="anchor" aria-label="anchor" href="#collecting-in-google-forms-instead"></a>
+</h2>
+<p>If you built the questions in Google Forms, keep the instrument in
+surveyframe for the plan and the analysis, and read the Forms export
+with <code><a href="../reference/read_responses.html">read_responses()</a></code>.</p>
+<ol style="list-style-type: decimal">
+<li>In the form, open Responses, then the spreadsheet icon, and in the
+sheet choose File, Download, Comma-separated values.</li>
+<li>Google names each column by the question’s text and adds a Timestamp
+column, so give the columns your item ids before reading:</li>
+</ol>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"Form responses 1.csv"</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"submitted_at"</span>, <span class="st">"attendee_type"</span>, <span class="st">"age"</span>, <span class="st">"suggestion"</span><span class="op">)</span></span>
+<span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_responses.html">read_responses</a></span><span class="op">(</span><span class="va">raw</span>, <span class="va">instrument</span>, submitted_at <span class="op">=</span> <span class="st">"submitted_at"</span><span class="op">)</span></span></code></pre></div>
+<ol start="3" style="list-style-type: decimal">
+<li>Answers must use the codes your instrument declares. Where a Forms
+option reads “This is my first time” and the instrument’s code is
+<code>first_time</code>, recode the column before
+<code><a href="../reference/read_responses.html">read_responses()</a></code>.</li>
+</ol>
+</div>
+<div class="section level2">
+<h2 id="which-route-to-choose">Which route to choose<a class="anchor" aria-label="anchor" href="#which-route-to-choose"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Route</th>
+<th>Cost</th>
+<th>Account needed</th>
+<th>Where the answers are kept</th>
+<th>Who can see the survey</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Survey page on GitHub Pages, answers to your Google Sheet</td>
+<td>Free</td>
+<td>GitHub and Google</td>
+<td>Your Google Sheet</td>
+<td>Anyone with the link</td>
+</tr>
+<tr class="even">
+<td>Survey page on Netlify Drop, answers to your Google Sheet</td>
+<td>Free tier</td>
+<td>Netlify and Google</td>
+<td>Your Google Sheet</td>
+<td>Anyone with the link</td>
+</tr>
+<tr class="odd">
+<td>Survey page shown in Google Sites or Blogger</td>
+<td>Free</td>
+<td>Google, and the page’s host</td>
+<td>Your Google Sheet</td>
+<td>Anyone with the link, or your organisation, as the site is
+shared</td>
+</tr>
+<tr class="even">
+<td>Google Forms, read with <code><a href="../reference/read_responses.html">read_responses()</a></code>
+</td>
+<td>Free</td>
+<td>Google</td>
+<td>Your Google account, then a CSV you download</td>
+<td>Anyone with the form’s link, as the form is shared</td>
+</tr>
+</tbody>
+</table>
+<p>Every route keeps the answers in an account you own: surveyframe
+sends them nowhere else. The survey page is public to anyone with its
+address, so share the link only with the people you mean to ask.</p>
+</div>
+<div class="section level2">
 <h2 id="step-5-read-the-responses-back">Step 5: Read the responses back<a class="anchor" aria-label="anchor" href="#step-5-read-the-responses-back"></a>
 </h2>
 <p>Once responses arrive in the Sheet, pull them into R for analysis.
 Use the Sheet ID or full URL.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_sheet_responses.html">read_sheet_responses</a></span><span class="op">(</span></span>
 <span>  sheet_id   <span class="op">=</span> <span class="st">"https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"</span>,</span>
 <span>  instrument <span class="op">=</span> <span class="va">study</span></span>

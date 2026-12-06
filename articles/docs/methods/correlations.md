@@ -6,7 +6,7 @@
 These methods measure how strongly 2 numeric or ordered answers move
 together, and whether that holds with a third held constant.
 
-**Assumptions.** Pearson’s r assumes a straight-line relation, the rank
+**Assumptions:** pearson’s r assumes a straight-line relation, the rank
 correlations a steady direction. A correlation shows association, and a
 claim of cause needs a design that tests it.
 
@@ -27,7 +27,7 @@ demo.
 
 In the pre-analysis plan:
 
-> **RQ1.** Do use of the service and perceived value go together? **Null
+> **RQ1:** Do use of the service and perceived value go together? **Null
 > hypothesis (H0):** Use and perceived value are not correlated.
 > **Alternative hypothesis (H1):** Use and perceived value are
 > correlated. **Planned decision rule:** Reject H0 if p \< .05, and
@@ -53,7 +53,7 @@ Spearman rank correlation research question, from the
 
 In the pre-analysis plan:
 
-> **RQ2.** Do use and perceived value go together on ranks? **Null
+> **RQ2:** Do use and perceived value go together on ranks? **Null
 > hypothesis (H0):** Use and perceived value are not rank-correlated.
 > **Alternative hypothesis (H1):** Use and perceived value are
 > rank-correlated. **Planned decision rule:** Reject H0 if p \< .05 on
@@ -81,7 +81,7 @@ Kendall rank correlation research question, from the
 
 In the pre-analysis plan:
 
-> **RQ3.** Do use and perceived value go together, by Kendall’s tau?
+> **RQ3:** Do use and perceived value go together, by Kendall’s tau?
 > **Null hypothesis (H0):** Use and perceived value are not associated
 > by Kendall’s tau. **Alternative hypothesis (H1):** Use and perceived
 > value are associated by Kendall’s tau. **Planned decision rule:**
@@ -107,7 +107,7 @@ demo.
 
 In the pre-analysis plan:
 
-> **RQ4.** Does the relationship hold once age is held constant? **Null
+> **RQ4:** Does the relationship hold once age is held constant? **Null
 > hypothesis (H0):** Holding age constant, use and value are not
 > correlated. **Alternative hypothesis (H1):** Holding age constant, use
 > and value are correlated. **Planned decision rule:** Reject H0 if p \<

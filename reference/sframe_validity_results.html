@@ -63,6 +63,7 @@ construct scores or item responses are given."><meta property="og:image" content
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -122,8 +123,13 @@ each a data.frame of that construct's item-level responses. When
 supplied, <code>htmt</code> is the Henseler heterotrait-monotrait ratio: the mean
 absolute heterotrait-heteromethod correlation over the geometric mean
 of the 2 constructs' mean absolute monotrait-heteromethod
-correlations. Constructs with a single item have no monotrait
-correlations, so their HTMT entries are <code>NA</code>. Without this argument,
+correlations (Henseler, Ringle &amp; Sarstedt, 2015). The correlations
+are pairwise, each from the respondents who answered both items. This
+is the original, arithmetic HTMT, which <code>semTools::htmt()</code> gives with
+<code>htmt2 = FALSE</code>. Its default, HTMT2 (Roemer, Schuberth &amp; Henseler,
+2021), takes geometric means and gives lower values. Constructs with
+a single item have no monotrait correlations, so their HTMT entries
+are <code>NA</code>. Without this argument,
 <code>htmt</code> falls back to the absolute inter-construct correlation matrix
 from <code>construct_scores</code> (the pre-0.3.4 behaviour). The <code>htmt_method</code>
 element records which was computed.</p></dd>

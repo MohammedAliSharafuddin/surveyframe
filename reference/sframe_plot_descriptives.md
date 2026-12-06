@@ -4,11 +4,12 @@ One violin per variable in an
 [`sframe_descriptives_results()`](https://surveyframe.org/reference/sframe_descriptives_results.md)
 table, built from the underlying response data, so the reader sees the
 shape that the skewness and kurtosis numbers summarise: asymmetry,
-multimodality and tails. Each variable is standardised (z-scored) before
-plotting so variables on different original scales (a 5-point Likert
-item next to a 0-100 slider) share one comparable y-axis. Standardising
-is a linear transform and does not change skewness. Each variable's axis
-label gives its skewness. Grouped
+multimodality and tails. When the variables sit on different original
+scales (a 5-point Likert item next to a 0-100 slider), each is
+standardised (z-scored) so they share one comparable y-axis. A single
+variable, or several on the same scale, is plotted in its own units.
+Standardising is a linear transform and does not change skewness. Each
+variable's axis label gives its skewness. Grouped
 [`sframe_descriptives_results()`](https://surveyframe.org/reference/sframe_descriptives_results.md)
 output (one row per variable per `split_by` group) is faceted by group.
 
@@ -56,7 +57,9 @@ Other Chart functions:
 [`sframe_plot_dematel_influence()`](https://surveyframe.org/reference/sframe_plot_dematel_influence.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

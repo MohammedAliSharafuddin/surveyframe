@@ -1,7 +1,7 @@
 # Group-comparison boxplot
 
 Boxplot with jittered points for a `t_test_ind`, `mann_whitney`,
-`kruskal_wallis` or `anova_one` block, whose result carries
+`kruskal_wallis` or `anova_one` research question, whose result carries
 `vars = c(group_column, outcome_column)`. The 4 tests compare the same
 thing, an outcome split by a grouping factor, so 1 chart serves them
 all.
@@ -48,6 +48,8 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

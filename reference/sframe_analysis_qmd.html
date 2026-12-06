@@ -4,12 +4,18 @@ instruments (it looks name up in sframe_list_demos()), this writes a
 runnable Quarto notebook for any instrument, using its own responses. It
 exposes the complete ordered plan, screening, run status, detailed results,
 plots and reports. The notebook reads the instrument and its responses back from 2 companion
-files written alongside it, so all 3 files must stay together."><meta property="og:description" content="Unlike sframe_demo_qmd(), which only works for one of the bundled demo
+files written alongside it, and lists its references from a third, so all
+4 files must stay together. Word is its first format, so Render in RStudio
+gives a Word document, and it prints the study's problem and objectives
+and ends with References citing surveyframe and R."><meta property="og:description" content="Unlike sframe_demo_qmd(), which only works for one of the bundled demo
 instruments (it looks name up in sframe_list_demos()), this writes a
 runnable Quarto notebook for any instrument, using its own responses. It
 exposes the complete ordered plan, screening, run status, detailed results,
 plots and reports. The notebook reads the instrument and its responses back from 2 companion
-files written alongside it, so all 3 files must stay together."><meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png"><meta property="og:image:alt" content="surveyframe: From research design to reporting"><script type="application/ld+json">
+files written alongside it, and lists its references from a third, so all
+4 files must stay together. Word is its first format, so Render in RStudio
+gives a Word document, and it prints the study's problem and objectives
+and ends with References citing surveyframe and R."><meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png"><meta property="og:image:alt" content="surveyframe: From research design to reporting"><script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
@@ -69,6 +75,7 @@ files written alongside it, so all 3 files must stay together."><meta property="
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -99,7 +106,10 @@ instruments (it looks <code>name</code> up in <code><a href="sframe_list_demos.h
 runnable Quarto notebook for any instrument, using its own responses. It
 exposes the complete ordered plan, screening, run status, detailed results,
 plots and reports. The notebook reads the instrument and its responses back from 2 companion
-files written alongside it, so all 3 files must stay together.</p>
+files written alongside it, and lists its references from a third, so all
+4 files must stay together. Word is its first format, so Render in RStudio
+gives a Word document, and it prints the study's problem and objectives
+and ends with References citing surveyframe and R.</p>
     </div>
 
     <div class="section level2">
@@ -143,7 +153,7 @@ name. Defaults to <code>FALSE</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with <code>qmd</code>, <code>sframe</code> and <code>csv</code> paths, invisibly.</p>
+    <p>A list with <code>qmd</code>, <code>sframe</code>, <code>csv</code> and <code>references</code> paths, invisibly.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -153,6 +163,9 @@ name. Defaults to <code>FALSE</code>.</p></dd>
 <code><a href="render_results.html">render_results()</a></code>,
 <code><a href="sframe_codebook.html">sframe_codebook()</a></code>,
 <code><a href="sframe_format_result.html">sframe_format_result()</a></code>,
+<code><a href="sframe_registration_answers.html">sframe_registration_answers()</a></code>,
+<code><a href="sframe_report_data.html">sframe_report_data()</a></code>,
+<code><a href="sframe_report_section.html">sframe_report_section()</a></code>,
 <code><a href="sframe_report_source.html">sframe_report_source()</a></code>,
 <code><a href="sframe_reports.html">sframe_reports</a></code>,
 <code><a href="sframe_save_figures.html">sframe_save_figures()</a></code>,

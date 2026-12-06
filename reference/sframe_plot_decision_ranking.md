@@ -1,11 +1,14 @@
-# Ranked-score bar chart for a decision-family result
+# Ranked dot plot for a decision-family result
 
-The shared chart for every MCDM ranking method: one horizontal bar per
-alternative, ordered best first, with the leading alternative picked
-out. It works for any method, so AHP criterion weights and any ranking
-method's scores all draw through it. The score column is whatever the
-method reports as its headline quantity (a closeness coefficient, a net
-flow, a priority weight), so the axis takes its label from the result.
+The shared chart for every MCDM ranking method and for AHP and ANP
+weights: 1 dot per alternative (or criterion) at its score, ordered by
+rank with the first at the top, and the value printed beside it. A dot
+plot shows close scores apart where bars from 0 hide the differences, so
+its axis need not start at 0. The score is the method's headline
+quantity (a closeness coefficient, VIKOR's Q, a net flow, a weight), and
+the axis takes its label from the result. VIKOR's Q is plotted as Q,
+lower is better. ELECTRE I is drawn as an outranking graph instead, by
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md).
 
 ## Usage
 
@@ -44,7 +47,9 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

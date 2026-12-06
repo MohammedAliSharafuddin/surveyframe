@@ -19,7 +19,7 @@ the study, the questionnaire, each research question with its
 hypotheses, method and decision rule, and the fields a preregistration
 still asks you to complete. [Read the Training evaluation before and
 after plan](https://surveyframe.org/templates/paired/plan.md), or
-[download the Training evaluation before and after instrument
+[download the Training evaluation before and after questionnaire
 (.sframe)](https://surveyframe.org/templates/paired/paired.sframe) to
 adapt it.
 
@@ -42,20 +42,20 @@ declared plan.](../../templates/paired/analyse.png)![The Training
 evaluation before and after study on the Report screen, which exports
 the report.](../../templates/paired/report.png)
 
-## Open this instrument in SurveyStudio
+## Open this questionnaire in SurveyStudio
 
 1.  Set up R, RStudio and surveyframe as [Get
     started](https://surveyframe.org/articles/start.md) shows.
 2.  To explore the example with its demonstration responses, open
     RStudio’s **Addins** menu, choose **surveyframe: Try a demo** and
     pick `paired`, which opens this template’s study.
-3.  To make it your own study, download the instrument above, choose
-    **surveyframe: Open analysis workspace** from the **Addins** menu,
-    then **Open Instrument** in SurveyStudio’s left menu, and select the
-    file.
+3.  To make it your own study, download the questionnaire file above,
+    choose **surveyframe: Open a questionnaire** from the **Addins**
+    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
+    select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
-    **Download copy** on the **Report** screen to save your study.
+    **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 

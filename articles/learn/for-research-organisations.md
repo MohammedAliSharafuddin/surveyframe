@@ -6,25 +6,26 @@ report for stakeholders in 1 connected record.
 
 ## Your steps
 
-1.  **Set up.** Install R, RStudio and surveyframe as the [Get
+1.  Install R, RStudio and surveyframe, as the [Get
     started](https://surveyframe.org/articles/start.md) page shows.
-2.  **Start from an example.** The [questionnaire
+2.  Start from an example. The [questionnaire
     templates](https://surveyframe.org/articles/templates.md) include
     customer satisfaction, employee engagement and decision-making
     studies to adapt.
-3.  **Prepare the pre-analysis plan.** Record each research question,
-    the measurements and the method on the Plan screen, then export the
-    plan from the Report screen. [The analysis
+3.  Record each research question, the measurements and the method on
+    the Plan screen, then export the plan from the Report screen. [The
+    analysis
     plan](https://surveyframe.org/articles/learn/analysis-plan.md)
     explains each part.
-4.  **Collect responses your way.** The Collect screen gives you a
-    survey web page to host, and an optional collector that stores each
+4.  Collect responses your way. The Collect screen gives you a survey
+    web page to host, and an optional collector that stores each
     response in a Google Sheet your organisation owns.
-5.  **Document decisions.** A change to the plan after collection starts
+5.  Record each decision. A change to the plan after collection starts
     is recorded as an amendment with its reason.
-6.  **Report to stakeholders.** Export the APA 7 report as HTML, Word,
-    PDF or OpenDocument. It presents the planned analyses, the results,
-    your interpretation and the recorded amendments.
+6.  Export the APA 7 report for your stakeholders as HTML, Word, PDF or
+    OpenDocument. It presents the planned analyses, the results, your
+    interpretation and the number of recorded amendments, and the full
+    report lists each amendment with its reason.
 
 ## Further guidance
 

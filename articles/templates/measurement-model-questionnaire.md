@@ -20,14 +20,13 @@ hypotheses, method and decision rule, and the fields a preregistration
 still asks you to complete. [Read the Measurement model questionnaire
 (CFA and SEM) plan](https://surveyframe.org/templates/sem_pls/plan.md),
 or [download the Measurement model questionnaire (CFA and SEM)
-instrument
+questionnaire
 (.sframe)](https://surveyframe.org/templates/sem_pls/sem_pls.sframe) to
 adapt it.
 
 Methods it declares: Structural equation model (lavaan syntax), PLS
 structural equation model (seminr syntax), Mediation analysis,
-Confirmatory factor analysis (lavaan syntax), PLS structural equation
-model, Moderation analysis.
+Confirmatory factor analysis (lavaan syntax), Moderation analysis.
 
 ## What you get
 
@@ -47,20 +46,20 @@ declared plan.](../../templates/sem_pls/analyse.png)![The Measurement
 model questionnaire (CFA and SEM) study on the Report screen, which
 exports the report.](../../templates/sem_pls/report.png)
 
-## Open this instrument in SurveyStudio
+## Open this questionnaire in SurveyStudio
 
 1.  Set up R, RStudio and surveyframe as [Get
     started](https://surveyframe.org/articles/start.md) shows.
 2.  To explore the example with its demonstration responses, open
     RStudio’s **Addins** menu, choose **surveyframe: Try a demo** and
     pick `sem_pls`, which opens this template’s study.
-3.  To make it your own study, download the instrument above, choose
-    **surveyframe: Open analysis workspace** from the **Addins** menu,
-    then **Open Instrument** in SurveyStudio’s left menu, and select the
-    file.
+3.  To make it your own study, download the questionnaire file above,
+    choose **surveyframe: Open a questionnaire** from the **Addins**
+    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
+    select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
-    **Download copy** on the **Report** screen to save your study.
+    **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 
@@ -74,7 +73,7 @@ estimates.
 ### Can I declare the model before collecting data?
 
 Yes. Constructs, paths and the indirect effect are declared in the
-instrument and saved with it.
+questionnaire file and saved with it.
 
 ### Can I run the whole study in SurveyStudio?
 

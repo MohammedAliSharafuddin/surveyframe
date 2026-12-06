@@ -4,7 +4,8 @@ Test whether 2 categorical answers are associated.
 
 The example in this guide is *What do attendees prefer?* A study of
 whether attendance format is associated with the session type attendees
-value most.
+value most, among the programme’s workshops, keynotes and panel
+discussions.
 
 ## In SurveyStudio
 

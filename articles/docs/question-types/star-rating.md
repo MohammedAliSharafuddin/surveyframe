@@ -21,13 +21,13 @@ The star rating as the respondent sees it.
 
 ## Settings
 
-- **Number of stars.** Set the top of the scale. The answer is the
+- **Number of stars:** set the top of the scale. The answer is the
   number of stars given.
 
 ## Best practices for research
 
 Use stars for an overall judgement. For a scale of 2 or more items, use
-Likert questions that share a choice set.
+Likert questions that share their answer options.
 
 Reference: Dillman, D. A., Smyth, J. D., & Christian, L. M. (2014).
 *Internet, phone, mail, and mixed-mode surveys: The tailored design

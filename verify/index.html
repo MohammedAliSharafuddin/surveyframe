@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verify a .sframe file: surveyframe</title>
-<meta name="description" content="Check a surveyframe .sframe file's SHA-256 integrity hash and read its disclosed-amendment log, entirely in your browser. Nothing is uploaded.">
+<title>Verify a questionnaire file: surveyframe</title>
+<meta name="description" content="Check a surveyframe questionnaire file's SHA-256 hash and read its amendment log, entirely in your browser. Nothing is uploaded.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -13,8 +13,8 @@
 <!-- Same theme assets the rest of the pkgdown site uses, so this page matches
      it exactly rather than approximating the colours and font by hand. -->
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<link href="../deps/Inter-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script>
@@ -114,10 +114,10 @@
 </nav>
 
 <main>
-  <h1>Verify a .sframe file</h1>
+  <h1>Verify a questionnaire file (.sframe)</h1>
   <p class="lede">
-    Checks a <code>.sframe</code> instrument file's SHA-256 integrity hash and
-    reads its disclosed-amendment log, if it has one, entirely in this page.
+    Checks a questionnaire file's (<code>.sframe</code>) SHA-256 hash and
+    reads its amendment log, if it has one, entirely in this page.
   </p>
 
   <div class="privacy">
@@ -149,10 +149,14 @@
   <div id="result" role="status" aria-live="polite" tabindex="-1"></div>
 
   <p class="scope-note">
-    <strong>What a matching hash shows.</strong> The instrument's content
-    matches the SHA-256 digest <code>write_sframe()</code> stored when the file
-    was saved, so its content is as it was then. The amendment log lists the
-    changes the researcher disclosed through <code>amend_sframe()</code>.
+    <strong>What a matching hash shows.</strong> The questionnaire's content
+    matches the SHA-256 hash stored when the file was saved, so it is as it
+    was then. The amendment log lists the changes the researcher recorded in
+    SurveyStudio or with <code>amend_sframe()</code>.
+    A match does not show when the file was saved: anyone who edits it and
+    saves it again gets a new matching hash. The plan's hash registered on OSF
+    before data collection shows that the plan came first. The hash cannot
+    show that a person, and not a bot, gave each response.
     Authorship, question wording, sampling and measurement quality each need
     their own evidence. See the
     <a href="../articles/surveyframe.html#validate-and-serialise">package
@@ -381,7 +385,7 @@ async function verify(text){
   }
 
   if(!parsed||typeof parsed!=='object'||!parsed.hash||!parsed.items){
-    resultEl.innerHTML='<p class="err">This does not look like a .sframe payload. Expected top-level '+
+    resultEl.innerHTML='<p class="err">This does not look like a questionnaire file (.sframe). A questionnaire file has '+
       '<code>hash</code>, <code>items</code>, <code>choices</code>, and <code>scales</code> keys.</p>';
     return;
   }
@@ -401,8 +405,8 @@ async function verify(text){
 
   var hc=sframeHashCanonical(parsed.hash);
   if(hc.form==='unknown'){
-    resultEl.innerHTML='<p class="err">Not verified. This file names its hash\u2019s canonical form as <code>'+esc(hc.value)+
-      '</code>, which this page does not know. The file needs a newer surveyframe.</p>';
+    resultEl.innerHTML='<p class="err">Not verified. This file\u2019s hash was made in a way this page does not know (<code>'+esc(hc.value)+
+      '</code>). The file needs a newer surveyframe.</p>';
     return;
   }
   var storedHash=(parsed.hash&&parsed.hash.value)||'';
@@ -421,15 +425,18 @@ async function verify(text){
 
   var status, note;
   if(storedHash&&storedHash===canon&&!old){
-    status='ok'; note='Integrity verified. The instrument content matches the SHA-256 digest stored in this file.';
+    status='ok'; note='Content unchanged. The questionnaire matches the SHA-256 hash stored in this file.';
   }else if(storedHash&&storedHash===canon){
-    status='legacy'; note='Integrity verified. This file was written before the hash named its canonical form. Content is unchanged. Save it again to update the hash.';
+    status='legacy'; note='Content unchanged. This file was saved before surveyframe 0.4.3, which records how its hash was made. Save it again to update the hash.';
   }else if(storedHash&&storedHash===dev){
-    status='legacy'; note='Integrity verified against the hash form surveyframe used before 0.4.3. Content is unchanged. Save it again to update the hash.';
+    status='legacy'; note='Content unchanged, checked the way surveyframe made hashes before 0.4.3. Save it again to update the hash.';
   }else if(storedHash&&storedHash===legacy){
-    status='legacy'; note='Integrity verified against the legacy (pre-canonical) hash format. This file predates surveyframe 0.3’s canonical serialisation. Content is unchanged; consider re-saving it with a current package version.';
+    status='legacy'; note='Content unchanged. This file was saved by a surveyframe older than 0.3, which made its hash another way. Save it again with the current version to update the hash.';
   }else{
-    status='fail'; note='Hash mismatch. This file does not match its own recorded hash. It may have been edited after write_sframe() produced it, outside amend_sframe()’s disclosed-revision path.';
+    // As read_sframe() decides: a mismatch is a change, whether or not the
+    // file names its hash form. Deleting that field cannot soften the verdict.
+    status='fail'; note='The file no longer matches the hash recorded when it was saved, so something in it was changed afterwards without being recorded as an amendment. Amendments are recorded in SurveyStudio or with amend_sframe(), and each gives the file a new matching hash.'+
+      (old?' Files saved before surveyframe 0.4.3 do not say how their hash was made. If you saved this one with an older surveyframe and did not edit it, open it in R with read_sframe(), which gives the same verdict and says more.':'');
   }
 
   var icon={
@@ -437,29 +444,45 @@ async function verify(text){
     legacy:'<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>',
     fail:'<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>'
   }[status];
-  var label={ok:'Verified',legacy:'Verified (legacy format)',fail:'Not verified'}[status];
+  var label={ok:'Content unchanged',legacy:'Content unchanged (older hash form)',
+             fail:'Content changed'}[status];
 
   var html='';
   html+='<div class="banner '+status+'"><span class="ic">'+icon+'</span><span>'+label+'</span></div>';
   html+='<p>'+esc(note)+'</p>';
 
+  // What this check shows, and what no hash can: 4 levels in plain words,
+  // so a match is never read as more than it is.
+  var unchanged=(status==='ok'||status==='legacy');
+  html+='<table class="levels"><caption>What this check shows</caption><tbody>';
+  html+='<tr><th>1. Integrity: the content is unchanged since it was saved</th><td>'+
+    (unchanged?'Shown: the content matches its stored hash.':'Not shown: the content does not match its stored hash.')+'</td></tr>';
+  html+='<tr><th>2. Precedence: the plan was fixed before the data</th><td>Not shown here. A hash does not show when a file was saved. A registration of this hash dated before data collection shows it: on OSF, on Zenodo or by an RFC 3161 timestamp.</td></tr>';
+  html+='<tr><th>3. Collection witnessed: someone other than the researcher received each response</th><td>Not shown. surveyframe does not watch responses being collected.</td></tr>';
+  html+='<tr><th>4. Respondents are people: each response came from a person</th><td>Never shown, by a hash or by surveyframe.</td></tr>';
+  html+='</tbody></table>';
+
   html+='<table><caption>File</caption><tbody>';
   html+='<tr><th>Title</th><td>'+esc((parsed.meta&&parsed.meta.title)||'(untitled)')+'</td></tr>';
-  html+='<tr><th>Instrument version</th><td>'+esc(parsed.version||(parsed.meta&&parsed.meta.version)||'-')+'</td></tr>';
-  html+='<tr><th>Created</th><td>'+esc((parsed.meta&&parsed.meta.created_at)||'(not recorded; predates the created_at field)')+'</td></tr>';
-  html+='<tr><th>Items / choice sets / scales</th><td>'+
+  html+='<tr><th>Questionnaire version</th><td>'+esc(parsed.version||(parsed.meta&&parsed.meta.version)||'-')+'</td></tr>';
+  html+='<tr><th>Created</th><td>'+esc((parsed.meta&&parsed.meta.created_at)||'(not recorded in files this old)')+'</td></tr>';
+  html+='<tr><th>Questions / answer option sets / scales</th><td>'+
     (parsed.items||[]).length+' / '+(parsed.choices||[]).length+' / '+(parsed.scales||[]).length+'</td></tr>';
   html+='<tr><th>Recorded hash</th><td>'+shortHash(storedHash)+'</td></tr>';
   html+='<tr><th>Recomputed hash</th><td>'+shortHash(canon)+'</td></tr>';
   html+='</tbody></table>';
 
   var amendments=parsed.amendments||[];
+  // The words SurveyStudio and the reports use for each reason and kind.
+  var REASON_LABELS={data_correction:'Data correction',bot_removal:'Bot or fraud removal',
+    model_respecification:'Model respecification',instrument_revision:'Questionnaire change',other:'Other'};
+  var TIER_LABELS={pipeline:'Correction',design:'Design amendment'};
   if(amendments.length>0){
-    html+='<table><caption>Disclosed amendment log ('+amendments.length+')</caption>';
-    html+='<thead><tr><th>#</th><th>Timestamp (UTC)</th><th>Reason</th><th>Tier</th>'+
-      '<th>Explanation</th><th>Deviation report</th><th>Signoff</th><th>Changed fields</th></tr></thead><tbody>';
+    html+='<table><caption>Amendment log ('+amendments.length+')</caption>';
+    html+='<thead><tr><th>#</th><th>Timestamp (UTC)</th><th>Reason</th><th>Kind</th>'+
+      '<th>Explanation</th><th>Deviation report</th><th>Signed off by</th><th>Changed fields</th></tr></thead><tbody>';
     amendments.forEach(function(a,i){
-      var tierBadge='<span class="badge-tier '+esc(a.tier||'')+'">'+esc(a.tier||'-')+'</span>';
+      var tierBadge='<span class="badge-tier '+esc(a.tier||'')+'">'+esc(TIER_LABELS[a.tier]||a.tier||'-')+'</span>';
       // jsonlite's auto_unbox = TRUE writes a single-element character vector
       // as a bare JSON string rather than a 1-element array, so
       // changed_fields may arrive here as either "items" or ["items"].
@@ -470,7 +493,7 @@ async function verify(text){
       html+='<tr>'+
         '<td>'+(i+1)+'</td>'+
         '<td>'+esc(a.timestamp)+'</td>'+
-        '<td>'+esc(a.reason_code)+'</td>'+
+        '<td>'+esc(REASON_LABELS[a.reason_code]||a.reason_code)+'</td>'+
         '<td>'+tierBadge+'</td>'+
         '<td>'+esc(a.reason_text)+'</td>'+
         '<td>'+esc(a.deviation_report||'none')+'</td>'+
@@ -479,12 +502,11 @@ async function verify(text){
       '</tr>';
     });
     html+='</tbody></table>';
-    html+='<p style="font-size:.85rem;color:var(--sub)">Amendment content hashes are recorded by '+
-      '<code>amend_sframe()</code> at the time each change was disclosed and are not '+
-      're-verified against the current file above; they document what the instrument’s '+
-      'content was immediately before and after that specific, disclosed change.</p>';
+    html+='<p style="font-size:.85rem;color:var(--sub)">Each amendment records the file\u2019s hash '+
+      'just before and just after that change. They are not checked again here: they '+
+      'document the questionnaire as it was at each change.</p>';
   }else{
-    html+='<p style="font-size:.9rem;color:var(--sub)">No disclosed amendments recorded in this file.</p>';
+    html+='<p style="font-size:.9rem;color:var(--sub)">No amendments are recorded in this file.</p>';
   }
 
   resultEl.innerHTML=html;

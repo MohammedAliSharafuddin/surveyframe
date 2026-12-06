@@ -35,8 +35,8 @@ sframe_item_flags(result, htmt = 0.85, all = FALSE, block = NULL)
 
 - block:
 
-  Character or `NULL`. The plan block named in the reasons. A plan
-  result supplies its own.
+  Character or `NULL`. The research question named in the reasons. A
+  plan result supplies its own.
 
 ## Value
 
@@ -86,7 +86,7 @@ The results read, and the rule applied to each:
 A result from
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
 for one of these methods is read the same way, and its reasons name the
-block.
+research question.
 
 ## References
 

@@ -3,8 +3,8 @@
 [Documentation](https://surveyframe.org/articles/docs.md) / [Question
 types](https://surveyframe.org/articles/docs.html#question-types)
 
-Add a question, choose Likert, and choose the choice set that holds its
-answer options, such as Strongly disagree to Strongly agree.
+Add a question, choose Likert, and choose its answer options, such as
+Strongly disagree to Strongly agree.
 
 ![SurveyStudio’s Design screen with the Likert question selected and its
 settings panel
@@ -24,7 +24,7 @@ its reliability is checked as a whole.
 To build a scored scale:
 
 1.  Add 1 Likert question for each item of the scale, each with 1 idea.
-2.  Give every item the same choice set.
+2.  Give every item the same answer options.
 3.  In Scale, assign each item to the scale it scores into.
 4.  Tick Reverse-scored for each item worded against the others.
 5.  In the analysis plan, declare the scale’s reliability and the
@@ -39,12 +39,12 @@ The Likert question as the respondent sees it.
 
 ## Settings
 
-- **Choice set.** Choose the answer options, the labelled points of the
-  scale such as Strongly disagree to Strongly agree. Give the items of 1
-  scale the same choice set.
-- **Scale.** Assign the item to its scored scale, so the items combine
+- **Answer options:** choose the answer options, the labelled points of
+  the scale such as Strongly disagree to Strongly agree. Give the items
+  of 1 scale the same answer options.
+- **Scale:** assign the item to its scored scale, so the items combine
   into 1 score and their reliability is checked together.
-- **Reverse-scored.** Tick it for an item worded against the others, so
+- **Reverse-scored:** tick it for an item worded against the others, so
   a high answer means the same on every item.
 
 ## Best practices for research

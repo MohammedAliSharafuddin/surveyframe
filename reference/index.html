@@ -59,6 +59,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul></li>
@@ -84,7 +85,7 @@
     <div class="section level2">
       <h2 id="start-here">Start here<a class="anchor" aria-label="anchor" href="#start-here"></a></h2>
 
-      <div class="section-desc"><p>SurveyStudio opens an instrument and takes it through every stage below, by point and click. ?surveyframe is the map of the package, and sframe_demo(“first_survey”) is a whole survey to start from.</p></div>
+      <div class="section-desc"><p>SurveyStudio takes a questionnaire through 5 stages by point and click: Build, Collect, Analyse, Report and Record. The groups below follow them. ?surveyframe is the map of the package, and sframe_demo(“first_survey”) is a whole survey to start from.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -107,7 +108,7 @@
       </dl></div><div class="section level2">
       <h2 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a></h2>
 
-      <div class="section-desc"><p>Make the instrument: its questions, choice sets, scales, branching and attention checks, saved as a portable .sframe file. In SurveyBuilder: the Build mode. In code: <code><a href="../reference/sframe_instrument.html">sframe_instrument()</a></code> and the makers listed here, then <code><a href="../reference/write_sframe.html">write_sframe()</a></code>.</p></div>
+      <div class="section-desc"><p>Make the instrument: its questions, choice sets, scales, branching and attention checks, saved as a portable .sframe file. In SurveyStudio: the Design screen, under Build. In SurveyBuilder: the Build mode. In code: <code><a href="../reference/sframe_instrument.html">sframe_instrument()</a></code> and the makers listed here, then <code><a href="../reference/write_sframe.html">write_sframe()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -141,6 +142,13 @@
 
         </dt>
         <dd>Sampling methods a study can declare</dd>
+
+        <dt>
+
+          <code><a href="sframe_author.html">sframe_author()</a></code>
+
+        </dt>
+        <dd>An author with an optional ORCID iD</dd>
 
         <dt>
 
@@ -251,7 +259,7 @@
       </dl></div><div class="section level2">
       <h2 id="preview">Preview<a class="anchor" aria-label="anchor" href="#preview"></a></h2>
 
-      <div class="section-desc"><p>See the survey as a respondent meets it, with nothing collected. In SurveyStudio: the Preview screen. In code: <code><a href="../reference/preview_survey.html">preview_survey()</a></code>.</p></div>
+      <div class="section-desc"><p>See the survey as a respondent meets it, with nothing collected. In SurveyStudio: Try it on the Design screen. In code: <code><a href="../reference/preview_survey.html">preview_survey()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -274,7 +282,7 @@
       </dl></div><div class="section level2">
       <h2 id="collect">Collect<a class="anchor" aria-label="anchor" href="#collect"></a></h2>
 
-      <div class="section-desc"><p>Send the survey out: a standalone HTML page, optionally saving answers to a Google Sheet, or a Shiny module inside your own app. In SurveyBuilder: Export survey, with the Google Sheets settings. In code: <code><a href="../reference/export_survey.html">export_survey()</a></code>.</p></div>
+      <div class="section-desc"><p>Send the survey out: a standalone HTML page, optionally saving answers to a Google Sheet, or a Shiny module inside your own app. In SurveyStudio: the Collect screen. In SurveyBuilder: Export survey, with the Google Sheets settings. In code: <code><a href="../reference/export_survey.html">export_survey()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -334,6 +342,13 @@
 
         <dt>
 
+          <code><a href="sframe_response_problems.html">sframe_response_problems()</a></code>
+
+        </dt>
+        <dd>Check response values against the codebook</dd>
+
+        <dt>
+
           <code><a href="export_responses.html">export_responses()</a></code>
 
         </dt>
@@ -345,6 +360,13 @@
 
         </dt>
         <dd>Generate a data quality report for survey responses</dd>
+
+        <dt>
+
+          <code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code>
+
+        </dt>
+        <dd>The quality screen the plan declares</dd>
 
         <dt>
 
@@ -362,7 +384,7 @@
       </dl></div><div class="section level2">
       <h2 id="analyse">Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a></h2>
 
-      <div class="section-desc"><p>Score the scales and run the plan, block by block. In SurveyStudio: the Explore, Reliability and Analyse screens. In code: <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code>.</p></div>
+      <div class="section-desc"><p>Score the scales and run the plan, 1 research question at a time. In SurveyStudio: the Explore, Reliability and validity, and Analyse screens. In code: <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -454,6 +476,27 @@
 
         </dt>
         <dd>Render a reproducible survey report</dd>
+
+        <dt>
+
+          <code><a href="sframe_registration_answers.html">sframe_registration_answers()</a></code>
+
+        </dt>
+        <dd>Answers for a registry's preregistration form</dd>
+
+        <dt>
+
+          <code><a href="sframe_report_data.html">sframe_report_data()</a></code>
+
+        </dt>
+        <dd>Build the inputs of a report's sections</dd>
+
+        <dt>
+
+          <code><a href="sframe_report_section.html">sframe_report_section()</a></code>
+
+        </dt>
+        <dd>Print 1 section of a report</dd>
 
         <dt>
 
@@ -569,7 +612,7 @@
           <code><a href="amend_sframe.html">amend_sframe()</a></code>
 
         </dt>
-        <dd>Record a disclosed amendment to an instrument</dd>
+        <dd>Record an amendment to an instrument</dd>
 
         <dt>
 
@@ -1030,7 +1073,7 @@
           <code><a href="sframe_plot_decision_ranking.html">sframe_plot_decision_ranking()</a></code>
 
         </dt>
-        <dd>Ranked-score bar chart for a decision-family result</dd>
+        <dd>Ranked dot plot for a decision-family result</dd>
 
         <dt>
 
@@ -1038,6 +1081,13 @@
 
         </dt>
         <dd>Prominence-relation scatter for a DEMATEL result</dd>
+
+        <dt>
+
+          <code><a href="sframe_plot_electre_graph.html">sframe_plot_electre_graph()</a></code>
+
+        </dt>
+        <dd>Outranking graph for an ELECTRE I result</dd>
 
         <dt>
 
@@ -1094,6 +1144,13 @@
 
         </dt>
         <dd>Paired-comparison slope plot</dd>
+
+        <dt>
+
+          <code><a href="sframe_plot_interaction.html">sframe_plot_interaction()</a></code>
+
+        </dt>
+        <dd>Two-way ANOVA interaction plot</dd>
 
         <dt>
 
@@ -1221,7 +1278,7 @@
           <code><a href="sframe_decision_options.html">sframe_decision_options()</a></code>
 
         </dt>
-        <dd>Normalise the decision options of an analysis-plan block</dd>
+        <dd>Normalise the decision options of a research question in the plan</dd>
       </dl></div><div class="section level2">
       <h2 id="text-analysis">Text analysis<a class="anchor" aria-label="anchor" href="#text-analysis"></a></h2>
 
@@ -1306,7 +1363,7 @@
       </dl></div><div class="section level2">
       <h2 id="demos">Demos<a class="anchor" aria-label="anchor" href="#demos"></a></h2>
 
-      <div class="section-desc"><p>25 small teaching demos, each doing one job, and 2 larger reference datasets. Each comes with an instrument and response data, and the teaching demos with a codebook and the results surveyframe produced. See the “Learn by example” article.</p></div>
+      <div class="section-desc"><p>25 small teaching demos, each doing one job, and 3 larger reference datasets. Each comes with an instrument and response data, and the teaching demos with a codebook and the results surveyframe produced. See the “Learn by example” article.</p></div>
 
       <dl></dl></div><div class="section level2">
 

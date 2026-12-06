@@ -83,6 +83,7 @@
     <li><a class="dropdown-item" href="../articles/learn/question-types.html">Choosing questions for your survey</a></li>
     <li><a class="dropdown-item" href="../articles/learn/analysis-plan.html">The analysis plan</a></li>
     <li><a class="dropdown-item" href="../articles/learn/register-on-osf.html">Register your plan on OSF</a></li>
+    <li><a class="dropdown-item" href="../articles/learn/what-a-file-shows.html">What a surveyframe file shows</a></li>
     <li><a class="dropdown-item" href="../articles/learn/choosing-a-survey-tool.html">Choosing a survey tool</a></li>
     <li><a class="dropdown-item" href="../articles/learn/faq.html">Frequently asked questions</a></li>
   </ul>
@@ -121,16 +122,19 @@
 
     
     
-<p>SurveyStudio takes a study through 5 stages without any code: design
-the questionnaire and its analysis plan, collect the answers, check
-them, run the planned analyses, and write the report. Everything you
-make is saved in 1 <code>.sframe</code> file.</p>
+<p>SurveyStudio takes a study through 5 stages without any code, in the
+order its left menu lists them. Build holds the questionnaire and its
+analysis plan, Collect gathers the answers, Analyse checks them and runs
+the plan, Report writes the APA 7 report, and Record keeps the
+references and every amendment. Everything you make is saved in 1
+<code>.sframe</code> file. This page is for readers who prefer to point
+and click.</p>
 <p>The screenshots show the training evaluation template, measured
 before and after the training. Its answers are demonstration data, not
 collected from participants, and every output made from them says
 so.</p>
 <div class="section level2">
-<h2 id="open-surveystudio">Open SurveyStudio<a class="anchor" aria-label="anchor" href="#open-surveystudio"></a>
+<h2 id="to-open-surveystudio">To open SurveyStudio<a class="anchor" aria-label="anchor" href="#to-open-surveystudio"></a>
 </h2>
 <ol style="list-style-type: decimal">
 <li>Install R, RStudio and surveyframe, as the <a href="https://surveyframe.org/articles/start.html">Get started</a> page
@@ -140,27 +144,49 @@ shows.</li>
 <li>Pick <strong>paired</strong> to follow this page, or any template
 that is close to your own study.</li>
 </ol>
-<p>To work on a study of your own, choose <strong>Open
-Instrument</strong> in SurveyStudio’s left menu and select your
-<code>.sframe</code> file.</p>
+<p>To start a study of your own, choose <strong>surveyframe: Build a new
+questionnaire</strong> from the same menu. To carry on with a saved one,
+choose <strong>surveyframe: Open a questionnaire</strong> and select
+your <code>.sframe</code> file.</p>
 </div>
 <div class="section level2">
-<h2 id="design">1. Design<a class="anchor" aria-label="anchor" href="#design"></a>
+<h2 id="build">1. Build<a class="anchor" aria-label="anchor" href="#build"></a>
 </h2>
+<div class="section level3">
+<h3 id="design-the-questionnaire">Design the questionnaire<a class="anchor" aria-label="anchor" href="#design-the-questionnaire"></a>
+</h3>
 <div class="float">
 <img src="figures/two-ways-design.png" style="width:100.0%" alt="SurveyStudio’s Design screen with the training evaluation open."><div class="figcaption">SurveyStudio’s Design screen with the training
 evaluation open.</div>
 </div>
 <p>The Design screen holds the questions, the answer options, the
 welcome and thank-you pages, and the study the questionnaire serves.
-Choose <strong>Plan</strong> in the left menu to write the analysis
-plan: each research question with its hypotheses, the method, the
-variables and the decision rule.</p>
-<p>When you finish, press <strong>Save to Studio</strong>.</p>
-<p><strong>Plan complete?</strong> Go to the <strong>Report</strong>
-screen and press <strong>Export pre-analysis plan</strong>. It writes a
-document, as HTML, PDF or Word, that you can submit to OSF, Zenodo or
-your ethics committee before you collect any answers.</p>
+When you finish, press <strong>Save to Studio</strong>.</p>
+</div>
+<div class="section level3">
+<h3 id="plan-the-analysis">Plan the analysis<a class="anchor" aria-label="anchor" href="#plan-the-analysis"></a>
+</h3>
+<div class="float">
+<img src="figures/two-ways-plan.png" style="width:100.0%" alt="SurveyStudio’s Plan dialog with the training evaluation’s first research question open: the question, the objective it serves and the 2 measures it compares."><div class="figcaption">SurveyStudio’s Plan dialog with the training
+evaluation’s first research question open: the question, the objective
+it serves and the 2 measures it compares.</div>
+</div>
+<p>Choose <strong>Plan</strong> in the left menu and add each research
+question before any answer arrives. The Plan dialog records the
+question, the objective it serves, the variables in their roles, the
+method, the hypotheses and the decision rule. <strong>Help me choose a
+method</strong> asks about your question and your answers, then sets the
+test. The plan is saved in the questionnaire file. The file carries a
+hash, a code calculated from its contents, so any change to the plan
+gives the file a new hash. A change after collection starts can be
+recorded as an amendment with its reason, so a reader can tell the
+planned analyses from any added later.</p>
+<p>When the plan is complete, go to the <strong>Report</strong> screen
+and press <strong>Export pre-analysis plan</strong>. It writes a
+document, as HTML, PDF, Word or OpenDocument, that you can submit to
+OSF, Zenodo or your ethics committee before you collect any answers. <a href="https://surveyframe.org/articles/learn/analysis-plan.html">The
+analysis plan</a> explains each part.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="collect">2. Collect<a class="anchor" aria-label="anchor" href="#collect"></a>
@@ -171,22 +197,27 @@ your ethics committee before you collect any answers.</p>
 <p>The Collect screen downloads your survey as 1 web page that
 respondents open in any browser. To store each answer in a Google Sheet,
 it also gives you the Apps Script collector, with step-by-step
-instructions.</p>
+instructions. When the answers arrive, load them on the
+<strong>Responses</strong> screen.</p>
 </div>
 <div class="section level2">
-<h2 id="check">3. Check<a class="anchor" aria-label="anchor" href="#check"></a>
+<h2 id="analyse">3. Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a>
 </h2>
+<div class="section level3">
+<h3 id="check-the-answers">Check the answers<a class="anchor" aria-label="anchor" href="#check-the-answers"></a>
+</h3>
 <div class="float">
 <img src="figures/two-ways-check.png" style="width:100.0%" alt="SurveyStudio’s Quality screen."><div class="figcaption">SurveyStudio’s Quality screen.</div>
 </div>
-<p>When the answers arrive, load them on the <strong>Responses</strong>
-screen. The <strong>Quality</strong> screen then shows who failed an
-attention check, who answered too fast, who gave the same answer to
-every item of a scale, and how much is missing.</p>
+<p>The <strong>Quality</strong> screen shows who failed an attention
+check, who answered too fast, who gave the same answer to every item of
+a scale, and how much is missing. <strong>Explore</strong> summarises
+each question, and <strong>Reliability and validity</strong> reports how
+well each scale holds together.</p>
 </div>
-<div class="section level2">
-<h2 id="analyse">4. Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a>
-</h2>
+<div class="section level3">
+<h3 id="run-the-plan">Run the plan<a class="anchor" aria-label="anchor" href="#run-the-plan"></a>
+</h3>
 <div class="float">
 <img src="figures/two-ways-analyse.png" style="width:100.0%" alt="SurveyStudio’s Analyse screen, showing the declared plan."><div class="figcaption">SurveyStudio’s Analyse screen, showing the
 declared plan.</div>
@@ -195,14 +226,16 @@ declared plan.</div>
 change the plan after the answers arrive, SurveyStudio records the
 change as an amendment, so readers can see what changed and when.</p>
 </div>
+</div>
 <div class="section level2">
-<h2 id="report">5. Report<a class="anchor" aria-label="anchor" href="#report"></a>
+<h2 id="report">4. Report<a class="anchor" aria-label="anchor" href="#report"></a>
 </h2>
 <div class="float">
 <img src="figures/two-ways-report.png" style="width:100.0%" alt="SurveyStudio’s Report screen."><div class="figcaption">SurveyStudio’s Report screen.</div>
 </div>
 <p>The Report screen lets you write an interpretation for each result.
-It is printed beside the decision rule you declared before the results.
+Each research question’s section in the report prints the hypotheses and
+decision rule you declared, then the result, then your interpretation.
 Then press <strong>Export report</strong> for an APA 7 report in HTML,
 Word, PDF or OpenDocument.</p>
 <p>The report names your questionnaire’s hash, so a reader can check at
@@ -210,11 +243,22 @@ Word, PDF or OpenDocument.</p>
 that the questionnaire analysed is the one you planned.</p>
 </div>
 <div class="section level2">
+<h2 id="record">5. Record<a class="anchor" aria-label="anchor" href="#record"></a>
+</h2>
+<p>The <strong>References</strong> screen keeps the sources your
+questionnaire and plan cite, and the report lists them in APA 7. The
+<strong>Amendments</strong> screen lists each recorded change to the
+questionnaire or the plan, with its reason and date. Both travel inside
+the <code>.sframe</code> file, so the record stays with the study.</p>
+</div>
+<div class="section level2">
 <h2 id="prefer-to-write-code">Prefer to write code?<a class="anchor" aria-label="anchor" href="#prefer-to-write-code"></a>
 </h2>
 <p>Every stage above can also be run in R, on the same
 <code>.sframe</code> file. See <a href="run-a-study-in-r.html">Run a
 study in R</a>.</p>
+<p>To practise on a study close to yours, <a href="learn-by-example.html">Learn by example</a> walks through 25
+teaching demos, from a first survey to models and provenance.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

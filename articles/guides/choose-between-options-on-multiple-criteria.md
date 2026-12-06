@@ -4,7 +4,7 @@ Rank decision options by criteria weighted by the people you asked.
 
 The example in this guide is *Choosing next year’s venue*. A decision
 study choosing next year’s venue from candidate venues, weighting the
-criteria and ranking the venues by 10 methods.
+criteria by 3 methods and ranking the venues by 7.
 
 ## In SurveyStudio
 

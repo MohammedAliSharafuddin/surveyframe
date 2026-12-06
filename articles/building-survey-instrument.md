@@ -114,8 +114,8 @@ repeat_branch <- sframe_branch(
 
 ## The analysis plan
 
-Each block binds a research question to a technique and to the variables
-that fill each role. A reliability check expects `items`. A group
+Each entry binds a research question to a method and to the variables
+named in its `roles`. A reliability check expects `items`. A group
 comparison expects a `group` and an `outcome`.
 
 ``` r
@@ -181,7 +181,7 @@ validate_sframe(instr, strict = FALSE)
 #> <sframe validation>
 #>   Instrument:  Digital marketing study (teaching slice) (1.0.0)
 #>   Status:      valid
-#>   Checks:      30 run, 0 with problems
+#>   Checks:      32 run, 0 with problems
 ```
 
 ``` r
@@ -208,12 +208,12 @@ sframe_meta(instr)$validated
 ## Cite the sources the instrument draws on
 
 An instrument rests on published work: the source of each scale, and the
-method behind each plan block.
+method behind each research question.
 [`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md)
 records a work as CSL-JSON, the format Zotero, Mendeley and pandoc
 share, and `cited_by` says where the instrument cites it: `"instrument"`
-as a whole, or `"item:<id>"`, `"scale:<id>"`, `"plan:<block id>"` or
-`"model:<id>"`.
+as a whole, or `"item:<id>"`, `"scale:<id>"`,
+`"plan:<research question id>"` or `"model:<id>"`.
 
 ``` r
 

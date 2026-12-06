@@ -22,6 +22,17 @@ after these changes. If you are upgrading from an earlier version, also
 read the “Upgrading from” section of each release in between: from
 0.4.1, read 0.4.2’s as well.
 
+- A question that skip logic did not show a respondent no longer counts
+  as missing in
+  [`quality_report()`](https://surveyframe.org/reference/superseded.md)
+  or in the `missing_data` method. It used to count as an empty answer,
+  so a question shown to 14 of 120 respondents read as 88% missing, and
+  respondents who were never asked it could be flagged. A question’s
+  missing share is now taken over the respondents it was shown to, a
+  respondent’s over the questions they were shown, and the
+  `missing_data` table adds a `not_shown_n` column when any question was
+  hidden. Figures for an instrument without skip logic do not change.
+
 - 11 functions that only SurveyStudio and the report template used are
   no longer exported: `sframe_plot_item_chart()`,
   `sframe_plot_scale_chart()`, `sframe_draw_likert_diverging()`,
@@ -34,6 +45,7 @@ read the “Upgrading from” section of each release in between: from
   run inside it. For demo branding, use
   `sframe_demo(name, branded = TRUE)`. Code that called any of the
   others can use `surveyframe:::` but should not rely on them.
+
 - `write_sframe(new_instrument = TRUE)` needs a new title or version on
   an instrument read with
   [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md).
@@ -43,6 +55,7 @@ read the “Upgrading from” section of each release in between: from
   it saves changed content of a file it opened. An instrument unchanged
   since it was read writes without the flag, and the error says so: a
   caller writing an unchanged file drops `new_instrument = TRUE`.
+
 - [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
   starts the log from the file as read. It took the starting fingerprint
   from whatever `previous` held, so a file read, edited in memory and
@@ -52,6 +65,7 @@ read the “Upgrading from” section of each release in between: from
   put every change in `instrument`.
   [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
   also checks that the first new entry starts from the content read.
+
 - An instrument that failed its integrity check cannot be amended. A
   file changed by hand and read with `verify = FALSE` is marked
   unverified, but one amendment wrote it back as a verified file with
@@ -62,6 +76,7 @@ read the “Upgrading from” section of each release in between: from
   refuses any entry appended to the log of an unverified read. Restore
   the original file, or write the content as a new instrument with
   `new_instrument = TRUE`.
+
 - A change to how a scale is scored is a design-tier amendment. Dropping
   an item from a scale, reverse keying one, or changing its weights,
   method or minimum answered changes every score the plan analyses, so
@@ -69,14 +84,17 @@ read the “Upgrading from” section of each release in between: from
   now treats it as it treats a plan or model change: it needs a
   `deviation_report` and cannot be recorded as `"pipeline"`. A scale’s
   label alone stays a pipeline change.
+
 - A frequency table now shows choice labels, with the code in its own
   column. The table’s columns are `Value` (the label), `Code`,
   `Frequency` and `Percent`. Code reading `Value` for the stored code
   should read `Code`. Rows follow the choice set’s declared order, and a
   declared choice nobody picked appears with a count of 0.
+
 - A descriptives block counts choice items. Numbers for a
   `single_choice` or `multiple_choice` column move from the mean and SD
   table to a table of counts and percentages (see Analysis).
+
 - A plan rerun on 0.4.3 can give different numbers from the same data
   where categories were ordered or coded differently before. A
   multinomial model’s reference category is now the first category its
@@ -88,6 +106,7 @@ read the “Upgrading from” section of each release in between: from
   declared order. See “Answers coded and ordered as the instrument
   declares them” under Analysis. Report the 0.4.3 numbers, and say which
   category is the reference.
+
 - Every plan result serialises with
   [`jsonlite::toJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html).
   The classed report behind a descriptives, missing-data, quality,
@@ -102,6 +121,7 @@ read the “Upgrading from” section of each release in between: from
   holding the same numbers. A host serialising results failed on all of
   these, 20 blocks across the demos. Charts drawn with `plots = TRUE`
   stay on the result as `ggplot` objects.
+
 - An empty `render` is written as
   [`{}`](https://rdrr.io/r/base/Paren.html), an empty object, by
   [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
@@ -109,6 +129,199 @@ read the “Upgrading from” section of each release in between: from
   JSON took for a list. A file written with `[]` still reads and
   verifies, and an amendment log recorded with `[]` still matches its
   content, so such a file takes further amendments as before.
+
+- The paired Wilcoxon signed-rank test reports the V that
+  [`wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html) computes,
+  so V and p follow the same rule for pairs with no difference. V was
+  computed with those pairs dropped, while R 4.6.0’s exact p keeps them
+  in the ranking, so a small sample with tied pairs printed V = 64.5
+  beside a p computed from V = 181.5. R-devel keeps them for the normal
+  approximation too, and GitHub CI on R-devel found the mismatch. z and
+  r still use the pairs that differ.
+
+- Mann-Whitney U and the paired Wilcoxon signed-rank test give the exact
+  p value when each group, or the set of pairs, has fewer than 50 cases,
+  and otherwise the normal approximation with continuity correction.
+  This is R’s own rule in
+  [`wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html), and
+  jamovi’s for Mann-Whitney U. Both tests gave the normal approximation
+  without continuity correction at every sample size, so a small sample
+  got an approximate p where an exact one existed. Small samples, the
+  case the small-sample advisory sends to these tests, therefore get
+  different p values. Each result says which p it is in `p_method`, and
+  an exact p is marked “(exact)” in the APA sentence. Since R 4.6.0,
+  [`wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html) gives the
+  exact p with ties as well. Under earlier R, ties or zero differences
+  fall back to the approximation, and the result’s advisory says so. z,
+  r and its interval keep the normal approximation that r is defined on.
+  The R code a result exports now runs the same call.
+
+- A repeated-measures ANOVA tests sphericity and corrects a design that
+  breaks it. [`aov()`](https://rdrr.io/r/stats/aov.html) with `Error()`
+  assumes sphericity and never tested it, so a design with unequal
+  variances of the differences reported a p value that was too small.
+  The result now gives Mauchly’s test and the Greenhouse-Geisser and
+  Huynh-Feldt epsilons, as base R’s
+  [`mauchly.test()`](https://rdrr.io/r/stats/mauchly.test.html) and
+  `anova.mlm()`, jamovi and SPSS give them. When Mauchly’s p is under
+  .05, the corrected degrees of freedom and p are reported:
+  Greenhouse-Geisser when its epsilon is under .75, otherwise
+  Huynh-Feldt (Girden, 1992). The uncorrected test stays in the table,
+  and the advisory states the test and the decision. A plan can declare
+  the correction before the data in `options$sphericity_correction`:
+  `"auto"` (this rule), `"greenhouse_geisser"`, `"huynh_feldt"` or
+  `"none"`. With 2 conditions, sphericity holds and nothing changes.
+  Epsilon and Mauchly’s W lose their leading zero in APA text, as other
+  statistics that cannot exceed 1 do.
+
+- A plan can declare a one-sided test in `options$alternative`, set
+  before the data:
+
+  - `"two.sided"`, the default;
+  - `"greater"`: the first group or measure is higher, or the
+    correlation is positive;
+  - `"less"`: the opposite.
+
+  It applies to the independent and paired t tests, Mann-Whitney U, the
+  paired Wilcoxon test and the 3 correlations, and it passes straight to
+  [`t.test()`](https://rdrr.io/r/stats/t.test.html),
+  [`wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html) and
+  [`cor.test()`](https://rdrr.io/r/stats/cor.test.html). Every test ran
+  2-sided, so a directional hypothesis could not be tested as
+  preregistered.
+
+  A one-sided p is marked “(one-sided)” in the APA sentence. The
+  advisory names what the plan expected, such as “In person higher than
+  Online”, and the exported R code carries the direction. Effect-size
+  and estimate intervals stay 2-sided.
+
+  A direction declared on a method that cannot test one is refused, both
+  by
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  and when the plan runs, and never dropped in silence. SurveyBuilder’s
+  Plan dialog has a Direction field for these methods, its options
+  worded with the plan’s own groups or measures. 2-sided is not written,
+  so existing plans keep their hash.
+
+- One-way ANOVA tests equal variances, and reports Welch’s F when they
+  differ. The classic F assumes equal variances and was always reported,
+  although the assumption advisory recommended Welch’s ANOVA.
+
+  - The test is Brown-Forsythe’s, which is Levene’s test on deviations
+    from each group’s median. When its p is under .05, Welch’s F is
+    reported, as `oneway.test(var.equal = FALSE)` and jamovi give it.
+  - With Welch’s F, the post hoc comparisons are Games-Howell rather
+    than Tukey’s HSD, which also assumes equal variances.
+  - The advisory states the variance test and the decision. The table
+    and the APA sentence name Welch’s F, and the exported R code runs
+    [`oneway.test()`](https://rdrr.io/r/stats/oneway.test.html).
+  - A plan can declare `options$welch` before the data: `"auto"`, `TRUE`
+    or `FALSE`.
+
+  With unequal variances, results now give a different F, df and p.
+  surveyframe computes Welch’s F from the group means, variances and
+  sizes. [`oneway.test()`](https://rdrr.io/r/stats/oneway.test.html)
+  refuses every formula in an R session once logistf (used for Firth’s
+  regression) has loaded formula.tools, so a plan with both would have
+  lost its Welch test.
+
+- An EFA block whose plan declares no number of factors uses the number
+  parallel analysis suggests
+  ([`psych::fa.parallel()`](https://rdrr.io/pkg/psych/man/fa.parallel.html)),
+  and its advisory says so; it extracted 1 factor. The parallel analysis
+  is seeded by the block, so a rerun gives the same number, and the
+  readiness block reports the same suggestion. A plan that declares
+  `options$nfactors` keeps it. The `factor_structure` demo’s EFA now
+  extracts the 2 factors its readiness check suggests.
+
+- A result from a method that analyses complete cases only gives
+  `n_used`, `n_excluded` and `n_total`. When responses were excluded,
+  its advisory says how many, and for which questions: “N = 56 of 60
+  responses: 4 excluded for a missing answer on …”. Incomplete responses
+  were dropped without a word.
+
+- Every bootstrap uses 5,000 resamples, and every result with a
+  bootstrap interval says so in its advisory. Before, effect-size
+  intervals used 2,000, mediation’s indirect effect 1,000 and PLS-SEM
+  5,000. 5,000 is what Hayes (2018) recommends for indirect effects and
+  Hair et al. (2022) for PLS-SEM. The default `R` of
+  [`sframe_bootstrap_ci()`](https://surveyframe.org/reference/sframe_bootstrap_ci.md),
+  [`sframe_cohens_d_ci()`](https://surveyframe.org/reference/sframe_cohens_d_ci.md),
+  [`sframe_cramers_v_ci()`](https://surveyframe.org/reference/sframe_cramers_v_ci.md)
+  and
+  [`sframe_eta_sq_ci()`](https://surveyframe.org/reference/sframe_eta_sq_ci.md)
+  is now 5000, so their intervals differ slightly from 0.4.2’s with the
+  same seed.
+
+- The text methods take their settings from 1 table when a plan declares
+  none:
+
+  - 30 top terms;
+  - 4 topics, for both LDA and STM;
+  - seed 42;
+  - bigrams;
+  - a keyword-in-context window of 6, with 20 matches.
+
+  Each result states the settings it used, and whether each was a
+  default or declared. Co-occurrence and its network listed 20 terms,
+  and STM took 3 topics.
+
+- A repeated-measures ANOVA result exports the R code behind it, as the
+  other tests do: Mauchly’s test and the F with its Greenhouse-Geisser
+  and Huynh-Feldt corrected p, from base R’s multivariate fit.
+
+- Every parametric, chi-squared and logistic result carries an
+  assumption check, in `result$assumptions`, and its advisory states it.
+  The checks are the method chooser’s conditions:
+
+  - normality (Shapiro-Wilk with skewness) and n of 30 or more, in each
+    group or for the paired differences;
+  - outliers for Pearson’s r;
+  - normal residuals for linear models;
+  - expected counts of 5 or more for chi-squared;
+  - 10 events per predictor for binary logistic regression.
+
+  A planned test was reported with no check of what it rests on.
+
+- A plan can declare `options$if_assumptions_fail` before the data. It
+  names the alternative on the method chooser’s “No” arrow: Mann-Whitney
+  U for the t test, Wilcoxon for the paired t test, Kruskal-Wallis for
+  one-way ANOVA, Friedman for repeated-measures ANOVA, Spearman for
+  Pearson, Fisher’s exact test for chi-squared, and Firth for binary
+  logistic regression.
+
+  - When a check fails, the alternative is reported as the result. Its
+    advisory names the check that failed and gives the planned test’s
+    result, which stays in `result$planned`.
+  - When the checks are met, the planned test is reported, with a note
+    that the alternative was not needed.
+  - [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+    accepts only the method’s own alternative.
+  - A plan without the option is never switched; a failed check is
+    named.
+
+- Pearson’s r is reported with Spearman’s rho beside it (`rho`,
+  `rho_p`). When the 2 differ by more than .10, the advisory says so and
+  names the likely causes (outliers, a curved but monotonic
+  relationship, or ties), and points to the scatterplot. The 2 measure
+  different things, a straight-line and a monotonic association, so the
+  same data can give different values, and the gap is worth reading.
+
+- McNemar’s test follows the same convention as the chi-squared test of
+  association: no continuity correction, and an exact test where the
+  sample is small. It applied Edwards’ correction, while the chi-squared
+  test used none.
+
+  - A 2 x 2 table with fewer than 25 discordant pairs takes the exact
+    binomial test on those pairs, as SPSS does, marked “(exact)”.
+  - With 25 or more discordant pairs, the uncorrected chi-square is
+    reported, which jamovi also reports.
+  - `options$correct = TRUE` declares Edwards’ correction before the
+    data.
+  - The pairwise proportion tests after a chi-squared test drop the
+    correction too.
+
+  The exported R code runs the call behind the reported p.
 
 ### One prefix for every function, and the old names still work
 
@@ -395,6 +608,40 @@ read the “Upgrading from” section of each release in between: from
   [`launch_studio_demo()`](https://surveyframe.org/reference/superseded.md),
   which loaded only the input-types demo. `demo` cannot be combined with
   `instrument` or `responses`.
+  [`launch_studio_demo()`](https://surveyframe.org/reference/superseded.md)
+  and
+  [`launch_dashboard_demo()`](https://surveyframe.org/reference/superseded.md)
+  now open `first_survey`, a 4-question study, so a first look at
+  SurveyStudio is not a 36-question report.
+  [`launch_builder_demo()`](https://surveyframe.org/reference/superseded.md)
+  still opens `input_types`, since it exists to show every question
+  type.
+
+- `first_survey` asks “Do first-time and returning attendees differ in
+  age?” with an independent samples t test, in place of its 2
+  data-quality questions, so the first demo a beginner opens ends with a
+  test and its APA sentence. `instrument_revision` and `verification`,
+  built from it, follow. Its responses are unchanged. `branching` gains
+  “How many of those asked left a question unanswered?”, which shows the
+  difference between a question skipped by design and a missing answer.
+
+- The `input_types` responses hold 1 column per option, matrix row and
+  ranked choice, as surveyframe’s collectors write them. The file,
+  written by hand in 0.3, packed each of those 3 questions into 1 cell
+  (`youtube;facebook`, JSON and `price>location>...`), so every
+  respondent was flagged and the 3 questions read as 100% missing. 5
+  respondents are now flagged, those who failed the attention check. No
+  answer changed.
+
+- The research questions of `input_types` and `tourism_services` are
+  numbered RQ1, RQ2 and on, as in the teaching demos, in place of
+  internal names such as `rq_freq`, which reports printed.
+
+- The test pages take the data quality example from `input_types`, and
+  the missing-data example from `branching`.
+
+- The 2 demo notebooks closed their reliability chunk, so the heading
+  and the plan chunk after it no longer run as part of it.
 
 - [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md)
   is the Preview stage verb. `preview_survey(x)` shows a survey as a
@@ -404,13 +651,17 @@ read the “Upgrading from” section of each release in between: from
   [`preview_demo()`](https://surveyframe.org/reference/superseded.md),
   which still works and still defaults to `"two_group"`.
 
-- Help is organised by stage. The reference index runs Design, Plan,
-  Preview, Collect, Responses, Analyse, Report, References and
-  Amendments, each saying where the stage lives in SurveyStudio or
-  SurveyBuilder and which function does it in code, then the toolboxes.
+- Help is organised by stage in 3 places.
   [`?surveyframe`](https://surveyframe.org/reference/surveyframe-package.md)
-  opens with “Start here” and the same stages, and every help page ends
-  with links to the rest of its section.
+  opens with “Start here”, which names SurveyStudio’s 5 stages (Build,
+  Collect, Analyse, Report and Record), then gives the 9 groups of
+  functions in stage order: Design, Plan, Preview, Collect, Responses,
+  Analyse, Report, References and Amendments, each with its SurveyStudio
+  screen and the functions that do it in code. The reference index on
+  the website runs the same groups, then the toolboxes, and every help
+  page ends with links to the rest of its group. R’s own index,
+  [`help(package = "surveyframe")`](https://surveyframe.org/reference),
+  lists the pages alphabetically, as it does for every package.
 
 - Proportion columns end in `_prop`.
   [`sframe_item_results()`](https://surveyframe.org/reference/sframe_item_results.md)
@@ -424,9 +675,20 @@ read the “Upgrading from” section of each release in between: from
 
 ### References, cited where they are used and listed once at the end
 
+- surveyframe’s reference in every report, plan and set of registration
+  answers gives its CRAN DOI,
+  <https://doi.org/10.32614/CRAN.package.surveyframe>, as
+  `citation("surveyframe")` does, in place of the GitHub address.
+
 An instrument can now carry the works it draws on, and every report
 lists them once, in a References section at the end, in a standard
 bibliography style.
+
+- A journal article with no issue number printed its date where the
+  issue goes, as in “70(list(list(2023)))”, in the plan document and the
+  reports. It prints the volume and pages only. Other reference fields
+  are read by their exact name too, so a `publisher-place` is never
+  taken for a missing `publisher`.
 
 - `render_report(csl = )` takes 5 reference styles by name: `"apa"` (the
   default), `"chicago-author-date"`, `"harvard"`, `"ieee"` or `"mla"`,
@@ -439,14 +701,14 @@ bibliography style.
 
 - A report cites each source where it is used, in both engines. Under
   the title for the instrument, in the codebook for an item or a scale,
-  under the reliability table for a scale, in a plan block’s section,
-  beside the hypotheses they support, and in the model appendix, as well
-  as once in the References list. The built-in page cited only what its
-  text named.
+  under the reliability table for a scale, in a research question’s
+  section, beside the hypotheses they support, and in the model
+  appendix, as well as once in the References list. The built-in page
+  cited only what its text named.
 
 - Hypotheses and the study can cite sources. `cited_by` takes
-  `"hypothesis:<block id>"`, the hypotheses a plan block declares, and
-  `"study"`, the study’s problem, objectives and sampling.
+  `"hypothesis:<block id>"`, the hypotheses a research question
+  declares, and `"study"`, the study’s problem, objectives and sampling.
   [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
   reports a hypothesis target whose block is missing or declares no
   hypotheses, and a `study` target on an instrument with no study. The
@@ -476,7 +738,8 @@ bibliography style.
   writes the CSL-JSON a citation processor reads.
 
 - Each reference says where it is cited: the instrument as a whole, an
-  item, a scale, a plan block or a model, in its `cited_by` field.
+  item, a scale, a research question or a model, in its `cited_by`
+  field.
   [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
   gains a `references` check that every target exists and every key is
   unique. A work in another language can carry `language`, which keeps a
@@ -510,8 +773,8 @@ bibliography style.
   type a reference in, and choose where the instrument cites it. Changes
   apply at once, ahead of Save settings.
 
-- SurveyBuilder cites a reference from the study and from a plan block’s
-  hypotheses, as the `cited_by` targets `study` and
+- SurveyBuilder cites a reference from the study and from a research
+  question’s hypotheses, as the `cited_by` targets `study` and
   `hypothesis:<block id>`. Each is offered only while it is there: the
   study once it is declared, and a block’s hypotheses while it states 1.
   A target cited and no longer there still shows, ticked, so it can be
@@ -598,6 +861,41 @@ bibliography style.
 
 ### The study an instrument serves
 
+- The study takes 12 more optional preregistration fields:
+  `existing_data`, `conditions`, `design`, `randomisation`, `blinding`,
+  `causal_aim`, `data_collection`, `sample_size_rationale`,
+  `transformations`, `missing_data`, `exploratory_analyses` and
+  `context`. The `.sframe` stays the same for every registry.
+  SurveyBuilder’s Study tab groups the fields under Design, Sampling and
+  Analysis, each with a hint.
+
+- An author may carry an ORCID iD and an affiliation, made with
+  [`sframe_author()`](https://surveyframe.org/reference/sframe_author.md).
+  The iD is checked against its check digit and printed as a link in the
+  plan, the registration answers and the report. Authors written as text
+  read as before.
+
+- `sframe_registration_answers(instrument, registry)` writes the study,
+  the plan and the preregistration fields as answers to 1 registry’s
+  questions, in its order: `"generic"`, `"osf"` (the 29 questions of OSF
+  Preregistration) or `"aspredicted"` (AsPredicted’s 8). It writes Word,
+  PDF, HTML or Markdown, with the file’s hash at the top. The
+  hypotheses, measured variables, indices, models, inference criteria
+  and exclusions are built from the file, and an empty answer says where
+  to add it. SurveyStudio’s Report screen has a Registration answers
+  card under Reproduce and register, and the site has a walkthrough that
+  registers `first_survey` on OSF.
+
+- The pre-analysis plan prints answer labels in skip rules, each model’s
+  label, constructs and paths, and names its authors as writing it with
+  surveyframe, citing surveyframe, R and the study’s own references in
+  the text. It states only what was planned. What a preregistration also
+  asks for and the instrument does not hold, including the decision rule
+  of a block with hypotheses and none, is named in a message from
+  [`render_report()`](https://surveyframe.org/reference/render_report.md)
+  and listed under Before you register on SurveyStudio’s Report screen.
+  An empty registration answer reads “Not specified.”
+
 - The study holds what a preregistration asks for beyond the plan
   blocks. `study$preregistration` takes `exclusion_rules`,
   `stopping_rule`, `primary_outcomes`, `secondary_outcomes`,
@@ -613,6 +911,7 @@ bibliography style.
   fields on its Study tab, below the sampling plan, and its Plan mode,
   also SurveyStudio’s Plan screen, has a “Preregistration fields” button
   that opens them. A blank field is left out, as R writes it.
+
 - Text fields may hold Markdown and equations. A research question, H0,
   H1, decision rule, interpretation, study problem or deviation report
   may use bold, italic, lists, links, `[@key]` citations, `~sub~`,
@@ -628,6 +927,7 @@ bibliography style.
   never runs, and `@word` is a citation only for a known key, so an
   email address or a handle never becomes a missing citation. A
   deviation report is formatted below the amendments table.
+
 - A tested result with no hypothesis declared is labelled exploratory. A
   block whose result gives a p value and that declared no H0 and no H1
   prints “Exploratory: no hypothesis declared before the data” before
@@ -635,11 +935,13 @@ bibliography style.
   carries `exploratory: true`. The 2 placeholder sentences earlier
   interfaces saved count as not declared. Descriptive blocks print
   nothing extra, and a block with no hypothesis stays valid.
+
 - Every report prints the study in its plan section. The problem
   statement, its sources, and a table tracing each objective to the
   research questions that serve it, with “none yet” for an objective no
   question serves and a note naming any question that serves none, in
   both engines.
+
 - A `study` field holds the problem, the objectives and the sampling
   plan.
   `sframe_instrument(study = list(problem = , objectives = , sampling = ))`:
@@ -647,21 +949,23 @@ bibliography style.
   `O1` and its text, and the sampling plan’s population, method (from
   [`sframe_sampling_methods()`](https://surveyframe.org/reference/sframe_sampling_methods.md),
   which groups the probability and non-probability methods, with
-  `method_other` describing an “other” one) and planned n. A plan block
-  names the objective it serves in `objective`. Read it with
+  `method_other` describing an “other” one) and planned n. A research
+  question names the objective it serves in `objective`. Read it with
   [`sframe_get_study()`](https://surveyframe.org/reference/sframe_get_study.md).
   It is written only when declared, so an instrument without one hashes
   as before. It is inside the content hash, never on the respondent’s
   page, and a change to it after collection is a design amendment.
   SurveyBuilder and SurveyStudio carry it through a save.
+
 - [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
   checks the study and notes the trace. It refuses a malformed study, an
-  objective id used twice and a plan block naming an objective the study
-  does not declare. It notes, without failing, an objective no research
-  question serves, a research question that names no objective, and a
-  problem over 150 words.
+  objective id used twice and a research question naming an objective
+  the study does not declare. It notes, without failing, an objective no
+  research question serves, a research question that names no objective,
+  and a problem over 150 words.
   [`sframe_notes()`](https://surveyframe.org/reference/sframe_notes.md)
   reads the notes, and the diagnostic prints them.
+
 - [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
   refuses what the sframe-schema instrument profile refuses in these
   fields, so nothing surveyframe writes fails it. A plan block’s
@@ -670,13 +974,15 @@ bibliography style.
   fails. A hypothesis that is `NA`, written as JSON null, is refused. A
   study, objectives or sampling that is present and empty is refused,
   with a message to drop it. A block with no hypotheses stays valid.
+
 - The bundled schema documents the study.
   `inst/schema/sframe_schema.json` is re-synced from sframe-schema
   v0.3-draft, whose instrument profile gains `study` (problem,
-  objectives, sampling with `method_other`), the plan block `objective`
-  and the `hypotheses` shape: a text `null`, a text `alternative` or
-  both, or `null`. A reference’s `cited_by` may also name
-  `hypothesis:<block id>` and `study`. No field became required.
+  objectives, sampling with `method_other`), the research question
+  `objective` and the `hypotheses` shape: a text `null`, a text
+  `alternative` or both, or `null`. A reference’s `cited_by` may also
+  name `hypothesis:<block id>` and `study`. No field became required.
+
 - SurveyBuilder edits the study in a Study tab of Survey settings: the
   problem statement, the objectives with their ids, the population, the
   sampling method from the fixed list (with a description for Other) and
@@ -686,26 +992,32 @@ bibliography style.
   writes, so a study left alone keeps its content hash. The builder
   refuses what
   [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
-  refuses, including the removal of an objective a plan block names.
+  refuses, including the removal of an objective a research question
+  names.
+
 - The exported survey honours a choice set’s `randomise`. It was set in
   R and the builder, and the page never read it. A single choice,
   multiple choice or ranking item now shows its options in an order
   shuffled once per respondent and kept in a draft, and each option
   still submits its own value.
+
 - SurveyBuilder works on a narrow screen. Below 760 px Design shows 1
   pane at a time, the question list, then the editor with its live
   preview and a Back control, in the standalone builder and inside
   SurveyStudio. Preview and Plan take the whole width, and at 390 x 844
   no page is wider than the viewport.
+
 - SurveyBuilder’s Survey settings sections are a tablist: buttons with
   `aria-selected` and `aria-controls`, 1 of them in the Tab order, and
   the arrow keys, Home and End move between them. They were divs that
   answered a click alone.
+
 - SurveyBuilder’s 7 dialogs are labelled modal dialogs with `aria-modal`
   and `aria-labelledby`, and their close buttons have a name. Tab stays
   inside the open dialog, and Escape closes the top one through the same
   route as its close button, so focus returns to what opened it. Escape
   used to drop every open dialog at once and leave focus behind.
+
 - The exported survey honours a choice set’s `allow_other`. A single or
   multiple choice item adds “Other, please specify” last, with a text
   box, and typing in the box chooses it. A single choice submits the
@@ -713,12 +1025,14 @@ bibliography style.
   1 or 0, and both submit the text in `<id>__other_text`. Other chosen
   with nothing typed blocks the page. SurveyBuilder turns the option off
   for an ordered set.
+
 - The “Other, please specify” columns are known to R. A choice set with
   `allow_other` gives a single choice item `<id>__other_text` and a
   multiple choice item `<id>__other` and `<id>__other_text`, so
   validation, the Google Sheets header, the Shiny row and the quality
   report all list them. The Shiny survey fills them as the static survey
   does, and the text of an Other does not count as a missing answer.
+
 - The Shiny survey draws “Other, please specify” for a choice set with
   `allow_other`, as the exported survey does: the option last, a text
   box under it, and typing in the box chooses it.
@@ -726,12 +1040,14 @@ bibliography style.
   [`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md)
   submit the same columns as the exported survey, and Other chosen with
   nothing typed stops the page or the submission.
+
 - [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
   reads an Other answer. A single choice item whose set allows Other
   accepts the code `other`, and its column stays text whatever the set’s
   codes look like, since a numeric set with Other would otherwise turn
   on whether anyone chose Other. Every `<id>__other_text` column is read
   as text, and `<id>__other` as a number like the other option columns.
+
 - `allow_other` is refused where it cannot work.
   [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md)
   and
@@ -739,6 +1055,7 @@ bibliography style.
   refuse it on a set holding the value `other` or `other_text`, which
   would share a code or a column with Other, and on an ordered set,
   where Other has no place on the scale.
+
 - The codebook, the frequency tables and the report charts name Other.
   The choices table of
   [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md)
@@ -749,6 +1066,7 @@ bibliography style.
   [`sframe_clean_text()`](https://surveyframe.org/reference/sframe_clean_text.md)
   and the text plans take `<id>__other_text` as a text item, and the
   dashboard offers no filter on it.
+
 - SurveyBuilder’s welcome and thank-you pages are entries in the
   question list, “Welcome page” first and “Thank-you page” last.
   Selecting one opens its editor on the right and its preview in the
@@ -757,18 +1075,22 @@ bibliography style.
   the dialog’s Google Sheets and References tabs link to SurveyStudio’s
   Collect and References screens, and the standalone builder keeps both
   tabs.
+
 - SurveyBuilder shows the selected question in its centre pane as a
   respondent sees it, drawn by the survey template itself through a
   preview-only “show only this item” mode, so there is 1 renderer. It is
   redrawn a moment after each edit, has a desktop and a mobile width,
   and is read-only: the editor stays on the right. Section breaks and
   text blocks show as on their page.
+
 - SurveyBuilder’s Plan tabs are “Declared analyses” and “Expected
   outputs”, where they were “Run preview” and “Report outline”, so
   Preview in the builder means the respondent’s survey alone.
+
 - SurveyBuilder sets a cross-tab’s percentages. A cross-tab or
   chi-square plan has a “Percentages in the table” choice: counts only,
   row, column or percent of the total, saved as `options$percent`.
+
 - SurveyBuilder drops an empty study on save. A file holding
   `"study": {}` was saved with [`{}`](https://rdrr.io/r/base/Paren.html)
   again, which
@@ -777,8 +1099,9 @@ bibliography style.
   sampling plan are left out the same way, as
   [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
   does.
-- SurveyBuilder keeps the objective a plan block serves. Saving the plan
-  dialog built the block afresh, so any edit there dropped an
+
+- SurveyBuilder keeps the objective a research question serves. Saving
+  the plan dialog built the block afresh, so any edit there dropped an
   `objective` set in R. The dialog now has an “Objective served” choice
   listing the study’s objectives, and keeps the block’s own objective
   even when the study no longer declares it.
@@ -826,6 +1149,236 @@ bibliography style.
 
 ### Analysis
 
+- A frequency chart’s value axis names its question, and the item
+  chart’s names its variable, where both read “Response”. Tests check
+  every categorical chart through
+  [`ggplot_build()`](https://ggplot2.tidyverse.org/reference/ggplot_build.html):
+  bar heights equal the counts, categories follow the declared order
+  with empty ones kept, and axes and legends use labels.
+
+- Result tables name the estimator behind their figures in the table
+  note: skewness as b1 and kurtosis as b2 minus 3 (type 3 in e1071), the
+  form of d and d_z, the sums of squares of a two-way ANOVA and an
+  ANCOVA, and how a Mann-Whitney or Wilcoxon p was found.
+  [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
+  has an Estimators help section, and
+  [`sframe_descriptives_results()`](https://surveyframe.org/reference/sframe_descriptives_results.md)
+  one on its shape statistics.
+
+- A Mann-Whitney or Wilcoxon p note follows the R version. R 4.6.0 and
+  later give an exact p with tied ranks, conditional on the ties, and
+  the note says so. Earlier R uses the normal approximation with ties,
+  and the note says that instead.
+
+- Descriptives and frequency results carry `n_total`, `n_used` and
+  `n_excluded`, counted per variable.
+
+- Open answers are capped at 50,000 characters, because a Google Sheets
+  cell holds no more. The cap applies to text and long-text answers and
+  to the text typed for “Other, please specify”, on the survey page, in
+  SurveyBuilder’s export and in the Shiny module. A longer paste is cut
+  in the form, where the respondent sees it, rather than later in the
+  Sheet.
+  [`sframe_item()`](https://surveyframe.org/reference/sframe_item.md)
+  and Studio’s Collect screen say why.
+
+- A two-way ANOVA uses Type III sums of squares with sum-to-zero
+  contrasts, as the package’s ANCOVA, `car::Anova(type = 3)`, SPSS and
+  jamovi do, so each effect is tested after the others. It used
+  sequential (Type I) sums of squares from
+  [`aov()`](https://rdrr.io/r/stats/aov.html), which in an unbalanced
+  design tested the first factor alone. Tests check the F, p, sums of
+  squares and partial eta squared against `car::Anova(type = 3)` on 2
+  shipped datasets, and the sentence, table note and R syntax export
+  name Type III. The multi_group demo’s stored results change with it.
+
+- A two-way ANOVA block now draws an interaction plot,
+  [`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md):
+  one line of cell means per level of the second factor, across the
+  levels of the first, with 95% confidence intervals named in the note.
+  Each line has its own colour, line type and point shape, so the levels
+  stay apart in print. The result carries the cell means it plots in
+  `cell_means`, with each cell’s n, SD and interval, and its factor
+  levels follow the declared order.
+
+- [`sframe_plot_variable_distribution()`](https://surveyframe.org/reference/sframe_plot_variable_distribution.md)
+  takes an `instrument`. With it, the titles and axes name the variable
+  by its question (a matrix row reads as its question and row, not as
+  its column name), coded answers are marked with their choice labels,
+  and a value outside the declared codes or limits is left out, as in
+  every analysis.
+
+- ELECTRE I’s help, method page, result line and table note now say what
+  its discordance index divides by: each criterion’s observed range
+  across the alternatives, a common generalisation of Roy (1968), who
+  divides by the extent of the scale, so adding or removing an
+  alternative can change the discordance between 2 others.
+
+- ELECTRE I takes `discordance_scale = "scale"` for Roy’s own rule, with
+  `scale_extent` as 1 number or 1 per criterion, or else each rated
+  criterion’s declared scale, and reproduces the kernels of Roy’s worked
+  example.
+
+- When 2 or more alternatives share first place, the TOPSIS, VIKOR,
+  MOORA, SMART, WASPAS and PROMETHEE result lines name them all as tied,
+  and the AHP and ANP lines name every criterion that shares the largest
+  weight. Before, the line named whichever came first in the table.
+
+- PROMETHEE II’s linear and level preference functions now need
+  thresholds declared for every criterion and stop with a message when
+  they are missing. They no longer fall back to thresholds derived from
+  the data. The linear function with an indifference threshold is now
+  Brans and Vincke’s type V, the level function gives 1/2 at a gap equal
+  to the preference threshold, and the result line and note name the
+  function type used.
+
+- AHP with more than 10 criteria reports its weights with the
+  consistency ratio not available and a note saying why, since the
+  random index table stops at 10. The result line for inconsistent
+  judgements, which ended in the middle of a sentence, now gives the
+  ratio and says it is at or above 0.10.
+
+- AHP stays within 10 criteria, and a researcher now learns this before
+  the survey goes out. R. W. Saaty (1987, p. 172) keeps the elements
+  compared below 10, so that each priority stays above about 10 per
+  cent.
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  warns, without failing, about an AHP research question whose own
+  matrix or criteria pass 10, and a Saaty comparison item past 10 is
+  refused with that reason, as are DEMATEL and criteria-weight items
+  past 10. SurveyBuilder says it when an 11th criterion is typed, and
+  its save and export stop with the same message. Studio’s Open, Design
+  and Check screens show it, and the plan document notes each AHP
+  block’s criteria and the limit.
+
+- AHP cites R. W. Saaty (1987) for its consistency rule, its random
+  index and the 10-criterion limit. A ratio below 0.10 passes, as the
+  paper asks on p. 171, and pp. 165 and 172 describe 0.10 as a
+  tolerance. The random index is the paper’s own table from 500 random
+  reciprocal matrices (p. 171), which surveyframe’s values match
+  exactly. The reference joins the AHP help, the method page, the
+  vignette and the plan and report references.
+
+- The decision methods’ help, vignette and method pages now say which
+  variant of each method surveyframe computes, where the random index
+  values come from and that other software may use different ones, and
+  that ANP takes the limit of the supermatrix and refuses a reducible
+  network.
+
+- Each decision method’s table names the quantity it reports and shows
+  the parts it is computed from: TOPSIS’s distances D+ and D− beside the
+  closeness coefficient, VIKOR’s S, R and Q, MOORA’s ratio system beside
+  its reference-point result, WASPAS’s WSM, WPM and joint criterion Q,
+  PROMETHEE’s flows φ+, φ− and φ, and ELECTRE’s net outranking count.
+  The tables keep full precision, print to 3 decimals and drop the
+  leading zero where a value cannot exceed 1.
+
+- VIKOR now reports Q, lower is better, in its table, chart and result
+  line, where the table and chart showed 1 − Q. Its note gives both
+  acceptance conditions, and its result line names the compromise
+  solution.
+
+- A decision table’s note gives the criterion weights, where they came
+  from, where the performance matrix came from and how the method
+  computed its columns. Each decision chart has a figure note saying
+  where its numbers came from. Notes name a question by its wording,
+  never by its id.
+
+- AHP and ANP report the consistency ratio and lambda max in the result
+  line, and CI, the random index, the aggregation of the respondents’
+  judgements and how many of their matrices were inconsistent in the
+  note. A consistent matrix’s ratio prints as 0, where it could print as
+  −0.000.
+
+- DEMATEL reports its threshold in the result line and the note, and
+  adds the total-relation matrix as a second table with the relations at
+  or above the threshold marked. ELECTRE I adds the concordance and
+  discordance of every pair as a second table, and lists its kernel by
+  net outranking count.
+
+- Decision charts are dot plots with the values beside the dots, ordered
+  by rank. ELECTRE I is drawn as an outranking graph with the kernel
+  filled, by the new
+  [`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md).
+  The DEMATEL map marks causes and effects by shape, draws the relations
+  at or above the threshold as arrows and no longer clips its labels. No
+  decision chart has a title inside the image.
+
+- The scale validity summary no longer stops when its scales lose
+  different respondents to missing answers. HTMT now uses every
+  respondent’s answers, with pairwise correlations. It is the arithmetic
+  ratio of Henseler, Ringle and Sarstedt (2015), which semTools gives
+  with `htmt2 = FALSE`, and the help of
+  [`sframe_validity_results()`](https://surveyframe.org/reference/sframe_validity_results.md)
+  now says so. semTools’ default, HTMT2, takes geometric means and gives
+  lower values.
+
+- The 95% interval of an odds ratio in binary and ordinal logistic
+  regression uses the exact normal quantile. It used 1.96, which moved
+  the bounds by about 1 in 100,000 from
+  [`confint.default()`](https://rdrr.io/r/stats/confint.html).
+
+- A result’s `options_ignored` no longer lists an option the runner
+  applied. `alternative` on the t tests, rank tests and correlations,
+  `welch` on the one-way ANOVA and `sphericity_correction` on the
+  repeated-measures ANOVA were all reported as ignored.
+
+- The document-feature matrix removes the same stop words as the other
+  text methods, and `options$stop_words` changes or empties the list, so
+  its features are the words term frequency counts. It counted “the”,
+  “was” and “and” among them.
+
+- Sentiment results name their lexicon. The result carries
+  `lexicon = "bing"`, the table note gives the scoring rule, and Hu and
+  Liu (2004) is among the method’s references.
+
+- The text methods keep combining marks, so a Dhivehi or Arabic word
+  with vowel signs stays one word. They were split at each mark, which
+  turned a Dhivehi word into its consonants.
+
+- Each text result counts the answers it used. It carries `n_total`,
+  `n_used` and `n_blank`, and its table note gives the counts, how the
+  text was prepared (case, punctuation, words split at spaces, emoji
+  dropped), which stop words were removed and the settings applied.
+
+- The structural topic model splits text into words the way the other
+  text methods do, so its vocabulary matches theirs.
+
+- Keyword in context names each respondent by the `respondent_id` column
+  when there is one, and otherwise by the row in the responses as read.
+  After a plan’s exclusions it gave the row among the remaining
+  respondents, which pointed at someone else.
+
+- The keyword-in-context table note, and the help of
+  [`sframe_term_context()`](https://surveyframe.org/reference/sframe_term_context.md)
+  and
+  [`sframe_extract_quotes()`](https://surveyframe.org/reference/sframe_extract_quotes.md),
+  say that quoted answers may name or identify a person.
+
+- The co-occurrence network result carries `modularity` and
+  `n_clusters`, the n-gram result carries `ngram_n`, and an AHP result
+  from collected judgements carries `n_respondents`. Each number its
+  sentence prints is now a value the result holds.
+
+- Text charts name the question by its wording, and break ties in the
+  table’s order, so a chart reads top to bottom as its table does.
+
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  refuses a .sav, .dta, .sas7bdat, .xlsx or .rds file with a message
+  naming the function that reads it. It used to try to read such a file
+  as delimited text.
+
+- The help of
+  [`export_responses()`](https://surveyframe.org/reference/export_responses.md)
+  says what happens to text answers. Line breaks, quotes and every
+  script survive both formats, and a .sav file drops trailing spaces.
+
+- `sframe_aggregate_judgements(method = "arithmetic")` warns when the
+  matrices it averages are reciprocal AHP judgements, and records the
+  warning in the result’s new `note` field. The arithmetic mean of
+  reciprocal matrices is not reciprocal, so AHP weights refuse it, and
+  the geometric mean is the one that keeps reciprocity.
+
 - A plan may weight by a column that is not a question. A design weight
   is set by the researcher, not asked of respondents, so the `weights`
   role of a frequency, descriptives, cross-tabulation or chi-square
@@ -854,6 +1407,15 @@ bibliography style.
   [`render_result()`](https://surveyframe.org/reference/superseded.md)
   also returns a result’s `syntax` where it has one. The logistic demo
   results are regenerated.
+
+- A linear regression’s table gives each predictor’s B, SE, 95% CI
+  (lower and upper limits), standardised coefficient beta, t and p, in
+  the order APA 7 sets them. Beta comes from the same model on the
+  standardised outcome and numeric predictors. A categorical predictor
+  has none, and the table note says that standardising its indicator
+  codes has no agreed meaning. The generated R code reproduces both with
+  [`confint()`](https://rdrr.io/r/stats/confint.html) and
+  [`scale()`](https://rdrr.io/r/base/scale.html).
 
 - Model outlines give the notes for their own model type.
   [`model_report_template()`](https://surveyframe.org/reference/superseded.md)
@@ -1374,6 +1936,521 @@ ordered and labelled before and after the arithmetic.
 
 ### Reports
 
+- Plain text gives rs and dz where the reports set r with a subscript s
+  and d with a subscript z: the console print,
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) of the
+  results and the demo results files. They printed r_s and d_z.
+
+- The sampling adequacy sentence reads “Sampling adequacy was measured
+  by the Kaiser-Meyer-Olkin statistic (KMO = .72), and Bartlett’s test
+  …”. It read “was KMO = .72”.
+
+- A DEMATEL total-relation table marks a relation at or above the
+  threshold with a dagger. An asterisk read as a p-value star.
+
+- A report has the sections a student’s report has, unless asked for
+  more.
+  [`render_report()`](https://surveyframe.org/reference/render_report.md)
+  gains `sections = "standard"` (the default) or `"full"`. Standard
+  gives the study, descriptives, reliability and validity, the results
+  and the references. Full adds the quality and missing-data reports,
+  the response distributions, the codebook, the saved models and the
+  provenance and reproducibility appendices. Each `include_*` argument
+  now defaults to `NULL`, which follows `sections`, and `TRUE` or
+  `FALSE` still overrides it. The option `surveyframe.report_sections`
+  sets the default for a session. Every section was on before, which
+  made a short study’s report long.
+
+- In a standard report, Descriptives leaves out the items a descriptive
+  or frequency research question already reports, and says which they
+  are and under which research question. When none is left, as in a
+  survey whose questions all describe the sample, the section is left
+  out. A full report prints the whole table, as before.
+
+- A report source folder (`format = "qmd"`) keeps the Provenance section
+  in a standard report too, since that is where it says whether its
+  numbers still match the recorded results.
+
+- The study section, or Results when there is no study, opens with the
+  sample in one sentence: how many responses came in, how many the plan
+  excludes and why, and how many the analyses use. With the quality
+  report left out, this is where the exclusions are reported.
+
+- The top of every report gives the questionnaire’s short hash, in the
+  Generated by line of the Quarto report and beside the version in the
+  built-in one, so the hash shows with the Provenance appendix left out.
+
+- The interpretation under a result prints as a plain paragraph, as in a
+  paper. It was labelled Interpretation (written after the results).
+
+- The Quarto report no longer lists References for this analysis under
+  each result. R and surveyframe are cited once at the top, sources
+  linked to an analysis print beside its hypotheses as Sources, as in
+  the built-in report, and the References section lists every work.
+
+- Each research question starts after more space, so one analysis ends
+  before the next begins: in HTML, PDF, Typst and Word, with no rule.
+  The built-in report’s results are no longer boxed.
+
+- A descriptives result line gives the numbers. For 1 to 3 variables
+  with no split and no weights it reads, for example, For “How old are
+  you?”, M = 39.35, SD = 10.78, n = 48. With more variables, a split or
+  weights it says how many variables the table covers, as before.
+
+- The R code under each result says where `results` and `analysed` come
+  from, shows the result’s table and, for descriptives, the
+  [`sframe_descriptives_results()`](https://surveyframe.org/reference/sframe_descriptives_results.md)
+  call that computes it. The base R part is called Check it without
+  surveyframe and runs on `analysed`, the rows the plan used after its
+  data quality exclusions, set in the R setup at the start of Results.
+  Run on all rows, its numbers did not match the table. A descriptives
+  check now gives every column of the table: N, valid n, missing, mean,
+  SD, median, IQR, minimum, maximum, skewness, kurtosis, SE and the
+  confidence interval.
+
+- The descriptives table note leads with its plain reading, that
+  skewness and kurtosis are 0 for a normal distribution, and then names
+  the estimators.
+
+- In a LaTeX PDF report or plan, a line of R code longer than the page
+  wraps at the margin, marked as a continuation. It ran off the right
+  edge and was cut.
+
+- [`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md)
+  has no subtitle. It printed the whole result sentence, 3 effects long,
+  wider than the chart, and its Greek symbols stopped R’s
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) device. Every report
+  prints the sentence beside the chart.
+
+- [`render_results()`](https://surveyframe.org/reference/render_results.md)
+  sets a column of numbers flush right, as the built-in and Quarto
+  reports do. Its tables had set every cell flush left.
+
+- The Quarto report’s scale reliability table heads its columns as the
+  built-in report does, with *N* in italics and alpha and omega as their
+  Greek symbols. It had printed N, Alpha and Omega as plain words.
+
+- Result tables now hold numbers where they held text, so every engine
+  and SurveyStudio format their cells and headings the same way, with
+  statistical symbols in italics, *df* with its subscript and an
+  interval set as 95% CI over *LL* and *UL*.
+
+- Result lines report the effect size and interval that APA 7 asks for:
+  partial eta squared for ANCOVA and two-way ANOVA, a 95% confidence
+  interval for a partial correlation and for a moderation interaction,
+  Kendall’s *W* for the Friedman test, the paired odds ratio with its
+  exact interval for McNemar’s test, and a likelihood-ratio test of the
+  whole model for ordinal and multinomial regression.
+
+- A moderation’s simple slopes carry their standard error, *t*, *p* and
+  95% confidence interval, and the Friedman test and repeated-measures
+  ANOVA return each condition’s descriptive statistics, which their
+  charts plot.
+
+- Every chart titles both axes and names what its error bars show, and
+  the print palette’s greys for clusters and for positive and negative
+  sentiment stay distinct when printed in black and white.
+
+- [`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md)
+  and
+  [`sframe_report_section()`](https://surveyframe.org/reference/sframe_report_section.md)
+  print any section of the report as Markdown, from a Quarto document’s
+  parameters or from an instrument and its responses. The report
+  template is 1 call per section, and the 2 demo notebooks print the
+  study and the results through the same sections, so a Quarto document
+  of your own can include any part of the report.
+
+- The reliability section is now Reliability and validity. Beside alpha
+  and omega it gives each scale of 3 or more items its composite
+  reliability and average variance extracted, from 1 factor per scale,
+  and the HTMT ratio between scales. Loadings and AVE below .50, and
+  HTMT above .85, are listed under the tables, with Fornell and Larcker
+  (1981), Henseler et al.
+
+  2015. and Hair et al. (2019) cited. SurveyStudio’s Reliability and
+        validity screen shows the same, as 1 table with a row per scale
+        in the instrument’s order, and its tables are as wide as their
+        contents.
+
+- [`render_report()`](https://surveyframe.org/reference/render_report.md)
+  takes `include_study`, `include_distributions`, `include_references`,
+  `include_provenance` and `include_reproducibility`, so each section
+  can be left out. All default to `TRUE`, with the study following
+  `include_analysis` and the distributions following
+  `include_descriptives`.
+
+- Every table carries 1 description of its columns, so each format
+  aligns numbers to the right, sets an interval as 95% CI over Lower and
+  Upper, and prints 1 Note spelling out CI, IQR, Mdn and SE. The note
+  about significance stars is gone, since no cell carries them. Word and
+  OpenDocument tables are 10 point, single-spaced and as wide as the
+  text, in portrait and landscape.
+
+- Figures are drawn at 150 dpi in every format.
+
+- Descriptives give a mean and spread only for items answered with
+  numbers. Items answered with categories or in words have their own
+  table, with their counts and, for categories, the most frequent answer
+  and its share of valid answers, where they used to fill a row with
+  dashes. A date item’s most frequent answer is its most frequent day.
+
+- A frequency table has a cumulative percent column, the running total
+  of the valid percent in the categories’ declared order.
+
+- Word tables follow APA 7: a rule above the table, under the header and
+  at the foot, with no grid. Each column is as wide as its content, a
+  table that fits keeps its own width and is centred, and only a table
+  wider than the page is shrunk to it. A shrunk column is never narrower
+  than the longest word in it, so a number does not break over 2 lines.
+  The tables of a pre-analysis plan and a report’s appendix tables
+  follow these rules too, where they kept pandoc’s full width with no
+  rule above or at the foot.
+
+- OpenDocument tables, and PDF tables made through Typst, follow the
+  same rules as Word’s: as wide as their content and centred, with a
+  rule above the table, under the header and at the foot. OpenDocument
+  tables used to fill the text width with no rules, and Typst tables had
+  only the rule under the header. An OpenDocument chart is no wider than
+  the text and is not indented, where a 7-inch chart ran past the right
+  margin.
+
+- In Word and OpenDocument reports, a table’s or chart’s number and
+  title stay on the same page as it, with a chart’s item label, and a
+  table of up to 12 rows is not broken over 2 pages. A label such as “To
+  reproduce:” stays with its code, and a heading before a landscape
+  table, such as Codebook, moves to the landscape page. Each of these
+  could end one page with what it named on the next. The paragraph after
+  a table is set 12 points below it, where it sat against the table’s
+  bottom rule.
+
+- In PDF reports, a heading, a chart’s item label and a label such as “R
+  code:” stay on the page of what follows them, and a table of up to 12
+  rows is not broken after its last row. Through Typst, a long table’s
+  number and title stay with it on Quarto 1.7 and later, as intended:
+  the check of Typst’s version read nothing, because Quarto prints it to
+  the error stream.
+
+- The mediation table’s paths and the moderation table of conditional
+  effects name each variable by its label, as the coefficient table
+  does, where they printed ids such as `workload`.
+
+- Missing-data diagnostics read an item stored in several columns, such
+  as a pairwise comparison, a matrix or a multiple choice, from those
+  columns. Such items were left out of the counts, and an instrument of
+  pairwise comparisons alone gave “Missing-data diagnostics could not be
+  computed”. A report’s descriptives give each row of a matrix its mean
+  and spread, as for any rated item. A report whose items are all
+  answered in several columns says where their answers are, where it
+  said “Descriptive statistics could not be computed”, and leaves out
+  the Response distributions heading when there is no chart to put under
+  it.
+
+- A chart in a report has no title drawn inside it. The figure number
+  and title above it name the chart, and the title inside repeated them
+  in another style, such as “Relationship between How many times did you
+  use the service this year? and …”. A regression diagnostic panel’s
+  caption names the panel, such as “Residuals vs fitted for RQ 5”, where
+  it read “Regression diagnostic panel 1”. A chart drawn directly, with
+  its plot function or `plots = TRUE`, keeps its title.
+
+- Code in a Word, OpenDocument or LaTeX PDF report is single-spaced in a
+  monospaced face. It took the body’s double spacing, and in Word the
+  body’s Times New Roman.
+
+- A PDF report or plan is set in a Times face, as APA 7 and the Word and
+  OpenDocument reports are, when one is installed: TeX Gyre Termes or
+  Times New Roman through LaTeX, and Times New Roman, TeX Gyre Termes or
+  Liberation Serif through Typst. It was set in Latin Modern through
+  LaTeX and Libertinus Serif through Typst.
+
+- The table of contents of a Word or OpenDocument report or plan lists
+  its headings, each a link to its section, when the file is opened. It
+  was empty in LibreOffice, Word on the web and Google Docs, and in Word
+  until the prompt to update fields was answered. Updating it in Word or
+  LibreOffice adds page numbers.
+
+- A pre-analysis plan names each variable of a research question by its
+  label, with its id after it, such as “How old are you? (age)”, where
+  it listed the ids alone.
+
+- A method with more than one reference cites them together in
+  alphabetical order, “(Cohen, 1988; Field, 2018)”, with the study’s own
+  references for that question, where each was cited in its own
+  parentheses. The built-in HTML engine orders any citation group the
+  same way, as pandoc does.
+
+- In the moderation and mediation tables, a label that is a question or
+  runs past 5 words is set in quotation marks, so it does not run into
+  the words around it, as in Conditional effect of “In a typical week,
+  how heavy is your workload?” at values of Support.
+
+- A low loading under “To check” names the item by its wording, with its
+  id after it, and names its scale, where the line began with the id
+  alone.
+
+- Attention-check tables in the report, the quality table and
+  SurveyStudio’s Quality screen show each check by its label, or else
+  its question’s wording, where they showed its id. The quality table’s
+  duplicate-rows check is named “All answers”, where it read
+  “duplicates”.
+
+- SurveyStudio’s Quality screen names each scale by its label, and says
+  “Not checked: 3 items, 4 needed” for a scale too short to check for
+  straight-lining, where it read 0 flagged at 0.0% under the scale’s id.
+  A chart with nothing to draw no longer leaves an empty space above the
+  tables, and [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  of a quality report with no scales returns `NULL`, where it stopped
+  with “argument is of length zero”.
+
+- The Analyse screen’s declared plan names a syntax method’s model by
+  its label, where it showed the model’s id, such as m1.
+
+- In the Plan dialog, H0 and H1 start in the left column for a method
+  with no options of its own, where an empty box pushed them to the
+  right.
+
+- In the Plan dialog, an option whose choices are sentences, such as “If
+  the assumption checks fail”, spans the dialog’s width, where its
+  choice was cut off at the edge of a half-width box.
+
+- The sem_pls demo’s moderation question names its moderator, “Does
+  satisfaction change how much content quality matters to intention?”,
+  and serves an objective of its own, where it served the mediation
+  objective. The models of the tourism_services and input_types datasets
+  are labelled by what they fit, where their labels repeated their ids.
+
+- The first_survey demo is described as a three-day event, as its date
+  question and answers are, and by what it asks: what share of attendees
+  came for the first time. The verification and instrument_revision
+  demos, which share its story, and the guides that quote it follow.
+
+- Every demo’s story, questions and plan were checked against each
+  other. Where they disagreed, the wording now follows the questions
+  asked: the population, the title, a question’s time frame, and
+  objectives that held 2 aims, which are now split. The first_survey
+  answers start after the event they ask about. The tourism_services and
+  input_types welcome pages use standard consent wording, and their
+  research questions on moderation name the moderator they test.
+
+- The mcdm_choice demo’s SMART research question takes its weights from
+  the 100-point question, as SMART defines them, where it used the
+  pairwise judgements and left the 100-point question unused. Its scores
+  change and its ranking does not.
+
+- The plan’s data quality question can now exclude respondents. Its
+  `exclude` option names the flags that exclude (“speed”,
+  “straightline”, “missing”, “duplicate”), and an attention check whose
+  `fail_action` is “exclude” now excludes as its help always said.
+  [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
+  leaves the excluded respondents out of every other research question
+  and lists them, with their reasons, in `attr(results, "exclusions")`.
+  The report names them in its Data Quality section and describes the
+  respondents the analyses used. `run_analysis_plan(exclusions = FALSE)`
+  analyses everyone. A plan without the option excludes no one, as
+  before.
+
+- [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  takes `speed_ratio`, a cut-off as a share of the median completion
+  time (a third is a common rule), and flags a submission whose answers
+  repeat an earlier one’s within `duplicate_window` minutes, which is
+  how a form sent twice under a new id shows. It checks each grid
+  (matrix question) of 4 or more rows for straight-lining, and its new
+  `flags` table lists each flagged respondent with the reason.
+  [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md)
+  runs the screen with the plan’s own settings.
+
+- SurveyStudio’s Quality screen uses the plan’s data quality settings,
+  where it ignored them and so never flagged anyone as too fast. It
+  lists who was flagged and why, and which of them the plan excludes,
+  and “Apply the plan’s exclusions” decides whether Analyse and Report
+  leave them out. The Plan dialog sets the quality question’s cut-offs
+  and which flags exclude. A share stored as a third shows as 0.333
+  there and is saved unchanged unless the field is edited, and the
+  exclusion ticks sit two to a row. Reports now run the quality screen
+  with the respondent id and timestamps, so repeated ids and completion
+  times are checked there too.
+
+- The first_survey, likert_scale and matrix_likert demos hold the
+  problems real data have: respondents who rush, straight-line or leave
+  most questions blank, a form sent twice, an instructed-answer
+  attention check, and a few answers left blank at random. Their plans
+  exclude the problem respondents, and their results use the rest. Every
+  demo’s completion times now vary as real ones do.
+
+- A frequency table of one row of a grid lists the answers in the order
+  of the grid’s scale, where it listed them by count. A frequency table
+  ordered by count puts the blank answers last, where they could fall
+  between two answers and break the cumulative percent.
+
+- A report’s descriptive statistics and response distributions leave out
+  the questions an attention check reads, whose answers test the
+  respondent rather than the topic. The Data Quality section reports
+  them.
+
+- The survey’s closing message tells a respondent in plain words what
+  happened to their answers: “Your answers were received and saved”,
+  with a reference where there is one, or “Your answers were sent, but
+  this page cannot tell whether the researcher received them.” A survey
+  with nowhere to send answers says so without naming the collector, and
+  the Shiny survey uses the same words.
+
+- Amendments are called corrections or design amendments in reports,
+  plans, SurveyStudio, SurveyBuilder and the web verifier, under a Kind
+  column, where they showed a “Tier” of pipeline or design. The reason
+  “Instrument revision” reads “Questionnaire change”. The verifier’s
+  messages say in plain words whether a file is unchanged and, when it
+  is not, that the change was not recorded as an amendment.
+
+- SurveyStudio and SurveyBuilder call the file a questionnaire, where
+  they said instrument, and a shared set of choices answer options,
+  where they said choice set. The status line reads “Questionnaire
+  1.0.0”.
+
+- Reports, pre-analysis plans and registration answers name the
+  questionnaire, where they said instrument (“Questionnaire hash”,
+  “Questionnaire version”). They state facts only: the steps for pasting
+  registration answers into a form now appear in SurveyStudio and in the
+  R console, and the report’s closing line no longer tells the reader
+  what to call.
+
+- In a PDF made through Typst, every hyphen in italic text, such as the
+  table title “Item-wise missingness”, was copied and searched as a
+  space once Typst had broken any italic word at a line end. Typst PDFs
+  no longer break words at line ends, as APA 7 asks, and keep their
+  hyphens.
+
+- Code in a Word or OpenDocument report is set at 12 point, the size of
+  the body text.
+
+- The rule between report sections appears on the web page only. Word,
+  OpenDocument and PDF reports have none, as an APA paper has none.
+
+- A PDF report goes through LaTeX only when xelatex or lualatex is
+  installed, and names that engine to Quarto. With pdflatex alone it
+  went through LaTeX, Quarto tried to install xelatex, and the report
+  stopped with an error. It now goes through Typst.
+
+- A report rendered by Quarto on a system whose locale is not UTF-8,
+  such as a Linux server in the C locale, printed each dash and accented
+  letter as a code such as `<U+2014>`. Quarto now renders it in a UTF-8
+  locale.
+
+- A numeric item’s chart names the variable on its axis, such as Age
+  from the item `age`, and keeps the question for the figure title,
+  which reads “Answers to:” and the question. Its histogram has Sturges’
+  number of bars. A frequency chart has no title inside the image, since
+  its caption names it.
+
+- A report opens with the study it serves (the problem, objectives and
+  the research questions that serve them), then the data checks, the
+  results by research question and the References, with the codebook,
+  models, provenance and reproducibility details after them as
+  appendices. The study used to sit inside the analysis section after 7
+  others, and the provenance and codebook opened the report. The
+  analysis section is headed Results, and both report engines follow the
+  same order. A Model Appendix heading no longer prints when the
+  instrument has no model.
+
+- Reports name things as the reader knows them. Research questions read
+  “RQ 3: question”, numbered by their place in the plan, in the Study
+  table, the result headings, the table and figure titles and the plan
+  document, never by an internal id. Tables of missing data,
+  descriptives, straight-lining and reliability show each item’s
+  question and each scale’s label in place of its id, and a matrix row
+  or an option reads as its question and its own label. A frequency
+  table drops its Code column when the codes are words, and keeps it
+  when they are numbers. A scale too short to check for straight-lining
+  says so in place of “NA%”, omega for a 2-item scale is a dash with a
+  note in place of “n/a”, and a study with no scales has no Reliability
+  section and no note about scales.
+
+- Every report opens with “This report was produced with surveyframe
+  (Sharafuddin, 2026) in R (R Core Team, 2026).”, in both engines, and
+  lists both works in its References. Before, surveyframe reached the
+  References only in a Quarto report and was cited nowhere in the text.
+
+- Data quality, item diagnostics, factor analysis readiness and the
+  factor solution each give an APA sentence, as every other method does:
+  “Data quality checks flagged 5 of 120 respondents (4.2%).”, “Corrected
+  item-total correlations were .48 to .61 for Digital experience”, “The
+  Kaiser-Meyer-Olkin measure of sampling adequacy was .80, and
+  Bartlett’s test of sphericity was significant, …” and “An exploratory
+  factor analysis (minimum residual extraction, oblimin rotation)
+  retained 2 factors, … which together explained 59.4% of the variance.”
+  The stored results of `likert_scale` and `factor_structure` gain these
+  sentences; no number changes.
+
+- Every result in a report has its R code, folded under “Show R code”:
+  the surveyframe line that gives it (`results[["RQ3"]]`) and, where the
+  package can write it, “The same analysis in base R”. The setup they
+  run after (reading the instrument and responses, scoring the scales,
+  running the plan) is printed once at the head of Results. Before, only
+  results with a base R call had code, so text analysis, decision
+  analysis and the model syntax had none.
+
+- A report source folder’s results check covers every number the report
+  prints: the data quality summary, the missing data and descriptives
+  tables and the reliability coefficients, as well as the plan’s
+  results. A changed response that moved only a missing-data figure used
+  to read as “numbers match”. A folder exported before this checks its
+  plan results as before, and says so.
+
+- A value that is not 0 no longer prints as 0.00 in a table. While one
+  would, its whole column gains a decimal, up to 4, so a slope of 0.004
+  reads 0.004 and the column keeps 1 number of decimals.
+
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  reads 2 files Excel writes: “Unicode text”, which is UTF-16 and
+  stopped with “input string 1 is invalid”, and a CSV whose first line
+  is `sep=;`, which gave undeclared headers. Each is read with a message
+  saying what was done. A respondent id given twice, or left empty, is
+  named in a message (up to 3 ids);
+  [`quality_report()`](https://surveyframe.org/reference/superseded.md)
+  flags the rows.
+
+- [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  names 7 mistakes a first instrument makes, each with its fix: a
+  free-text item in a scale, a scale item whose answer codes are not
+  numbers, 2 answers with the same label (a note), a branch rule waiting
+  for a value its question cannot give, a branch rule on a question
+  asked on a later page (a note), an attention check with no pass value,
+  and a research question with 2 different methods or 2 different
+  significance levels.
+
+- Word, OpenDocument and PDF reports set a table too wide for a portrait
+  page in a landscape section of its own, with wider text columns there,
+  and return to portrait after it. A table over 40 rows shows its first
+  20 rows with a note, and appears in full in a Full tables appendix. A
+  Word table row no longer splits across 2 pages (when a zip program is
+  on the PATH, as [`utils::zip()`](https://rdrr.io/r/utils/zip.html)
+  needs), and header rows repeat on each page as before. The section
+  change is done by `report-tables.lua`, which ships with the report
+  template and is copied into a report source folder, so a source folder
+  rendered by hand gets it too.
+
+- Word, OpenDocument and PDF reports are A4 with 1-inch margins. The
+  OpenDocument and PDF reports were US Letter, and a Word report took
+  Word’s own default page size.
+
+- Word is the first format of the report template and of the notebooks
+  [`sframe_demo_qmd()`](https://surveyframe.org/reference/sframe_demo_qmd.md)
+  and
+  [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md)
+  write, so Render in RStudio gives a Word document; OpenDocument and
+  HTML follow. The notebooks print the study’s problem and objectives,
+  cite surveyframe and R, and end with References, from a
+  `_references.json` file written beside them with the instrument’s own
+  references.
+  [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md)
+  returns its path as `references`.
+
+- A report’s manifest names the response file the responses were read
+  from, with the SHA-256 of the file as exported, beside the hash of the
+  responses as typed columns.
+  [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  keeps the file’s name and hash with the responses it returns (the
+  `sframe_source_file` attribute).
+
 - Reliability reads the same everywhere: Cronbach’s alpha and McDonald’s
   omega total, to 2 decimals with no leading zero, in the plan’s tables,
   both report engines, SurveyStudio, the console and the reliability
@@ -1702,7 +2779,7 @@ ordered and labelled before and after the arithmetic.
   summary from the R functions says “1 item” and “2 items”, “There is 1
   weight” and “There are 3 weights”, where 68 places wrote “item(s)” or
   “criterion/criteria”. A list of ids takes the noun its length needs:
-  “Plan block P1 names objective ‘O1’” and “Plan blocks P1, P2 name
+  “Plan block P1 names objective ‘O1’” and “plan blocks P1, P2 name
   objective ‘O1’”. A test walks every string in the package’s functions
   and fails on a new “(s)”.
 
@@ -1795,13 +2872,12 @@ ordered and labelled before and after the arithmetic.
 
 - The built-in report prints each research question’s hypotheses and
   decision rule before its result. H0 and H1 print where written, then
-  the planned decision rule, then the result, then the interpretation,
-  labelled “Interpretation (written after the results)”. The decision
-  rule printed only beside a written interpretation, and an
-  interpretation stood in for an empty decision rule. The 2 fixed
-  sentences earlier versions of SurveyBuilder and SurveyStudio saved as
-  hypotheses, and an interpretation copied from the decision rule, are
-  not printed.
+  the planned decision rule, then the result, then the interpretation as
+  a paragraph with no label. The decision rule printed only beside a
+  written interpretation, and an interpretation stood in for an empty
+  decision rule. The 2 fixed sentences earlier versions of SurveyBuilder
+  and SurveyStudio saved as hypotheses, and an interpretation copied
+  from the decision rule, are not printed.
 
 - [`render_results()`](https://surveyframe.org/reference/render_results.md)
   and
@@ -1920,14 +2996,141 @@ ordered and labelled before and after the arithmetic.
   [`render_report()`](https://surveyframe.org/reference/render_report.md)
   prints as Quarto starts names the Quarto version it found.
 
+- The PDF report draws its figures with
+  [`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html) where Cairo
+  opens a device. R’s [`pdf()`](https://rdrr.io/r/grDevices/pdf.html)
+  device printed a Greek symbol in a chart as a dot, so the Kendall
+  chart read “. = .39” in place of “τ = .39”. Where Cairo opens no
+  device, as on a Mac without XQuartz,
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) draws them as before.
+
+- A chart’s subtitle writes r_s and d_z as rs and dz, as the console and
+  the results files do. The Spearman chart printed the underscore, as in
+  “r_s(58)”.
+
+- The top of a report says how many amendments the questionnaire has,
+  under the short hash. The standard report leaves out Reproducibility,
+  where the list sits, so its sentence names
+  `render_report(sections = "full")`, and the full report’s sentence
+  names Reproducibility. A questionnaire with none prints no sentence.
+
+- A small-sample note for a method that suits a sample of that size asks
+  the reader to read the effect size and its interval beside the p
+  value.
+
+- A correlation or partial correlation table writes its 95% CI without
+  the leading zero, as .48 and .71, the way it writes r. It printed 0.48
+  and 0.71 beside r = .60.
+
+- SurveyStudio’s Analyse and Interpret cards set a result’s APA line as
+  the HTML report does, with italic symbols and d and r with their
+  subscripts. The cards printed d_z and r_s.
+
+- In the Word, ODT and PDF reports, a research question whose table goes
+  on a landscape page takes its heading and result line onto that page.
+  The page before it held only the heading and the result line.
+
+- A list of labels in the plan, the objectives table and SurveyStudio’s
+  Declared plan puts a space alone after a label that ends a sentence.
+  It read “sessions?; RQ 2” and “easier to plan.; The online
+  information”.
+
 ### Validation
 
-- A plan block’s hypotheses must hold text fields named `null` and
-  `alternative`.
+- [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+  its printout and the Check screen name each scale whose choices carry
+  a non-substantive answer, such as “Don’t know” or “Prefer not to say”,
+  and say whether
+  [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
+  scores its code or reads it as missing. The labels looked for are
+  listed in the help of
+  [`score_scales()`](https://surveyframe.org/reference/score_scales.md),
+  and
+  [`sframe_scale()`](https://surveyframe.org/reference/sframe_scale.md)
+  says how to keep such answers out of a score.
+
+- A scale that lists an item with no number to score (a text, long-text,
+  date, multiple-choice, ranking, matrix or comparison item) is refused
+  by
+  [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md)
+  and by
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  under the new check `scale_item_types`, with the scale and the item
+  named. A scale scores likert, single-choice, numeric, slider and
+  rating items. SurveyBuilder shows the Scale field only for the items
+  it can score, and an item changed to another type leaves its scale
+  with a message.
+
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  checks every coded value against the codebook. It names a code the
+  choice set does not declare, a label typed in place of its code, a
+  fraction on a scale of whole numbers, a value outside a numeric,
+  slider or rating item’s limits, a repeated respondent id, a time that
+  cannot be read and a submission before its start. The problems are
+  returned as a table in `attr(responses, "sframe_problems")`, with 1
+  warning, and the file loads. A new argument, `values = "error"`, stops
+  the read on any of these problems instead. `strict` still governs the
+  file’s columns only. Spaces around a code are trimmed and listed, and
+  nothing else is recoded. Values such as 7 and 99 on a 1 to 5 item,
+  “hybrid” in a set of 2 codes and a negative count all read without a
+  word before.
+
+- [`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
+  runs the same check on a data frame.
+
+- Every analysis treats a value outside the codebook as missing, by the
+  rule
+  [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
+  already used, and its note says how many it set aside. Before, scale
+  scores left such a value out while descriptives, frequency, crosstabs,
+  Fisher’s test and every test used it, so 1 file gave a scale score
+  that left a value out and an item table that kept it.
+
+- The data quality report carries the problems table as `$problems`,
+  prints it, adds a row for it to the quality question’s table and lists
+  each value under it in a report. SurveyStudio’s Check screen shows it.
+
+- [`export_responses()`](https://surveyframe.org/reference/export_responses.md)
+  writes a value outside the codebook as missing and names it in its
+  message, so the column keeps its labels. On the categorical demo with
+  1 answer of “hybrid”, the whole format column went to Stata as
+  unlabelled text with no message, and to SPSS with the stray code
+  unlabelled.
+
+- Fisher’s exact test builds its table as crosstab and chi-square do, in
+  the declared order and named by the choice labels. It tabled the raw
+  codes, sorted alphabetically, so on the categorical demo it read
+  Keynotes, Panel discussions, Workshops beside a crosstab reading
+  Workshops, Keynotes, Panel discussions, and a category took a
+  different colour in each chart.
+
+- Crosstab charts colour each category by its place among every category
+  its question declares, so it keeps its colour in every figure,
+  including one where another category has no answers.
+
+- [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  reads the columns `respondent_id` and `submitted_at` by default, as
+  [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  writes them, and skips either when it is absent.
+
+- The web verifier at surveyframe.org/verify says what a matching hash
+  shows and what it cannot, in 4 levels: the content is unchanged since
+  it was saved (shown by the check); the plan was fixed before the data
+  (not shown by a hash; a dated registration shows it); the collection
+  was witnessed (not shown); each response came from a person (never
+  shown). Its verdict reads “Content unchanged” or “Content changed” in
+  place of “Verified”. A file with no hash form that does not match is a
+  change, as
+  [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md)
+  decides, with a note for files saved before 0.4.3.
+
+- A research question’s hypotheses must hold text fields named `null`
+  and `alternative`.
   [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
   accepted any shape there, and a report has nothing to print from a
   hypothesis that is no text.
-- A plan block whose roles its method never reads is refused. A
+
+- A research question whose roles its method never reads is refused. A
   frequency block naming its item under `items` ran on nothing and
   reported “Frequency distribution for NA (N = 0)” with an empty table.
   [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
@@ -1937,6 +3140,7 @@ ordered and labelled before and after the arithmetic.
   reads are found from the same resolver the analysis uses, so the 2
   stay in step. `partial_correlation` and `mediation` also accept every
   role alias their runners read.
+
 - A block’s error names its cause. A block whose role named an item the
   instrument lacked reported “Test failed.”, and 8 other runners gave
   errors as bare as “ANOVA failed.”.
@@ -1945,6 +3149,7 @@ ordered and labelled before and after the arithmetic.
   unknown name, an item with no column or a scale with no scored column,
   and a test that fails says which variable holds no numbers, or that
   too few responses had a value, or else passes on R’s own reason.
+
 - A choice set whose codes read as the same number is refused, by
   [`sf_choices()`](https://surveyframe.org/reference/superseded.md) and
   by
@@ -1953,23 +3158,48 @@ ordered and labelled before and after the arithmetic.
   the codes 1 and 1.0, or 2 and 02, became one option, and
   [`sframe_export_labelled()`](https://surveyframe.org/reference/superseded.md)
   then failed on duplicate labels.
+
 - [`print()`](https://rdrr.io/r/base/print.html),
   [`format()`](https://rdrr.io/r/base/format.html) and
   [`summary()`](https://rdrr.io/r/base/summary.html) of an instrument
   check it before they give its status, as SurveyStudio’s Open
-  Instrument does. They read the stored `validated` flag, which an edit
-  after validation can leave stale, so a valid instrument could print
-  “not validated” and a broken one “valid”. The status is now “valid”,
-  or “invalid” with the number of problems and a pointer to
+  Questionnaire does. They read the stored `validated` flag, which an
+  edit after validation can leave stale, so a valid instrument could
+  print “not validated” and a broken one “valid”. The status is now
+  “valid”, or “invalid” with the number of problems and a pointer to
   `validate_sframe(x, strict = FALSE)`. Counts are in words, “1 block”
   and “2 analysis blocks”, never “block(s)”.
 
 ### Documentation
 
+- Brans and Vincke (1985) is cited as the article prints it, checked
+  against Crossref: Vincke, Ph., and the title’s PROMETHEE part in
+  parentheses.
+
+- The .sframe verifier names its 4 levels as the integrity policy does,
+  Integrity, Precedence, Collection witnessed and Respondents are
+  people, each with its plain sentence. Precedence names OSF, Zenodo and
+  an RFC 3161 timestamp.
+
+- car, e1071, PROMETHEE and xml2 are in Suggests. The tests compare
+  surveyframe’s numbers and documents against them, and skip each check
+  when its package is not installed.
+
+- The message [`library(surveyframe)`](https://surveyframe.org) prints
+  says where to report a bug, with the link to the issues page on
+  GitHub.
+
+- [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md)
+  and
+  [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md)
+  run in webR, R in a web browser, stop with a message saying they need
+  R running on a computer.
+
 - The website moves to <https://surveyframe.org>. DESCRIPTION’s URL
   field names it first, with the GitHub repository second, and the
   start-up message, the README, the verifier page’s canonical link and
   the sitemap point to it. The old address redirects.
+
 - 2 new vignettes walk through the 5 stages (design, collect, check,
   analyse, report) on the `paired` demo, each with the pre-analysis plan
   before collecting. “Run a study in SurveyStudio” has screenshots and
@@ -1978,6 +3208,7 @@ ordered and labelled before and after the arithmetic.
   links the other once, and both lead the “Start here” articles.
   “Deploying and collecting” describes SurveyStudio’s Collect screen
   where it said “from the SurveyBuilder”.
+
 - [`sframe_show()`](https://surveyframe.org/reference/sframe_show.md)
   opens a file surveyframe wrote (new export). In an interactive session
   an HTML page goes to the viewer of RStudio, Positron or VS Code, else
@@ -2005,6 +3236,7 @@ ordered and labelled before and after the arithmetic.
   [`sframe_demo_qmd()`](https://surveyframe.org/reference/sframe_demo_qmd.md)
   run a second time in the same session, where they stopped on the file
   they had written the first time.
+
 - A message that names a file gives its label on 1 line and the full
   path on the next, with forward slashes on every system:
   [`export_survey()`](https://surveyframe.org/reference/export_survey.md),
@@ -2018,6 +3250,7 @@ ordered and labelled before and after the arithmetic.
   whose expected and stored hashes also take a line each. A Windows
   temporary folder alone runs to about 60 characters, and a path inside
   a sentence ran past the edge of the console.
+
 - The help index lists each page once. The superseded page held 82 old
   names, each listed in the index under the same title, and it now opens
   from any old name, as
@@ -2025,6 +3258,7 @@ ordered and labelled before and after the arithmetic.
   outside the index. 55 pages whose Description repeated the title now
   say what the function does, and the chart and text-analysis pages lose
   the notes meant for developers.
+
 - Every example ends with something to look at, in 40 console lines or
   fewer. The examples of
   [`sframe_item()`](https://surveyframe.org/reference/sframe_item.md),
@@ -2043,11 +3277,14 @@ ordered and labelled before and after the arithmetic.
   33 lines. The 1 page over 40 is
   [`sframe_syntax_pls()`](https://surveyframe.org/reference/sframe_syntax_pls.md),
   whose 42 lines are the script it generates.
+
 - The visual-workflow vignette shows the tools it describes:
-  SurveyBuilder’s Analyse mode with a plan open, SurveyStudio’s Upload
-  Responses screen and a result on its Run preview tab, the dashboard,
-  and the RStudio Addins menu with the 4 surveyframe commands, each with
-  alt text. The images are generated from the demo launchers.
+  SurveyBuilder’s Plan mode with a plan open, SurveyStudio’s Responses
+  screen, a result on its Analyse screen, its Explore screen, and the
+  RStudio Addins menu with the 5 surveyframe commands, each with alt
+  text. The SurveyBuilder and SurveyStudio images are generated from the
+  demo launchers.
+
 - [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)’s
   help says how to change the wording on the welcome, consent and
   thank-you screens. That wording is inside both hashes, so on a
@@ -2078,6 +3315,15 @@ ordered and labelled before and after the arithmetic.
   as `attr(path, "renamed")`.
 
 ### The exported survey
+
+- A page’s heading reads “Title (page 2 of 3)”. It used a dash.
+
+- A number outside a numeric question’s limits is named as soon as the
+  respondent leaves the field, as well as on Next and Submit.
+
+- A response whose sending fails is kept in the respondent’s browser and
+  sent again the next time the page opens, and the page says so. When a
+  host confirms the response, the page names the id it was stored under.
 
 - A shared survey no longer carries the instrument’s references,
   analysis plan or amendment history, or the answers to its attention
@@ -2165,6 +3411,14 @@ ordered and labelled before and after the arithmetic.
 
 ### Charts
 
+- The distribution shape plot keeps a variable’s own units when it shows
+  1 variable, or several on the same scale, and standardises only
+  variables on different scales. A single age was drawn from -2 to 2.
+
+- Long category labels wrap onto several lines in place of being angled,
+  and a bar chart with more than 8 categories, or a label longer than 24
+  characters, turns its bars horizontal so every label can be read.
+
 - [`render_result()`](https://surveyframe.org/reference/superseded.md)
   draws the chart in the palette you ask for. It used the chart attached
   to the result whatever `palette` said. A palette given explicitly now
@@ -2207,7 +3461,99 @@ ordered and labelled before and after the arithmetic.
   default to 6.5 by 4 inches, the size the charts are fitted to and the
   size their help gave. They wrote 7 by 4.5 inches.
 
+- A long y-axis title wraps onto 2 lines in the correlation, regression,
+  partial correlation, moderation and group comparison charts. In a PDF
+  report it ran past the panel into the subtitle.
+
 ### SurveyBuilder
+
+- Opening a file says “Loaded: title, integrity verified (sha256 …)”, or
+  that the hash does not match, without a dash.
+
+- The Study tab lists each objective’s research questions with an Edit
+  in Plan link, and the research questions that serve no objective. The
+  restore banner for an autosaved draft no longer appears when the draft
+  is the file already open.
+
+- A new research question has no analysis method until one is chosen.
+  The method list opened on Mann-Whitney U, so a plan saved without
+  touching it, or a saved plan with no method, was preregistered as a
+  test nobody chose. The list now opens on “Choose a method”. No roles
+  show until a method is chosen, and Save refuses a plan without one.
+
+- A new research question in a study with objectives chooses the
+  objective it serves, or “None of the objectives”, before it can be
+  saved. “None” stood selected.
+
+- “Help me choose a method” in the Plan dialog asks the method chooser’s
+  questions one at a time, in standard terms:
+
+  - what the research question asks;
+  - the level of measurement;
+  - the expected distribution;
+  - related or independent samples;
+  - 2 groups or k \>= 3.
+
+  Its answer sets the method and fills each role that only 1 question
+  fits. Questions that need data are asked as expectations, such as
+  “Normal distribution expected?”, and say what happens when the
+  responses arrive. The tree is `inst/extdata/method_tree.json`, shared
+  with the flowcharts on the website.
+
+- Choosing 2 variables opens Help me choose at the question their levels
+  of measurement lead to, and they fill the roles of the method chosen
+  there. A table chose the method from the levels alone, so a scale
+  outcome with a grouping variable always got Mann-Whitney U, never the
+  t test.
+
+- The method list follows the method chooser: grouped by its charts, in
+  their order, under their names, such as “Independent t test” and
+  “Kendall’s tau”.
+
+- Kendall’s tau accepts scale variables, as R’s runner always has. The
+  builder offered only ordinal and Likert variables.
+
+- The Plan dialog sets the options a plan declares before the data:
+
+  - for the 8 checked methods, the alternative to report if the
+    assumption checks fail, pre-filled with the method chooser’s pair on
+    a new plan;
+  - Welch’s F for one-way ANOVA;
+  - the sphericity correction for repeated-measures ANOVA;
+  - McNemar’s continuity correction;
+  - the number of factors for an EFA;
+  - VIKOR’s v, WASPAS’s lambda and ELECTRE’s thresholds.
+
+  A value is written only when it differs from the stated default, so a
+  plan saved unchanged keeps its hash. The text methods’ fields show
+  their defaults.
+
+- The Plan dialog has a “How many respondents?” panel for the t tests,
+  the rank tests, one-way ANOVA, Kruskal-Wallis, the correlations and
+  linear regression.
+
+  - In SurveyStudio it runs
+    [`sframe_sample_size_plan()`](https://surveyframe.org/reference/sframe_sample_size_plan.md),
+    or [`power.t.test()`](https://rdrr.io/r/stats/power.t.test.html) for
+    a paired design, in R. A rank test’s size is enlarged by its
+    efficiency (0.955 when the data are normal, at least 0.864).
+  - An effect left empty takes the conventional medium one, flagged as a
+    placeholder.
+  - “Use as planned sample size” writes the study’s planned size,
+    keeping the largest any research question needs.
+  - SurveyBuilder on its own, without R, says to open the study in
+    SurveyStudio.
+
+- Editing a plan in SurveyBuilder keeps the options its dialog does not
+  show. They were rebuilt from the dialog’s fields alone, so an option
+  declared in R, or a decision method’s matrix and criteria, was dropped
+  when the plan was edited and saved.
+
+- The independent t test, one-way and two-way ANOVA and ANCOVA accept an
+  ordered single-choice question as a group, such as age bands, as
+  Mann-Whitney U and Kruskal-Wallis already did. A test of group
+  differences ignores the order. When ordered groups suggest a trend, a
+  trend test or Spearman’s rho can be more powerful.
 
 - The Desktop and Mobile buttons stay in line. Above the centre preview
   they are 1 group, which moves below the hint as a whole when the
@@ -2294,10 +3640,10 @@ ordered and labelled before and after the arithmetic.
   October GitHub release. The field is written only when `TRUE`, so
   existing files keep their hashes.
 
-- A plan block saved with the `outcome` role, which R accepts beside
-  `dependent`, opens with that variable selected. Regression blocks
-  opened with the first listed variable in its place. The builder reads
-  every role alias R reads, and saves under its own role names.
+- A research question saved with the `outcome` role, which R accepts
+  beside `dependent`, opens with that variable selected. Regression
+  blocks opened with the first listed variable in its place. The builder
+  reads every role alias R reads, and saves under its own role names.
 
 - A mediation block written in R with `x`, `mediator` and `y` opens in
   the plan editor with those variables selected. The editor replaced `x`
@@ -2389,6 +3735,77 @@ ordered and labelled before and after the arithmetic.
   options or the title.
 
 ### SurveyStudio
+
+- The RStudio Addins menu follows SurveyStudio’s 5 stages. Try a demo
+  comes first and opens a chosen demo on the Design screen with its plan
+  and responses. Build a new questionnaire opens SurveyStudio on Design
+  with an empty questionnaire, where it used to open the standalone
+  SurveyBuilder, which
+  [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md)
+  still opens. The other commands are renamed Open a questionnaire,
+  Analyse a saved questionnaire and Insert starter questionnaire. The
+  starter now declares the study, 2 objectives and 2 research questions
+  that each name the objective they serve.
+
+- Each research question on the Report screen’s Interpret tab shows its
+  result, whether an interpretation is written yet (Not written yet, or
+  Written with its number of sentences) and a Write interpretation or
+  Edit button, with a chevron on the right that turns when the card
+  opens. Opening a card puts the cursor in its box. The cards opened
+  from a small triangle and gave no sign of what was done. Result cards
+  on other screens take the same chevron.
+
+- Each Interpret card shows, without a click, the result, the
+  interpretation box and, beside it, how the report reads it, citations
+  included, under the heading How it reads in the report. The result’s
+  table and chart fold under Table and chart. On a narrow screen the
+  reading goes under the box. The Write interpretation and Edit button
+  is gone, since the box is always there.
+
+- Interpretations are saved as they are typed, in R’s user-data folder
+  ([`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html)), and
+  filled in again when the same questionnaire opens, after an edit or an
+  amendment too. They were lost when the page reloaded or Studio closed.
+  They still never go into the questionnaire file. Clear saved
+  interpretations on the Interpret tab removes them, and
+  `options(surveyframe.interp_store_dir = FALSE)` turns saving off. A
+  file that has not been written for a year is removed the next time
+  Studio saves.
+
+- Clear saved interpretations on the Interpret tab empties How it reads
+  in the report with each box. The reading kept the cleared text.
+
+- A box keeps its text and its cursor when the Interpret tab redraws,
+  and a second questionnaire no longer shows the first one’s
+  interpretations.
+
+- The format toolbar’s list button reads “- List”.
+
+- The Report screen’s Configure tab has a Sections choice: Standard,
+  Full or Custom. Standard ticks the sections of a student’s report and
+  is where a new session starts; Full ticks every section; ticking a box
+  by hand moves the choice to Custom. Every box was ticked before.
+
+- The first screen in SurveyStudio’s menu is now called Open
+  Questionnaire, where it was Open Instrument, so the interface uses one
+  word for the questionnaire throughout.
+  `launch_studio(screen = "open")` still opens it.
+
+- The Report screen has a Preview tab, which builds the report inside
+  the screen and says when an option has changed since. A section with
+  nothing to show is switched off on Configure, with the reason beside
+  it, such as “The instrument declares no scales.” Word is the default
+  format when Quarto is installed.
+
+- The source download holds the finished report beside the folder it
+  renders from, and says while it is being built. “Download copy” reads
+  “Download .sframe”.
+
+- Charts are drawn to the width of the screen and redrawn when it
+  changes.
+
+- The report options on Configure show the instrument’s own title and
+  authors from Survey settings. Changing them changes the report only.
 
 - SurveyStudio and the builder share 1 design system. Both apps take
   every colour, size and radius from 1 shared stylesheet of design
@@ -2591,9 +4008,9 @@ ordered and labelled before and after the arithmetic.
   in Design”. A Design save that changes an instrument with a history
   (read from a file, or amended) opens 1 dialog. It shows what the
   change touches (the fields, the scales whose scoring changes, the
-  models and plan blocks), the reason, the tier, a deviation report for
-  a design change, and the version suggested for each tier with the
-  reason, then records the amendment with
+  models and research questions), the reason, the tier, a deviation
+  report for a design change, and the version suggested for each tier
+  with the reason, then records the amendment with
   [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
   saves a new instrument, or cancels. The builder gets the recorded log
   and version back. The Amendments screen says “Edit in Design” in place
@@ -2601,7 +4018,7 @@ ordered and labelled before and after the arithmetic.
   upload is folded under “Import an externally revised version”, which
   opens the same dialog. Its own reason and tier form is gone.
 
-- The sidebar follows the study. Open Instrument comes first, then 5
+- The sidebar follows the study. Open Questionnaire comes first, then 5
   groups under headings: Build (Design, Plan, Preview), Collect
   (Collect, Responses), Analyse (Quality, Explore, Reliability,
   Analyse), Report, and Record (References, Amendments). Plan opens
@@ -2676,16 +4093,13 @@ ordered and labelled before and after the arithmetic.
   hypotheses, the method in plain words with its reference, the
   variables, the significance level and the decision rule, the
   preregistration fields the study declares, with the significance level
-  where a plan block sets alpha, the models, the amendments or “None”,
-  the references, and “To complete before submission”, a prompt and a
-  blank line for each of those fields the study leaves empty (exclusion
-  rules, stopping rule, primary outcomes, secondary outcomes,
-  multiplicity, contingency decisions and the significance level).
-  Quarto writes it as HTML, PDF, Word or OpenDocument from its own
-  template, `plan.qmd`, and the built-in engine writes the same content
-  as plain HTML. Results rows (the results record, the responses hash
-  and the analysis seed) are no longer printed with no data. A report
-  source folder (`format = "qmd"`) with no data is as before.
+  where a research question sets alpha, the models, the amendments or
+  “None”, and the references. Quarto writes it as HTML, PDF, Word or
+  OpenDocument from its own template, `plan.qmd`, and the built-in
+  engine writes the same content as plain HTML. Results rows (the
+  results record, the responses hash and the analysis seed) are no
+  longer printed with no data. A report source folder (`format = "qmd"`)
+  with no data is as before.
 
 - Each stage names the next. At the console,
   [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md),
@@ -2720,7 +4134,7 @@ ordered and labelled before and after the arithmetic.
   Plan, in SurveyStudio and on its own, after the stages Design, Plan,
   Preview and Collect.
 
-- The Open Instrument screen says where the instrument came from. It
+- The Open Questionnaire screen says where the instrument came from. It
   reads “Loaded from R”, “File checked: hash verified” or “Saved from
   Design: hash verified”, or names the failed check. A Design save
   showed “Not verified”, though its hash was checked. The screen no
@@ -2732,7 +4146,7 @@ ordered and labelled before and after the arithmetic.
   rested on both looked selected. Hover is now a lighter tint.
 
 - Every empty SurveyStudio screen names the next stage. With no
-  instrument, each screen past Design and Open Instrument links to
+  instrument, each screen past Design and Open Questionnaire links to
   those 2. With no responses, Quality, Reliability and the Dashboard
   link to Collect and Responses. Preview with no questions sent you to
   [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md)
@@ -2840,7 +4254,7 @@ ordered and labelled before and after the arithmetic.
   for a role’s maximum on the Plan screens and the builder’s counts of
   scales, constructs, paths, research questions and report sections.
 
-- Open Instrument’s status comes from
+- Open Questionnaire’s status comes from
   [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
   run on the open instrument. It read the stored `meta$validated`, so
   the valid `two_group` demo showed “Draft” and “Status: fix in Design”
@@ -2850,9 +4264,9 @@ ordered and labelled before and after the arithmetic.
   sidebar says “No instrument open”, where it said “Draft needs fixes”.
 
 - With no instrument open, the 9 screens from Collect to Amendments
-  offer Open Instrument as the filled primary button and Design as the
-  secondary one beside it, where both were outlined and neither stood
-  out as the next step.
+  offer Open Questionnaire as the filled primary button and Design as
+  the secondary one beside it, where both were outlined and neither
+  stood out as the next step.
 
 - With an instrument open and no responses, Quality, Reliability and the
   Dashboard offer Collect as the filled primary button and Responses as
@@ -2882,7 +4296,7 @@ ordered and labelled before and after the arithmetic.
 - An open instrument that passes validation is labelled “Valid” in the
   sidebar, where it read “Draft ready”.
 
-- Open Instrument names the file you chose when it does not open, not
+- Open Questionnaire names the file you chose when it does not open, not
   the temporary copy SurveyStudio reads, and tells a file that is not an
   instrument, such as a .png, from a `.sframe` whose integrity check
   fails. Both read “Integrity check failed”.
@@ -2902,7 +4316,55 @@ ordered and labelled before and after the arithmetic.
 - A link inside running text is underlined, as WCAG 1.4.1 asks (axe
   `link-in-text-block` on Design).
 
+- The Preview screen is gone, and Design’s canvas has a Try it mode in
+  its place. Try it runs the whole survey, working, from the edits made
+  in Design, saved or not, with collection switched off, at the page of
+  the question selected. Preview showed only the last version saved to
+  Studio, so a limit typed in Design did not apply there until it was
+  saved. Edit draws the selected question beside its editor as before.
+  Share this survey moved to Design’s head.
+  `launch_studio(screen = "preview")`,
+  `preview_survey(where = "studio")` and old `#preview` links open
+  Design in Try it.
+
+- The Report screen’s Preview tab is called Report preview, so Preview
+  names only one thing.
+
+- The References screen shows each work’s key in a Cite as column, as
+  `[@field_2018]`, for the works cited automatically as well as the ones
+  added, and says how to cite one in an interpretation, the study or a
+  research question. Remove a reference searches key, author and year as
+  you type, and says when nothing has been added, since the works cited
+  automatically cannot be removed. It was an empty list with no keys
+  shown.
+
+- The References screen’s Add button names where the work goes, from
+  Where is this source used?: Add to the questionnaire, Add to
+  Hypotheses: RQ3, or Add to 2 places. It read Add from BibTeX. The
+  Survey Builder’s own button reads Add references.
+
+- A result table’s note wraps at the table’s width and starts with
+  *Note.*, as in the reports. It ran across the whole card.
+
+- Explore’s filters leave out date questions, which were offered as a
+  list of dates, show a long question clipped with its full wording on
+  hover, name the submission range Submitted where it read submitted_at,
+  and say which questions become filters. The questionnaire summary
+  names the layout, pages of questions or one question at a time, where
+  it read “Mode: standard”.
+
 ### Demos
+
+- A demo for data collected elsewhere:
+  `sframe_demo("collected_elsewhere")` reads the 2,800 responses of
+  [`psych::bfi`](https://rdrr.io/pkg/psych/man/bfi.html) (Revelle)
+  through
+  [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
+  with the 25 public-domain IPIP Big Five items (Goldberg, 1999) as its
+  instrument. The responses load from psych when the demo opens, so none
+  ship with surveyframe, and psych must be installed. Its Cronbach’s
+  alpha and 5-factor solution agree with psych’s on the same complete
+  cases.
 
 - The Likert answers of 7 demos are simulated to the shape of published
   data, so their charts and tables look like a real survey’s:
@@ -3123,6 +4585,28 @@ ordered and labelled before and after the arithmetic.
 - The reference results shipped with 6 demos are regenerated for the
   changes above: `first_survey`, `instrument_revision`, `verification`,
   `branching`, `conversational_branching` and `multi_response`.
+
+### Bug fixes
+
+- Text from a `.sframe` file no longer runs in a reader’s or
+  respondent’s browser. A Markdown field makes a link only to an http,
+  https or mailto address, an anchor or a relative address, in the
+  built-in and the Quarto engine alike. A `vbscript:` or `data:` link,
+  or a `javascript:` link written through a reference definition or an
+  HTML entity, used to pass. The welcome intro on a
+  [`run_survey()`](https://surveyframe.org/reference/run_survey.md) page
+  is shown as plain text, as the exported survey shows it, where it was
+  inserted as HTML. The thank-you redirect is followed only to an http
+  or https address, on both survey pages and in SurveyBuilder’s copy of
+  the exported survey.
+- SurveyBuilder no longer gives a new numeric question a hidden range of
+  0 to 100, which refused any answer above 100, and a numeric question’s
+  range is now set on purpose as its lowest and highest accepted value
+  (`slider_min` and `slider_max`), checked by
+  [`sframe_item()`](https://surveyframe.org/reference/sframe_item.md),
+  stated in the codebook and the plan, and flagged by
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  and the Check screen when an answer lies outside it.
 
 ## surveyframe 0.4.2
 

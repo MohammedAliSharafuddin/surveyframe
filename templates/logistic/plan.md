@@ -8,22 +8,24 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Will they come back?
+**Questionnaire:** Will they come back?
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`f8d89092bd31f0906c2272af6b8eaaed6c9942191b8c19d8ec1ae352836027c9`
+`86076e2fa86484e41d4b012f87709fcb46423797eebac162c2a43585c52ed09a`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
@@ -32,19 +34,21 @@ https://surveyframe.org/verify or with read_sframe() in R.
 service predicts that customers return, how satisfied they are and which
 offer they prefer.
 
-**Research problem:** A provider wants to know whether customers who use
-a service more are the ones who come back.
+**Research problem:** A training provider wants to know whether
+customers who use its services more are the ones who come back.
 
 | Objective | Research questions |
 |----|----|
-| O1: Test whether use predicts returning. | RQ1 (Does using the service more predict returning?) |
-| O2: Test whether use predicts satisfaction and the offer preferred. | RQ2 (Does attending more sessions predict a higher satisfaction rating?); RQ3 (Does attending more sessions predict which session type an attendee prefers?) |
+| O1: Test whether use predicts returning. | RQ 1: Does using the service more predict returning? |
+| O2: Test whether use predicts satisfaction. | RQ 2: Does using the service more predict a higher satisfaction rating? |
+| O3: Test whether use predicts the offer a customer prefers. | RQ 3: Does using the service more predict which offer a customer values most? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
 .table}
 
-**Population:** Customers who used the service in the last year
+**Population:** Customers of a training provider who used its services
+in the last 12 months
 
 **Sampling method:** simple random
 
@@ -66,10 +70,10 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  How many times did you use the service this year? (Number,
-    required).
-2.  Will you use the service again next year? (Single choice, required).
-    Options: No, Yes.
+1.  How many times did you use the service in the last 12 months?
+    (Number, required). Accepted values 0 to 52.
+2.  Will you use the service again in the next 12 months? (Single
+    choice, required). Options: No, Yes.
 3.  I was satisfied with the service. (Rating scale, required). Options:
     Strongly disagree, Disagree, Neither agree nor disagree, Agree,
     Strongly agree.
@@ -78,11 +82,11 @@ The questions in the order respondents see them.
 
 ## Scales and scoring
 
-The instrument declares no scales.
+The questionnaire has no scales.
 
 ## Pre-declared analysis plan
 
-### RQ1: Does using the service more predict returning?
+### RQ 1: Does using the service more predict returning?
 
 **Null hypothesis (H0):** Use does not change the odds of returning.
 
@@ -93,13 +97,15 @@ coefficient, and report its odds ratio with a 95% confidence interval.
 
 **Method:** Binary logistic regression
 
-**Variables:** sessions_attended, will_return
+**Variables:** How many times did you use the service in the last 12
+months? (sessions_attended); Will you use the service again in the next
+12 months? (will_return)
 
 **Significance level:** alpha = .05, the package default
 
 **Method reference:** (Hosmer et al., 2013)
 
-### RQ2: Does attending more sessions predict a higher satisfaction rating?
+### RQ 2: Does using the service more predict a higher satisfaction rating?
 
 **Null hypothesis (H0):** Use does not change the odds of a higher
 satisfaction rating.
@@ -112,13 +118,15 @@ coefficient, and report its odds ratio with a 95% confidence interval.
 
 **Method:** Ordinal logistic regression
 
-**Variables:** sessions_attended, satisfaction
+**Variables:** How many times did you use the service in the last 12
+months? (sessions_attended); I was satisfied with the service.
+(satisfaction)
 
 **Significance level:** alpha = .05, the package default
 
 **Method reference:** (Hosmer et al., 2013)
 
-### RQ3: Does attending more sessions predict which session type an attendee prefers?
+### RQ 3: Does using the service more predict which offer a customer values most?
 
 **Null hypothesis (H0):** Use does not change which offer is preferred.
 
@@ -129,7 +137,9 @@ has p \< .05.
 
 **Method:** Multinomial logistic regression
 
-**Variables:** sessions_attended, preferred_session_type
+**Variables:** How many times did you use the service in the last 12
+months? (sessions_attended); Which of our offers do you value most?
+(preferred_session_type)
 
 **Significance level:** alpha = .05, the package default
 
@@ -137,7 +147,7 @@ has p \< .05.
 
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -147,40 +157,4 @@ None. This is the instrument as first planned.
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe

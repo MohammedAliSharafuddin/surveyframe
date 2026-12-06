@@ -11,9 +11,11 @@ report draws without naming a helper:
 
 - `plot(sframe_reliability_results(...))` draws one report.
 
-- `plot(results)` draws each block of an analysis that has a chart.
+- `plot(results)` draws each research question of an analysis that has a
+  chart.
 
-- `plot(results, which = "RQ1")` selects one block by its ID.
+- `plot(results, which = "RQ1")` selects one research question by its
+  ID.
 
 This is the shortest route, and it is the one to reach for first.
 
@@ -47,11 +49,13 @@ comes back.
 
   - [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md)
 
-- **One block's result, giving 1 plot:**
+- **One research question's result, giving 1 plot:**
 
   - [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md)
 
   - [`sframe_plot_paired_comparison()`](https://surveyframe.org/reference/sframe_plot_paired_comparison.md)
+
+  - [`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md)
 
   - [`sframe_plot_decision_ranking()`](https://surveyframe.org/reference/sframe_plot_decision_ranking.md)
 
@@ -97,7 +101,9 @@ Other Chart functions:
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md),
 [`sframe_plot_efa_loadings()`](https://surveyframe.org/reference/sframe_plot_efa_loadings.md),
 [`sframe_plot_efa_scree()`](https://surveyframe.org/reference/sframe_plot_efa_scree.md),
+[`sframe_plot_electre_graph()`](https://surveyframe.org/reference/sframe_plot_electre_graph.md),
 [`sframe_plot_group_comparison()`](https://surveyframe.org/reference/sframe_plot_group_comparison.md),
+[`sframe_plot_interaction()`](https://surveyframe.org/reference/sframe_plot_interaction.md),
 [`sframe_plot_likert_matrix()`](https://surveyframe.org/reference/sframe_plot_likert_matrix.md),
 [`sframe_plot_likert_scale()`](https://surveyframe.org/reference/sframe_plot_likert_scale.md),
 [`sframe_plot_missingness()`](https://surveyframe.org/reference/sframe_plot_missingness.md),

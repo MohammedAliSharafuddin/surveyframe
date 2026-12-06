@@ -1,6 +1,6 @@
-# Pre-analysis plan: Rate each session
+# Pre-analysis plan: Rate each part of the course
 
-# Pre-analysis plan: Rate each session
+# Pre-analysis plan: Rate each part of the course
 
 Author
 
@@ -8,22 +8,24 @@ Demo author
 
 Rendered
 
-5 December 2026
+6 December 2026
 
-**Instrument:** Rate each session
+**Questionnaire:** Rate each part of the course
 
-**Authors:** Demo author
+**Author:** Demo author
 
 **Version:** 1.0.0
 
-**Date:** 5 December 2026
+**Date:** 6 December 2026
 
-**Instrument hash (SHA-256):**
+**Questionnaire hash (SHA-256):**
 
-`a734607031472c4c69ef59d847796ce3bc89cf9f06bd73acbff447ff6ab16f77`
+`c156368d2429f18088b517265bef0ed89f04a598e0bc4c6bf9a1d34dfff9c869`
 
-The hash identifies the instrument file this plan describes. Anyone can
-check that a .sframe file is the one planned by opening it at
+This plan was written by Demo author using surveyframe (Sharafuddin,
+2026) in R (R Core Team, 2026). It describes the questionnaire file with
+the SHA-256 hash above: a .sframe file with this hash holds exactly
+these questions, scales and planned analyses, and can be checked at
 https://surveyframe.org/verify or with read_sframe() in R.
 
 ## Study
@@ -37,8 +39,9 @@ and to know whether students who took it online judged it differently.
 
 | Objective | Research questions |
 |----|----|
-| O1: Describe how each part of the course was rated. | RQ1 (How was each part of the course rated?); RQ2 (How were ratings of the lectures distributed?) |
-| O2: Compare ratings between in-person and online students. | RQ3 (Did in-person and online students rate the lectures differently?) |
+| O1: Describe how each part of the course was rated. | RQ 1: How was each part of the course rated? RQ 2: How were ratings of the lectures distributed? |
+| O2: Compare ratings between in-person and online students. | RQ 3: Did in-person and online students rate the lectures differently? |
+| O3: Screen the answers for speeding, straight-lining, missing answers and repeated submissions, and set aside those the plan excludes. | RQ 4: Which respondents does the plan exclude, and why? |
 
 **Table 1**  
 *Objectives and the research questions that serve them* {.caption-top
@@ -52,7 +55,7 @@ and to know whether students who took it online judged it differently.
 
 ## Participant information
 
-**Welcome title:** Rate each session
+**Welcome title:** Rate each part of the course
 
 **Introduction:** Thank you for taking part. This survey takes a few
 minutes.
@@ -66,31 +69,37 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  How would you rate each part of the course? (Grid of rating scales,
-    required). Options: Poor, Fair, Good, Very good, Excellent.
-2.  How did you take the course? (Single choice). Options: In person,
+1.  How would you rate each part of the course? (Grid of rating scales).
+    Options: Poor, Fair, Good, Very good, Excellent.
+2.  To show you are reading each question, please choose Good. (Rating
+    scale). Options: Poor, Fair, Good, Very good, Excellent.
+3.  How did you take the course? (Single choice). Options: In person,
     Online.
 
 ## Scales and scoring
 
-The instrument declares no scales.
+The questionnaire has no scales.
 
 ## Pre-declared analysis plan
 
-### RQ1: How was each part of the course rated?
+### RQ 1: How was each part of the course rated?
 
 **Method:** Descriptive statistics
 
-**Variables:** session\_\_Lectures, session\_\_Seminars,
-session\_\_Assessment, session\_\_Reading materials
+**Variables:** How would you rate each part of the course? Lectures
+(session\_\_Lectures); How would you rate each part of the course?
+Seminars (session\_\_Seminars); How would you rate each part of the
+course? Assessment (session\_\_Assessment); How would you rate each part
+of the course? Reading materials (session\_\_Reading materials)
 
-### RQ2: How were ratings of the lectures distributed?
+### RQ 2: How were ratings of the lectures distributed?
 
 **Method:** Frequencies and percentages
 
-**Variables:** session\_\_Lectures
+**Variables:** How would you rate each part of the course? Lectures
+(session\_\_Lectures)
 
-### RQ3: Did in-person and online students rate the lectures differently?
+### RQ 3: Did in-person and online students rate the lectures differently?
 
 **Null hypothesis (H0):** The rating of the lectures does not depend on
 how the course was taken.
@@ -103,11 +112,32 @@ size with its 95% confidence interval.
 
 **Method:** Cross-tabulation
 
-**Variables:** format, session\_\_Lectures
+**Variables:** How did you take the course? (format); How would you rate
+each part of the course? Lectures (session\_\_Lectures)
+
+### RQ 4: Which respondents does the plan exclude, and why?
+
+**Planned decision rule:** Exclude a respondent who took less than a
+third of the median time, gave the same answer to every item of a scale
+or grid of 4 or more items, left more than 20% of the questions shown
+unanswered, or sent an earlier respondent’s answers again within an hour
+(the later copy). A failed attention check is reported and excludes no
+one on its own.
+
+**Method:** Response quality checks
+
+## Preregistration
+
+**Exclusion rules:** Exclude a respondent who took less than a third of
+the median time, gave the same answer to every item of a scale or grid
+of 4 or more items, left more than 20% of the questions shown
+unanswered, or sent an earlier respondent’s answers again within an hour
+(the later copy). A failed attention check is reported and excludes no
+one on its own.
 
 ## Amendments
 
-None. This is the instrument as first planned.
+None. This is the questionnaire as first planned.
 
 ## References
 
@@ -115,40 +145,4 @@ None. This is the instrument as first planned.
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
   Questionnaire Studies* (Version 0.4.3) \[Computer software\].
-  https://github.com/MohammedAliSharafuddin/surveyframe
-
-## To complete before submission
-
-A preregistration also asks for these. Write each answer on its line
-before you submit the plan, or add it to the instrument’s study.
-
-**Exclusion rules:** which responses will be excluded, and why.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Stopping rule:** when data collection ends: a date, a sample size or
-another rule.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Primary outcomes:** the outcomes that answer the main question.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Secondary outcomes:** the secondary outcomes.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Multiplicity:** how the tests are corrected for being run together, if
-at all.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Contingency decisions:** what you will do if an assumption fails or
-the planned sample is not reached.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
-**Significance level:** the alpha each test is judged against.
-
-\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+  https://doi.org/10.32614/CRAN.package.surveyframe
