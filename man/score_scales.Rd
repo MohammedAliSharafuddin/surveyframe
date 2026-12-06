@@ -47,6 +47,14 @@ reversed on the run's ends (1 + 5 - x). A set with 2 equally long runs,
 such as 1, 2, 4, 5, has no clear run, and its scale is refused with an
 error. \code{\link[=validate_sframe]{validate_sframe()}} notes such a choice set. Before 0.4.3 every numeric code was a score, so the reversal
 point moved to 1 + 99 and a 99 entered the mean.
+
+A code declared in a scale's choices is scored as a value. Leave
+non-substantive answers out of the scale's choices, or treat them as
+missing before scoring. \code{\link[=sframe_quality_results]{sframe_quality_results()}} and the Check screen
+name each scale whose choices carry one, by its label, compared without
+regard to case: "Don't know", "Do not know", "Prefer not to say",
+"Prefer not to answer", "Rather not say", "Not applicable", "N/A",
+"Refused", "No opinion", "Can't say" and "Cannot say".
 }
 
 \examples{

@@ -1,0 +1,60 @@
+---
+title: "Cochran's Q"
+description: "When to use the Cochran's Q in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Cochran's Q
+
+**When do I use the Cochran's Q?** Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran's Q.
+
+## Is it the right test?
+
+Check the path on the [chart for difference between groups or conditions](../docs/methods/choose-a-method.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the Cochran's Q planned.](../../docs/methods/cochran_q.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ2",
+  research_question = "Do the sessions differ in how often they were chosen?",
+  method = "cochran_q",
+  roles = list(measures = list("sessions_chosen__keynote", "sessions_chosen__workshop",     "sessions_chosen__panel", "sessions_chosen__poster", "sessions_chosen__social"))
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for Cochran's Q test. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `multi_response` demo, in APA 7 style:
+
+> Cochran's *Q*(4, *N* = 60) = 37.05, *p* \< .001 (demonstration data)
+
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the Cochran's Q?</h3>
+
+In APA 7 style, for example: Cochran's *Q*(4, *N* = 60) = 37.05, *p* \< .001.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Cochran's Q?","acceptedAnswer":{"@type":"Answer","text":"Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran's Q."}},{"@type":"Question","name":"How do I report the Cochran's Q?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Cochran's Q(4, N = 60) = 37.05, p < .001."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Cochran's Q","about":"Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran's Q.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

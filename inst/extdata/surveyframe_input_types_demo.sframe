@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "b0921232848000673155b79ba0a02e0a7c92626078803dc1a5f19e24af88413d",
+    "value": "3e7656df23f5a4f2906c4b957825770d1668f1d75961f76983394d86cf28154e",
     "canonical": "rfc8785"
   },
   "version": "0.3.0",
@@ -139,7 +139,7 @@
     },
     {
       "id": "service_matrix",
-      "label": "Please rate the following service aspects.",
+      "label": "How far do you agree that each part of the service was good?",
       "type": "matrix",
       "required": true,
       "choice_set": "agree5",
@@ -195,7 +195,7 @@
     },
     {
       "id": "overall_rating",
-      "label": "Overall experience rating",
+      "label": "Overall, how would you rate your visit?",
       "type": "rating",
       "required": true,
       "reverse": false,
@@ -343,7 +343,7 @@
   ],
   "analysis_plan": [
     {
-      "id": "rq_digital_bi",
+      "id": "RQ1",
       "research_question": "Is digital experience associated with behavioural intention?",
       "family": "association",
       "method": "correlation_pearson",
@@ -370,7 +370,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_visit_rating",
+      "id": "RQ2",
       "research_question": "Do first-time and repeat visitors differ in overall rating?",
       "family": "group_comparison",
       "method": "mann_whitney",
@@ -397,7 +397,7 @@
       "objective": "O3"
     },
     {
-      "id": "rq_freq",
+      "id": "RQ3",
       "research_question": "What is the distribution of visit purposes in the sample?",
       "variables": "visit_purpose",
       "test": "frequency",
@@ -415,7 +415,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_desc",
+      "id": "RQ4",
       "research_question": "What are the central tendency and spread of all Likert and rating items?",
       "variables": ["digital_ease", "digital_trust", "digital_confusion", "recommend", "reuse", "overall_rating"],
       "test": "descriptives",
@@ -433,7 +433,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_missing",
+      "id": "RQ5",
       "research_question": "What is the pattern of missing responses across items?",
       "variables": ["digital_ease", "digital_trust", "digital_confusion", "recommend", "reuse", "overall_rating", "nights_stayed"],
       "test": "missing_data",
@@ -451,7 +451,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_quality",
+      "id": "RQ6",
       "research_question": "Do respondents meet attention check and data quality thresholds?",
       "test": "quality",
       "method": "quality",
@@ -468,7 +468,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_scale_desc",
+      "id": "RQ7",
       "research_question": "What are the mean, SD, and range of each composite scale?",
       "test": "scale_descriptives",
       "method": "scale_descriptives",
@@ -485,7 +485,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_alpha",
+      "id": "RQ8",
       "research_question": "What is the Cronbach alpha internal consistency of each scale?",
       "test": "reliability_alpha",
       "method": "reliability_alpha",
@@ -502,7 +502,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_omega",
+      "id": "RQ9",
       "research_question": "What is the McDonald omega reliability of each scale?",
       "test": "reliability_omega",
       "method": "reliability_omega",
@@ -519,7 +519,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_item_diag",
+      "id": "RQ10",
       "research_question": "Which items show low item-total correlations or reduce alpha on removal?",
       "test": "item_diagnostics",
       "method": "item_diagnostics",
@@ -536,7 +536,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_efa_ready",
+      "id": "RQ11",
       "research_question": "Does the inter-item correlation matrix support exploratory factor analysis?",
       "variables": ["digital_ease", "digital_trust", "digital_confusion", "recommend", "reuse"],
       "test": "efa_readiness",
@@ -554,7 +554,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_efa_sol",
+      "id": "RQ12",
       "research_question": "How many factors emerge from digital experience and behavioural intention items?",
       "variables": ["digital_ease", "digital_trust", "digital_confusion", "recommend", "reuse"],
       "test": "efa_solution",
@@ -574,7 +574,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_cfa_syntax",
+      "id": "RQ13",
       "research_question": "What is the lavaan CFA syntax for the two-factor measurement model?",
       "test": "cfa_lavaan_syntax",
       "method": "cfa_lavaan_syntax",
@@ -595,7 +595,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_sem_syntax",
+      "id": "RQ14",
       "research_question": "What is the CB-SEM lavaan syntax for digital experience predicting behavioural intention?",
       "test": "sem_lavaan_syntax",
       "method": "sem_lavaan_syntax",
@@ -617,10 +617,10 @@
         "null": "The declared model reproduces the observed covariances.",
         "alternative": "The declared model does not reproduce the observed covariances."
       },
-      "objective": "O1"
+      "objective": "O2"
     },
     {
-      "id": "rq_pls_syntax",
+      "id": "RQ15",
       "research_question": "What is the PLS-SEM seminr syntax for the structural model?",
       "test": "seminr_syntax",
       "method": "seminr_syntax",
@@ -638,10 +638,10 @@
       "reporting_references": [],
       "status": "valid_plan",
       "requires_data": false,
-      "objective": "O1"
+      "objective": "O2"
     },
     {
-      "id": "rq_chisq",
+      "id": "RQ16",
       "research_question": "Is visitor type associated with attention check response level?",
       "variables": ["visit_type", "attention"],
       "test": "chi_square",
@@ -660,10 +660,10 @@
         "null": "Visitor type and the attention check response are not associated.",
         "alternative": "Visitor type and the attention check response are associated."
       },
-      "objective": "O3"
+      "objective": "O1"
     },
     {
-      "id": "rq_crosstab",
+      "id": "RQ17",
       "research_question": "Is visit purpose associated with follow-up permission?",
       "variables": ["visit_purpose", "follow_up_permission"],
       "test": "crosstab",
@@ -681,7 +681,7 @@
       "objective": "O1"
     },
     {
-      "id": "rq_fisher",
+      "id": "RQ18",
       "research_question": "Is there an association between visitor type and follow-up permission?",
       "variables": ["visit_type", "follow_up_permission"],
       "test": "fisher_exact",
@@ -703,7 +703,7 @@
       "objective": "O3"
     },
     {
-      "id": "rq_ttest_ind",
+      "id": "RQ19",
       "research_question": "Do first-time and repeat visitors differ in mean digital experience?",
       "variables": ["visit_type", "digital_experience"],
       "test": "t_test_ind",
@@ -722,10 +722,10 @@
         "null": "Mean digital experience does not differ between first-time and repeat visitors.",
         "alternative": "Mean digital experience differs between first-time and repeat visitors."
       },
-      "objective": "O2"
+      "objective": "O3"
     },
     {
-      "id": "rq_ttest_pair",
+      "id": "RQ20",
       "research_question": "Do respondents rate recommend and reuse items differently?",
       "variables": ["recommend", "reuse"],
       "test": "t_test_pair",
@@ -744,10 +744,10 @@
         "null": "Respondents rate the recommend and reuse items the same.",
         "alternative": "Respondents rate the recommend and reuse items differently."
       },
-      "objective": "O3"
+      "objective": "O1"
     },
     {
-      "id": "rq_wilcoxon",
+      "id": "RQ21",
       "research_question": "Is there a significant distributional difference between digital ease and digital trust ratings?",
       "variables": ["digital_ease", "digital_trust"],
       "test": "wilcoxon_pair",
@@ -766,10 +766,10 @@
         "null": "Respondents rate digital ease and digital trust the same.",
         "alternative": "Respondents rate digital ease and digital trust differently."
       },
-      "objective": "O2"
+      "objective": "O1"
     },
     {
-      "id": "rq_kruskal",
+      "id": "RQ22",
       "research_question": "Does overall rating differ across visit purposes?",
       "variables": ["visit_purpose", "overall_rating"],
       "test": "kruskal_wallis",
@@ -788,10 +788,10 @@
         "null": "Overall rating is the same across the visit purposes.",
         "alternative": "Overall rating differs for at least 1 of the visit purposes."
       },
-      "objective": "O3"
+      "objective": "O4"
     },
     {
-      "id": "rq_anova1",
+      "id": "RQ23",
       "research_question": "Does mean digital experience differ across visit purposes?",
       "variables": ["visit_purpose", "digital_experience"],
       "test": "anova_one",
@@ -810,10 +810,10 @@
         "null": "Mean digital experience is the same across the visit purposes.",
         "alternative": "Mean digital experience differs for at least 1 of the visit purposes."
       },
-      "objective": "O2"
+      "objective": "O4"
     },
     {
-      "id": "rq_anova2",
+      "id": "RQ24",
       "research_question": "Do visitor type and visit purpose interact in predicting overall rating?",
       "test": "anova_two",
       "method": "anova_two",
@@ -841,10 +841,10 @@
         "null": "Visitor type and visit purpose do not interact in overall rating.",
         "alternative": "Visitor type and visit purpose interact in overall rating."
       },
-      "objective": "O3"
+      "objective": "O4"
     },
     {
-      "id": "rq_ancova",
+      "id": "RQ25",
       "research_question": "Do visitor types differ in overall rating after controlling for nights stayed?",
       "test": "ancova",
       "method": "ancova",
@@ -875,7 +875,7 @@
       "objective": "O3"
     },
     {
-      "id": "rq_rep_anova",
+      "id": "RQ26",
       "research_question": "Do mean ratings differ across the three digital experience items within respondents?",
       "variables": ["digital_ease", "digital_trust", "digital_confusion"],
       "test": "repeated_anova",
@@ -894,10 +894,10 @@
         "null": "Respondents rate the 3 digital experience items the same.",
         "alternative": "Respondents rate the 3 digital experience items differently."
       },
-      "objective": "O2"
+      "objective": "O1"
     },
     {
-      "id": "rq_friedman",
+      "id": "RQ27",
       "research_question": "Do ordinal ratings differ across the three digital experience items within respondents?",
       "variables": ["digital_ease", "digital_trust", "digital_confusion"],
       "test": "friedman",
@@ -916,10 +916,10 @@
         "null": "Respondents rate the 3 digital experience items, on ranks, the same.",
         "alternative": "Respondents rate the 3 digital experience items, on ranks, differently."
       },
-      "objective": "O2"
+      "objective": "O1"
     },
     {
-      "id": "rq_spearman",
+      "id": "RQ28",
       "research_question": "Are digital experience perceptions associated with overall rating?",
       "variables": ["digital_experience", "overall_rating"],
       "test": "correlation_spearman",
@@ -941,7 +941,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_kendall",
+      "id": "RQ29",
       "research_question": "Is nights stayed associated with overall rating?",
       "variables": ["nights_stayed", "overall_rating"],
       "test": "correlation_kendall",
@@ -960,10 +960,10 @@
         "null": "Nights stayed and overall rating are not associated.",
         "alternative": "Nights stayed and overall rating are associated."
       },
-      "objective": "O3"
+      "objective": "O2"
     },
     {
-      "id": "rq_partial",
+      "id": "RQ30",
       "research_question": "Is digital experience associated with behavioural intention after controlling for overall rating?",
       "test": "partial_correlation",
       "method": "partial_correlation",
@@ -994,7 +994,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_reg_lin",
+      "id": "RQ31",
       "research_question": "Do digital experience and nights stayed predict overall rating?",
       "variables": ["digital_experience", "nights_stayed", "overall_rating"],
       "test": "regression_linear",
@@ -1016,7 +1016,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_logit_bin",
+      "id": "RQ32",
       "research_question": "Do digital experience and overall rating predict follow-up permission?",
       "variables": ["digital_experience", "overall_rating", "follow_up_permission"],
       "test": "regression_logistic_binary",
@@ -1038,7 +1038,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_logit_ord",
+      "id": "RQ33",
       "research_question": "Do digital experience and nights stayed predict ordered overall rating?",
       "variables": ["digital_experience", "nights_stayed", "overall_rating"],
       "test": "regression_logistic_ordinal",
@@ -1068,7 +1068,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_logit_mult",
+      "id": "RQ34",
       "research_question": "Do digital experience and overall rating predict visit purpose category?",
       "variables": ["digital_experience", "overall_rating", "visit_purpose"],
       "test": "regression_logistic_multinomial",
@@ -1095,11 +1095,11 @@
         "null": "Digital experience and overall rating do not predict the visit purpose.",
         "alternative": "Digital experience and overall rating predict the visit purpose."
       },
-      "objective": "O2"
+      "objective": "O4"
     },
     {
-      "id": "rq_moderation",
-      "research_question": "Does visitor type moderate the relationship between digital experience and overall rating?",
+      "id": "RQ35",
+      "research_question": "Does behavioural intention change the link between digital experience and overall rating?",
       "test": "moderation",
       "method": "moderation",
       "alpha": 0.05,
@@ -1129,7 +1129,7 @@
       "objective": "O2"
     },
     {
-      "id": "rq_mediation",
+      "id": "RQ36",
       "research_question": "Does overall rating mediate the path from digital experience to behavioural intention?",
       "test": "mediation",
       "method": "mediation",
@@ -1163,7 +1163,7 @@
   "models": [
     {
       "id": "input_types_cfa",
-      "label": "input_types_cfa",
+      "label": "Measurement model of digital experience and intention",
       "type": "cfa",
       "engine": "lavaan",
       "measurement": {
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "input_types_sem",
-      "label": "input_types_sem",
+      "label": "Digital experience to intention",
       "type": "cb_sem",
       "engine": "lavaan",
       "measurement": {
@@ -1220,7 +1220,7 @@
     },
     {
       "id": "input_types_pls",
-      "label": "input_types_pls",
+      "label": "The same path, as PLS-SEM syntax",
       "type": "pls_sem",
       "engine": "seminr",
       "measurement": {
@@ -1255,11 +1255,11 @@
     "theme": "#1f6f78",
     "submit_label": "Submit response",
     "welcome": {
-      "title": "surveyframe Input Types Demo",
-      "intro_text": "This demo instrument covers the main input types supported by surveyframe. It is intended for testing the builder, studio, dashboard, and vignettes.",
-      "consent_text": "I understand that this is simulated demonstration data.",
+      "title": "Visitor experience survey",
+      "intro_text": "Thank you for taking part. We are asking visitors about the information they used before their visit and how they rate the visit. The survey takes about 10 minutes.",
+      "consent_text": "I agree to take part, and for my answers to be used for this study.",
       "consent_required": true,
-      "start_label": "Start demo"
+      "start_label": "Start"
     },
     "thankyou": {
       "message": "Thank you for completing the input-types demo.",
@@ -1282,11 +1282,15 @@
       },
       {
         "id": "O2",
-        "text": "Relate digital experience to overall rating and behavioural intention."
+        "text": "Relate digital experience and length of stay to how visitors rate the visit and what they intend to do next."
       },
       {
         "id": "O3",
-        "text": "Compare first-time and repeat visitors, and visits made for different purposes."
+        "text": "Compare first-time and repeat visitors."
+      },
+      {
+        "id": "O4",
+        "text": "Compare visits made for different purposes."
       }
     ],
     "sampling": {

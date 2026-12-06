@@ -46,7 +46,7 @@ sframe_method_words <- function(method) {
     efa_solution = "Exploratory factor analysis", cfa_lavaan_syntax = "Confirmatory factor analysis (lavaan syntax)",
     sem_lavaan_syntax = "Structural equation model (lavaan syntax)",
     seminr_syntax = "PLS structural equation model (seminr syntax)",
-    pls_sem = "PLS structural equation model", mediation = "Mediation analysis",
+    pls_sem = "PLS structural equation model (seminr syntax)", mediation = "Mediation analysis",
     moderation = "Moderation analysis", term_freq = "Word frequencies",
     ngram_freq = "Phrase frequencies", term_context = "Words in context",
     co_occurrence = "Word co-occurrence", co_occurrence_network = "Word co-occurrence network",
@@ -72,8 +72,16 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   # so a [@key] in any text resolves to (Author, Year) and the list at the
   # end holds every work the plan relies on.
   ref_index <- sframe_reference_index(instrument, references)
-  for (k in sframe_plan_method_keys(instrument)) {
+  for (k in c(sframe_plan_method_keys(instrument), "r_core", "surveyframe")) {
     if (is.null(ref_index[[k]])) ref_index[[k]] <- sframe_builtin_reference(k)
+  }
+  # The instrument's references a part of it cites: "study", "model:<id>",
+  # "plan:<block id>", as cited_by records them, written as [@a; @b].
+  cites <- function(target) {
+    keys <- vapply(Filter(function(r) target %in% (r$cited_by %||% character(0)),
+                          instrument$references %||% list()),
+                   function(r) as.character(r$id), character(1))
+    if (length(keys)) paste0("[", paste0("@", keys, collapse = "; "), "]") else ""
   }
   # The resolver writes HTML entities, turned back into text here so each
   # writer escapes once.
@@ -91,21 +99,24 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     out[[length(out) + 1L]] <<- b
   }
   hash <- sframe_hash_value(instrument)
-  authors <- as.character(authors %||% meta$authors %||% character(0))
-  authors <- authors[!is.na(authors) & nzchar(trimws(authors))]
+  authors_raw <- authors %||% meta$authors
+  authors <- sframe_author_lines(authors_raw)
 
   # 1 Title page
   add("title", text = title %||% sframe_plan_title(instrument))
-  add("kv", label = "Instrument", text = meta$title %||% "Untitled")
-  if (length(authors)) add("kv", label = "Authors", text = paste(authors, collapse = ", "))
+  add("kv", label = "Questionnaire", text = meta$title %||% "Untitled")
+  if (length(authors)) add("kv", label = if (length(authors) == 1) "Author" else "Authors",
+                              text = paste(authors, collapse = "; "))
   add("kv", label = "Version", text = as.character(meta$version %||% instrument$version %||% ""))
   add("kv", label = "Date", text = sframe_plan_date())
   # On its own line, as code, so a PDF neither hyphenates it nor runs it
   # past the margin.
-  add("kv", label = "Instrument hash (SHA-256)", text = "")
+  add("kv", label = "Questionnaire hash (SHA-256)", text = "")
   add("p", text = paste0("`", hash, "`"), md = TRUE)
-  add("p", text = paste0("The hash identifies the instrument file this plan describes. ",
-                         "Anyone can check that a .sframe file is the one planned by opening it at ",
+  add("p", text = paste0(sframe_written_by(authors_raw, "This plan"),
+                         " using surveyframe [@surveyframe] in R [@r_core]. It describes the questionnaire file ",
+                         "with the SHA-256 hash above: a .sframe file with this hash holds exactly these ",
+                         "questions, scales and planned analyses, and can be checked at ",
                          sframe_verify_url, " or with read_sframe() in R."))
 
   # 2 Study
@@ -124,6 +135,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   if (is.data.frame(trace) && nrow(trace)) {
     add("table", caption = "Objectives and the research questions that serve them", df = trace)
   }
+  if (nzchar(cites("study"))) add("kv", label = "The study draws on", text = cites("study"))
   smp <- st$sampling %||% list()
   if (length(smp)) {
     method <- smp$method %||% ""
@@ -135,7 +147,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     }
   }
   if (!nzchar(meta$description %||% "") && !length(st)) {
-    add("p", text = "The instrument records no study description. Add the study's problem, objectives and sampling plan with sframe_set_study() or on SurveyBuilder's Study panel.")
+    add("p", text = "The questionnaire records no study description.")
   }
 
   # 3 Participant information
@@ -150,7 +162,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   }
   if (nzchar(rd$thankyou$message %||% "")) add("kv", label = "Thank-you message", text = rd$thankyou$message)
   if (!length(wl) && is.null(rd$thankyou$message)) {
-    add("p", text = "The instrument holds no welcome, consent or thank-you text.")
+    add("p", text = "The questionnaire holds no welcome, consent or thank-you text.")
   }
 
   # 4 The questionnaire
@@ -174,6 +186,8 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     n <- n + 1L
     cs <- choices[[it$choice_set %||% ""]]
     opts <- if (!is.null(cs)) paste0(" Options: ", paste(cs$labels %||% cs$values, collapse = ", "), ".") else ""
+    range_txt <- sframe_item_range_text(it)
+    if (nzchar(range_txt)) opts <- paste0(opts, " Accepted values ", range_txt, ".")
     rules <- Filter(function(b) identical(b$item_id, it$id), instrument$branching %||% list())
     rule_txt <- paste(vapply(rules, sframe_branch_words, character(1), labels = labels, choices = choices,
                              items = items), collapse = " ")
@@ -201,32 +215,58 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       }, character(1)),
       check.names = FALSE, stringsAsFactors = FALSE))
   } else {
-    add("p", text = "The instrument declares no scales.")
+    add("p", text = "The questionnaire has no scales.")
   }
 
   # 6 Pre-declared analyses
   add("h2", text = "Pre-declared analysis plan")
   plan <- instrument$analysis_plan %||% list()
-  if (!length(plan)) add("p", text = "The instrument declares no analyses yet.")
+  if (!length(plan)) add("p", text = "The questionnaire plans no analyses yet.")
   for (i in seq_along(plan)) {
     b <- plan[[i]]
     m <- sframe_analysis_method(b)
-    add("h3", text = paste0(b$id %||% paste0("RQ", i), ": ",
+    add("h3", text = paste0("RQ ", i, ": ",
                             b$research_question %||% paste("Research question", i)))
     d <- sframe_plan_declaration(b)
     for (l in names(d)) add("kv", label = l, text = d[[l]])
     add("kv", label = "Method", text = sframe_method_words(m))
     vars <- sframe_analysis_vars(b)
-    if (length(vars)) add("kv", label = "Variables", text = paste(vars, collapse = ", "))
+    model_ids <- vapply(instrument$models %||% list(), function(md) md$id %||% "", character(1))
+    for (v in intersect(vars, model_ids)) {
+      add("kv", label = "Model", text = sframe_model_words(instrument$models[[match(v, model_ids)]]))
+    }
+    vars <- setdiff(vars, model_ids)
+    # Each variable by its label, with its id for matching the data's
+    # columns, where the line listed bare ids such as sat_1, sat_2.
+    if (length(vars)) {
+      labs <- sframe_label_lookup(instrument)[vars]
+      shown <- ifelse(is.na(labs) | labs == vars, vars, paste0(labs, " (", vars, ")"))
+      add("kv", label = "Variables", text = sframe_join_labels(shown))
+    }
+    if (identical(m, "ahp")) {
+      n_crit <- sframe_plan_ahp_criteria(instrument, b)
+      if (!is.na(n_crit)) add("kv", label = "Note", text = sframe_ahp_plan_note(n_crit))
+    }
     alpha <- b$options$alpha
     if (sframe_method_uses_alpha(m)) {
       add("kv", label = "Significance level", text = if (is.numeric(alpha) && length(alpha) == 1) {
         paste0("alpha = ", alpha)
       } else "alpha = .05, the package default")
     }
+    # An AHP block past 10 criteria, said before the survey is deployed.
+    ahp_warn <- if (identical(m, "ahp")) sframe_ahp_limit_notes(list(analysis_plan = list(b), items = items)) else character(0)
+    if (length(ahp_warn)) add("kv", label = "Warning", text = ahp_warn[1])
+    # The method's references and the block's own in one citation, as APA
+    # writes it, "(Cohen, 1988; Field, 2018)", where each key was cited on
+    # its own and printed "(Field, 2018) (Cohen, 1988)".
     keys <- setdiff(sframe_method_citation_keys(m), c("r_core", "surveyframe"))
+    own <- vapply(Filter(function(r) paste0("plan:", b$id %||% "") %in% (r$cited_by %||% character(0)),
+                         instrument$references %||% list()),
+                  function(r) as.character(r$id), character(1))
+    keys <- unique(c(keys, own))
     if (length(keys)) {
-      add("kv", label = "Method reference", text = paste0("[@", keys, "]", collapse = " "))
+      add("kv", label = if (length(keys) > 1) "Method references" else "Method reference",
+          text = paste0("[", paste0("@", keys, collapse = "; "), "]"))
     }
   }
 
@@ -244,21 +284,22 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   if (length(models)) {
     add("h2", text = "Models")
     add("list", items = vapply(models, function(md) {
-      paste0(md$id %||% "model", " (", gsub("_", " ", md$type %||% ""), ")")
+      own <- cites(paste0("model:", md$id %||% ""))
+      paste0(sframe_model_words(md), if (nzchar(own)) paste0(" It draws on ", own, "."))
     }, character(1)))
   }
   add("h2", text = "Amendments")
   am <- sframe_report_amendments(instrument)
   if (!is.null(am)) {
     add("table", caption = "Amendments, in the order they were recorded",
-        df = am[, c("Date", "Tier", "Reason", "What changed", "Author"), drop = FALSE])
+        df = am[, c("Date", "Kind", "Reason", "What changed", "Author"), drop = FALSE])
     for (k in seq_len(nrow(am))) {
       if (nzchar(am$`Deviation report`[k])) {
         add("kv", label = sprintf("Deviation report, amendment %d", k), text = am$`Deviation report`[k])
       }
     }
   } else {
-    add("p", text = "None. This is the instrument as first planned.")
+    add("p", text = "None. This is the questionnaire as first planned.")
   }
 
   # 8 References, with R and surveyframe, which every plan relies on
@@ -274,15 +315,81 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   add("h2", text = "References")
   add("refs", md = TRUE, items = unname(ref_md[keep][ord]), html = unname(ref_html[keep][ord]))
 
-  # 9 A prompt and a blank line for each field the study does not declare.
-  todo <- setdiff(sframe_preregistration_fields, filled)
-  if (!length(alphas)) todo <- c(todo, "significance_level")
-  if (length(todo)) {
-    add("h2", text = "To complete before submission")
-    add("p", text = "A preregistration also asks for these. Write each answer on its line before you submit the plan, or add it to the instrument's study.")
-    for (f in todo) add("fill", label = sframe_prereg_labels[[f]], text = sframe_prereg_prompts[[f]])
+  out
+}
+
+# "This plan was written by A and B", or "This plan was written" when the
+# instrument names no author. `authors` as meta$authors holds them.
+sframe_written_by <- function(authors, what, verb = "was") {
+  names <- vapply(sframe_author_list(authors), function(a) as.character(a$name %||% "")[1], character(1))
+  names <- names[!is.na(names) & nzchar(trimws(names))]
+  if (!length(names)) return(paste(what, verb, "written"))
+  who <- if (length(names) == 1) names else
+    paste(paste(names[-length(names)], collapse = ", "), "and", names[length(names)])
+  paste(what, verb, "written by", who)
+}
+
+# What a preregistration also asks for that the instrument does not yet
+# say: each empty preregistration field, the significance level when no
+# block sets one, and the decision rule of a block with hypotheses and none.
+# SurveyStudio lists them beside its plan buttons and render_report() names
+# them in a message, so the plan itself states only what was planned.
+sframe_plan_todo <- function(instrument) {
+  plan <- instrument$analysis_plan %||% list()
+  pr <- instrument$study$preregistration %||% list()
+  filled <- Filter(function(f) nzchar(trimws(as.character(pr[[f]] %||% "")[1])), sframe_preregistration_fields)
+  todo <- unname(unlist(sframe_prereg_labels[setdiff(sframe_preregistration_fields, filled)]))
+  if (!length(unlist(lapply(plan, function(b) b$options$alpha)))) todo <- c(todo, "Significance level")
+  no_rule <- which(vapply(plan, function(b) {
+    d <- sframe_plan_declaration(b)
+    any(grepl("hypothesis", names(d))) && !"Planned decision rule" %in% names(d)
+  }, logical(1)))
+  n_crit <- vapply(plan, function(b) {
+    if (identical(sframe_analysis_method(b), "ahp")) sframe_plan_ahp_criteria(instrument, b) else NA_integer_
+  }, integer(1))
+  over <- which(!is.na(n_crit) & n_crit > sframe_comparison_max)
+  c(todo, if (length(no_rule)) paste0("Decision rule, RQ ", no_rule),
+    if (length(over)) paste0("Criteria, RQ ", over, ": ", n_crit[over],
+                             " is more than AHP's limit of ", sframe_comparison_max))
+}
+
+# The number of criteria an AHP block's pairwise item compares, or NA.
+sframe_plan_ahp_criteria <- function(instrument, block) {
+  ref <- as.character(unlist(block$roles[["pairwise"]] %||% character(0)))[1]
+  if (is.na(ref) || !nzchar(ref)) return(NA_integer_)
+  hit <- Filter(function(it) identical(it$id, ref), instrument$items %||% list())
+  if (!length(hit)) return(NA_integer_)
+  length(hit[[1]]$comparison_items %||% character(0))
+}
+
+# Studio's Check screen: 1 sentence per AHP block, naming its item, how
+# many criteria it compares and the limit of 10, with the reason.
+sframe_ahp_check_sentences <- function(instrument) {
+  plan <- instrument$analysis_plan %||% list()
+  out <- character(0)
+  for (b in plan) {
+    if (!identical(sframe_analysis_method(b), "ahp")) next
+    n <- sframe_plan_ahp_criteria(instrument, b)
+    if (is.na(n)) next
+    ref <- as.character(unlist(b$roles[["pairwise"]]))[1]
+    out <- c(out, paste0(
+      "AHP, ", b$id %||% "", ": item ", ref, " compares ", n, " criteria",
+      if (n > sframe_comparison_max) paste0(", more than the limit of ", sframe_comparison_max) else
+        paste0(", within the limit of ", sframe_comparison_max),
+      ". ", sframe_ahp_limit_reason()))
   }
   out
+}
+
+# The plan document's note on an AHP block: how many criteria it compares,
+# and why the limit is 10 (sframe_ahp_limit_reason(), with pandoc citations).
+sframe_ahp_plan_note <- function(n) {
+  paste0("The pairwise item compares ", n, " criteria. ",
+         if (n > sframe_comparison_max) paste0("That is more than the limit of ", sframe_comparison_max, ". ") else "",
+         "A consistency ratio can be computed for up to 10 criteria, where the ",
+         "random index table ends [@saaty_1987, p. 171], and Saaty advises comparing ",
+         "fewer than 10 elements, so that each priority stays above about 10% and ",
+         "small errors in the judgements do not change the order [@saaty_1987, p. 172].")
 }
 
 # The built-in reference keys a method cites, and every planned method's.
@@ -298,21 +405,35 @@ sframe_plan_method_keys <- function(instrument) {
   })))
 }
 
-# The preregistration fields as the plan names them, and the prompt each
-# gets when the study does not declare it.
-sframe_prereg_labels <- c(
-  exclusion_rules = "Exclusion rules", stopping_rule = "Stopping rule",
-  primary_outcomes = "Primary outcomes", secondary_outcomes = "Secondary outcomes",
-  multiplicity = "Multiplicity", contingency = "Contingency decisions",
-  significance_level = "Significance level")
-sframe_prereg_prompts <- c(
-  exclusion_rules = "which responses will be excluded, and why.",
-  stopping_rule = "when data collection ends: a date, a sample size or another rule.",
-  primary_outcomes = "the outcomes that answer the main question.",
-  secondary_outcomes = "the secondary outcomes.",
-  multiplicity = "how the tests are corrected for being run together, if at all.",
-  contingency = "what you will do if an assumption fails or the planned sample is not reached.",
-  significance_level = "the alpha each test is judged against.")
+# The works every report cites without being added: surveyframe and R, then
+# each planned method's reference, with what cites it. SurveyStudio's
+# References screen lists them beside the instrument's own, so the user
+# sees every work the report will list. A data frame: key, apa (Markdown,
+# APA 7) and cited_for.
+sframe_auto_references <- function(instrument) {
+  keys <- c("surveyframe", "r_core")
+  cited_for <- c(surveyframe = "Every report and plan", r_core = "Every report and plan")
+  for (b in instrument$analysis_plan %||% list()) {
+    m <- sframe_analysis_method(b)
+    for (k in sframe_method_citation_keys(m)) {
+      what <- sframe_method_words(m)
+      cited_for[[k]] <- if (k %in% names(cited_for)) paste(unique(c(strsplit(cited_for[[k]], "; ")[[1]], what)), collapse = "; ") else what
+      keys <- c(keys, k)
+    }
+  }
+  keys <- unique(keys)
+  # Each work's APA text, with the version and years filled in as
+  # sframe_citations_for_test() fills them.
+  fill <- c("{version}" = tryCatch(as.character(utils::packageVersion("surveyframe")), error = function(e) ""),
+            "{year}" = .sframe_release_year(), "{r_year}" = R.version$year)
+  text_of <- function(k) {
+    a <- as.character(.sframe_citations[[k]]$apa %||% k)[1]
+    for (f in names(fill)) a <- gsub(f, fill[[f]], a, fixed = TRUE)
+    a
+  }
+  data.frame(key = keys, apa = vapply(keys, text_of, character(1)),
+             cited_for = unname(cited_for[keys]), stringsAsFactors = FALSE, row.names = NULL)
+}
 
 # The plan's date in words, 14 November 2026, as plan.qmd's title shows it.
 sframe_plan_date <- function(date = Sys.Date()) {
@@ -329,6 +450,8 @@ sframe_branch_words <- function(b, labels, choices, items) {
   dep_item <- Filter(function(it) identical(it$id, dep), items)
   cs <- if (length(dep_item)) choices[[dep_item[[1]]$choice_set %||% ""]] else NULL
   vals <- as.character(unlist(b$value))
+  # A list of values may be stored as 1 comma-separated text.
+  if (length(vals) == 1 && identical(b$operator, "%in%")) vals <- trimws(strsplit(vals, ",", fixed = TRUE)[[1]])
   if (!is.null(cs)) {
     lab <- stats::setNames(as.character(cs$labels %||% cs$values), as.character(cs$values))
     vals <- ifelse(vals %in% names(lab), lab[vals], vals)
@@ -372,7 +495,7 @@ sframe_plan_md <- function(blocks) {
     table = c(sframe_md_pipe_table(b$df), "", paste0(": ", b$caption), ""),
     fill = c(paste0("**", b$label, ":** ", sframe_md_escape(b$text)), "",
              if (is.null(b$value)) "\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_"
-             else paste0("Declared in the instrument: ", sframe_md_escape(b$value)), ""))))
+             else paste0("Stated in the questionnaire file: ", sframe_md_escape(b$value)), ""))))
 }
 
 # A pipe table, escaped, with no knitr needed.
@@ -404,6 +527,6 @@ sframe_plan_html <- function(blocks) {
     table = .render_report_table(b$df, b$caption),
     fill = sprintf("<p><strong>%s:</strong> %s</p>%s", e(b$label), e(b$text),
                    if (is.null(b$value)) "<p class=\"sf-fill\">&nbsp;</p>"
-                   else sprintf("<p>Declared in the instrument: %s</p>", e(b$value)))))),
+                   else sprintf("<p>Stated in the questionnaire file: %s</p>", e(b$value)))))),
     collapse = "\n")
 }

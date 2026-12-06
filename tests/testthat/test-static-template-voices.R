@@ -38,9 +38,9 @@ test_that("A custom message shows in the confirmed state, under the status", {
   ctx <- voices_submit("Debrief text.", sender = "return Promise.resolve(true);")
   expect_identical(ctx$get("deliveryState"), "confirmed")
   html <- voices_html(ctx)
-  expect_match(html, "has been recorded", fixed = TRUE)
+  expect_match(html, "were received and saved", fixed = TRUE)
   expect_match(html, "Debrief text.", fixed = TRUE)
-  expect_lt(regexpr("has been recorded", html, fixed = TRUE),
+  expect_lt(regexpr("were received and saved", html, fixed = TRUE),
             regexpr("Debrief text.", html, fixed = TRUE))
 })
 
@@ -48,7 +48,7 @@ test_that("The sent state, as a Sheets endpoint reaches it, keeps the message", 
   ctx <- voices_submit("Debrief text.", sender = "return Promise.resolve(false);")
   expect_identical(ctx$get("deliveryState"), "sent")
   html <- voices_html(ctx)
-  expect_match(html, "cannot confirm", fixed = TRUE)
+  expect_match(html, "cannot tell whether", fixed = TRUE)
   expect_match(html, "Debrief text.", fixed = TRUE)
 })
 
@@ -66,7 +66,7 @@ test_that("A preview says nothing was sent", {
   ctx$eval("responses['q1'] = 'fine'; doSubmit();")
   html <- voices_html(ctx)
   expect_match(html, "Nothing was sent", fixed = TRUE)
-  expect_no_match(html, "no online collector", fixed = TRUE)
+  expect_no_match(html, "cannot send answers online", fixed = TRUE)
 })
 
 test_that("A preview export keeps the message the researcher wrote", {

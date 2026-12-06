@@ -1,0 +1,71 @@
+---
+title: "Topic model (LDA)"
+description: "When to use the Topic model (LDA) in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Topic model (LDA)
+
+**When do I use the Topic model (LDA)?** Use the Topic model (LDA) when your research question and data follow this path on the method chooser: Text analysis → Topic modelling → No → Topic model (LDA).
+
+## Is it the right test?
+
+Check the path on the [chart for text analysis](../docs/methods/choose-a-method.html).
+Alternatives on the same branch: [Topic model (STM)](structural-topic-model.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the Topic model (LDA) planned.](../../docs/methods/topic_model_lda.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ9",
+  research_question = "What topics are people writing about?",
+  method = "topic_model_lda",
+  roles = list(item = "what_to_improve")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for topic model lda. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `open_text` demo, in APA 7 style:
+
+> LDA topic model (*k* = 2, *N* = 60 documents). Topic 1 top terms: crowded, rooms, breaks, hard, find. (demonstration data)
+
+| topic | term | beta | rank |
+|---|---|---|---|
+| 1 | crowded   | 0.13591071 | 1 |
+| 1 | rooms     | 0.11414546 | 2 |
+| 1 | breaks    | 0.09905491 | 3 |
+| 1 | hard      | 0.08482715 | 4 |
+| 1 | find      | 0.07040409 | 5 |
+| 1 | confusing | 0.06576114 | 6 |
+| 1 | poor      | 0.05655013 | 7 |
+| 1 | catering  | 0.05532200 | 8 |
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the Topic model (LDA)?</h3>
+
+In APA 7 style, for example: LDA topic model (*k* = 2, *N* = 60 documents). Topic 1 top terms: crowded, rooms, breaks, hard, find.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Topic model (LDA)?","acceptedAnswer":{"@type":"Answer","text":"Use the Topic model (LDA) when your research question and data follow this path on the method chooser: Text analysis → Topic modelling → No → Topic model (LDA)."}},{"@type":"Question","name":"How do I report the Topic model (LDA)?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: LDA topic model (k = 2, N = 60 documents). Topic 1 top terms: crowded, rooms, breaks, hard, find."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Topic model (LDA)","about":"Use the Topic model (LDA) when your research question and data follow this path on the method chooser: Text analysis → Topic modelling → No → Topic model (LDA).","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

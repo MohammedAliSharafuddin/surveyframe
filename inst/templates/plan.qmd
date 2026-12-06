@@ -35,6 +35,18 @@ format:
       text: |
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\footnotesize\setlength{\tabcolsep}{4pt}\ifdefined\setstretch\setstretch{1}\fi}
+        % Code single-spaced, where it took the body's double spacing.
+        \AtBeginEnvironment{Shaded}{\ifdefined\setstretch\setstretch{1}\fi}
+        \AtBeginEnvironment{verbatim}{\ifdefined\setstretch\setstretch{1}\fi}
+        % Long code lines wrap at the margin instead of running off the page.
+        \usepackage{fvextra}
+        \AtBeginDocument{\ifcsname Highlighting\endcsname\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}\fi}
+        % A Times face, as APA 7 and the Word and ODT reports use:
+        % TeX Gyre Termes, else Times New Roman, else the default.
+        \ifdefined\setmainfont
+          \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
+            \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}}
+        \fi
         % A new page when less than #1 is left on this one, so a table's
         % number and title stay with it (the needspace package's test,
         % written out so no extra package is needed).
@@ -56,6 +68,14 @@ params:
   include_missing:     true
   include_descriptives: true
   include_models:      true
+  # Declared because render_report() passes every section switch; the plan
+  # has none of these sections.
+  include_study:       true
+  include_distributions: true
+  include_references:  true
+  include_provenance:  true
+  include_reproducibility: true
+  descriptives_scope:  "full"
   show_code:           true
   plot_palette:        "web"
   interpretations_path: ""
@@ -76,6 +96,13 @@ execute:
   warning: false
   message: false
 ---
+
+```{=typst}
+// No words broken at line ends, as APA 7 asks. Typst's line-end hyphen also
+// shares its glyph with a typed hyphen, so after one break every hyphen in
+// that face was copied and searched as a space ("Item wise").
+#set text(hyphenate: false)
+```
 
 ```{r plan}
 #| output: asis

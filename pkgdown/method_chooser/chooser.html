@@ -6,16 +6,20 @@
 <style>body{margin:16px;background:#ffffff;font-family:Arial,sans-serif}</style>
 </head>
 <body>
-<!-- pkgdown/build_method_chooser.R opens this page in headless Chrome and
-     reads each chart from chooserSvg(). Open it in a browser to see them. -->
+<!-- pkgdown/build_method_chooser.R opens this page in headless Chrome, loads
+     inst/extdata/method_tree.json with chooserLoad() and reads each chart from
+     chooserSvg(). Served over http from the repository root
+     (for example python3 -m http.server), the page draws every chart itself. -->
 <div id="out"></div>
 <script src="chooser.js"></script>
 <script>
   if (!/[?&]build\b/.test(location.search)) {
-    for (const k of chooserCharts) {
-      const d = document.createElement("div"); d.style.margin = "0 0 24px";
-      d.innerHTML = chooserSvg(k, "compact"); document.getElementById("out").append(d);
-    }
+    fetch("../../inst/extdata/method_tree.json").then(r => r.json()).then(tree => {
+      for (const k of chooserLoad(tree)) {
+        const d = document.createElement("div"); d.style.margin = "0 0 24px";
+        d.innerHTML = chooserSvg(k, "compact"); document.getElementById("out").append(d);
+      }
+    }).catch(() => { document.getElementById("out").textContent = "Serve the repository over http to see the charts."; });
   }
 </script>
 </body>

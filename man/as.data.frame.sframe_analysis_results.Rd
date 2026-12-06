@@ -17,10 +17,10 @@ build a frame. Ignored by the methods that return a stored table.}
 \item{...}{Ignored. Present for S3 consistency.}
 }
 \value{
-A data frame with one row per analysis block.
+A data frame with one row per research question.
 }
 \description{
-Returns one row per analysis block, including its research question, method,
+Returns one row per research question, including its wording, method,
 APA summary and any error.
 }
 \seealso{

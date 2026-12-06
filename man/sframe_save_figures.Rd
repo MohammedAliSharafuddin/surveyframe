@@ -28,8 +28,8 @@ are fitted to.}
 \code{"svg"}.}
 }
 \value{
-The paths written, named by block id, invisibly. Only blocks
-that drew a chart write a file. A block with a second chart, a linear
+The paths written, named by research question id, invisibly. Only research questions
+that drew a chart write a file. A research question with a second chart, a linear
 regression's standardised coefficients or a mediation's path diagram,
 writes it as \verb{<id>_2}.
 }
@@ -60,6 +60,9 @@ Other Report functions:
 \code{\link[=sframe_analysis_qmd]{sframe_analysis_qmd()}},
 \code{\link[=sframe_codebook]{sframe_codebook()}},
 \code{\link[=sframe_format_result]{sframe_format_result()}},
+\code{\link[=sframe_registration_answers]{sframe_registration_answers()}},
+\code{\link[=sframe_report_data]{sframe_report_data()}},
+\code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link[=sframe_report_source]{sframe_report_source()}},
 \code{\link{sframe_reports}},
 \code{\link[=sframe_show]{sframe_show()}}

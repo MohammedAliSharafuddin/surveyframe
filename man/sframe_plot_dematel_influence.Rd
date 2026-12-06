@@ -8,7 +8,8 @@ sframe_plot_dematel_influence(result, palette = c("web", "print"))
 }
 \arguments{
 \item{result}{A \code{dematel} result list from \code{\link[=run_analysis_plan]{run_analysis_plan()}}, carrying
-\code{prominence}, \code{relation} and \code{criteria}.}
+\code{prominence}, \code{relation} and \code{criteria}, and \code{total_relation} and
+\code{threshold} for the arrows.}
 
 \item{palette}{One of \code{"web"} (brand colours) or \code{"print"} (black, grey and
 white). See \code{\link[=theme_surveyframe]{theme_surveyframe()}}.}
@@ -20,10 +21,13 @@ fields to plot.
 \description{
 The dedicated DEMATEL chart: 1 point per criterion, prominence (D + R)
 on x and relation (D - R) on y, with a horizontal quadrant line at
-relation = 0 separating causes (above) from effects (below). This is
+relation = 0 separating causes (above) from effects (below). Causes are
+triangles and effects circles, so the 2 roles stay apart in greyscale,
+and an arrow runs from a criterion to each criterion it influences at or
+above the threshold, the mean of the total-relation matrix. This is
 deliberately a different shape from \code{\link[=sframe_plot_decision_ranking]{sframe_plot_decision_ranking()}}:
-DEMATEL classifies criteria on 2 axes. It produces a causal map in place of a single
-ranked score, so a ranking bar chart would misrepresent it.
+DEMATEL classifies criteria on 2 axes. It produces a causal map in place
+of a single ranked score, so a ranking chart would misrepresent it.
 }
 \examples{
 \donttest{
@@ -46,7 +50,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

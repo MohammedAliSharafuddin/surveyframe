@@ -778,7 +778,7 @@ test_that("render_report() writes an HTML report with the fallback renderer", {
 
   html <- paste(readLines(out, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   expect_match(html, "Service Quality Survey", fixed = TRUE)
-  expect_match(html, "Instrument hash", fixed = TRUE)
+  expect_match(html, "Questionnaire hash", fixed = TRUE)
 })
 
 test_that("render_report() writes an HTML report through Quarto when available", {

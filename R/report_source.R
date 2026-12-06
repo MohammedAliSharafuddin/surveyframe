@@ -14,7 +14,7 @@
 #   references.json       the bibliography, and style.csl, its style
 #   report_results.json   the results record at export
 #   manifest.json         the sha256 of each file above as written
-#   report.scss, apa-reference.docx, apa-reference.odt
+#   report.scss, apa-reference.docx, apa-reference.odt, report-tables.lua
 # The .qmd computes every number from the .sframe and the responses when it
 # renders, so nothing is pasted in as text, and the text fields of the
 # instrument are read from its files, never written into the .qmd.
@@ -66,11 +66,12 @@ sframe_source_state <- function(dir, include_analysis = TRUE, plot_palette = "we
 }
 
 # The results record of a source state as canonical JSON.
-sframe_source_record_json <- function(state, style = NULL) {
+sframe_source_record_json <- function(state, style = NULL, with_numbers = TRUE) {
   results <- state$results
   sframe_results_record_json(
     if (is.list(results) && !inherits(results, "error")) results else list(),
-    state$instrument, state$seed, style = style)
+    state$instrument, state$seed, style = style,
+    data = if (isTRUE(with_numbers)) state$data)
 }
 
 sframe_write_report_source <- function(dir, instrument, data, front,
@@ -99,7 +100,8 @@ sframe_write_report_source <- function(dir, instrument, data, front,
   state <- suppressMessages(sframe_source_state(dir, include_analysis = params$include_analysis %||% TRUE,
                                                 plot_palette = params$plot_palette %||% "web"))
   sframe_write_text(sframe_source_record_json(state, style = style), path("results"))
-  file.copy(file.path(template_dir, c("report.scss", "apa-reference.docx", "apa-reference.odt")),
+  file.copy(file.path(template_dir, c("report.scss", "apa-reference.docx", "apa-reference.odt",
+                                     "report-tables.lua")),
             dir, overwrite = TRUE)
   # The style used, bundled or the researcher's own, named for it, so a rerun
   # formats with that copy.
@@ -151,20 +153,21 @@ sframe_write_report_source <- function(dir, instrument, data, front,
 #'
 #' The first chunk of the `report.qmd` that `render_report(format = "qmd")`
 #' writes calls this function. It reads the folder's `.sframe` and responses,
-#' recomputes the analysis plan and compares what it finds with the folder's
-#' `manifest.json`. The report's Provenance section then states the
-#' instrument hash and whether [read_sframe()] verified it, the amendments,
-#' whether the responses file is the one exported, whether the analysis plan
-#' results match the recorded results ("The analysis plan results match the
+#' recomputes the analysis plan and the report's other numbers (data quality,
+#' missing data, descriptives and reliability), and compares what it finds
+#' with the folder's `manifest.json`. The report's Provenance section then
+#' states the instrument hash and whether [read_sframe()] verified it, the
+#' amendments, whether the responses file is the one exported, whether the
+#' report's numbers match the recorded results ("The report's numbers match the
 #' recorded results", or "differ" with both hashes), whether
 #' `report_results.json`, `references.json` and `interpretations.json` are the
 #' files exported, whether `report.qmd` was edited after surveyframe wrote it,
-#' and which declared plan blocks the report includes. The plan results are
+#' and which declared research questions the report includes. The plan results are
 #' recomputed and compared with the record's hash in the manifest. The record
 #' file itself is checked apart, so an edited or deleted record is reported
 #' even though the numbers it held still match.
 #'
-#' Editing the `.qmd` stays allowed and is disclosed, as an amendment is.
+#' Editing the `.qmd` stays allowed and is recorded, as an amendment is.
 #' Someone can delete the provenance chunk, as they can edit any document.
 #' The tamper evidence a reviewer can check lives in the `.sframe`, the
 #' responses hash and the results record, all checkable without the report.
@@ -224,6 +227,21 @@ sframe_report_source <- function(dir = ".", include_analysis = TRUE, plot_palett
     state, style = if (!is.null(style_rec)) list(name = style_rec$name, sha256 = style_rec$hash_value)))
   now_record <- record_now()
   rec_results <- recorded$results %||% ""
+  # A folder exported before the record held the report's other numbers
+  # (quality, missing data, descriptives, reliability) checks its plan results
+  # as it did then.
+  if (!identical(now_record, rec_results)) {
+    plan_only <- sframe_sha256_text(sframe_source_record_json(
+      state, style = if (!is.null(style_rec)) list(name = style_rec$name, sha256 = style_rec$hash_value),
+      with_numbers = FALSE))
+    if (identical(plan_only, rec_results)) {
+      now_record <- rec_results
+      rlang::inform(paste("This report source was exported before the results record held the",
+                          "data quality, missing data, descriptives and reliability numbers,",
+                          "so only its plan results are checked. Export it again to check them all."),
+                    class = "sframe_message")
+    }
+  }
   # A record written in the 0.4.3 development form or before 0.4.3.
   if (!identical(now_record, rec_results) &&
       rec_results %in% sframe_old_form_values(record_now)) {
@@ -270,9 +288,9 @@ sframe_report_source <- function(dir = ".", include_analysis = TRUE, plot_palett
             name, st$recorded, st$now)
   }
   provenance <- data.frame(
-    Field = c("Instrument hash", "Instrument check", "Amendments disclosed", "Responses sha256",
+    Field = c("Questionnaire hash", "Questionnaire check", "Amendments recorded", "Responses sha256",
               "Results", "Results record", "Report source", "Citation style", "Bibliography",
-              "Interpretations", "Declared plan blocks", "surveyframe"),
+              "Interpretations", "Planned research questions", "surveyframe"),
     Value = c(
       sframe_hex(sframe_hash_value(instrument)),
       sframe_instrument_verification(instrument),
@@ -282,9 +300,9 @@ sframe_report_source <- function(dir = ".", include_analysis = TRUE, plot_palett
       } else {
         paste0(now_resp, ", which differs from the file exported (", recorded$responses %||% "none", ")")
       },
-      # numbers_match recomputes the analysis plan alone.
-      if (check$numbers_match) "The analysis plan results match the recorded results" else {
-        sprintf("The analysis plan results differ from the recorded results (recorded %s, now %s)",
+      # numbers_match recomputes every number the report prints from the data.
+      if (check$numbers_match) "The report's numbers match the recorded results" else {
+        sprintf("The report's numbers differ from the recorded results (recorded %s, now %s)",
                 rec_results, now_record)
       },
       file_line("results"),

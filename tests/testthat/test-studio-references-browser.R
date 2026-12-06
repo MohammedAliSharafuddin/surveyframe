@@ -47,16 +47,40 @@ test_that("the References screen adds and removes a reference", {
     FALSE
   }
   table_text <- "((document.getElementById('refs_table')||{}).innerText||'')"
-  expect_true(wait(paste0(table_text, ".indexOf('References in this instrument') >= 0")))
-  expect_true(wait(paste0(table_text, ".indexOf('No references yet') >= 0")))
+  expect_true(wait(paste0(table_text, ".indexOf('References in this questionnaire') >= 0")))
+  expect_true(wait(paste0(table_text, ".indexOf('None added yet') >= 0")))
+  # Owner review S-08 (2026-12-04): with nothing added, Remove says so; the
+  # automatic works show the key to cite them by.
+  expect_true(wait("((document.getElementById('refs_remove_note')||{}).innerText||'').indexOf('Nothing to remove') >= 0"))
+  expect_true(wait("((document.getElementById('refs_auto')||{}).innerText||'').indexOf('[@surveyframe]') >= 0"))
+  expect_match(js(table_text), "[@field_2018]", fixed = TRUE)
+  # Keys are set in the ink colour, not a light accent.
+  expect_identical(js("getComputedStyle(document.querySelector('#refs_auto code')).color"), "rgb(15, 23, 42)")
+
+  # The Add button names where the reference goes.
+  expect_true(wait("document.getElementById('refs_add_btn').innerText.trim() === 'Add to the questionnaire'"))
+  js("document.getElementById('refs_cited_by').selectize.setValue(['instrument']); true")
+  expect_true(wait("document.getElementById('refs_add_btn').innerText.trim() === 'Add to the questionnaire'"))
+  js("(function(){ var s = document.getElementById('refs_cited_by').selectize; var k = Object.keys(s.options).filter(function(v){ return v.indexOf('item:') === 0; })[0]; s.setValue([k]); return true; })()")
+  expect_true(wait("/^Add to Item: /.test(document.getElementById('refs_add_btn').innerText.trim())"))
+  js("(function(){ var s = document.getElementById('refs_cited_by').selectize; var k = Object.keys(s.options).filter(function(v){ return v.indexOf('item:') === 0; }).slice(0, 2); s.setValue(k); return true; })()")
+  expect_true(wait("document.getElementById('refs_add_btn').innerText.trim() === 'Add to 2 places'"))
+  js("document.getElementById('refs_cited_by').selectize.clear(); true")
 
   js("Shiny.setInputValue('refs_bibtex', '@article{cronbach_1951, author = {Cronbach, Lee J.}, title = {Coefficient alpha and the internal structure of tests}, journal = {Psychometrika}, year = {1951}}'); true")
   Sys.sleep(0.5)
   js("document.getElementById('refs_add_btn').click(); true")
-  expect_true(wait(paste0(table_text, ".indexOf('cronbach_1951') >= 0")))
+  expect_true(wait(paste0(table_text, ".indexOf('[@cronbach_1951]') >= 0")))
   expect_match(js(table_text), "Cronbach (1951). Coefficient alpha", fixed = TRUE)
+  expect_true(wait("((document.getElementById('refs_remove_note')||{}).innerText||'') === ''"))
 
+  # The remove list finds the reference by author or year as one types.
+  sel <- "document.getElementById('refs_remove_id').selectize"
+  expect_true(wait(paste0(sel, " && Object.keys(", sel, ".options).length === 1")))
+  expect_identical(js(paste0(sel, ".search('Cronbach').items.length")), 1L)
+  expect_identical(js(paste0(sel, ".search('1951').items.length")), 1L)
+  js(paste0(sel, ".setValue('cronbach_1951'); true"))
   expect_true(wait("document.getElementById('refs_remove_id').value === 'cronbach_1951'"))
   js("document.getElementById('refs_remove_btn').click(); true")
-  expect_true(wait(paste0(table_text, ".indexOf('No references yet') >= 0")))
+  expect_true(wait(paste0(table_text, ".indexOf('None added yet') >= 0")))
 })

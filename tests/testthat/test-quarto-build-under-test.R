@@ -18,7 +18,7 @@ test_that("the Quarto report was rendered by the build under test", {
   out <- tempfile(fileext = ".html")
   # With responses, so this is the results report: with no data
   # render_report() writes the pre-analysis plan (48b585e).
-  render_report(ins, data = data.frame(q1 = c("a", "b")), output_file = out, open = FALSE)
+  render_report(ins, data = data.frame(q1 = c("a", "b")), output_file = out, sections = "full", open = FALSE)
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   line <- regmatches(html, regexpr("surveyframe:</strong> .*?</p>", html, perl = TRUE))
   expect_length(line, 1)

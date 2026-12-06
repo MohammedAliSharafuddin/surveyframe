@@ -7,7 +7,7 @@ description: "These methods measure how strongly 2 numeric or ordered answers mo
 
 These methods measure how strongly 2 numeric or ordered answers move together, and whether that holds with a third held constant.
 
-**Assumptions.** Pearson's r assumes a straight-line relation, the rank correlations a steady direction. A correlation shows association, and a claim of cause needs a design that tests it.
+**Assumptions:** pearson's r assumes a straight-line relation, the rank correlations a steady direction. A correlation shows association, and a claim of cause needs a design that tests it.
 
 In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set 2 numeric or ordered answers. Partial correlation takes a third answer to hold constant. Declare the hypotheses and the decision rule before collecting responses.
 
@@ -17,7 +17,7 @@ In SurveyStudio, open **Plan** on the Design screen, add a research question and
 
 In the pre-analysis plan:
 
-> **RQ1.** Do use of the service and perceived value go together?
+> **RQ1:** Do use of the service and perceived value go together?
 > **Null hypothesis (H0):** Use and perceived value are not correlated.
 > **Alternative hypothesis (H1):** Use and perceived value are correlated.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -32,7 +32,7 @@ References: Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
 
 In the pre-analysis plan:
 
-> **RQ2.** Do use and perceived value go together on ranks?
+> **RQ2:** Do use and perceived value go together on ranks?
 > **Null hypothesis (H0):** Use and perceived value are not rank-correlated.
 > **Alternative hypothesis (H1):** Use and perceived value are rank-correlated.
 > **Planned decision rule:** Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval.
@@ -47,7 +47,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ3.** Do use and perceived value go together, by Kendall's tau?
+> **RQ3:** Do use and perceived value go together, by Kendall's tau?
 > **Null hypothesis (H0):** Use and perceived value are not associated by Kendall's tau.
 > **Alternative hypothesis (H1):** Use and perceived value are associated by Kendall's tau.
 > **Planned decision rule:** Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval.
@@ -62,7 +62,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ4.** Does the relationship hold once age is held constant?
+> **RQ4:** Does the relationship hold once age is held constant?
 > **Null hypothesis (H0):** Holding age constant, use and value are not correlated.
 > **Alternative hypothesis (H1):** Holding age constant, use and value are correlated.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.

@@ -114,7 +114,7 @@ sframe_code_two_groups <- function(group_expr, outcome_expr, groups) {
 # report says the call sits inside the package rather than showing a guess.
 sframe_syntax_methods <- c(
   "t_test_ind", "t_test_pair", "mann_whitney", "wilcoxon_pair",
-  "kruskal_wallis", "anova_one", "anova_two", "ancova", "friedman",
+  "kruskal_wallis", "anova_one", "anova_two", "ancova", "friedman", "repeated_anova",
   "correlation_pearson", "correlation_spearman", "correlation_kendall",
   "regression_linear", "regression_logistic_binary",
   "regression_logistic_ordinal", "regression_logistic_multinomial",
@@ -152,15 +152,20 @@ sframe_syntax_call <- function(result, frame = "scored") {
     ),
     mann_whitney = c(
       sframe_code_two_groups(col(1), num(2), result$groups),
-      "wilcox.test(g1, g2, exact = FALSE, correct = FALSE, conf.int = TRUE)"
+      "# R's rule, as surveyframe reports: an exact p when each",
+      "# group has fewer than 50 cases, otherwise the normal",
+      "# approximation with continuity correction",
+      "wilcox.test(g1, g2, conf.int = TRUE)"
     ),
     wilcoxon_pair = c(
       sprintf("x <- %s", num(1)),
       sprintf("y <- %s", num(2)),
       "complete <- !is.na(x) & !is.na(y)",
       "x <- x[complete]; y <- y[complete]",
-      "wilcox.test(x, y, paired = TRUE, exact = FALSE, correct = FALSE,",
-      "            conf.int = TRUE)"
+      "# R's rule, as surveyframe reports: an exact p below 50",
+      "# pairs, otherwise the normal approximation with",
+      "# continuity correction",
+      "wilcox.test(x, y, paired = TRUE, conf.int = TRUE)"
     ),
     kruskal_wallis = c(
       sprintf("group   <- as.character(%s)", col(1)),
@@ -172,14 +177,20 @@ sframe_syntax_call <- function(result, frame = "scored") {
       sprintf("group   <- factor(as.character(%s))", col(1)),
       sprintf("outcome <- %s", num(2)),
       "complete <- !is.na(outcome) & !is.na(group)",
-      "summary(aov(outcome[complete] ~ droplevels(group[complete])))"
+      if (isTRUE(result$welch)) c(
+        "# Welch's F: the variances differ, or the plan declares it",
+        "# (oneway.test() fails once logistf is loaded: run it in a fresh R session)",
+        "oneway.test(outcome[complete] ~ droplevels(group[complete]), var.equal = FALSE)"
+      ) else "summary(aov(outcome[complete] ~ droplevels(group[complete])))"
     ),
     anova_two = c(
       sprintf("factor_a <- factor(as.character(%s))", col(1)),
       sprintf("factor_b <- factor(as.character(%s))", col(2)),
       sprintf("outcome  <- %s", num(3)),
-      "# Type I (sequential) sums of squares, which is what aov() gives.",
-      "summary(aov(outcome ~ factor_a * factor_b))"
+      "# Type III sums of squares with sum-to-zero contrasts, as car::Anova(type = 3) gives.",
+      "fit <- lm(outcome ~ factor_a * factor_b,",
+      "          contrasts = list(factor_a = \"contr.sum\", factor_b = \"contr.sum\"))",
+      "drop1(fit, . ~ ., test = \"F\")"
     ),
     ancova = c(
       sframe_code_predictor_fn,
@@ -208,6 +219,18 @@ sframe_syntax_call <- function(result, frame = "scored") {
         "measures <- measures[stats::complete.cases(measures), , drop = FALSE]",
         "friedman.test(measures)")
     },
+    repeated_anova = {
+      measures <- paste(vapply(seq_along(vars), function(i) num(i),
+                              character(1)), collapse = ",\n  ")
+      c(sprintf("measures <- cbind(\n  %s\n)", measures),
+        "measures <- measures[stats::complete.cases(measures), , drop = FALSE]",
+        "fit <- lm(measures ~ 1)",
+        "idata <- data.frame(condition = factor(seq_len(ncol(measures))))",
+        "# Mauchly's test of sphericity",
+        "mauchly.test(fit, X = ~1, idata = idata)",
+        "# F with the Greenhouse-Geisser (G-G) and Huynh-Feldt (H-F) corrected p",
+        "anova(fit, X = ~1, idata = idata, test = \"Spherical\")")
+    },
     correlation_pearson = ,
     correlation_spearman = ,
     correlation_kendall = {
@@ -228,6 +251,17 @@ sframe_syntax_call <- function(result, frame = "scored") {
                 sframe_code_num("model_data", outcome)),
         sprintf("fit <- lm(%s, data = model_data)",
                 sframe_code_formula(outcome, predictors)),
+        "confint(fit)",
+        # beta: the same model on the complete cases, with the outcome and
+        # the numeric predictors after scale(). A categorical predictor
+        # keeps its indicator codes.
+        sprintf("z <- stats::na.omit(model_data[c(%s)])",
+                paste(sprintf("\"%s\"", c(predictors, outcome)), collapse = ", ")),
+        sprintf("for (v in c(%s)) z[[v]] <- as.numeric(scale(z[[v]]))",
+                paste(sprintf("\"%s\"", c(outcome, setdiff(predictors,
+                  names(result$predictor_coding %||% list())))), collapse = ", ")),
+        sprintf("coef(lm(%s, data = z))", sframe_code_formula(outcome, predictors)),
+        # Last, so the code's value is the model summary.
         "summary(fit)")
     },
     regression_logistic_binary = {
@@ -285,15 +319,29 @@ sframe_syntax_call <- function(result, frame = "scored") {
       sprintf("lev <- %s", sframe_code_levels(result$category_levels)),
       sprintf("tab <- table(factor(as.character(%s), lev), factor(as.character(%s), lev))",
               col(1), col(2)),
-      "mcnemar.test(tab)"
+      if (identical(result$p_method, "exact binomial")) c(
+        "mcnemar.test(tab, correct = FALSE)",
+        "# p: the exact binomial test on the discordant pairs (fewer than 25)",
+        "binom.test(tab[1, 2], tab[1, 2] + tab[2, 1])"
+      ) else if (identical(result$p_method, "chi-square with continuity correction")) "mcnemar.test(tab, correct = TRUE)"
+      else "mcnemar.test(tab, correct = FALSE)"
     ),
     descriptives = {
+      # Every column of the table, by its definition, so a reader can match
+      # each number (owner review S-06, 2026-12-04).
       cols <- paste(vapply(vars, function(v) sprintf("\"%s\"", v),
                            character(1)), collapse = ", ")
+      conf <- result$conf_level %||% 0.95
       c(sprintf("vars <- c(%s)", cols),
-        sprintf("summary(%s[vars])", frame),
-        sprintf("vapply(%s[vars], function(x) stats::sd(as.numeric(as.character(x)), na.rm = TRUE), numeric(1))",
-                frame))
+        sprintf("t(sapply(%s[vars], function(v) {", frame),
+        "  x <- as.numeric(as.character(v[!is.na(v)]))",
+        "  m <- mean(x); s <- sd(x); se <- s / sqrt(length(x))",
+        sprintf("  tq <- qt(1 - (1 - %s) / 2, length(x) - 1)", format(conf)),
+        "  c(N = length(v), valid_n = length(x), missing = sum(is.na(v)),",
+        "    M = m, SD = s, Mdn = median(x), IQR = IQR(x), Min = min(x), Max = max(x),",
+        "    skewness = mean((x - m)^3) / s^3, kurtosis = mean((x - m)^4) / s^4 - 3,",
+        "    SE = se, CI_lower = m - tq * se, CI_upper = m + tq * se)",
+        "}))")
     },
     NULL
   )
@@ -320,8 +368,8 @@ sframe_syntax_call <- function(result, frame = "scored") {
 #' computation has no single base-R equivalent to show honestly.
 #'
 #' @param x An `sframe_analysis_results` object from [run_analysis_plan()], or
-#'   one block's result from it.
-#' @param which Character or NULL. One block id, when `x` holds more than 1 block.
+#'   one research question's result from it.
+#' @param which Character or NULL. One research question id, when `x` holds more than 1 research question.
 #' @param data_expr Character. The expression the code should read its data
 #'   from. Defaults to `"scored"`, the scored frame the header sets up.
 #' @param header Logical. Whether to include the lines that load the
@@ -329,7 +377,7 @@ sframe_syntax_call <- function(result, frame = "scored") {
 #'   that runs on its own. Defaults to `FALSE`.
 #'
 #' @return A character vector of R code lines, or `NULL` for a method this does
-#'   not cover. For more than 1 block, a named list of such vectors.
+#'   not cover. For more than 1 research question, a named list of such vectors.
 #' @export
 #' @seealso [run_analysis_plan()], [sframe_syntax_cfa()], [render_report()]
 #'
@@ -360,7 +408,7 @@ sframe_syntax_result <- function(x, which = NULL, data_expr = "scored",
     if (!is.null(which)) {
       if (!which %in% names(x)) {
         rlang::abort(
-          paste0("No analysis block called '", which, "'. This result holds: ",
+          paste0("No research question with the id '", which, "'. This result holds: ",
                  paste(names(x), collapse = ", "), "."),
           class = "sframe_error")
       }
@@ -382,6 +430,11 @@ sframe_syntax_result <- function(x, which = NULL, data_expr = "scored",
 
   body <- sframe_syntax_call(x, frame = data_expr)
   if (is.null(body)) return(NULL)
+  # A 1-sided result's call carries the direction its plan declared.
+  if (isTRUE(x$alternative %in% c("greater", "less"))) {
+    at <- grep("^(t|wilcox|cor)\\.test\\(.*\\)$", body)
+    body[at] <- sub("\\)$", sprintf(", alternative = \"%s\")", x$alternative), body[at])
+  }
 
   question <- as.character(x$research_question %||% "")[1]
   # Comments wrap at 72 characters: a code block does not wrap in a PDF, so

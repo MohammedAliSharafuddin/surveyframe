@@ -23,6 +23,13 @@
 # free-text column in $table and so need no exclusion; a genuinely coded
 # column on the SAME table, such as term_freq's `group`, is deliberately
 # left off every list below so it keeps humanising normally.
+# The methods whose table quotes respondents' answers word for word, and the
+# sentence their table note carries about it.
+.sframe_text_quoting_methods <- "term_context"
+.sframe_text_quote_caution <- paste(
+  "The table quotes answers word for word, and an answer may name or identify a",
+  "person. Read the quotes before the report is shared.")
+
 .sframe_text_free_text_cols <- list(
   term_freq              = "term",
   ngram_freq             = "term",
@@ -84,7 +91,11 @@
     # "cafe" with an acute e became "caf", "naive" with a diaeresis became 2
     # fragments, and a response in another script could come out empty. Without (*UCP) the POSIX class
     # stays ASCII-only even under perl = TRUE.
-    one <- gsub("(*UCP)[^[:alnum:]' ]+", " ", one, perl = TRUE)
+    # Combining marks (\\p{M}) are kept as well: Thaana writes its vowels
+    # as combining marks, and so do Arabic diacritics and the vowel signs of
+    # Indic scripts, so [:alnum:] alone cut every Dhivehi word into single
+    # consonants.
+    one <- gsub("[^\\p{L}\\p{M}\\p{N}' ]+", " ", one, perl = TRUE)
     toks <- strsplit(one, "\\s+")[[1]]
     toks <- toks[nzchar(toks)]
     # Strip stray leading/trailing apostrophes left by quoting punctuation
@@ -164,9 +175,10 @@ sframe_clean_text <- function(data, item_id, lowercase = TRUE,
   txt <- raw[keep]
   if (isTRUE(lowercase)) txt <- tolower(txt)
   if (isTRUE(strip_numbers)) txt <- gsub("[0-9]+", "", txt)
-  # (*UCP) again, so cleaning keeps the same letters the tokeniser does.
+  # Letters, combining marks and digits in every script, as the tokeniser
+  # keeps them.
   if (isTRUE(remove_punct)) {
-    txt <- gsub("(*UCP)[^[:alnum:][:space:]']+", " ", txt, perl = TRUE)
+    txt <- gsub("[^\\p{L}\\p{M}\\p{N}\\s']+", " ", txt, perl = TRUE)
   }
   txt <- trimws(gsub("\\s+", " ", txt))
   # Rows were chosen before cleaning, so a response of punctuation alone
@@ -226,11 +238,68 @@ sframe_term_frequency <- function(text, stop_words = NULL, top_n = 30L) {
 # `options$group` (see sframe_run_one_block()'s group-role resolution)
 # optionally splits by a nominal/ordinal covariate, one block of table rows
 # per level, guarded per group as well as overall.
+# The text methods' settings when a plan declares none: 1 table, so the
+# methods agree and each result can state what it used. The top-n differed
+# (20 or 30) and the 2 topic models took different numbers of topics (3 or 4).
+sframe_text_defaults <- list(
+  term_freq = list(top_n = 30L),
+  co_occurrence = list(top_n = 30L),
+  co_occurrence_network = list(top_n = 30L, seed = 42L),
+  ngram_freq = list(n = 2L, top_n = 30L),
+  term_context = list(window = 6L, max_matches = 20L),
+  topic_model_lda = list(k = 4L, seed = 42L),
+  stm_topics = list(k = 4L, seed = 42L),
+  quanteda_dfm = list(top_n = 30L)
+)
+sframe_text_opt <- function(options, method, name) {
+  options[[name]] %||% sframe_text_defaults[[method]][[name]]
+}
+# "Settings: top_n = 30 (default); seed = 42 (declared)." for a text result.
+sframe_text_settings_note <- function(options, method) {
+  d <- sframe_text_defaults[[method]]
+  if (is.null(d)) return(NULL)
+  parts <- vapply(names(d), function(nm) sprintf("%s = %s (%s)", nm, format(sframe_text_opt(options, method, nm)),
+                                                if (is.null(options[[nm]])) "default" else "declared"), "")
+  paste0("Settings: ", paste(parts, collapse = "; "), ". Declare them in the plan's options to change them.")
+}
+
+# The note under every text result's table: how many answers were
+# analysed and how many were blank, the stop words removed (named, with
+# their source and size), how the text was prepared, and the settings.
+sframe_text_table_note <- function(data, item_id, options, method, n_used) {
+  n_total <- nrow(data)
+  n_blank <- n_total - n_used
+  stop_words <- options$stop_words
+  stop_text <- if (method %in% c("term_context", "tidy_sentiment")) {
+    "Stop words are kept."
+  } else if (is.null(stop_words)) {
+    sprintf("The %d words of the Snowball English stop-word list (Porter, as tidytext lists it) are removed.",
+            length(.sframe_text_stopwords_en))
+  } else if (!length(stop_words)) {
+    "No stop words are removed."
+  } else {
+    sprintf("%s declared in the plan %s removed.", sframe_count_noun(length(stop_words), "stop word"),
+            if (length(stop_words) == 1) "is" else "are")
+  }
+  parts <- c(
+    sprintf("%d of %d answers analysed. %s blank (empty, only spaces or only punctuation).",
+            n_used, n_total,
+            if (n_blank == 0) "None was" else if (n_blank == 1) "1 was" else sprintf("%d were", n_blank)),
+    paste("Text is lower-cased, and everything but letters, combining marks, digits and",
+          "apostrophes inside words is removed. Words are split at spaces, so Chinese,",
+          "Japanese and Thai text, written without spaces, is not divided into words, and",
+          "emoji are dropped."),
+    stop_text,
+    if (method %in% .sframe_text_quoting_methods) .sframe_text_quote_caution else "",
+    sframe_text_settings_note(options, method) %||% "")
+  paste(parts[nzchar(parts)], collapse = " ")
+}
+
 sframe_run_term_freq <- function(data, roles, options, instrument) {
   item_id <- sframe_role_values(roles, "item", "")[1]
   err <- sframe_require_columns(data, item_id, "Term frequency")
   if (!is.null(err)) return(list(test = "term_freq", error = err))
-  top_n <- options$top_n %||% 30L
+  top_n <- sframe_text_opt(options, "term_freq", "top_n")
   group_id <- options$group %||% NULL
 
   build_one <- function(cleaned) {
@@ -355,13 +424,13 @@ sframe_run_term_freq <- function(data, roles, options, instrument) {
 
 # Runner contract wrapper around .sframe_cooccurrence(): $table, apa
 # (n_responses and n_pairs), prompt. `roles$item` names the text/textarea
-# item; `options$top_n` (default 20L) sets how many top terms co-occurrence
+# item; `options$top_n` (default 30, from sframe_text_defaults) sets how many top terms co-occurrence
 # is computed over. No group role for this id.
 sframe_run_co_occurrence <- function(data, roles, options, instrument) {
   item_id <- sframe_role_values(roles, "item", "")[1]
   err <- sframe_require_columns(data, item_id, "Co-occurrence")
   if (!is.null(err)) return(list(test = "co_occurrence", error = err))
-  top_n <- options$top_n %||% 20L
+  top_n <- sframe_text_opt(options, "co_occurrence", "top_n")
 
   cleaned <- sframe_clean_text(data, item_id, instrument = instrument)
   n_resp <- length(cleaned)
@@ -462,8 +531,8 @@ sframe_run_topic_model_lda <- function(data, roles, options, instrument) {
   }, error = function(e) conditionMessage(e))
   if (!is.null(install_err)) return(list(test = "topic_model_lda", error = install_err))
 
-  k <- options$k %||% 4L
-  seed <- options$seed %||% 42L
+  k <- sframe_text_opt(options, "topic_model_lda", "k")
+  seed <- sframe_text_opt(options, "topic_model_lda", "seed")
 
   cleaned <- sframe_clean_text(data, item_id, instrument = instrument)
   guard_err <- .sframe_topic_model_guard(cleaned, k, "LDA topic modelling")
@@ -557,32 +626,20 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
   }, error = function(e) conditionMessage(e))
   if (!is.null(install_err)) return(list(test = "stm_topics", error = install_err))
 
-  k <- options$k %||% 3L
-  seed <- options$seed %||% 42L
+  k <- sframe_text_opt(options, "stm_topics", "k")
+  seed <- sframe_text_opt(options, "stm_topics", "seed")
 
   cleaned <- sframe_clean_text(data, item_id, instrument = instrument)
   guard_err <- .sframe_topic_model_guard(cleaned, k, "STM topic modelling")
   if (!is.null(guard_err)) return(list(test = "stm_topics", error = guard_err))
 
-  # Tokenising step, isolated and tested on its own (test-text-topics.R):
-  # tidytext::unnest_tokens() evaluates its column-name arguments (the
-  # output and input columns) with NSE. A bare symbol assembled from a
-  # variable inside a function (as.name("word") or similar) does not
-  # resolve the way a literal name typed at the call site does; the fix
-  # verified here is rlang::sym() to build the symbol and `!!` to splice it
-  # in, i.e. the standard tidyeval pattern, not unnest_tokens_() (superseded
-  # in current tidytext).
-  doc_df <- data.frame(.doc = seq_along(cleaned), .text = cleaned,
-                        stringsAsFactors = FALSE)
-  word_sym <- rlang::sym(".word")
-  text_sym <- rlang::sym(".text")
-  tokenised <- tidytext::unnest_tokens(doc_df, !!word_sym, !!text_sym)
-
-  stop_words <- options$stop_words
-  if (is.null(stop_words)) stop_words <- .sframe_text_stopwords_en
-  if (length(stop_words) > 0) {
-    tokenised <- tokenised[!(tokenised$.word %in% stop_words), , drop = FALSE]
-  }
+  # The tokeniser every other text method uses, so STM's words are the
+  # words term_freq counts. tidytext::unnest_tokens() split text at ICU word
+  # boundaries, which differ from it (Chinese, for one, was divided into
+  # words here and nowhere else).
+  toks <- .sframe_tokenise(cleaned, options$stop_words)
+  tokenised <- data.frame(.doc = rep(seq_along(toks), lengths(toks)),
+                          .word = unlist(toks, use.names = FALSE), stringsAsFactors = FALSE)
   if (nrow(tokenised) == 0) {
     return(list(test = "stm_topics",
                 error = "No usable tokens remain after cleaning and stop-word removal."))
@@ -669,6 +726,10 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
 #' @return A data.frame with columns `topic`, `rank`, `respondent` (the
 #'   original row index in the data the model's `text` argument came from,
 #'   not a document-matrix or corpus row index) and `quote`.
+#' @section Personal data:
+#' The quotes are respondents' answers word for word, and an answer may name
+#' or identify a person. Read them before a report that prints them is
+#' shared.
 #' @export
 #' @examples
 #' \donttest{
@@ -808,6 +869,17 @@ sframe_ngram_frequency <- function(text, n = 2L, stop_words = NULL, top_n = 30L)
   utils::head(out, top_n)
 }
 
+# Who wrote each quoted answer, as the reader can find them in the responses
+# file: the respondent_id column when there is one. Without it, the row in
+# the responses as read, which a plan's exclusions would otherwise shift
+# (the screened rows keep their original row names).
+sframe_text_respondent_ids <- function(data, rows) {
+  if ("respondent_id" %in% names(data)) return(as.character(data$respondent_id[rows]))
+  rn <- suppressWarnings(as.integer(rownames(data)))
+  if (length(rn) == nrow(data) && !anyNA(rn)) return(rn[rows])
+  as.integer(rows)
+}
+
 #' Keyword-in-context concordance for open-ended text
 #'
 #' Finds every case-insensitive, whole-word match of `term` in `text` and
@@ -830,6 +902,10 @@ sframe_ngram_frequency <- function(text, n = 2L, stop_words = NULL, top_n = 30L)
 #'
 #' @return A data.frame with columns `respondent`, `before`, `match` and
 #'   `after`.
+#' @section Personal data:
+#' The quotes are respondents' answers word for word, and an answer may name
+#' or identify a person. Read them before a report that prints them is
+#' shared.
 #' @export
 #' @examples
 #' demo <- sframe_demo("open_text")
@@ -894,8 +970,8 @@ sframe_run_ngram_freq <- function(data, roles, options, instrument) {
   item_id <- sframe_role_values(roles, "item", "")[1]
   err <- sframe_require_columns(data, item_id, "N-gram frequency")
   if (!is.null(err)) return(list(test = "ngram_freq", error = err))
-  n <- as.integer(options$n %||% 2L)
-  top_n <- options$top_n %||% 30L
+  n <- as.integer(sframe_text_opt(options, "ngram_freq", "n"))
+  top_n <- sframe_text_opt(options, "ngram_freq", "top_n")
 
   cleaned <- sframe_clean_text(data, item_id, instrument = instrument)
   n_resp <- length(cleaned)
@@ -910,7 +986,7 @@ sframe_run_ngram_freq <- function(data, roles, options, instrument) {
   }
   tbl <- sframe_ngram_frequency(cleaned, n = n, stop_words = options$stop_words, top_n = top_n)
   list(
-    test = "ngram_freq", variable = item_id, n = n_resp, table = tbl,
+    test = "ngram_freq", variable = item_id, n = n_resp, ngram_n = n, table = tbl,
     apa = sprintf("%d-gram frequency for %s (N = %d responses, top n-gram \"%s\").",
                   n, sframe_text_var(item_id), n_resp,
                   if (nrow(tbl) > 0) tbl$term[1] else "none"),
@@ -934,8 +1010,8 @@ sframe_run_term_context <- function(data, roles, options, instrument) {
       error = "Term context needs a keyword: set roles$term or options$term."
     ))
   }
-  window <- options$window %||% 6L
-  max_matches <- options$max_matches %||% 20L
+  window <- sframe_text_opt(options, "term_context", "window")
+  max_matches <- sframe_text_opt(options, "term_context", "max_matches")
 
   cleaned <- sframe_clean_text(data, item_id, instrument = instrument)
   n_resp <- length(cleaned)
@@ -949,6 +1025,7 @@ sframe_run_term_context <- function(data, roles, options, instrument) {
     ))
   }
   tbl <- sframe_term_context(cleaned, term = term, window = window, max_matches = max_matches)
+  tbl$respondent <- sframe_text_respondent_ids(data, tbl$respondent)
   list(
     test = "term_context", variable = item_id, term = term, table = tbl,
     apa = sprintf("Keyword-in-context for \"%s\" in %s (N = %d responses, %d matches).",
@@ -1023,7 +1100,7 @@ sframe_run_term_context <- function(data, roles, options, instrument) {
 # Runner contract wrapper around the co-occurrence network build: $table
 # (one row per node: term, frequency, cluster, x, y), $edges (term_a,
 # term_b, n), apa, prompt. `roles$item` names the text/textarea item;
-# `options$top_n` (default 20L), `options$seed` (default 42L), and
+# `options$top_n` (default 30) and `options$seed` (default 42), from sframe_text_defaults, and
 # `options$stop_words` as in sframe_term_frequency(). Requires the optional
 # igraph package (sframe_require_igraph()).
 #
@@ -1043,8 +1120,8 @@ sframe_run_cooccurrence_network <- function(data, roles, options, instrument) {
   err <- sframe_require_columns(data, item_id, "Co-occurrence network")
   if (!is.null(err)) return(list(test = "co_occurrence_network", error = err))
 
-  top_n <- options$top_n %||% 20L
-  seed  <- options$seed %||% 42L
+  top_n <- sframe_text_opt(options, "co_occurrence_network", "top_n")
+  seed  <- sframe_text_opt(options, "co_occurrence_network", "seed")
 
   cleaned <- sframe_clean_text(data, item_id, instrument = instrument)
   n_resp <- length(cleaned)
@@ -1113,6 +1190,8 @@ sframe_run_cooccurrence_network <- function(data, roles, options, instrument) {
     n = n_resp,
     table = table,
     edges = edges,
+    n_clusters = n_clusters,
+    modularity = modularity,
     apa = sprintf(
       paste0(
         "Term co-occurrence network for %s (N = %d responses, %d terms, ",
@@ -1225,6 +1304,13 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
 
   cleaned_all <- sframe_clean_text(data, item_id, instrument = instrument)
   word_sentiment <- word_sentiment_counts(cleaned_all)
+  # How each response was scored, for the table note: the lexicon is named,
+  # since sentiment depends on it.
+  sentiment_note <- paste(
+    "Each response is scored with the Bing lexicon (Hu & Liu, 2004), as tidytext supplies it:",
+    "the number of its positive words minus the number of its negative words.",
+    "A response scoring above 0 is positive, below 0 negative, and 0 neutral.",
+    "Negation (\u201cnot good\u201d) is not taken into account.")
 
   if (is.null(group_id) || !nzchar(group_id) || !group_id %in% colnames(data)) {
     built <- build_one(cleaned_all)
@@ -1233,7 +1319,7 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
     return(list(
       test = "tidy_sentiment", variable = item_id,
       n = length(cleaned_all), table = built$table, scores = built$scores,
-      word_sentiment = word_sentiment,
+      word_sentiment = word_sentiment, lexicon = "bing", table_note = sentiment_note,
       apa = sprintf("Sentiment for %s (N = %d responses, %.1f%% positive).",
                     sframe_text_var(item_id), length(cleaned_all), prop_pos * 100),
       prompt = "Review the balance of positive and negative sentiment for coherence with the research question."
@@ -1280,7 +1366,7 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
   list(
     test = "tidy_sentiment", variable = item_id, group = group_id,
     n = length(cleaned_all), table = combined_table, scores = combined_scores,
-    word_sentiment = word_sentiment,
+    word_sentiment = word_sentiment, lexicon = "bing", table_note = sentiment_note,
     apa = sprintf("Sentiment for %s by %s (N = %d responses, %d groups).",
                   sframe_text_var(item_id), sframe_text_var(group_id), length(cleaned_all), length(levels_present)),
     prompt = "Compare the balance of positive and negative sentiment across groups for coherence with the research question."
@@ -1313,10 +1399,16 @@ sframe_run_quanteda_dfm <- function(data, roles, options, instrument) {
   }
 
   dfm <- quanteda::dfm(quanteda::tokens(as.character(cleaned)))
+  # The stop words every other text method removes, so the features are the
+  # same words term_freq counts; options$stop_words replaces the list, and
+  # character(0) keeps every word.
+  stop_words <- options$stop_words
+  if (is.null(stop_words)) stop_words <- .sframe_text_stopwords_en
+  if (length(stop_words) > 0) dfm <- quanteda::dfm_remove(dfm, stop_words)
   n_features <- quanteda::nfeat(dfm)
   sparsity <- round(quanteda::sparsity(dfm), 4)
   freq <- sort(quanteda::colSums(dfm), decreasing = TRUE)
-  top_n <- options$top_n %||% 30L
+  top_n <- sframe_text_opt(options, "quanteda_dfm", "top_n")
   top_tbl <- utils::head(
     data.frame(term = names(freq), n = as.integer(freq),
                stringsAsFactors = FALSE, row.names = NULL),
@@ -1325,7 +1417,7 @@ sframe_run_quanteda_dfm <- function(data, roles, options, instrument) {
 
   # $table is the descriptive summary row (feature count, sparsity, N),
   # kept as a single-row data.frame so the generic report path
-  # (is.data.frame(result$table), see R/reporting.R) renders it like any
+  # (is.data.frame(result[["table"]]), see R/reporting.R) renders it like any
   # other runner's table; $top_features carries the term/frequency table
   # separately, the same way $scores sits alongside $table for
   # tidy_sentiment above.

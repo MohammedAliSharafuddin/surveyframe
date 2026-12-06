@@ -1,9 +1,10 @@
 # launch_studio.R
 
 # The screens SurveyStudio has, in navigation order, matching the tabs in
-# inst/shiny/app.R.
+# inst/shiny/app.R. "preview" is no screen of its own since the owner's
+# review S-02 (2026-12-04): it is accepted and opens Design in Try it.
 sframe_studio_screens <- function() {
-  c("open", "design", "preview", "collect", "responses", "quality", "dashboard",
+  c("open", "design", "collect", "responses", "quality", "dashboard",
     "reliability", "analysis", "export", "references", "amendments")
 }
 
@@ -18,7 +19,7 @@ sframe_studio_screen <- function(screen) {
              "launch_builder() opens the builder on its own."),
       class = "sframe_error")
   }
-  if (!screen %in% c("auto", sframe_studio_screens())) {
+  if (!screen %in% c("auto", "preview", sframe_studio_screens())) {
     rlang::abort(
       paste0("Unknown Studio screen '", screen, "'. Use \"auto\", or one of: ",
              paste(sframe_studio_screens(), collapse = ", "), "."),
@@ -33,7 +34,7 @@ sframe_studio_screen <- function(screen) {
 #' with an instrument. Its sidebar follows the study: open an instrument,
 #' then Build (design it, plan its analysis and preview it), Collect (set up
 #' collection and load the responses), Analyse (check their quality, explore
-#' them, inspect reliability and run the plan), Report and Record (its
+#' them, check reliability and validity and run the plan), Report and Record (its
 #' references and amendments).
 #'
 #' The Design screen holds the SurveyBuilder, and a save there becomes the
@@ -51,9 +52,10 @@ sframe_studio_screen <- function(screen) {
 #'   CSV path.
 #' @param screen The screen to open on. One of `"auto"`, which picks by what
 #'   you supply, or a screen name, given here with its sidebar label:
-#'   `"open"` (Open Instrument), `"design"` (Design), `"preview"` (Preview),
+#'   `"open"` (Open Questionnaire), `"design"` (Design), `"preview"` (Design
+#'   with its canvas in Try it, the whole survey working),
 #'   `"collect"` (Collect), `"responses"` (Responses), `"quality"` (Quality),
-#'   `"dashboard"` (Explore), `"reliability"` (Reliability), `"analysis"`
+#'   `"dashboard"` (Explore), `"reliability"` (Reliability and validity), `"analysis"`
 #'   (Analyse), `"export"` (Report), `"references"` (References) or
 #'   `"amendments"` (Amendments). `"data"` is accepted for `"responses"`.
 #' @param port TCP port for the Shiny server.
@@ -75,8 +77,8 @@ sframe_studio_screen <- function(screen) {
 #' \dontrun{
 #' launch_studio()
 #'
-#' # A demo, opened on the preview screen
-#' launch_studio(demo = "two_group", screen = "preview")
+#' # A demo, opened on its Design screen
+#' launch_studio(demo = "two_group", screen = "design")
 #'
 #' demo <- sframe_demo("two_group")
 #' launch_studio(instrument = demo$instrument, launch.browser = FALSE)
@@ -213,11 +215,11 @@ sframe_studio_sframe_text <- function(instrument) {
   }, error = function(e) conditionMessage(e))
   if (!is.null(err)) {
     problem <- if (grepl("changed since its last recorded amendment", err, fixed = TRUE)) {
-      paste("This instrument has changes that are not recorded as an amendment.",
-            "Record an amendment, or save it as a new instrument, before",
+      paste("This questionnaire has changes that are not recorded as an amendment.",
+            "Record an amendment, or save it as a new questionnaire, before",
             "editing it in Design.")
     } else {
-      paste("Design cannot open this instrument, because it cannot be saved",
+      paste("Design cannot open this questionnaire, because it cannot be saved",
             "as it is:", err)
     }
     return(list(text = NULL, problem = problem))

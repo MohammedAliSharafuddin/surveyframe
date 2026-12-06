@@ -4,7 +4,7 @@
 \alias{sframe_cramers_v_ci}
 \title{Confidence interval for Cramer's V}
 \usage{
-sframe_cramers_v_ci(tab, R = 2000, conf.level = 0.95, seed = NULL)
+sframe_cramers_v_ci(tab, R = 5000, conf.level = 0.95, seed = NULL)
 }
 \arguments{
 \item{tab}{A contingency table (from \code{\link[=table]{table()}}) or a matrix of counts.}

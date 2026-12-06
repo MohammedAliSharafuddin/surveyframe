@@ -16,7 +16,9 @@ With \code{"md"}, the codebook also carries itself as Markdown text, in
 \value{
 An object of class \code{sframe_codebook}, a list with elements
 \code{instrument_meta}, \code{items_table} (1 row per item: \code{id}, \code{label},
-\code{type}, \code{choice_set}, \code{scale_id}, \code{reverse}, \code{required} and \code{help}),
+\code{type}, \code{choice_set}, \code{scale_id}, \code{reverse}, \code{required}, \code{help} and
+\code{accepted_range}, the accepted values of a numeric or slider question
+such as \code{"18 to 99"}),
 \code{choices_table}, \code{scales_table},
 \code{plan_table}, \code{models_table} and \code{format}, and with \code{format = "md"},
 \code{markdown}: one character string holding the whole codebook as Markdown,
@@ -56,6 +58,9 @@ Other Report functions:
 \code{\link[=render_results]{render_results()}},
 \code{\link[=sframe_analysis_qmd]{sframe_analysis_qmd()}},
 \code{\link[=sframe_format_result]{sframe_format_result()}},
+\code{\link[=sframe_registration_answers]{sframe_registration_answers()}},
+\code{\link[=sframe_report_data]{sframe_report_data()}},
+\code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link[=sframe_report_source]{sframe_report_source()}},
 \code{\link{sframe_reports}},
 \code{\link[=sframe_save_figures]{sframe_save_figures()}},

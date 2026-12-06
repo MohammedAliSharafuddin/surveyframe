@@ -15,7 +15,7 @@ test_that("The blank CSV on Responses holds the open instrument's columns", {
   b <- ui1_studio("two_group", width = 1280, height = 900)
   expect_true(ui1_screen(b, "responses"))
   expect_true(ui2_wait(b, "!!document.getElementById('download_sample_csv') && document.getElementById('download_sample_csv').getAttribute('href').indexOf('download') >= 0", 20))
-  expect_match(ui1_text(b, "download_sample_csv"), "blank CSV for this instrument")
+  expect_match(ui1_text(b, "download_sample_csv"), "blank CSV for this questionnaire")
   head <- ui2_js(b, "fetch(document.getElementById('download_sample_csv').href).then(function(r){ return r.text(); })",
                  await = TRUE)
   first <- strsplit(head, "\r?\n")[[1]][1]
@@ -34,6 +34,23 @@ test_that("Quality never prints NA%, words no duplicates, and leads with its cha
   expect_match(q, "No duplicate response rows\\.|[1-9][0-9]* duplicate response rows? detected")
   # the chart comes before the tables in the screen's order
   expect_true(ui2_js(b, "(function(){ var c = document.getElementById('studio_quality_chart'), t = document.getElementById('quality_output'); return !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
+})
+
+test_that("Quality names scales by label, says which were not checked, and hides an empty chart", {
+  # Found on the retaken sem_pls screenshot: its 3-item scales read "0" and
+  # "0.0%" under their ids, below an empty 260 pixel chart.
+  b <- ui1_studio("sem_pls", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "quality"))
+  expect_true(ui2_wait(b, "$('#screen-quality').text().indexOf('Straight-lining by scale') >= 0", 30))
+  q <- ui2_js(b, "document.getElementById('screen-quality').innerText")
+  expect_match(q, "Content quality", fixed = TRUE)
+  expect_false(grepl("content_quality", q, fixed = TRUE))
+  expect_match(q, "Not checked: 3 items, 4 needed", fixed = TRUE)
+  expect_true(ui2_wait(b, "document.getElementById('studio_quality_chart').offsetHeight <= 30", 20))
+  # A chart with something to draw keeps its height
+  b2 <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b2, "quality"))
+  expect_true(ui2_wait(b2, "document.getElementById('studio_missing_chart').offsetHeight >= 200 || document.getElementById('studio_quality_chart').offsetHeight >= 200", 30))
 })
 
 test_that("A response file with the wrong columns leaves its reason on Responses", {
@@ -110,15 +127,18 @@ test_that("The Plan dialog suggests a method from 2 variables of any kind", {
   expect_true(ui2_wait(s, "document.querySelectorAll('#itemList .ic').length > 2", 20))
   ui2_js(s, "setMode('analyse'); openRQModal(); true")
   expect_true(ui2_wait(s, "!!document.getElementById('rq-sug-a') && document.getElementById('rq-sug-a').options.length > 2", 10))
-  # the text-item nudge leaves the method where it was
-  expect_identical(ui2_js(s, "document.getElementById('rq-test').value"), "mann_whitney")
+  # the text-item nudge leaves the method where it was: none, since a new
+  # plan has no method until one is chosen
+  expect_identical(ui2_js(s, "document.getElementById('rq-test').value"), "")
+  # 2 variables open Help me choose at the question their levels lead to;
+  # the method is left for the user to choose there
   pick <- function(a, b) {
-    ui2_js(s, sprintf("(function(){ var x = document.getElementById('rq-sug-a'), y = document.getElementById('rq-sug-b'); x.value = '%s'; y.value = '%s'; suggestFromPair(); return document.getElementById('rq-test').value; })()", a, b))
+    ui2_js(s, sprintf("(function(){ var x = document.getElementById('rq-sug-a'), y = document.getElementById('rq-sug-b'); x.value = '%s'; y.value = '%s'; suggestFromPair(); return [document.getElementById('rq-test').value, document.getElementById('rqChQ').textContent, document.getElementById('rqChTrail').textContent].join(' | '); })()", a, b))
   }
-  expect_identical(pick("sat", "age"), "correlation_spearman")
-  expect_identical(pick("grp", "age"), "kruskal_wallis")
-  expect_identical(pick("age", "why"), "term_freq")
-  expect_identical(pick("age", "sat"), "correlation_spearman")
+  expect_identical(pick("sat", "age"), " | Which one fits? | Start\u203aRelationship between variables\u203aOrdinal")
+  expect_identical(pick("grp", "age"), " | Normal distribution expected? | Start\u203aDifference between groups or conditions\u203aScale")
+  expect_identical(pick("age", "why"), " | Which one fits? | Start\u203aText analysis")
+  expect_identical(pick("age", "sat"), " | Which one fits? | Start\u203aRelationship between variables\u203aOrdinal")
 })
 
 ui2_close()

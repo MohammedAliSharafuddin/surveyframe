@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "d8582159112b53dd728e70190036a7844795371871277cb5f51aa91a8be8a86c",
+    "value": "a2e204d6ed2b2c1a852f3622a37434869ecd5b9a9f05029c3137e1ce4e7796c9",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -117,7 +117,7 @@
           "rank_priorities__location"
         ]
       },
-      "objective": "O1",
+      "objective": "O3",
       "options": [],
       "decision_rule": "",
       "reporting_references": [],
@@ -146,11 +146,15 @@
     "objectives": [
       {
         "id": "O1",
-        "text": "Describe which sessions were chosen and the reasons ranked first."
+        "text": "Describe which sessions were chosen."
       },
       {
         "id": "O2",
         "text": "Test whether the sessions differ in how often they were chosen."
+      },
+      {
+        "id": "O3",
+        "text": "Describe the reasons for coming that attendees ranked first."
       }
     ],
     "sampling": {

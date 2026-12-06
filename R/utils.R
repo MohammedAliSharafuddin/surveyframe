@@ -36,6 +36,18 @@ sframe_as_data_frame <- function(x) {
 # collision (an item/scale id takes priority over a choice value that
 # happens to share the same string, since ids and choice codes are drawn
 # from different, non-overlapping namespaces in practice).
+# A label set inside a sentence or a heading, in quotation marks when it is
+# a question or runs past 5 words, so it does not run into the words around
+# it: Conditional effect of "How heavy has your workload been this
+# month?" at values of Support. A short name such as Service quality is
+# left plain.
+sframe_quote_long_label <- function(x) {
+  x <- as.character(x)
+  long <- !is.na(x) & (grepl("[?,;:()]", x) | lengths(strsplit(trimws(x), "\\s+")) > 5L)
+  x[long] <- paste0("\u201c", x[long], "\u201d")
+  x
+}
+
 sframe_label_lookup <- function(instrument) {
   if (is.null(instrument) || !inherits(instrument, "sframe")) {
     return(character(0))
@@ -47,6 +59,26 @@ sframe_label_lookup <- function(instrument) {
   }
   for (i in instrument$items %||% list()) add(i$id, i$label)
   for (s in instrument$scales %||% list()) add(s$id, s$label)
+  # A matrix row, a ranked or multi-select option, or a decision column reads
+  # as its question and its own label: "How would you rate...: Cleanliness".
+  for (i in instrument$items %||% list()) {
+    cols <- tryCatch(sframe_item_expansion_columns(instrument, list(i)), error = function(e) character(0))
+    if (!length(cols) || is.null(i$label) || !nzchar(i$label)) next
+    opts <- sub(paste0("^", i$id, "__"), "", cols)
+    cs <- if (!is.null(i$choice_set)) sframe_choice_set_by_id(instrument, i$choice_set)
+    opt_lab <- if (!is.null(cs)) stats::setNames(as.character(cs$labels), as.character(cs$values)) else character(0)
+    for (k in seq_along(cols)) {
+      o <- opts[k]
+      lab <- if (o %in% names(opt_lab)) opt_lab[[o]]
+        else if (identical(o, "other_text")) "Other, as typed"
+        else if (identical(o, "other")) "Other"
+        else gsub("__", " ", gsub("_", " ", o, fixed = TRUE), fixed = TRUE)
+      # "Question? Lectures", or "Grid: Lectures" when the label has no
+      # closing punctuation of its own.
+      sep <- if (grepl("[?.!:]$", trimws(i$label))) " " else ": "
+      add(cols[k], paste0(trimws(i$label), sep, lab))
+    }
+  }
 
   # A choice code is scoped to its choice set, and this dictionary has no
   # column context to scope by. A code meaning 2 different things in 2 sets
@@ -83,7 +115,15 @@ sframe_item_value_labels <- function(instrument, item_id) {
   ids <- vapply(instrument$items %||% list(),
                 function(i) as.character(i$id %||% "")[1], character(1))
   hit <- match(as.character(item_id)[1], ids)
-  if (is.na(hit)) return(character(0))
+  if (is.na(hit)) {
+    # A matrix row's column (`item__row`) answers on the matrix's own scale.
+    base <- sub("__.*$", "", as.character(item_id)[1])
+    hit <- match(base, ids)
+    if (is.na(hit) || !identical(as.character(instrument$items[[hit]]$type %||% "")[1],
+                                 "matrix")) {
+      return(character(0))
+    }
+  }
   set_id <- as.character(instrument$items[[hit]]$choice_set %||% "")[1]
   if (!nzchar(set_id)) return(character(0))
   for (cs in instrument$choices %||% list()) {
@@ -119,6 +159,24 @@ sframe_item_value_labels <- function(instrument, item_id) {
 # normally; only cell values in an excluded column are left alone, so a
 # genuinely coded column on the same table (a `group` column, say) keeps
 # humanising as before.
+# A report table as a reader meets it: item and scale ids in its cells read as
+# their labels. The result objects keep their ids; only what is printed
+# changes.
+sframe_report_labels <- function(tbl, instrument) {
+  sframe_humanize_table(tbl, sframe_label_lookup(instrument))
+}
+
+# A result table as a report prints it. A Code column next to the labels
+# helps when the codes are numbers a reader may meet in the data (1 to 5); a
+# code that is a word, such as first_time, is an internal id, and goes.
+sframe_report_result_table <- function(tbl) {
+  if (!is.data.frame(tbl) || !"Code" %in% names(tbl) || !"Value" %in% names(tbl)) return(tbl)
+  codes <- as.character(tbl$Code)
+  codes <- codes[!is.na(codes) & nzchar(codes)]
+  if (length(codes) && !all(grepl("^-?[0-9]+(\\.[0-9]+)?$", codes))) tbl$Code <- NULL
+  tbl
+}
+
 sframe_humanize_table <- function(tbl, lookup, exclude_cols = character(0)) {
   if (!is.data.frame(tbl) || nrow(tbl) == 0 || length(lookup) == 0) {
     return(tbl)
@@ -225,4 +283,15 @@ sframe_text_value <- function(item, code) {
 # machine where the optional package happens to be installed.
 sframe_has_package <- function(package) {
   requireNamespace(package, quietly = TRUE)
+}
+
+# Labels in one line, separated by "; ", where a label that ends a sentence
+# ("Was this your first visit?", "The visit was easy to plan.") is followed
+# by a space alone, so the line never reads "visit?; Overall" or "plan.; The".
+sframe_join_labels <- function(x) {
+  x <- trimws(as.character(x))
+  x <- x[!is.na(x) & nzchar(x)]
+  if (length(x) < 2L) return(paste(x, collapse = ""))
+  sep <- ifelse(grepl("[.?!:;]$", x[-length(x)]), " ", "; ")
+  paste0(paste0(x[-length(x)], sep, collapse = ""), x[length(x)])
 }

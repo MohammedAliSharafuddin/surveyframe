@@ -7,13 +7,13 @@
 #' Save instruments as `.sframe` files from the browser and load them into R
 #' with [read_sframe()].
 #'
-#' The builder includes a 3-mode interface.
+#' The builder has 3 modes.
 #'
 #' \describe{
 #'   \item{Build}{An item editor with a persistent inspector panel,
 #'     drag-to-reorder, undo/redo and autosave to browser localStorage.}
 #'   \item{Preview}{The deployable survey, the page [export_survey()] writes
-#'     with `preview = TRUE` and SurveyStudio's Preview screen shows.
+#'     with `preview = TRUE` and SurveyStudio's Try it shows.
 #'     Answering, required checks and branching run as a respondent sees
 #'     them, and nothing is collected: the collector endpoint and the
 #'     completion redirect are removed.}
@@ -21,10 +21,10 @@
 #'     options, planned outputs, reporting references and decision rules.}
 #' }
 #'
-#' The builder includes a pure-JavaScript SHA-256 fallback for browsers or
-#' security policies where `crypto.subtle` is unavailable on `file://`
-#' origins. Saved `.sframe` files can be loaded and validated with
-#' [read_sframe()].
+#' Saving works in every current browser, also when the page is opened as a
+#' local file: the builder computes the file's SHA-256 hash itself when the
+#' browser does not offer it there. [read_sframe()] loads and checks a saved
+#' `.sframe` file.
 #'
 #' @param open Logical. When `TRUE` (the default), the builder HTML file is
 #'   opened in the system's default web browser with [utils::browseURL()].
@@ -60,6 +60,7 @@
 #' sframe_show(path)
 #' @family Design functions
 launch_builder <- function(open = TRUE, demo = NULL, instrument = NULL) {
+  if (isTRUE(open)) sframe_stop_in_webr("to open SurveyBuilder")
   if (!is.null(demo) && !is.null(instrument)) {
     rlang::abort("Supply `demo` or `instrument`, not both.", class = "sframe_error")
   }

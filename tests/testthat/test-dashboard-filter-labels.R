@@ -75,3 +75,29 @@ test_that("free-text answers never become a filter, however few their values", {
   expect_length(intersect(cols, text_ids), 0L)
   expect_true("visit_type" %in% cols)
 })
+
+# Owner review S-03 (2026-12-04): a date question is not a list filter, a
+# long question is clipped with its wording on hover, and the submission
+# range reads as a word.
+test_that("Explore leaves a date question out of the list filters", {
+  demo <- suppressWarnings(sframe_demo("first_survey"))
+  cols <- dashboard_categorical_columns(demo$responses, demo$instrument)
+  expect_true("attendee_type" %in% cols)
+  expect_false("attended_on" %in% cols)
+})
+
+test_that("A long filter label is clipped with the full wording on hover", {
+  long <- "Which day did you attend? If you came on more than one day, choose the first."
+  tag <- dashboard_filter_label(long)
+  expect_s3_class(tag, "shiny.tag")
+  expect_identical(tag$attribs$title, long)
+  expect_lte(nchar(tag$children[[1]]), 48L)
+  expect_identical(dashboard_filter_label("Have you attended this event before?"),
+                   "Have you attended this event before?")
+})
+
+test_that("The submission and start ranges are named in words", {
+  expect_identical(dashboard_date_label("submitted_at"), "Submitted")
+  expect_identical(dashboard_date_label("started_at"), "Started")
+  expect_identical(dashboard_date_label("visit_date"), "visit_date")
+})

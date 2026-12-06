@@ -151,11 +151,14 @@ sframe_drop_nonscore_codes <- function(out, instrument, scale) {
     declared <- declared[!is.na(declared)]
     keep <- sframe_score_codes(cs$values)
     # A value the set does not declare, such as 7 on a 1 to 5 item, is
-    # missing, with a message. It was scored as 7, and a reversed 0 became 6
+    # missing, with a message. It was scored as 7, and a reversed 0 became 6.
+    # The rule is the one every analysis uses (sframe_clean_column()).
     if (length(declared)) {
-      stray <- !is.na(out[[col]]) & !out[[col]] %in% declared
+      before <- out[[col]]
+      cleaned <- sframe_clean_column(before, col, instrument)
+      stray <- !is.na(before) & is.na(cleaned)
       if (any(stray)) {
-        undeclared <- union(undeclared, out[[col]][stray])
+        undeclared <- union(undeclared, before[stray])
         n_undeclared <- n_undeclared + sum(stray)
         out[[col]][stray] <- NA_real_
       }
@@ -333,6 +336,14 @@ sframe_composite_score <- function(scale_num, scale, scale_item_ids) {
 #' such as 1, 2, 4, 5, has no clear run, and its scale is refused with an
 #' error. [validate_sframe()] notes such a choice set. Before 0.4.3 every numeric code was a score, so the reversal
 #' point moved to 1 + 99 and a 99 entered the mean.
+#'
+#' A code declared in a scale's choices is scored as a value. Leave
+#' non-substantive answers out of the scale's choices, or treat them as
+#' missing before scoring. [sframe_quality_results()] and the Check screen
+#' name each scale whose choices carry one, by its label, compared without
+#' regard to case: "Don't know", "Do not know", "Prefer not to say",
+#' "Prefer not to answer", "Rather not say", "Not applicable", "N/A",
+#' "Refused", "No opinion", "Can't say" and "Cannot say".
 #' @export
 #' @seealso [sframe_scale()], [sframe_reliability_results()]
 #'
@@ -411,4 +422,61 @@ score_scales <- function(data, instrument, keep_items = TRUE, keep_meta = TRUE) 
   keep_cols  <- c(keep_cols, intersect(scale_cols, colnames(scored)))
 
   sframe_as_data_frame(scored[, unique(keep_cols), drop = FALSE])
+}
+
+# Labels of non-substantive answers, compared after lower-casing, turning a
+# curly apostrophe straight and dropping full stops. Documented in
+# sframe_scale() and score_scales() (Step 3f item 10).
+.sframe_nonsubstantive_labels <- c(
+  "don't know", "do not know", "dont know", "prefer not to say",
+  "prefer not to answer", "rather not say", "not applicable", "n/a",
+  "refused", "no opinion", "can't say", "cannot say")
+
+# The choices of each scale's items whose label is a non-substantive answer,
+# with whether score_scales() scores the code (it lies in the run of scoring
+# codes) or reads it as missing (it lies outside). 1 row per scale and code.
+sframe_scale_nonsubstantive_choices <- function(instrument) {
+  empty <- data.frame(scale = character(0), choice_set = character(0), code = character(0),
+                      label = character(0), scored = logical(0), stringsAsFactors = FALSE)
+  if (!inherits(instrument, "sframe")) return(empty)
+  norm <- function(x) gsub(".", "", gsub("\u2019", "'", tolower(trimws(x))), fixed = TRUE)
+  rows <- list()
+  for (scale in instrument$scales %||% list()) {
+    seen <- character(0)
+    for (item in instrument$items %||% list()) {
+      if (!item$id %in% scale$items) next
+      cs <- sframe_item_choice_set(instrument, item)
+      if (is.null(cs) || cs$id %in% seen) next
+      seen <- c(seen, cs$id)
+      labs <- as.character(cs$labels); vals <- as.character(cs$values)
+      hit <- which(norm(labs) %in% .sframe_nonsubstantive_labels)
+      if (!length(hit)) next
+      run <- sframe_score_codes(cs$values)
+      num <- suppressWarnings(as.numeric(vals[hit]))
+      rows[[length(rows) + 1]] <- data.frame(
+        scale = scale$id, choice_set = cs$id, code = vals[hit], label = labs[hit],
+        scored = !is.na(num) & num %in% run, stringsAsFactors = FALSE)
+    }
+  }
+  if (!length(rows)) return(empty)
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# One sentence per row of sframe_scale_nonsubstantive_choices().
+sframe_nonsubstantive_sentences <- function(ns) {
+  if (!is.data.frame(ns) || !nrow(ns)) return(character(0))
+  vapply(seq_len(nrow(ns)), function(k) {
+    if (isTRUE(ns$scored[k])) {
+      sprintf(paste(
+        "Scale '%s' scores code %s, \"%s\", as a value. A code declared in a scale's",
+        "choices is scored as a value. Leave non-substantive answers out of the scale's",
+        "choices, or treat them as missing before scoring."), ns$scale[k], ns$code[k], ns$label[k])
+    } else {
+      sprintf(paste(
+        "Scale '%s' reads code %s, \"%s\", as missing, since it lies outside the",
+        "choice set's run of scores."), ns$scale[k], ns$code[k], ns$label[k])
+    }
+  }, character(1))
 }

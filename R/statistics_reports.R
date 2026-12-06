@@ -134,10 +134,98 @@ sframe_run_quality <- function(data, instrument, roles, options) {
     submitted_at = pick("submitted_at", "submitted_at"),
     started_at = pick("started_at", "started_at")
   )
-  for (key in c("time_min", "missing_threshold", "straightline_min_items")) {
+  for (key in c("time_min", "missing_threshold", "straightline_min_items",
+                "speed_ratio", "duplicate_window", "exclude")) {
     if (!is.null(options[[key]])) args[[key]] <- options[[key]]
   }
   do.call(sframe_quality_results, args)
+}
+
+#' The quality screen the plan declares
+#'
+#' Runs [sframe_quality_results()] with the settings of the plan's data
+#' quality question: its speed cut-off, missing threshold, duplicate window
+#' and the flags that exclude. Without such a question it runs the defaults.
+#' The respondent id and timestamp columns are found by their standard names.
+#' SurveyStudio's Quality screen, the report and [run_analysis_plan()] read
+#' the same screen, so they agree on who is excluded.
+#'
+#' @param data A data frame of responses.
+#' @param instrument An `sframe` instrument.
+#' @param respondent_id Character or NULL. A respondent id column to use when
+#'   the plan names none. The column `respondent_id` is used when present.
+#'
+#' @return An `sframe_quality_report`. Its `flags` element lists who was
+#'   flagged and why, and `exclusions` the respondents the plan excludes.
+#' @export
+#' @seealso [sframe_quality_results()], [run_analysis_plan()]
+#' @examples
+#' d <- sframe_demo("first_survey")
+#' qr <- sframe_plan_quality(d$responses, d$instrument)
+#' qr$exclusions
+#' @family Responses functions
+sframe_plan_quality <- function(data, instrument, respondent_id = NULL) {
+  sframe_check_instrument(instrument)
+  stopifnot(is.data.frame(data))
+  blocks <- Filter(function(b) identical(tryCatch(sframe_analysis_method(b),
+                                                  error = function(e) ""), "quality"),
+                   instrument$analysis_plan %||% list())
+  b <- if (length(blocks)) blocks[[1]] else list()
+  opts <- b$options %||% list()
+  # A respondent id column named on SurveyStudio's Check screen, unless the
+  # plan names one.
+  if (!is.null(respondent_id) && is.null(opts$respondent_id) &&
+      !length(sframe_role_values(b$roles %||% list(), "respondent_id"))) {
+    opts$respondent_id <- respondent_id
+  }
+  sframe_run_quality(data, instrument, b$roles %||% list(), opts)
+}
+
+# The rows the plan excludes, or none when its quality question excludes no
+# one. A failed check excludes only through its fail_action or `exclude`.
+sframe_plan_exclusions <- function(data, instrument) {
+  qr <- tryCatch(sframe_plan_quality(data, instrument), error = function(e) NULL)
+  if (is.null(qr) || is.null(qr$exclusions)) return(NULL)
+  qr$exclusions
+}
+
+# The responses without the respondents the plan excludes, for the parts of
+# a report that describe the data the analyses used. The full responses and
+# the exclusions ride along as attributes, so the quality section and
+# run_analysis_plan() still see everyone, and screening twice changes
+# nothing. SurveyStudio can switch exclusions off (sframe_with_exclusions()).
+sframe_screen_data <- function(data, instrument) {
+  if (is.null(data) || !is.data.frame(data) ||
+      !is.null(attr(data, "sframe_full_data")) ||
+      isTRUE(attr(data, "sframe_no_exclusions"))) return(data)
+  # Switched off: marked, so a report knitted in another process keeps it off.
+  if (isFALSE(.sframe_text_label_env$exclusions)) {
+    attr(data, "sframe_no_exclusions") <- TRUE
+    return(data)
+  }
+  ex <- sframe_plan_exclusions(data, instrument)
+  if (is.null(ex) || nrow(ex) == 0) return(data)
+  out <- data[-ex$row, , drop = FALSE]
+  rownames(out) <- NULL
+  attr(out, "sframe_full_data") <- data
+  attr(out, "sframe_exclusions") <- ex
+  out
+}
+
+sframe_unscreened <- function(data) {
+  if (is.null(data)) return(NULL)
+  attr(data, "sframe_full_data") %||% data
+}
+
+# The quality report a report shows: the plan's own screen, over everyone.
+sframe_report_quality <- function(data, instrument) {
+  sframe_plan_quality(sframe_unscreened(data), instrument)
+}
+
+# Whether exclusions apply in this session (SurveyStudio can switch them off).
+sframe_exclusions_on <- function(data = NULL) {
+  !isFALSE(.sframe_text_label_env$exclusions) &&
+    !isTRUE(attr(data, "sframe_no_exclusions"))
 }
 
 # Option keys each method reads. A key outside its method's list, and outside
@@ -148,19 +236,20 @@ sframe_method_option_keys <- list(
   frequency = character(0), descriptives = "conf_level",
   missing_data = character(0),
   quality = c("respondent_id", "submitted_at", "started_at", "time_min",
-              "missing_threshold", "straightline_min_items"),
+              "missing_threshold", "straightline_min_items", "speed_ratio",
+              "duplicate_window", "exclude"),
   reliability_alpha = character(0), reliability_omega = character(0),
   item_diagnostics = character(0), efa_readiness = "nfactors",
   efa_solution = "nfactors", cfa_lavaan_syntax = "ordered",
   crosstab = c("simulate_p_value", "percent"), chi_square = c("simulate_p_value", "percent"),
   fisher_exact = "simulate_p_value", mcnemar = "correct",
-  cochran_q = character(0), mann_whitney = character(0),
-  t_test_ind = "var_equal", t_test_pair = character(0),
-  kruskal_wallis = character(0), anova_one = character(0),
+  cochran_q = character(0), mann_whitney = "alternative",
+  t_test_ind = c("var_equal", "alternative"), t_test_pair = "alternative",
+  kruskal_wallis = character(0), anova_one = "welch",
   anova_two = character(0), ancova = character(0),
-  repeated_anova = character(0), friedman = character(0),
-  wilcoxon_pair = character(0), correlation_pearson = character(0),
-  correlation_spearman = character(0), correlation_kendall = character(0),
+  repeated_anova = "sphericity_correction", friedman = character(0),
+  wilcoxon_pair = "alternative", correlation_pearson = "alternative",
+  correlation_spearman = "alternative", correlation_kendall = "alternative",
   partial_correlation = "method", regression_linear = character(0),
   regression_logistic_binary = "event",
   regression_logistic_ordinal = character(0),
@@ -348,6 +437,20 @@ sframe_require_columns <- function(data, cols, method) {
 #' @param weights Optional case-weight column, such as a design weight the
 #'   researcher set. A named column missing from `data` is an error.
 #'
+#' @section Estimators:
+#' `skewness` is \eqn{b_1 = m_3 / s^3} and `kurtosis` is
+#' \eqn{b_2 - 3 = m_4 / s^4 - 3}, where \eqn{m_k} is the \eqn{k}th central
+#' moment and \eqn{s} the sample standard deviation (divisor \eqn{n - 1}).
+#' These are type 3 in `e1071::skewness()` and `e1071::kurtosis()`, and give 0
+#' for a normal distribution. SPSS and jamovi print the bias-adjusted
+#' \eqn{G_1} and \eqn{G_2} instead, which lie a little further from 0 in a
+#' small sample. On 53 answers to a 5-point item, skewness was -0.71 here
+#' against \eqn{G_1 = -0.75}, and kurtosis -0.25 against \eqn{G_2 = -0.03}.
+#' Skewness needs 3
+#' answers and kurtosis 4, or the cell is `NA`. `se` is \eqn{s / \sqrt{n}} and
+#' the interval is the \eqn{t} interval for the mean on \eqn{n - 1} degrees
+#' of freedom.
+#'
 #' @return An object of class `sframe_descriptives_report`. Its `table` has
 #'   1 row per variable and group. `valid_n` and `missing_n` count the
 #'   responses as given. A variable whose responses are not all numbers, such
@@ -440,8 +543,7 @@ sframe_descriptives_results <- function(
       split_by = split_by,
       weights = weights,
       table = table,
-      apa = sprintf("Descriptive statistics were computed for %s.",
-                    sframe_count_noun(length(variables), "variable")),
+      apa = sframe_descriptives_sentence(table, variables, split_by, weights),
       prompt = "Report central tendency, variability, missingness, and any skewed distributions before inferential tests."
     ),
     class = "sframe_descriptives_report"
@@ -477,7 +579,15 @@ sframe_missing_data_results <- function(data, instrument = NULL, variables = NUL
   stopifnot(is.data.frame(data))
   if (is.null(variables)) {
     variables <- if (!is.null(instrument) && inherits(instrument, "sframe")) {
-      vapply(instrument$items, function(i) i$id, character(1))
+      # An item stored under its own id is read there. One that posts only
+      # expansion columns (a pairwise comparison, a criteria weight, a matrix)
+      # is read from those, since its id is no column and it was left out:
+      # an instrument of such items alone stopped with "replacement has 0
+      # rows".
+      unlist(lapply(instrument$items, function(i) {
+        if (i$id %in% colnames(data)) i$id
+        else intersect(sframe_item_response_columns(instrument, i), colnames(data))
+      }), use.names = FALSE) %||% character(0)
     } else {
       colnames(data)
     }
@@ -485,18 +595,27 @@ sframe_missing_data_results <- function(data, instrument = NULL, variables = NUL
   variables <- intersect(variables, colnames(data))
   item_data <- data[, variables, drop = FALSE]
   n <- nrow(item_data)
+  # A question skip logic did not show a respondent is not missing for them:
+  # it leaves the count and the base, and the table says how many were not
+  # asked. Without branching nothing changes.
+  hidden <- sframe_hidden_cells(data, instrument, variables)
+  miss <- is.na(as.matrix(item_data)) & !hidden
+  if (length(variables) == 0) miss <- matrix(FALSE, n, 0)
+  asked <- colSums(!hidden)
   item_table <- data.frame(
     variable = variables,
-    missing_n = vapply(item_data, function(x) sum(is.na(x)), integer(1)),
-    missing_prop = vapply(item_data, function(x) mean(is.na(x)), numeric(1)),
+    missing_n = as.integer(colSums(miss)),
+    missing_prop = ifelse(asked > 0, colSums(miss) / pmax(asked, 1), 0),
     valid_n = vapply(item_data, function(x) sum(!is.na(x)), integer(1)),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
+  if (any(hidden)) item_table$not_shown_n <- as.integer(colSums(hidden))
+  row_asked <- length(variables) - rowSums(hidden)
   respondent_table <- data.frame(
     row = seq_len(n),
-    missing_n = rowSums(is.na(item_data)),
-    missing_prop = if (length(variables) == 0) 0 else rowMeans(is.na(item_data)),
+    missing_n = as.integer(rowSums(miss)),
+    missing_prop = if (length(variables) == 0) 0 else ifelse(row_asked > 0, rowSums(miss) / pmax(row_asked, 1), 0),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
@@ -508,7 +627,7 @@ sframe_missing_data_results <- function(data, instrument = NULL, variables = NUL
   pattern_key <- if (length(variables) == 0) {
     rep("", n)
   } else {
-    apply(is.na(item_data), 1, function(row) paste(ifelse(row, "1", "0"), collapse = ""))
+    apply(miss, 1, function(row) paste(ifelse(row, "1", "0"), collapse = ""))
   }
   pattern_table <- as.data.frame(table(pattern = pattern_key), stringsAsFactors = FALSE)
   # percent is 0 to 100, as its "Percent" heading says, and prop is the
@@ -535,7 +654,7 @@ sframe_missing_data_results <- function(data, instrument = NULL, variables = NUL
       paste0("Missing: ", paste(labels, collapse = ", "))
     }, character(1))
   } else {
-    pattern_table$description <- character(0)
+    pattern_table$description <- rep("No items to check", nrow(pattern_table))
   }
 
   pairwise <- if (length(variables) > 0) {
@@ -1105,7 +1224,8 @@ sframe_posthoc_results <- function(
     adjusted <- (tbl - expected) / sqrt(expected * (1 - row_prop) %o% (1 - col_prop))
     tables$adjusted_residuals <- as.data.frame.matrix(adjusted)
     tables$pairwise_proportions <- tryCatch(
-      stats::pairwise.prop.test(tbl[, 1], rowSums(tbl), p.adjust.method = correction),
+      # no continuity correction, as in the chi-squared tests themselves
+      stats::pairwise.prop.test(tbl[, 1], rowSums(tbl), p.adjust.method = correction, correct = FALSE),
       error = function(e) NULL
     )
   }
@@ -1324,15 +1444,43 @@ sframe_run_descriptives_result <- function(data, roles, options = list(),
   res <- sframe_set_runtime(c(unclass(out), list(test = "descriptives")), "report", out)
   # The plan table reads like the other plan tables. descriptive_stats()
   # keeps its own column names, and the runtime report keeps the full table.
-  res$table <- sframe_descriptives_display_table(res$table,
+  res$table <- sframe_descriptives_display_table(res[["table"]],
                                                  options$conf_level %||% 0.95)
   res$weights_dropped <- usable$dropped
+  # The estimators behind the shape and interval columns, in the table note.
+  res$table_note <- sframe_shape_note
+  # The result line gives the numbers, as APA reports a descriptive result:
+  # the mean, SD and n of each numeric variable when there are 1 to 3 and no
+  # split, and otherwise says how many the table covers (owner review S-05,
+  # 2026-12-04).
+  res$apa <- sframe_descriptives_sentence(out$table, numeric_vars, split_by, weights)
   if (!is.null(cat_tbl) || !is.null(usable$note)) {
     if (!is.null(cat_tbl)) res$categorical <- cat_tbl
     res$note <- note
     res$apa <- paste(res$apa, note)
   }
   res
+}
+
+sframe_descriptives_sentence <- function(table, variables, split_by = NULL, weights = NULL) {
+  generic <- sprintf("Descriptive statistics were computed for %s.",
+                     sframe_count_noun(length(variables), "variable"))
+  # A weighted table leads with its weighted mean, so the unweighted M and SD
+  # are not the numbers to report: the sentence stays general.
+  if (!is.null(split_by) || !is.null(weights) || !length(variables) || length(variables) > 3 ||
+      !is.data.frame(table) || !all(c("variable", "mean", "sd", "valid_n") %in% names(table))) {
+    return(if (length(variables) > 3)
+      paste(generic, "The table gives each one's mean and standard deviation.") else generic)
+  }
+  parts <- vapply(variables, function(v) {
+    row <- table[table$variable == v, , drop = FALSE]
+    if (nrow(row) != 1 || !is.finite(row$mean) || !is.finite(row$sd)) return(NA_character_)
+    sprintf("%s, M = %s, SD = %s, n = %d", sframe_text_var(v),
+            sframe_apa_number(row$mean, 2, count = FALSE),
+            sframe_apa_number(row$sd, 2, count = FALSE), as.integer(row$valid_n))
+  }, character(1))
+  if (anyNA(parts)) return(generic)
+  paste0("For ", paste(parts, collapse = "; for "), ".")
 }
 
 # "single" for a single_choice item, "option" for a multiple_choice item's
@@ -1397,6 +1545,10 @@ sframe_choice_counts_table <- function(data, columns, kinds, instrument,
       fr <- sframe_frequency_one(d, col, d_w, instrument)
       one <- fr$table
       one <- one[!is.na(one$Code), , drop = FALSE]
+      # The counts table has the columns of a multiple-choice option's row,
+      # which has no running total, and the percent below is recomputed
+      # after weighting, so the frequency table's cumulative percent goes.
+      one[["Cumulative percent"]] <- NULL
       if (!is.null(w)) {
         wt <- fr$weighted_table
         key <- if ("Code" %in% names(wt)) wt$Code else wt$Value
@@ -1445,7 +1597,10 @@ sframe_run_fisher <- function(data, roles, options = list()) {
   vars <- sframe_role_values(roles, c("row", "column", "variables"))
   err <- sframe_require_columns(data, vars[1:2], "Fisher's exact test")
   if (!is.null(err)) return(list(test = "fisher_exact", error = err))
-  tbl <- table(data[[vars[1]]], data[[vars[2]]])
+  # The same table as crosstab and chi-square (sframe_category_table()).
+  tbl <- sframe_category_table(data, vars)
+  attr(tbl, "complete") <- NULL
+  attr(tbl, "factors") <- NULL
   # conf.int = TRUE errors when combined with simulate.p.value = TRUE in base
   # R, so the exact odds-ratio CI is only requested when simulation is off.
   # ft$conf.int is NULL for tables larger than 2x2 regardless of want_ci,
@@ -1468,6 +1623,7 @@ sframe_run_fisher <- function(data, roles, options = list()) {
   list(
     test = "fisher_exact",
     vars = vars[1:2],
+    column_categories = sframe_declared_category_names(vars[2]),
     n = sum(tbl),
     table = as.data.frame.matrix(tbl),
     p = ft$p.value,
@@ -1476,7 +1632,8 @@ sframe_run_fisher <- function(data, roles, options = list()) {
     effect = effect,
     effect_name = effect_name,
     apa = sprintf("Fisher's exact test, p %s, %s = %.2f",
-                  sframe_p_string(ft$p.value), effect_name, effect),
+                  sframe_p_string(ft$p.value),
+                  if (identical(effect_name, "phi")) "\u03c6" else "Cram\u00e9r's V", effect),
     prompt = "Use Fisher's exact test when expected counts are sparse, especially for 2 x 2 tables."
   )
 }
@@ -1573,7 +1730,12 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
            sort(setdiff(seen, declared), method = "radix"))
   tbl <- table(factor(before, levels = lev), factor(after, levels = lev))
   names(dimnames(tbl)) <- NULL
-  mt <- tryCatch(stats::mcnemar.test(tbl, correct = isTRUE(options$correct %||% TRUE)),
+  # 1 convention for both chi-squared tests: no continuity correction, and an
+  # exact test where the sample is small. McNemar used Edwards' correction
+  # while the chi-squared test of association used none. A plan can declare
+  # options[["correct"]] = TRUE to keep Edwards' correction.
+  correct <- isTRUE(options[["correct"]])
+  mt <- tryCatch(stats::mcnemar.test(tbl, correct = correct),
                  error = function(e) e)
   if (!inherits(mt, "error") && !is.finite(unname(mt$statistic))) {
     mt <- simpleError("a pair of categories has no change in either direction")
@@ -1584,6 +1746,22 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
               vars[1], vars[2], nrow(tbl), ncol(tbl)),
       "Check that both variables are paired items with the same response options, or combine categories that nobody moved between.", mt)))
   }
+  # A 2 x 2 table with fewer than 25 discordant pairs takes the exact
+  # binomial test on those pairs, as SPSS does, in place of the chi-square
+  # approximation.
+  discordant <- if (all(dim(tbl) == 2)) c(tbl[1, 2], tbl[2, 1]) else NULL
+  exact <- !is.null(discordant) && sum(discordant) < 25 && sum(discordant) > 0 && !correct
+  p <- if (exact) stats::binom.test(discordant[1], sum(discordant))$p.value else mt$p.value
+  p_method <- if (exact) "exact binomial" else if (correct) "chi-square with continuity correction" else "chi-square"
+  # The paired odds ratio, the discordant pairs' ratio b / c, with the exact
+  # interval from the binomial interval for b of b + c (as
+  # exact2x2::mcnemar.exact() gives it). When every discordant pair changed
+  # the same way, the ratio and the interval's upper limit are infinite, as
+  # exact2x2 reports them, and the lower limit still says how large it is.
+  or_mc <- if (!is.null(discordant) && sum(discordant) > 0) {
+    bci <- stats::binom.test(discordant[1], sum(discordant))$conf.int
+    c(estimate = discordant[1] / discordant[2], lower = bci[1] / (1 - bci[1]), upper = bci[2] / (1 - bci[2]))
+  } else NULL
   list(
     test = "mcnemar",
     vars = vars[1:2],
@@ -1591,12 +1769,24 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
     table = as.data.frame.matrix(tbl),
     statistic = unname(mt$statistic),
     df = unname(mt$parameter),
-    p = mt$p.value,
-    apa = sprintf("McNemar's chi-square(%d) = %.2f, p %s",
-                  unname(mt$parameter), unname(mt$statistic), sframe_p_string(mt$p.value)),
+    p = p,
+    p_method = p_method,
+    p_note = if (exact) sprintf("With %d discordant pairs (fewer than 25), p is the exact binomial test on them.", as.integer(sum(discordant)))
+             else if (correct) "Edwards' continuity correction is applied, as the plan declares.",
+    odds_ratio = or_mc,
+    apa = sprintf("McNemar's \u03c7\u00b2(%d) = %.2f, p %s%s%s",
+                  unname(mt$parameter), unname(mt$statistic), sframe_p_string(p),
+                  if (exact) " (exact)" else "",
+                  if (length(or_mc) && !anyNA(or_mc))
+                    sprintf(", OR = %s, 95%% CI [%s, %s]", sframe_or_text(or_mc[["estimate"]]),
+                            sframe_or_text(or_mc[["lower"]]), sframe_or_text(or_mc[["upper"]]))
+                  else ""),
     prompt = "Interpret McNemar's test as a related-samples change in paired categorical responses."
   )
 }
+
+# An odds ratio in a result line: 2 decimals, or the infinity sign.
+sframe_or_text <- function(x) if (is.infinite(x)) "\u221e" else sprintf("%.2f", x)
 
 sframe_run_cochran_q <- function(data, roles) {
   data <- sframe_analysis_frame(data)
@@ -1618,6 +1808,22 @@ sframe_run_cochran_q <- function(data, roles) {
   )
 }
 
+# Each measure's n, mean, SD, SE, median and IQR over the complete cases a
+# repeated-measures test used, so the table holds what the chart plots.
+sframe_condition_descriptives <- function(mat) {
+  mat <- as.data.frame(mat)
+  data.frame(
+    variable = names(mat),
+    n = vapply(mat, function(x) sum(!is.na(x)), integer(1)),
+    mean = vapply(mat, function(x) mean(x, na.rm = TRUE), numeric(1)),
+    sd = vapply(mat, function(x) stats::sd(x, na.rm = TRUE), numeric(1)),
+    se = vapply(mat, function(x) stats::sd(x, na.rm = TRUE) / sqrt(sum(!is.na(x))), numeric(1)),
+    median = vapply(mat, function(x) stats::median(x, na.rm = TRUE), numeric(1)),
+    iqr = vapply(mat, function(x) stats::IQR(x, na.rm = TRUE), numeric(1)),
+    stringsAsFactors = FALSE, row.names = NULL
+  )
+}
+
 sframe_run_friedman <- function(data, roles) {
   data <- sframe_analysis_frame(data)
   vars <- sframe_role_values(roles, c("measures", "variables"))
@@ -1632,6 +1838,9 @@ sframe_run_friedman <- function(data, roles) {
               nrow(mat), if (nrow(mat) == 1) "" else "s", paste0("'", vars, "'", collapse = ", ")),
       "Check that the measures are numeric, answered by the same respondents, and that at least two rows and two measures remain.", ft)))
   }
+  # Kendall's W = chi-square / (n (k - 1)), the effect size reported with
+  # Friedman's test (Tomczak & Tomczak, 2014).
+  W <- unname(ft$statistic) / (nrow(mat) * (ncol(mat) - 1))
   list(
     test = "friedman",
     vars = vars,
@@ -1639,14 +1848,40 @@ sframe_run_friedman <- function(data, roles) {
     statistic = unname(ft$statistic),
     df = unname(ft$parameter),
     p = ft$p.value,
-    apa = sprintf("Friedman chi-square(%d, N = %d) = %.2f, p %s",
+    W = W,
+    descriptives = sframe_condition_descriptives(mat),
+    apa = sprintf("Friedman \u03c7\u00b2(%d, N = %d) = %.2f, p %s, Kendall's W = %s",
                   unname(ft$parameter), nrow(mat), unname(ft$statistic),
-                  sframe_p_string(ft$p.value)),
+                  sframe_p_string(ft$p.value), sframe_apa_bounded_number(W)),
     prompt = "Interpret Friedman as a related-samples rank test across repeated survey measures."
   )
 }
 
-sframe_run_repeated_anova <- function(data, roles) {
+# Sphericity for a repeated-measures ANOVA on the complete cases `m` (1
+# column per condition): Mauchly's W and its p (as stats::mauchly.test()
+# gives them), and the Greenhouse-Geisser and Huynh-Feldt epsilons (as
+# anova.mlm(test = "Spherical") and jamovi give them). With 2 conditions
+# sphericity holds by definition. aov() with Error() assumes sphericity and
+# never tested it, so a violated design reported a p that was too small.
+sframe_sphericity <- function(m) {
+  m <- as.matrix(m)
+  k <- ncol(m); n <- nrow(m); d <- k - 1
+  if (k < 3) {
+    return(list(k = k, W = NA_real_, p = NA_real_, gg = 1, hf = 1))
+  }
+  C <- stats::contr.poly(k)
+  Sc <- t(C) %*% stats::cov(m) %*% C
+  gg <- sum(diag(Sc))^2 / (d * sum(Sc * Sc))
+  rdf <- n - 1
+  hf <- min(1, ((rdf + 1) * d * gg - 2) / (d * (rdf - d * gg)))
+  fit <- stats::lm(m ~ 1)
+  mt <- tryCatch(stats::mauchly.test(fit, X = ~1, idata = data.frame(condition = factor(seq_len(k)))),
+                 error = function(e) NULL)
+  list(k = k, W = if (is.null(mt)) NA_real_ else unname(mt$statistic),
+       p = if (is.null(mt)) NA_real_ else unname(mt$p.value), gg = gg, hf = hf)
+}
+
+sframe_run_repeated_anova <- function(data, roles, options = list()) {
   vars <- sframe_role_values(roles, c("measures", "variables"))
   err <- sframe_require_columns(data, vars, "Repeated-measures ANOVA")
   if (!is.null(err)) return(list(test = "repeated_anova", error = err))
@@ -1722,30 +1957,82 @@ sframe_run_repeated_anova <- function(data, roles) {
   df1 <- stat_row[["Df"]]
   df2 <- within[["Df"]][nrow(within)]
   F_stat <- stat_row[["F value"]]
-  p <- stat_row[["Pr(>F)"]]
+  p_assumed <- stat_row[["Pr(>F)"]]
   partial_eta2 <- ss_condition / (ss_condition + ss_resid)
+  # Sphericity is tested, and a violated design is corrected: when Mauchly's
+  # p is under .05, Greenhouse-Geisser when its epsilon is under .75,
+  # otherwise Huynh-Feldt (Girden, 1992). A plan can declare the correction
+  # before the data, in options$sphericity_correction: "auto" (this rule),
+  # "greenhouse_geisser", "huynh_feldt" or "none".
+  sph <- sframe_sphericity(mat[, vars, drop = FALSE])
+  rule <- options[["sphericity_correction"]] %||% "auto"
+  violated <- isTRUE(sph$p < 0.05)
+  correction <- switch(rule,
+    auto = if (sph$k >= 3 && violated) { if (sph$gg < 0.75) "greenhouse_geisser" else "huynh_feldt" } else "none",
+    greenhouse_geisser = if (sph$k >= 3) "greenhouse_geisser" else "none",
+    huynh_feldt = if (sph$k >= 3) "huynh_feldt" else "none",
+    none = "none",
+    "none")
+  eps <- switch(correction, greenhouse_geisser = sph$gg, huynh_feldt = sph$hf, 1)
+  df1_used <- df1 * eps; df2_used <- df2 * eps
+  p <- if (correction == "none") p_assumed else stats::pf(F_stat, df1_used, df2_used, lower.tail = FALSE)
+  corr_label <- c(greenhouse_geisser = "Greenhouse-Geisser", huynh_feldt = "Huynh-Feldt")[correction]
+  df_text <- function(x) if (correction == "none") sprintf("%d", as.integer(round(x))) else sprintf("%.2f", x)
+  sph_text <- if (sph$k < 3) {
+    "With 2 conditions, sphericity holds by definition."
+  } else {
+    sprintf("Mauchly's W = %.3f, p %s; Greenhouse-Geisser \u03B5 = %.3f, Huynh-Feldt \u03B5 = %.3f.",
+            sph$W, sframe_p_string(sph$p), sph$gg, sph$hf)
+  }
+  decision <- if (correction != "none") {
+    sprintf("%s corrected degrees of freedom and p are reported%s.", corr_label,
+            if (rule == "auto") " because Mauchly's test shows sphericity is violated" else ", as the plan declares")
+  } else if (sph$k >= 3 && violated) {
+    "Sphericity is violated, but the plan declares no correction."
+  } else if (sph$k >= 3) {
+    "Sphericity is not rejected, so the uncorrected test is reported."
+  } else ""
+  # Numbers, not text, under the statistic's own symbol: the APA layer
+  # prints p as .032 or <.001 and partial eta squared without its leading
+  # zero, the same in every engine.
+  table <- data.frame(
+    Statistic = "F", Correction = if (correction == "none") "None (sphericity assumed)" else unname(corr_label),
+    df1 = round(df1_used, 2), df2 = round(df2_used, 2),
+    F = F_stat, p = p, partial_eta2 = partial_eta2,
+    check.names = FALSE, stringsAsFactors = FALSE
+  )
+  if (correction != "none") {
+    table <- rbind(data.frame(
+      Statistic = "F", Correction = "None (sphericity assumed)",
+      df1 = df1, df2 = df2, F = F_stat, p = p_assumed, partial_eta2 = partial_eta2,
+      check.names = FALSE, stringsAsFactors = FALSE), table)
+  }
   list(
     test = "repeated_anova",
     vars = vars,
     n = length(unique(long$.subject)),
     n_excluded_incomplete = n_excluded_incomplete,
-    df1 = df1, df2 = df2, F_stat = F_stat, p = p, eta2 = partial_eta2,
-    table = data.frame(
-      Statistic = "F", df1 = df1, df2 = df2,
-      Estimate = sprintf("%.2f", F_stat), p = sframe_p_string(p),
-      `Partial eta squared` = sprintf("%.3f", partial_eta2),
-      check.names = FALSE, stringsAsFactors = FALSE
-    ),
+    df1 = df1_used, df2 = df2_used, F_stat = F_stat, p = p, eta2 = partial_eta2,
+    p_uncorrected = p_assumed, df1_uncorrected = df1, df2_uncorrected = df2,
+    sphericity = list(mauchly_W = sph$W, mauchly_p = sph$p,
+                      epsilon_gg = sph$gg, epsilon_hf = sph$hf,
+                      rule = rule, correction = correction),
+    table = table,
+    descriptives = sframe_condition_descriptives(mat[, vars, drop = FALSE]),
     fit_summary = fit_summary,
-    apa = sprintf("F(%d, %d) = %.2f, p %s, partial \u03B7\u00B2 = %.3f",
-                  df1, df2, F_stat, sframe_p_string(p), partial_eta2),
-    prompt = "Report the within-subject F, degrees of freedom, p value, and partial eta-squared."
+    apa = paste0(
+      sprintf("F(%s, %s) = %.2f, p %s, partial \u03B7\u00B2 = %.3f",
+              df_text(df1_used), df_text(df2_used), F_stat, sframe_p_string(p), partial_eta2),
+      if (correction != "none") sprintf(", %s corrected (\u03B5 = %.2f)", corr_label, eps) else ""),
+    # How p was found; the dispatcher adds it to the result's advisory.
+    p_note = trimws(paste(sph_text, decision)),
+    prompt = "Report the within-subject F with its degrees of freedom (corrected when sphericity is violated), the p value, partial eta-squared, and Mauchly's test."
   )
 }
 
-sframe_run_kendall <- function(data, roles) {
+sframe_run_kendall <- function(data, roles, options = list()) {
   vars <- sframe_role_values(roles, c("x", "y", "variables"))
-  sframe_run_correlation(data, vars[1:2], "kendall")
+  sframe_run_correlation(data, vars[1:2], "kendall", options)
 }
 
 sframe_run_partial_correlation <- function(data, roles, options = list()) {
@@ -1801,6 +2088,11 @@ sframe_run_partial_correlation <- function(data, roles, options = list()) {
   df_resid <- nrow(df) - 2L - length(controls)
   t_stat <- r * sqrt(df_resid / (1 - r^2))
   p_val <- 2 * stats::pt(-abs(t_stat), df_resid)
+  # 95% CI by Fisher's z, with the standard error 1 / sqrt(n - 3 - k) for
+  # k controls (Cohen, Cohen, West & Aiken, 2003), as psych::corr.p()
+  # gives it with n - k.
+  se_z <- 1 / sqrt(nrow(df) - 3 - length(controls))
+  ci <- if (is.finite(se_z) && abs(r) < 1) tanh(atanh(r) + c(-1, 1) * stats::qnorm(0.975) * se_z) else c(NA_real_, NA_real_)
   list(
     test = "partial_correlation",
     vars = vars,
@@ -1810,9 +2102,10 @@ sframe_run_partial_correlation <- function(data, roles, options = list()) {
     df = df_resid,
     t = t_stat,
     p = p_val,
+    ci = c(estimate = r, lower = ci[1], upper = ci[2]),
     controls = controls,
-    apa = sprintf("partial r(%d) = %.2f, p %s",
-                  df_resid, r, sframe_p_string(p_val)),
+    apa = sprintf("partial r(%d) = %.2f, 95%% CI [%.2f, %.2f], p %s",
+                  df_resid, r, ci[1], ci[2], sframe_p_string(p_val)),
     prompt = "Interpret the partial correlation after accounting for the specified control variables."
   )
 }
@@ -1843,6 +2136,38 @@ sframe_run_correlation_matrix <- function(data, vars, method = "pearson", use = 
   )
 }
 
+# A model term by its labels: "Role", or "Role \u00d7 Format" for an
+# interaction.
+sframe_anova_effect_text <- function(term) {
+  parts <- strsplit(term, ":", fixed = TRUE)[[1]]
+  paste(vapply(parts, sframe_text_var, character(1)), collapse = " \u00d7 ")
+}
+
+# The mean of the outcome in each cell of a two-factor design, with its n,
+# SD and 95% confidence interval (t on n - 1 df), in declared level order.
+# A cell with 1 answer has a mean and no interval. Shared by the two-way
+# ANOVA result and its interaction chart, so the chart plots the stored values.
+sframe_cell_means <- function(df, f1, f2, outcome) {
+  a <- if (is.factor(df[[f1]])) df[[f1]] else sframe_category_factor(df[[f1]], f1)
+  b <- if (is.factor(df[[f2]])) df[[f2]] else sframe_category_factor(df[[f2]], f2)
+  y <- sframe_num(df[[outcome]])
+  ok <- !is.na(a) & !is.na(b) & !is.na(y)
+  a <- droplevels(a[ok]); b <- droplevels(b[ok]); y <- y[ok]
+  grid <- expand.grid(f1 = levels(a), f2 = levels(b), stringsAsFactors = FALSE)
+  rows <- lapply(seq_len(nrow(grid)), function(k) {
+    v <- y[as.character(a) == grid$f1[k] & as.character(b) == grid$f2[k]]
+    n <- length(v)
+    m <- if (n) mean(v) else NA_real_
+    s <- if (n > 1) stats::sd(v) else NA_real_
+    half <- if (n > 1) stats::qt(0.975, n - 1) * s / sqrt(n) else NA_real_
+    data.frame(f1 = grid$f1[k], f2 = grid$f2[k], n = n, mean = m, sd = s,
+               ci_low = m - half, ci_high = m + half, stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, rows)
+  names(out)[1:2] <- c(f1, f2)
+  out
+}
+
 sframe_run_anova_two <- function(data, roles) {
   data <- sframe_analysis_frame(data)
   f1 <- sframe_role_values(roles, c("factor1", "factor_a"))[1]
@@ -1853,38 +2178,59 @@ sframe_run_anova_two <- function(data, roles) {
   if (!is.null(err)) return(list(test = "anova_two", error = err))
   df <- data[, vars, drop = FALSE]
   df[[outcome]] <- sframe_num(df[[outcome]])
-  df[[f1]] <- as.factor(df[[f1]])
-  df[[f2]] <- as.factor(df[[f2]])
-  df <- df[stats::complete.cases(df), , drop = FALSE]
-  fit <- tryCatch(stats::aov(stats::as.formula(paste(outcome, "~", f1, "*", f2)), data = df),
+  # Levels in declared order, so the cell means and the chart read in the
+  # questionnaire's order, which as.factor() left to the session locale.
+  df[[f1]] <- sframe_category_factor(df[[f1]], f1)
+  df[[f2]] <- sframe_category_factor(df[[f2]], f2)
+  df <- droplevels(df[stats::complete.cases(df), , drop = FALSE])
+  # Type III sums of squares with sum-to-zero contrasts, as car::Anova(type
+  # = 3), SPSS, jamovi and this package's ANCOVA give: each term is tested
+  # after every other term, so in an unbalanced design neither factor is
+  # tested first. A sequential aov() table tested the first factor alone.
+  contrasts <- stats::setNames(list("contr.sum", "contr.sum"), c(f1, f2))
+  fit <- tryCatch(stats::lm(stats::as.formula(paste(outcome, "~", f1, "*", f2)), data = df,
+                            contrasts = contrasts),
                   error = function(e) e)
   if (inherits(fit, "error")) {
     return(list(test = "anova_two", error = sframe_test_failure(fit, data, outcome)))
   }
-  tab <- summary(fit)[[1]]
-  ss_error <- tab[["Sum Sq"]][nrow(tab)]
-  partial_eta <- tab[["Sum Sq"]] / (tab[["Sum Sq"]] + ss_error)
-  # The residual row is not a tested effect, and its formula gave 0.5.
-  partial_eta[nrow(tab)] <- NA_real_
+  adj <- tryCatch(stats::drop1(fit, . ~ ., test = "F"), error = function(e) e)
+  if (inherits(adj, "error")) {
+    return(list(test = "anova_two", error = sframe_test_failure(adj, data, outcome)))
+  }
+  terms <- trimws(rownames(adj))[-1]
+  res_df <- stats::df.residual(fit)
+  res_ss <- sum(stats::residuals(fit)^2)
+  ss <- adj[["Sum of Sq"]][-1]
+  term_df <- adj[["Df"]][-1]
+  partial_eta <- ss / (ss + res_ss)
   table <- data.frame(
-    effect = trimws(rownames(tab)),
-    df = tab[["Df"]],
-    sum_sq = tab[["Sum Sq"]],
-    mean_sq = tab[["Mean Sq"]],
-    F = tab[["F value"]],
-    p = tab[["Pr(>F)"]],
-    partial_eta_sq = partial_eta,
+    effect = c(terms, "Residuals"),
+    df = c(term_df, res_df),
+    sum_sq = c(ss, res_ss),
+    mean_sq = c(ss / term_df, res_ss / res_df),
+    F = c(adj[["F value"]][-1], NA_real_),
+    p = c(adj[["Pr(>F)"]][-1], NA_real_),
+    # The residual row is not a tested effect.
+    partial_eta_sq = c(partial_eta, NA_real_),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
   list(
     test = "anova_two",
     vars = vars,
+    n = nrow(df),
     table = table,
-    ss_type = "sequential (Type I)",
-    apa = paste0("Two-way ANOVA estimated main effects and the interaction term, ",
-                 "with sequential (Type I) sums of squares, so in an unbalanced ",
-                 "design the first factor is tested before the second."),
+    cell_means = sframe_cell_means(df, f1, f2, outcome),
+    ss_type = "Type III",
+    apa = paste0(
+      paste(vapply(seq_along(terms), function(i) {
+        sprintf("%s, F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 = %s",
+                sframe_anova_effect_text(terms[i]), as.integer(term_df[i]),
+                as.integer(res_df), table$F[i],
+                sframe_p_string(table$p[i]), sframe_apa_bounded_number(partial_eta[i]))
+      }, character(1)), collapse = "; "),
+      ". Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."),
     prompt = "Report both main effects and the interaction before interpreting simple effects."
   )
 }
@@ -1928,6 +2274,9 @@ sframe_run_ancova <- function(data, roles) {
   terms <- trimws(rownames(adj))[-1]
   res_df <- stats::df.residual(fit)
   res_ss <- sum(stats::residuals(fit)^2)
+  # Partial eta squared for each adjusted term: its sum of squares over
+  # itself plus the residual sum of squares, as car::Anova(type = 3) and jmv
+  # give it for a model with no interaction.
   table <- data.frame(
     effect  = c(terms, "Residuals"),
     df      = c(adj$Df[-1], res_df),
@@ -1935,6 +2284,7 @@ sframe_run_ancova <- function(data, roles) {
     mean_sq = c(adj$`Sum of Sq`[-1] / adj$Df[-1], res_ss / res_df),
     F       = c(adj$`F value`[-1], NA_real_),
     p       = c(adj$`Pr(>F)`[-1], NA_real_),
+    partial_eta_sq = c(adj$`Sum of Sq`[-1] / (adj$`Sum of Sq`[-1] + res_ss), NA_real_),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
@@ -1958,9 +2308,9 @@ sframe_run_ancova <- function(data, roles) {
     slope_warning = slope_warning,
     slope_model_summary = if (!is.null(slope_fit)) utils::capture.output(summary(slope_fit)) else NULL,
     predictor_coding = coding,
-    apa = sframe_with_coding(sprintf("Adjusted for %s, the group effect was F(%d, %d) = %.2f, p %s.",
+    apa = sframe_with_coding(sprintf("Adjusted for %s, the group effect was F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 = %s.",
                   paste(sframe_text_var(covariates), collapse = " and "), as.integer(g$df), as.integer(res_df),
-                  g$F, sframe_p_string(g$p)), coding),
+                  g$F, sframe_p_string(g$p), sframe_apa_bounded_number(g$partial_eta_sq)), coding),
     prompt = "Report adjusted group effects and state whether homogeneity of regression slopes was checked."
   )
 }
@@ -2017,8 +2367,10 @@ sframe_run_ordinal_logistic <- function(data, roles, options = list()) {
   threshold <- !rownames(co) %in% names(stats::coef(fit))
   co$p <- 2 * stats::pnorm(-abs(co[[1]] / co[["Std. Error"]]))
   co$odds_ratio <- ifelse(threshold, NA_real_, exp(co[[1]]))
-  co$or_ci_low <- ifelse(threshold, NA_real_, exp(co[[1]] - 1.96 * co[["Std. Error"]]))
-  co$or_ci_high <- ifelse(threshold, NA_real_, exp(co[[1]] + 1.96 * co[["Std. Error"]]))
+  # The 95% Wald interval with the exact normal quantile, as confint.default().
+  z <- stats::qnorm(0.975)
+  co$or_ci_low <- ifelse(threshold, NA_real_, exp(co[[1]] - z * co[["Std. Error"]]))
+  co$or_ci_high <- ifelse(threshold, NA_real_, exp(co[[1]] + z * co[["Std. Error"]]))
   co$threshold <- threshold
   null_fit <- tryCatch(MASS::polr(stats::as.formula(paste(outcome, "~ 1")),
                                   data = df, Hess = FALSE),
@@ -2028,6 +2380,11 @@ sframe_run_ordinal_logistic <- function(data, roles, options = list()) {
   } else {
     NA_real_
   }
+  # The model against the thresholds-only model: the likelihood-ratio
+  # chi-square JARS asks for, on as many df as there are slopes.
+  lr <- if (!is.null(null_fit)) 2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(null_fit))) else NA_real_
+  lr_df <- length(stats::coef(fit))
+  lr_p <- stats::pchisq(lr, lr_df, lower.tail = FALSE)
   list(
     test = "regression_logistic_ordinal",
     vars = vars,
@@ -2035,12 +2392,17 @@ sframe_run_ordinal_logistic <- function(data, roles, options = list()) {
     coefficients = co,
     AIC = stats::AIC(fit),
     pseudo_r2 = pseudo_r2,
+    likelihood_ratio = lr, lr_df = lr_df, lr_p = lr_p,
     outcome_levels = levels(df[[outcome]]),
     predictor_coding = coding,
-    apa = sframe_with_coding(sprintf("Ordinal logistic regression of %s, ordered %s, was estimated with %d complete cases.",
-                  sframe_text_var(outcome),
-                  paste(sframe_text_value(outcome, levels(df[[outcome]])), collapse = " < "),
-                  nrow(df)), coding),
+    apa = sframe_with_coding(paste0(
+      sprintf("Ordinal logistic regression of %s, ordered %s, was estimated with %d complete cases",
+              sframe_text_var(outcome),
+              paste(sframe_text_value(outcome, levels(df[[outcome]])), collapse = " < "),
+              nrow(df)),
+      if (is.finite(lr)) sprintf(": \u03c7\u00b2(%d, N = %d) = %.2f, p %s, McFadden R\u00b2 = %s.",
+                                 as.integer(lr_df), nrow(df), lr, sframe_p_string(lr_p),
+                                 sframe_apa_bounded_number(pseudo_r2)) else "."), coding),
     prompt = "Report odds ratios, confidence intervals where available, model fit, and the reference ordering of the outcome."
   )
 }
@@ -2139,7 +2501,7 @@ sframe_run_firth_logistic <- function(data, roles, options = list()) {
     reference_level = coded$reference,
     predictor_coding = coding,
     apa = sframe_with_coding(paste0(sprintf(
-      "Firth logistic regression, likelihood-ratio chi-square(%d, N = %d) = %.2f, p %s. ",
+      "Firth logistic regression, likelihood-ratio \u03c7\u00b2(%d, N = %d) = %.2f, p %s. ",
       as.integer(lr_df), nrow(df), lr, sframe_p_string(lr_p)
     ), sframe_event_sentence(outcome, coded)), coding),
     prompt = "Report penalised odds ratios with their profile-likelihood confidence intervals, and state that Firth penalisation was used because of the small sample or separation."
@@ -2187,6 +2549,11 @@ sframe_run_multinomial_logistic <- function(data, roles, options = list()) {
   } else {
     NA_real_
   }
+  # The model against the intercepts-only model, on (categories - 1) x
+  # predictors' parameters.
+  lr <- if (!is.null(null_fit)) 2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(null_fit))) else NA_real_
+  lr_df <- attr(stats::logLik(fit), "df") - if (!is.null(null_fit)) attr(stats::logLik(null_fit), "df") else 0
+  lr_p <- stats::pchisq(lr, lr_df, lower.tail = FALSE)
   sm <- summary(fit)
   co <- sm$coefficients
   if (is.null(dim(co))) {
@@ -2241,7 +2608,14 @@ sframe_run_multinomial_logistic <- function(data, roles, options = list()) {
     classification_table = as.data.frame.matrix(class_table),
     separation = separation,
     warnings = separation,
-    apa = sframe_with_coding(paste0(sprintf("Multinomial logistic regression was estimated with %d complete cases, against the reference category %s.", nrow(df), sframe_text_value(outcome, reference)), if (!is.null(separation)) paste0(" ", separation) else ""), coding),
+    likelihood_ratio = lr, lr_df = lr_df, lr_p = lr_p,
+    apa = sframe_with_coding(paste0(
+      sprintf("Multinomial logistic regression was estimated with %d complete cases, against the reference category %s",
+              nrow(df), sframe_text_value(outcome, reference)),
+      if (is.finite(lr)) sprintf(": \u03c7\u00b2(%d, N = %d) = %.2f, p %s, McFadden R\u00b2 = %s.",
+                                 as.integer(lr_df), nrow(df), lr, sframe_p_string(lr_p),
+                                 sframe_apa_bounded_number(pseudo_r2)) else ".",
+      if (!is.null(separation)) paste0(" ", separation) else ""), coding),
     prompt = "Report the reference category, odds ratios, model fit, and classification table where meaningful."
   )
 }
@@ -2274,19 +2648,43 @@ sframe_run_moderation <- function(data, roles) {
   if (!int_name %in% names(co)) int_name <- paste0(moderator, ":", predictor)
   interaction <- if (int_name %in% names(co)) co[[int_name]] else NA_real_
   grid$simple_slope <- co[[predictor]] + interaction * grid$moderator_value
+  # Each simple slope's SE from the coefficients' covariance, b1 + b3 w with
+  # variance V11 + w^2 V33 + 2 w V13 (Aiken & West, 1991), and its t, p
+  # and 95% CI on the model's residual df.
+  rdf <- stats::df.residual(fit)
+  V <- stats::vcov(fit)
+  crit <- stats::qt(0.975, rdf)
+  if (int_name %in% names(co)) {
+    grid$se <- sqrt(V[predictor, predictor] + grid$moderator_value^2 * V[int_name, int_name] +
+                      2 * grid$moderator_value * V[predictor, int_name])
+  } else grid$se <- NA_real_
+  grid$t <- grid$simple_slope / grid$se
+  grid$p <- 2 * stats::pt(-abs(grid$t), rdf)
+  grid$ci_low <- grid$simple_slope - crit * grid$se
+  grid$ci_high <- grid$simple_slope + crit * grid$se
+  coefs <- as.data.frame(summary(fit)$coefficients)
+  ci <- stats::confint(fit)
+  coefs$ci_low <- ci[, 1]
+  coefs$ci_high <- ci[, 2]
+  ir <- coefs[int_name, , drop = FALSE]
   list(
     test = "moderation",
     vars = vars,
     n = nrow(df),
-    coefficients = as.data.frame(summary(fit)$coefficients),
+    df_residual = rdf,
+    coefficients = coefs,
     conditional_effects = grid,
     interaction_plot_data = grid,
-    apa = "Moderation was tested with a linear interaction model.",
+    apa = if (nrow(ir) == 1 && !is.na(ir[[1]])) {
+      sprintf("The interaction of %s and %s on %s was b = %.2f, 95%% CI [%.2f, %.2f], t(%d) = %.2f, p %s.",
+              sframe_text_var(predictor), sframe_text_var(moderator), sframe_text_var(outcome),
+              ir[[1]], ir$ci_low, ir$ci_high, as.integer(rdf), ir[[3]], sframe_p_string(ir[[4]]))
+    } else "Moderation was tested with a linear interaction model; the interaction could not be estimated.",
     prompt = "Report the interaction coefficient and conditional effects at low, mean, and high moderator values."
   )
 }
 
-sframe_boot_indirect <- function(df, predictor, mediator, outcome, nboot = 1000L,
+sframe_boot_indirect <- function(df, predictor, mediator, outcome, nboot = 5000L,
                                  observed = NA_real_) {
   n <- nrow(df)
   reps <- numeric(nboot)
@@ -2324,7 +2722,7 @@ sframe_run_mediation <- function(data, roles, options = list()) {
   c_prime <- stats::coef(b_fit)[[predictor]]
   total <- stats::coef(total_fit)[[predictor]]
   indirect <- a * b
-  nboot <- as.integer(options$bootstrap %||% 1000L)
+  nboot <- as.integer(options[["bootstrap"]] %||% 5000L)
   ci <- sframe_boot_indirect(df, predictor, mediator, outcome, nboot = nboot,
                              observed = indirect)
   list(
@@ -2365,8 +2763,13 @@ sframe_run_mediation <- function(data, roles, options = list()) {
 #'   supplied, `htmt` is the Henseler heterotrait-monotrait ratio: the mean
 #'   absolute heterotrait-heteromethod correlation over the geometric mean
 #'   of the 2 constructs' mean absolute monotrait-heteromethod
-#'   correlations. Constructs with a single item have no monotrait
-#'   correlations, so their HTMT entries are `NA`. Without this argument,
+#'   correlations (Henseler, Ringle & Sarstedt, 2015). The correlations
+#'   are pairwise, each from the respondents who answered both items. This
+#'   is the original, arithmetic HTMT, which `semTools::htmt()` gives with
+#'   `htmt2 = FALSE`. Its default, HTMT2 (Roemer, Schuberth & Henseler,
+#'   2021), takes geometric means and gives lower values. Constructs with
+#'   a single item have no monotrait correlations, so their HTMT entries
+#'   are `NA`. Without this argument,
 #'   `htmt` falls back to the absolute inter-construct correlation matrix
 #'   from `construct_scores` (the pre-0.3.4 behaviour). The `htmt_method`
 #'   element records which was computed.

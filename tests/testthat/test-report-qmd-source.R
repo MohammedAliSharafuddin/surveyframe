@@ -61,10 +61,10 @@ test_that("a fresh folder says its numbers match and its source is unchanged", {
   expect_true(p$src$check$numbers_match)
   expect_false(p$src$check$source_edited)
   expect_true(p$src$check$responses_match)
-  expect_identical(p$value[["Results"]], "The analysis plan results match the recorded results")
+  expect_identical(p$value[["Results"]], "The report's numbers match the recorded results")
   expect_match(p$value[["Report source"]], "^Unchanged since surveyframe generated it on \\d{4}-")
-  expect_match(p$value[["Instrument check"]], "verified by read_sframe()", fixed = TRUE)
-  expect_match(p$value[["Declared plan blocks"]], "(reported)", fixed = TRUE)
+  expect_match(p$value[["Questionnaire check"]], "verified by read_sframe()", fixed = TRUE)
+  expect_match(p$value[["Planned research questions"]], "(reported)", fixed = TRUE)
 })
 
 test_that("an edited report.qmd is disclosed and the numbers still match", {
@@ -75,7 +75,7 @@ test_that("an edited report.qmd is disclosed and the numbers still match", {
   expect_true(p$src$check$source_edited)
   expect_match(p$value[["Report source"]],
                "^The report source was edited after surveyframe generated it on \\d{4}-\\d{2}-\\d{2}\\.$")
-  expect_identical(p$value[["Results"]], "The analysis plan results match the recorded results")
+  expect_identical(p$value[["Results"]], "The report's numbers match the recorded results")
 })
 
 test_that("changed responses give numbers that differ, with both hashes", {
@@ -89,7 +89,7 @@ test_that("changed responses give numbers that differ, with both hashes", {
   expect_false(p$src$check$numbers_match)
   expect_false(p$src$check$responses_match)
   expect_match(p$value[["Results"]],
-               sprintf("The analysis plan results differ from the recorded results (recorded %s, now %s)",
+               sprintf("The report's numbers differ from the recorded results (recorded %s, now %s)",
                        p$src$check$recorded_results, p$src$check$now_results), fixed = TRUE)
   expect_match(p$value[["Responses sha256"]], "differs from the file exported", fixed = TRUE)
 })
@@ -169,7 +169,8 @@ test_that("the report source renders with Quarto and checks itself", {
     "Quarto's R:", if (file.exists(about)) readLines(about) else "(not written)",
     "This R:", Sys.getlocale(), R.version.string, .libPaths(),
     as.character(utils::packageVersion("surveyframe"))), collapse = "\n")
-  expect_match(doc, "The analysis plan results match the recorded results", fixed = TRUE, info = why)
+  # Quarto curls the apostrophe.
+  expect_match(doc, "The report.s numbers match the recorded results", info = why)
   expect_match(doc, "Unchanged since surveyframe generated it", fixed = TRUE)
   expect_match(doc, sframe_hash_value(s$d$instrument), fixed = TRUE)
 })

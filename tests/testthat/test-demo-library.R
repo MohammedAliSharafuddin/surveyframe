@@ -120,7 +120,7 @@ test_that("sframe_demo_qmd() writes a runnable notebook with no placeholders lef
   expect_true(any(grepl("sframe_missing_data_results", txt, fixed = TRUE)))
   expect_true(any(grepl("sframe_quality_results", txt, fixed = TRUE)))
   expect_true(any(grepl("strict = TRUE", txt, fixed = TRUE)))
-  expect_true(any(grepl("sframe_syntax_result", txt, fixed = TRUE)))
+  expect_true(any(grepl("sframe_report_section(report, \"results\"", txt, fixed = TRUE)))
   expect_true(any(grepl("demo$results_path", txt, fixed = TRUE)))
   expect_true(any(grepl("render_results", txt, fixed = TRUE)))
   expect_true(any(grepl("render_report", txt, fixed = TRUE)))
@@ -163,7 +163,7 @@ test_that("sframe_analysis_qmd() writes a runnable notebook for any instrument, 
   expect_true(any(grepl("read_responses(", txt, fixed = TRUE)))
   expect_true(any(grepl("plan_table(instrument)", txt, fixed = TRUE)))
   expect_true(any(grepl("sframe_quality_results", txt, fixed = TRUE)))
-  expect_true(any(grepl("sframe_syntax_result", txt, fixed = TRUE)))
+  expect_true(any(grepl("sframe_report_section(report, \"results\"", txt, fixed = TRUE)))
   expect_true(any(grepl("render_results", txt, fixed = TRUE)))
 
   # The notebook's own load/run chunks actually work against the files
@@ -224,13 +224,17 @@ test_that("the instrument_revision demo records a disclosed amendment", {
 test_that("COVERAGE: every analysis method the package dispatches has a demo", {
   # Derived from the dispatch itself, so a method added later shows up here as
   # uncovered instead of quietly going untaught.
-  covered <- unique(unlist(lapply(demo_names(), function(nm) {
+  # The 2 reference datasets count: data quality checks are taught on
+  # input_types, which has the attention check they need.
+  covered <- unique(unlist(lapply(sframe_list_demos()$name, function(nm) {
     vapply(sframe_plan(sframe_demo(nm)$instrument),
            function(b) b$method %||% "", character(1))
   })))
   covered <- covered[nzchar(covered)]
 
-  dispatched <- surveyframe:::sframe_dispatch_methods()
+  # pls_sem is seminr_syntax's other name and runs the same code, so the
+  # seminr_syntax demo teaches it.
+  dispatched <- setdiff(surveyframe:::sframe_dispatch_methods(), "pls_sem")
   missing <- setdiff(dispatched, covered)
   expect_identical(missing, character(0),
                    info = paste("methods with no demo:",

@@ -1,0 +1,70 @@
+---
+title: "Keyword in context"
+description: "When to use the Keyword in context in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Keyword in context
+
+**When do I use the Keyword in context?** Use the Keyword in context when your research question and data follow this path on the method chooser: Text analysis → Concordance (KWIC) → Keyword in context.
+
+## Is it the right test?
+
+Check the path on the [chart for text analysis](../docs/methods/choose-a-method.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the Keyword in context planned.](../../docs/methods/term_context.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ3",
+  research_question = "How is a key word actually used?",
+  method = "term_context",
+  roles = list(item = "what_worked")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for term context. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `open_text` demo, in APA 7 style:
+
+> Keyword-in-context for "sessions" in "What worked well?" (*N* = 60 responses, 20 matches). (demonstration data)
+
+| respondent | before | match | after |
+|---|---|---|---|
+| DEMO-001 | excellent speakers and useful practical | sessions |                                   |
+| DEMO-003 | well organised                          | sessions | with useful handouts              |
+| DEMO-008 | the                                     | sessions | were excellent and well organised |
+| DEMO-010 | excellent speakers and useful practical | sessions |                                   |
+| DEMO-011 | excellent speakers and useful practical | sessions |                                   |
+| DEMO-013 | well organised                          | sessions | with useful handouts              |
+| DEMO-017 | well organised                          | sessions | with useful handouts              |
+| DEMO-019 | well organised                          | sessions | with useful handouts              |
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the Keyword in context?</h3>
+
+In APA 7 style, for example: Keyword-in-context for "sessions" in "What worked well?" (*N* = 60 responses, 20 matches).
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Keyword in context?","acceptedAnswer":{"@type":"Answer","text":"Use the Keyword in context when your research question and data follow this path on the method chooser: Text analysis → Concordance (KWIC) → Keyword in context."}},{"@type":"Question","name":"How do I report the Keyword in context?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Keyword-in-context for \"sessions\" in \"What worked well?\" (N = 60 responses, 20 matches)."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Keyword in context","about":"Use the Keyword in context when your research question and data follow this path on the method chooser: Text analysis → Concordance (KWIC) → Keyword in context.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

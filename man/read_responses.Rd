@@ -11,11 +11,14 @@ read_responses(
   submitted_at = NULL,
   meta_cols = NULL,
   strict = TRUE,
-  delim = NULL
+  delim = NULL,
+  values = c("warn", "error")
 )
 }
 \arguments{
-\item{x}{A file path to a delimited text file, a \code{data.frame} or a \code{tibble}.}
+\item{x}{A file path to a delimited text file, a \code{data.frame} or a \code{tibble}.
+An SPSS, Stata, SAS or Excel file is read with haven or readxl first and
+passed in as a data frame; a path to one is refused with that advice.}
 
 \item{instrument}{An \code{sframe} object created by \code{\link[=sframe_instrument]{sframe_instrument()}}.}
 
@@ -37,8 +40,9 @@ source URL).}
 
 \item{strict}{Logical. When \code{TRUE} (default), a column outside the declared
 item IDs, their expansion columns and the metadata columns is an error,
-naming the columns. When \code{FALSE}, such columns are kept, placed last, with
-a warning.}
+naming the columns. When \code{FALSE}, such columns are kept, placed last,
+with a warning. \code{strict} concerns the file's columns only. Values are
+governed by \code{values}.}
 
 \item{delim}{\code{NULL} (default), \code{","}, \code{";"} or \code{"\\t"}. The field separator
 of a file. When \code{NULL} it is detected from the header line as a comma,
@@ -47,6 +51,15 @@ comma. A semicolon file is read the way Excel writes one in a comma
 decimal locale, so a comma is the decimal mark in its numeric columns
 (\verb{3,5} reads as 3.5). A byte order mark is ignored. Not used for data
 frames.}
+
+\item{values}{\code{"warn"} (default) or \code{"error"}. What a value the codebook
+does not accept does (see Codebook check): an undeclared code, a value
+outside the limits, a fraction on a whole-number scale, a label typed as
+a code, a repeated respondent id or a time that cannot be read. Under
+\code{"warn"} the file loads with 1 warning, the problems are listed in
+\code{attr(responses, "sframe_problems")}, and every analysis treats those
+values as missing and says how many it set aside. Under \code{"error"} the
+read stops, naming the first few. Trimmed spaces never stop a read.}
 }
 \value{
 A \code{data.frame} with columns ordered as: metadata columns first, then
@@ -100,6 +113,26 @@ go through the same conversion, so a CSV file and a data frame holding the
 same responses read the same.
 }
 
+\section{Codebook check}{
+Every coded value is then checked against the instrument
+(\code{\link[=sframe_response_problems]{sframe_response_problems()}}): a code the choice set does not declare, a
+label typed in place of its code, a fraction on a scale of whole numbers,
+and a value outside a numeric, slider or rating item's limits. A
+respondent id given more than once, a start or submission time that cannot
+be read, and a submission before its start are checked too. The problems
+are returned as a table (column, problem, value, count, rows) in
+\code{attr(responses, "sframe_problems")}, with 1 warning summarising them, and
+the file loads. With \code{values = "error"} any of these problems stops the
+read instead, naming the first few. Nothing is recoded but spaces around a code
+(\code{"online "} is read as \code{"online"}, and listed); text answers keep their
+spaces. Every analysis treats a value the check names as missing and says
+how many it set aside, as \code{\link[=score_scales]{score_scales()}} does.
+
+A code declared in a scale's choices is scored as a value. Leave
+non-substantive answers out of the scale's choices, or treat them as
+missing before scoring.
+}
+
 \examples{
 responses <- read_responses(
   x = system.file("extdata", "demos", "two_group_responses.csv",
@@ -113,6 +146,10 @@ responses <- read_responses(
   meta_cols = "started_at"
 )
 head(responses[, c("respondent_id", "format", "sessions_attended")])
+
+# Values the codebook does not accept load with a warning and are listed
+# here. Read with values = "error" to stop on them instead.
+attr(responses, "sframe_problems")
 }
 \seealso{
 \code{\link[=sframe_quality_results]{sframe_quality_results()}}, \code{\link[=score_scales]{score_scales()}}
@@ -122,6 +159,8 @@ Other Responses functions:
 \code{\link[=read_sheet_responses]{read_sheet_responses()}},
 \code{\link[=sframe_missing_data_results]{sframe_missing_data_results()}},
 \code{\link[=sframe_outlier_results]{sframe_outlier_results()}},
-\code{\link[=sframe_quality_results]{sframe_quality_results()}}
+\code{\link[=sframe_plan_quality]{sframe_plan_quality()}},
+\code{\link[=sframe_quality_results]{sframe_quality_results()}},
+\code{\link[=sframe_response_problems]{sframe_response_problems()}}
 }
 \concept{Responses functions}

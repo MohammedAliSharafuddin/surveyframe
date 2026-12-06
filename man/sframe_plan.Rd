@@ -12,16 +12,16 @@ sframe_plan(x, ...)
 \item{...}{Passed to methods.}
 }
 \value{
-A list of analysis blocks for an instrument or a plan data frame for
+A list of research questions for an instrument or a plan data frame for
 a codebook.
 }
 \description{
-Returns the ordered analysis blocks attached to an instrument or codebook.
+Returns the ordered research questions attached to an instrument or codebook.
 }
 \examples{
 plan <- sframe_plan(sframe_demo("two_group")$instrument)
 length(plan)
-# 1 block, its fields
+# 1 research question, its fields
 str(plan[[1]], max.level = 1)
 }
 \seealso{

@@ -60,9 +60,10 @@ test_that("The built-in engine prints the declaration before the result", {
   expect_match(html, "Planned decision rule:</strong> Reject H0", fixed = TRUE)
   expect_true(before(html, "Null hypothesis (H0)", "Result:"))
   expect_true(before(html, "Planned decision rule", "Result:"))
-  expect_match(html, "Interpretation (written after the results):</strong> The groups differ.",
-               fixed = TRUE)
-  expect_true(before(html, "Result:", "Interpretation (written after"))
+  # The interpretation follows the result as a plain paragraph, no label.
+  expect_match(html, "<p>The groups differ.</p>", fixed = TRUE)
+  expect_no_match(html, "Interpretation", fixed = TRUE)
+  expect_true(before(html, "Result:", "The groups differ."))
 })
 
 test_that("The declaration prints without a written interpretation", {
@@ -83,8 +84,7 @@ test_that("The 2 fixed sentences earlier interfaces saved are no declaration", {
 test_that("An interpretation never stands in for the decision rule", {
   html <- engine_html(hyp_instrument(interpretation = "Written afterwards."))
   expect_no_match(html, "Planned decision rule", fixed = TRUE)
-  expect_match(html, "Interpretation (written after the results):</strong> Written afterwards.",
-               fixed = TRUE)
+  expect_match(html, "<p>Written afterwards.</p>", fixed = TRUE)
   html <- engine_html(hyp_instrument(interpretation = "Written afterwards."), data = NULL)
   expect_no_match(html, "Planned decision rule", fixed = TRUE)
 })
@@ -132,9 +132,9 @@ test_that("sframe_format_result() prints the declaration and a written interpret
   html <- sframe_format_result(res[[1]], hyp_data, ins)$html
   expect_match(html, "Alternative hypothesis (H1):</strong> Mean score differs", fixed = TRUE)
   expect_true(before(html, "Planned decision rule", "sf-apa"))
-  expect_match(html, "Interpretation (written after the results):</strong> The groups differ.",
-               fixed = TRUE)
-  expect_true(before(html, "sf-apa", "Interpretation (written"))
+  expect_match(html, "<p class=\"sf-interpretation\">The groups differ.</p>", fixed = TRUE)
+  expect_no_match(html, "Interpretation (written", fixed = TRUE)
+  expect_true(before(html, "sf-apa", "The groups differ."))
 })
 
 test_that("The Quarto template prints the declaration before the result", {
@@ -154,7 +154,8 @@ test_that("The Quarto template prints the declaration before the result", {
   expect_true(grepl("Mean score is equal in both groups.", html, fixed = TRUE))
   expect_true(grepl("Alternative hypothesis (H1)", html, fixed = TRUE))
   expect_true(before(html, "Planned decision rule", "Result:"))
-  expect_true(before(html, "Result:", "Interpretation (written after the results)"))
+  expect_no_match(html, "Interpretation (written", fixed = TRUE)
+  expect_true(before(html, "Result:", "The groups differ."))
   expect_true(grepl("The groups differ.", html, fixed = TRUE))
 
   html <- quarto_html(NULL)

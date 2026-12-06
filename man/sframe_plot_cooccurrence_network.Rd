@@ -23,7 +23,7 @@ line segments underneath, nodes as points sized by term frequency and
 coloured by Louvain cluster, with term labels on the larger points only.
 Labelling every point on a dense network risks overlap chaos, so only
 the top 15 nodes by frequency are labelled, and the full term list stays
-available in \code{result$table}.
+available in \code{result[["table"]]}.
 }
 \details{
 Clusters beyond the first 8 (ranked largest first) are folded into a
@@ -52,7 +52,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

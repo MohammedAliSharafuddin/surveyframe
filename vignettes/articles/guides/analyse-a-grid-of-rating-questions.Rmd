@@ -5,7 +5,7 @@ description: "Summarise the ratings for each row of a grid question and compare 
 
 Summarise the ratings for each row of a grid question and compare them between groups.
 
-The example in this guide is *Rate each session*. A course evaluation in which students rate each part of a course on one grid, compared across students who attended in person and online.
+The example in this guide is *Rate each part of the course*. A course evaluation in which students rate each part of a course on one grid, compared across students who attended in person and online.
 
 ## In SurveyStudio
 
@@ -14,7 +14,7 @@ The example in this guide is *Rate each session*. A course evaluation in which s
 3. On **Explore**, view the distribution of ratings for each row.
 4. On **Analyse**, run the descriptives for every row and the cross-tabulation of 1 row by attendance format.
 
-![The Design screen with the Rate each session study open.](../../templates/matrix_likert/design.png){width=100%}
+![The Design screen with the Rate each part of the course study open.](../../templates/matrix_likert/design.png){width=100%}
 
 ## In R
 
@@ -31,6 +31,7 @@ results <- run_analysis_plan(d$responses, d$instrument)
 | How was each part of the course rated? | Descriptive statistics | The APA 7 sentence and a table, with a chart where the method has one |
 | How were ratings of the lectures distributed? | Frequencies and percentages | The APA 7 sentence and a table, with a chart where the method has one |
 | Did in-person and online students rate the lectures differently? | Cross-tabulation | The APA 7 sentence and a table, with a chart where the method has one |
+| Which respondents does the plan exclude, and why? | Response quality checks | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as demonstration data.
 

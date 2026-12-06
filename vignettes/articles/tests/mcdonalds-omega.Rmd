@@ -1,0 +1,64 @@
+---
+title: "McDonald's omega"
+description: "When to use the McDonald's omega in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / McDonald's omega
+
+**When do I use the McDonald's omega?** Use the McDonald's omega when your research question and data follow this path on the method chooser: Measurement → Internal consistency → McDonald's omega.
+
+## Is it the right test?
+
+Check the path on the [chart for measure a construct](../docs/methods/choose-a-method.html).
+Alternatives on the same branch: [Cronbach's alpha](cronbachs-alpha.html), [Item diagnostics](item-analysis.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the McDonald's omega planned.](../../docs/methods/reliability_omega.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ3",
+  research_question = "Is the scale internally consistent according to omega?",
+  method = "reliability_omega",
+  roles = list()
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for reliability omega. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `likert_scale` demo, in APA 7 style:
+
+> McDonald's ω = .75 for Perceived organisation (4 items, *N* = 41), against α = .72. (demonstration data)
+
+| Scale | N items | N | Alpha | Omega |
+|---|---|---|---|---|
+| Perceived organisation | 4 | 41 | 0.7249523 | 0.7473858 |
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the McDonald's omega?</h3>
+
+In APA 7 style, for example: McDonald's ω = .75 for Perceived organisation (4 items, *N* = 41), against α = .72.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the McDonald's omega?","acceptedAnswer":{"@type":"Answer","text":"Use the McDonald's omega when your research question and data follow this path on the method chooser: Measurement → Internal consistency → McDonald's omega."}},{"@type":"Question","name":"How do I report the McDonald's omega?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: McDonald's ω = .75 for Perceived organisation (4 items, N = 41), against α = .72."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"McDonald's omega","about":"Use the McDonald's omega when your research question and data follow this path on the method chooser: Measurement → Internal consistency → McDonald's omega.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

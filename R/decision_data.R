@@ -292,9 +292,57 @@ sframe_assemble_pairwise <- function(data, instrument, item_id) {
 # Consistency (Saaty)
 # ---------------------------------------------------------------------------
 
-# Saaty's random index, defined for n = 1..10 only. Beyond 10 no consistency
-# ratio exists, so callers get NA rather than a clamped stand-in.
+# The random index for n = 1 to 10, as R. W. Saaty (1987, p. 171) gives it
+# from 500 random reciprocal matrices: 0.58, 0.90, 1.12, 1.24, 1.32, 1.41,
+# 1.45 and 1.49 for n = 3 to 10. The values match that table exactly.
+# ahpsurvey and others use their own simulated values. AHP stays within 10
+# criteria (R. W. Saaty, 1987, p. 172: fewer than 10 elements, so that each
+# priority stays above about 10 per cent), so past 10 callers get NA rather
+# than a clamped stand-in, and the weights are reported without a ratio.
+# Extending the table is a 0.4.4 question.
 sframe_saaty_ri <- c(0, 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49)
+
+# sframe_ahp_limit_reason() is in R/sf_item.R, beside the item check.
+# The number of criteria an AHP plan block compares: its own criteria or
+# matrix when it brings one, else its pairwise item's comparison_items.
+sframe_ahp_block_criteria <- function(block, instrument) {
+  opts <- if (is.list(block$options)) block$options else list()
+  if (length(opts$criteria)) return(length(opts$criteria))
+  if (!is.null(opts$matrix)) {
+    mx <- opts$matrix
+    return(if (is.matrix(mx) || is.data.frame(mx)) nrow(mx) else length(mx))
+  }
+  roles <- if (is.list(block$roles)) block$roles else list()
+  ref <- as.character(unlist(roles[["pairwise"]] %||% character(0)))[1]
+  if (is.na(ref) || !nzchar(ref)) return(0L)
+  for (it in instrument$items %||% list()) {
+    if (identical(it$id, ref)) return(length(it$comparison_items %||% character(0)))
+  }
+  0L
+}
+
+sframe_ahp_limit_message <- function(block_id, n) {
+  paste0("Analysis plan '", block_id, "' runs AHP on ", n, " criteria. ",
+         sframe_ahp_limit_reason(), " The weights will be computed with the ",
+         "consistency ratio not available. Compare 10 criteria or fewer, or ",
+         "group them into clusters of 10 or fewer.")
+}
+
+# The AHP limit warnings for an instrument's plan, one per block past 10.
+# Read by validate_sframe(), Studio's Open and Design screens and the plan
+# document.
+sframe_ahp_limit_notes <- function(instrument) {
+  out <- character(0)
+  for (block in instrument$analysis_plan %||% list()) {
+    method <- as.character(block$method %||% block$test %||% "")[1]
+    if (!identical(method, "ahp")) next
+    n <- sframe_ahp_block_criteria(block, instrument)
+    if (n > length(sframe_saaty_ri)) {
+      out <- c(out, sframe_ahp_limit_message(as.character(block$id %||% "")[1], n))
+    }
+  }
+  out
+}
 
 sframe_principal_eigen <- function(m) {
   ev <- eigen(m)
@@ -311,7 +359,10 @@ sframe_consistency_ratio <- function(m) {
   if (n > length(sframe_saaty_ri)) return(NA_real_)
   if (n < 3) return(0)
   e <- sframe_principal_eigen(m)
-  ci <- (e$lambda_max - n) / (n - 1)
+  # lambda max is at least n for a positive reciprocal matrix (Saaty, 1980),
+  # equal for a consistent one. eigen() can return it a hair below n, which
+  # printed a consistent matrix's ratio as CR = -0.000.
+  ci <- max(0, (e$lambda_max - n) / (n - 1))
   ri <- sframe_saaty_ri[n]
   if (ri <= 0) return(0)
   ci / ri
@@ -388,7 +439,10 @@ sframe_align_judgement_matrices <- function(matrices) {
 #' matrices, because it is the only mean that preserves reciprocity: the
 #' arithmetic mean of `m[a, b]` and the arithmetic mean of `m[b, a]` are not
 #' reciprocals of each other. DEMATEL matrices are not reciprocal, so they
-#' aggregate arithmetically.
+#' aggregate arithmetically. Averaging reciprocal matrices arithmetically
+#' signals a warning of class `sframe_design_warning` and records it in
+#' `note`, because the result is no longer reciprocal and AHP weights refuse
+#' it.
 #'
 #' @param matrices Either a list of square numeric matrices or the object
 #'   returned by [sframe_assemble_pairwise()].
@@ -396,9 +450,10 @@ sframe_align_judgement_matrices <- function(matrices) {
 #' @param cr_filter Logical. When `TRUE`, individual matrices with a
 #'   consistency ratio at or above 0.10 are dropped before aggregation.
 #'   Applies to reciprocal matrices only. Defaults to `FALSE`.
-#' @return A list with `matrix`, `method`, `n_respondents`, `n_dropped`,
-#'   `n_dropped_consistency` and `consistency` (the per-respondent CR
-#'   distribution, or `NULL` for a non-reciprocal set).
+#' @return A list with `matrix`, `method`, `note` (the reciprocity warning
+#'   or `NULL`), `n_respondents`, `n_dropped`, `n_dropped_consistency` and
+#'   `consistency` (the per-respondent CR distribution, or `NULL` for a
+#'   non-reciprocal set).
 #' @export
 #' @seealso [sframe_assemble_pairwise()]
 #' @examples
@@ -476,9 +531,30 @@ sframe_aggregate_judgements <- function(matrices,
   }
   dimnames(agg) <- dimnames(matrices[[1]])
 
+  # The arithmetic mean of reciprocal (AHP) matrices is not itself
+  # reciprocal: mean(m[a, b]) and mean(m[b, a]) are not each other's
+  # inverse. The result is legal for DEMATEL, but an AHP weight step refuses
+  # it, so say so where the matrix is made.
+  note <- NULL
+  if (identical(method, "arithmetic")) {
+    inputs_reciprocal <- all(vapply(matrices, function(m) {
+      all(m > 0) && max(abs(m * t(m) - 1)) <= 1e-6
+    }, logical(1)))
+    if (inputs_reciprocal && max(abs(agg * t(agg) - 1)) > 1e-6) {
+      note <- paste0(
+        "The respondents' matrices are reciprocal, as AHP judgements are, ",
+        "but their arithmetic mean is not: m[a, b] is no longer ",
+        "1 / m[b, a]. AHP weights need a reciprocal matrix. Use ",
+        "method = \"geometric\", the only mean that keeps reciprocity ",
+        "(Aczel and Saaty, 1983).")
+      sframe_warn_design(note)
+    }
+  }
+
   list(
     matrix                = agg,
     method                = method,
+    note                  = note,
     n_respondents         = length(matrices),
     n_dropped             = assembly$n_dropped %||% 0L,
     n_dropped_consistency = n_dropped_consistency,
@@ -608,7 +684,7 @@ sframe_collected_weights <- function(data, instrument, item_id,
 #' @param items Character vector of `"matrix"` item ids, one per criterion, in
 #'   the intended criterion order. Every item must declare the same
 #'   `matrix_items` (the alternatives) in the same order. When a decision
-#'   block also collects weights through a `weights_item` whose criterion names
+#'   research question also collects weights through a `weights_item` whose criterion names
 #'   differ from these ids, the items pair with its criteria in this order, and
 #'   the result notes each pairing.
 #' @param statistic `"mean"` (the default) or `"median"`.
@@ -702,7 +778,7 @@ sframe_rated_matrix <- function(data, instrument, items,
 # Serialisation of matrix-valued options (todo_text_analysis.md section 1e)
 # ---------------------------------------------------------------------------
 
-#' Normalise the decision options of an analysis-plan block
+#' Normalise the decision options of a research question in the plan
 #'
 #' A researcher-supplied performance matrix round-trips through JSON as a list
 #' of numeric row vectors with its dimnames dropped, so it is stored as
@@ -712,7 +788,7 @@ sframe_rated_matrix <- function(data, instrument, items,
 #' place, with the exact mismatch named.
 #'
 #' @section PROMETHEE preference functions:
-#' A PROMETHEE block takes `options$preference_function`, one of `"usual"`,
+#' A PROMETHEE analysis takes `options$preference_function`, one of `"usual"`,
 #' `"linear"` or `"level"`, and `options$thresholds` for the 2 that need
 #' them. The default is `"usual"`, Brans and Vincke's type I step function,
 #' which needs no thresholds and so adds no researcher degrees of freedom.
@@ -722,19 +798,96 @@ sframe_rated_matrix <- function(data, instrument, items,
 #' the range of the supplied data. Deriving thresholds that way makes the
 #' result depend on choices the researcher never declared, which is what this
 #' package exists to prevent, so surveyframe requires a threshold-bearing
-#' preference function to be asked for explicitly.
+#' preference function to be asked for explicitly, with its thresholds: one
+#' set per criterion, a preference threshold `preference` (p) and, where it
+#' applies, an indifference threshold `indifference` (q) below it. A
+#' threshold-bearing function with no thresholds stops with a message.
+#'
+#' With d the gap in the preferred direction, the 3 functions are Brans and
+#' Vincke's (1985) generalised criteria:
+#' * `"usual"`, type I: 0 for d <= 0 and 1 above.
+#' * `"linear"` with p alone, type III (V-shape): d / p up to p and 1 above.
+#'   With q declared as well, type V (linear with indifference): 0 up to q,
+#'   (d - q) / (p - q) up to p, and 1 above.
+#' * `"level"`, type IV: 0 up to q, 1/2 for q < d <= p, and 1 above p, as
+#'   the PROMETHEE and mcdabench packages also set the boundary at d = p.
+#'
+#' The APA sentence and the table note name the type used.
 #'
 #' The choice changes the answer. Net flows always differ between the 2
-#' functions, and the ranking itself changed in 226 of 400 randomly drawn
-#' 4-alternative by 3-criterion matrices. So a ranking cross-checked against
+#' functions, and the ranking itself often changes. So a ranking cross-checked against
 #' an implementation that defaults to `"linear"` will often disagree unless
 #' `preference_function = "linear"` is set here and the same thresholds are
 #' supplied on both sides. The preference function actually used is always
-#' named in the block's APA sentence. Note also that `"usual"` produces tied
+#' named in the research question's APA sentence. Note also that `"usual"` produces tied
 #' ranks readily, because a step function scores every non-zero difference
 #' identically.
 #'
-#' @param options The `options` list of a decision analysis block.
+#' @section Method variants:
+#' Each method has variants in the literature. surveyframe uses these:
+#' * TOPSIS: vector (Euclidean) normalisation, and relative closeness to the
+#'   ideal point (Hwang & Yoon, 1981).
+#' * VIKOR: Q with v = 0.5 by default, and Opricovic and Tzeng's (2004) 2
+#'   acceptance conditions, acceptable advantage and acceptable stability.
+#' * MOORA: the ratio system on vector normalisation, with the reference
+#'   point method on the same weighted matrix reported beside it (Brauers &
+#'   Zavadskas, 2006).
+#' * SMART: a linear min-max value function, with a criterion on which all
+#'   alternatives are equal scored 1 (Edwards, 1977).
+#' * WASPAS: x / max for a benefit and min / x for a cost criterion, the
+#'   weighted sum and product blended by lambda = 0.5 by default (Zavadskas
+#'   et al., 2012).
+#' * AHP: the principal eigenvector (T. L. Saaty, 1980), and a consistency
+#'   ratio from the random index R. W. Saaty (1987, p. 171) gives from 500
+#'   random reciprocal matrices: 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45
+#'   and 1.49 for 3 to 10 criteria. Other software, ahpsurvey among them,
+#'   uses its own simulated random index values, so ratios can differ by a
+#'   few per cent. A ratio below 0.10 passes and a ratio of 0.10 or more is
+#'   flagged as inconsistent, since R. W. Saaty (1987, p. 171) asks for the
+#'   judgements to be revised when the ratio is not less than 0.10. On pp.
+#'   165 and 172 the same paper describes 0.10 as a tolerance, so a ratio
+#'   just above it is a prompt to look at the judgements again.
+#' * AHP compares at most 10 criteria. R. W. Saaty (1987, p. 172) keeps the
+#'   elements compared below 10, so that each priority stays above about 10
+#'   per cent, and the random index table ends at 10. [validate_sframe()]
+#'   refuses a comparison item with more than 10 and warns about an AHP
+#'   research question whose criteria pass 10. If a matrix with more than 10
+#'   criteria reaches the runner, the weights are still computed and the
+#'   consistency ratio is reported as not available, with a note.
+#' * ANP: column normalisation, and the limit by power iteration for a
+#'   primitive network or the stationary eigenvector for a periodic one
+#'   (Saaty, 1996). A reducible network is refused, including a hierarchy
+#'   written as a supermatrix with a goal node and alternatives that feed
+#'   nothing back. A plain hierarchy goes to AHP.
+#'
+#' @section ELECTRE discordance:
+#' ELECTRE I's discordance index takes the largest gap on a criterion where
+#' the other alternative is better, divided by a scale. By default,
+#' `options$discordance_scale = "range"`, the scale is that criterion's
+#' observed range across the alternatives, a common generalisation of Roy
+#' (1968) for criteria on different scales. With the range rule, adding or
+#' removing an alternative can change the discordance between 2 others.
+#'
+#' Roy divides by the extent of the scale, one common value (20 in his
+#' example). `options$discordance_scale = "scale"` applies his rule, with
+#' `options$scale_extent` as 1 positive number or 1 per criterion. Without
+#' `scale_extent`, each rated criterion takes its matrix item's declared
+#' range (its choice set's codes, slider limits or rating maximum), and an
+#' analysis stops when a criterion declares none, as a supplied matrix does.
+#' The APA sentence and the table note name the rule used.
+#'
+#' 2 alternatives with identical scores outrank each other, since a tie
+#' counts as at least as good, so they form a cycle and ELECTRE reports no
+#' kernel. Roy (1968, p. 72) contracts such circuits into 1 node before
+#' taking the kernel. surveyframe does not, and says that no unique kernel
+#' is defined.
+#'
+#' Roy, B. (1968). Classement et choix en presence de points de vue multiples
+#' (la methode ELECTRE). *Revue Francaise d'Informatique et de Recherche
+#' Operationnelle*, *2*(1), 57-75.
+#' <https://www.numdam.org/item/RO_1968__2_1_57_0/>
+#'
+#' @param options The `options` list of a decision analysis in the plan.
 #' @return The same list with `matrix` rebuilt as a numeric matrix carrying
 #'   dimnames, and `weights` and `criteria_types` coerced and checked.
 #' @export

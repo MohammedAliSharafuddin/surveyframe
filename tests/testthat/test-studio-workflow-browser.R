@@ -22,13 +22,13 @@ test_that("Drop from scale and Put back go through the 1 amendment dialog", {
   ui2_js(b, "if ($('input[name=analysis_stage]').length) Shiny.setInputValue('analysis_stage', 'Run'); true")
   drop_btn <- "$('#screen-analysis .flag-list[data-block=\"RQ2\"] button:contains(\"Drop from scale\")')"
   expect_true(ui2_wait(b, paste0(drop_btn, ".length === 1"), 90))
-  expect_match(ui1_text(b, "screen-analysis"), "org_4: alpha if deleted .73 in RQ2, above the scale's .69",
+  expect_match(ui1_text(b, "screen-analysis"), "org_4: alpha if deleted .76 in RQ2, above the scale's .72",
                fixed = TRUE)
 
   ui2_js(b, paste0(drop_btn, ".click(); true"))
   expect_true(ui2_wait(b, ui1_modal_open, 20))
   expect_match(ui1_text(b, "shiny-modal"), "Drop org_4 from organisation", fixed = TRUE)
-  expect_match(ui2_js(b, "$('#amend_dlg-reason_text').val()"), "alpha if deleted .73", fixed = TRUE)
+  expect_match(ui2_js(b, "$('#amend_dlg-reason_text').val()"), "alpha if deleted .76", fixed = TRUE)
   expect_match(ui1_text(b, "shiny-modal"), "Scales whose scoring changes: organisation", fixed = TRUE)
   ui2_js(b, "$('#amend_dlg-record').click(); true")
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
@@ -76,7 +76,7 @@ test_that("Analyse shows the declared plan, and a plan change after the data is 
   expect_true(ui1_screen(b, "analysis"))
   expect_true(ui2_wait(b, "!!document.querySelector('#declared_plan_card table')", 30))
   plan <- ui1_text(b, "declared_plan_card")
-  expect_match(plan, "RQ2", fixed = TRUE)
+  expect_match(plan, "RQ 2:", fixed = TRUE)
   expect_match(plan, "Research question", fixed = TRUE)
   expect_false(ui2_js(b, "!!document.querySelector('input[name=analysis_stage]')"))
   expect_false(ui2_js(b, "!!document.getElementById('analysis_method')"))
@@ -94,12 +94,12 @@ test_that("Analyse shows the declared plan, and a plan change after the data is 
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
 })
 
-test_that("Report has 4 local tabs, a choice survives a switch, and Download copy sits by the title", {
+test_that("Report has 4 local tabs, a choice survives a switch, and Download .sframe sits by the title", {
   b <- ui1_studio("factor_structure")
   expect_true(ui1_screen(b, "export"))
   expect_identical(ui2_js(b, "$('#screen-export .report-tab').map(function(){ return $(this).text(); }).get().join('|')"),
-                   "Interpret|Configure|Export report|Reproduce")
-  expect_true(ui2_wait(b, "$('.screen-head #download_sframe_btn').text().indexOf('Download copy') >= 0", 30))
+                   "Interpret|Configure|Report preview|Export report|Reproduce and register")
+  expect_true(ui2_wait(b, "$('.screen-head #download_sframe_btn').text().indexOf('Download .sframe') >= 0", 30))
   expect_identical(ui2_js(b, "$('#rtab-interpret').attr('aria-selected')"), "true")
 
   ui2_js(b, "$('#rtab-configure').click(); true")
@@ -116,7 +116,7 @@ test_that("Report has 4 local tabs, a choice survives a switch, and Download cop
   # Arrow keys move along the tabs.
   ui2_js(b, "$('#rtab-configure').focus(); true")
   ui2_key(b, "#rtab-configure", "ArrowRight")
-  expect_true(ui2_wait(b, "$('#rpane-export').is(':visible') && document.activeElement.id === 'rtab-export'"))
+  expect_true(ui2_wait(b, "$('#rpane-preview').is(':visible') && document.activeElement.id === 'rtab-preview'"))
 
   # Item 5: the Quarto line comes from sframe_quarto_find().
   expect_true(ui2_wait(b, "/^Quarto (was not found|is turned off|[0-9])/.test($('#quarto_status').text())", 20))
@@ -143,11 +143,13 @@ test_that("Harvard chosen as the reference style puts harvard.csl in the source 
   zip_b64 <- ui2_js(b, paste0(
     "fetch($('#download_source_btn').attr('href')).then(function(r) { return r.arrayBuffer(); })",
     ".then(function(b) { var u = new Uint8Array(b), s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); })"),
-    await = TRUE)
+    await = TRUE, timeout = 300)
   zf <- tempfile(fileext = ".zip")
   writeBin(jsonlite::base64_dec(zip_b64), zf)
   listed <- utils::unzip(zf, list = TRUE)$Name
   expect_true("report_source/harvard.csl" %in% listed)
+  # The finished report sits beside the folder it renders from.
+  expect_true(any(grepl("^report[.]", listed)))
   expect_false("report_source/apa.csl" %in% listed)
   ui1_set(b, "rpt_style", "apa")
 })
@@ -301,8 +303,10 @@ test_that("each screen's title and context line are 1 row at the top of its pane
   for (screen in sframe_studio_screens()) {
     expect_true(ui1_screen(b, screen), info = screen)
     expect_true(ui2_js(b, sprintf("$('#screen-%s').children().first().is('.screen-head') && $('#screen-%s > .screen-head h2.screen-title').length === 1", screen, screen)), info = screen)
-    # The head is 1 compact row: at most 2 lines of the title's height.
-    expect_lt(ui2_js(b, sprintf("$('#screen-%s > .screen-head').outerHeight()", screen)), 90, label = screen)
+    # The head is 1 compact row: at most 2 lines of the title's height. The
+    # limit leaves room for font metrics, since GitHub's Ubuntu runner draws
+    # the head at 91.6 px where a desktop draws it under 90.
+    expect_lt(ui2_js(b, sprintf("$('#screen-%s > .screen-head').outerHeight()", screen)), 100, label = screen)
   }
   expect_true(ui1_screen(b, "design"))
   expect_true(ui2_wait(b, "$('#screen-design > .screen-head').text().indexOf('Editing: ') >= 0", 20))
@@ -318,11 +322,11 @@ test_that("Design's head holds the instrument's title and version, in Build and 
   head_has <- function() {
     ui2_wait(b, sprintf(paste0(
       "(function(){ var h = $('#screen-design > .screen-head'), s = document.getElementById('design_status');",
-      "  var m = /^Instrument (\\d+\\.\\d+\\.\\d+),/.exec(document.getElementById('status_instrument').innerText.trim());",
+      "  var m = /^Questionnaire (\\d+\\.\\d+\\.\\d+),/.exec(document.getElementById('status_instrument').innerText.trim());",
       "  return !!m && h.text().indexOf(%s + m[1] + ')') >= 0 && s.offsetWidth > 0 && s.offsetHeight > 0; })()"),
       jsonlite::toJSON(want, auto_unbox = TRUE)), 20)
   }
-  expect_true(ui2_wait(b, "/^Instrument \\d+\\.\\d+\\.\\d+,/.test(document.getElementById('status_instrument').innerText.trim())", 20))
+  expect_true(ui2_wait(b, "/^Questionnaire \\d+\\.\\d+\\.\\d+,/.test(document.getElementById('status_instrument').innerText.trim())", 20))
   expect_true(ui1_screen(b, "design"))
   expect_true(head_has(), label = "Build")
   ui2_js(b, "$('.studio-nav a[data-nav=\"plan\"]').click(); true")
@@ -331,7 +335,7 @@ test_that("Design's head holds the instrument's title and version, in Build and 
   # The unsaved note joins the line and does not replace it.
   ui2_js(b, "$('#design_unsaved').show(); true")
   expect_true(head_has(), label = "unsaved")
-  expect_lt(ui2_js(b, "$('#screen-design > .screen-head').outerHeight()"), 90)
+  expect_lt(ui2_js(b, "$('#screen-design > .screen-head').outerHeight()"), 100)
   ui2_js(b, "$('#design_unsaved').hide(); true")
   expect_true(ui1_screen(b, "design"))
 })

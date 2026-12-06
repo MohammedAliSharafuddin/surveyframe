@@ -2,12 +2,12 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "1aa72dd4712f79b6365f63b86ed4de051e5198d80aedb142340040e64077cbd3",
+    "value": "ca5bacc4909f9ac45eebc2177b157c33b56a0a5b70514d0d8cdef9f2cc38be36",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
-    "title": "What goes with getting value from the event?",
+    "title": "What goes with getting value from the service?",
     "version": "1.0.0",
     "description": "A customer satisfaction study of what goes with the value customers get from a service, by correlation and regression.",
     "authors": "Demo author",
@@ -18,14 +18,16 @@
   "items": [
     {
       "id": "sessions_attended",
-      "label": "How many times did you use the service this year?",
+      "label": "How many times did you use the service in the last 12 months?",
       "type": "numeric",
       "required": true,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 0,
+      "slider_max": 52
     },
     {
       "id": "networking_minutes",
-      "label": "Roughly how many minutes did you spend with our staff?",
+      "label": "In the last 12 months, roughly how many minutes did you spend with our staff?",
       "type": "slider",
       "required": false,
       "reverse": false,
@@ -48,7 +50,9 @@
       "label": "How old are you?",
       "type": "numeric",
       "required": false,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 18,
+      "slider_max": 99
     }
   ],
   "choices": [],
@@ -151,7 +155,7 @@
     },
     {
       "id": "RQ5",
-      "research_question": "How much value do sessions and networking together explain?",
+      "research_question": "How much of the value do use and staff time together explain?",
       "family": "regression",
       "method": "regression_linear",
       "roles": {
@@ -179,7 +183,7 @@
   "models": [],
   "render": {
     "welcome": {
-      "title": "What goes with getting value from the event?",
+      "title": "What goes with getting value from the service?",
       "intro_text": "Thank you for taking part. This survey takes a few minutes.",
       "consent_text": "I agree to take part, and for my answers to be used for this study.",
       "consent_required": true,
@@ -202,7 +206,7 @@
       }
     ],
     "sampling": {
-      "population": "Customers who used the service in the last year",
+      "population": "Customers who used the service in the last 12 months",
       "method": "simple_random",
       "planned_n": 120
     }

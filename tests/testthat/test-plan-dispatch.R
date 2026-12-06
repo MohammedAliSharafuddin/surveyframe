@@ -145,8 +145,9 @@ test_that("An item diagnostics block analyses only the scale it selects", {
 test_that("The quality block checks duplicates when respondent ids exist", {
   ins <- with_plan(two_scales(), block("q", "quality"))
   res <- run_analysis_plan(scale_data(), ins, scored = FALSE)[["q"]]
-  dup <- res$table[res$table$Check == "duplicates", ]
+  dup <- res$table[res$table$Type == "Duplicate rows", ]
   expect_match(dup$Result, "1 flagged")
+  expect_identical(dup$Check, "All answers")
 })
 
 test_that("An unperformed duplicate check says so", {
@@ -154,7 +155,7 @@ test_that("An unperformed duplicate check says so", {
   d <- scale_data()
   d$respondent_id <- NULL
   res <- run_analysis_plan(d, ins, scored = FALSE)[["q"]]
-  dup <- res$table[res$table$Check == "duplicates", ]
+  dup <- res$table[res$table$Type == "Duplicate rows", ]
   expect_match(dup$Result, "not checked")
 })
 

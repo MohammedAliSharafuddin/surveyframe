@@ -4,7 +4,9 @@
 ^tests/testthat/file[[:alnum:]]+\.html$
 ^tests/testthat/_problems($|/)
 ^tests/testthat/testthat-problems\.rds$
+^tests/testthat/Rplots\.pdf$
 ^tests/testthat/fixtures/make_t1_expected_flags\.R$
 ^man/figures/brand-preview\.png$
 ^vignettes/[^/]+\.html$
 ^vignettes/articles$
+^handback$

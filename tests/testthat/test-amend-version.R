@@ -18,7 +18,7 @@ test_that("(b) sframe_suggest_version() moves minor for design, patch for pipeli
   expect_match(d$reason, "design", fixed = TRUE)
   p <- sframe_suggest_version("1.0.0", "pipeline")
   expect_identical(p$version, "1.0.1")
-  expect_match(p$reason, "pipeline", fixed = TRUE)
+  expect_match(p$reason, "correction", fixed = TRUE)
   expect_identical(sframe_suggest_version("2.3.4", "design")$version, "2.4.0")
   expect_identical(sframe_suggest_version("1.2", "pipeline")$version, "1.2.1")
   expect_identical(sframe_suggest_version("3", "design")$version, "3.1.0")

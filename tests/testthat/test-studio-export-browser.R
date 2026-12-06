@@ -52,7 +52,11 @@ test_that("the Export screen offers the report options and stays short", {
   expect_true(wait("$('#export_interpretations_ui img').length > 0"))
   Sys.sleep(2)
   expect_identical(js("$('.result-canvas-block').length"), 36L)
-  expect_lt(js("document.documentElement.scrollHeight"), 8000)
+  # Every card shows its box and the report's reading (owner review,
+  # 2026-12-05), so the page grows with the plan; each card stays compact,
+  # with its table and chart folded until asked for.
+  expect_lt(js("Math.max.apply(null, [].map.call(document.querySelectorAll('#export_interpretations_ui .sf-interp-card'), function(c){ return c.getBoundingClientRect().height; }))"), 520)
+  expect_identical(js("[].filter.call(document.querySelectorAll('#export_interpretations_ui img'), function(i){ return !i.closest('details.sf-interp-more:not([open])'); }).length"), 0L)
 
   # Every option render_report() takes from a host is on the screen.
   for (id in c("rpt_title", "rpt_authors", "rpt_format", "rpt_show_code",

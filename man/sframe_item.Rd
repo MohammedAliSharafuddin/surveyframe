@@ -45,7 +45,14 @@ respondent.}
 \code{"text_block"}.}
 
 \item{required}{Logical. Whether the respondent must answer this item.
-Defaults to \code{FALSE}.}
+Defaults to \code{FALSE}. A \code{text} or \code{textarea} answer of only spaces or line
+breaks counts as unanswered, on the survey page and in the Shiny module,
+and an answer with text in it is stored as typed, spaces included. A
+\code{text} or \code{textarea} answer, and the text typed for "Other, please
+specify", is capped at 50,000 characters on the survey page and in the
+Shiny module, because a Google Sheets cell holds no more. A longer paste
+is cut in the form, where the respondent sees it, rather than later in
+the Sheet.}
 
 \item{choice_set}{Character or NULL. The \code{id} of a choice set defined with
 \code{\link[=sframe_choice_set]{sframe_choice_set()}}.}
@@ -67,16 +74,28 @@ At least 2 entries, all distinct. A \code{"saaty"} pairwise item renders
 \code{n(n-1)/2} unordered pair rows, an \code{"influence"} item renders \code{n(n-1)}
 ordered rows, and a \code{"criteria_weight"} item renders one numeric input
 per entry. An advisory warning is raised above 7 items (\code{"saaty"}) or 6
-(\code{"influence"}), and above 10 the item is rejected.}
+(\code{"influence"}), and above 10 the item is rejected. For a \code{"saaty"}
+item the reason is the consistency ratio: the random index table ends
+at 10 criteria (R. W. Saaty, 1987, p. 171), and R. W. Saaty (1987,
+p. 172) advises comparing fewer than 10 elements, so that each priority stays
+above about 10\% and small errors do not change the order.}
 
 \item{comparison_scale}{Character or NULL. For \code{"pairwise_comparison"}
 only. \code{"saaty"} (the default) gives the bipolar 1-9 importance scale used
 by AHP and ANP, while \code{"influence"} gives the unipolar 0-4 directed
 influence scale used by DEMATEL.}
 
-\item{slider_min}{Numeric or NULL. Minimum value for \code{"slider"} type.}
+\item{slider_min}{Numeric or NULL. The lowest accepted value for a
+\code{"slider"} or \code{"numeric"} question. A slider starts at this value. On a
+numeric question the respondent page refuses a lower answer, and
+\code{\link[=sframe_quality_results]{sframe_quality_results()}} flags one that arrives anyway, for example in
+responses collected elsewhere. Either limit may be given alone. The
+names keep the slider_ prefix for both types, so files written earlier
+read the same.}
 
-\item{slider_max}{Numeric or NULL. Maximum value for \code{"slider"} type.}
+\item{slider_max}{Numeric or NULL. The highest accepted value for a
+\code{"slider"} or \code{"numeric"} question, enforced in the same way. When both
+limits are given, \code{slider_min} has to be below \code{slider_max}.}
 
 \item{slider_step}{Numeric or NULL. Step size for \code{"slider"} type.}
 
@@ -122,6 +141,7 @@ Other Design functions:
 \code{\link[=launch_builder]{launch_builder()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

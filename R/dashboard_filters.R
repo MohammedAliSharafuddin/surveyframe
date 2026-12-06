@@ -15,6 +15,11 @@ dashboard_categorical_columns <- function(data, instrument = NULL) {
     text_ids <- unlist(lapply(instrument$items, function(i)
       if (i$type %in% c("text", "textarea")) i$id))
     text_ids <- c(text_ids, sframe_other_text_columns(instrument))
+    # A date question stored as text has few distinct values in a short
+    # field period, but a list of dates is not a useful filter (owner review
+    # S-03, 2026-12-04).
+    text_ids <- c(text_ids, unlist(lapply(instrument$items, function(i)
+      if (identical(i$type, "date")) i$id)))
   }
   cols <- names(data)[vapply(data, function(x) {
     if (!(is.character(x) || is.factor(x) || is.logical(x))) return(FALSE)
@@ -86,4 +91,24 @@ dashboard_parse_date <- function(x) {
   }
 
   out
+}
+
+# A filter's label: the question, clipped to 1 short line with the full
+# wording on hover, so a long question does not crowd the filter bar.
+#' @noRd
+#' @keywords internal
+dashboard_filter_label <- function(label, width = 48L) {
+  label <- as.character(label)[1]
+  if (is.na(label)) label <- ""
+  if (nchar(label) <= width) return(label)
+  cut <- substr(label, 1L, width - 1L)
+  cut <- sub("\\s+\\S*$", "", cut)
+  htmltools::tags$span(title = label, paste0(cut, "\u2026"))
+}
+
+# The submission and start columns read as words, not as column names.
+#' @noRd
+#' @keywords internal
+dashboard_date_label <- function(col) {
+  switch(col %||% "", submitted_at = "Submitted", started_at = "Started", col)
 }

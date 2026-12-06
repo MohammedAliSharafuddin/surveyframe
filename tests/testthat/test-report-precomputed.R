@@ -15,7 +15,7 @@ test_that("the chart specs carry a title, alt text and something to draw", {
   expect_true(length(specs) > 3)
   for (s in specs) {
     expect_true(nzchar(s$heading))
-    expect_match(s$title, "^Distribution of ")
+    expect_match(s$title, "^(Answers to: |Distribution of )")
     expect_true(nzchar(s$alt))
     expect_true(inherits(s$plot, "ggplot") || is.function(s$draw))
   }
@@ -50,9 +50,8 @@ test_that("the content holds the codebook table, the charts and the results", {
 })
 
 test_that("the template prints the content and computes none of it", {
-  qmd <- paste(readLines(system.file("templates", "report.qmd",
-                                     package = "surveyframe")), collapse = "\n")
-  expect_match(qmd, "params$content_path", fixed = TRUE)
+  qmd <- report_template_text()
+  expect_match(qmd, "read_input(\"content_path\"", fixed = TRUE)
   for (fn in c("run_analysis_plan(", "sframe_codebook_items_display(",
                "sframe_result_supplement(", "sframe_plot_item_chart(",
                "sframe_plot_scale_chart(", "sframe_draw_likert_diverging(",

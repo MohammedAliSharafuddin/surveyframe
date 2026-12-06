@@ -1,24 +1,27 @@
 # tests/testthat/test-studio-sidebar-order-browser.R
 #
-# The SurveyStudio sidebar follows the study's order: Open Instrument, then
+# The SurveyStudio sidebar follows the study's order: Open Questionnaire, then
 # Build, Collect, Analyse, Report and Record groups under headings that cannot
 # be clicked. Plan is an entry, not a screen: it opens Design with the builder
 # in its Plan mode and is the entry marked active. The screen ids are kept, so
 # launch_studio(screen =) works.
 
 studio_sidebar <- list(
-  list(heading = NULL,      entries = c("Open Instrument" = "open")),
-  list(heading = "Build",   entries = c(Design = "design", Plan = "design", Preview = "preview")),
+  list(heading = NULL,      entries = c("Open Questionnaire" = "open")),
+  # Preview is Design's Try it (owner review S-02, 2026-12-04); the screen id
+  # stays for launch_studio(screen = "preview").
+  list(heading = "Build",   entries = c(Design = "design", Plan = "design")),
   list(heading = "Collect", entries = c(Collect = "collect", Responses = "responses")),
   list(heading = "Analyse", entries = c(Quality = "quality", Explore = "dashboard",
-                                        Reliability = "reliability", Analyse = "analysis")),
+                                        "Reliability and validity" = "reliability",
+                                        Analyse = "analysis")),
   list(heading = "Report",  entries = c(Report = "export")),
   list(heading = "Record",  entries = c(References = "references", Amendments = "amendments"))
 )
 
 test_that("sframe_studio_screens() lists the screens in sidebar order", {
   expect_identical(sframe_studio_screens(),
-                   c("open", "design", "preview", "collect", "responses", "quality",
+                   c("open", "design", "collect", "responses", "quality",
                      "dashboard", "reliability", "analysis", "export", "references",
                      "amendments"))
 })

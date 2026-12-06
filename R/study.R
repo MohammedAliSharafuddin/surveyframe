@@ -9,9 +9,49 @@
 # amendment.
 
 sframe_study_fields <- c("problem", "objectives", "sampling", "preregistration")
-# The preregistration fields, each an optional text.
-sframe_preregistration_fields <- c("exclusion_rules", "stopping_rule", "primary_outcomes",
-                                   "secondary_outcomes", "multiplicity", "contingency")
+# The preregistration fields, each an optional text, named for what they ask
+# and not for any 1 registry: sframe_registration_answers() maps them onto a
+# registry's own questions. Each has its group (the Study tab's headings and
+# the plan's order), its label and the prompt the plan prints when it is
+# empty. registries.json and the builder's PREREG_FIELDS follow this order.
+sframe_prereg_spec <- data.frame(
+  field = c("existing_data", "design", "conditions", "randomisation", "blinding", "causal_aim",
+            "data_collection", "sample_size_rationale", "stopping_rule",
+            "primary_outcomes", "secondary_outcomes", "exclusion_rules", "transformations",
+            "missing_data", "multiplicity", "contingency", "exploratory_analyses",
+            "context"),
+  group = c(rep("Design", 6), rep("Sampling and data collection", 3), rep("Analysis", 8), "Other"),
+  label = c("Existing data", "Study design", "Conditions", "Randomisation", "Blinding",
+            "Causal claims", "Data collection", "Sample size rationale", "Stopping rule",
+            "Primary outcomes", "Secondary outcomes", "Exclusion rules", "Transformations",
+            "Missing data", "Multiplicity", "Contingency decisions", "Exploratory analyses",
+            "Other information"),
+  prompt = c(
+    "whether any data exist yet, and whether you have looked at them.",
+    "the design: for example a cross-sectional survey, an experiment or a panel.",
+    "the conditions or groups respondents are assigned to, if any.",
+    "how respondents are assigned to conditions, if they are.",
+    "who does not know which condition a respondent is in, if anyone.",
+    "whether the study aims to show cause and effect, and why its design allows it.",
+    "how and where responses are collected, and how respondents are recruited.",
+    "why the planned sample size is enough: a power analysis or another reason.",
+    "when data collection ends: a date, a sample size or another rule.",
+    "the outcomes that answer the main question.",
+    "the secondary outcomes.",
+    "which responses will be excluded, and why.",
+    "how answers are recoded, combined or transformed before analysis, beyond the scales' scoring.",
+    "how missing answers are handled, beyond each scale's own rule.",
+    "how the tests are corrected for being run together, if at all.",
+    "what you will do if an assumption fails or the planned sample is not reached.",
+    "analyses you may run that the plan does not declare.",
+    "anything else a reader of the plan should know."),
+  stringsAsFactors = FALSE)
+sframe_preregistration_fields <- sframe_prereg_spec$field
+# The fields as the plan names them, and the prompt each gets when empty.
+sframe_prereg_labels <- c(stats::setNames(sframe_prereg_spec$label, sframe_prereg_spec$field),
+                          significance_level = "Significance level")
+sframe_prereg_prompts <- c(stats::setNames(sframe_prereg_spec$prompt, sframe_prereg_spec$field),
+                           significance_level = "the alpha each test is judged against.")
 sframe_sampling_fields <- c("population", "method", "method_other", "planned_n")
 
 #' Sampling methods a study can declare
@@ -50,18 +90,18 @@ sframe_sampling_methods <- function(type = c("all", "probability", "non_probabil
 #' (each with an `id` such as `"O1"` and its `text`), and the sampling plan
 #' (`population`, `method` from [sframe_sampling_methods()], `method_other`
 #' describing an `"other"` method, and `planned_n`), and the preregistration
-#' fields a plan states beyond its blocks (`preregistration`, with
+#' fields a plan states beyond its research questions (`preregistration`, with
 #' `exclusion_rules`, `stopping_rule`, `primary_outcomes`,
 #' `secondary_outcomes`, `multiplicity` and `contingency`, each an optional
 #' text). The study is inside the hash, so on a published instrument a change
 #' to any of these is a design amendment, recorded with [amend_sframe()].
 #' Set it with `sframe_instrument(study = )` or by assigning
-#' `instrument$study`. Each plan block may name the objective it serves in its
+#' `instrument$study`. Each research question may name the objective it serves in its
 #' `objective` field. The study is never shown to respondents, since telling
 #' them the aims can bias their answers.
 #'
 #' [validate_sframe()] refuses a malformed study, an objective id used twice
-#' and a plan block naming an objective that does not exist. It notes, without
+#' and a research question naming an objective that does not exist. It notes, without
 #' failing, an objective no research question serves, a research question
 #' that names no objective, and a problem statement over 150 words.
 #'
@@ -313,10 +353,11 @@ sframe_report_study <- function(instrument, keys = sframe_md_keys(instrument)) {
   s <- instrument$study %||% list()
   if (!length(s)) return(NULL)
   plan <- instrument$analysis_plan %||% list()
+  # "RQ 3: question", numbered by the block's place in the plan as the
+  # result headings are, never by its id, which is an internal name.
   rq_label <- function(b, i) {
-    id <- as.character(b$id %||% paste0("RQ", i))
-    q <- as.character(b$research_question %||% "")
-    if (nzchar(q)) paste0(id, " (", q, ")") else id
+    q <- as.character(b$research_question %||% "")[1]
+    if (length(q) && !is.na(q) && nzchar(q)) paste0("RQ ", i, ": ", q) else paste0("RQ ", i)
   }
   serves <- vapply(plan, function(b) as.character(b$objective %||% "")[1], character(1))
   objectives <- s$objectives %||% list()
@@ -329,7 +370,7 @@ sframe_report_study <- function(instrument, keys = sframe_md_keys(instrument)) {
     rqs <- vapply(ids, function(id) {
       hit <- which(serves == id)
       if (!length(hit)) "none yet" else
-        paste(vapply(hit, function(i) rq_label(plan[[i]], i), character(1)), collapse = "; ")
+        sframe_join_labels(vapply(hit, function(i) rq_label(plan[[i]], i), character(1)))
     }, character(1))
     trace <- data.frame(Objective = paste0(ids, ": ", texts), `Research questions` = unname(rqs),
                         stringsAsFactors = FALSE, check.names = FALSE)
@@ -341,8 +382,7 @@ sframe_report_study <- function(instrument, keys = sframe_md_keys(instrument)) {
     objectives = obj_tab,
     trace = trace,
     unlinked = if (length(unlinked) && length(objectives)) {
-      paste(vapply(unlinked, function(i) as.character(plan[[i]]$id %||% paste0("RQ", i)), character(1)),
-            collapse = ", ")
+      sframe_join_labels(vapply(unlinked, function(i) rq_label(plan[[i]], i), character(1)))
     }
   )
 }

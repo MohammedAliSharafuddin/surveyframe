@@ -139,7 +139,7 @@ test_that("render_report() says which engine produced the file", {
   # captured by assigning inside the expectation.
   p <- NULL
   expect_message(
-    p <- render_report(instr, dat, output_path = tempfile(fileext = ".html")),
+    p <- render_report(sections = "full", instr, dat, output_path = tempfile(fileext = ".html")),
     "built-in HTML engine"
   )
   expect_identical(attr(p, "engine"), "html")

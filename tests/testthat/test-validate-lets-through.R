@@ -139,7 +139,7 @@ test_that("SurveyBuilder refuses a pass value that is no code of the item", {
             saveCheck();")
   t <- builder_toasts(ctx)
   expect_identical(t$kind[nrow(t)], "err")
-  expect_match(t$msg[nrow(t)], "Pass value 9 is no code of s_1's choice set ag5", fixed = TRUE)
+  expect_match(t$msg[nrow(t)], "Pass value 9 is no code of s_1's answer options ag5", fixed = TRUE)
   expect_identical(ctx$get("S.checks.length"), 0L)
   ctx$eval("sv('ck-pass','4'); saveCheck();")
   expect_identical(ctx$get("S.checks.length"), 1L)

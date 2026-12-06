@@ -14,63 +14,68 @@ Design a questionnaire, declare its analysis plan and seal both in 1 verifiable 
 \if{latex}{\out{\global\emergencystretch=3em\global\tolerance=3000\global\hbadness=10000}}
 \subsection{Start here}{
 
-\code{\link[=launch_studio]{launch_studio()}} opens SurveyStudio, where you point and click an
-instrument through every stage below. \code{launch_studio(demo = "first_survey")}
-opens it on a whole survey to try. In code, \code{sframe_demo("first_survey")}
-loads the same survey, and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 25 teaching demos,
-each one instrument, its responses and the results surveyframe produced.
-\code{vignette("learn-by-example")} teaches from the same library.
+\code{\link[=launch_studio]{launch_studio()}} opens SurveyStudio, which takes a study through 5
+stages in the order its left menu lists them: Build, Collect, Analyse,
+Report and Record. \code{launch_studio(demo = "first_survey")} opens it on a
+whole survey to try, and in RStudio the Addins menu opens the same
+screens. In code, \code{sframe_demo("first_survey")} loads the same survey,
+and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 25 teaching demos.
 
-The stages follow, in order. Each names where it lives in SurveyStudio or
-SurveyBuilder and the function that does it in code.
+The functions fall into the 9 groups below, in the order of the stages.
+Build holds Design and Plan, Collect holds Preview and Collect, Analyse
+holds Responses and Analyse, Report is its own group, and Record holds
+References and Amendments. Each group names its SurveyStudio screen and
+the functions that do it in code.
 }
 
 \subsection{Design}{
 
-In SurveyBuilder, \code{\link[=launch_builder]{launch_builder()}}, the Build mode. In code,
-\code{\link[=sframe_instrument]{sframe_instrument()}} and its makers: \code{\link[=sframe_item]{sframe_item()}},
-\code{\link[=sframe_choice_set]{sframe_choice_set()}}, \code{\link[=sframe_scale]{sframe_scale()}}, \code{\link[=sframe_branch]{sframe_branch()}} and
-\code{\link[=sframe_attention_check]{sframe_attention_check()}}. \code{\link[=validate_sframe]{validate_sframe()}} checks the instrument and
-\code{\link[=write_sframe]{write_sframe()}} saves it as a \code{.sframe} file. \code{validate_sframe()}
-returns an \code{sframe_validation} diagnostic, and \code{\link[=as_sframe]{as_sframe()}} recovers the
-validated instrument.
+In SurveyStudio, the Design screen, under Build. In SurveyBuilder,
+\code{\link[=launch_builder]{launch_builder()}}, the Build mode. In code, \code{\link[=sframe_instrument]{sframe_instrument()}} and its
+makers: \code{\link[=sframe_item]{sframe_item()}}, \code{\link[=sframe_choice_set]{sframe_choice_set()}}, \code{\link[=sframe_scale]{sframe_scale()}},
+\code{\link[=sframe_branch]{sframe_branch()}} and \code{\link[=sframe_attention_check]{sframe_attention_check()}}. \code{\link[=validate_sframe]{validate_sframe()}}
+checks the questionnaire and \code{\link[=write_sframe]{write_sframe()}} saves it as a \code{.sframe}
+file. \code{validate_sframe()} returns an \code{sframe_validation} diagnostic, and
+\code{\link[=as_sframe]{as_sframe()}} recovers the validated instrument.
 }
 
 \subsection{Plan}{
 
-In SurveyBuilder, the Plan mode. In code, \code{sframe_plan(x) <- plan},
-read back with \code{\link[=sframe_plan]{sframe_plan()}}. \code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}} says how many
-responses the plan needs.
+In SurveyStudio, Plan, under Build. In SurveyBuilder, the Plan mode. In
+code, \code{sframe_plan(x) <- plan}, read back with \code{\link[=sframe_plan]{sframe_plan()}}.
+\code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}} says how many responses the plan needs.
 }
 
 \subsection{Preview}{
 
-In SurveyStudio, the Preview screen. In code, \code{\link[=preview_survey]{preview_survey()}}, which
-collects nothing, or \code{\link[=run_survey]{run_survey()}} for a local Shiny survey.
+In SurveyStudio, Try it on the Design screen. In code, \code{\link[=preview_survey]{preview_survey()}},
+which collects nothing, or \code{\link[=run_survey]{run_survey()}} for a local Shiny survey.
 }
 
 \subsection{Collect}{
 
-In SurveyBuilder, Export survey. In code, \code{\link[=export_survey]{export_survey()}} writes a
-standalone page, optionally saving answers to a Google Sheet through
-\code{\link[=export_google_sheet]{export_google_sheet()}}. \code{\link[=sframe_survey_ui]{sframe_survey_ui()}} and
-\code{\link[=sframe_survey_server]{sframe_survey_server()}} put the survey inside your own Shiny app.
+In SurveyStudio, the Collect screen. In SurveyBuilder, Export survey. In
+code, \code{\link[=export_survey]{export_survey()}} writes a standalone page, optionally saving
+answers to a Google Sheet through \code{\link[=export_google_sheet]{export_google_sheet()}}.
+\code{\link[=sframe_survey_ui]{sframe_survey_ui()}} and \code{\link[=sframe_survey_server]{sframe_survey_server()}} put the survey inside
+your own Shiny app.
 }
 
 \subsection{Responses}{
 
-In SurveyStudio, the Responses and Quality screens. In code,
-\code{\link[=read_responses]{read_responses()}} or \code{\link[=read_sheet_responses]{read_sheet_responses()}}, then
+In SurveyStudio, the Responses and Quality screens, under Analyse. In
+code, \code{\link[=read_responses]{read_responses()}} or \code{\link[=read_sheet_responses]{read_sheet_responses()}}, then
 \code{\link[=sframe_quality_results]{sframe_quality_results()}}. \code{\link[=export_responses]{export_responses()}} writes them with labels
 for SPSS or Stata.
 }
 
 \subsection{Analyse}{
 
-In SurveyStudio, the Explore, Reliability and Analyse screens. In
-code, \code{\link[=score_scales]{score_scales()}} and \code{\link[=run_analysis_plan]{run_analysis_plan()}}, which runs every block of
-the plan, decision-analysis blocks included. The \verb{_results} functions,
-such as \code{\link[=sframe_reliability_results]{sframe_reliability_results()}}, run one analysis on its own.
+In SurveyStudio, the Explore, Reliability and validity, and Analyse
+screens. In code, \code{\link[=score_scales]{score_scales()}} and \code{\link[=run_analysis_plan]{run_analysis_plan()}}, which runs
+every research question of the plan, decision analyses included. The
+\verb{_results} functions, such as \code{\link[=sframe_reliability_results]{sframe_reliability_results()}}, run one
+analysis on its own.
 }
 
 \subsection{Report}{
@@ -81,14 +86,15 @@ In SurveyStudio, the Report screen. In code, \code{\link[=render_report]{render_
 
 \subsection{References}{
 
-In SurveyStudio, the References screen. In code, \code{\link[=sframe_reference]{sframe_reference()}} and
-\code{\link[=sframe_add_references]{sframe_add_references()}}. The report lists each work once, at the end.
+In SurveyStudio, the References screen, under Record. In code,
+\code{\link[=sframe_reference]{sframe_reference()}} and \code{\link[=sframe_add_references]{sframe_add_references()}}. The report lists each
+work once, at the end.
 }
 
 \subsection{Amendments}{
 
-In SurveyStudio, the Amendments screen. In code, \code{\link[=amend_sframe]{amend_sframe()}}, read
-back with \code{\link[=sframe_get_amendments]{sframe_get_amendments()}}.
+In SurveyStudio, the Amendments screen, under Record. In code,
+\code{\link[=amend_sframe]{amend_sframe()}}, read back with \code{\link[=sframe_get_amendments]{sframe_get_amendments()}}.
 }
 
 \subsection{The instrument object}{

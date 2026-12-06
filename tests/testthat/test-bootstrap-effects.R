@@ -21,8 +21,12 @@ mw_data <- function() {
 test_that("The Mann-Whitney r is the estimate its interval is built around", {
   res <- sframe_run_mann_whitney(mw_data(), c("group", "y"))
   expect_equal(res$r, unname(res$r_ci[["estimate"]]), tolerance = 1e-12)
-  # z, p and r describe the same normal approximation
-  expect_equal(res$p, 2 * stats::pnorm(-abs(res$z)), tolerance = 1e-10)
+  # p is wilcox.test()'s by R's rule (exact here, under 50 per group); z and
+  # r keep the normal approximation the effect size is defined on
+  d <- mw_data()
+  ref <- suppressWarnings(stats::wilcox.test(d$y[d$group == "a"], d$y[d$group == "b"], conf.int = TRUE))
+  expect_equal(res$p, ref$p.value, tolerance = 1e-12)
+  expect_identical(res$p_method, if (grepl("exact", ref$method)) "exact" else "normal approximation with continuity correction")
   # signed as z is
   expect_equal(res$r, res$z / sqrt(res$n1 + res$n2), tolerance = 1e-12)
 })
@@ -44,13 +48,15 @@ test_that("The signed-rank r uses the same pairs as its test and interval", {
   y <- x + sample(c(-2, -1, 0, 0, 0, 1, 2, 3), 30, replace = TRUE)
   res <- sframe_run_wilcoxon_pair(data.frame(x = x, y = y), c("x", "y"))
   nonzero <- sum(x != y)
-  differences <- x - y
-  nonzero_differences <- differences[differences != 0]
-  expected_V <- sum(rank(abs(nonzero_differences))[nonzero_differences > 0])
+  ref <- suppressWarnings(stats::wilcox.test(x, y, paired = TRUE, conf.int = TRUE))
 
   expect_equal(res$r, unname(res$r_ci[["estimate"]]), tolerance = 1e-12)
-  expect_equal(res$V, expected_V, tolerance = 1e-12)
-  expect_equal(res$p, 2 * stats::pnorm(-abs(res$z)), tolerance = 1e-10)
+  # V is wilcox.test()'s, so it follows the same rule for zero differences
+  # as the p beside it. With tied pairs, R 4.6.0's exact p keeps them in the
+  # ranking, and the V computed here with them dropped gave 64.5 against
+  # R's 181.5.
+  expect_equal(res$V, unname(ref$statistic), tolerance = 1e-12)
+  expect_equal(res$p, ref$p.value, tolerance = 1e-12)
   expect_equal(res$r, res$z / sqrt(nonzero), tolerance = 1e-12)
 })
 

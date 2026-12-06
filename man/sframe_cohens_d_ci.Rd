@@ -4,12 +4,12 @@
 \alias{sframe_cohens_d_ci}
 \title{Bootstrap confidence interval for Cohen's d}
 \usage{
-sframe_cohens_d_ci(x, y, R = 2000, conf.level = 0.95, seed = NULL)
+sframe_cohens_d_ci(x, y, R = 5000, conf.level = 0.95, seed = NULL)
 }
 \arguments{
 \item{x, y}{Numeric vectors, 1 per group.}
 
-\item{R}{Integer. Number of bootstrap resamples. Defaults to 2000.}
+\item{R}{Integer. Number of bootstrap resamples. Defaults to 5000, the count surveyframe uses for every bootstrap.}
 
 \item{conf.level}{Confidence level. Defaults to 0.95.}
 

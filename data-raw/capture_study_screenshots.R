@@ -71,6 +71,18 @@ for (demo in study_demos) {
                   stages[[stage]]))
     Sys.sleep(1)
     wait_stable(b)
+    # Design opens the first question and shows the survey as a phone shows
+    # it, which is how most respondents will see it.
+    if (identical(stage, "design")) {
+      for (i in 1:40) {
+        done <- js(b, paste0("(function(){var f=document.getElementById('design_frame');",
+                             "var w=f&&f.contentWindow;if(!(w&&w.centreWidth&&w.S&&w.S.items&&w.S.items.length))return false;",
+                             "var it=w.S.items.find(function(x){return x.type!=='note'&&x.type!=='section';})||w.S.items[0];",
+                             "w.selItem(it.id);w.centreWidth('mobile');return true;})()"))
+        if (isTRUE(done)) break
+        Sys.sleep(0.5)
+      }
+    }
     Sys.sleep(2)
     out <- file.path(out_dir, paste0(stage, ".png"))
     # The site shows no result numbers, so Analyse is cut

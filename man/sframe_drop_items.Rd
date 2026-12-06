@@ -18,16 +18,16 @@ The changed \code{sframe} object, with a message of class
 \code{sframe_drop_items_message} saying what changed.
 }
 \description{
-Takes items out of the named scales or models, and out of any plan block
+Takes items out of the named scales or models, and out of any research question
 role that lists them with other variables, such as the item list of a
-reliability or factor analysis block. The questions stay in the
+reliability or factor analysis. The questions stay in the
 instrument and their answers stay in the data. Nothing is recorded:
 record the change with \code{\link[=amend_sframe]{amend_sframe()}}, where a change to how a scale is
-scored is a design-tier amendment and needs a deviation report.
+scored is a design amendment and needs a deviation report.
 }
 \details{
 A role that names only the dropped item, such as the variable of a
-frequency table, keeps it, since that block analyses the item itself. A
+frequency table, keeps it, since that research question analyses the item itself. A
 scale's reverse keys and weights follow its items, and a dropped item no
 longer names the scale (\code{scale_id}) or carries its reverse flag. A model drops the item
 from every construct that measures it.

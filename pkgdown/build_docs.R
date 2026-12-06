@@ -19,8 +19,8 @@ ref_saaty <- "Saaty, T. L. (1980). *The analytic hierarchy process*. McGraw-Hill
 
 types <- list(
   likert = list(id = "digital_ease", slug = "likert", h1 = "Add a Likert question to a scale",
-    how = "Add a question, choose Likert, and choose the choice set that holds its answer options, such as Strongly disagree to Strongly agree.",
-    settings = c("Choice set" = "Choose the answer options, the labelled points of the scale such as Strongly disagree to Strongly agree. Give the items of 1 scale the same choice set.",
+    how = "Add a question, choose Likert, and choose its answer options, such as Strongly disagree to Strongly agree.",
+    settings = c("Answer options" = "Choose the answer options, the labelled points of the scale such as Strongly disagree to Strongly agree. Give the items of 1 scale the same answer options.",
                  "Scale" = "Assign the item to its scored scale, so the items combine into 1 score and their reliability is checked together.",
                  "Reverse-scored" = "Tick it for an item worded against the others, so a high answer means the same on every item."),
     practice = "Label every point of the scale, and keep each item to 1 idea, so every respondent answers the same question.",
@@ -30,21 +30,21 @@ types <- list(
       "To build a scored scale:",
       "",
       "1. Add 1 Likert question for each item of the scale, each with 1 idea.",
-      "2. Give every item the same choice set.",
+      "2. Give every item the same answer options.",
       "3. In Scale, assign each item to the scale it scores into.",
       "4. Tick Reverse-scored for each item worded against the others.",
       "5. In the analysis plan, declare the scale's reliability and the analyses that use its score."),
     ref = ref_kp),
   single_choice = list(id = "visit_type", slug = "single-choice", h1 = "Add a single-choice question",
     how = "Add a question, choose Single choice, and give the options the respondent picks 1 from.",
-    settings = c("Choice set" = "Add the answer options, each with the label respondents see and the code stored in the data.",
+    settings = c("Answer options" = "Add the answer options, each with the label respondents see and the code stored in the data.",
                  "Other, please specify" = "Tick it to add a text box for an answer the options miss, kept beside the code.",
                  "Ordered" = "Tick it when the options follow a meaningful sequence, such as low, medium and high, so the analysis treats them as ranked."),
     practice = "Make the options exhaustive and mutually exclusive, or add Other: a respondent with no fitting option guesses.",
     ref = ref_kp),
   multiple_choice = list(id = "information_channels", slug = "multiple-choice", h1 = "Add a choose-any question",
     how = "Add a question, choose Multiple choice, and give the options the respondent may tick.",
-    settings = c("Choice set" = "Add the answer options. Each becomes its own column in the data, ticked or left blank.",
+    settings = c("Answer options" = "Add the answer options. Each becomes its own column in the data, ticked or left blank.",
                  "Required" = "Tick it to require at least 1 answer."),
     practice = "Prefer asking yes or no for each option when every option matters: a choose-any list makes an unticked box ambiguous.",
     ref = ref_dsc),
@@ -71,7 +71,7 @@ types <- list(
   matrix = list(id = "service_matrix", slug = "grid", h1 = "Add a grid of rating questions",
     how = "Add a question, choose Matrix, list the rows, and pick the scale every row is rated on.",
     settings = c("Rows" = "List the things rated. Each row becomes its own column, named after it.",
-                 "Choice set" = "Choose the answer options that respondents use to rate every row."),
+                 "Answer options" = "Choose the answer options that respondents use to rate every row."),
     practice = "Keep a grid short: long grids invite the same answer down every row, which the quality checks flag as straight-lining.",
     ref = ref_dsc),
   slider = list(id = "value_slider", slug = "slider", h1 = "Add a slider rating",
@@ -81,13 +81,13 @@ types <- list(
     ref = ref_dsc),
   ranking = list(id = "feature_ranking", slug = "ranking", h1 = "Add a ranking question",
     how = "Add a question, choose Ranking, and give the options to put in order.",
-    settings = c("Choice set" = "Add the options respondents put in order. Each option gets its own column in the data, holding its position, 1 for first."),
+    settings = c("Answer options" = "Add the options respondents put in order. Each option gets its own column in the data, holding its position, 1 for first."),
     practice = "Rank 5 options or fewer: beyond that, the middle of a ranking says little.",
     ref = ref_kp),
   rating = list(id = "overall_rating", slug = "star-rating", h1 = "Add a star rating",
     how = "Add a question and choose Rating for a row of stars.",
     settings = c("Number of stars" = "Set the top of the scale. The answer is the number of stars given."),
-    practice = "Use stars for an overall judgement. For a scale of 2 or more items, use Likert questions that share a choice set.",
+    practice = "Use stars for an overall judgement. For a scale of 2 or more items, use Likert questions that share their answer options.",
     ref = ref_dsc),
   pairwise_comparison = list(id = "feature_pairs", slug = "pairwise-comparison", h1 = "Add pairwise comparisons",
     how = "Choose the task first. To find which criteria matter most (AHP, ANP), use Saaty's importance scale. To find how criteria influence each other (DEMATEL), use the influence scale. Then add a question, choose Pairwise comparison and list the criteria.",
@@ -157,7 +157,11 @@ studio_close(studio)
 
 for (tp in names(types)) {
   t <- types[[tp]]
-  settings <- unlist(lapply(names(t$settings), function(s) c(sprintf("- **%s.** %s", s, t$settings[[s]]))))
+# The text after a bold label and its colon starts in lower case, unless it
+# starts with a name or an abbreviation.
+lc_first <- function(x) ifelse(grepl("^(SurveyStudio|SurveyBuilder|RStudio|R|Google|Word|Likert|Quarto|APA|Cronbach|McDonald)\\b|^[A-Z]{2}", x),
+                               x, sub("^([A-Z])", "\\L\\1", x, perl = TRUE))
+  settings <- unlist(lapply(names(t$settings), function(s) c(sprintf("- **%s:** %s", s, lc_first(t$settings[[s]])))))
   rmd <- c(
     "---", sprintf("title: \"%s\"", t$h1),
     sprintf("description: \"%s\"", t$how), "---", "",

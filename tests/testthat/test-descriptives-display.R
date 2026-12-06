@@ -20,13 +20,29 @@ test_that("sframe_descriptives_results() keeps its own column names", {
   expect_true(all(c("variable", "valid_n", "sd") %in% names(dr$table)))
 })
 
-test_that("Report sentences agree in number", {
+test_that("Report sentences give the numbers and agree in number", {
+  # Owner review S-05 (2026-12-04): 1 to 3 variables are reported with their
+  # mean, SD and n; more say how many the table covers.
   d <- sframe_demo("likert_scale")
   item <- d$instrument$items[[1]]$id
-  expect_match(sframe_descriptives_results(d$responses, variables = item)$apa,
-               "computed for 1 variable.", fixed = TRUE)
+  one <- sframe_descriptives_results(d$responses, variables = item)
+  x <- sframe_num(d$responses[[item]])
+  expect_match(one$apa, sprintf("M = %.2f, SD = %.2f, n = %d", mean(x, na.rm = TRUE),
+                                stats::sd(x, na.rm = TRUE), sum(!is.na(d$responses[[item]]))),
+               fixed = TRUE)
   two <- vapply(d$instrument$items[1:2], function(i) i$id, character(1))
-  expect_match(sframe_descriptives_results(d$responses, variables = two)$apa,
-               "computed for 2 variables.", fixed = TRUE)
-  expect_no_match(sframe_descriptives_results(d$responses, variables = two)$apa, "(s)", fixed = TRUE)
+  expect_match(sframe_descriptives_results(d$responses, variables = two)$apa, "; for ", fixed = TRUE)
+  four <- vapply(d$instrument$items[1:4], function(i) i$id, character(1))
+  expect_match(sframe_descriptives_results(d$responses, variables = four)$apa,
+               "computed for 4 variables.", fixed = TRUE)
+  expect_no_match(sframe_descriptives_results(d$responses, variables = four)$apa, "(s)", fixed = TRUE)
+})
+
+test_that("A single variable is plotted in its own units", {
+  skip_if_not_installed("ggplot2")
+  d <- suppressWarnings(sframe_demo("first_survey"))
+  p <- sframe_plot_descriptives(sframe_descriptives_results(d$responses, variables = "age"),
+                                d$responses)
+  expect_identical(p$labels$y, "Value")
+  expect_gt(max(p$data$value), 17)
 })

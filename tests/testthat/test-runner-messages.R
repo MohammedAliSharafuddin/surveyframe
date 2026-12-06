@@ -73,7 +73,7 @@ test_that("EFA readiness with no usable rows says what is missing", {
   res <- suppressWarnings(run_analysis_plan(d, inst))[[1]]
   expect_false(is.null(res))
   expect_false(grepl("is empty", res$error, fixed = TRUE))
-  expect_match(res$error, "RQ3 (EFA readiness)", fixed = TRUE)
+  expect_match(res$error, "RQ3 (EFA readiness check)", fixed = TRUE)
   expect_match(res$error, "complete row", fixed = TRUE)
   expect_match(res$error, "Check that", fixed = TRUE)
 })
@@ -87,6 +87,6 @@ test_that("no runner keeps a bare 'X failed.' message", {
 test_that("lm's 0 (non-NA) cases error is explained as no usable responses", {
   msg <- sframe_condition_error(simpleError("0 (non-NA) cases"),
                                 data.frame(y = 1), list(), "y")
-  expect_match(msg, "^No usable responses reach this block")
+  expect_match(msg, "^No usable responses are left for this research question")
   expect_match(msg, "R said: 0 (non-NA) cases", fixed = TRUE)
 })

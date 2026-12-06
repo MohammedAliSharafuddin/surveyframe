@@ -1,6 +1,6 @@
 "item_id","item_label","type","scale_id","value","value_label"
-"confidence_before","Before the training, how confident were you applying this skill? (0 to 100)","slider",,,
-"confidence_after","After the training, how confident are you applying this skill? (0 to 100)","slider",,,
+"confidence_before","Before the training, how confident were you applying this skill? (0 to 100)","slider",,,"Accepted values 0 to 100"
+"confidence_after","After the training, how confident are you applying this skill? (0 to 100)","slider",,,"Accepted values 0 to 100"
 "recommend_before","Before the training, would you have recommended it to a colleague?","single_choice",,"no","No"
 "recommend_before","Before the training, would you have recommended it to a colleague?","single_choice",,"yes","Yes"
 "recommend_after","After the training, would you recommend it to a colleague?","single_choice",,"no","No"

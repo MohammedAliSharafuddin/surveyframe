@@ -1,5 +1,33 @@
 # sf_scale.R
 
+# The item types a scale can score: each answers with 1 number in 1 column.
+# Text, dates, multiple choices, rankings, matrices and comparisons do not,
+# and score_scales() read them as missing, so a scale of them scored nothing.
+sframe_scale_item_types <- c("likert", "single_choice", "numeric", "slider", "rating")
+
+# The scale items an instrument lists whose type a scale cannot score, as
+# messages that name the scale, the item and its type. Shared by
+# sframe_instrument() and validate_sframe() (V-01).
+sframe_scale_item_type_problems <- function(scales, items) {
+  types <- stats::setNames(
+    vapply(items, function(i) as.character(i$type %||% "")[1], character(1)),
+    vapply(items, function(i) as.character(i$id %||% "")[1], character(1)))
+  out <- character(0)
+  for (scale in scales) {
+    ids <- as.character(unlist(scale$items %||% character(0)))
+    bad <- ids[ids %in% names(types) & !types[ids] %in% sframe_scale_item_types]
+    for (b in bad) {
+      out <- c(out, paste0(
+        "Scale '", scale$id, "' lists item '", b, "', a ", types[[b]],
+        " item, which has no number to score. A scale scores ",
+        paste(sframe_scale_item_types[-length(sframe_scale_item_types)], collapse = ", "),
+        " and ", sframe_scale_item_types[length(sframe_scale_item_types)],
+        " items. Remove '", b, "' from the scale."))
+    }
+  }
+  out
+}
+
 #' Define a scored scale
 #'
 #' Creates a scale definition that groups items and specifies how composite
@@ -15,6 +43,17 @@
 #'   scale, each listed once. Order controls presentation in reports, while
 #'   scoring uses the same item IDs regardless of order. Items themselves are
 #'   passed to [sframe_instrument()] as separate components.
+#'
+#'   A scale scores items answered with 1 number: `likert`, `single_choice`,
+#'   `numeric`, `slider` and `rating`. A text, long-text, date or other item
+#'   has no number to score, and [sframe_instrument()] and [validate_sframe()]
+#'   refuse a scale that lists one, naming it. A scale sees only ids, so the
+#'   check runs where the items and the scale meet.
+#'
+#'   A code declared in a scale's choices is scored as a value. Leave
+#'   non-substantive answers out of the scale's choices, or treat them as
+#'   missing before scoring. See [score_scales()] for the labels the Check
+#'   screen looks for.
 #' @param method Character. Scoring method. Either `"mean"` (default) or
 #'   `"sum"`.
 #' @param min_valid Integer or NULL. The minimum number of answered items

@@ -3,7 +3,7 @@ lang: en-GB
 title: "Building a survey instrument: questions, plan, and model"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Building a survey instrument: questions, plan, and model}
+  %\VignetteIndexEntry{05 Building a survey instrument: questions, plan, and model}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -141,8 +141,8 @@ repeat_branch <- sframe_branch(
 
 ## The analysis plan
 
-Each block binds a research question to a technique and to the variables that
-fill each role. A reliability check expects `items`. A group comparison expects
+Each entry binds a research question to a method and to the variables named
+in its `roles`. A reliability check expects `items`. A group comparison expects
 a `group` and an `outcome`.
 
 ```{r plan}
@@ -219,10 +219,10 @@ sframe_meta(instr)$validated
 ## Cite the sources the instrument draws on
 
 An instrument rests on published work: the source of each scale, and the
-method behind each plan block. `sframe_reference()` records a work as CSL-JSON,
+method behind each research question. `sframe_reference()` records a work as CSL-JSON,
 the format Zotero, Mendeley and pandoc share, and `cited_by` says where the
 instrument cites it: `"instrument"` as a whole, or `"item:<id>"`,
-`"scale:<id>"`, `"plan:<block id>"` or `"model:<id>"`.
+`"scale:<id>"`, `"plan:<research question id>"` or `"model:<id>"`.
 
 ```{r references}
 cronbach <- sframe_reference(

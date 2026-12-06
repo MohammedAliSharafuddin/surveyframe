@@ -43,11 +43,15 @@ sframe_addin_ready <- function() {
   TRUE
 }
 
+# The menu entry "Build a new questionnaire". It opens SurveyStudio on the
+# Design screen with nothing loaded, the first step of the 5 stages.
+# launch_builder() still opens SurveyBuilder on its own page. The binding
+# keeps its old name so a shortcut bound to it keeps working.
 #' @keywords internal
 #' @noRd
 addin_launch_builder <- function() {
   if (!sframe_addin_ready()) return(invisible(NULL))
-  sframe_run_addin(function() launch_builder())
+  sframe_run_addin(function() launch_studio(screen = "design"))
 }
 
 #' @keywords internal
@@ -71,7 +75,7 @@ sframe_addin_choose_sframe <- function(
   path[1]
 }
 
-# The menu entry "Analyse an existing instrument". It opens SurveyStudio on
+# The menu entry "Analyse a saved questionnaire". It opens SurveyStudio on
 # the responses screen with the chosen instrument loaded, where the
 # researcher uploads a response file. It used to open the dashboard with no
 # responses, which showed an empty results page, and the dashboard has no
@@ -124,7 +128,22 @@ sframe_addin_skeleton <- function() {
     'instrument <- sframe_instrument(',
     '  title       = "My study",',
     '  version     = "1.0.0",',
-    '  description = "One line on what this instrument measures.",',
+    '  description = "One line on what this questionnaire measures.",',
+    '  # The study the questionnaire serves. It is sealed in the file and never',
+    '  # shown to respondents.',
+    '  study = list(',
+    '    problem    = "One short paragraph on the problem this study addresses and why it matters.",',
+    '    # The aims, 1 objective each, with an id that a research question names.',
+    '    objectives = list(',
+    '      list(id = "O1", text = "Check that construct one is measured reliably."),',
+    '      list(id = "O2", text = "Compare construct one between the 2 groups.")',
+    '    ),',
+    '    sampling   = list(',
+    '      population = "Who the study is about.",',
+    '      method     = "convenience",  # sframe_sampling_methods() lists the choices',
+    '      planned_n  = 100',
+    '    )',
+    '  ),',
     '  components  = list(',
     '    sframe_choice_set(',
     '      "agree5",',
@@ -132,6 +151,9 @@ sframe_addin_skeleton <- function() {
     '      labels = c("Strongly disagree", "Disagree", "Neutral",',
     '                 "Agree", "Strongly agree")',
     '    ),',
+    '    sframe_choice_set("group2", values = 1:2, labels = c("Group A", "Group B")),',
+    '    sframe_item("group", "Which group are you in?", type = "single_choice",',
+    '            choice_set = "group2"),',
     '    sframe_item("q1", "First item text.", type = "likert",',
     '            choice_set = "agree5", scale_id = "construct_1"),',
     '    sframe_item("q2", "Second item text.", type = "likert",',
@@ -140,18 +162,29 @@ sframe_addin_skeleton <- function() {
     '            choice_set = "agree5", scale_id = "construct_1"),',
     '    sframe_scale("construct_1", "Construct one", items = c("q1", "q2", "q3"))',
     '  ),',
+    '  # The research questions, each serving 1 objective, declared before any',
+    '  # answers arrive.',
     '  analysis_plan = list(',
     '    list(',
     '      id                = "RQ1",',
     '      research_question = "How reliable is construct one?",',
+    '      objective         = "O1",',
     '      family            = "measurement",',
     '      method            = "reliability_alpha",',
     '      roles             = list(items = c("q1", "q2", "q3"))',
+    '    ),',
+    '    list(',
+    '      id                = "RQ2",',
+    '      research_question = "Does construct one differ between the 2 groups?",',
+    '      objective         = "O2",',
+    '      family            = "group_comparison",',
+    '      method            = "t_test_ind",',
+    '      roles             = list(group = "group", outcome = "construct_1")',
     '    )',
     '  )',
     ')',
     '',
-    '# Check the instrument. The result lists any problems found.',
+    '# Check the questionnaire. The result lists any problems found.',
     'validation <- validate_sframe(instrument)',
     'validation',
     '',

@@ -33,6 +33,13 @@ to cite the original row index for each match, and when absent, positions
 whitespace split that keeps stop words, because they are part of a
 match's context.
 }
+\section{Personal data}{
+
+The quotes are respondents' answers word for word, and an answer may name
+or identify a person. Read them before a report that prints them is
+shared.
+}
+
 \examples{
 demo <- sframe_demo("open_text")
 cleaned <- sframe_clean_text(demo$responses, "what_worked")

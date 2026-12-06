@@ -7,17 +7,12 @@
 # plan-change starts. Before anything is applied it shows what the change
 # touches, from sframe_amendment_preview(), and the version suggested, from
 # sframe_suggest_version(). Its verbs are "Record amendment" and "Cancel",
-# with "Save as a new instrument" where the start allows it. No screen
+# with "Save as a new questionnaire" where the start allows it. No screen
 # applies a change itself: they all call open() and get the amended
 # instrument back.
 
-sframe_studio_reason_choices <- c(
-  "Data correction" = "data_correction",
-  "Bot or fraudulent-response removal" = "bot_removal",
-  "Model respecification" = "model_respecification",
-  "Instrument revision" = "instrument_revision",
-  "Other" = "other"
-)
+sframe_studio_reason_choices <- stats::setNames(names(sframe_amendment_reason_labels),
+                                                 unname(sframe_amendment_reason_labels))
 
 # A dialog button. Each click sends 1 event input, `action`, naming the
 # button. An actionButton would not do: the dialog is drawn again for each
@@ -34,7 +29,7 @@ sframe_studio_amend_button <- function(ns, what, label, class) {
 sframe_studio_amend_summary <- function(preview) {
   lines <- character(0)
   if (!isTRUE(preview$changed)) {
-    return("Nothing recorded in the instrument has changed.")
+    return("Nothing recorded in the questionnaire has changed.")
   }
   lines <- c(lines, paste0("Changed: ", paste(preview$changed_fields, collapse = ", "), "."))
   if (length(preview$scales)) {
@@ -69,13 +64,13 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
                                       allow_new = FALSE) {
   code <- defaults$reason_code %||% "instrument_revision"
   tier <- if (isTRUE(preview$design_forced)) "design" else sframe_amendment_default_tier(code)
-  tiers <- c("Data or wording correction (pipeline)" = "pipeline",
-             "Change to what is measured or analysed (design)" = "design")
+  tiers <- c("Correction: data or wording" = "pipeline",
+             "Design amendment: what is measured or analysed" = "design")
   if (isTRUE(preview$design_forced)) tiers <- tiers[tiers == "design"]
   sug <- preview$suggest[[tier]]
   why <- vapply(c("design", "pipeline"), function(t) {
     s <- preview$suggest[[t]]
-    if (is.null(s$version)) s$reason else sprintf("%s: %s. %s", t, s$version, s$reason)
+    if (is.null(s$version)) s$reason else sprintf("%s: %s. %s", sframe_amendment_tier_label(t), s$version, s$reason)
   }, character(1))
   shiny::modalDialog(
     title = "Record an amendment",
@@ -90,7 +85,7 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
                          value = defaults$reason_text %||% "",
                          placeholder = "Required."),
     shiny::selectInput(ns("tier"), "Type of change", choices = tiers, selected = tier),
-    shiny::tags$p(class = "hint", "The tier. A pipeline amendment corrects data or wording. A design amendment changes what is measured or analysed, and needs a deviation report."),
+    shiny::tags$p(class = "hint", "A correction fixes data or wording. A design amendment changes what is measured or analysed, and needs a deviation report."),
     shiny::conditionalPanel(
       condition = "input.tier == 'design'", ns = ns,
       sframe_studio_cite_field(shiny::textAreaInput(ns("deviation_report"), "Deviation report", rows = 3,
@@ -107,7 +102,7 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
                          paste(why, collapse = " "))),
     footer = shiny::tagList(
       sframe_studio_amend_button(ns, "cancel", "Cancel", "btn-default"),
-      if (isTRUE(allow_new)) sframe_studio_amend_button(ns, "as_new", "Save as a new instrument", "btn-default"),
+      if (isTRUE(allow_new)) sframe_studio_amend_button(ns, "as_new", "Save as a new questionnaire", "btn-default"),
       sframe_studio_amend_button(ns, "record", "Record amendment", "btn-primary")
     )
   )
@@ -179,7 +174,7 @@ sframe_studio_amend_server <- function(id) {
       if (!nzchar(version) || (identical(version, p$before$meta$version %||% "") &&
           identical(p$after$meta$title %||% "", p$before$meta$title %||% ""))) {
         shiny::showNotification(
-          "A new instrument needs a new version or title. Nothing was saved.",
+          "A new questionnaire needs a new version or title. Nothing was saved.",
           type = "error", duration = 10)
         return()
       }
@@ -219,7 +214,7 @@ sframe_studio_amendment_history <- function(instrument) {
   short <- function(h) ifelse(is.na(h) | !nzchar(h), "", substr(h, 1, 12))
   data.frame(
     Date = substr(log$timestamp, 1, 10),
-    Tier = tools::toTitleCase(log$tier),
+    Kind = sframe_amendment_tier_label(log$tier),
     Reason = paste0(reason, ": ", log$reason_text),
     `What changed` = log$changed_fields,
     `Deviation report` = ifelse(is.na(log$deviation_report), "", log$deviation_report),

@@ -34,14 +34,16 @@ test_that("SPSS keeps the text codes with their labels", {
   expect_identical(unname(attr(back$fmt, "labels")), c("online", "in_person", "hybrid"))
 })
 
-test_that("A code the set lacks leaves the Stata column as text", {
+# Round 3, Step 3f bug 1: a code the set lacks left the whole column as
+# unlabelled text, with no message. It is now missing, as every analysis
+# treats it, the column keeps its labels, and the message names the code.
+test_that("A code the set lacks is written as missing, and the Stata column keeps its labels", {
   skip_if_not_installed("haven")
   path <- tempfile(fileext = ".dta")
   odd <- data.frame(fmt = c("online", "elsewhere"))
-  export_responses(odd, text_coded(), path)
+  expect_message(export_responses(odd, text_coded(), path), "\"elsewhere\" -> missing")
   back <- haven::read_dta(path)
-  expect_type(back$fmt, "character")
-  expect_identical(as.character(haven::zap_formats(haven::zap_label(back$fmt))),
-                   c("online", "elsewhere"))
-  expect_null(attr(back$fmt, "labels"))
+  expect_true(haven::is.labelled(back$fmt))
+  expect_identical(names(attr(back$fmt, "labels")), c("Online", "In person", "Hybrid"))
+  expect_identical(as.numeric(haven::zap_labels(back$fmt)), c(1, NA))
 })

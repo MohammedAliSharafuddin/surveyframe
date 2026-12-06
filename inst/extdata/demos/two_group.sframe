@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "3907d53280ea533c15c7d8194881fd5e9dd893bc030535439534229868cadc13",
+    "value": "4d3a6b65f383d0615396e51070e5c180a3d378772c871208a2b772277d081555",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -29,7 +29,9 @@
       "label": "How many sessions did you attend?",
       "type": "numeric",
       "required": true,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 0,
+      "slider_max": 20
     }
   ],
   "choices": [

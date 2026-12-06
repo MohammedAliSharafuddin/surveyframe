@@ -24,7 +24,18 @@ reports and codebooks.}
 \item{items}{Character vector. The \code{id} values of items that belong to this
 scale, each listed once. Order controls presentation in reports, while
 scoring uses the same item IDs regardless of order. Items themselves are
-passed to \code{\link[=sframe_instrument]{sframe_instrument()}} as separate components.}
+passed to \code{\link[=sframe_instrument]{sframe_instrument()}} as separate components.
+
+A scale scores items answered with 1 number: \code{likert}, \code{single_choice},
+\code{numeric}, \code{slider} and \code{rating}. A text, long-text, date or other item
+has no number to score, and \code{\link[=sframe_instrument]{sframe_instrument()}} and \code{\link[=validate_sframe]{validate_sframe()}}
+refuse a scale that lists one, naming it. A scale sees only ids, so the
+check runs where the items and the scale meet.
+
+A code declared in a scale's choices is scored as a value. Leave
+non-substantive answers out of the scale's choices, or treat them as
+missing before scoring. See \code{\link[=score_scales]{score_scales()}} for the labels the Check
+screen looks for.}
 
 \item{method}{Character. Scoring method. Either \code{"mean"} (default) or
 \code{"sum"}.}
@@ -80,6 +91,7 @@ Other Design functions:
 \code{\link[=launch_builder]{launch_builder()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

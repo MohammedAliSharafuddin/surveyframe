@@ -336,7 +336,7 @@ function fieldAdapter(el){
 var TOOLS=[
   {id:'bold',label:'Bold',keys:'Ctrl+B',html:'<b>B</b>'},
   {id:'italic',label:'Italic',keys:'Ctrl+I',html:'<i>I</i>'},
-  {id:'bullets',label:'Bulleted list',html:'&#8226; List'},
+  {id:'bullets',label:'Bulleted list',html:'- List'},
   {id:'numbers',label:'Numbered list',html:'1. List'},
   {id:'link',label:'Link',html:'Link'},
   {id:'cite',label:'Cite a reference',html:'@ Cite'},
@@ -440,7 +440,7 @@ function attach(el,references,options){
   var anchor=bar||btn;
   el.parentNode.insertBefore(msg,anchor?anchor.nextSibling:after);
   if(useBar){
-    pv=document.createElement('div');pv.className='sfcp-pv';pv.id='sfcp-pv-'+n;
+    pv=document.createElement('div');pv.className='sfcp-pv'+(options.alwaysPreview?' sfcp-pv-always':'');pv.id='sfcp-pv-'+n;
     el.parentNode.insertBefore(pv,msg.nextSibling);
   }
   var described=(el.getAttribute('aria-describedby')||'').split(/\s+/).filter(function(x){return x;});
@@ -485,7 +485,14 @@ function attach(el,references,options){
   function showPreview(){
     if(!pv)return;
     var t=a.getText();
-    pv.innerHTML=hasMarkdown(t)?'<span class="sfcp-pv-l">Preview</span>'+preview(t,refs()):'';
+    var lab='<span class="sfcp-pv-l">'+esc(options.previewLabel||'Preview')+'</span>';
+    // A field may read citations from more works than its picker lists, such
+    // as the works the report cites by itself.
+    var pr=typeof options.previewRefs==='function'?asArr(refs()).concat(asArr(options.previewRefs())):refs();
+    // A field that asks for it (Studio's interpretation) always shows how the
+    // text reads, plain text included, and only its heading while empty.
+    if(options.alwaysPreview){pv.innerHTML=lab+(t.trim()?preview(t,pr):'');return;}
+    pv.innerHTML=hasMarkdown(t)?lab+preview(t,pr):'';
   }
 
   function check(){

@@ -10,10 +10,10 @@ kendall_data <- function() {
 
 test_that("Kendall reports N and no df", {
   r <- suppressWarnings(sframe_run_correlation(kendall_data(), c("a", "b"), "kendall"))
-  expect_match(r$apa, "^tau = -?[0-9.]+, 95% CI \\[.*\\], p .*, N = 30$")
-  expect_no_match(r$apa, "tau\\(")
-  expect_match(r$prompt, "tau = ")
-  expect_no_match(r$prompt, "tau\\(")
+  expect_match(r$apa, "^\u03c4 = -?[0-9.]+, 95% CI \\[.*\\], p .*, N = 30$")
+  expect_no_match(r$apa, "\u03c4\\(")
+  expect_match(r$prompt, "\u03c4 = ")
+  expect_no_match(r$prompt, "\u03c4\\(")
   expect_null(r$df)
   tab <- sframe_result_table(r)
   expect_false("df" %in% names(tab))

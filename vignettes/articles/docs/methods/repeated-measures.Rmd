@@ -7,7 +7,7 @@ description: "These methods test whether answers change between 2 or more measur
 
 These methods test whether answers change between 2 or more measurements of the same respondents.
 
-**Assumptions.** Measure each respondent every time. The paired t-test and repeated measures ANOVA assume roughly normal differences, the rank-based tests do not. McNemar and Cochran's Q take yes or no answers.
+**Assumptions:** measure each respondent every time. The paired t-test and repeated measures ANOVA assume roughly normal differences, the rank-based tests do not. McNemar and Cochran's Q take yes or no answers.
 
 In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set 2 or more measurements of the same respondents, each its own question, such as a rating before and after. Declare the hypotheses and the decision rule before collecting responses.
 
@@ -17,7 +17,7 @@ In SurveyStudio, open **Plan** on the Design screen, add a research question and
 
 In the pre-analysis plan:
 
-> **RQ1.** Did confidence change from before to after the training?
+> **RQ1:** Did confidence change from before to after the training?
 > **Null hypothesis (H0):** Mean confidence is the same before and after the training.
 > **Alternative hypothesis (H1):** Mean confidence differs before and after the training.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -32,7 +32,7 @@ References: Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
 
 In the pre-analysis plan:
 
-> **RQ2.** Did confidence change, without assuming normality?
+> **RQ2:** Did confidence change, without assuming normality?
 > **Null hypothesis (H0):** Confidence ratings are not shifted from before to after the training.
 > **Alternative hypothesis (H1):** Confidence ratings are shifted from before to after the training.
 > **Planned decision rule:** Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval.
@@ -47,7 +47,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ3.** Did willingness to recommend change?
+> **RQ3:** Did willingness to recommend change?
 > **Null hypothesis (H0):** The share willing to recommend is the same before and after.
 > **Alternative hypothesis (H1):** The share willing to recommend differs before and after.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -60,7 +60,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 In the pre-analysis plan:
 
-> **RQ1.** Did ratings change across the 3 days?
+> **RQ1:** Did ratings change across the 3 days?
 > **Null hypothesis (H0):** Mean ratings are equal on the 3 days.
 > **Alternative hypothesis (H1):** Mean ratings differ on at least 1 day.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -75,7 +75,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ2.** Did ratings change across the 3 days, without assuming normality?
+> **RQ2:** Did ratings change across the 3 days, without assuming normality?
 > **Null hypothesis (H0):** Ratings have the same distribution on the 3 days.
 > **Alternative hypothesis (H1):** Ratings differ in distribution on at least 1 day.
 > **Planned decision rule:** Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval.
@@ -88,7 +88,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 In the pre-analysis plan:
 
-> **RQ2.** Do the sessions differ in how often they were chosen?
+> **RQ2:** Do the sessions differ in how often they were chosen?
 > **Null hypothesis (H0):** Every session is chosen equally often.
 > **Alternative hypothesis (H1):** At least 1 session is chosen more or less often.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.

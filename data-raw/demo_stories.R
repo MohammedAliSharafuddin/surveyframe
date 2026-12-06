@@ -15,6 +15,18 @@ hyp <- function(null, alternative) list(null = null, alternative = alternative)
 rule_p <- "Reject H0 if p < .05, and report the effect size with its 95% confidence interval."
 rule_np <- "Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval."
 
+# The exclusion rule of the demos whose data carry planted problems, as the
+# plan's data quality question declares it.
+excl_rule <- function(straightline = TRUE) paste0(
+  "Exclude a respondent who took less than a third of the median time, ",
+  if (straightline) "gave the same answer to every item of a scale or grid of 4 or more items, ",
+  "left more than 20% of the questions shown unanswered, or sent an earlier ",
+  "respondent's answers again within an hour (the later copy). A failed ",
+  "attention check is reported and excludes no one on its own.")
+dq_objective <- function(straightline = TRUE) paste0(
+  "Screen the answers for speeding, ", if (straightline) "straight-lining, ",
+  "missing answers and repeated submissions, and set aside those the plan excludes.")
+
 obj <- function(...) {
   x <- list(...)
   lapply(seq_along(x), function(i) list(id = names(x)[i], text = x[[i]]))
@@ -22,25 +34,32 @@ obj <- function(...) {
 
 demo_stories <- list(
   first_survey = list(
-    description = "A short feedback survey for a one-day professional event, run to describe who attended and to check the quality of the answers before the programme is planned again.",
+    description = "A short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
     study = list(
-      problem = "The organisers plan next year's programme without knowing who attends or whether feedback forms are completed with care.",
-      objectives = obj(O1 = "Describe who attended and how old they are.",
-                       O2 = "Check how complete and attentive the responses are."),
-      sampling = list(population = "Registered attendees of the 2025 event", method = "census", planned_n = 50L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O2"),
-    rules = c(RQ3 = "Treat a question with more than 10% missing answers as a problem to report.",
-              RQ4 = "Flag a response as inattentive when it fails the quality checks, and report the count.")),
+      problem = "The organisers plan next year's programme without knowing how many attendees are new, or whether the event draws a younger audience among first-time attendees than among returning ones.",
+      objectives = obj(O1 = "Describe the share of first-time and returning attendees.",
+                       O2 = "Describe the attendees' ages.",
+                       O3 = "Compare the age of first-time and returning attendees.",
+                       O4 = dq_objective(FALSE)),
+      sampling = list(population = "Registered attendees of the June 2026 event", method = "census", planned_n = 50L),
+      preregistration = list(exclusion_rules = excl_rule(FALSE))),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3", RQ4 = "O4"),
+    hyp = list(RQ3 = hyp("Mean age does not differ between first-time and returning attendees.",
+                         "Mean age differs between first-time and returning attendees.")),
+    rules = c(RQ3 = rule_p, RQ4 = excl_rule(FALSE))),
 
   likert_scale = list(
     description = "A thesis questionnaire measuring how well organised attendees found an event, on a 4-item Likert scale with 1 reverse-worded item.",
     study = list(
       problem = "A student's thesis needs a short scale of perceived event organisation, and the scale must hold together before its score is used.",
       objectives = obj(O1 = "Describe how organised the event felt to attendees.",
-                       O2 = "Check that the organisation scale is reliable."),
-      sampling = list(population = "Attendees of a regional conference", method = "convenience", planned_n = 80L)),
-    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O2", RQ4 = "O2"),
-    rules = c(RQ2 = "Treat the scale as reliable when Cronbach's alpha is .70 or above.",
+                       O2 = "Check that the organisation scale is reliable.",
+                       O3 = dq_objective()),
+      sampling = list(population = "Attendees of a regional conference", method = "convenience", planned_n = 80L),
+      preregistration = list(exclusion_rules = excl_rule())),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O2", RQ4 = "O2", RQ5 = "O3"),
+    rules = c(RQ5 = excl_rule(),
+              RQ2 = "Treat the scale as reliable when Cronbach's alpha is .70 or above.",
               RQ3 = "Treat the scale as reliable when omega is .70 or above.",
               RQ4 = "Review any item whose corrected item-total correlation is below .30.")),
 
@@ -51,15 +70,17 @@ demo_stories <- list(
     study = list(
       problem = "A teaching team wants each part of a course rated, and to know whether students who took it online judged it differently.",
       objectives = obj(O1 = "Describe how each part of the course was rated.",
-                       O2 = "Compare ratings between in-person and online students."),
-      sampling = list(population = "Students enrolled on the course this term", method = "census", planned_n = 60L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2"),
+                       O2 = "Compare ratings between in-person and online students.",
+                       O3 = dq_objective()),
+      sampling = list(population = "Students enrolled on the course this term", method = "census", planned_n = 60L),
+      preregistration = list(exclusion_rules = excl_rule())),
+    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O3"),
     rq = c(RQ1 = "How was each part of the course rated?",
            RQ2 = "How were ratings of the lectures distributed?",
            RQ3 = "Did in-person and online students rate the lectures differently?"),
     hyp = list(RQ3 = hyp("The rating of the lectures does not depend on how the course was taken.",
                          "The rating of the lectures depends on how the course was taken.")),
-    rules = c(RQ3 = rule_p)),
+    rules = c(RQ3 = rule_p, RQ4 = excl_rule())),
 
   two_group = list(
     description = "A comparison of engagement between people who attended an event in person and those who attended online, measured by the number of sessions each attended.",
@@ -76,7 +97,7 @@ demo_stories <- list(
     rules = c(RQ1 = rule_p, RQ2 = rule_np)),
 
   paired = list(
-    description = "A pre and post training evaluation: participants rate their confidence, and say whether they would recommend the training, before and after it.",
+    description = "A training evaluation taken at the end of a one-day workshop: in one sitting, participants rate their confidence and say whether they would recommend the training, as they recall it before the workshop and as it is now.",
     labels = c(confidence_before = "Before the training, how confident were you applying this skill? (0 to 100)",
                confidence_after = "After the training, how confident are you applying this skill? (0 to 100)",
                recommend_before = "Before the training, would you have recommended it to a colleague?",
@@ -100,11 +121,12 @@ demo_stories <- list(
   multi_group = list(
     description = "A comparison of engagement across 3 attendee roles, with attendance format as a second factor and age as a covariate.",
     study = list(
-      problem = "Organisers suspect delegates, speakers and exhibitors engage differently, and need to know whether that holds once format and age are taken into account.",
+      problem = "Organisers suspect students, practitioners and academics engage differently, and need to know whether that holds once format and age are taken into account.",
       objectives = obj(O1 = "Compare sessions attended across the 3 roles.",
-                       O2 = "Test whether format and age change that comparison."),
+                       O2 = "Test whether role and format together affect sessions attended.",
+                       O3 = "Test whether the role difference holds once age is adjusted for."),
       sampling = list(population = "Attendees of an industry conference", method = "stratified", planned_n = 90L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O2"),
+    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O3"),
     hyp = list(RQ1 = hyp("Mean sessions attended are equal across the 3 roles.",
                          "Mean sessions attended differ for at least 1 role."),
                RQ2 = hyp("Sessions attended have the same distribution across roles.",
@@ -116,14 +138,14 @@ demo_stories <- list(
     rules = c(RQ1 = rule_p, RQ2 = rule_np, RQ3 = rule_p, RQ4 = rule_p)),
 
   repeated = list(
-    description = "A pre and post training evaluation over 3 days: the same participants rate each day of a training course.",
+    description = "A training evaluation over 3 days: the same participants rate each day of a training course.",
     labels = c(day1_rating = "How would you rate day 1 of the training?",
                day2_rating = "How would you rate day 2 of the training?",
                day3_rating = "How would you rate day 3 of the training?"),
     study = list(
       problem = "A 3-day training course is being redesigned, and the team needs to know whether participants' ratings change from day to day.",
       objectives = obj(O1 = "Compare ratings of the 3 days within the same participants."),
-      sampling = list(population = "Participants of the 3-day course", method = "census", planned_n = 40L)),
+      sampling = list(population = "Participants of the 3-day course", method = "census", planned_n = 50L)),
     serves = c(RQ1 = "O1", RQ2 = "O1"),
     rq = c(RQ2 = "Did ratings change across the 3 days, without assuming normality?"),
     hyp = list(RQ1 = hyp("Mean ratings are equal on the 3 days.", "Mean ratings differ on at least 1 day."),
@@ -132,7 +154,7 @@ demo_stories <- list(
     rules = c(RQ1 = rule_p, RQ2 = rule_np)),
 
   categorical = list(
-    description = "A study of whether attendance format is associated with the session type attendees value most.",
+    description = "A study of whether attendance format is associated with the session type attendees value most, among the programme's workshops, keynotes and panel discussions.",
     study = list(
       problem = "Online and in-person attendees may value different kinds of session, which matters for how the programme is split between formats.",
       objectives = obj(O1 = "Test whether format and preferred session type are associated."),
@@ -147,19 +169,20 @@ demo_stories <- list(
 
   correlation_regression = list(
     description = "A customer satisfaction study of what goes with the value customers get from a service, by correlation and regression.",
-    labels = c(sessions_attended = "How many times did you use the service this year?",
-               networking_minutes = "Roughly how many minutes did you spend with our staff?",
+    labels = c(sessions_attended = "How many times did you use the service in the last 12 months?",
+               networking_minutes = "In the last 12 months, roughly how many minutes did you spend with our staff?",
                overall_value = "Overall, how much value did you get from the service? (0 to 100)",
                age = "How old are you?"),
     study = list(
       problem = "A service provider wants to know which parts of a customer's experience go with the value they report, to decide where to invest.",
       objectives = obj(O1 = "Measure how use of the service relates to perceived value.",
                        O2 = "Estimate how much use and staff time together explain value."),
-      sampling = list(population = "Customers who used the service in the last year", method = "simple_random", planned_n = 120L)),
+      sampling = list(population = "Customers who used the service in the last 12 months", method = "simple_random", planned_n = 120L)),
     serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O1", RQ4 = "O1", RQ5 = "O2"),
     rq = c(RQ1 = "Do use of the service and perceived value go together?",
            RQ2 = "Do use and perceived value go together on ranks?",
-           RQ3 = "Do use and perceived value go together, by Kendall's tau?"),
+           RQ3 = "Do use and perceived value go together, by Kendall's tau?",
+           RQ5 = "How much of the value do use and staff time together explain?"),
     hyp = list(RQ1 = hyp("Use and perceived value are not correlated.", "Use and perceived value are correlated."),
                RQ2 = hyp("Use and perceived value are not rank-correlated.", "Use and perceived value are rank-correlated."),
                RQ3 = hyp("Use and perceived value are not associated by Kendall's tau.", "Use and perceived value are associated by Kendall's tau."),
@@ -169,17 +192,20 @@ demo_stories <- list(
 
   logistic = list(
     description = "A customer return-intention study: whether more use of a service predicts that customers return, how satisfied they are and which offer they prefer.",
-    labels = c(sessions_attended = "How many times did you use the service this year?",
-               will_return = "Will you use the service again next year?",
+    labels = c(sessions_attended = "How many times did you use the service in the last 12 months?",
+               will_return = "Will you use the service again in the next 12 months?",
                satisfaction = "I was satisfied with the service.",
                preferred_session_type = "Which of our offers do you value most?"),
     study = list(
-      problem = "A provider wants to know whether customers who use a service more are the ones who come back.",
+      problem = "A training provider wants to know whether customers who use its services more are the ones who come back.",
       objectives = obj(O1 = "Test whether use predicts returning.",
-                       O2 = "Test whether use predicts satisfaction and the offer preferred."),
-      sampling = list(population = "Customers who used the service in the last year", method = "simple_random", planned_n = 150L)),
-    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O2"),
-    rq = c(RQ1 = "Does using the service more predict returning?"),
+                       O2 = "Test whether use predicts satisfaction.",
+                       O3 = "Test whether use predicts the offer a customer prefers."),
+      sampling = list(population = "Customers of a training provider who used its services in the last 12 months", method = "simple_random", planned_n = 150L)),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
+    rq = c(RQ1 = "Does using the service more predict returning?",
+           RQ2 = "Does using the service more predict a higher satisfaction rating?",
+           RQ3 = "Does using the service more predict which offer a customer values most?"),
     hyp = list(RQ1 = hyp("Use does not change the odds of returning.", "Use changes the odds of returning."),
                RQ2 = hyp("Use does not change the odds of a higher satisfaction rating.", "Use changes the odds of a higher satisfaction rating."),
                RQ3 = hyp("Use does not change which offer is preferred.", "Use changes which offer is preferred.")),
@@ -193,65 +219,70 @@ demo_stories <- list(
     scale_labels = c(organisation = "How my work is organised", content = "The content of my work"),
     labels = c(org_1 = "My work is planned well in advance.",
                org_2 = "I know where to find what I need to do my job.",
-               org_3 = "My manager helps when I have a question.",
+               org_3 = "My tasks are shared out fairly in my team.",
                org_4 = "My workplace suits the work I do.",
                con_1 = "My work is relevant to my goals.",
                con_2 = "My work challenges me enough.",
-               con_3 = "The people I work with know their subject.",
-               con_4 = "The tools I am given are useful."),
+               con_3 = "My work makes good use of my skills.",
+               con_4 = "My work is interesting."),
     study = list(
       problem = "An organisation's engagement survey assumes 2 dimensions, and it needs to check that its employees' answers support that before reporting 2 scores.",
       objectives = obj(O1 = "Check that the data are suitable for factor analysis.",
-                       O2 = "Find how many factors the items form, and which items load where."),
+                       O2 = "Find the factor structure the items form."),
       sampling = list(population = "Employees of one organisation", method = "census", planned_n = 200L)),
     serves = c(RQ1 = "O1", RQ2 = "O2"),
     rules = c(RQ1 = "Proceed when KMO is .60 or above and Bartlett's test has p < .05.",
               RQ2 = "Retain the factors parallel analysis supports, and read loadings of .40 or above.")),
 
   sem_pls = list(
-    description = "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return.",
+    description = "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr; the mediation and moderation are estimated directly.",
     study = list(
       problem = "A provider believes content quality drives return intention through satisfaction, and needs the measurement and the structural paths tested together.",
       objectives = obj(O1 = "Specify the measurement model for the 3 constructs.",
-                       O2 = "Estimate the paths from content quality through satisfaction to intention."),
+                       O2 = "Estimate the paths from content quality through satisfaction to intention.",
+                       O3 = "Test whether satisfaction changes the effect of content quality on intention."),
       sampling = list(population = "Attendees of a professional programme", method = "convenience", planned_n = 150L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O1", RQ5 = "O2", RQ6 = "O2"),
+    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O1", RQ5 = "O3"),
+    rq = c(RQ2 = "What seminr syntax would estimate the model by PLS?",
+           RQ5 = "Does satisfaction change how much content quality matters to intention?"),
     hyp = list(RQ1 = hyp("The declared model reproduces the observed covariances.",
                          "The declared model does not reproduce the observed covariances."),
                RQ3 = hyp("Satisfaction does not carry the effect of content quality to intention.",
                          "Satisfaction carries part of the effect of content quality to intention."),
-               RQ6 = hyp("The effect of content quality on intention does not depend on the moderator.",
-                         "The effect of content quality on intention depends on the moderator.")),
+               RQ5 = hyp("The effect of content quality on intention does not depend on satisfaction.",
+                         "The effect of content quality on intention depends on satisfaction.")),
     rules = c(RQ1 = "Judge the model's fit as acceptable when CFI is .95 or above and RMSEA is .06 or below.",
               RQ3 = "Treat the indirect effect as present when its 95% bootstrap confidence interval excludes 0.",
-              RQ5 = "Report a path as supported when its bootstrap confidence interval excludes 0.",
-              RQ6 = rule_p)),
+              RQ5 = rule_p)),
 
   branching = list(
     description = "A survey with skip logic, asking about sessions only of those who attended them, to separate a skipped question from a missing answer.",
     study = list(
       problem = "Exhibitors and day visitors do not attend sessions, so asking them about sessions gives answers that mean nothing.",
-      objectives = obj(O1 = "Describe who attended, and the sessions of those who were asked."),
+      objectives = obj(O1 = "Describe the roles in which people attended.",
+                       O2 = "Describe the sessions attended by those who were asked about them.",
+                       O3 = "Tell questions skipped by design apart from answers that are missing."),
       sampling = list(population = "Everyone admitted to the event", method = "census", planned_n = 60L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1")),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
+    rules = c(RQ3 = "Report a question as a problem when more than 10% of the respondents it was shown to left it unanswered.")),
 
   open_text = list(
     description = "An open-ended feedback study: what attendees say worked and what to change, analysed as text.",
     study = list(
       problem = "Rating questions tell organisers how much attendees liked the event, not why. The open answers hold the reasons.",
-      objectives = obj(O1 = "Describe the words and topics in what worked and what to change.",
+      objectives = obj(O1 = "Describe what attendees wrote about what worked and what to change.",
                        O2 = "Compare what in-person and online attendees write."),
       sampling = list(population = "Attendees of a hybrid conference", method = "convenience", planned_n = 80L)),
     serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O1", RQ4 = "O1", RQ5 = "O2", RQ6 = "O1",
                RQ7 = "O1", RQ8 = "O1", RQ9 = "O1", RQ10 = "O1")),
 
   mcdm_choice = list(
-    description = "A decision study choosing next year's venue from candidate venues, weighting the criteria and ranking the venues by 10 methods.",
+    description = "A decision study choosing next year's venue from candidate venues, weighting the criteria by 3 methods and ranking the venues by 7.",
     study = list(
       problem = "The organising committee must choose a venue on 4 criteria at once and needs a defensible ranking in place of a vote.",
       objectives = obj(O1 = "Weight the decision criteria.",
-                       O2 = "Rank the venues, and check whether the methods agree."),
-      sampling = list(population = "Members of the organising committee", method = "purposive", planned_n = 10L)),
+                       O2 = "Rank the venues by each of 7 methods."),
+      sampling = list(population = "Members of the organising committee", method = "purposive", planned_n = 12L)),
     serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O1", RQ4 = "O2", RQ5 = "O2", RQ6 = "O2",
                RQ7 = "O2", RQ8 = "O2", RQ9 = "O2", RQ10 = "O2"),
     rules = c(RQ1 = "Accept the pairwise judgements when the consistency ratio is below .10.")),
@@ -261,9 +292,10 @@ demo_stories <- list(
     study = list(
       problem = "Before a full study, a pilot must show whether the main comparisons are worth testing, with too few people for large-sample methods.",
       objectives = obj(O1 = "Compare the 2 formats on sessions attended.",
-                       O2 = "Test whether format and sessions attended relate to returning."),
+                       O2 = "Test whether format is associated with returning.",
+                       O3 = "Test whether sessions attended predict returning."),
       sampling = list(population = "Attendees of a pilot event", method = "convenience", planned_n = 18L)),
-    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O2"),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
     hyp = list(RQ1 = hyp("Sessions attended have the same distribution in both formats.",
                          "Sessions attended tend to be higher in one format."),
                RQ2 = hyp("Format and returning are independent.", "Format and returning are associated."),
@@ -276,10 +308,11 @@ demo_stories <- list(
     description = "A study of which sessions attendees chose and why they came, from a choose-any item and a ranking.",
     study = list(
       problem = "Organisers need to know which sessions drew people and which reasons for coming matter most.",
-      objectives = obj(O1 = "Describe which sessions were chosen and the reasons ranked first.",
-                       O2 = "Test whether the sessions differ in how often they were chosen."),
+      objectives = obj(O1 = "Describe which sessions were chosen.",
+                       O2 = "Test whether the sessions differ in how often they were chosen.",
+                       O3 = "Describe the reasons for coming that attendees ranked first."),
       sampling = list(population = "Attendees of a one-day event", method = "convenience", planned_n = 60L)),
-    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O1"),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
     hyp = list(RQ2 = hyp("Every session is chosen equally often.", "At least 1 session is chosen more or less often.")),
     rules = c(RQ2 = rule_p)),
 
@@ -287,23 +320,29 @@ demo_stories <- list(
     description = "The event feedback survey with the organiser's welcome page, logo, colour and thank-you page.",
     study = list(
       problem = "Respondents trust and finish a survey that shows who is asking, so the event's feedback form carries its brand.",
-      objectives = obj(O1 = "Describe who attended."),
-      sampling = list(population = "Registered attendees of the 2025 event", method = "census", planned_n = 50L)),
-    serves = c(RQ1 = "O1")),
+      objectives = obj(O1 = "Describe the share of first-time and returning attendees.",
+                       O2 = dq_objective(FALSE)),
+      sampling = list(population = "Registered attendees of the June 2026 event", method = "census", planned_n = 50L),
+      preregistration = list(exclusion_rules = excl_rule(FALSE))),
+    serves = c(RQ1 = "O1", RQ2 = "O2"),
+    rules = c(RQ2 = excl_rule(FALSE))),
 
   conversational_survey = list(
     description = "The event feedback survey shown one question at a time, for respondents on a phone.",
     study = list(
       problem = "Many attendees answer on a phone, where a long page of questions is easy to abandon.",
-      objectives = obj(O1 = "Describe who attended."),
-      sampling = list(population = "Registered attendees of the 2025 event", method = "census", planned_n = 50L)),
-    serves = c(RQ1 = "O1")),
+      objectives = obj(O1 = "Describe the share of first-time and returning attendees.",
+                       O2 = dq_objective(FALSE)),
+      sampling = list(population = "Registered attendees of the June 2026 event", method = "census", planned_n = 50L),
+      preregistration = list(exclusion_rules = excl_rule(FALSE))),
+    serves = c(RQ1 = "O1", RQ2 = "O2"),
+    rules = c(RQ2 = excl_rule(FALSE))),
 
   conversational_branching = list(
     description = "The skip-logic survey shown one question at a time, so each respondent sees only the questions that apply to them.",
     study = list(
       problem = "Shown one at a time, skipped questions must not appear at all, or respondents meet questions that do not apply.",
-      objectives = obj(O1 = "Describe who attended."),
+      objectives = obj(O1 = "Describe the roles in which people attended."),
       sampling = list(population = "Everyone admitted to the event", method = "census", planned_n = 60L)),
     serves = c(RQ1 = "O1")),
 
@@ -311,10 +350,11 @@ demo_stories <- list(
     description = "A resident satisfaction survey whose sample over-represents 1 region, weighted back to the population's regional shares.",
     study = list(
       problem = "An online sample drew most of its answers from the north, so unweighted figures would overstate the north's view of the service.",
-      objectives = obj(O1 = "Describe the sample and the population across regions.",
-                       O2 = "Estimate satisfaction and its link with region for the population."),
-      sampling = list(population = "Adult residents of the 3 regions", method = "quota", planned_n = 120L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O2"),
+      objectives = obj(O1 = "Compare the sample's regional shares with the population's.",
+                       O2 = "Estimate satisfaction in the population.",
+                       O3 = "Test whether region is associated with recommending the service, in the population."),
+      sampling = list(population = "Adult residents of the 3 regions", method = "convenience", planned_n = 120L)),
+    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O3"),
     hyp = list(RQ4 = hyp("Weighted to the population, region and recommending are independent.",
                          "Weighted to the population, region and recommending are associated.")),
     rules = c(RQ4 = rule_p)),
@@ -323,10 +363,11 @@ demo_stories <- list(
     description = "A study of trust in a new team leader, measured with items adapted from a published model of trust, with each source cited where it is used.",
     study = list(
       problem = "Teams with a new leader report low trust, and the organisation needs a short measure grounded in an established model of trust.",
-      objectives = obj(O1 = "Measure trust in the new leader and check the scale.",
-                       O2 = "Compare newer and longer-serving team members."),
+      objectives = obj(O1 = "Measure trust in the new leader.",
+                       O2 = "Check that the trust scale holds together.",
+                       O3 = "Compare the trust of newer and longer-serving team members."),
       sampling = list(population = "Members of teams with a leader appointed this year", method = "cluster", planned_n = 90L)),
-    serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2"),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
     hyp = list(RQ3 = hyp("Mean trust does not differ between newer and longer-serving members.",
                          "Mean trust differs between newer and longer-serving members.")),
     rules = c(RQ2 = "Treat the scale as reliable when Cronbach's alpha is .70 or above [@cronbach_1951].",

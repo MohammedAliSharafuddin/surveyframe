@@ -46,8 +46,7 @@ test_that("the APA reference documents set Times New Roman 12 and double spacing
 })
 
 test_that("the template names the reference documents for Word and ODT", {
-  qmd <- paste(readLines(system.file("templates", "report.qmd", package = "surveyframe")),
-               collapse = "\n")
+  qmd <- report_template_text()
   expect_match(qmd, "reference-doc: apa-reference.docx", fixed = TRUE)
   expect_match(qmd, "reference-doc: apa-reference.odt", fixed = TRUE)
   expect_match(qmd, "knitr::is_html_output()", fixed = TRUE)
@@ -70,6 +69,35 @@ test_that("options(surveyframe.latex = FALSE) hides LaTeX", {
   expect_false(surveyframe:::sframe_latex_available())
 })
 
+test_that("a LaTeX PDF needs xelatex or lualatex, which the render names", {
+  # Quarto's own default engine is xelatex. With pdflatex alone it tried to
+  # install xelatex through tlmgr and the render stopped, so pdflatex alone
+  # takes the Typst route.
+  eng <- surveyframe:::sframe_latex_engine
+  expect_identical(eng(c(xelatex = "", lualatex = ""), tinytex = character(0)), "")
+  expect_identical(eng(c(xelatex = "", lualatex = "/usr/bin/lualatex"), tinytex = character(0)), "lualatex")
+  expect_identical(eng(c(xelatex = "/usr/bin/xelatex", lualatex = "/usr/bin/lualatex"), tinytex = character(0)), "xelatex")
+  old <- options(surveyframe.latex = FALSE)
+  on.exit(options(old), add = TRUE)
+  expect_identical(eng(c(xelatex = "/usr/bin/xelatex", lualatex = ""), tinytex = character(0)), "")
+})
+
+test_that("Quarto's R process runs in a UTF-8 locale when this one is not", {
+  # In a C locale, cat() in the report's R chunks wrote a dash as <U+2014>,
+  # and would so write any accented question text.
+  skip_on_os("windows")
+  old <- Sys.getlocale("LC_CTYPE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_CTYPE", old)), add = TRUE)
+  utf8 <- ""
+  for (loc in c("C.UTF-8", "en_US.UTF-8")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", loc)))) { utf8 <- loc; break }
+  }
+  skip_if(!nzchar(utf8), "no UTF-8 locale here")
+  expect_identical(surveyframe:::sframe_utf8_locale_env(), character(0))
+  suppressWarnings(Sys.setlocale("LC_CTYPE", "C"))
+  expect_identical(surveyframe:::sframe_utf8_locale_env(), paste0("LC_ALL=", utf8))
+})
+
 test_that("older Quarto copies state the Typst caption limitation", {
   expect_message(
     surveyframe:::sframe_quarto_typst_note("1.6.43"),
@@ -86,7 +114,7 @@ render_format <- function(format, ..., latex = NULL) {
   d <- sframe_demo("likert_scale")
   out <- tempfile(fileext = paste0(".", format))
   res <- suppressMessages(render_report(d$instrument, data = d$responses, output_file = out,
-                                        format = format, open = FALSE, ...))
+                                        format = format, sections = "full", open = FALSE, ...))
   list(out = out, res = res, d = d)
 }
 
@@ -161,9 +189,8 @@ test_that("the Typst route renders offline, importing no Typst package", {
   # Quarto imports @preview/fontawesome for a callout in Typst. The template
   # writes none there, so a render with an empty package cache leaves it
   # empty: nothing was fetched.
-  qmd <- paste(readLines(system.file("templates", "report.qmd", package = "surveyframe")),
-               collapse = "\n")
-  expect_match(qmd, "if (out_html) {\n              cat(\"\\n::: {.callout-note", fixed = TRUE)
+  qmd <- report_template_text()
+  expect_match(qmd, "if \\(out_html\\) \\{\\s+cat\\(\"\\\\n::: \\{\\.callout-note")
   cache <- tempfile("typst-cache-")
   dir.create(cache)
   old <- Sys.getenv("TYPST_PACKAGE_CACHE_PATH", unset = NA)

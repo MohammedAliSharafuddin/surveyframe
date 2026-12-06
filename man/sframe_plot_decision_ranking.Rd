@@ -2,7 +2,7 @@
 % Please edit documentation in R/plots.R
 \name{sframe_plot_decision_ranking}
 \alias{sframe_plot_decision_ranking}
-\title{Ranked-score bar chart for a decision-family result}
+\title{Ranked dot plot for a decision-family result}
 \usage{
 sframe_plot_decision_ranking(result, palette = c("web", "print"))
 }
@@ -17,13 +17,15 @@ white). See \code{\link[=theme_surveyframe]{theme_surveyframe()}}.}
 A ggplot2 object, or \code{NULL} when the result carries no ranking.
 }
 \description{
-The shared chart for every MCDM ranking method: one horizontal bar per
-alternative, ordered best first, with the leading alternative picked out.
-It works for any method, so AHP criterion
-weights and any ranking method's scores all draw through it. The score
-column is whatever the method reports as its headline quantity (a
-closeness coefficient, a net flow, a priority weight), so the axis takes
-its label from the result.
+The shared chart for every MCDM ranking method and for AHP and ANP
+weights: 1 dot per alternative (or criterion) at its score, ordered by
+rank with the first at the top, and the value printed beside it. A dot
+plot shows close scores apart where bars from 0 hide the differences, so
+its axis need not start at 0. The score is the method's headline quantity
+(a closeness coefficient, VIKOR's Q, a net flow, a weight), and the axis
+takes its label from the result. VIKOR's Q is plotted as Q, lower is
+better. ELECTRE I is drawn as an outranking graph instead, by
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}}.
 }
 \examples{
 \donttest{
@@ -46,7 +48,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

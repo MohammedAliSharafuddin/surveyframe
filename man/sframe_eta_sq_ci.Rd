@@ -4,7 +4,7 @@
 \alias{sframe_eta_sq_ci}
 \title{Confidence interval for eta squared}
 \usage{
-sframe_eta_sq_ci(outcome, group, R = 2000, conf.level = 0.95, seed = NULL)
+sframe_eta_sq_ci(outcome, group, R = 5000, conf.level = 0.95, seed = NULL)
 }
 \arguments{
 \item{outcome}{A numeric vector.}

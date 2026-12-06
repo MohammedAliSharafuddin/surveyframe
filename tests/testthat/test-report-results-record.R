@@ -18,7 +18,7 @@ record_paths <- function(out) {
 render_builtin <- function(instr, data, out = tempfile(fileext = ".html"), ...) {
   old <- options(surveyframe.use_quarto = FALSE)
   on.exit(options(old), add = TRUE)
-  suppressMessages(render_report(instr, data = data, output_file = out, open = FALSE, ...))
+  suppressMessages(render_report(sections = "full", instr, data = data, output_file = out, open = FALSE, ...))
   out
 }
 
@@ -65,7 +65,7 @@ test_that("the report's provenance block gives the 4 hashes and the amendment co
   expect_match(doc, "not read from a .sframe file", fixed = TRUE)
   expect_match(doc, surveyframe:::sframe_responses_sha256(d$responses), fixed = TRUE)
   expect_match(doc, sha_file(p[["results"]]), fixed = TRUE)
-  expect_match(doc, "Amendments disclosed</td>\\s*<td[^>]*>0", perl = TRUE)
+  expect_match(doc, "Amendments recorded</td>\\s*<td[^>]*>0", perl = TRUE)
 
   path <- tempfile(fileext = ".sframe")
   write_sframe(d$instrument, path)
@@ -93,11 +93,10 @@ test_that("a codebook-only report records no responses and an empty result list"
 test_that("both engines print the provenance table built in R", {
   d <- sframe_demo("likert_scale")
   prov <- surveyframe:::sframe_report_provenance(d$instrument, d$responses, "abc")
-  expect_identical(prov$Field, c("Instrument hash", "Instrument check", "Amendments disclosed",
+  expect_identical(prov$Field, c("Questionnaire hash", "Questionnaire check", "Amendments recorded",
                                  "Responses sha256", "Results record sha256", "surveyframe"))
-  qmd <- paste(readLines(system.file("templates", "report.qmd", package = "surveyframe")),
-               collapse = "\n")
-  expect_match(qmd, "input(\"provenance_path\")", fixed = TRUE)
+  qmd <- report_template_text()
+  expect_match(qmd, "read_input(\"provenance_path\")", fixed = TRUE)
   expect_match(qmd, "## Provenance", fixed = TRUE)
 })
 
@@ -109,7 +108,7 @@ test_that("the Quarto report carries the record, the manifest and the provenance
   on.exit(options(old), add = TRUE)
   d <- sframe_demo("likert_scale")
   out <- tempfile(fileext = ".html")
-  res <- suppressMessages(render_report(d$instrument, data = d$responses,
+  res <- suppressMessages(render_report(sections = "full", d$instrument, data = d$responses,
                                         output_file = out, open = FALSE))
   expect_identical(attr(res, "engine"), "quarto")
   p <- record_paths(out)

@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "7c4ac50ad8db076c1fe14d408d535cf5826b4113c43a032dc29e5fed94d7167f",
+    "value": "99b37b89eb5bd60ebb2d8306fd361a46491f0ca1eac634a5bddbe55c532a5986",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
-    "title": "A 3-day event",
+    "title": "Rating each day of a 3-day course",
     "version": "1.0.0",
-    "description": "A pre and post training evaluation over 3 days: the same participants rate each day of a training course.",
+    "description": "A training evaluation over 3 days: the same participants rate each day of a training course.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -102,7 +102,7 @@
   "models": [],
   "render": {
     "welcome": {
-      "title": "A 3-day event",
+      "title": "Rating each day of a 3-day course",
       "intro_text": "Thank you for taking part. This survey takes a few minutes.",
       "consent_text": "I agree to take part, and for my answers to be used for this study.",
       "consent_required": true,
@@ -123,7 +123,7 @@
     "sampling": {
       "population": "Participants of the 3-day course",
       "method": "census",
-      "planned_n": 40
+      "planned_n": 50
     }
   }
 }

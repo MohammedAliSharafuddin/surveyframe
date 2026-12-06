@@ -28,7 +28,7 @@ instrument's title.}
 name. Defaults to \code{FALSE}.}
 }
 \value{
-A list with \code{qmd}, \code{sframe} and \code{csv} paths, invisibly.
+A list with \code{qmd}, \code{sframe}, \code{csv} and \code{references} paths, invisibly.
 }
 \description{
 Unlike \code{\link[=sframe_demo_qmd]{sframe_demo_qmd()}}, which only works for one of the bundled demo
@@ -36,7 +36,10 @@ instruments (it looks \code{name} up in \code{\link[=sframe_list_demos]{sframe_l
 runnable Quarto notebook for any instrument, using its own responses. It
 exposes the complete ordered plan, screening, run status, detailed results,
 plots and reports. The notebook reads the instrument and its responses back from 2 companion
-files written alongside it, so all 3 files must stay together.
+files written alongside it, and lists its references from a third, so all
+4 files must stay together. Word is its first format, so Render in RStudio
+gives a Word document, and it prints the study's problem and objectives
+and ends with References citing surveyframe and R.
 }
 \examples{
 item  <- sframe_item("q1", "How satisfied are you?", type = "text")
@@ -53,6 +56,9 @@ Other Report functions:
 \code{\link[=render_results]{render_results()}},
 \code{\link[=sframe_codebook]{sframe_codebook()}},
 \code{\link[=sframe_format_result]{sframe_format_result()}},
+\code{\link[=sframe_registration_answers]{sframe_registration_answers()}},
+\code{\link[=sframe_report_data]{sframe_report_data()}},
+\code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link[=sframe_report_source]{sframe_report_source()}},
 \code{\link{sframe_reports}},
 \code{\link[=sframe_save_figures]{sframe_save_figures()}},

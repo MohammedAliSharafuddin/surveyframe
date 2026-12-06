@@ -1,0 +1,71 @@
+---
+title: "N-gram frequency"
+description: "When to use the N-gram frequency in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / N-gram frequency
+
+**When do I use the N-gram frequency?** Use the N-gram frequency when your research question and data follow this path on the method chooser: Text analysis → Word frequency → N-gram frequency.
+
+## Is it the right test?
+
+Check the path on the [chart for text analysis](../docs/methods/choose-a-method.html).
+Alternatives on the same branch: [Term frequency](term-frequency.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the N-gram frequency planned.](../../docs/methods/ngram_freq.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ2",
+  research_question = "Which pairs of words appear most often?",
+  method = "ngram_freq",
+  roles = list(item = "what_worked")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for ngram freq. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `open_text` demo, in APA 7 style:
+
+> 2-gram frequency for "What worked well?" (*N* = 60 responses, top n-gram "well organised"). (demonstration data)
+
+| term | n | pct |
+|---|---|---|
+| well organised     | 15 | 18.3 |
+| excellent speakers |  7 |  8.5 |
+| practical sessions |  7 |  8.5 |
+| useful practical   |  7 |  8.5 |
+| online platform    |  6 |  7.3 |
+| organised sessions |  6 |  7.3 |
+| platform worked    |  6 |  7.3 |
+| useful handouts    |  6 |  7.3 |
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the N-gram frequency?</h3>
+
+In APA 7 style, for example: 2-gram frequency for "What worked well?" (*N* = 60 responses, top n-gram "well organised").
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the N-gram frequency?","acceptedAnswer":{"@type":"Answer","text":"Use the N-gram frequency when your research question and data follow this path on the method chooser: Text analysis → Word frequency → N-gram frequency."}},{"@type":"Question","name":"How do I report the N-gram frequency?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: 2-gram frequency for \"What worked well?\" (N = 60 responses, top n-gram \"well organised\")."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"N-gram frequency","about":"Use the N-gram frequency when your research question and data follow this path on the method chooser: Text analysis → Word frequency → N-gram frequency.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

@@ -31,8 +31,9 @@ ui2_close <- function() {
   invisible(NULL)
 }
 
-ui2_js <- function(session, code, await = FALSE) {
-  r <- session$Runtime$evaluate(code, returnByValue = TRUE, awaitPromise = await)
+ui2_js <- function(session, code, await = FALSE, timeout = 10) {
+  r <- session$Runtime$evaluate(code, returnByValue = TRUE, awaitPromise = await,
+                                timeout_ = timeout)
   if (!is.null(r$exceptionDetails)) {
     d <- r$exceptionDetails
     stop("JavaScript error: ",

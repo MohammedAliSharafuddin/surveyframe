@@ -44,6 +44,7 @@ sframe_builder_update_item <- function(existing, edits) {
   type_fields <- list(
     matrix = "matrix_items",
     slider = c("slider_min", "slider_max", "slider_step"),
+    numeric = c("slider_min", "slider_max"),
     rating = c("rating_max", "rating_icon"),
     date = c("date_min", "date_max"),
     section_break = "section_intro",
@@ -299,11 +300,11 @@ sframe_builder_revision_problem <- function(instrument) {
 #'
 #' @param meta List of instrument metadata.
 #' @param choices,items,scales,branching,checks Lists of draft components.
-#' @param analysis_plan List of draft analysis-plan blocks.
+#' @param analysis_plan List of draft research questions.
 #' @param models List of draft model specifications.
 #' @param render List of rendering settings (welcome, header/logo, thankyou,
 #'   theme) carried from the loaded instrument so previews and exports match.
-#' @param amendments List of previously disclosed amendment entries, carried
+#' @param amendments List of previously recorded amendment entries, carried
 #'   through unchanged so a draft round trip does not drop them.
 #' @param designs List of conjoint designs, carried through unchanged, since
 #'   Studio has no editor for them.
@@ -315,7 +316,7 @@ sframe_builder_revision_problem <- function(instrument) {
 #'
 #' @return A list with `valid`, `problems`, `instrument`, and
 #'   `revision_problem`: the reason [write_sframe()] would refuse the draft as
-#'   an undisclosed revision, or `NULL`.
+#'   a change not recorded as an amendment, or `NULL`.
 #' @noRd
 #' @examples
 #' demo  <- sframe_demo("likert_scale")
@@ -379,7 +380,7 @@ sframe_builder_validate_draft <- function(
   if (length(dup_choices) > 0) {
     problems <- c(
       problems,
-      paste0("Duplicate choice set IDs: ", paste(unique(dup_choices), collapse = ", "))
+      paste0("Duplicate answer option set IDs: ", paste(unique(dup_choices), collapse = ", "))
     )
   }
 

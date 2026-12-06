@@ -31,7 +31,7 @@ test_that("hypothesis:<block id> and study are cited_by targets", {
   r <- sframe_reference("h_1", "A source", cited_by = c("hypothesis:RQ1", "study"))
   expect_identical(r$cited_by, c("hypothesis:RQ1", "study"))
   expect_error(sframe_reference("h_2", "A source", cited_by = "hypotheses:RQ1"),
-               "'hypothesis:<block id>'.*'study'")
+               "'hypothesis:<research question id>'.*'study'")
 })
 
 test_that("validate_sframe() accepts a hypothesis and a study target that exist", {

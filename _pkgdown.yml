@@ -48,8 +48,7 @@ home:
   title: "Plan, run and report survey research"
   description: >
     Design your questionnaire, plan your analysis and prepare an APA 7
-    report. Work visually in SurveyStudio or use R. For people conducting,
-    supervising, reviewing or planning survey research.
+    report, in SurveyStudio or in R, for survey research.
   links:
     - text: Verify a file
       href: verify/
@@ -108,6 +107,8 @@ navbar:
           href: articles/learn/analysis-plan.html
         - text: "Register your plan on OSF"
           href: articles/learn/register-on-osf.html
+        - text: "What a surveyframe file shows"
+          href: articles/learn/what-a-file-shows.html
         - text: "Choosing a survey tool"
           href: articles/learn/choosing-a-survey-tool.html
         - text: "Frequently asked questions"
@@ -158,6 +159,14 @@ articles:
     contents:
       - articles/docs
       - starts_with("articles/docs/")
+  - title: "Statistical tests"
+    desc: >
+      1 page per analysis method: when to use it, how to plan it in
+      SurveyStudio or R, how many respondents, what if its assumptions fail
+      and how to report it.
+    navbar: ~
+    contents:
+      - starts_with("articles/tests/")
   - title: "Get started and learn"
     desc: >
       Install surveyframe and open a study in SurveyStudio, guidance for
@@ -208,8 +217,9 @@ articles:
 reference:
   - title: "Start here"
     desc: >
-      SurveyStudio opens an instrument and takes it through every stage
-      below, by point and click. ?surveyframe is the map of the package, and
+      SurveyStudio takes a questionnaire through 5 stages by point and click:
+      Build, Collect, Analyse, Report and Record. The groups below follow
+      them. ?surveyframe is the map of the package, and
       sframe_demo("first_survey") is a whole survey to start from.
     contents:
       - surveyframe-package
@@ -218,14 +228,15 @@ reference:
   - title: "Design"
     desc: >
       Make the instrument: its questions, choice sets, scales, branching and
-      attention checks, saved as a portable .sframe file. In SurveyBuilder:
-      the Build mode. In code: `sframe_instrument()` and the makers listed
+      attention checks, saved as a portable .sframe file. In SurveyStudio:
+      the Design screen, under Build. In SurveyBuilder: the Build mode. In code: `sframe_instrument()` and the makers listed
       here, then `write_sframe()`.
     contents:
       - launch_builder
       - sframe_instrument
       - sframe_get_study
       - sframe_sampling_methods
+      - sframe_author
       - sframe_item
       - sframe_choice_set
       - sframe_scale
@@ -252,7 +263,7 @@ reference:
   - title: "Preview"
     desc: >
       See the survey as a respondent meets it, with nothing collected. In
-      SurveyStudio: the Preview screen. In code: `preview_survey()`.
+      SurveyStudio: Try it on the Design screen. In code: `preview_survey()`.
     contents:
       - preview_survey
       - run_survey
@@ -261,7 +272,8 @@ reference:
     desc: >
       Send the survey out: a standalone HTML page, optionally saving answers
       to a Google Sheet, or a Shiny module inside your own app. In
-      SurveyBuilder: Export survey, with the Google Sheets settings. In code:
+      SurveyStudio: the Collect screen. In SurveyBuilder: Export survey, with
+      the Google Sheets settings. In code:
       `export_survey()`.
     contents:
       - export_survey
@@ -277,15 +289,17 @@ reference:
     contents:
       - read_responses
       - read_sheet_responses
+      - sframe_response_problems
       - export_responses
       - sframe_quality_results
+      - sframe_plan_quality
       - sframe_missing_data_results
       - sframe_outlier_results
 
   - title: "Analyse"
     desc: >
-      Score the scales and run the plan, block by block. In SurveyStudio: the
-      Explore, Reliability and Analyse screens. In code:
+      Score the scales and run the plan, 1 research question at a time. In
+      SurveyStudio: the Explore, Reliability and validity, and Analyse screens. In code:
       `run_analysis_plan()`.
     contents:
       - run_analysis_plan
@@ -308,6 +322,9 @@ reference:
       In code: `render_report()`.
     contents:
       - render_report
+      - sframe_registration_answers
+      - sframe_report_data
+      - sframe_report_section
       - sframe_report_source
       - render_results
       - sframe_reports
@@ -418,6 +435,7 @@ reference:
       - sframe_plot_correlation_matrix
       - sframe_plot_decision_ranking
       - sframe_plot_dematel_influence
+      - sframe_plot_electre_graph
       - sframe_plot_descriptives
       - sframe_plot_efa_loadings
       - sframe_plot_efa_scree
@@ -426,6 +444,7 @@ reference:
       - sframe_plot_likert_scale
       - sframe_plot_missingness
       - sframe_plot_paired_comparison
+      - sframe_plot_interaction
       - sframe_plot_quality
       - sframe_plot_regression_diagnostics
       - sframe_plot_reliability
@@ -474,7 +493,7 @@ reference:
 
   - title: "Demos"
     desc: >
-      25 small teaching demos, each doing one job, and 2 larger reference
+      25 small teaching demos, each doing one job, and 3 larger reference
       datasets. Each comes with an instrument and response data, and the
       teaching demos with a codebook and the results surveyframe produced.
       See the "Learn by example" article.

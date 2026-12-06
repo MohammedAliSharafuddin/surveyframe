@@ -34,7 +34,27 @@ sframe_check_instrument <- function(instrument, arg = "instrument") {
 }
 
 sframe_require_shiny <- function(reason) {
+  sframe_stop_in_webr(reason)
   rlang::check_installed("shiny", reason = reason)
+}
+
+# webR runs R in a browser tab, where no Shiny server or local browser can
+# start. Asked to install shiny there, a user installs it and still gets
+# nothing, so the reason is said once, in plain words, with no install
+# prompt. The option is for tests.
+sframe_in_webr <- function() {
+  isTRUE(getOption("surveyframe.webr", identical(R.version$os, "emscripten")))
+}
+sframe_stop_in_webr <- function(reason) {
+  if (!sframe_in_webr()) return(invisible(FALSE))
+  rlang::abort(c(
+    paste0("surveyframe needs R running on your computer ", reason,
+           ", and this R runs in a web browser (webR), which cannot start it."),
+    i = paste("Open R, RStudio or Positron on a computer, install surveyframe with",
+              "install.packages(\"surveyframe\"), and run the same call there."),
+    i = paste("In this browser you can still read and check a .sframe file, score",
+              "responses and run an analysis plan.")),
+    class = c("sframe_webr", "sframe_error"))
 }
 
 sframe_require_psych <- function(reason) {
@@ -141,14 +161,16 @@ sframe_abort_branching <- function(message, item_id = NULL, ...) {
 #'
 #' @param message Character. The warning message.
 #' @param respondent_ids Character vector or NULL. IDs of affected respondents.
+#' @param class Character or NULL. A more specific condition class, placed before
+#'   `sframe_quality_warning`.
 #' @param ... Additional named fields passed to `rlang::warn()`.
 #' @return `NULL`, invisibly, after signalling a warning of class
 #'   `sframe_quality_warning`.
 #' @keywords internal
-sframe_warn_quality <- function(message, respondent_ids = NULL, ...) {
+sframe_warn_quality <- function(message, respondent_ids = NULL, class = NULL, ...) {
   rlang::warn(
     message        = message,
-    class          = c("sframe_quality_warning", "sframe_warning"),
+    class          = c(class, "sframe_quality_warning", "sframe_warning"),
     respondent_ids = respondent_ids,
     ...
   )

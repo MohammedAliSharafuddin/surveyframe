@@ -201,8 +201,9 @@ sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
   agg <- sframe_aggregate_judgements(assembly, method = "arithmetic")
   notes <- c(notes, sprintf(
     paste0("The influence matrix is the arithmetic mean of the directed ",
-           "judgements of %s via item '%s'%s."),
-    sframe_count_noun(agg$n_respondents, "respondent"), pairwise_item[1],
+           "judgements of %s to %s%s."),
+    sframe_count_noun(agg$n_respondents, "respondent"),
+    sframe_question_text(instrument, pairwise_item[1]),
     if (agg$n_dropped > 0) {
       sprintf(", with %d dropped as incomplete or out of range",
               agg$n_dropped)
@@ -234,13 +235,22 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
   order_by_prominence <- order(fit$prominence, decreasing = TRUE)
   table <- data.frame(
     Criterion  = criteria[order_by_prominence],
-    D          = round(as.numeric(fit$D)[order_by_prominence], 4),
-    R          = round(as.numeric(fit$R)[order_by_prominence], 4),
-    Prominence = round(as.numeric(fit$prominence)[order_by_prominence], 4),
-    Relation   = round(as.numeric(fit$relation)[order_by_prominence], 4),
+    D          = as.numeric(fit$D)[order_by_prominence],
+    R          = as.numeric(fit$R)[order_by_prominence],
+    prom       = as.numeric(fit$prominence)[order_by_prominence],
+    rel        = as.numeric(fit$relation)[order_by_prominence],
     Role       = fit$role[order_by_prominence],
     stringsAsFactors = FALSE
   )
+  names(table)[4:5] <- c("D + R", "D \u2212 R")
+  # Given and received influence can exceed 1, so every number keeps its
+  # leading zero.
+  table <- sframe_decision_table(table, unbounded = c("D", "R", "D + R", "D \u2212 R"))
+  # Relations between 2 criteria at or above the threshold, the ones an influence
+  # map draws.
+  tr <- fit$total_relation
+  off <- row(tr) != col(tr)
+  n_above <- sum(tr[off] >= fit$threshold)
 
   causes <- criteria[fit$role == "cause"]
   notes <- c(resolved$notes, checked$note)
@@ -248,18 +258,29 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
   # tied at the top is named. which.max() picked the first criterion even
   # when every net relation was 0.
   cause_sentence <- if (length(causes) == 0) {
-    "No criterion had a net causal role, since no D - R was above 0."
+    "No criterion had a net causal role, since no D \u2212 R was above 0."
   } else {
     top <- criteria[fit$relation == max(fit$relation)]
-    sprintf("%s had the strongest net causal role (D - R = %.3f), and %d of %d criteria were net causes overall.",
-            paste(top, collapse = " and "), max(fit$relation), length(causes),
+    sprintf("Of these, %s had the strongest net causal role (D \u2212 R = %.3f), and %d of %d criteria were net causes overall.",
+            sframe_and_list(sframe_decision_names(top)), max(fit$relation), length(causes),
             length(criteria))
   }
+  threshold_sentence <- sprintf(
+    "Of the %d relations between criteria, %d were at or above the threshold of %.3f, the mean of the total-relation matrix.",
+    sum(off), n_above, fit$threshold)
+  table_note <- paste(c(
+    paste0("D is the influence a criterion gives (its row sum in the total-relation matrix) and ",
+           "R the influence it receives (its column sum). D + R is its prominence and D \u2212 R ",
+           "its relation: a cause above 0, an effect at or below it (Fontela & Gabus, 1976)."),
+    sprintf(paste0("The threshold for an influential relation is %.3f, the mean of the ",
+                   "total-relation matrix, a display convention that tests nothing. The matrix, ",
+                   "with the relations at or above the threshold marked, is in the next table."), fit$threshold),
+    sframe_decision_kept_notes(notes)), collapse = " ")
 
   list(
     test           = "dematel",
-    apa            = sprintf("DEMATEL classified %d criteria by total relation. %s",
-                             length(criteria), cause_sentence),
+    apa            = sprintf("DEMATEL classified %d criteria by total relation. %s %s",
+                             length(criteria), cause_sentence, threshold_sentence),
     prompt         = paste0(
       "Report cause and effect roles together, not prominence alone: a ",
       "criterion can be central to the system (high D + R) while being a ",
@@ -279,6 +300,13 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
     total_relation = fit$total_relation,
     normalised     = fit$normalised,
     matrix_source  = resolved$source,
+    n_above_threshold = n_above,
+    table_note     = table_note,
+    figure_note    = paste(c(sprintf(paste0(
+      "Triangles are causes (D \u2212 R above 0) and circles effects. An arrow runs from a ",
+      "criterion to each criterion it influences at or above the threshold of %.3f, the mean of ",
+      "the total-relation matrix."), fit$threshold),
+      sframe_decision_kept_notes(resolved$notes)), collapse = " "),
     notes          = notes[!vapply(notes, is.null, logical(1))]
   )
 }
@@ -291,13 +319,17 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
 #'
 #' The dedicated DEMATEL chart: 1 point per criterion, prominence (D + R)
 #' on x and relation (D - R) on y, with a horizontal quadrant line at
-#' relation = 0 separating causes (above) from effects (below). This is
+#' relation = 0 separating causes (above) from effects (below). Causes are
+#' triangles and effects circles, so the 2 roles stay apart in greyscale,
+#' and an arrow runs from a criterion to each criterion it influences at or
+#' above the threshold, the mean of the total-relation matrix. This is
 #' deliberately a different shape from [sframe_plot_decision_ranking()]:
-#' DEMATEL classifies criteria on 2 axes. It produces a causal map in place of a single
-#' ranked score, so a ranking bar chart would misrepresent it.
+#' DEMATEL classifies criteria on 2 axes. It produces a causal map in place
+#' of a single ranked score, so a ranking chart would misrepresent it.
 #'
 #' @param result A `dematel` result list from [run_analysis_plan()], carrying
-#'   `prominence`, `relation` and `criteria`.
+#'   `prominence`, `relation` and `criteria`, and `total_relation` and
+#'   `threshold` for the arrows.
 #' @param palette One of `"web"` (brand colours) or `"print"` (black, grey and
 #'   white). See [theme_surveyframe()].
 #' @return A ggplot2 object, or `NULL` when the result lacks the DEMATEL
@@ -335,21 +367,50 @@ sframe_plot_dematel_influence <- function(result, palette = c("web", "print")) {
   )
   df <- df[!is.na(df$prominence) & !is.na(df$relation), , drop = FALSE]
   if (nrow(df) == 0) return(NULL)
+  df$role <- factor(ifelse(df$role == "cause", "Cause", "Effect"), levels = c("Cause", "Effect"))
 
-  ggplot2::ggplot(df, ggplot2::aes(x = .data$prominence, y = .data$relation,
-                                   colour = .data$role)) +
+  # Arrows for the relations between 2 criteria at or above the threshold,
+  # from the criterion that influences to the one influenced, stopping short
+  # of both points.
+  edges <- data.frame(x = numeric(0), y = numeric(0), xend = numeric(0), yend = numeric(0))
+  tr <- result$total_relation
+  if (is.matrix(tr) && length(result$threshold) && nrow(tr) == nrow(df)) {
+    ij <- which(tr >= result$threshold & row(tr) != col(tr), arr.ind = TRUE)
+    xr <- diff(range(df$prominence)); yr <- diff(range(df$relation))
+    xr <- if (xr > 0) xr else 1; yr <- if (yr > 0) yr else 1
+    if (nrow(ij)) edges <- do.call(rbind, lapply(seq_len(nrow(ij)), function(k) {
+      a <- ij[k, 1]; b <- ij[k, 2]
+      d <- c((df$prominence[b] - df$prominence[a]) / xr, (df$relation[b] - df$relation[a]) / yr)
+      u <- d / sqrt(sum(d^2)) * 0.07
+      # A pair that influences each other both ways is drawn as 2 arrows
+      # side by side.
+      sh <- if (tr[b, a] >= result$threshold) c(-u[2], u[1]) * 0.35 else c(0, 0)
+      data.frame(x = df$prominence[a] + (u[1] + sh[1]) * xr, y = df$relation[a] + (u[2] + sh[2]) * yr,
+                 xend = df$prominence[b] + (sh[1] - u[1]) * xr, yend = df$relation[b] + (sh[2] - u[2]) * yr)
+    }))
+  }
+
+  ggplot2::ggplot(df, ggplot2::aes(x = .data$prominence, y = .data$relation)) +
     ggplot2::geom_hline(yintercept = 0, colour = brand$muted,
                         linewidth = 0.4, linetype = "dashed") +
-    ggplot2::geom_point(size = 3) +
-    ggplot2::geom_text(ggplot2::aes(label = .data$label),
-                       colour = brand$ink, vjust = -0.9, size = 3.2,
+    ggplot2::geom_segment(data = edges,
+                          ggplot2::aes(x = .data$x, y = .data$y, xend = .data$xend, yend = .data$yend),
+                          colour = brand$muted, linewidth = 0.35, inherit.aes = FALSE,
+                          arrow = grid::arrow(length = grid::unit(0.08, "inches"), type = "closed")) +
+    ggplot2::geom_point(ggplot2::aes(shape = .data$role), colour = brand$ink, size = 3.2) +
+    # A cause's label above its point and an effect's below, where the
+    # arrows, which run from causes to effects, do not cross them.
+    ggplot2::geom_text(ggplot2::aes(label = .data$label,
+                                    vjust = ifelse(.data$role == "Cause", -1.1, 2)),
+                       colour = brand$ink, size = 3.2,
                        show.legend = FALSE) +
-    ggplot2::scale_colour_manual(
-      values = c(cause = brand$fill_duo[1], effect = brand$fill_duo[2])
-    ) +
+    # Room round the points, so no label meets the panel edge.
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = 0.22)) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = 0.25)) +
+    ggplot2::scale_shape_manual(values = c(Cause = 17, Effect = 16), drop = FALSE) +
+    ggplot2::coord_cartesian(clip = "off") +
     ggplot2::labs(
-      title = "DEMATEL influence map",
-      x = "Prominence (D + R)", y = "Relation (D - R)", colour = "Role"
+      x = "Prominence (D + R)", y = "Relation (D \u2212 R)", shape = "Role"
     ) +
     theme_surveyframe(palette = palette)
 }

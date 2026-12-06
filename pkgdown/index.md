@@ -3,7 +3,7 @@
 Design your questionnaire, plan your analysis and prepare an APA 7 report.
 Work visually in SurveyStudio or use R.
 
-For people conducting, supervising, reviewing or planning survey research.
+It serves people who conduct, supervise, review or plan survey research.
 
 <p class="home-actions">
 <a class="btn btn-primary" href="articles/templates.html">Explore templates</a>
@@ -51,17 +51,16 @@ and your interpretation.
 Record later changes with their reasons so readers can follow the study's
 development.
 
-**Plan your study before collecting responses.** Record your research
-questions, hypotheses and analysis choices alongside the questionnaire.
+Record your research questions, hypotheses and analysis choices with the
+questionnaire before you collect responses.
 [How to write the analysis plan](articles/learn/analysis-plan.html).
 
-**Move from responses to a research report.** Check the collected responses,
-run the planned analyses and prepare APA 7 tables, figures and references for
-supported methods.
+When the responses arrive, check them, run the planned analyses and prepare
+APA 7 tables, figures and references for the supported methods.
 [See the report stage](articles/run-a-study-in-surveystudio.html#report).
 
-**Keep a record of your research design.** Preserve the questionnaire version,
-sources and disclosed amendments with the design file.
+The design file keeps the questionnaire version, its sources and every
+disclosed amendment as a record of your research design.
 [Verify a `.sframe` file](https://surveyframe.org/verify/) to check that it
 matches the hash recorded when it was saved.
 
@@ -76,55 +75,92 @@ and questions.
 Each template holds a questionnaire and an example analysis plan to adapt to
 your own study.
 
-**Psychology and measurement.**
-[Likert scale questionnaire](articles/templates/likert-scale-questionnaire.html),
-[Measurement model questionnaire (CFA and SEM)](articles/templates/measurement-model-questionnaire.html).
-
-**Education.**
-[Course evaluation survey](articles/templates/course-evaluation-survey.html),
-[Training evaluation before and after](articles/templates/training-evaluation-before-and-after.html).
-
-**Business.**
-[Customer satisfaction survey](articles/templates/customer-satisfaction-survey.html),
-[Employee engagement survey](articles/templates/employee-engagement-survey.html),
-[Supplier and venue selection (decision making)](articles/templates/supplier-and-venue-selection.html).
-
-**Events and tourism.**
-[Open-ended feedback survey](articles/templates/open-ended-feedback-survey.html).
-
-**Research methods.**
-[Pilot survey with a small sample](articles/templates/pilot-survey-small-sample.html),
-[Preparing a survey study for preregistration](articles/templates/pre-registered-survey-sealed-and-amended.html).
+| Field | Templates |
+|---|---|
+| Psychology and measurement | [Likert scale questionnaire](articles/templates/likert-scale-questionnaire.html), [Measurement model questionnaire (CFA and SEM)](articles/templates/measurement-model-questionnaire.html) |
+| Education | [Course evaluation survey](articles/templates/course-evaluation-survey.html), [Training evaluation before and after](articles/templates/training-evaluation-before-and-after.html) |
+| Business | [Customer satisfaction survey](articles/templates/customer-satisfaction-survey.html), [Employee engagement survey](articles/templates/employee-engagement-survey.html), [Supplier and venue selection (decision making)](articles/templates/supplier-and-venue-selection.html) |
+| Events and tourism | [Open-ended feedback survey](articles/templates/open-ended-feedback-survey.html) |
+| Research methods | [Pilot survey with a small sample](articles/templates/pilot-survey-small-sample.html), [Preparing a survey study for preregistration](articles/templates/pre-registered-survey-sealed-and-amended.html) |
 
 [All questionnaire templates](articles/templates.html)
 
 ## How a study runs
 
-1. **Design** the questionnaire and write the analysis plan, with hypotheses
-   and decision rules, before collecting responses.
-2. **Collect** responses with a survey web page, stored where you choose,
-   such as a Google Sheet you own.
-3. **Check** responses for failed attention checks, speeding, identical
-   answers across a scale and missing answers.
-4. **Analyse** the responses with the plan as written. A later change is
-   recorded as an amendment with its reason.
-5. **Report** in APA 7, as HTML, Word, PDF or OpenDocument.
+| Stage | What you do | In R |
+|---|---|---|
+| **Build** | Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses | `sframe_instrument()`, `sframe_plan()` |
+| **Collect** | Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them | `export_survey()`, `read_responses()` |
+| **Analyse** | Look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `sframe_quality_results()`, `run_analysis_plan()` |
+| **Report** | Write the report in APA 7, as HTML, Word, PDF or OpenDocument | `render_report()` |
+| **Record** | Keep the references and every amendment, each with its reason, inside the file | `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
 [Run a study in SurveyStudio](articles/run-a-study-in-surveystudio.html) shows
 each stage by point and click, and [Run a study in R](articles/run-a-study-in-r.html)
 shows the same stages in R.
 
+## Which statistical test should I use?
+
+It depends on what the research question asks, the level of measurement of
+the answers (scale, ordinal or nominal) and the design. [Which statistical test
+should I use?](articles/docs/methods/choose-a-method.html) walks through 8
+charts to the right test, and each of the 58 tests has its own page. In
+SurveyStudio, **Help me choose** in the Plan dialog asks the same questions and
+sets the test.
+
 <details>
-<summary>Already use R? Open a first study from the Console</summary>
+<summary>Show the chart for differences between groups or conditions</summary>
+
+<img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the outcome's level of measurement. Scale: if normality is met and n is at least 30, the paired or independent samples t test, then repeated-measures, one-way or two-way ANOVA or ANCOVA for k of 3 or more; otherwise the rank tests. Ordinal: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when expected counts are under 5.">
+
+</details>
+
+## From plan to preregistration
+
+<div class="row">
+<div class="col-md-6"><img src="docs/methods/t_test_ind.png" alt="SurveyStudio's Plan dialog for an independent samples t test: the research question, the objective it serves, the grouping variable and the outcome, the hypotheses and the decision rule" class="img-fluid"><p>Each research question is tied to its test and variables in the Plan dialog.</p></div>
+<div class="col-md-6"><img src="home/plan-document.png" alt="Page 1 of the pre-analysis plan document written by render_report() before any data: the instrument hash, the study purpose, and a table of objectives and research questions" class="img-fluid"><p>The plan document, with the file's hash, is ready to upload to OSF before data collection.</p></div>
+</div>
+
+## The same study in R
+
+Every step in SurveyStudio has an R function, and both write the same
+`.sframe` file, so you can switch between them at any point.
 
 ```r
 install.packages("surveyframe")
 library(surveyframe)
-d <- sframe_demo("first_survey")
+demo    <- sframe_demo("first_survey")
+results <- run_analysis_plan(demo$responses, demo$instrument)
+render_report(demo$instrument, data = demo$responses)
 ```
 
-Then read the [R reference](reference/index.html), the
+Already have data from Google Forms, Qualtrics or REDCap? Describe the
+questions, then load the CSV with `read_responses()`. The
+[R reference](reference/index.html), the
 [worked examples](articles/learn-by-example.html) and the
-[changelog](news/index.html).
+[changelog](news/index.html) go further.
 
-</details>
+## FAQ
+
+**Do I need to know R?** You can work without R. SurveyStudio covers every
+stage, and each stage also has an R function for when you want to script it.
+
+**Which statistical test should I use?** It depends on what your question
+asks, the level of measurement of your answers and the design. The
+[method chooser](articles/docs/methods/choose-a-method.html) walks through it,
+and Help me choose in the Plan dialog does the same.
+
+**Can I use data I have already collected?** Collected data works too:
+describe the questions, then load the CSV with `read_responses()`.
+
+**What is a pre-declared analysis plan?** It is your research questions, each
+tied to a test and its variables, written before any response arrives.
+
+**Can I preregister the plan on OSF?** `render_report()` without data writes
+the pre-analysis plan with the file's hash, ready to upload to OSF or
+AsPredicted, and [Register on OSF](articles/learn/register-on-osf.html) shows
+each step.
+
+**How long will it be available?** The GitHub repository is the canonical
+source, and every CRAN release is deposited on Zenodo with its own DOI.

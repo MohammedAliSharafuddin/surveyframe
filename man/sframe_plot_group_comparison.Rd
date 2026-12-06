@@ -22,7 +22,7 @@ unavailable.
 }
 \description{
 Boxplot with jittered points for a \code{t_test_ind}, \code{mann_whitney},
-\code{kruskal_wallis} or \code{anova_one} block, whose result carries
+\code{kruskal_wallis} or \code{anova_one} research question, whose result carries
 \code{vars = c(group_column, outcome_column)}. The 4 tests compare the same
 thing, an outcome split by a grouping factor, so 1 chart serves them all.
 }
@@ -48,6 +48,8 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

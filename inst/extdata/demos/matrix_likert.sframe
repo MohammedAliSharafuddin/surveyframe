@@ -2,12 +2,12 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "a734607031472c4c69ef59d847796ce3bc89cf9f06bd73acbff447ff6ab16f77",
+    "value": "c156368d2429f18088b517265bef0ed89f04a598e0bc4c6bf9a1d34dfff9c869",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
-    "title": "Rate each session",
+    "title": "Rate each part of the course",
     "version": "1.0.0",
     "description": "A course evaluation in which students rate each part of a course on one grid, compared across students who attended in person and online.",
     "authors": "Demo author",
@@ -20,10 +20,18 @@
       "id": "session",
       "label": "How would you rate each part of the course?",
       "type": "matrix",
-      "required": true,
+      "required": false,
       "choice_set": "rate5",
       "reverse": false,
       "matrix_items": ["Lectures", "Seminars", "Assessment", "Reading materials"]
+    },
+    {
+      "id": "attention",
+      "label": "To show you are reading each question, please choose Good.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "rate5",
+      "reverse": false
     },
     {
       "id": "format",
@@ -52,7 +60,17 @@
   ],
   "scales": [],
   "branching": [],
-  "checks": [],
+  "checks": [
+    {
+      "id": "read_check",
+      "item_id": "attention",
+      "type": "instructional",
+      "pass_values": 3,
+      "fail_action": "flag",
+      "label": "Instructed answer: Good",
+      "notes": null
+    }
+  ],
   "analysis_plan": [
     {
       "id": "RQ1",
@@ -117,12 +135,36 @@
       "test": "crosstab",
       "interpretation": "",
       "citations": []
+    },
+    {
+      "id": "RQ4",
+      "research_question": "Which respondents does the plan exclude, and why?",
+      "family": "data_quality",
+      "method": "quality",
+      "roles": [],
+      "options": {
+        "speed_ratio": 0.3333333333333333,
+        "exclude": [
+          "speed",
+          "straightline",
+          "missing",
+          "duplicate"
+        ]
+      },
+      "objective": "O3",
+      "decision_rule": "Exclude a respondent who took less than a third of the median time, gave the same answer to every item of a scale or grid of 4 or more items, left more than 20% of the questions shown unanswered, or sent an earlier respondent's answers again within an hour (the later copy). A failed attention check is reported and excludes no one on its own.",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "quality",
+      "interpretation": "",
+      "citations": []
     }
   ],
   "models": [],
   "render": {
     "welcome": {
-      "title": "Rate each session",
+      "title": "Rate each part of the course",
       "intro_text": "Thank you for taking part. This survey takes a few minutes.",
       "consent_text": "I agree to take part, and for my answers to be used for this study.",
       "consent_required": true,
@@ -142,12 +184,19 @@
       {
         "id": "O2",
         "text": "Compare ratings between in-person and online students."
+      },
+      {
+        "id": "O3",
+        "text": "Screen the answers for speeding, straight-lining, missing answers and repeated submissions, and set aside those the plan excludes."
       }
     ],
     "sampling": {
       "population": "Students enrolled on the course this term",
       "method": "census",
       "planned_n": 60
+    },
+    "preregistration": {
+      "exclusion_rules": "Exclude a respondent who took less than a third of the median time, gave the same answer to every item of a scale or grid of 4 or more items, left more than 20% of the questions shown unanswered, or sent an earlier respondent's answers again within an hour (the later copy). A failed attention check is reported and excludes no one on its own."
     }
   }
 }

@@ -36,5 +36,5 @@ test_that("The same edit without an amendment is refused", {
 test_that("amend_sframe()'s help names the path for screen wording", {
   rd <- sframe_source_text("man/amend_sframe.Rd")
   expect_match(rd, "Wording on the participant's screens", fixed = TRUE)
-  expect_match(rd, "pipeline-tier amendment", fixed = TRUE)
+  expect_match(rd, "correction (\\code{tier = \"pipeline\"})", fixed = TRUE)
 })

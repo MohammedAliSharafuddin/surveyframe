@@ -26,9 +26,10 @@ test_that("the trace table maps each objective to the questions that serve it", 
   expect_identical(s$problem, study_instrument()$study$problem)
   expect_identical(s$objectives$ID, c("O1", "O2", "O3"))
   expect_identical(names(s$trace), c("Objective", "Research questions"))
-  expect_match(s$trace$`Research questions`[2], "RQ2.*RQ3")
+  expect_match(s$trace$`Research questions`[2], "RQ 2.*RQ 3")
   expect_identical(s$trace$`Research questions`[3], "none yet")
-  expect_match(s$unlinked, "RQ4", fixed = TRUE)
+  expect_match(s$unlinked, "RQ 4", fixed = TRUE)
+  expect_false(grepl("rq_|RQ4 \\(", s$unlinked))
   # The demos declare a study, so 1 without it is made here.
   plain <- sframe_demo("likert_scale")$instrument
   plain$study <- NULL
@@ -36,7 +37,7 @@ test_that("the trace table maps each objective to the questions that serve it", 
 })
 
 study_checks <- function(doc) {
-  plan <- substring(doc, regexpr("Analysis Plan</h2>", doc, fixed = TRUE))
+  plan <- substring(doc, regexpr("Study</h2>", doc, fixed = TRUE))
   expect_match(plan, "Event organisers do not know", fixed = TRUE)
   expect_match(plan, "Describe how organised the event felt.", fixed = TRUE)
   expect_match(plan, "Objectives and the research questions that serve them", fixed = TRUE)
@@ -62,7 +63,7 @@ test_that("the built-in report prints the study in its plan section", {
   expect_match(plan, "Objectives and the research questions that serve them", fixed = TRUE)
   expect_match(plan, "none yet", fixed = TRUE)
   expect_lt(regexpr("Event organisers do not know", plan, fixed = TRUE),
-            regexpr("<h3>RQ1:", plan, fixed = TRUE))
+            regexpr("<h3>RQ 1:", plan, fixed = TRUE))
 })
 
 test_that("the Quarto report prints the study in its plan section", {

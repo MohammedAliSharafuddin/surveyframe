@@ -195,8 +195,10 @@ test_that("read_sframe() warns on a log that does not end at the content", {
   j <- jsonlite::fromJSON(path, simplifyVector = FALSE)
   j$amendments[[1]]$new_hash <- strrep("0", 64)
   j$hash$value <- ""
-  j$hash$value <- sframe_hash_payload(j)
-  writeLines(jsonlite::toJSON(j, auto_unbox = TRUE, pretty = TRUE, null = "null"), path)
+  j$hash$value <- sframe_hash_payload(j, parsed = TRUE)
+  # Written in the canonical form the hash is taken over: jsonlite's default
+  # 4 decimals would store a plan option of 1/3 as 0.3333.
+  writeLines(sframe_hash_json(j, parsed = TRUE), path)
   expect_warning(read_sframe(path), "does not end at", class = "sframe_amendment_warning")
   # A log that ends at its content reads with no warning.
   ok <- tempfile(fileext = ".sframe")

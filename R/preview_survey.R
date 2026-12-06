@@ -5,14 +5,15 @@
 #' Preview a survey as a respondent sees it
 #'
 #' Opens an instrument as a respondent would meet it, either as a standalone
-#' page in the browser or on SurveyStudio's preview screen. The preview has
+#' page in the browser or in SurveyStudio's Design, with its canvas in Try it.
+#' The preview has
 #' its collector removed, so trying it is safe: no answer is sent anywhere.
 #'
 #' @param x An `sframe` instrument, or a demo name from [sframe_list_demos()].
 #'   A demo is shown with the standard demo branding, as
 #'   `sframe_demo(name, branded = TRUE)` applies it.
 #' @param where One of `"browser"`, a standalone HTML page written by
-#'   [export_survey()], or `"studio"`, the preview screen of
+#'   [export_survey()], or `"studio"`, Design in Try it in
 #'   [launch_studio()].
 #' @param open Logical. Whether to open the browser. Defaults to
 #'   [interactive()].

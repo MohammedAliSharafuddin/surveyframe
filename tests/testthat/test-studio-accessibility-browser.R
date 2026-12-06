@@ -50,7 +50,9 @@ test_that("Quality counts respondents and rows in words, and no screen shows '(s
   expect_true(ui1_screen(b, "quality"))
   expect_true(ui2_wait(b, "$('#screen-quality').text().indexOf('flagged as too fast') >= 0", 30))
   q <- ui2_js(b, "document.getElementById('screen-quality').innerText")
-  expect_match(q, "\\d+ respondents? \\([0-9.]+%\\) flagged as too fast")
+  # two_group's plan sets no speed cut-off, so the screen says so in words.
+  expect_match(q, paste0("\\d+ respondents? \\([0-9.]+%\\) flagged as too fast|",
+                         "No cut-off is set, so no one is flagged as too fast\\."))
   expect_match(q, "\\d+ duplicate response rows? detected|No duplicate response rows\\.")
   for (screen in sframe_studio_screens()) {
     expect_true(ui1_screen(b, screen), info = screen)
@@ -59,7 +61,7 @@ test_that("Quality counts respondents and rows in words, and no screen shows '(s
   }
 })
 
-test_that("Open Instrument says Schema valid for the two_group demo, from a validation run", {
+test_that("Open Questionnaire says Schema valid for the two_group demo, from a validation run", {
   for (w in uf_widths) {
     b <- ui1_studio("two_group", width = w, height = 900)
     expect_true(ui1_screen(b, "open"))
@@ -69,10 +71,10 @@ test_that("Open Instrument says Schema valid for the two_group demo, from a vali
   }
 })
 
-test_that("with no instrument the sidebar says No instrument open, not a draft needing fixes", {
+test_that("with no instrument the sidebar says No questionnaire open, not a draft needing fixes", {
   b <- ui1_studio("none", width = 1280, height = 900)
-  expect_true(ui2_wait(b, "$('.studio-status').text().indexOf('No instrument open') >= 0", 20))
-  expect_false(grepl("Draft needs fixes|No valid instrument", ui2_js(b, "$('.studio-status').text()")))
+  expect_true(ui2_wait(b, "$('.studio-status').text().indexOf('No questionnaire open') >= 0", 20))
+  expect_false(grepl("Draft needs fixes|No valid questionnaire", ui2_js(b, "$('.studio-status').text()")))
 })
 
 # Each visible button-styled control on a screen: its text, its level by
@@ -91,7 +93,7 @@ uf_buttons_js <- "(function(screen){
   return JSON.stringify(out);
 })('%s')"
 
-test_that("with no instrument, the 9 empty screens offer Open Instrument filled and Design secondary", {
+test_that("with no instrument, the 9 empty screens offer Open Questionnaire filled and Design secondary", {
   empty <- c("collect", "responses", "quality", "dashboard", "reliability",
              "analysis", "export", "references", "amendments")
   for (w in uf_widths) {
@@ -101,7 +103,7 @@ test_that("with no instrument, the 9 empty screens offer Open Instrument filled 
       expect_true(ui2_wait(b, sprintf("$('#screen-%s .next-stage:visible').length > 0", screen), 20), info = screen)
       bt <- jsonlite::fromJSON(ui2_js(b, sprintf(uf_buttons_js, screen)))
       card <- bt[bt$card, ]
-      expect_identical(card$text, c("Open Instrument", "Design"), info = paste(w, screen))
+      expect_identical(card$text, c("Open Questionnaire", "Design"), info = paste(w, screen))
       expect_identical(card$primary, c(TRUE, FALSE), info = paste(w, screen))
       expect_identical(card$filled, c(TRUE, FALSE), info = paste(w, screen))
       expect_true(card$secondary[2], info = paste(w, screen))

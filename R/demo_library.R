@@ -20,7 +20,7 @@ sframe_demo_index <- function() {
   rbind(
     d("first_survey", "analysis", "Design, export, collect, describe",
       "single_choice, numeric, date, text, section_break, text_block",
-      "frequency, descriptives, missing_data, quality"),
+      "frequency, descriptives, t_test_ind"),
     d("likert_scale", "analysis", "A scale and whether it holds together",
       "likert", "scale_descriptives, reliability_alpha, reliability_omega, item_diagnostics"),
     d("matrix_likert", "analysis", "A matrix item and the columns it expands into",
@@ -46,7 +46,7 @@ sframe_demo_index <- function() {
     d("sem_pls", "analysis", "A declared path model, and the syntax it generates",
       "likert", "sem_lavaan_syntax, seminr_syntax, mediation"),
     d("branching", "analysis", "Skip logic, and why a skipped question differs from a missing answer",
-      "single_choice, numeric, text", "frequency, descriptives"),
+      "single_choice, numeric, text", "frequency, descriptives, missing_data"),
     d("open_text", "analysis", "What surveyframe can do with free text",
       "textarea, single_choice",
       "term_freq, ngram_freq, term_context, co_occurrence"),
@@ -68,9 +68,9 @@ sframe_demo_index <- function() {
     d("conversational_branching", "presentation", "One question at a time, with skip logic",
       "as branching", "frequency", "branching"),
     d("instrument_revision", "provenance", "Changing an instrument mid-study, on the record",
-      "as first_survey", "frequency, descriptives, missing_data, quality", "first_survey"),
+      "as first_survey", "frequency, descriptives, t_test_ind", "first_survey"),
     d("verification", "provenance", "Proving a file is the one you think it is",
-      "as first_survey", "frequency, descriptives, missing_data, quality", "first_survey"),
+      "as first_survey", "frequency, descriptives, t_test_ind", "first_survey"),
     d("citing_sources", "provenance", "Citing the sources of a scale and a method where they are used",
       "likert, single_choice", "scale_descriptives, reliability_alpha, t_test_ind")
   )
@@ -81,13 +81,15 @@ sframe_demo_index <- function() {
 # table, so they are listed apart with focus "reference".
 sframe_reference_demo_index <- function() {
   data.frame(
-    name = c("tourism_services", "input_types"),
+    name = c("tourism_services", "input_types", "collected_elsewhere"),
     focus = "reference",
     teaches = c("A realistic multi-scale instrument with 120 responses",
-                "Every input type SurveyBuilder and SurveyStudio support"),
-    fields = c("likert, single_choice, textarea", "every input type"),
+                "Every input type SurveyBuilder and SurveyStudio support",
+                "Data collected elsewhere: 2,800 published responses (psych::bfi), read and analysed"),
+    fields = c("likert, single_choice, textarea", "every input type", "likert, single_choice, numeric"),
     technique = c("34 plan blocks",
-                  "36 plan blocks"),
+                  "36 plan blocks",
+                  "reliability_alpha, reliability_omega, efa_readiness, efa_solution"),
     reuse = NA_character_,
     stringsAsFactors = FALSE)
 }
@@ -103,6 +105,7 @@ sframe_reference_demo_files <- function(name) {
 # Loads a reference dataset the way its old loader did: submitted_at is the
 # submission time, and the input-types responses are read strictly.
 sframe_reference_demo <- function(name) {
+  if (identical(name, "collected_elsewhere")) return(sframe_collected_elsewhere_demo())
   files <- sframe_reference_demo_files(name)
   instrument_path <- system.file("extdata", files[[1]], package = "surveyframe")
   responses_path <- system.file("extdata", files[[2]], package = "surveyframe")
@@ -130,10 +133,11 @@ sframe_reference_demo <- function(name) {
 #' failure points at one method and a reader can hold the whole questionnaire
 #' in view. Use [sframe_demo()] to load one.
 #'
-#' The 25 teaching demos come first. The last 2 rows, with focus
+#' The 25 teaching demos come first. The last 3 rows, with focus
 #' `"reference"`, are larger datasets: `"tourism_services"`, a realistic
-#' multi-scale instrument, and `"input_types"`, which uses every input type
-#' SurveyBuilder and SurveyStudio support.
+#' multi-scale instrument, `"input_types"`, which uses every input type
+#' SurveyBuilder and SurveyStudio support, and `"collected_elsewhere"`, which
+#' reads 2,800 published responses from `psych::bfi`.
 #'
 #' @return A data frame of class `sframe_demo_list` with 1 row per demo: its
 #'   `name`, whether its `focus` is analysis, presentation, provenance or
@@ -190,10 +194,11 @@ sframe_demo_dir <- function() {
 #' Load one bundled demo
 #'
 #' One of the 25 demos in the teaching library: 19 analysis examples, 3
-#' presentation examples and 3 provenance examples. Or 1 of the 2 reference
-#' datasets: `"tourism_services"`, a realistic multi-scale instrument, and
+#' presentation examples and 3 provenance examples. Or 1 of the 3 reference
+#' datasets: `"tourism_services"`, a realistic multi-scale instrument,
 #' `"input_types"`, which uses every input type SurveyBuilder and
-#' SurveyStudio support in a single instrument.
+#' SurveyStudio support in a single instrument, and `"collected_elsewhere"`,
+#' which reads 2,800 published responses from `psych::bfi`.
 #'
 #' @param name Character. A demo name, as listed by [sframe_list_demos()].
 #' @param branded Logical. When `TRUE`, the instrument comes back with the
@@ -214,19 +219,23 @@ sframe_demo_dir <- function() {
 #'   The codebook carries variable and value labels, so the data means
 #'   something outside R. The results table is what surveyframe reports for
 #'   this demo, which is the reference to compare against when you run the
-#'   same data through another package. The 2 reference datasets omit
+#'   same data through another package. The 3 reference datasets omit
 #'   codebook or results table, so those 2 paths are `NA`.
 #' @section How the demos may be used:
-#' The demos' responses are simulated. Each
-#' respondent id starts with `DEMO-`, and a `data_status` column says
+#' The responses of the 25 teaching demos and of `"tourism_services"` and
+#' `"input_types"` are simulated. Each respondent id starts with `DEMO-`, and
+#' a `data_status` column says
 #' "Demonstration data, not collected from participants". Every output made
 #' from data that carries it says so too: each APA sentence from
 #' [run_analysis_plan()] ends with "(demonstration data)", and a report's
 #' title, its opening line and each table and figure title carry the same,
-#' also after the data is copied into another project. Use the demos to
-#' learn, teach and test a method or an instrument. Presenting their results
-#' as findings, or editing the data to hide where it came from, is
-#' fabrication. The stamp makes a copied output visible to a reader.
+#' also after the data is copied into another project. The demos are made
+#' for learning, teaching and testing a method or an instrument, and for
+#' comparing surveyframe with another package on the same data. Their
+#' results describe simulated respondents, so they are not findings about
+#' anyone. The stamp keeps that clear to every reader of a copied output.
+#' `"collected_elsewhere"` holds 2,800 published responses from
+#' `psych::bfi`, so its ids, its data and its outputs carry no such stamp.
 #'
 #' @export
 #' @seealso [sframe_list_demos()], [export_responses()]
@@ -278,8 +287,15 @@ sframe_demo <- function(name, branded = FALSE, preview = interactive()) {
                          check.names = FALSE)
   # A demo's columns that are not questions, such as a design weight.
   extra_meta <- intersect(c("data_status", "survey_weight"), names(raw))
-  responses <- read_responses(raw, instrument, respondent_id = "respondent_id",
-                              meta_cols = c("started_at", "submitted_at", extra_meta))
+  # Some demos carry a value the instrument does not accept, on purpose,
+  # so the intake check has something to show. The default read keeps the
+  # value and names it in attr(responses, "sframe_problems").
+  # The warning naming them is left out here: the demo's data quality
+  # section and the Check screen show the same table.
+  responses <- withCallingHandlers(
+    read_responses(raw, instrument, respondent_id = "respondent_id",
+                   meta_cols = c("started_at", "submitted_at", extra_meta)),
+    sframe_problems_warning = function(w) invokeRestart("muffleWarning"))
   sframe_demo_preview(sframe_demo_object(list(
     instrument = instrument, responses = responses,
     instrument_path = instrument_path, responses_path = responses_path,
@@ -369,12 +385,17 @@ print.sframe_demo <- function(x, ...) {
     "Take the tour: demo(\"tour\", package = \"surveyframe\")"
   )
   is_ref <- name %in% sframe_reference_demo_index()$name
-  cmd <- c(if (length(plan)) "run_analysis_plan(d$responses, d$instrument)",
+  screens <- any(vapply(plan, function(b) identical(tryCatch(sframe_analysis_method(b),
+                                                           error = function(e) ""), "quality") &&
+                                  length(b$options$exclude %||% NULL) > 0, logical(1)))
+  cmd <- c(if (screens) "sframe_plan_quality(d$responses, d$instrument)",
+           if (length(plan)) "run_analysis_plan(d$responses, d$instrument)",
            paste0("launch_studio(demo = ", q, ")"),
            paste0("preview_survey(", q, ")"),
            if (!is_ref) paste0("sframe_demo_qmd(", q, ")"),
            "d$instrument", "d$responses")
-  note <- c(if (length(plan)) "run the planned analyses",
+  note <- c(if (screens) "who was flagged, and whom the plan excludes",
+            if (length(plan)) "run the planned analyses",
             "open it in SurveyStudio", "the respondent view",
             if (!is_ref) "the whole study as a notebook",
             "the instrument", "the data")
@@ -519,9 +540,23 @@ print.sframe_branding <- function(x, ...) {
 #' labels at 120 bytes for SPSS and 80 characters for Stata. Everything else
 #' keeps its full label. One message lists each change as old -> new.
 #'
-#' @return The path, invisibly. When any name or label was changed, the path
+#' @section Values outside the codebook:
+#' A value the instrument does not accept, such as a code its choice set
+#' does not declare or a number outside an item's limits (see
+#' [sframe_response_problems()]), is written as missing, as every analysis
+#' treats it, so the column keeps its value labels. The message lists each
+#' such value, and `attr(path, "renamed")` holds it with `kind = "value"`.
+#'
+#' @section Text answers:
+#' Open-ended answers are written as they are, in UTF-8, with line breaks,
+#' quotes, non-Latin scripts and long answers kept. Both files read back
+#' with `haven::read_sav()` or `haven::read_dta()`, and then
+#' [read_responses()], as written, with one exception: SPSS pads text to a
+#' fixed width, so a `.sav` loses the spaces at the end of an answer.
+#'
+#' @return The path, invisibly. When any name, label or value was changed, the path
 #'   carries an attribute `"renamed"`, a data frame with the columns `kind`
-#'   (`"name"`, `"variable label"` or `"value label"`), `column`, `old` and
+#'   (`"name"`, `"variable label"`, `"value label"` or `"value"`), `column`, `old` and
 #'   `new`. An unchanged file returns silently with an empty attribute.
 #' @export
 #' @seealso [sframe_demo()], [read_responses()]
@@ -581,6 +616,25 @@ export_responses <- function(data, instrument, path) {
     }
     haven::labelled(as.character(x), stats::setNames(as.character(vals), labs))
   }
+  # A value the codebook does not accept is written as missing, by the rule
+  # every analysis uses (sframe_clean_column()), and named in the message.
+  # A column holding 1 such code ("hybrid" in a set of in_person and
+  # online) was written as unlabelled text, with no word.
+  rules <- sframe_column_rules(instrument)
+  value_changes <- list()
+  for (cn in intersect(names(rules), names(data))) {
+    before <- data[[cn]]
+    kinds <- sframe_value_problems(if (is.character(before)) trimws(before) else before, rules[[cn]])
+    cleaned <- sframe_clean_column(before, cn, rule = rules[[cn]])
+    attr(cleaned, "n_invalid") <- NULL
+    for (val in unique(as.character(before[!is.na(kinds)]))) {
+      k <- kinds[!is.na(kinds) & as.character(before) == val][1]
+      value_changes[[length(value_changes) + 1]] <- data.frame(
+        kind = "value", column = cn, old = paste0("\"", val, "\""),
+        new = paste0("missing (", .sframe_problem_kinds[[k]], ")"), stringsAsFactors = FALSE)
+    }
+    data[[cn]] <- cleaned
+  }
   for (item in instrument$items) {
     if (item$type %in% c("section_break", "text_block")) next
     set <- if (!is.null(item$choice_set)) lookup[[item$choice_set]] else NULL
@@ -615,6 +669,7 @@ export_responses <- function(data, instrument, path) {
 
   fit <- sframe_fit_labelled(data, ext)
   data <- fit$data
+  if (length(value_changes)) fit$changes <- rbind(do.call(rbind, value_changes), fit$changes)
   if (identical(ext, "sav")) haven::write_sav(data, path)
   else haven::write_dta(data, path)
   if (nrow(fit$changes)) {
@@ -704,7 +759,7 @@ sframe_labelled_message <- function(changes, ext) {
   fmt <- if (identical(ext, "dta")) "Stata" else "SPSS"
   paste0(
     "export_responses() changed ", nrow(changes), " item",
-    if (nrow(changes) == 1L) "" else "s", " to fit ", fmt, " (old -> new):\n",
+    if (nrow(changes) == 1L) "" else "s", " in writing the ", fmt, " file (old -> new):\n",
     paste0("  ", changes$kind, " (", changes$column, "): ", changes$old,
            " -> ", changes$new, collapse = "\n"),
     "\nThe full table is in attr(path, \"renamed\")."
@@ -764,6 +819,10 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
   demo_title <- gsub("\"", "\\\"", demo_title, fixed = TRUE)
   txt <- gsub("{{DEMO_TITLE}}", demo_title, txt, fixed = TRUE)
   txt <- gsub("{{DEMO_TEACHES}}", row$teaches, txt, fixed = TRUE)
+  bib_name <- paste0(name, "_references.json")
+  txt <- gsub("{{BIB_FILE}}", bib_name, txt, fixed = TRUE)
+  demo_instrument <- sframe_demo(name, preview = FALSE)$instrument
+  txt <- gsub("{{NOCITE}}", sframe_notebook_nocite(demo_instrument), txt, fixed = TRUE)
 
   if (!dir.exists(dir)) dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   dest <- file.path(dir, paste0(name, ".qmd"))
@@ -773,6 +832,7 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
       class = "sframe_error")
   }
   writeLines(txt, dest)
+  sframe_notebook_bibliography(demo_instrument, file.path(dir, bib_name))
   message(sframe_path_line("Notebook written", dest))
   invisible(dest)
 }
@@ -784,7 +844,10 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
 #' runnable Quarto notebook for any instrument, using its own responses. It
 #' exposes the complete ordered plan, screening, run status, detailed results,
 #' plots and reports. The notebook reads the instrument and its responses back from 2 companion
-#' files written alongside it, so all 3 files must stay together.
+#' files written alongside it, and lists its references from a third, so all
+#' 4 files must stay together. Word is its first format, so Render in RStudio
+#' gives a Word document, and it prints the study's problem and objectives
+#' and ends with References citing surveyframe and R.
 #'
 #' @param instrument An `sframe` object.
 #' @param data A `data.frame` of responses, read by [read_responses()] when
@@ -796,7 +859,7 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
 #' @param overwrite Logical. Whether to overwrite existing files of the same
 #'   name. Defaults to `FALSE`.
 #'
-#' @return A list with `qmd`, `sframe` and `csv` paths, invisibly.
+#' @return A list with `qmd`, `sframe`, `csv` and `references` paths, invisibly.
 #' @export
 #' @seealso [sframe_demo_qmd()], [write_sframe()], [read_responses()]
 #' @examples
@@ -865,18 +928,23 @@ sframe_analysis_qmd <- function(instrument, data, dir = ".", basename = NULL,
   txt <- gsub("{{TITLE}}", yaml_title, txt, fixed = TRUE)
   txt <- gsub("{{SFRAME_FILE}}", paste0(slug, ".sframe"), txt, fixed = TRUE)
   txt <- gsub("{{CSV_FILE}}", paste0(slug, "_responses.csv"), txt, fixed = TRUE)
+  bib_path <- file.path(dir, paste0(slug, "_references.json"))
+  txt <- gsub("{{BIB_FILE}}", paste0(slug, "_references.json"), txt, fixed = TRUE)
+  txt <- gsub("{{NOCITE}}", sframe_notebook_nocite(instrument), txt, fixed = TRUE)
   writeLines(txt, qmd_path)
+  sframe_notebook_bibliography(instrument, bib_path)
 
   message(
     sframe_path_line("Notebook written", qmd_path), "\n",
-    "Instrument and responses written alongside it: ",
-    paste0(slug, ".sframe"), ", ", paste0(slug, "_responses.csv"), "\n",
-    "Keep all 3 files together, then open and render the notebook."
+    "Instrument, responses and references written alongside it: ",
+    paste0(slug, ".sframe"), ", ", paste0(slug, "_responses.csv"), ", ",
+    paste0(slug, "_references.json"), "\n",
+    "Keep all 4 files together, then open and render the notebook."
   )
-  invisible(list(qmd = qmd_path, sframe = sframe_path, csv = csv_path))
+  invisible(list(qmd = qmd_path, sframe = sframe_path, csv = csv_path, references = bib_path))
 }
 
-# The analysis methods sframe_run_one_block() actually dispatches on, read out
+# The analysis methods sframe_run_one_block_core() actually dispatches on, read out
 # of the function itself rather than transcribed into a list beside it.
 #
 # A hand-maintained list shares the blind spot of the code it claims to
@@ -905,7 +973,7 @@ sframe_dispatch_methods <- function() {
       }
     }
   }
-  walk(body(sframe_run_one_block))
+  walk(body(sframe_run_one_block_core))
   setdiff(unique(found), c("error", ""))
 }
 
@@ -923,7 +991,7 @@ sframe_demo_results_table <- function(res) {
     if (!is.null(b$apa) && nzchar(b$apa)) {
       out[[length(out) + 1L]] <- data.frame(
         block = blk, method = meth, quantity = "apa",
-        value = b$apa, stringsAsFactors = FALSE)
+        value = sframe_apa_plain(b$apa), stringsAsFactors = FALSE)
     }
     tb <- b$table
     # A descriptives block shows display headings, and the snapshot keeps the
@@ -962,4 +1030,50 @@ sframe_demo_results_table <- function(res) {
     do.call(rbind, out)
   })
   do.call(rbind, rows)
+}
+
+
+# The references a notebook lists at its end, as CSL-JSON beside it: the
+# instrument's own, and surveyframe and R, which the notebook cites.
+sframe_notebook_bibliography <- function(instrument, path) {
+  # surveyframe and R, and every method reference a result may cite. Only
+  # those cited, and those nocite names, are listed.
+  keys <- unique(c("surveyframe", "r_core", names(.sframe_citation_csl)))
+  extra <- Filter(Negate(is.null), lapply(keys, sframe_builtin_reference))
+  sframe_bibliography(instrument, extra = extra, file = path)
+}
+
+# The references a notebook lists without citing them: surveyframe, R and
+# the instrument's own.
+sframe_notebook_nocite <- function(instrument) {
+  ids <- vapply(instrument$references %||% list(), function(r) as.character(r$id %||% ""), character(1))
+  paste0("@", unique(c("surveyframe", "r_core", ids[nzchar(ids)])), collapse = ", ")
+}
+
+
+# The data collected elsewhere demo: the IPIP Big Five instrument, with the
+# responses of psych::bfi (Revelle) read through read_responses() as a
+# researcher reads any export. The responses are loaded from psych, so none
+# ship with surveyframe. psych is in Suggests. Its age question declares no
+# accepted range: the published ages run from 3 to 86, and a limit would flag
+# respondents the dataset reports as they are.
+sframe_collected_elsewhere_demo <- function() {
+  if (!requireNamespace("psych", quietly = TRUE)) {
+    rlang::abort(paste0("The 'collected_elsewhere' demo reads its responses from the psych ",
+                        "package's bfi data. Install psych with install.packages(\"psych\")."),
+                 class = "sframe_error")
+  }
+  instrument_path <- system.file("extdata", "collected_elsewhere.sframe", package = "surveyframe")
+  if (!nzchar(instrument_path)) {
+    rlang::abort("Bundled demo 'collected_elsewhere' not found. Please reinstall surveyframe.",
+                 class = "sframe_error")
+  }
+  instrument <- read_sframe(instrument_path)
+  bfi <- psych::bfi
+  raw <- data.frame(respondent_id = rownames(bfi), as.data.frame(bfi), check.names = FALSE,
+                    stringsAsFactors = FALSE)
+  responses <- read_responses(raw, instrument, respondent_id = "respondent_id")
+  list(instrument = instrument, responses = responses,
+       instrument_path = instrument_path, responses_path = NA_character_,
+       codebook_path = NA_character_, results_path = NA_character_)
 }

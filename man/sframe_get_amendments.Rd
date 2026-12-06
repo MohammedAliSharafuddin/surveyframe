@@ -17,7 +17,7 @@ string). Zero rows if the instrument has no recorded amendments.
 Export with \code{write.csv()} for an external audit trail.
 }
 \description{
-Returns the disclosed-amendment history recorded by \code{\link[=amend_sframe]{amend_sframe()}} as a
+Returns the amendment history recorded by \code{\link[=amend_sframe]{amend_sframe()}} as a
 data frame, one row per amendment in the order they were recorded.
 }
 \examples{

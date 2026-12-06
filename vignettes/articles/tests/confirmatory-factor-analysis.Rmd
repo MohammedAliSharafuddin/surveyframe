@@ -1,0 +1,61 @@
+---
+title: "CFA syntax"
+description: "When to use the CFA syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / CFA syntax
+
+**When do I use the CFA syntax?** Use the CFA syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → No → CFA syntax.
+
+## Is it the right test?
+
+Check the path on the [chart for measure a construct](../docs/methods/choose-a-method.html).
+Alternatives on the same branch: [CB-SEM syntax](structural-equation-modelling.html), [PLS-SEM syntax](pls-sem.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the CFA syntax planned.](../../docs/methods/cfa_lavaan_syntax.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ4",
+  research_question = "What CFA syntax does the measurement model generate?",
+  method = "cfa_lavaan_syntax",
+  roles = list(model = "m3")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for cfa lavaan syntax. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `sem_pls` demo, in APA 7 style:
+
+> CFA lavaan syntax generated. (demonstration data)
+
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the CFA syntax?</h3>
+
+In APA 7 style, for example: CFA lavaan syntax generated.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the CFA syntax?","acceptedAnswer":{"@type":"Answer","text":"Use the CFA syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → No → CFA syntax."}},{"@type":"Question","name":"How do I report the CFA syntax?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: CFA lavaan syntax generated."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"CFA syntax","about":"Use the CFA syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → No → CFA syntax.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

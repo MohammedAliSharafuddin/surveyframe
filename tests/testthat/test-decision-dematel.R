@@ -143,16 +143,16 @@ test_that("a collected influence item runs end to end", {
   expect_equal(sort(res$criteria), sort(crits))
 
   expect_true(is.data.frame(res$table))
-  expect_equal(names(res$table), c("Criterion", "D", "R", "Prominence",
-                                   "Relation", "Role"))
+  expect_equal(names(res$table), c("Criterion", "D", "R", "D + R",
+                                   "D \u2212 R", "Role"))
   expect_equal(nrow(res$table), 4)
   expect_true(all(res$table$Role %in% c("cause", "effect")))
   # Sorted by prominence, descending.
-  expect_equal(res$table$Prominence, sort(res$table$Prominence,
+  expect_equal(res$table[["D + R"]], sort(res$table[["D + R"]],
                                           decreasing = TRUE))
   expect_match(res$apa, "DEMATEL classified 4 criteria")
   expect_true(nzchar(res$prompt))
-  expect_true(any(grepl("judgements of 2 respondents via", res$notes)))
+  expect_true(any(grepl("judgements of 2 respondents to the question", res$notes)))
 })
 
 test_that("a researcher-supplied matrix takes precedence over a collected item", {
@@ -214,8 +214,8 @@ test_that("the influence plot draws a point per criterion with cause/effect colo
   p <- sframe_plot_dematel_influence(res)
   expect_s3_class(p, "ggplot")
   expect_equal(p$labels$x, "Prominence (D + R)")
-  expect_equal(p$labels$y, "Relation (D - R)")
-  expect_equal(p$labels$title, "DEMATEL influence map")
+  expect_equal(p$labels$y, "Relation (D \u2212 R)")
+  expect_null(p$labels$title)
   expect_equal(nrow(p$data), 4)
 })
 

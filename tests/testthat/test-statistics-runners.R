@@ -159,9 +159,9 @@ test_that("Rendered p values keep their precision", {
   out <- render_results(res, instr, output_file = tempfile(fileext = ".html"))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 
-  expect_match(html, "<td>.004</td>", fixed = TRUE)
-  expect_match(html, "<td>.044</td>", fixed = TRUE)
-  expect_match(html, "<td>&lt;.001</td>", fixed = TRUE)
+  expect_match(html, "<td class=\"num\">.004</td>", fixed = TRUE)
+  expect_match(html, "<td class=\"num\">.044</td>", fixed = TRUE)
+  expect_match(html, "<td class=\"num\">&lt;.001</td>", fixed = TRUE)
   expect_false(grepl("<td>0</td>", html, fixed = TRUE))
 })
 
@@ -182,7 +182,8 @@ test_that("render_results() puts each value in its own table cell", {
   out <- render_results(res, instr, output_file = tempfile(fileext = ".html"))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 
-  expect_match(html, "<th>Level</th><th><em>n</em></th>", fixed = TRUE)
-  expect_match(html, "<tr><td>a</td><td>9</td></tr>", fixed = TRUE)
-  expect_match(html, "<tr><td>b</td><td>12</td></tr>", fixed = TRUE)
+  # A column of numbers is set flush right (class num), the words flush left.
+  expect_match(html, "<th>Level</th><th class=\"num\"><em>n</em></th>", fixed = TRUE)
+  expect_match(html, "<tr><td>a</td><td class=\"num\">9</td></tr>", fixed = TRUE)
+  expect_match(html, "<tr><td>b</td><td class=\"num\">12</td></tr>", fixed = TRUE)
 })

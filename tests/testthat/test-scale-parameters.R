@@ -95,7 +95,9 @@ test_that("A factor of numeric labels is scored on its labels", {
 
 test_that("A factor of text labels is an error, never level positions", {
   ins <- sframe_instrument(title = "Nominal", components = list(
-    sframe_item("x", "X", "text", scale_id = "s"),
+    # A numeric item: a text item is refused as a scale item (V-01). The
+    # factor of labels below is what this test is about.
+    sframe_item("x", "X", "numeric", scale_id = "s"),
     sframe_item("y", "Y", "numeric", scale_id = "s"),
     sframe_scale("s", "S", items = c("x", "y"))
   ))

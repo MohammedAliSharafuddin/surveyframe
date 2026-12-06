@@ -126,10 +126,10 @@ custom <- list(
   launch_studio_demo = c(
     "screen = \"preview\", port = NULL, host = \"127.0.0.1\", launch.browser = TRUE",
     paste(
-      "launch_studio(demo = \"input_types\", screen = screen, port = port,",
+      "launch_studio(demo = \"first_survey\", screen = screen, port = port,",
       "                host = host, launch.browser = launch.browser)",
       sep = "\n"),
-    "launch_studio(demo = \"input_types\")"
+    "launch_studio(demo = \"first_survey\")"
   ),
   # preview_survey() takes an instrument or a demo name, and has no default.
   preview_demo = c(
@@ -145,7 +145,7 @@ custom <- list(
 # code appended after the generated wrappers.
 whole_rows <- c(
   "#' | `launch_dashboard()` | [launch_studio()] with `screen = \"dashboard\"` |",
-  "#' | `launch_dashboard_demo()` | [launch_studio()] with `demo = \"input_types\"` and `screen = \"dashboard\"` |"
+  "#' | `launch_dashboard_demo()` | [launch_studio()] with `demo = \"first_survey\"` and `screen = \"dashboard\"` |"
 )
 whole_code <- c(
   "#' @rdname superseded",
@@ -156,7 +156,7 @@ whole_code <- c(
   "    rlang::abort(",
   "      paste0(",
   "        \"launch_dashboard() needs an instrument to display. Pass one (with \",",
-  "        \"responses) from R, use launch_studio(demo = \\\"input_types\\\", \",",
+  "        \"responses) from R, use launch_studio(demo = \\\"first_survey\\\", \",",
   "        \"screen = \\\"dashboard\\\") for the bundled demo, or use launch_studio() \",",
   "        \"to open and upload data interactively.\"",
   "      ),",
@@ -177,8 +177,8 @@ whole_code <- c(
   "#' @rdname superseded",
   "#' @export",
   "launch_dashboard_demo <- function(port = NULL, host = \"127.0.0.1\", launch.browser = TRUE) {",
-  "  sframe_superseded(\"launch_dashboard_demo()\", \"launch_studio(demo = \\\"input_types\\\", screen = \\\"dashboard\\\")\")",
-  "  launch_studio(demo = \"input_types\", screen = \"dashboard\", port = port,",
+  "  sframe_superseded(\"launch_dashboard_demo()\", \"launch_studio(demo = \\\"first_survey\\\", screen = \\\"dashboard\\\")\")",
+  "  launch_studio(demo = \"first_survey\", screen = \"dashboard\", port = port,",
   "                host = host, launch.browser = launch.browser)",
   "}"
 )
@@ -191,8 +191,8 @@ calls <- c(
   "sframe_input_types_demo_data\\(\\)" = "sframe_demo(\"input_types\")",
   "launch_builder_demo\\(\\)" = "launch_builder(demo = \"input_types\")",
   "launch_builder_demo\\(" = "launch_builder(demo = \"input_types\", ",
-  "launch_studio_demo\\(\\)" = "launch_studio(demo = \"input_types\", screen = \"preview\")",
-  "launch_studio_demo\\(" = "launch_studio(demo = \"input_types\", ",
+  "launch_studio_demo\\(\\)" = "launch_studio(demo = \"first_survey\", screen = \"preview\")",
+  "launch_studio_demo\\(" = "launch_studio(demo = \"first_survey\", ",
   "preview_demo\\(\\)" = "preview_survey(\"two_group\")"
 )
 

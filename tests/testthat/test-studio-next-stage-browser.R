@@ -2,15 +2,16 @@
 #
 # Every SurveyStudio screen that has nothing to show yet names the next
 # stage and links to it. With no instrument, each screen past
-# Design and Open Instrument points to those 2. With an instrument and no
+# Design and Open Questionnaire points to those 2. With an instrument and no
 # responses, the screens that need responses point to Collect and
 # Responses. Driven in a real Chrome against the build under test.
 
 test_that("the screens list has the Design and Collect stages in order", {
   screens <- sframe_studio_screens()
   expect_true(all(c("design", "collect") %in% screens))
-  expect_lt(match("design", screens), match("preview", screens))
-  expect_lt(match("preview", screens), match("collect", screens))
+  expect_lt(match("design", screens), match("collect", screens))
+  # "preview" opens Design in Try it (owner review S-02), so it is no screen.
+  expect_false("preview" %in% screens)
   expect_lt(match("collect", screens), match("responses", screens))
 })
 
@@ -60,7 +61,7 @@ skip_without_next_stage_browser <- function() {
   skip_if(length(chrome) != 1L || is.na(chrome) || !nzchar(chrome), "Chrome not found")
 }
 
-test_that("with no instrument every later screen names Design and Open Instrument", {
+test_that("with no instrument every later screen names Design and Open Questionnaire", {
   skip_without_next_stage_browser()
   # The child loads the build under test with library(), never load_all().
   s <- next_stage_session(function(port) {
@@ -70,7 +71,9 @@ test_that("with no instrument every later screen names Design and Open Instrumen
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
-  for (screen in setdiff(sframe_studio_screens(), c("design", "open"))) {
+  # "preview" opens Design in Try it (owner review S-02), so it has no
+  # screen of its own.
+  for (screen in setdiff(sframe_studio_screens(), c("design", "open", "preview"))) {
     expect_setequal(s$links(screen), c("design", "open"))
   }
   # A link goes to its stage.

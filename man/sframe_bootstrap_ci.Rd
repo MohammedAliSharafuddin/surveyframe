@@ -7,7 +7,7 @@
 sframe_bootstrap_ci(
   x,
   FUN = stats::median,
-  R = 2000,
+  R = 5000,
   conf.level = 0.95,
   seed = NULL
 )
@@ -18,7 +18,7 @@ sframe_bootstrap_ci(
 \item{FUN}{A function of one vector returning a single number. Defaults
 to \code{\link[stats:median]{stats::median()}}.}
 
-\item{R}{Integer. Number of bootstrap resamples. Defaults to 2000.}
+\item{R}{Integer. Number of bootstrap resamples. Defaults to 5000, the count surveyframe uses for every bootstrap.}
 
 \item{conf.level}{Confidence level. Defaults to 0.95.}
 

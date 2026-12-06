@@ -55,9 +55,9 @@ test_that("table cells: p by its rules, bounded values without a zero, blanks fo
 
 test_that("every report engine shows a p of .004 as .004", {
   tbl <- data.frame(term = "x", t = 3.1, p = 0.004)
-  expect_match(surveyframe:::.render_report_table(tbl, "T"), "<td>.004</td>", fixed = TRUE)
-  tpl <- readLines(system.file("templates", "report.qmd", package = "surveyframe"))
-  kables <- grep("kable\\(.*(r\\$table|sup\\$table)", tpl, value = TRUE)
+  expect_match(surveyframe:::.render_report_table(tbl, "T"), "<td class=\"num\">.004</td>", fixed = TRUE)
+  tpl <- strsplit(report_template_text(), "\n")[[1]]
+  kables <- grep("kable\\(.*(r\\$table|sup\\$table|r\\[\\[\"table\"\\]\\])", tpl, value = TRUE)
   expect_true(length(kables) >= 2)
   expect_true(all(grepl("sframe_apa_cells(", kables, fixed = TRUE)))
 })
@@ -108,9 +108,9 @@ test_that("table headings set symbols as APA 7 does and read as words", {
       "<em>SE</em>", "Items"))
   expect_identical(sframe_apa_headings("a<b"), "A&lt;b")
   html <- surveyframe:::.render_report_table(data.frame(t = 2, p = .5, missing_prop = .25), "T")
-  expect_match(html, "<th scope=\"col\"><em>p</em></th>", fixed = TRUE)
+  expect_match(html, "<th scope=\"col\" class=\"num\"><em>p</em></th>", fixed = TRUE)
   expect_no_match(html, ">P<", fixed = TRUE)
-  expect_match(html, "<td>.25</td>", fixed = TRUE)
+  expect_match(html, "<td class=\"num\">.25</td>", fixed = TRUE)
 })
 
 test_that("result text and notes count with real plurals, never (s)", {
@@ -153,7 +153,7 @@ test_that("tables and figures are numbered in order with titles and alt text", {
   nums <- as.integer(sub(".*Table ([0-9]+).*", "\\1",
     regmatches(doc, gregexpr("<strong>Table [0-9]+</strong>", doc))[[1]]))
   expect_identical(nums, seq_len(n_tab))
-  expect_match(doc, "<em>RQ1: Is a related to b?</em>", fixed = TRUE)
+  expect_match(doc, "<em>RQ 1: Is a related to b?</em>", fixed = TRUE)
   if (requireNamespace("ggplot2", quietly = TRUE)) {
     expect_match(doc, "<strong>Figure 1</strong>", fixed = TRUE)
     expect_match(doc, "<figure class=\"sf-figure\">", fixed = TRUE)
@@ -205,7 +205,7 @@ test_that("the Quarto report numbers its tables and figures as the built-in one 
     family = "relationship", method = "correlation_pearson",
     roles = list(x = "a", y = "b")))
   out <- tempfile(fileext = ".html")
-  res <- render_report(instr, data = d, output_file = out, open = FALSE)
+  res <- render_report(instr, data = d, output_file = out, sections = "full", open = FALSE)
   doc <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_match(doc, "Rendering engine:</strong> Quarto", fixed = TRUE)
   tabs <- regmatches(doc, gregexpr("<strong>Table [0-9]+</strong>", doc))[[1]]
@@ -213,12 +213,12 @@ test_that("the Quarto report numbers its tables and figures as the built-in one 
   expect_identical(as.integer(gsub("\\D", "", tabs)), seq_along(tabs))
   expect_match(doc, "<em>Survey items</em>", fixed = TRUE)
   expect_match(doc, "<em>Descriptive statistics: centre and spread</em>", fixed = TRUE)
-  expect_match(doc, "<em>RQ1: Is a related to b?</em>", fixed = TRUE)
+  expect_match(doc, "<em>RQ 1: Is a related to b?</em>", fixed = TRUE)
   figs <- regmatches(doc, gregexpr("<strong>Figure [0-9]+</strong>", doc))[[1]]
   expect_true(length(figs) >= 2)
   expect_identical(as.integer(gsub("\\D", "", figs)), seq_along(figs))
-  expect_match(doc, "<em>Distribution of A</em>", fixed = TRUE)
-  expect_match(doc, "alt=\"Chart of the result for RQ1: Is a related to b?\"", fixed = TRUE)
+  expect_match(doc, "<em>Answers to: A</em>", fixed = TRUE)
+  expect_match(doc, "alt=\"Chart of the result for RQ 1: Is a related to b?\"", fixed = TRUE)
   # Every image carries alt text.
   imgs <- regmatches(doc, gregexpr("<img [^>]*>", doc))[[1]]
   expect_true(length(imgs) >= 2)
@@ -228,7 +228,7 @@ test_that("the Quarto report numbers its tables and figures as the built-in one 
   # engine, so no 2 tables share a title.
   lk <- sframe_demo("likert_scale")
   out2 <- tempfile(fileext = ".html")
-  render_report(lk$instrument, data = lk$responses, output_file = out2, open = FALSE)
+  render_report(lk$instrument, data = lk$responses, output_file = out2, sections = "full", open = FALSE)
   doc2 <- paste(readLines(out2, warn = FALSE), collapse = "\n")
   titles <- regmatches(doc2, gregexpr("<strong>Table [0-9]+</strong><br><em>[^<]*", doc2))[[1]]
   titles <- sub(".*<em>", "", titles)

@@ -64,6 +64,9 @@ test_that("the Collect screen downloads the survey and its collector", {
   survey <- fetch("collect_survey_dl")
   expect_match(survey, "<!doctype html>", ignore.case = TRUE)
   expect_match(survey, endpoint, fixed = TRUE)
+  # The survey keeps a failed send and retries it on the next open, as one
+  # exported from R does (the outbox from ad9655b).
+  expect_match(survey, "outbox", fixed = TRUE)
   survey_disposition <- js("fetch($('#collect_survey_dl').attr('href')).then(function(r) { return r.headers.get('content-disposition'); })")
   expect_match(survey_disposition, "filename=.+[.]html", perl = TRUE)
 

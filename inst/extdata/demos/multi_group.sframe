@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "89ee1adcc8d494049485dd766bbc1049e160d60dec9f295c74fa50158e5e7ce4",
+    "value": "868a7258c2dd8a03e24f7957a816f2c43c8b9b96a854e5b18adbc80f9cd91096",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -37,14 +37,18 @@
       "label": "How old are you?",
       "type": "numeric",
       "required": false,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 18,
+      "slider_max": 99
     },
     {
       "id": "sessions_attended",
       "label": "How many sessions did you attend?",
       "type": "numeric",
       "required": true,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 0,
+      "slider_max": 20
     }
   ],
   "choices": [
@@ -147,7 +151,7 @@
         "covariates": "age",
         "outcome": "sessions_attended"
       },
-      "objective": "O2",
+      "objective": "O3",
       "hypotheses": {
         "null": "Adjusted for age, mean sessions attended are equal across roles.",
         "alternative": "Adjusted for age, mean sessions attended differ for at least 1 role."
@@ -176,7 +180,7 @@
     }
   },
   "study": {
-    "problem": "Organisers suspect delegates, speakers and exhibitors engage differently, and need to know whether that holds once format and age are taken into account.",
+    "problem": "Organisers suspect students, practitioners and academics engage differently, and need to know whether that holds once format and age are taken into account.",
     "objectives": [
       {
         "id": "O1",
@@ -184,7 +188,11 @@
       },
       {
         "id": "O2",
-        "text": "Test whether format and age change that comparison."
+        "text": "Test whether role and format together affect sessions attended."
+      },
+      {
+        "id": "O3",
+        "text": "Test whether the role difference holds once age is adjusted for."
       }
     ],
     "sampling": {

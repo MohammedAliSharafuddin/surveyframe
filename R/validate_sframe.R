@@ -135,6 +135,7 @@ sframe_field_shape_problems <- function(instrument) {
     keep(sframe_scalar_problem(instrument$meta$version,
                                "The instrument version"))
   }
+  keep(sframe_author_problems(instrument$meta$authors))
   out
 }
 
@@ -262,6 +263,31 @@ sframe_plan_block_problems <- function(plan, known_methods) {
                     ". A significance level is 1 number between 0 and 1, such as 0.05."))
       }
     }
+    # A direction is declared only where the method can test one.
+    alt <- if (is.list(block$options)) block$options[["alternative"]]  # exact: options$alternatives exists
+    if (!is.null(alt)) {
+      if (!(is.character(alt) && length(alt) == 1 && alt %in% c("two.sided", "greater", "less"))) {
+        keep(paste0(where, "'s options$alternative is ", paste(format(alt), collapse = ", "),
+                    ". Use \"two.sided\", \"greater\" or \"less\"."))
+      } else if (!identical(alt, "two.sided") && !(block$method %||% block$test %||% "") %in% sframe_alternative_methods) {
+        keep(paste0(where, " declares a one-sided test, which ", block$method %||% block$test,
+                    " cannot run. Remove options$alternative."))
+      }
+    }
+    # A pre-declared alternative is the method's own "No" arrow on the method
+    # chooser, whose roles carry over unchanged.
+    fallback <- if (is.list(block$options)) block$options[["if_assumptions_fail"]]
+    if (!is.null(fallback)) {
+      m <- block$method %||% block$test %||% ""
+      allowed <- unname(sframe_assumption_alternatives[m])
+      if (is.na(allowed)) {
+        keep(paste0(where, " declares an alternative for failed assumptions, but ", m,
+                    " has no assumption check. Remove options$if_assumptions_fail."))
+      } else if (!(is.character(fallback) && length(fallback) == 1 && identical(fallback, allowed))) {
+        keep(paste0(where, "'s options$if_assumptions_fail is ", paste(format(fallback), collapse = ", "),
+                    ". For ", m, " it can only be \"", allowed, "\"."))
+      }
+    }
     roles_ok <- is.list(block$roles) && length(unlist(block$roles)) > 0
     vars_ok <- length(unlist(block$variables)) > 0
     if (!is.null(block$roles) && !is.list(block$roles)) {
@@ -309,6 +335,7 @@ sframe_validation_checks <- c(
   "decision_item_shape",
   "comparison_scale",
   "scale_membership",
+  "scale_item_types",
   "scale_parameters",
   "reverse_item_membership",
   "branching_refs",
@@ -323,7 +350,8 @@ sframe_validation_checks <- c(
   "model_ids",
   "model_specs",
   "references",
-  "study"
+  "study",
+  "first_contact"
 )
 
 #' Validate an instrument object
@@ -343,6 +371,9 @@ sframe_validation_checks <- c(
 #'   in a column named by its ID, so a shared name would overwrite data
 #' - Items with missing labels
 #' - Items referencing a missing `choice_set` in the instrument
+#' - A scale listing an item it cannot score: a text, long-text, date,
+#'   multiple-choice, ranking, matrix or comparison item. A scale scores
+#'   `likert`, `single_choice`, `numeric`, `slider` and `rating` items.
 #' - Items referencing a missing `scale_id` in the instrument
 #' - Items marked `reverse = TRUE` without a `scale_id`
 #' - Choice sets referenced by items but not present in the instrument
@@ -356,7 +387,7 @@ sframe_validation_checks <- c(
 #' - A choice code with white space at the start or end, such as `" 1"`
 #' - A scale `method` other than `"mean"` or `"sum"`, a choice set whose
 #'   `values` and `labels` differ in length, a branching rule whose operator
-#'   is unknown or missing or that depends on its own item, and a plan block
+#'   is unknown or missing or that depends on its own item, and a research question
 #'   whose `alpha` or `options$alpha` is not a number between 0 and 1
 #' - Analysis plan roles referencing missing variables or models
 #' - Model specifications referencing missing indicators or constructs
@@ -638,10 +669,10 @@ validate_sframe <- function(instrument, strict = TRUE) {
           paste0("Item '", item$id, "' of type '", item$type,
                  "' needs at least 2 comparison_items."))
       }
-      if (n_comparison > 10) {
+      if (n_comparison > sframe_comparison_max) {
         add("decision_item_shape",
-          paste0("Item '", item$id, "' declares ", n_comparison,
-                 " comparison_items. The maximum is 10."))
+          sframe_comparison_limit_message(item$id, n_comparison, item$type,
+                                          item$comparison_scale))
       }
       if (anyDuplicated(item$comparison_items %||% character(0)) > 0) {
         add("decision_item_shape",
@@ -679,6 +710,7 @@ validate_sframe <- function(instrument, strict = TRUE) {
     add("scale_parameters", sframe_scale_parameter_problems(scale))
     add("reverse_item_membership", sframe_scale_reverse_problems(scale))
   }
+  add("scale_item_types", sframe_scale_item_type_problems(instrument$scales, instrument$items))
   # An item reversed at item level is reversed within the scale its scale_id
   # names, so that scale must list it.
   for (item in instrument$items) {
@@ -932,6 +964,21 @@ validate_sframe <- function(instrument, strict = TRUE) {
         }
       }
       role_weights <- as.character(unlist(roles[["weights_item"]] %||% character(0)))
+    }
+    # AHP stays within 10 criteria (R. W. Saaty, 1987, p. 172). A comparison
+    # item is refused past 10 above, but a block can bring its own matrix and
+    # criteria in its options. Past 10 the weights still compute with the
+    # ratio not available, so this is a warning and a note, never a problem.
+    if (identical(method_id, "ahp")) {
+      msg <- sframe_ahp_limit_notes(list(analysis_plan = list(block),
+                                         items = instrument$items))
+      if (length(msg)) {
+        log$notes <- c(log$notes, msg)
+        sframe_warn_design(msg)
+      }
+    }
+    if (nzchar(method_id) && length(item_scales) > 0) {
+      role_weights <- as.character(unlist(roles[["weights_item"]] %||% character(0)))
       for (ref in role_weights[nzchar(role_weights)]) {
         if (identical(item_scales[[ref]], "influence")) {
           add("decision_scale_compatibility", paste0(
@@ -986,8 +1033,107 @@ validate_sframe <- function(instrument, strict = TRUE) {
   if (length(study_check$problems) > 0) add("study", study_check$problems)
   log$notes <- c(log$notes, study_check$notes)
 
+  # Mistakes a first instrument makes, each named with its fix.
+  first <- sframe_first_contact_problems(instrument)
+  if (length(first$problems) > 0) add("first_contact", first$problems)
+  log$notes <- c(log$notes, first$notes)
+
   # The validated stamp travels on the instrument carried by the result, so
   # as_sframe() hands back an instrument that records the outcome, and strict
   # mode aborts. Both happen in finish(), which every exit shares.
   finish()
+}
+
+
+# The mistakes a first instrument tends to make, which the other checks
+# let through: a scale that cannot be scored (a free-text item in it, or
+# answer codes that are not numbers), 2 answers with the same label, a
+# branch rule waiting for a value its question cannot give or for a
+# question asked later, an attention check with nothing to pass it, and a
+# plan block whose method or significance level is written twice with 2
+# different values. Problems, except the repeated label, which is a note.
+sframe_first_contact_problems <- function(instrument) {
+  problems <- character(0)
+  notes <- character(0)
+  items <- instrument$items %||% list()
+  ids <- vapply(items, function(i) as.character(i$id %||% "")[1], character(1))
+  # The page each item is on: a section break starts a new one.
+  page <- cumsum(vapply(items, function(i) identical(i$type, "section_break"), logical(1)))
+  item_of <- function(id) { k <- match(id, ids); if (is.na(k)) NULL else items[[k]] }
+  codes_of <- function(item) {
+    cs <- if (!is.null(item$choice_set)) sframe_choice_set_by_id(instrument, item$choice_set)
+    if (is.null(cs)) NULL else as.character(cs$values)
+  }
+  for (s in instrument$scales %||% list()) {
+    for (iid in s$items %||% character(0)) {
+      it <- item_of(iid)
+      if (is.null(it)) next
+      if (it$type %in% c("text", "textarea")) {
+        problems <- c(problems, paste0("Scale '", s$id, "' holds '", iid, "', a ", it$type,
+                                       " item, whose answers are words and cannot be scored. ",
+                                       "Take it out of the scale."))
+      }
+      codes <- codes_of(it)
+      if (length(codes) && any(is.na(suppressWarnings(as.numeric(codes))))) {
+        problems <- c(problems, paste0("Scale '", s$id, "' holds '", iid, "', whose answer codes (",
+                                       paste(utils::head(codes, 4), collapse = ", "),
+                                       ") are not numbers, so it cannot be scored. ",
+                                       "Code its answers 1, 2, 3 and on."))
+      }
+    }
+  }
+  for (cs in instrument$choices %||% list()) {
+    labs <- as.character(cs$labels %||% character(0))
+    twice <- unique(labs[nzchar(labs) & duplicated(labs)])
+    if (length(twice)) {
+      notes <- c(notes, paste0("Choice set '", cs$id, "' gives 2 answers the label '", twice[1],
+                               "', so a respondent cannot tell them apart."))
+    }
+  }
+  for (rule in instrument$branching %||% list()) {
+    dep <- as.character(rule$depends_on %||% "")[1]
+    target <- as.character(rule$item_id %||% "")[1]
+    it <- item_of(dep)
+    if (is.null(it)) next
+    codes <- codes_of(it)
+    op <- as.character(rule$operator %||% "")[1]
+    vals <- if (identical(op, "%in%")) sframe_branch_in_values(rule$value) else as.character(rule$value)
+    if (length(codes) && op %in% c("==", "!=", "%in%")) {
+      bad <- setdiff(trimws(vals), codes)
+      if (length(bad)) {
+        problems <- c(problems, paste0("The rule on '", target, "' waits for '", bad[1], "' from '", dep,
+                                       "', which is not one of its answer codes (",
+                                       paste(utils::head(codes, 6), collapse = ", "),
+                                       "), so it never fires."))
+      }
+    }
+    # On 1 page the survey updates as answers come in, so a rule may wait for
+    # a question further down. Across pages it cannot: the page with the
+    # rule is left before the answer is given.
+    if (!is.na(match(target, ids)) && page[match(dep, ids)] > page[match(target, ids)]) {
+      notes <- c(notes, paste0("The rule on '", target, "' depends on '", dep,
+                               "', which is on a later page, so the answer is not there when '",
+                               target, "' is shown. Move '", dep, "' to the same page or an earlier one."))
+    }
+  }
+  for (chk in instrument$checks %||% list()) {
+    type <- as.character(chk$type %||% "")[1]
+    if (type %in% c("attention", "instructional") && !length(chk$pass_values)) {
+      problems <- c(problems, paste0("Check '", chk$id %||% "", "' has no pass value, so every ",
+                                     "respondent fails it. Give the answer that passes."))
+    }
+  }
+  for (b in instrument$analysis_plan %||% list()) {
+    where <- paste0("Plan block '", b$id %||% "", "'")
+    if (!is.null(b$method) && !is.null(b$test) && !identical(as.character(b$method), as.character(b$test))) {
+      problems <- c(problems, paste0(where, " names 2 methods, method '", b$method, "' and test '",
+                                     b$test, "'. Keep 1."))
+    }
+    oa <- if (is.list(b$options)) b$options[["alpha"]]
+    if (!is.null(b$alpha) && !is.null(oa) && is.numeric(b$alpha) && is.numeric(oa) && !isTRUE(all.equal(b$alpha, oa))) {
+      problems <- c(problems, paste0(where, " sets alpha to ", b$alpha, " and options$alpha to ", oa,
+                                     ". Keep 1 significance level."))
+    }
+  }
+  list(problems = unique(problems), notes = unique(notes))
 }

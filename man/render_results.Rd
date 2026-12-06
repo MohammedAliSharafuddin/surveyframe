@@ -32,10 +32,10 @@ before 0.4.3 and never applied, so they are refused with a message.}
 title with \code{" -- Results"} appended.}
 
 \item{interpretations}{Named list or NULL. Written interpretations keyed
-by analysis-plan block id, added after the results are known. A block
+by research question id, added after the results are known. A research question
 with an entry shows that text in its Interpretation section, labelled
 as written after the results. The hypotheses and planned decision rule
-a block declared print before its result, with or without an entry.
+a research question declared print before its result, with or without an entry.
 Interpretations are
 report content only and are never written into the instrument.}
 }
@@ -76,6 +76,9 @@ Other Report functions:
 \code{\link[=sframe_analysis_qmd]{sframe_analysis_qmd()}},
 \code{\link[=sframe_codebook]{sframe_codebook()}},
 \code{\link[=sframe_format_result]{sframe_format_result()}},
+\code{\link[=sframe_registration_answers]{sframe_registration_answers()}},
+\code{\link[=sframe_report_data]{sframe_report_data()}},
+\code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link[=sframe_report_source]{sframe_report_source()}},
 \code{\link{sframe_reports}},
 \code{\link[=sframe_save_figures]{sframe_save_figures()}},

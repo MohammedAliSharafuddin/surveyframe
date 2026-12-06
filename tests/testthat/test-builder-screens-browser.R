@@ -171,7 +171,9 @@ test_that("the Study tab edits the study and Other asks for a description", {
   # The problem statement takes the toolbar and the picker.
   js(s, "document.getElementById('s-problem').focus();1")
   expect_false(js(s, "document.getElementById('s-problem').parentNode.querySelector('.sfcp-bar').hidden"))
-  js(s, "document.querySelector('#sp-study .btn').click();1")
+  # The Study tab also lists each research question with Edit in Plan, so
+  # the button is found by what it does.
+  js(s, "document.querySelector('#sp-study .btn[onclick^=\"studyAddObjective\"]').click();1")
   expect_identical(js(s, "document.activeElement.getAttribute('aria-label')"), "Objective 1 id")
   js(s, "document.getElementById('s-problem').value='Why do delegates not return?';document.getElementById('s-other').value='Intercept at the exit';studyObjs[0].text='Describe the reasons.';saveSettings();1")
   st <- js(s, "sframePayload().study")
@@ -238,8 +240,12 @@ test_that("the centre has a desktop and a mobile width, and closes with the edit
   expect_identical(js(s, "Math.round(document.querySelector('#cvPvFrame iframe').getBoundingClientRect().width)"), 390L)
   js(s, "document.getElementById('cvW-desktop').click();1")
   expect_gt(js(s, "document.querySelector('#cvPvFrame iframe').getBoundingClientRect().width"), 390)
+  # Closing the editor hides the item's preview. The bar stays, with its Edit
+  # and Try it switch, so the whole survey can be tried with nothing selected
+  # (owner review S-02, 2026-12-04).
   js(s, "closeInsp();1")
-  expect_false(js(s, "document.getElementById('cvPv').classList.contains('on')"))
+  expect_true(js(s, "document.getElementById('cvPv').classList.contains('noitem')"))
+  expect_identical(js(s, "getComputedStyle(document.getElementById('cvPvFrame')).display"), "none")
 })
 
 # At a tablet width the Desktop and Mobile buttons drifted
@@ -409,7 +415,7 @@ test_that("Tab stays inside an open dialog, and Escape closes it back to its ope
   expect_identical(js(s, "document.activeElement.className"), "mx")
   tab_key(s, shift = TRUE)
   expect_true(js(s, inside))
-  expect_match(js(s, "document.activeElement.textContent"), "Save choice set", fixed = TRUE)
+  expect_match(js(s, "document.activeElement.textContent"), "Save answer options", fixed = TRUE)
   ui2_key(s, "", "Escape")
   expect_false(js(s, "document.getElementById('m-choice').classList.contains('open')"))
   expect_identical(js(s, "document.activeElement.id"), "cfgMoreBtn")

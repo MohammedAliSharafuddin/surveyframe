@@ -107,19 +107,122 @@ mcar <- function(x, p = 0.03) {
 }
 
 #' Respondent ids and the 2 timestamp columns every collector writes.
-frame_of <- function(n, seed_offset = 0) {
-  start <- as.POSIXct("2026-06-01 09:00:00", tz = "UTC") + seed_offset * 60
+# `start` and `days` spread the starts evenly over a collection window of
+# 14 days by default. first_survey asks which day of the event a respondent
+# came, so its answers start after the event ends. Completion times are set
+# in write_demo() by time_answers(), once the questionnaire is known.
+frame_of <- function(n, seed_offset = 0, start = NULL, days = 14) {
+  gap <- round(days * 86400 / n)
+  start <- if (is.null(start)) {
+    as.POSIXct("2026-06-01 09:00:00", tz = "UTC") + seed_offset * 60
+  } else {
+    as.POSIXct(start, tz = "UTC")
+  }
   # Demonstration data cannot pass as collected data:
   # DEMO- ids and a data_status column that names it, which surveyframe
   # reads to stamp every output made from it.
   data.frame(
     respondent_id = sprintf("DEMO-%03d", seq_len(n)),
-    started_at    = format(start + (seq_len(n) - 1) * 37, "%Y-%m-%dT%H:%M:%SZ"),
-    submitted_at  = format(start + (seq_len(n) - 1) * 37 + 240, "%Y-%m-%dT%H:%M:%SZ"),
+    started_at    = format(start + (seq_len(n) - 1) * gap, "%Y-%m-%dT%H:%M:%SZ"),
+    submitted_at  = format(start + (seq_len(n) - 1) * gap + 240, "%Y-%m-%dT%H:%M:%SZ"),
     data_status   = sframe_demo_data_status,
     stringsAsFactors = FALSE
   )
 }
+
+# Runs `code` on a random stream of its own and puts the build's stream back,
+# so drawing completion times or planted problems leaves every calibrated
+# answer drawn after it as it was.
+with_own_seed <- function(seed, code) {
+  had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  if (had) old <- get(".Random.seed", envir = globalenv())
+  on.exit(if (had) assign(".Random.seed", old, envir = globalenv())
+          else rm(".Random.seed", envir = globalenv()), add = TRUE)
+  set.seed(seed)
+  code
+}
+
+# The columns a respondent answers, display-only items left out.
+answer_columns <- function(instrument) {
+  unique(unlist(lapply(instrument$items, function(it) {
+    if (as.character(it$type)[1] %in% c("section_break", "text_block")) return(NULL)
+    surveyframe:::sframe_item_response_columns(instrument, it)
+  }), use.names = FALSE))
+}
+
+# Completion times. Log-normal around a median of 6 to 10 seconds a question,
+# drawn once per demo on its own stream, and never under 45% of that median,
+# so no calibrated respondent falls under the speeder cut-off of a third of
+# the median. A planted speeder's time is set as a share of the median in the
+# "speed_share" attribute, named by respondent id.
+time_answers <- function(responses, instrument, name) {
+  k <- length(answer_columns(instrument))
+  timed <- with_own_seed(5000 + sum(utf8ToInt(name)), {
+    med <- stats::runif(1, 6, 10) * k
+    list(med = med, dur = pmax(round(0.45 * med),
+                               round(stats::rlnorm(nrow(responses), log(med), 0.3))))
+  })
+  dur <- timed$dur
+  share <- attr(responses, "speed_share")
+  if (length(share)) {
+    hit <- match(names(share), responses$respondent_id)
+    stopifnot(!anyNA(hit))
+    dur[hit] <- pmax(3, round(share * timed$med))
+  }
+  st <- as.POSIXct(responses$started_at, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
+  responses$submitted_at <- format(st + dur, "%Y-%m-%dT%H:%M:%SZ")
+  responses
+}
+
+# Missing completely at random over `cols`, about `p` of the cells, never
+# more than 1 cell for a respondent, so no calibrated respondent passes the
+# 20% missing threshold. Drawn on its own stream.
+mcar_cells <- function(df, cols, p, seed, rows = seq_len(nrow(df))) {
+  with_own_seed(seed, {
+    m <- round(p * length(rows) * length(cols))
+    who <- sort(sample(rows, m))
+    for (i in who) df[i, sample(cols, 1)] <- NA
+  })
+  df
+}
+
+# Appends planted respondents after the calibrated ones, with continuing
+# DEMO- ids. `rows` is a list of named lists of answers. Each starts `gap`
+# seconds after the one before, or `minutes` after the last calibrated
+# respondent when it sets `minutes` (a duplicate sent again soon after).
+append_respondents <- function(df, rows, gap) {
+  last <- as.POSIXct(df$started_at[nrow(df)], tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
+  share <- attr(df, "speed_share")
+  for (k in seq_along(rows)) {
+    row <- df[nrow(df), , drop = FALSE]
+    row[1, setdiff(names(row), c("respondent_id", "started_at", "submitted_at",
+                                 "data_status"))] <- NA
+    spec <- rows[[k]]
+    for (col in setdiff(names(spec), c("minutes", "speed_share"))) row[[col]] <- spec[[col]]
+    id <- sprintf("DEMO-%03d", nrow(df) + 1L)
+    row$respondent_id <- id
+    when <- if (!is.null(spec$minutes)) last + spec$minutes * 60 else last + k * gap
+    row$started_at <- format(when, "%Y-%m-%dT%H:%M:%SZ")
+    if (!is.null(spec$speed_share)) share[id] <- spec$speed_share
+    df <- rbind(df, row)
+  }
+  attr(df, "speed_share") <- share
+  df
+}
+
+# A respondent's answers, copied from row `i` of `df`.
+answers_of <- function(df, i) {
+  as.list(df[i, setdiff(names(df), c("respondent_id", "started_at", "submitted_at",
+                                     "data_status")), drop = FALSE])
+}
+
+# The data quality question of the 3 demos with planted problems, and the
+# exclusion rule it declares.
+quality_rq <- function(id, straightline = TRUE) list(
+  id = id, research_question = "Which respondents does the plan exclude, and why?",
+  family = "data_quality", method = "quality", roles = list(),
+  options = list(speed_ratio = 1/3,
+                 exclude = c("speed", if (straightline) "straightline", "missing", "duplicate")))
 
 # ---------------------------------------------------------------------------
 # Writing a demo out
@@ -216,8 +319,14 @@ write_demo <- function(name, instrument, responses, run_plan = TRUE,
   # Demos 18 to 22 share an existing response file, since only the render
   # block or the provenance differs. Duplicating the data would suggest the
   # studies differ when they do not.
+  # Completion times are drawn here, where the questionnaire is known. A demo
+  # that shares another's responses takes them as written, times included.
   if (is.null(reuse_responses)) {
+    responses <- time_answers(responses, instrument, name)
+    attr(responses, "speed_share") <- NULL
     utils::write.csv(responses, csv_path, row.names = FALSE, na = "")
+  } else {
+    responses <- written[[reuse_responses]]$responses
   }
 
   # Run the plan here rather than trusting the block count. A block with an
@@ -226,9 +335,13 @@ write_demo <- function(name, instrument, responses, run_plan = TRUE,
   # first demo: "frequencies" is not a method, "frequency" is.
   status <- "not run"
   if (isTRUE(run_plan)) {
-    r <- read_responses(responses, instrument, respondent_id = "respondent_id",
-                        meta_cols = c("started_at", "submitted_at",
-                                      intersect(c("data_status", "survey_weight"), names(responses))))
+    # As sframe_demo() reads it: a demo may hold a value the instrument does
+    # not accept on purpose (first_survey's age of 330), kept and named.
+    r <- withCallingHandlers(
+      read_responses(responses, instrument, respondent_id = "respondent_id",
+                     meta_cols = c("started_at", "submitted_at",
+                                   intersect(c("data_status", "survey_weight"), names(responses)))),
+      sframe_problems_warning = function(w) invokeRestart("muffleWarning"))
     res <- run_analysis_plan(r, instrument)
     errs <- Filter(function(b) !is.null(b$error), res)
     # A block whose method needs an optional package that is absent here is a
@@ -256,7 +369,8 @@ write_demo <- function(name, instrument, responses, run_plan = TRUE,
                    file.path(out_dir, paste0(name, "_codebook.csv")),
                    row.names = FALSE, na = "")
 
-  written[[name]] <<- list(instrument = instrument, n = nrow(responses))
+  written[[name]] <<- list(instrument = instrument, n = nrow(responses),
+                           responses = responses)
   cat(sprintf("  %-26s %2d items, n = %3d, %s\n", name,
               length(instrument$items), nrow(responses), status))
   invisible(instrument)
@@ -268,16 +382,20 @@ write_demo <- function(name, instrument, responses, run_plan = TRUE,
 #' stops there. The code-to-text mapping lives on the instrument in
 #' sf_choice_sets() and reaches neither the codebook nor the CSV, so a student
 #' importing dm_1 into SPSS or jamovi gets bare integers. This flattens both
-#' into 1 long table any package can read.
+#' into 1 long table any package can read. A numeric or slider question's
+#' accepted range is given as its value label.
 sframe_demo_codebook <- function(instrument) {
   cs <- sf_choice_sets(instrument)
   rows <- lapply(instrument$items, function(it) {
     if (it$type %in% c("section_break", "text_block")) return(NULL)
     set <- if (!is.null(it$choice_set)) cs[[it$choice_set]] else NULL
     if (is.null(set)) {
+      # A numeric or slider question's accepted range stands as its label.
+      rng <- surveyframe:::sframe_item_range_text(it)
       data.frame(item_id = it$id, item_label = it$label, type = it$type,
                  scale_id = it$scale_id %||% NA_character_,
-                 value = NA_character_, value_label = NA_character_,
+                 value = NA_character_,
+                 value_label = if (nzchar(rng)) paste("Accepted values", rng) else NA_character_,
                  stringsAsFactors = FALSE)
     } else {
       data.frame(item_id = it$id, item_label = it$label, type = it$type,
@@ -326,9 +444,16 @@ first_survey <- sf_instrument(
                c("This is my first time", "I have attended before")),
     sf_item("attendee_type", "Have you attended this event before?",
             type = "single_choice", choice_set = "attendee", required = TRUE),
-    sf_item("age", "How old are you?", type = "numeric"),
-    sf_item("attended_on", "Which day did you attend?", type = "date",
+    sf_item("age", "How old are you?", type = "numeric",
+            slider_min = 18, slider_max = 99),
+    sf_item("attended_on", "Which day did you attend? If you came on more than one day, choose the first.", type = "date",
             date_min = "2026-06-01", date_max = "2026-06-03"),
+    agree5(),
+    sf_item("attention", "To show you are reading each question, please choose Agree.",
+            type = "likert", choice_set = "agree5"),
+    sframe_attention_check("read_check", "attention", type = "instructional",
+                           pass_values = 4, fail_action = "flag",
+                           label = "Instructed answer: Agree"),
     sf_item("optional_intro", "A few optional questions", type = "section_break",
             section_intro = "These help us plan next year. Skip any you prefer to."),
     sf_item("why_ask", "We ask so we can improve the programme.",
@@ -337,29 +462,51 @@ first_survey <- sf_instrument(
             type = "text")
   ),
   analysis_plan = list(
-    list(id = "RQ1", research_question = "Who came to the event?",
+    list(id = "RQ1", research_question = "What share of attendees came for the first time?",
          family = "descriptive", method = "frequency",
          roles = list(variables = "attendee_type")),
     list(id = "RQ2", research_question = "How old are attendees?",
          family = "descriptive", method = "descriptives",
          roles = list(variables = "age")),
-    list(id = "RQ3", research_question = "How complete is the data?",
-         family = "data_quality", method = "missing_data",
-         roles = list(variables = c("age", "suggestion"))),
-    list(id = "RQ4", research_question = "Are there inattentive responses?",
-         family = "data_quality", method = "quality", roles = list())
+    list(id = "RQ3", research_question = "Do first-time and returning attendees differ in age?",
+         family = "group_comparison", method = "t_test_ind",
+         roles = list(group = "attendee_type", outcome = "age")),
+    quality_rq("RQ4", straightline = FALSE)
   )
 )
-fs <- frame_of(n, 1)
+fs <- frame_of(n, 1, start = "2026-06-03 18:00:00", days = 7)
 fs$attendee_type <- sample(c("first_time", "returning"), n, TRUE, c(0.6, 0.4))
-fs$age           <- mcar(round(stats::rnorm(n, 38, 11)))
+# Attendees are adults: the age question accepts 18 to 99, so a draw outside
+# is held at the nearest limit, and the random stream is left as it was.
+age_drawn        <- pmin(99, pmax(18, round(stats::rnorm(n, 38, 11))))
+fs$age           <- mcar(age_drawn)
 fs$attended_on   <- sample(c("2026-06-01", "2026-06-02", "2026-06-03"), n, TRUE)
+fs$attention     <- 4L
 fs$suggestion    <- mcar(sample(c("More networking time", "Longer breaks",
                                   "Better signage", "More practical sessions"),
                                 n, TRUE), 0.06)
 # 1 respondent skips the whole optional section, which is the case that
 # reported 0 percent missing before 0.4.0 fixed it.
-fs[1, c("suggestion", "age")] <- NA
+fs[1, "suggestion"] <- NA
+# No calibrated respondent leaves 2 questions blank, which would pass the 20%
+# threshold: a blank age beside a blank suggestion is answered again.
+both <- is.na(fs$age) & is.na(fs$suggestion)
+fs$age[both] <- age_drawn[both]
+# Planted problems, about 10% of n, after the 50 calibrated respondents:
+# DEMO-051 sends DEMO-050's answers again 4 minutes later; DEMO-052, -053 and
+# -055 rush, at 15 to 20% of the median time, and DEMO-052 picks the wrong
+# answer to the instructed question; DEMO-054 answers only the first question;
+# DEMO-055 also types an age of 330 for 33, outside the accepted 18 to 99.
+fs <- append_respondents(fs, list(
+  c(answers_of(fs, n), list(minutes = 4)),
+  list(attendee_type = "first_time", age = 19, attended_on = "2026-06-01",
+       attention = 2L, speed_share = 0.15),
+  list(attendee_type = "returning", age = 41, attended_on = "2026-06-03",
+       attention = 4L, speed_share = 0.2),
+  list(attendee_type = "first_time"),
+  list(attendee_type = "first_time", age = 330, attended_on = "2026-06-02",
+       attention = 4L, speed_share = 0.18)),
+  gap = 7 * 86400 / n)
 write_demo("first_survey", first_survey, fs)
 
 # --- 2. likert_scale -------------------------------------------------------
@@ -375,6 +522,11 @@ likert_scale <- sf_instrument(
             choice_set = "agree5", scale_id = "organisation"),
     sf_item("org_2", "It was easy to find my way around.", type = "likert",
             choice_set = "agree5", scale_id = "organisation"),
+    sf_item("attention", "To show you are reading each statement, please choose Disagree.",
+            type = "likert", choice_set = "agree5"),
+    sframe_attention_check("read_check", "attention", type = "instructional",
+                           pass_values = 2, fail_action = "flag",
+                           label = "Instructed answer: Disagree"),
     sf_item("org_3", "Staff were helpful when I had a question.", type = "likert",
             choice_set = "agree5", scale_id = "organisation"),
     sf_item("org_4", "I struggled to work out where to go.", type = "likert",
@@ -391,7 +543,8 @@ likert_scale <- sf_instrument(
     list(id = "RQ3", research_question = "Is the scale internally consistent according to omega?",
          family = "reliability", method = "reliability_omega", roles = list()),
     list(id = "RQ4", research_question = "Does any item sit poorly with the rest?",
-         family = "reliability", method = "item_diagnostics", roles = list())
+         family = "reliability", method = "item_diagnostics", roles = list()),
+    quality_rq("RQ5")
   )
 )
 # Calibrated to bfi's Agreeableness items (2026-11-26): org_1 to org_3 take
@@ -407,6 +560,22 @@ ind <- mvn_items(n, ag$R, ag$shares)
 ls_df <- frame_of(n, 2)
 ls_df$org_1 <- ind[, 1]; ls_df$org_2 <- ind[, 2]
 ls_df$org_3 <- ind[, 3]; ls_df$org_4 <- ind[, 4]   # reverse worded, as answered
+ls_df$attention <- 2L
+# About 4% of the scale's answers left blank at random, 1 at most a person.
+ls_df <- mcar_cells(ls_df, paste0("org_", 1:4), 0.04, 6102)
+# Planted problems after the 50 calibrated respondents: DEMO-051 sends
+# DEMO-050's answers again 3 minutes later; DEMO-052 rushes at random and
+# picks the wrong answer to the instructed statement; DEMO-053 ticks Agree
+# for every statement, the reverse-worded org_4 and the instructed one
+# included; DEMO-054 leaves 2 of the scale's statements blank; DEMO-055
+# rushes.
+ls_df <- append_respondents(ls_df, list(
+  c(answers_of(ls_df, n), list(minutes = 3)),
+  list(org_1 = 5L, org_2 = 2L, org_3 = 4L, org_4 = 1L, attention = 4L, speed_share = 0.15),
+  list(org_1 = 4L, org_2 = 4L, org_3 = 4L, org_4 = 4L, attention = 4L),
+  list(org_1 = 4L, org_2 = 3L, attention = 2L),
+  list(org_1 = 3L, org_2 = 4L, org_3 = 2L, org_4 = 3L, attention = 2L, speed_share = 0.2)),
+  gap = 14 * 86400 / n)
 write_demo("likert_scale", likert_scale, ls_df)
 
 # --- 3. matrix_likert ------------------------------------------------------
@@ -421,12 +590,17 @@ n <- 50
 # page. The values are drawn by position, so only the names changed.
 sessions <- c("Lectures", "Seminars", "Assessment", "Reading materials")
 matrix_likert <- sf_instrument(
-  title = "Rate each session", version = "1.0.0",
+  title = "Rate each part of the course", version = "1.0.0",
   description = "One matrix item, and the columns it expands into.",
   components = list(
     rate5(),
     sf_item("session", "How would you rate each session?", type = "matrix",
-            matrix_items = sessions, choice_set = "rate5", required = TRUE),
+            matrix_items = sessions, choice_set = "rate5"),
+    sf_item("attention", "To show you are reading each question, please choose Good.",
+            type = "likert", choice_set = "rate5"),
+    sframe_attention_check("read_check", "attention", type = "instructional",
+                           pass_values = 3, fail_action = "flag",
+                           label = "Instructed answer: Good"),
     sf_choices("fmt", c("in_person", "online"), c("In person", "Online")),
     sf_item("format", "How did you attend?", type = "single_choice",
             choice_set = "fmt")
@@ -440,7 +614,8 @@ matrix_likert <- sf_instrument(
          roles = list(variable = paste0("session__", sessions[1]))),
     list(id = "RQ3", research_question = "Did in-person and online attendees rate the keynote differently?",
          family = "categorical", method = "crosstab",
-         roles = list(row = "format", column = paste0("session__", sessions[1])))
+         roles = list(row = "format", column = paste0("session__", sessions[1]))),
+    quality_rq("RQ4")
   )
 )
 ml <- frame_of(n, 3)
@@ -457,6 +632,24 @@ dimnames(ml_R) <- list(ml_items, ml_items)
 ml_x <- mvn_items(n, ml_R, demo_calibration$bfi_p5[ml_items])
 for (j in seq_along(sessions)) ml[[paste0("session__", sessions[j])]] <- ml_x[, j]
 ml$format <- sample(c("in_person", "online"), n, TRUE, c(0.65, 0.35))
+ml$attention <- 3L
+# About 4% of the grid's and the format question's answers left blank at
+# random, 1 at most a person.
+ml <- mcar_cells(ml, c(paste0("session__", sessions), "format"), 0.04, 6103)
+# Planted problems after the 50 calibrated respondents: DEMO-051 sends
+# DEMO-050's answers again 5 minutes later; DEMO-052 rushes at random and
+# picks the wrong answer to the instructed question; DEMO-053 rates every
+# part of the course Good, which the instructed question also asks for, so
+# it passes that check and is caught by the grid's; DEMO-054 leaves 2 rows of
+# the grid and the format question blank; DEMO-055 rushes.
+gs <- function(v) stats::setNames(as.list(as.integer(v)), paste0("session__", sessions))
+ml <- append_respondents(ml, list(
+  c(answers_of(ml, n), list(minutes = 5)),
+  c(gs(c(5, 1, 4, 2)), list(format = "online", attention = 5L, speed_share = 0.15)),
+  c(gs(c(3, 3, 3, 3)), list(format = "in_person", attention = 3L)),
+  c(gs(c(4, 3, NA, NA)), list(attention = 3L)),
+  c(gs(c(4, 4, 2, 3)), list(format = "in_person", attention = 3L, speed_share = 0.2))),
+  gap = 14 * 86400 / n)
 write_demo("matrix_likert", matrix_likert, ml)
 
 # --- 4. two_group ----------------------------------------------------------
@@ -477,7 +670,7 @@ two_group <- sf_instrument(
     sf_item("format", "How did you attend?", type = "single_choice",
             choice_set = "fmt", required = TRUE),
     sf_item("sessions_attended", "How many sessions did you attend?",
-            type = "numeric", required = TRUE)
+            type = "numeric", slider_min = 0, slider_max = 20, required = TRUE)
   ),
   analysis_plan = list(
     list(id = "RQ1", research_question = "Do in-person and online attendees reach a different number of sessions?",
@@ -552,9 +745,10 @@ multi_group <- sf_instrument(
     sf_choices("fmt", c("in_person", "online"), c("In person", "Online")),
     sf_item("format", "How did you attend?", type = "single_choice",
             choice_set = "fmt", required = TRUE),
-    sf_item("age", "How old are you?", type = "numeric"),
+    sf_item("age", "How old are you?", type = "numeric",
+            slider_min = 18, slider_max = 99),
     sf_item("sessions_attended", "How many sessions did you attend?",
-            type = "numeric", required = TRUE)
+            type = "numeric", slider_min = 0, slider_max = 20, required = TRUE)
   ),
   analysis_plan = list(
     list(id = "RQ1", research_question = "Do the 3 attendee roles differ in sessions attended?",
@@ -576,7 +770,7 @@ multi_group <- sf_instrument(
 mg <- frame_of(n, 6)
 mg$attendee_role <- rep(c("student", "practitioner", "academic"), length.out = n)
 mg$format <- sample(c("in_person", "online"), n, TRUE, c(0.7, 0.3))
-mg$age <- round(stats::rnorm(n, 40, 10))
+mg$age <- pmin(99, pmax(18, round(stats::rnorm(n, 40, 10))))
 # practitioners highest, eta squared about 0.10, age correlates about 0.3
 role_eff <- c(student = 0, practitioner = 1.9, academic = 0.8)[mg$attendee_role]
 mg$sessions_attended <- pmax(0, round(5.5 + role_eff + 0.05 * (mg$age - 40) +
@@ -587,7 +781,7 @@ write_demo("multi_group", multi_group, mg)
 set.seed(4107)
 n <- 50
 repeated <- sf_instrument(
-  title = "A 3-day event", version = "1.0.0",
+  title = "Rating each day of a 3-day course", version = "1.0.0",
   description = "The same people rating 3 times, which needs a repeated-measures test.",
   components = list(
     sf_item("day1_rating", "How was day 1?", type = "rating", rating_max = 5),
@@ -635,7 +829,7 @@ categorical <- sf_instrument(
     list(id = "RQ2", research_question = "Are format and preference associated?",
          family = "categorical", method = "chi_square",
          roles = list(row = "format", column = "preferred_session_type")),
-    list(id = "RQ3", research_question = "The same question with an exact test, for the small cell.",
+    list(id = "RQ3", research_question = "Are format and preference associated, on an exact test for the small cell?",
          family = "categorical", method = "fisher_exact",
          roles = list(row = "format", column = "preferred_session_type"))
   )
@@ -656,25 +850,26 @@ write_demo("categorical", categorical, cg)
 set.seed(4109)
 n <- 60
 correlation_regression <- sf_instrument(
-  title = "What goes with getting value from the event?", version = "1.0.0",
+  title = "What goes with getting value from the service?", version = "1.0.0",
   description = "Correlation, a partial correlation, and a regression on the same data.",
   components = list(
     sf_item("sessions_attended", "How many sessions did you attend?",
-            type = "numeric", required = TRUE),
+            type = "numeric", slider_min = 0, slider_max = 52, required = TRUE),
     sf_item("networking_minutes", "Roughly how many minutes did you spend networking?",
             type = "slider", slider_min = 0, slider_max = 240, slider_step = 5),
     sf_item("overall_value", "Overall, how much value did you get? (0 to 100)",
             type = "slider", slider_min = 0, slider_max = 100, slider_step = 1),
-    sf_item("age", "How old are you?", type = "numeric")
+    sf_item("age", "How old are you?", type = "numeric",
+            slider_min = 18, slider_max = 99)
   ),
   analysis_plan = list(
     list(id = "RQ1", research_question = "Do sessions attended and perceived value go together?",
          family = "correlation", method = "correlation_pearson",
          roles = list(x = "sessions_attended", y = "overall_value")),
-    list(id = "RQ2", research_question = "The same question on ranks.",
+    list(id = "RQ2", research_question = "Do sessions attended and perceived value go together on ranks?",
          family = "correlation", method = "correlation_spearman",
          roles = list(x = "sessions_attended", y = "overall_value")),
-    list(id = "RQ3", research_question = "And with Kendall's tau.",
+    list(id = "RQ3", research_question = "Do sessions attended and perceived value go together, by Kendall's tau?",
          family = "correlation", method = "correlation_kendall",
          roles = list(x = "sessions_attended", y = "overall_value")),
     list(id = "RQ4", research_question = "Does the relationship hold once age is held constant?",
@@ -687,7 +882,7 @@ correlation_regression <- sf_instrument(
   )
 )
 cr <- frame_of(n, 9)
-cr$age <- round(stats::rnorm(n, 40, 10))
+cr$age <- pmin(99, pmax(18, round(stats::rnorm(n, 40, 10))))
 cr$sessions_attended <- pmax(0, round(stats::rnorm(n, 6, 2.2)))
 cr$networking_minutes <- slid(n, 75, 40, 0, 240)
 # sessions to value about 0.45, networking to value about 0.50
@@ -706,7 +901,7 @@ logistic <- sf_instrument(
   description = "Binary, ordinal and 3-category outcomes from one predictor.",
   components = list(
     sf_item("sessions_attended", "How many sessions did you attend?",
-            type = "numeric", required = TRUE),
+            type = "numeric", slider_min = 0, slider_max = 52, required = TRUE),
     sf_choices("yn", c("no", "yes"), c("No", "Yes")),
     sf_item("will_return", "Will you attend next year?", type = "single_choice",
             choice_set = "yn", required = TRUE),
@@ -770,7 +965,7 @@ factor_structure <- sf_instrument(
     list(id = "RQ1", research_question = "Is this data suitable for factor analysis?",
          family = "measurement", method = "efa_readiness",
          roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4)))),
-    list(id = "RQ2", research_question = "How many factors, and which items load where?",
+    list(id = "RQ2", research_question = "What factor structure do the items form?",
          family = "measurement", method = "efa_solution",
          roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4))))
   )
@@ -850,13 +1045,13 @@ cfa_model <- sf_model(
 )
 sem_pls <- sf_instrument(
   title = "Does content quality bring people back?", version = "1.0.0",
-  description = "Three constructs, a declared path model, and the syntax it generates.",
+  description = "Three constructs, a declared path model, and the lavaan and seminr syntax it generates, to fit in those packages.",
   components = sem_comp, models = list(sem_model, pls_model, cfa_model),
   analysis_plan = list(
     list(id = "RQ1", research_question = "What lavaan syntax does this model generate?",
          family = "measurement", method = "sem_lavaan_syntax",
          roles = list(model = "m1")),
-    list(id = "RQ2", research_question = "And the seminr syntax for a PLS estimate?",
+    list(id = "RQ2", research_question = "What seminr syntax would estimate the model by PLS?",
          family = "measurement", method = "seminr_syntax",
          roles = list(model = "m2")),
     list(id = "RQ3", research_question = "Does satisfaction carry content quality through to intention?",
@@ -866,10 +1061,7 @@ sem_pls <- sf_instrument(
     list(id = "RQ4", research_question = "What CFA syntax does the measurement model generate?",
          family = "measurement", method = "cfa_lavaan_syntax",
          roles = list(model = "m3")),
-    list(id = "RQ5", research_question = "And what seminr code would estimate the PLS model?",
-         family = "measurement", method = "pls_sem",
-         roles = list(model = "m2")),
-    list(id = "RQ6", research_question = "Does content quality matter more to some attendees than others?",
+    list(id = "RQ5", research_question = "Does content quality matter more to some attendees than others?",
          family = "regression", method = "moderation",
          roles = list(predictor = "content_quality", moderator = "satisfaction",
                       outcome = "intention"))
@@ -921,10 +1113,10 @@ branching <- sf_instrument(
   components = list(
     sf_choices("who", c("delegate", "speaker", "exhibitor", "visitor"),
                c("Delegate", "Speaker", "Exhibitor", "Day visitor")),
-    sf_item("attendee_type", "What brought you here?", type = "single_choice",
+    sf_item("attendee_type", "In what role did you attend?", type = "single_choice",
             choice_set = "who", required = TRUE),
     sf_item("sessions_attended", "How many sessions did you attend?",
-            type = "numeric"),
+            type = "numeric", slider_min = 0, slider_max = 20),
     sf_item("comment", "Anything you would change about the programme?",
             type = "text"),
     sf_branch(item_id = "sessions_attended", depends_on = "attendee_type",
@@ -935,12 +1127,15 @@ branching <- sf_instrument(
               action = "show")
   ),
   analysis_plan = list(
-    list(id = "RQ1", research_question = "Who attended, and in what proportions?",
+    list(id = "RQ1", research_question = "What share of attendees came in each role?",
          family = "descriptive", method = "frequency",
          roles = list(variable = "attendee_type")),
     list(id = "RQ2", research_question = "Among those asked, how many sessions did they attend?",
          family = "descriptive", method = "descriptives",
-         roles = list(variables = "sessions_attended"))
+         roles = list(variables = "sessions_attended")),
+    list(id = "RQ3", research_question = "How many of those asked left a question unanswered?",
+         family = "data_quality", method = "missing_data",
+         roles = list(variables = c("sessions_attended", "comment")))
   )
 )
 br <- frame_of(n, 13)
@@ -1091,7 +1286,7 @@ mcdm_components <- list(
           comparison_scale = "saaty", required = TRUE),
   sf_item("crit_points", "Divide 100 points across the criteria",
           type = "criteria_weight", comparison_items = crit, required = TRUE),
-  sf_item("crit_influence", "How strongly does each factor influence the others?",
+  sf_item("crit_influence", "How strongly does each criterion influence the others?",
           type = "pairwise_comparison", comparison_items = crit,
           comparison_scale = "influence", required = TRUE)
 )
@@ -1100,9 +1295,12 @@ mcdm_components <- list(
 # cost criteria, where lower is better.
 perf <- list(c(4.1, 3.0, 210, 36), c(3.6, 4.5, 180, 48), c(4.8, 2.5, 260, 24),
              c(3.9, 4.0, 150, 72), c(4.4, 3.8, 230, 30))
+# SMART takes its weights from the direct 100-point allocation, which is how
+# the method is defined; the other methods take the pairwise judgements.
 matrix_block <- function(id, question, method) {
+  weights_item <- if (identical(method, "smart")) "crit_points" else "crit_pairs"
   list(id = id, research_question = question, family = "decision",
-       method = method, roles = list(weights_item = "crit_pairs"),
+       method = method, roles = list(weights_item = weights_item),
        options = list(matrix = perf, alternatives = venues, criteria = crit,
                       criteria_types = c("benefit", "benefit", "cost", "cost")))
 }
@@ -1177,7 +1375,7 @@ small_sample <- sf_instrument(
     sf_item("format", "How did you attend?", type = "single_choice",
             choice_set = "fmt", required = TRUE),
     sf_item("sessions_attended", "How many sessions did you attend?",
-            type = "numeric", required = TRUE),
+            type = "numeric", slider_min = 0, slider_max = 20, required = TRUE),
     sf_choices("yn", c("no", "yes"), c("No", "Yes")),
     sf_item("will_return", "Will you attend next year?", type = "single_choice",
             choice_set = "yn", required = TRUE)
@@ -1210,12 +1408,13 @@ write_demo("small_sample", small_sample, ss)
 presentation_of <- function(title, description, render_block, extra = list()) {
   sf_instrument(
     title = title, version = "1.0.0", description = description,
-    components = c(first_survey$items, first_survey$choices, extra),
+    components = c(first_survey$items, first_survey$choices, first_survey$checks, extra),
     render = render_block,
     analysis_plan = list(
-      list(id = "RQ1", research_question = "Who came to the event?",
+      list(id = "RQ1", research_question = "What share of attendees came for the first time?",
            family = "descriptive", method = "frequency",
-           roles = list(variable = "attendee_type")))
+           roles = list(variable = "attendee_type")),
+      quality_rq("RQ2", straightline = FALSE))
   )
 }
 write_demo("branded_survey",
@@ -1239,7 +1438,7 @@ conversational_branching <- sf_instrument(
   components = c(branching$items, branching$choices, branching$branching),
   render = sframe_demo_branding_block("conversational"),
   analysis_plan = list(
-    list(id = "RQ1", research_question = "Who attended, and in what proportions?",
+    list(id = "RQ1", research_question = "What share of attendees came in each role?",
          family = "descriptive", method = "frequency",
          roles = list(variable = "attendee_type")))
 )
@@ -1349,7 +1548,7 @@ mediation_moderation <- sf_instrument(
   title = "Workload, stress and wellbeing", version = "1.0.0",
   description = "Mediation and moderation.",
   components = list(
-    sf_item("workload", "In a typical week, how heavy is your workload? (0 to 100)",
+    sf_item("workload", "How heavy has your workload been this month? (0 to 100)",
             type = "slider", slider_min = 0, slider_max = 100, slider_step = 1, required = TRUE),
     sf_item("support", "How much support does your manager give you? (0 to 100)",
             type = "slider", slider_min = 0, slider_max = 100, slider_step = 1, required = TRUE),

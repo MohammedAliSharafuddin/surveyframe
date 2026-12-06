@@ -85,7 +85,9 @@ d12_plan_block <- function(h0 = NULL, h1 = NULL, rule = NULL) {
     "openRQModal();",
     "document.getElementById('rq-q').value='Do the groups differ?';",
     "document.getElementById('rq-test').value='t_test_ind';",
-    "onTestChg(false);1"))
+    # A new plan has no method until one is chosen, so choosing it draws the
+    # role fields, as the method list's change event does.
+    "onTestChg();1"))
   shown <- d12_js(session,
                   "document.getElementById('rq-hyp-field').style.display")
   d12_js(session, paste0(
@@ -151,4 +153,51 @@ test_that("an untouched plan with the old fixed sentences keeps its hash", {
   expect_identical(attr(back, "sframe_origin")$content_hash, original)
   expect_identical(back$analysis_plan[[1]]$hypotheses$null,
                    "No effect or association is present.")
+})
+
+test_that("H0 and H1 start in the left column when the method has no options", {
+  # Found on the retaken moderation screenshot: the empty options box took the
+  # left grid cell, so H0 and H1 sat in the right column beside a blank one.
+  src <- tempfile(fileext = ".sframe")
+  write_sframe(d12_instrument(), src)
+  session <- d12_open(src)
+  on.exit(session$close(), add = TRUE)
+  d12_js(session, paste0("openRQModal();",
+                         "document.getElementById('rq-test').value='moderation';",
+                         "onTestChg();1"))
+  expect_identical(d12_js(session, "document.getElementById('rqOptFields').innerHTML"), "")
+  # The modal opens with an animation; measure once it has ended.
+  d12_js(session, paste0("Promise.all(document.getAnimations().map(function(a){",
+                         "return a.finished;})).then(function(){return 1;})"), await = TRUE)
+  # Compare the 2 grid cells: the method select sits a sub-pixel inside its
+  # cell, so its own edge can round 1 px away from the cell's.
+  left <- function(el) d12_js(session, paste0(
+    "Math.round(", el, ".getBoundingClientRect().left)"))
+  expect_identical(left("document.getElementById('rq-hyp-field')"),
+                   left("document.getElementById('rq-test').closest('.field')"))
+})
+
+test_that("a plan option whose choices are sentences is not cut off", {
+  # Item 10 of the owner's list: "If the assumption checks fail" sat in a
+  # half-width cell, and its select cut "Report Welch's t-test instead, with
+  # the planned test beside it" off at the edge.
+  src <- tempfile(fileext = ".sframe")
+  write_sframe(d12_instrument(), src)
+  session <- d12_open(src)
+  on.exit(session$close(), add = TRUE)
+  fits <- function(method, id) {
+    d12_js(session, paste0("openRQModal();",
+                           "document.getElementById('rq-test').value='", method, "';",
+                           "onTestChg();1"))
+    d12_js(session, paste0(
+      "(function(){var s=document.getElementById('", id, "');if(!s)return 'missing';",
+      "var r=s.getBoundingClientRect(),row=s.closest('.frow').getBoundingClientRect();",
+      "var c=document.createElement('canvas').getContext('2d');var cs=getComputedStyle(s);",
+      "c.font=cs.fontSize+' '+cs.fontFamily;",
+      "var need=Math.max.apply(null,[].map.call(s.options,function(o){return c.measureText(o.text).width;}));",
+      "var room=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);",
+      "return (r.width>row.width*0.9 && need<=room)?'fits':('cut '+Math.round(need)+'>'+Math.round(room));})()"))
+  }
+  expect_identical(fits("t_test_ind", "rq-opt-if_assumptions_fail"), "fits")
+  expect_identical(fits("anova_one", "rq-opt-welch"), "fits")
 })

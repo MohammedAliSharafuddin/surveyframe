@@ -1008,14 +1008,14 @@ sframe_validate_parsed_payload <- function(parsed, path, require_hash = TRUE) {
 #' any other form is refused, since it needs a newer surveyframe.
 #'
 #' The instrument remembers the content and amendment log it was read with, so
-#' [write_sframe()] can refuse an undisclosed revision.
+#' [write_sframe()] can refuse a change that was not recorded as an amendment.
 #'
 #' @param path Character. The path to a `.sframe` file. Leave it `NULL` and
-#'   give `text` to read a payload held in memory.
+#'   give `text` to read JSON text held in memory.
 #' @param validate Logical. Whether to validate the loaded instrument with
 #'   [validate_sframe()]. Defaults to `TRUE`. This controls structural
 #'   validation only. `verify` controls the integrity hash.
-#' @param text Character. The `.sframe` JSON itself, for example a payload a
+#' @param text Character. The `.sframe` JSON itself, for example the JSON text a
 #'   host keeps in a database, read directly from memory. One string, or
 #'   lines to be joined.
 #' @param verify Logical. Whether to refuse content whose hash is missing or
@@ -1024,7 +1024,7 @@ sframe_validate_parsed_payload <- function(parsed, path, require_hash = TRUE) {
 #'   marked unverified (see the Unverified reads section).
 #'
 #' @section Unverified reads:
-#' `verify = FALSE` lets a host preserve every field in a payload whose
+#' `verify = FALSE` lets a host preserve every field in JSON text whose
 #' integrity it has not established. The result
 #' carries the attribute `sframe_verified`, `FALSE` (it is `TRUE` on every
 #' verified read), and `print()` says so. [write_sframe()] refuses to write an
@@ -1162,7 +1162,7 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
       # Read by name, since a minimal file need not list authors or languages.
       meta      = local({
         m <- parsed$meta
-        if (!is.null(m$authors)) m$authors <- sframe_as_vector(m$authors, "character")
+        if (!is.null(m$authors)) m$authors <- sframe_restore_authors(m$authors)
         if (!is.null(m$languages)) m$languages <- sframe_as_vector(m$languages, "character")
         m
       }),

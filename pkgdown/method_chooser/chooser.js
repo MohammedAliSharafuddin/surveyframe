@@ -1,105 +1,48 @@
 // pkgdown/method_chooser/chooser.js
-// The method chooser charts: from the research question to the plan's method
-// ID. pkgdown/build_method_chooser.R opens chooser.html in headless Chrome,
-// calls chooserSvg() for each chart and writes static SVG files, for the
-// README (.github/readme/) and the Docs page (pkgdown/assets/docs/methods/).
+// The method chooser flowcharts: from the research question to the plan
+// method that answers it. The tree is inst/extdata/method_tree.json, shared
+// with the test pages and tests/testthat/test-method-tree.R;
+// pkgdown/build_method_chooser.R loads it here with chooserLoad(), draws each
+// chart in headless Chrome and writes static SVG for the README
+// (.github/readme/) and the Docs pages (pkgdown/assets/docs/methods/).
 // Every colour and font is written into the SVG as an attribute, since an
 // SVG shown through <img> on GitHub cannot read the page's CSS or load web
-// fonts. The card is white with GitHub's text colour, so it reads in GitHub's
-// light and dark themes alike.
+// fonts. The style is for print: black, white and greys, test boxes outlined.
 //
-// A node: {t: label, k: kind, id: method ID, c: children, el: label on the
-// arrow into it, skip: extra rows before its children, key: name for a cross
-// link}. Kinds: root, kind (the kind of answer), design, ask (a question,
-// drawn as a diamond), run (a plan method).
+// A node: {t: label, k: kind, id: method ID, slug: its page, c: children,
+// el: label on the arrow into it, skip: extra rows before its children, key:
+// name for a cross link}. Kinds: root, kind, design, ask (a question, drawn as
+// a diamond), run (a plan method). A down arrow means "then" or "extend to";
+// alternatives are siblings or the branches of a diamond.
 
 (function () {
-  const N = (t, k, o = {}) => Object.assign({ t, k, c: [] }, o);
-  const run = (t, id, o = {}) => N(t, "run", Object.assign({ id }, o));
-  const kids = (n, ...c) => { n.c = c; return n; };
-  const NORMAL = "Roughly normal, no extreme outliers?";
-
-  const CHARTS = {
-    difference: {
-      title: "Difference between groups or occasions",
-      desc: "Choose the scale, ordinal or categories branch by the kind of answer, then same people or different people, then the test. A third group or occasion leads to the test below each two-group test.",
-      root: () => kids(N("Difference", "root"),
-        kids(N("Scale score", "kind"),
-          kids(N(NORMAL, "ask", { key: "a" }),
-            kids(N("Same people", "design", { el: "Yes" }),
-              kids(run("Paired t test", "t_test_pair"), run("Repeated-measures ANOVA", "repeated_anova", { el: "3+ occasions" }))),
-            kids(N("Different people", "design", { el: "Yes" }),
-              kids(run("Independent t test", "t_test_ind"),
-                kids(run("One-way ANOVA", "anova_one", { el: "3+ groups" }),
-                  run("Two-way ANOVA", "anova_two", { el: "2nd factor" }),
-                  run("ANCOVA", "ancova", { el: "covariate" })))))),
-        kids(N("Ordinal", "kind", { skip: 1, key: "ord" }),
-          kids(N("Same people", "design"), kids(run("Wilcoxon signed-rank", "wilcoxon_pair"), run("Friedman", "friedman", { el: "3+ occasions" }))),
-          kids(N("Different people", "design"), kids(run("Mann-Whitney U", "mann_whitney"), run("Kruskal-Wallis", "kruskal_wallis", { el: "3+ groups" })))),
-        kids(N("Categories", "kind", { skip: 1 }),
-          kids(N("Same people", "design"), kids(run("McNemar", "mcnemar"), run("Cochran's Q", "cochran_q", { el: "3+ occasions" }))),
-          kids(N("Different people", "design"), kids(run("Chi-squared", "chi_square"), run("Fisher's exact", "fisher_exact", { el: "expected < 5" }))))),
-      links: [["a", "ord", "No"]]
-    },
-    relationship: {
-      title: "Relationship between variables",
-      desc: "Scale scores that are linear and roughly normal go to Pearson correlation, otherwise to Spearman. Two categorical variables go to the chi-squared test.",
-      root: () => kids(N("Relationship", "root"),
-        kids(N("Scale scores", "kind"),
-          kids(N("Linear, roughly normal, no extreme outliers?", "ask", { key: "a" }),
-            kids(run("Pearson correlation", "correlation_pearson", { el: "Yes" }),
-              run("Partial correlation", "partial_correlation", { el: "3rd variable held" })))),
-        kids(N("Ordinal", "kind", { skip: 1, key: "ord" }),
-          kids(run("Spearman correlation", "correlation_spearman"), run("Kendall's tau", "correlation_kendall", { el: "small n or ties" }))),
-        kids(N("Categories", "kind", { skip: 1 }),
-          kids(run("Chi-squared", "chi_square"), run("Fisher's exact", "fisher_exact", { el: "expected < 5" })))),
-      links: [["a", "ord", "No"]]
-    },
-    prediction: {
-      title: "Predict an outcome",
-      desc: "The type of the outcome picks the regression model. A third variable that changes an effect is moderation, one that carries it is mediation.",
-      root: () => kids(N("Prediction", "root"),
-        kids(N("Scale outcome", "kind", { skip: 1 }), run("Linear regression", "regression_linear")),
-        kids(N("Yes or no outcome", "kind"),
-          kids(N("Separation or small sample?", "ask"),
-            run("Binary logistic", "regression_logistic_binary", { el: "No" }),
-            run("Firth logistic", "firth_logistic", { el: "Yes" }))),
-        kids(N("Ordered categories", "kind", { skip: 1 }), run("Ordinal logistic", "regression_logistic_ordinal")),
-        kids(N("3+ unordered choices", "kind", { skip: 1 }), run("Multinomial logistic", "regression_logistic_multinomial")),
-        kids(N("A 3rd variable", "kind"),
-          kids(N("Changes the effect", "design"), run("Moderation", "moderation")),
-          kids(N("Carries the effect", "design"), run("Mediation", "mediation")))),
-      links: []
-    },
-    measurement: {
-      title: "Measure a construct",
-      desc: "Reliability with alpha or omega. An unknown structure goes to the readiness check, then the exploratory factor analysis. A specified structure goes to CFA, CB-SEM or PLS-SEM syntax.",
-      root: () => kids(N("Measurement", "root"),
-        kids(N("Reliability", "kind", { skip: 1 }), run("Cronbach's alpha", "reliability_alpha"), run("McDonald's omega", "reliability_omega")),
-        kids(N("Structure unknown", "kind", { skip: 1 }),
-          kids(run("KMO and Bartlett", "efa_readiness"), run("Exploratory factor analysis", "efa_solution", { el: "then" }))),
-        kids(N("Structure specified", "kind"),
-          kids(N("Paths between constructs?", "ask"),
-            run("CFA syntax", "cfa_lavaan_syntax", { el: "No" }),
-            run("CB-SEM syntax", "sem_lavaan_syntax", { el: "Yes" }),
-            run("PLS-SEM syntax", "pls_sem", { el: "Yes, to predict" })))),
-      links: []
+  let CHARTS = {};
+  // The tree as inst/extdata/method_tree.json holds it: {charts: [{id, title,
+  // desc, geom?, links, root}]}. A node without children has none listed.
+  function chooserLoad(tree) {
+    const fill = n => { n.c = (n.c || []).map(fill); return n; };
+    CHARTS = {};
+    for (const ch of tree.charts) {
+      const json = JSON.stringify(ch.root);
+      CHARTS[ch.id] = { title: ch.title, desc: ch.desc, geom: ch.geom, links: ch.links || [], root: () => fill(JSON.parse(json)) };
     }
-  };
+    return Object.keys(CHARTS);
+  }
 
   // Literal colours: a white card with GitHub's text colour, the
   // surveyframe teal for methods and a red for the arrows.
+  // Print palette: black, white and greys; test boxes outlined in black.
   const C = {
-    bg: "#ffffff", border: "#d0d7de", text: "#1f2328", muted: "#59636e",
-    root: "#1f2328", onRoot: "#ffffff", kind: "#eaf4f4", accent: "#0a6f6d",
-    onAccent: "#ffffff", design: "#ffffff", designLine: "#8c959f", edge: "#b3261e"
+    bg: "#ffffff", border: "#bdbdbd", text: "#111111", muted: "#444444", root: "#111111", onRoot: "#ffffff",
+    kind: "#e8e8e8", accent: "#333333", onAccent: "#111111", design: "#ffffff", designLine: "#777777",
+    edge: "#111111", runFill: "#ffffff", runLine: "#111111", askLine: "#111111"
   };
   const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif";
   const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
   // Fits GitHub's README column (about 880 px) and the site's content column.
   const GEOM = {
-    compact: { BW: 108, COL: 118, PAD: 14, GAP: 46, size: { root: 14, kind: 13, design: 12.5, ask: 11.5, run: 12, id: 10.5, el: 11 } }
+    compact: { ids: false, BW: 98, COL: 106, PAD: 14, GAP: 46, size: { root: 14, kind: 13, design: 12.5, ask: 11.5, run: 12, id: 10.5, el: 11 } }
   };
   // A viewer's font can be wider than the one this runs with (Segoe UI is
   // wider than the Arial metrics Chrome uses on Linux), so text wraps at 88%
@@ -109,9 +52,12 @@
   const NS = "http://www.w3.org/2000/svg";
   const S = (t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
   const ctx = document.createElement("canvas").getContext("2d");
-  const fontOf = (n, g) => {
+  // A node's font size: its kind's size, smaller when one word is wider than
+  // the box (it cannot wrap), down to 10.5 px.
+  const sizeOf = (n, g) => n._fs || g.size[n.k];
+  const fontOf = (n, g, px) => {
     const w = { root: 600, kind: 600, design: 400, ask: 400, run: 600 }[n.k];
-    return `${n.k === "ask" ? "italic " : ""}${w} ${g.size[n.k]}px Arial, sans-serif`;
+    return `${n.k === "ask" ? "italic " : ""}${w} ${px || sizeOf(n, g)}px Arial, sans-serif`;
   };
   function wrap(text, font, max) {
     ctx.font = font; const out = []; let cur = "";
@@ -160,15 +106,26 @@
     return out;
   }
   const walk = (n, f) => { f(n); n.c.forEach(ch => walk(ch, f)); };
+  // Columns a node's subtree spans: a diamond over 2 or more is drawn wider
+  // and so shorter.
+  const span = n => n.c.length ? n.c.reduce((a, ch) => a + span(ch), 0) : 1;
 
   function prepare(n, g) {
-    const lh = g.size[n.k] + 3.5, ih = g.size.id + 3.5;
+    if (n.k !== "ask") {
+      const room = (g.BW - 14) * SLACK;
+      let px = g.size[n.k];
+      ctx.font = fontOf(n, g, px);
+      const longest = Math.max(...n.t.split(/[ -]/).map(w => ctx.measureText(w).width));
+      if (longest > room) px = Math.max(10.5, Math.floor(px * room / longest * 10) / 10);
+      if (px !== g.size[n.k]) n._fs = px;
+    }
+    const lh = sizeOf(n, g) + 3.5, ih = g.size.id + 3.5;
     if (n.k === "ask") {
       // The diamond grows until every line fits its sloping sides at that
       // line's height, with the slack for a wider viewer font.
-      n._l = wrap(n.t, fontOf(n, g), (g.BW - 30) * SLACK); n._i = [];
+      n._l = wrap(n.t, fontOf(n, g), (g.BW - 30 + (span(n) >= 2 ? 36 : 0)) * SLACK); n._i = [];
       ctx.font = fontOf(n, g);
-      const hw = g.BW / 2 + 10, widths = n._l.map(l => ctx.measureText(l).width / SLACK);
+      const hw = n._hw = g.BW / 2 + (span(n) >= 2 ? 28 : 10), widths = n._l.map(l => ctx.measureText(l).width / SLACK);
       let h = 54;
       const fits = h => n._l.every((l, i) => {
         const mid = (i - (n._l.length - 1) / 2) * lh, edge = Math.abs(mid) + lh / 2;
@@ -177,7 +134,7 @@
       while (!fits(h) && h < 200) h += 2;
       n._h = h;
     } else {
-      n._l = wrap(n.t, fontOf(n, g), (g.BW - 14) * SLACK); n._i = n.id ? idLines(n.id, g) : [];
+      n._l = wrap(n.t, fontOf(n, g), (g.BW - 14) * SLACK); n._i = (g.ids && n.id) ? idLines(n.id, g) : [];
       n._h = n._l.length * lh + n._i.length * ih + (n.k === "run" ? 16 : 18);
     }
   }
@@ -189,8 +146,8 @@
     n.cx = (n.c[0].cx + n.c[n.c.length - 1].cx) / 2; return c - col;
   }
 
-  function chooserSvg(name, geom) {
-    const spec = CHARTS[name], g = GEOM[geom], root = spec.root(), keys = {};
+  function chooserSvg(name, geom, link) {
+    const spec = CHARTS[name], g = Object.assign({}, GEOM[geom], spec.geom || {}), root = spec.root(), keys = {};
     walk(root, n => prepare(n, g));
     const cols = place(root, 0, 0, keys, g);
     // Each row is as tall as its tallest box.
@@ -229,30 +186,34 @@
     });
     for (const [a, b, lab] of spec.links) {
       const A = keys[a], B = keys[b], dir = B.cx > A.cx ? 1 : -1;
-      const y = top(A) + A._h / 2, x0 = A.cx + dir * (g.BW / 2 + 10);
+      const y = top(A) + A._h / 2, x0 = A.cx + dir * A._hw;
       ge.append(S("path", { d: `M${x0},${y} H${B.cx - dir}` }));
       ga.append(S("path", { d: `M${B.cx - dir * 7},${y - 4.5} L${B.cx - dir * 7},${y + 4.5} L${B.cx},${y} Z` }));
-      gl.append(S("text", { x: x0 + dir * 8, y: y - 6, "text-anchor": dir > 0 ? "start" : "end" }, lab));
+      ctx.font = `600 ${g.size.el}px Arial, sans-serif`;
+      const lw = ctx.measureText(lab).width / SLACK, room = Math.abs(B.cx - x0) - 16;
+      if (lw <= room) gl.append(S("text", { x: x0 + dir * 8, y: y - 6, "text-anchor": dir > 0 ? "start" : "end" }, lab));
+      else gl.append(S("text", { x: B.cx + dir * 6, y: y - 6, "text-anchor": dir > 0 ? "start" : "end" }, lab));
     }
     walk(root, n => {
       const x = n.cx - g.BW / 2, y = top(n), h = n._h, box = S("g", { "data-box": n.id || n.t });
-      const fill = { root: C.root, kind: C.kind, design: C.design, ask: C.bg, run: C.accent }[n.k];
+      const fill = { root: C.root, kind: C.kind, design: C.design, ask: C.bg, run: C.runFill || C.accent }[n.k];
       const color = { root: C.onRoot, run: C.onAccent }[n.k] || C.text;
       if (n.k === "ask") {
-        const hw = g.BW / 2 + 10, cy = y + h / 2;
-        box.append(S("polygon", { points: `${n.cx},${y - 6} ${n.cx + hw},${cy} ${n.cx},${y + h + 6} ${n.cx - hw},${cy}`, fill, stroke: C.accent, "stroke-width": 1.4 }));
+        const hw = n._hw, cy = y + h / 2;
+        box.append(S("polygon", { points: `${n.cx},${y - 6} ${n.cx + hw},${cy} ${n.cx},${y + h + 6} ${n.cx - hw},${cy}`, fill, stroke: C.askLine || C.accent, "stroke-width": 1.4 }));
       } else {
         const r = { x, y, width: g.BW, height: h, rx: n.k === "root" ? 7 : 5, fill };
         if (n.k === "kind") Object.assign(r, { stroke: C.accent, "stroke-width": 1.1 });
         if (n.k === "design") Object.assign(r, { stroke: C.designLine, "stroke-width": 1.1 });
+        if (n.k === "run" && C.runLine) Object.assign(r, { stroke: C.runLine, "stroke-width": 2 });
         box.append(S("rect", r));
       }
-      const lh = g.size[n.k] + 3.5, ih = g.size.id + 3.5;
+      const lh = sizeOf(n, g) + 3.5, ih = g.size.id + 3.5;
       const total = n._l.length * lh + n._i.length * ih;
-      let ty = y + h / 2 - total / 2 + g.size[n.k] * 0.8;
+      let ty = y + h / 2 - total / 2 + sizeOf(n, g) * 0.8;
       const weight = { root: 600, kind: 600, design: 400, ask: 400, run: 600 }[n.k];
       for (const l of n._l) {
-        const a = { x: n.cx, y: ty, "text-anchor": "middle", fill: color, "font-family": SANS, "font-size": g.size[n.k], "font-weight": weight };
+        const a = { x: n.cx, y: ty, "text-anchor": "middle", fill: color, "font-family": SANS, "font-size": sizeOf(n, g), "font-weight": weight };
         if (n.k === "ask") a["font-style"] = "italic";
         box.append(S("text", a, l)); ty += lh;
       }
@@ -260,7 +221,12 @@
         box.append(S("text", { x: n.cx, y: ty - 1, "text-anchor": "middle", fill: color, "font-family": MONO, "font-size": g.size.id, opacity: 0.92 }, l));
         ty += ih;
       }
-      gb.append(box);
+      // With a link base, a test box links to its page: for the charts set
+      // inline on the site, where an <a> in the SVG works.
+      if (link && n.k === "run" && n.slug) {
+        const a = S("a", { href: link + n.slug + ".html" });
+        a.append(S("title", {}, n.t)); a.append(box); gb.append(a);
+      } else gb.append(box);
     });
     return svg;
   }
@@ -298,8 +264,25 @@
     host.remove(); return bad;
   }
 
-  window.chooserSvg = (name, geom) => chooserSvg(name, geom).outerHTML;
+  // Arrow labels that overlap another label or a box, which the overflow
+  // check above does not see.
+  function chooserLabelClash(markup) {
+    const host = document.createElement("div"); host.innerHTML = markup; document.body.append(host);
+    const svg = host.querySelector("svg"), bad = [];
+    const boxes = [...svg.querySelectorAll("g[data-box]")].map(b => ({ name: b.getAttribute("data-box"), r: b.querySelector("rect,polygon").getBBox() }));
+    const labels = [...svg.querySelectorAll("text")].filter(t => !t.closest("g[data-box]")).map(t => ({ name: t.textContent, r: t.getBBox() }));
+    const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    labels.forEach((l, i) => {
+      labels.slice(i + 1).forEach(m => { if (hit(l.r, m.r)) bad.push(`label "${l.name}" overlaps label "${m.name}"`); });
+      boxes.forEach(b => { if (hit(l.r, b.r)) bad.push(`label "${l.name}" overlaps box ${b.name}`); });
+    });
+    host.remove(); return bad;
+  }
+
+  window.chooserLabelClash = chooserLabelClash;
+  window.chooserLoad = chooserLoad;
+  window.chooserSvg = (name, geom, link) => chooserSvg(name, geom, link).outerHTML;
   window.chooserRunIds = chooserRunIds;
   window.chooserOverflow = chooserOverflow;
-  window.chooserCharts = Object.keys(CHARTS);
+  Object.defineProperty(window, "chooserCharts", { get: () => Object.keys(CHARTS) });
 })();

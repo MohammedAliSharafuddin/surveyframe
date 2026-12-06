@@ -19,7 +19,7 @@ the component accessors return the component objects as an
 \link{sf_component_list}, which prints as a list and is subset with \code{[} and
 \code{[[}. Given a codebook, the same verbs return the table the codebook
 already holds, a plain data frame with one row per item, scale, choice set,
-model or plan block.\tabular{lll}{
+model or research question.\tabular{lll}{
    Accessor \tab On an \code{sframe} \tab On an \code{sframe_codebook} \cr
    \code{sframe_meta()} \tab list of metadata \tab list of metadata \cr
    \code{sframe_get_items()} \tab \code{sf_component_list} of items \tab data frame of items \cr
@@ -28,7 +28,7 @@ model or plan block.\tabular{lll}{
    \code{sframe_get_branches()} \tab \code{sf_component_list} of branching rules \tab use the instrument \cr
    \code{sframe_get_attention_checks()} \tab \code{sf_component_list} of checks \tab use the instrument \cr
    \code{sframe_get_models()} \tab \code{sf_component_list} of models \tab data frame of models \cr
-   \code{sframe_plan()} \tab list of plan blocks \tab data frame of plan blocks \cr
+   \code{sframe_plan()} \tab list of research questions \tab data frame of research questions \cr
 }
 
 

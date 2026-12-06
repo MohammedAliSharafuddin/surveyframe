@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "4136f7e48a023a5a8c952dd65dbceafbf8a5ac45f33ebb56b258f1e892470b34",
+    "value": "cc7be4d720b0cf9b711c3c671bb70a5821d568e718966b76cee020bd907d3485",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -18,7 +18,7 @@
   "items": [
     {
       "id": "workload",
-      "label": "In a typical week, how heavy is your workload? (0 to 100)",
+      "label": "How heavy has your workload been this month? (0 to 100)",
       "type": "slider",
       "required": true,
       "reverse": false,

@@ -22,8 +22,13 @@ each a data.frame of that construct's item-level responses. When
 supplied, \code{htmt} is the Henseler heterotrait-monotrait ratio: the mean
 absolute heterotrait-heteromethod correlation over the geometric mean
 of the 2 constructs' mean absolute monotrait-heteromethod
-correlations. Constructs with a single item have no monotrait
-correlations, so their HTMT entries are \code{NA}. Without this argument,
+correlations (Henseler, Ringle & Sarstedt, 2015). The correlations
+are pairwise, each from the respondents who answered both items. This
+is the original, arithmetic HTMT, which \code{semTools::htmt()} gives with
+\code{htmt2 = FALSE}. Its default, HTMT2 (Roemer, Schuberth & Henseler,
+2021), takes geometric means and gives lower values. Constructs with
+a single item have no monotrait correlations, so their HTMT entries
+are \code{NA}. Without this argument,
 \code{htmt} falls back to the absolute inter-construct correlation matrix
 from \code{construct_scores} (the pre-0.3.4 behaviour). The \code{htmt_method}
 element records which was computed.}

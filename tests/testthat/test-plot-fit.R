@@ -35,7 +35,10 @@ test_that("a long title, subtitle and caption wrap to the export width", {
   res <- list(test = "frequency", variable = long_title,
               table = data.frame(Value = long_choices, Frequency = c(3, 5, 9, 12, 7)))
   p <- sframe_plot_for_result(res, NULL)
-  p <- p + ggplot2::labs(subtitle = paste(long_title, long_title),
+  # The frequency chart has no title of its own since 0.4.3 (its report
+  # caption names it), so the long title is added here with the others.
+  p <- p + ggplot2::labs(title = long_title,
+                         subtitle = paste(long_title, long_title),
                          caption = paste(long_title, long_title))
   p <- sframe_fit_plot(p)
   labs <- ggplot2::get_labs(p)
@@ -53,9 +56,9 @@ test_that("the default builder output already fits at 6.5 by 4 inches", {
   res <- list(test = "frequency", variable = long_title,
               table = data.frame(Value = long_choices, Frequency = c(3, 5, 9, 12, 7)))
   p <- sframe_plot_for_result(res, NULL)
-  expect_match(ggplot2::get_labs(p)$title, "\n", fixed = TRUE)
+  # No title since 0.4.3: the report's figure caption names the chart.
+  expect_null(ggplot2::get_labs(p)$title)
   e <- fit_extents(p)
-  expect_lte(e$title, e$width)
   expect_lte(e$fixed, e$width)
 })
 
@@ -107,7 +110,7 @@ test_that("the regression diagnostic panels name the outcome and fit at 6.5 by 4
   skip_if_not_installed("ggplot2")
   demo <- sframe_demo("tourism_services")
   res <- run_analysis_plan(demo$responses, demo$instrument, plots = TRUE)
-  r <- res$rq_predict_sat
+  r <- res$RQ2
   long_label <- paste("Overall satisfaction with the hotel stay, the booking",
                       "process, the room and every service received on site")
   panels <- .sframe_with_plot_labels(c(satisfaction = long_label),

@@ -21,9 +21,10 @@ consistency ratio at or above 0.10 are dropped before aggregation.
 Applies to reciprocal matrices only. Defaults to \code{FALSE}.}
 }
 \value{
-A list with \code{matrix}, \code{method}, \code{n_respondents}, \code{n_dropped},
-\code{n_dropped_consistency} and \code{consistency} (the per-respondent CR
-distribution, or \code{NULL} for a non-reciprocal set).
+A list with \code{matrix}, \code{method}, \code{note} (the reciprocity warning
+or \code{NULL}), \code{n_respondents}, \code{n_dropped}, \code{n_dropped_consistency} and
+\code{consistency} (the per-respondent CR distribution, or \code{NULL} for a
+non-reciprocal set).
 }
 \description{
 Aggregation of individual judgements (AIJ) across respondents. The
@@ -31,7 +32,10 @@ element-wise geometric mean is the standard choice for reciprocal AHP
 matrices, because it is the only mean that preserves reciprocity: the
 arithmetic mean of \code{m[a, b]} and the arithmetic mean of \code{m[b, a]} are not
 reciprocals of each other. DEMATEL matrices are not reciprocal, so they
-aggregate arithmetically.
+aggregate arithmetically. Averaging reciprocal matrices arithmetically
+signals a warning of class \code{sframe_design_warning} and records it in
+\code{note}, because the result is no longer reciprocal and AHP weights refuse
+it.
 }
 \examples{
 m1 <- matrix(c(1, 3, 1 / 3, 1), 2, 2)

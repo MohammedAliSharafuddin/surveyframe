@@ -26,21 +26,22 @@ recorded and recomputed hashes).
 \description{
 The first chunk of the \code{report.qmd} that \code{render_report(format = "qmd")}
 writes calls this function. It reads the folder's \code{.sframe} and responses,
-recomputes the analysis plan and compares what it finds with the folder's
-\code{manifest.json}. The report's Provenance section then states the
-instrument hash and whether \code{\link[=read_sframe]{read_sframe()}} verified it, the amendments,
-whether the responses file is the one exported, whether the analysis plan
-results match the recorded results ("The analysis plan results match the
+recomputes the analysis plan and the report's other numbers (data quality,
+missing data, descriptives and reliability), and compares what it finds
+with the folder's \code{manifest.json}. The report's Provenance section then
+states the instrument hash and whether \code{\link[=read_sframe]{read_sframe()}} verified it, the
+amendments, whether the responses file is the one exported, whether the
+report's numbers match the recorded results ("The report's numbers match the
 recorded results", or "differ" with both hashes), whether
 \code{report_results.json}, \code{references.json} and \code{interpretations.json} are the
 files exported, whether \code{report.qmd} was edited after surveyframe wrote it,
-and which declared plan blocks the report includes. The plan results are
+and which declared research questions the report includes. The plan results are
 recomputed and compared with the record's hash in the manifest. The record
 file itself is checked apart, so an edited or deleted record is reported
 even though the numbers it held still match.
 }
 \details{
-Editing the \code{.qmd} stays allowed and is disclosed, as an amendment is.
+Editing the \code{.qmd} stays allowed and is recorded, as an amendment is.
 Someone can delete the provenance chunk, as they can edit any document.
 The tamper evidence a reviewer can check lives in the \code{.sframe}, the
 responses hash and the results record, all checkable without the report.
@@ -66,6 +67,9 @@ Other Report functions:
 \code{\link[=sframe_analysis_qmd]{sframe_analysis_qmd()}},
 \code{\link[=sframe_codebook]{sframe_codebook()}},
 \code{\link[=sframe_format_result]{sframe_format_result()}},
+\code{\link[=sframe_registration_answers]{sframe_registration_answers()}},
+\code{\link[=sframe_report_data]{sframe_report_data()}},
+\code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link{sframe_reports}},
 \code{\link[=sframe_save_figures]{sframe_save_figures()}},
 \code{\link[=sframe_show]{sframe_show()}}

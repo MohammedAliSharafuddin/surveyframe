@@ -1,0 +1,65 @@
+---
+title: "Sentiment analysis"
+description: "When to use the Sentiment analysis in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Sentiment analysis
+
+**When do I use the Sentiment analysis?** Use the Sentiment analysis when your research question and data follow this path on the method chooser: Text analysis → Sentiment → Sentiment analysis.
+
+## Is it the right test?
+
+Check the path on the [chart for text analysis](../docs/methods/choose-a-method.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the Sentiment analysis planned.](../../docs/methods/tidy_sentiment.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ7",
+  research_question = "Is the tone positive or negative?",
+  method = "tidy_sentiment",
+  roles = list(item = "what_to_improve")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for tidy sentiment. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `open_text` demo, in APA 7 style:
+
+> Sentiment for "What should we change?" (*N* = 60 responses, 10.0% positive). (demonstration data)
+
+| sentiment | n | prop |
+|---|---|---|
+| positive |  6 | 0.1 |
+| negative | 54 | 0.9 |
+| neutral  |  0 | 0.0 |
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the Sentiment analysis?</h3>
+
+In APA 7 style, for example: Sentiment for "What should we change?" (*N* = 60 responses, 10.0% positive).
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Sentiment analysis?","acceptedAnswer":{"@type":"Answer","text":"Use the Sentiment analysis when your research question and data follow this path on the method chooser: Text analysis → Sentiment → Sentiment analysis."}},{"@type":"Question","name":"How do I report the Sentiment analysis?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Sentiment for \"What should we change?\" (N = 60 responses, 10.0% positive)."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Sentiment analysis","about":"Use the Sentiment analysis when your research question and data follow this path on the method chooser: Text analysis → Sentiment → Sentiment analysis.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

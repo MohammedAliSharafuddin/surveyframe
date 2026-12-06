@@ -143,7 +143,7 @@ test_that("A small sample gets an advisory, and Firth gives LR chi-square, df an
   r <- cfb_block(d, "firth_logistic", list(predictors = "x", dependent = "out"),
                  cfb_num("x"), cfb_num("out"))
   expect_null(r$error)
-  expect_match(r$apa, "chi-square\\(1, N = 18\\) = [0-9.]+, p ")
+  expect_match(r$apa, "likelihood-ratio \u03c7\u00b2\\(1, N = 18\\) = [0-9.]+, p ")
   expect_match(r$advisory, "Small sample \\(N = 18\\)")
   d2 <- data.frame(a = rnorm(n), b = rnorm(n))
   r2 <- cfb_block(d2, "correlation_pearson", list(x = "a", y = "b"),
@@ -210,10 +210,11 @@ test_that("The codebook items table carries each item's help text", {
 
 test_that("A section left out drops its heading in the report template", {
   qmd <- readLines(system.file("templates", "report.qmd", package = "surveyframe"))
-  heads <- grep("^## (Codebook|Data Quality|Missing Data|Descriptives|Reliability|Analysis Plan|Model Appendix) \\{", qmd)
+  heads <- grep("^## (Codebook|Data Quality|Missing Data|Descriptives|Reliability|Results|Study|Model Appendix) \\{", qmd)
   expect_length(heads, 0)
-  expect_true(any(grepl("eval=isTRUE(params$include_codebook)", qmd, fixed = TRUE)))
-  expect_true(any(grepl("eval=isTRUE(params$include_quality)", qmd, fixed = TRUE)))
+  code <- surveyframe:::sframe_report_section_code
+  expect_match(paste(deparse(code$codebook), collapse = "\n"), "if (isTRUE(params$include_codebook))", fixed = TRUE)
+  expect_match(paste(deparse(code$quality), collapse = "\n"), "if \\(isTRUE\\(params\\$include_quality\\)\\)\\s+cat\\(\"## Data Quality")
 })
 
 test_that("The report's start message names the Quarto version", {
@@ -249,7 +250,7 @@ test_that("Studio names the chosen file when it does not open as an instrument",
   on.exit(unlink(tmp))
   png <- list(name = "logo.png", datapath = tmp)
   msg <- env$studio_open_error_message(simpleError("Unsupported file type '.png'. Expected: .sframe."), png)
-  expect_match(msg, "^logo.png is not an instrument file")
+  expect_match(msg, "^logo.png is not a questionnaire file")
   bad <- list(name = "study_tampered.sframe", datapath = tmp)
   e <- simpleError(paste0("Integrity check failed for:\n", normalizePath(tmp), "\nThe file may have been modified."))
   msg2 <- env$studio_open_error_message(e, bad)

@@ -62,7 +62,7 @@ test_that("fallback report pairs the override with the planned decision rule", {
   friendly <- rq_chunk(html, "RQ 2: How friendly")
   expect_match(friendly, "Planned decision rule:")
   expect_match(friendly, "modal response for friendliness")
-  expect_match(friendly, "Interpretation (written after the results):", fixed = TRUE)
+  expect_no_match(friendly, "Interpretation (written after the results)", fixed = TRUE)
   expect_match(friendly, "above the rule threshold")
 
   fast <- rq_chunk(html, "RQ 1: How fast")
@@ -86,7 +86,7 @@ test_that("a report with no data is the plan: decision rules, and no interpretat
   fx <- interp_fixture()
   html <- render_fallback(fx$instr,
     interpretations = list(rq_fast = "Speed was pre-drafted before data collection."))
-  fast <- rq_chunk(html, "rq_fast: How fast")
+  fast <- rq_chunk(html, "RQ 1: How fast")
   expect_match(fast, "Planned decision rule:")
   expect_no_match(fast, "Interpretation")
   expect_no_match(html, "pre-drafted before data collection", fixed = TRUE)

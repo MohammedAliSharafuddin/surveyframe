@@ -52,10 +52,26 @@ sframe_studio_declared_plan <- function(instrument, labels = character(0)) {
   }, character(1))
   runs <- vapply(plan, function(b) if (isFALSE(b$requires_data)) "Syntax only" else "Yes",
                  character(1))
-  data.frame(ID = tbl$id, `Research question` = tbl$research_question,
-             Method = shown, Variables = tbl$variables, Percentages = pct,
+  # Each variable by its question, as the report names it, not its id.
+  lookup <- sframe_label_lookup(instrument)
+  # A syntax method names a model, by its label where it has one ("Content
+  # quality to intention"), where the table showed its id (m1).
+  for (m in instrument$models %||% list()) {
+    id <- as.character(m$id %||% "")[1]
+    lab <- as.character(m$label %||% "")[1]
+    if (nzchar(id) && !is.na(lab) && nzchar(lab) && !id %in% names(lookup)) lookup[[id]] <- lab
+  }
+  vars <- vapply(strsplit(as.character(tbl$variables), ",\\s*"), function(v) {
+    v <- v[nzchar(v)]
+    sframe_join_labels(ifelse(v %in% names(lookup), unname(lookup[v]), v))
+  }, character(1))
+  out <- data.frame(`Research question` = paste0("RQ ", seq_along(plan), ": ", tbl$research_question),
+             Method = shown, Variables = vars, Percentages = pct,
              Hypotheses = hyp, Runs = runs,
              check.names = FALSE, stringsAsFactors = FALSE)
+  # Percentages only where a cross-tab declares them.
+  if (!any(nzchar(pct))) out$Percentages <- NULL
+  out
 }
 
 # The deviation report pre-filled when the plan changes after the responses
@@ -99,4 +115,36 @@ sframe_studio_csl <- function(style, upload = NULL) {
   style <- as.character(style %||% "apa")[1]
   if (identical(style, "other")) return(upload$datapath %||% "apa")
   if (style %in% names(sframe_csl_styles)) style else "apa"
+}
+
+# Why each report section on SurveyStudio's Configure pane has nothing to
+# show, keyed by its switch's input id, with "" where it can be shown. A
+# section with a reason is switched off and disabled, the reason under it.
+sframe_studio_report_section_reasons <- function(instrument, responses) {
+  ids <- c("rpt_study", "rpt_quality", "rpt_missing", "rpt_descriptives", "rpt_distributions",
+           "rpt_reliability", "rpt_analysis", "rpt_references", "rpt_codebook", "rpt_models",
+           "rpt_provenance", "rpt_reproducibility")
+  why <- stats::setNames(rep("", length(ids)), ids)
+  if (is.null(instrument)) {
+    why[] <- "Open a questionnaire first."
+    return(why)
+  }
+  if (is.null(responses)) {
+    why[c("rpt_quality", "rpt_missing", "rpt_descriptives", "rpt_distributions", "rpt_reliability")] <-
+      "Needs responses. Without them the report is the pre-analysis plan."
+  }
+  st <- instrument$study %||% list()
+  if (!length(st$problem) && !length(st$objectives)) {
+    why[["rpt_study"]] <- "The study has no problem or objectives yet. Add them on the Study tab of Survey settings."
+  }
+  if (!length(instrument$scales %||% list()) && !nzchar(why[["rpt_reliability"]])) {
+    why[["rpt_reliability"]] <- "The questionnaire has no scales."
+  }
+  if (!length(instrument$analysis_plan %||% list())) {
+    why[["rpt_analysis"]] <- "No research questions are declared. Add them on the Plan screen."
+  }
+  if (!length(instrument$models %||% list())) {
+    why[["rpt_models"]] <- "No models are saved."
+  }
+  why
 }

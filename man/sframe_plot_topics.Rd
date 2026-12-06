@@ -19,7 +19,7 @@ table.
 }
 \description{
 Draws the top terms of each topic from a \code{topic_model_lda} or
-\code{stm_topics} block of \code{\link[=run_analysis_plan]{run_analysis_plan()}}. Both methods give a \verb{$table}
+\code{stm_topics} research question of \code{\link[=run_analysis_plan]{run_analysis_plan()}}. Both methods give a \verb{$table}
 with the same \code{topic}, \code{term} and \code{beta} columns (LDA's beta from
 \code{tidytext::tidy()}, STM's from its fitted word-topic distribution), so
 the plot reads either one the same way.
@@ -48,7 +48,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

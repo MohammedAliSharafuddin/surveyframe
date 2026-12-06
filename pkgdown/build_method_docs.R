@@ -1,4 +1,8 @@
 # pkgdown/build_method_docs.R
+# The text after a bold label and its colon starts in lower case, unless it
+# starts with a name or an abbreviation.
+lc_first <- function(x) ifelse(grepl("^(SurveyStudio|SurveyBuilder|RStudio|R|Google|Word|Likert|Quarto|APA|Cronbach|McDonald)\\b|^[A-Z]{2}", x),
+                               x, sub("^([A-Z])", "\\L\\1", x, perl = TRUE))
 # The Docs section's method-family pages: 1
 # page per family of analysis methods, each method a section with its Plan
 # dialog in SurveyStudio (roles, alpha, hypotheses and decision rule), what it
@@ -51,7 +55,7 @@ families <- list(
     answers = "These methods check whether items measure the factors assumed, write the lavaan or seminr syntax for a declared model, and estimate mediation and moderation.",
     assumptions = "Use enough respondents for the number of items, and use items that correlate. surveyframe writes the CFA, SEM and PLS-SEM syntax, and you fit it in lavaan or seminr. It estimates factor analysis, mediation and moderation itself.",
     methods = c("efa_readiness", "efa_solution", "cfa_lavaan_syntax", "sem_lavaan_syntax", "seminr_syntax",
-                "pls_sem", "mediation", "moderation")),
+                "mediation", "moderation")),
   "describing-data" = list(title = "Describe the answers and their quality",
     plan = "Set the answers to describe. Missing data and quality checks cover the whole response set.",
     answers = "These methods describe who answered what, how complete the answers are, and which responses the quality checks flag.",
@@ -137,20 +141,21 @@ for (fam in names(families)) {
       shot_md <- c(sprintf("![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a %s research question, from the `%s` demo.](../../../docs/methods/%s.png){width=90%%}",
                            words, w$demo, m), "")
       d <- sframe_plan_declaration(w$block)
-      excerpt <- c(sprintf("> **%s.** %s", w$block$id, w$block$research_question),
+      excerpt <- c(sprintf("> **%s:** %s", w$block$id, w$block$research_question),
                    if (length(d)) sprintf("> **%s:** %s", names(d), d), "")
     }
     sections <- c(sections,
       sprintf("## %s", words), "",
       shot_md,
       if (length(excerpt)) c("In the pre-analysis plan:", "", excerpt),
-      if (m %in% syntax_methods) "In the report: the model syntax, ready for you to fit in lavaan or seminr." else "In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.", "",
+      if (m %in% syntax_methods) paste0("In the report: the model syntax, ready for you to fit in lavaan or seminr.", if (m == "seminr_syntax") " A plan may also name this method `pls_sem`, its other name. Both names write the same seminr syntax, and you fit the model in seminr.") else "In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.", "",
+      if (!is.na(.sframe_method_notes[m])) c(.sframe_method_notes[[m]], ""),
       if (length(refs)) c(paste0("References: ", paste(refs, collapse = " ")), ""))
   }
   rmd <- c("---", sprintf("title: \"%s\"", f$title), sprintf("description: \"%s\"", f$answers), "---", "",
            "[Documentation](../../docs.html) / [Methods](../../docs.html#methods)", "",
            f$answers, "",
-           paste0("**Assumptions.** ", f$assumptions), "",
+           paste0("**Assumptions:** ", lc_first(f$assumptions)), "",
            paste("In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method.", f$plan, "Declare the hypotheses and the decision rule before collecting responses."), "",
            sections)
   writeLines(rmd, file.path(page_dir, paste0(fam, ".Rmd")))

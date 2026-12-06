@@ -20,19 +20,19 @@ Returns the instrument's \code{study}: the problem statement, the objectives
 (each with an \code{id} such as \code{"O1"} and its \code{text}), and the sampling plan
 (\code{population}, \code{method} from \code{\link[=sframe_sampling_methods]{sframe_sampling_methods()}}, \code{method_other}
 describing an \code{"other"} method, and \code{planned_n}), and the preregistration
-fields a plan states beyond its blocks (\code{preregistration}, with
+fields a plan states beyond its research questions (\code{preregistration}, with
 \code{exclusion_rules}, \code{stopping_rule}, \code{primary_outcomes},
 \code{secondary_outcomes}, \code{multiplicity} and \code{contingency}, each an optional
 text). The study is inside the hash, so on a published instrument a change
 to any of these is a design amendment, recorded with \code{\link[=amend_sframe]{amend_sframe()}}.
 Set it with \code{sframe_instrument(study = )} or by assigning
-\code{instrument$study}. Each plan block may name the objective it serves in its
+\code{instrument$study}. Each research question may name the objective it serves in its
 \code{objective} field. The study is never shown to respondents, since telling
 them the aims can bias their answers.
 }
 \details{
 \code{\link[=validate_sframe]{validate_sframe()}} refuses a malformed study, an objective id used twice
-and a plan block naming an objective that does not exist. It notes, without
+and a research question naming an objective that does not exist. It notes, without
 failing, an objective no research question serves, a research question
 that names no objective, and a problem statement over 150 words.
 }
@@ -48,6 +48,7 @@ Other Design functions:
 \code{\link[=launch_builder]{launch_builder()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

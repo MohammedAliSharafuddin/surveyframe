@@ -1,0 +1,64 @@
+---
+title: "Frequency table"
+description: "When to use the Frequency table in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Frequency table
+
+**When do I use the Frequency table?** Use the Frequency table when your research question and data follow this path on the method chooser: Descriptive statistics → Univariate → Nominal or ordinal → Frequency table.
+
+## Is it the right test?
+
+Check the path on the [chart for descriptive statistics](../docs/methods/choose-a-method.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the Frequency table planned.](../../docs/methods/frequency.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ1",
+  research_question = "What share of attendees came for the first time?",
+  method = "frequency",
+  roles = list(variables = "attendee_type")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+No sample-size calculation is built in for frequency. Use G*Power or the pwr package, and enter the planned size in Study settings.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## How do I read and report it?
+
+From the `first_survey` demo, in APA 7 style:
+
+> Frequency distribution for "Have you attended this event before?" (*N* = 50). (demonstration data)
+
+| Value | Code | Frequency | Percent | Cumulative percent |
+|---|---|---|---|---|
+| This is my first time  | first_time | 28 | 56 |  56 |
+| I have attended before | returning  | 22 | 44 | 100 |
+
+## FAQ
+
+<h3 data-toc-skip>How do I report the Frequency table?</h3>
+
+In APA 7 style, for example: Frequency distribution for "Have you attended this event before?" (*N* = 50).
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Frequency table?","acceptedAnswer":{"@type":"Answer","text":"Use the Frequency table when your research question and data follow this path on the method chooser: Descriptive statistics → Univariate → Nominal or ordinal → Frequency table."}},{"@type":"Question","name":"How do I report the Frequency table?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Frequency distribution for \"Have you attended this event before?\" (N = 50)."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Frequency table","about":"Use the Frequency table when your research question and data follow this path on the method chooser: Descriptive statistics → Univariate → Nominal or ordinal → Frequency table.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

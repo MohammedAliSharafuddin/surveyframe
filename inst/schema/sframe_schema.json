@@ -46,7 +46,7 @@
         "title": { "type": "string" },
         "version": { "type": ["string", "null"] },
         "description": { "type": ["string", "null"] },
-        "authors": { "type": ["array", "string", "null"], "items": { "type": "string" } },
+        "authors": { "type": ["array", "string", "null"], "description": "Author names, as 1 text or a list. From surveyframe 0.4.3 an entry may instead be an object with the name, an optional ORCID iD (16 digits in 4 groups, the last may be X) and an optional affiliation.", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "\\S" }, "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }, "affiliation": { "type": "string", "pattern": "\\S" } } } ] } },
         "languages": { "type": ["array", "string", "null"], "items": { "type": "string" } },
         "validated": { "type": ["boolean", "null"] },
         "created_at": { "type": ["string", "null"] }
@@ -182,14 +182,26 @@
           "type": "object",
           "minProperties": 1,
           "additionalProperties": false,
-          "description": "Optional (surveyframe 0.4.3). What a preregistration asks for beyond the plan blocks, each a non-blank text, any of them absent. Inside the hash like the rest of the study, so a change after collection is a design amendment.",
+          "description": "Optional (surveyframe 0.4.3). What a preregistration asks for beyond the plan blocks, each a non-blank text, any of them absent. Named for what they ask, not for 1 registry; surveyframe maps them onto a registry's own questions. Inside the hash like the rest of the study, so a change after collection is a design amendment.",
           "properties": {
-            "exclusion_rules": { "type": "string", "pattern": "\\S", "description": "Which responses will be excluded, and why." },
+            "existing_data": { "type": "string", "pattern": "\\S", "description": "Whether any data exist yet, and whether the authors have looked at them." },
+            "design": { "type": "string", "pattern": "\\S", "description": "The study design: for example a cross-sectional survey, an experiment or a panel." },
+            "conditions": { "type": "string", "pattern": "\\S", "description": "The conditions or groups respondents are assigned to, if any." },
+            "randomisation": { "type": "string", "pattern": "\\S", "description": "How respondents are assigned to conditions, if they are." },
+            "blinding": { "type": "string", "pattern": "\\S", "description": "Who does not know which condition a respondent is in, if anyone." },
+            "causal_aim": { "type": "string", "pattern": "\\S", "description": "Whether the study aims to show cause and effect, and why its design allows it." },
+            "data_collection": { "type": "string", "pattern": "\\S", "description": "How and where responses are collected, and how respondents are recruited." },
+            "sample_size_rationale": { "type": "string", "pattern": "\\S", "description": "Why the planned sample size is enough: a power analysis or another reason." },
             "stopping_rule": { "type": "string", "pattern": "\\S", "description": "When data collection ends: a date, a sample size or another rule." },
             "primary_outcomes": { "type": "string", "pattern": "\\S", "description": "The outcomes that answer the main question." },
             "secondary_outcomes": { "type": "string", "pattern": "\\S", "description": "The secondary outcomes." },
+            "exclusion_rules": { "type": "string", "pattern": "\\S", "description": "Which responses will be excluded, and why." },
+            "transformations": { "type": "string", "pattern": "\\S", "description": "How answers are recoded, combined or transformed before analysis, beyond the scales' scoring." },
+            "missing_data": { "type": "string", "pattern": "\\S", "description": "How missing answers are handled, beyond each scale's own rule." },
             "multiplicity": { "type": "string", "pattern": "\\S", "description": "How the tests are corrected for being run together, if at all." },
-            "contingency": { "type": "string", "pattern": "\\S", "description": "What will be done if an assumption fails or the planned sample is not reached." }
+            "contingency": { "type": "string", "pattern": "\\S", "description": "What will be done if an assumption fails or the planned sample is not reached." },
+            "exploratory_analyses": { "type": "string", "pattern": "\\S", "description": "Analyses the authors may run that the plan does not declare." },
+            "context": { "type": "string", "pattern": "\\S", "description": "Anything else a reader of the plan should know." }
           }
         },
         "sampling": {

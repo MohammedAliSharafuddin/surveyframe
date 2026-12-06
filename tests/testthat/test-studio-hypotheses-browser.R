@@ -111,7 +111,7 @@ test_that("a file with the old fixed hypotheses saves untouched with the same ha
     d12_open_export(js)
     expect_true(wait("!!document.getElementById('download_sframe_btn') && !!document.getElementById('download_sframe_btn').getAttribute('href')"))
     # No prompt to save it as a new instrument.
-    expect_false(js("document.body.innerText.indexOf('Save as a new instrument') >= 0"))
+    expect_false(js("document.body.innerText.indexOf('Save as a new questionnaire') >= 0"))
     expect_false(js("!!document.getElementById('export_as_new')"))
     saved <- download(tempfile(fileext = ".sframe"))
     after <- attr(read_sframe(saved), "sframe_origin")$content_hash

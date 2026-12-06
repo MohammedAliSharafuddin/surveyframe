@@ -11,8 +11,9 @@
 #' @param version Character. A semantic version string. Defaults to `"0.1.0"`.
 #' @param description Character or NULL. A brief description of the instrument
 #'   and its intended population or purpose.
-#' @param authors Character vector or NULL. Author names, used in codebooks
-#'   and reports.
+#' @param authors Character vector, list or NULL. Author names, used in
+#'   codebooks, plans and reports. A list may hold [sframe_author()] entries,
+#'   which add an optional ORCID iD and affiliation to a name.
 #' @param languages Character vector. Language codes for the instrument.
 #'   Defaults to `"en"`. Multi-language support is planned for a later release.
 #' @param components List. A list of component objects created by the
@@ -22,7 +23,7 @@
 #'   sorted by class automatically, so they can be supplied in any order.
 #' @param render List or NULL. Optional rendering hints passed to
 #'   [run_survey()], such as theme colour or progress bar visibility.
-#' @param analysis_plan List. Optional pre-planned analysis blocks created in
+#' @param analysis_plan List. Optional pre-planned research questions created in
 #'   the HTML SurveyBuilder Plan mode.
 #' @param models List. Optional model specifications created with [sframe_model_spec()]
 #'   or imported from a `.sframe` file.
@@ -117,6 +118,12 @@ sframe_instrument <- function(
       ),
       instrument_title = title
     )
+  }
+
+  # A scale that lists an item with no number to score scored nothing (V-01).
+  type_problems <- sframe_scale_item_type_problems(scales, items)
+  if (length(type_problems) > 0) {
+    sframe_abort_validation(paste(type_problems, collapse = " "), instrument_title = title)
   }
 
   instrument <- structure(

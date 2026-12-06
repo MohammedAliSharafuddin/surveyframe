@@ -8,13 +8,13 @@ read_sframe(path = NULL, validate = TRUE, text = NULL, verify = TRUE)
 }
 \arguments{
 \item{path}{Character. The path to a \code{.sframe} file. Leave it \code{NULL} and
-give \code{text} to read a payload held in memory.}
+give \code{text} to read JSON text held in memory.}
 
 \item{validate}{Logical. Whether to validate the loaded instrument with
 \code{\link[=validate_sframe]{validate_sframe()}}. Defaults to \code{TRUE}. This controls structural
 validation only. \code{verify} controls the integrity hash.}
 
-\item{text}{Character. The \code{.sframe} JSON itself, for example a payload a
+\item{text}{Character. The \code{.sframe} JSON itself, for example the JSON text a
 host keeps in a database, read directly from memory. One string, or
 lines to be joined.}
 
@@ -43,11 +43,11 @@ class \code{sframe_locale_order_hash} asking you to save it again. A file naming
 any other form is refused, since it needs a newer surveyframe.
 
 The instrument remembers the content and amendment log it was read with, so
-\code{\link[=write_sframe]{write_sframe()}} can refuse an undisclosed revision.
+\code{\link[=write_sframe]{write_sframe()}} can refuse a change that was not recorded as an amendment.
 }
 \section{Unverified reads}{
 
-\code{verify = FALSE} lets a host preserve every field in a payload whose
+\code{verify = FALSE} lets a host preserve every field in JSON text whose
 integrity it has not established. The result
 carries the attribute \code{sframe_verified}, \code{FALSE} (it is \code{TRUE} on every
 verified read), and \code{print()} says so. \code{\link[=write_sframe]{write_sframe()}} refuses to write an
@@ -74,6 +74,7 @@ Other Design functions:
 \code{\link[=as_sframe]{as_sframe()}},
 \code{\link[=launch_builder]{launch_builder()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

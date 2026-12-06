@@ -14,7 +14,9 @@ test_that("sframe_format_result() gives the table, caption, note and chart", {
   expect_identical(out$caption, paste0(res[[1]]$block_id, ": ", res[[1]]$research_question))
   expect_s3_class(out$table, "data.frame")
   expect_identical(out$table$Group, c("In person", "Online"))
-  expect_match(out$note, "^Method references: \\(")
+  # The estimator sentence comes first, then the method references.
+  expect_match(out$note, "^Welch's t, which does not assume equal variances\\.")
+  expect_match(out$note, "Method references: \\(")
   expect_s3_class(out$chart, "ggplot")
   expect_match(out$html, "<section class=\"sf-result\">", fixed = TRUE)
   expect_match(out$html, "data:image/png;base64,", fixed = TRUE)

@@ -39,8 +39,10 @@ before renormalisation.}
 
 \item{criteria}{Optional labels for the columns of \code{x}.}
 
-\item{...}{Passed to the underlying method, for example \code{v} for VIKOR or
-\code{lambda} for WASPAS.}
+\item{...}{Passed to the underlying method, for example \code{v} for VIKOR,
+\code{lambda} for WASPAS, or \code{discordance_scale} and \code{scale_extent} for
+ELECTRE (see the ELECTRE discordance section of
+\code{\link[=sframe_decision_options]{sframe_decision_options()}}).}
 }
 \value{
 An object of class \code{sframe_sensitivity}, a list with \verb{$table} (one

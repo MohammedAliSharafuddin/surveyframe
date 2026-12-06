@@ -23,8 +23,8 @@ test_that("The multinomial result carries a full table against a named reference
   expect_identical(res$reference, ref)
   tb <- sframe_result_table(res)
   expect_s3_class(tb, "data.frame")
-  expect_true(all(c("Outcome", "Term", "b", "SE", "z", "p", "OR",
-                    "CI low", "CI high") %in% names(tb)))
+  expect_true(all(c("Outcome", "Term", "B", "SE", "z", "p", "OR",
+                    "95% CI LL", "95% CI UL") %in% names(tb)))
   # 2 non-reference categories times 3 terms (intercept, x, z)
   expect_equal(nrow(tb), 6L)
   expect_false(any(grepl(paste0("^", ref, " "), tb$Outcome)))
@@ -35,12 +35,13 @@ test_that("The multinomial result carries a full table against a named reference
   s <- summary(fit)
   zz <- s$coefficients / s$standard.errors
   row1 <- tb[tb$Term == "x" & grepl("^low", tb$Outcome), ]
-  expect_equal(as.numeric(row1$b), round(s$coefficients["low", "x"], 2))
-  expect_equal(as.numeric(row1$SE), round(s$standard.errors["low", "x"], 2))
-  expect_equal(as.numeric(row1$z), round(zz["low", "x"], 2))
+  # The table holds the numbers; the report formats them.
+  expect_equal(as.numeric(row1$B), unname(s$coefficients["low", "x"]), tolerance = 1e-6)
+  expect_equal(as.numeric(row1$SE), unname(s$standard.errors["low", "x"]), tolerance = 1e-6)
+  expect_equal(as.numeric(row1$z), unname(zz["low", "x"]), tolerance = 1e-6)
   expect_equal(as.numeric(row1$OR), round(exp(s$coefficients["low", "x"]), 2))
   lo <- exp(s$coefficients["low", "x"] - stats::qnorm(.975) * s$standard.errors["low", "x"])
-  expect_equal(as.numeric(row1$`CI low`), round(lo, 2))
+  expect_equal(as.numeric(row1$`95% CI LL`), round(lo, 2))
 })
 
 test_that("sframe_format_result() carries the result's syntax", {

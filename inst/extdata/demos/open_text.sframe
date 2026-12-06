@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "30d927bee3e2da554cb34e9219c0358b06f0a5a2daba60f0c091c3ab3ee8f01d",
+    "value": "658aeaf5fa9c6f6cd574a2c67b6225549a69354d8cc99b8db5557efdd359bd47",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -258,7 +258,7 @@
     "objectives": [
       {
         "id": "O1",
-        "text": "Describe the words and topics in what worked and what to change."
+        "text": "Describe what attendees wrote about what worked and what to change."
       },
       {
         "id": "O2",

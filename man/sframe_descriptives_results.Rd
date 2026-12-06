@@ -39,6 +39,22 @@ Computes survey descriptives for numeric, Likert and scale-score columns,
 including missingness, mean, standard deviation, median, IQR, range,
 skewness, kurtosis, standard error and confidence intervals.
 }
+\section{Estimators}{
+
+\code{skewness} is \eqn{b_1 = m_3 / s^3} and \code{kurtosis} is
+\eqn{b_2 - 3 = m_4 / s^4 - 3}, where \eqn{m_k} is the \eqn{k}th central
+moment and \eqn{s} the sample standard deviation (divisor \eqn{n - 1}).
+These are type 3 in \code{e1071::skewness()} and \code{e1071::kurtosis()}, and give 0
+for a normal distribution. SPSS and jamovi print the bias-adjusted
+\eqn{G_1} and \eqn{G_2} instead, which lie a little further from 0 in a
+small sample. On 53 answers to a 5-point item, skewness was -0.71 here
+against \eqn{G_1 = -0.75}, and kurtosis -0.25 against \eqn{G_2 = -0.03}.
+Skewness needs 3
+answers and kurtosis 4, or the cell is \code{NA}. \code{se} is \eqn{s / \sqrt{n}} and
+the interval is the \eqn{t} interval for the mean on \eqn{n - 1} degrees
+of freedom.
+}
+
 \examples{
 demo <- sframe_demo("two_group")
 dr <- sframe_descriptives_results(demo$responses, variables = "sessions_attended",

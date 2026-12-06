@@ -36,6 +36,9 @@ reserved metadata name such as \code{submitted_at}. A scale's score is stored
 in a column named by its ID, so a shared name would overwrite data
 \item Items with missing labels
 \item Items referencing a missing \code{choice_set} in the instrument
+\item A scale listing an item it cannot score: a text, long-text, date,
+multiple-choice, ranking, matrix or comparison item. A scale scores
+\code{likert}, \code{single_choice}, \code{numeric}, \code{slider} and \code{rating} items.
 \item Items referencing a missing \code{scale_id} in the instrument
 \item Items marked \code{reverse = TRUE} without a \code{scale_id}
 \item Choice sets referenced by items but not present in the instrument
@@ -49,7 +52,7 @@ number of items, and weights that are not positive finite numbers
 \item A choice code with white space at the start or end, such as \code{" 1"}
 \item A scale \code{method} other than \code{"mean"} or \code{"sum"}, a choice set whose
 \code{values} and \code{labels} differ in length, a branching rule whose operator
-is unknown or missing or that depends on its own item, and a plan block
+is unknown or missing or that depends on its own item, and a research question
 whose \code{alpha} or \code{options$alpha} is not a number between 0 and 1
 \item Analysis plan roles referencing missing variables or models
 \item Model specifications referencing missing indicators or constructs
@@ -107,6 +110,7 @@ Other Design functions:
 \code{\link[=launch_builder]{launch_builder()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

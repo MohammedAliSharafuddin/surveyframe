@@ -20,8 +20,15 @@ amended_with_theme <- function() {
   amend_sframe(ins, revised, "other", "Theme", tier = "pipeline")
 }
 
+# `s-authors` sets the Authors rows: 1 row per name, separated by ";".
 settings_save <- function(ctx, inputs = list()) {
   ctx$call("openSettings", "meta")
+  if (!is.null(inputs[["s-authors"]])) {
+    nm <- trimws(strsplit(inputs[["s-authors"]], ";", fixed = TRUE)[[1]])
+    rows <- lapply(nm[nzchar(nm)], function(n) list(name = n, orcid = "", affiliation = ""))
+    ctx$eval(sprintf("authRows = %s;", jsonlite::toJSON(rows, auto_unbox = TRUE)))
+    inputs[["s-authors"]] <- NULL
+  }
   for (id in names(inputs)) {
     ctx$eval(sprintf("document.getElementById(%s).value = %s;",
                      jsonlite::toJSON(id, auto_unbox = TRUE),
@@ -92,4 +99,23 @@ test_that("a setting saved on an instrument with an empty render is kept", {
   expect_identical(back$render$welcome$title, "Welcome")
   # The welcome screen gains the title alone, no defaults alongside it.
   expect_identical(names(back$render$welcome), "title")
+})
+
+test_that("an author's ORCID iD is saved, and a wrong check digit is refused", {
+  ins <- sframe_demo("first_survey")$instrument
+  ins$meta$version <- "1.0.1"
+  ctx <- builder_context()
+  builder_open(ctx, ins, new_instrument = TRUE)
+  ctx$call("openSettings", "meta")
+  ctx$eval("authRows = [{name: 'Josiah Carberry', orcid: '0000-0002-1825-0098', affiliation: ''}];")
+  ctx$call("saveSettings")
+  expect_match(builder_toasts(ctx)$msg, "ORCID iD is not valid", fixed = TRUE, all = FALSE)
+  ctx$eval(paste0("authRows = [{name: 'Josiah Carberry', orcid: 'https://orcid.org/0000-0002-1825-0097',",
+                  " affiliation: 'Brown University'}, {name: 'Second Author', orcid: '', affiliation: ''}];"))
+  ctx$call("saveSettings")
+  back <- read_sframe(builder_save(ctx), validate = FALSE)
+  expect_identical(back$meta$authors, list(
+    list(name = "Josiah Carberry", orcid = "0000-0002-1825-0097", affiliation = "Brown University"),
+    "Second Author"))
+  expect_true(validate_sframe(back)$valid)
 })

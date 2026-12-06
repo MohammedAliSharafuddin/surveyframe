@@ -9,7 +9,7 @@ sframe_plan(x) <- value
 \arguments{
 \item{x}{An \code{sframe} object.}
 
-\item{value}{A list of analysis blocks.}
+\item{value}{A list of research questions.}
 }
 \value{
 The updated \code{sframe} object.

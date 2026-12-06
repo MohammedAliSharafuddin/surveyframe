@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "4b6fcc73ca2bd9a0762fa4eab731c8c318b94ee0831e1b3a7a1262aa77ce8dff",
+    "value": "6f3721ab85ecaa7510cf027934abececdc5e89d598c00fd04f7deb5597b6673d",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -36,7 +36,7 @@
     },
     {
       "id": "org_3",
-      "label": "My manager helps when I have a question.",
+      "label": "My tasks are shared out fairly in my team.",
       "type": "likert",
       "required": false,
       "choice_set": "agree5",
@@ -72,7 +72,7 @@
     },
     {
       "id": "con_3",
-      "label": "The people I work with know their subject.",
+      "label": "My work makes good use of my skills.",
       "type": "likert",
       "required": false,
       "choice_set": "agree5",
@@ -81,7 +81,7 @@
     },
     {
       "id": "con_4",
-      "label": "The tools I am given are useful.",
+      "label": "My work is interesting.",
       "type": "likert",
       "required": false,
       "choice_set": "agree5",
@@ -146,7 +146,7 @@
     },
     {
       "id": "RQ2",
-      "research_question": "How many factors, and which items load where?",
+      "research_question": "What factor structure do the items form?",
       "family": "measurement",
       "method": "efa_solution",
       "roles": {
@@ -194,7 +194,7 @@
       },
       {
         "id": "O2",
-        "text": "Find how many factors the items form, and which items load where."
+        "text": "Find the factor structure the items form."
       }
     ],
     "sampling": {

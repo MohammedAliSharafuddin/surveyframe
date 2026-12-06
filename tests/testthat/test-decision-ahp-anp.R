@@ -71,10 +71,14 @@ test_that("a matrix beyond n = 10 has no defined consistency ratio", {
   m11 <- matrix(1, nrow = 11, ncol = 11,
                 dimnames = list(paste0("c", 1:11), paste0("c", 1:11)))
   cr <- sframe_ahp_cr(m11)
-  expect_match(cr$error, "only defined for up to 10 criteria")
+  expect_null(cr$error)
+  expect_true(is.na(cr$cr))
+  expect_match(cr$note, "10 criteria")
 
   fit <- sframe_ahp_compute(m11)
-  expect_match(fit$error, "only defined for up to 10 criteria")
+  expect_null(fit$error)
+  expect_true(is.na(fit$cr))
+  expect_equal(unname(fit$weights), rep(1 / 11, 11), tolerance = 1e-9)
 })
 
 test_that("sframe_ahp_compute() reports non-matrix and shape faults", {
@@ -187,8 +191,10 @@ test_that("the shared ranking chart draws AHP's weight-only result", {
                         options = NULL, instrument = study)
   p <- sframe_plot_decision_ranking(res)
   expect_s3_class(p, "ggplot")
-  expect_equal(p$labels$y, "Priority weight")
-  expect_equal(p$labels$title, "AHP ranking")
+  # A dot plot of the weights, criteria on y, with no title in the image.
+  expect_equal(p$labels$x, "Priority weight")
+  expect_equal(p$labels$y, "Criterion")
+  expect_null(p$labels$title)
 })
 
 # ---------------------------------------------------------------------------
@@ -263,7 +269,7 @@ test_that("a supplied supermatrix runs end to end and reports iterations", {
   expect_equal(res$test, "anp")
   expect_equal(res$matrix_source, "supplied")
   expect_true(is.data.frame(res$table))
-  expect_equal(names(res$table), c("Node", "Weight", "Rank"))
+  expect_equal(names(res$table), c("Criterion", "Weight", "Rank"))
   expect_equal(res$score_label, "Limiting priority weight")
   expect_true(res$converged)
   expect_true(res$iterations > 1)

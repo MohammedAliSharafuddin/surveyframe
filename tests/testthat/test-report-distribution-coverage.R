@@ -13,8 +13,9 @@
 engine_sources <- function() {
   list(
     r = sframe_source_text("R", "reporting.R"),
-    qmd = sframe_installed_text("inst", "templates",
-                                    "report.qmd"))
+    # The template and the section code it calls.
+    qmd = paste(sframe_installed_text("inst", "templates", "report.qmd"),
+                sframe_source_text("R", "report_sections.R"), sep = "\n"))
 }
 
 test_that("Both engines forward the palette to the diverging chart", {

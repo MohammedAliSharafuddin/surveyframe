@@ -33,9 +33,9 @@ builtin_doc <- function(ins) {
 }
 
 block_text <- function(doc, rq) {
-  start <- regexpr(paste0("RQ ", rq, ":"), substring(doc, regexpr("Analysis Plan</h2>", doc, fixed = TRUE)),
+  start <- regexpr(paste0("RQ ", rq, ":"), substring(doc, regexpr("Results</h2>", doc, fixed = TRUE)),
                    fixed = TRUE)
-  plan <- substring(doc, regexpr("Analysis Plan</h2>", doc, fixed = TRUE))
+  plan <- substring(doc, regexpr("Results</h2>", doc, fixed = TRUE))
   rest <- substring(plan, start)
   end <- regexpr("RQ [0-9]+:", substring(rest, 6))
   if (end < 0) rest else substr(rest, 1, end + 5)

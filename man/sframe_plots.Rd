@@ -12,8 +12,8 @@ Every report that has a natural chart carries a \code{plot()} method, so a
 report draws without naming a helper:
 \itemize{
 \item \code{plot(sframe_reliability_results(...))} draws one report.
-\item \code{plot(results)} draws each block of an analysis that has a chart.
-\item \code{plot(results, which = "RQ1")} selects one block by its ID.
+\item \code{plot(results)} draws each research question of an analysis that has a chart.
+\item \code{plot(results, which = "RQ1")} selects one research question by its ID.
 }
 
 This is the shortest route, and it is the one to reach for first.
@@ -39,10 +39,11 @@ on its own terms. They differ in what they accept and in what comes back.
 \item \code{\link[=sframe_plot_correlation_matrix]{sframe_plot_correlation_matrix()}}
 \item \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}}
 }
-\item \strong{One block's result, giving 1 plot:}
+\item \strong{One research question's result, giving 1 plot:}
 \itemize{
 \item \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}}
 \item \code{\link[=sframe_plot_paired_comparison]{sframe_plot_paired_comparison()}}
+\item \code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}}
 \item \code{\link[=sframe_plot_decision_ranking]{sframe_plot_decision_ranking()}}
 \item \code{\link[=sframe_plot_dematel_influence]{sframe_plot_dematel_influence()}}
 }
@@ -82,7 +83,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

@@ -28,7 +28,7 @@ A ggplot2 object.
 }
 \description{
 Computes and plots a full pairwise correlation matrix of the chosen
-columns. A correlation block of \code{\link[=run_analysis_plan]{run_analysis_plan()}} charts 1 pair of
+columns. A correlation analysis of \code{\link[=run_analysis_plan]{run_analysis_plan()}} charts 1 pair of
 variables, and this chart shows every pair at once. It is also the visual
 companion to the discriminant-validity checks of
 \code{\link[=sframe_validity_results]{sframe_validity_results()}}.
@@ -55,7 +55,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

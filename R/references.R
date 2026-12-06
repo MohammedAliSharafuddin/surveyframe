@@ -66,7 +66,7 @@ sframe_reference_types <- c(
 #' @param cited_by Character vector. Where the instrument cites this
 #'   reference: `"instrument"`, `"item:<id>"`, `"scale:<id>"`,
 #'   `"plan:<block id>"`, `"model:<id>"`, `"hypothesis:<block id>"` (the
-#'   hypotheses that plan block declares) or `"study"` (the study's problem,
+#'   hypotheses that research question declares) or `"study"` (the study's problem,
 #'   objectives and sampling). Optional.
 #'
 #' @return An object of class `sf_reference`.
@@ -193,8 +193,8 @@ sframe_reference_targets <- function(x, id) {
   if (length(bad)) {
     sframe_abort_validation(paste0(
       "Reference '", id, "' has cited_by ", sframe_plural(length(bad), "target"), " ", paste0("'", bad, "'", collapse = ", "),
-      ". Use 'instrument', 'item:<id>', 'scale:<id>', 'plan:<block id>', 'model:<id>', ",
-      "'hypothesis:<block id>' or 'study'."
+      ". Use 'instrument', 'item:<id>', 'scale:<id>', 'plan:<research question id>', 'model:<id>', ",
+      "'hypothesis:<research question id>' or 'study'."
     ))
   }
   x
@@ -717,7 +717,7 @@ sframe_builtin_reference <- function(key) {
   structure(c(list(id = key), rec), class = "sf_reference")
 }
 
-# The 30 built-in method references as CSL-JSON, transcribed from the APA
+# The built-in method references as CSL-JSON, transcribed from the APA
 # strings in .sframe_citations (R/analysis_plan.R). test-references.R formats
 # each one through pandoc with the bundled APA style and compares it with that
 # string, so a transcription slip fails a test.
@@ -745,6 +745,17 @@ sframe_builtin_reference <- function(key) {
     title = "A new measure of rank correlation", `container-title` = "Biometrika", volume = "30", issue = "1/2", page = "81-93"),
   cronbach_1951 = list(type = "article-journal", author = list(.n("Cronbach", "L. J.")), issued = .yr(1951),
     title = "Coefficient alpha and the internal structure of tests", `container-title` = "Psychometrika", volume = "16", issue = "3", page = "297-334"),
+  fornell_1981 = list(type = "article-journal", author = list(.n("Fornell", "C."), .n("Larcker", "D. F.")), issued = .yr(1981),
+    title = "Evaluating structural equation models with unobservable variables and measurement error",
+    `container-title` = "Journal of Marketing Research", volume = "18", issue = "1", page = "39-50",
+    DOI = "10.1177/002224378101800104"),
+  henseler_2015 = list(type = "article-journal", author = list(.n("Henseler", "J."), .n("Ringle", "C. M."), .n("Sarstedt", "M.")),
+    issued = .yr(2015),
+    title = "A new criterion for assessing discriminant validity in variance-based structural equation modeling",
+    `container-title` = "Journal of the Academy of Marketing Science", volume = "43", issue = "1", page = "115-135",
+    DOI = "10.1007/s11747-014-0403-8"),
+  hair_2019 = list(type = "book", author = list(.n("Hair", "J. F."), .n("Black", "W. C."), .n("Babin", "B. J."), .n("Anderson", "R. E.")),
+    issued = .yr(2019), title = "Multivariate data analysis", edition = "8", publisher = "Cengage"),
   mcdonald_1999 = list(type = "book", author = list(.n("McDonald", "R. P.")), issued = .yr(1999),
     title = "Test theory: A unified treatment", publisher = "Lawrence Erlbaum"),
   hosmer_2013 = list(type = "book", author = list(.n("Hosmer", "D. W."), .n("Lemeshow", "S."), .n("Sturdivant", "R. X.")), issued = .yr(2013),
@@ -758,6 +769,9 @@ sframe_builtin_reference <- function(key) {
     title = "Multiple attribute decision making: Methods and applications", publisher = "Springer"),
   saaty_1980 = list(type = "book", author = list(.n("Saaty", "T. L.")), issued = .yr(1980),
     title = "The analytic hierarchy process", publisher = "McGraw-Hill"),
+  saaty_1987 = list(type = "article-journal", author = list(.n("Saaty", "R. W.")), issued = .yr(1987),
+    title = "The analytic hierarchy process: What it is and how it is used", `container-title` = "Mathematical Modelling",
+    volume = "9", issue = "3-5", page = "161-176", DOI = "10.1016/0270-0255(87)90473-8"),
   saaty_1996 = list(type = "book", author = list(.n("Saaty", "T. L.")), issued = .yr(1996),
     title = "Decision making with dependence and feedback: The analytic network process", publisher = "RWS Publications"),
   gabus_1972 = list(type = "book", author = list(.n("Gabus", "A."), .n("Fontela", "E.")), issued = .yr(1972),
@@ -778,12 +792,17 @@ sframe_builtin_reference <- function(key) {
     author = list(.n("Zavadskas", "E. K."), .n("Turskis", "Z."), .n("Antucheviciene", "J."), .n("Zakarevicius", "A.")), issued = .yr(2012),
     title = "Optimization of weighted aggregated sum product assessment", `container-title` = "Elektronika ir Elektrotechnika",
     volume = "122", issue = "6", page = "3-6", DOI = "10.5755/j01.eee.122.6.1810", language = "lt"),
-  brans_1985 = list(type = "article-journal", author = list(.n("Brans", "J. P."), .n("Vincke", "P.")), issued = .yr(1985),
-    title = "A preference ranking organisation method: The PROMETHEE method for multiple criteria decision-making",
+  brans_1985 = list(type = "article-journal", author = list(.n("Brans", "J. P."), .n("Vincke", "Ph.")), issued = .yr(1985),
+    title = "A preference ranking organisation method (The PROMETHEE method for multiple criteria decision-making)",
     `container-title` = "Management Science", volume = "31", issue = "6", page = "647-656", DOI = "10.1287/mnsc.31.6.647"),
+  hu_2004 = list(type = "paper-conference", author = list(.n("Hu", "M."), .n("Liu", "B.")), issued = .yr(2004),
+    title = "Mining and summarizing customer reviews",
+    `container-title` = "Proceedings of the Tenth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+    page = "168-177", DOI = "10.1145/1014052.1014073"),
   roy_1968 = list(type = "article-journal", author = list(.n("Roy", "B.")), issued = .yr(1968),
     title = "Classement et choix en presence de points de vue multiples (la methode ELECTRE)",
-    `container-title` = "Revue Francaise d'Informatique et de Recherche Operationnelle", volume = "2", issue = "1", page = "57-75", language = "fr"),
+    `container-title` = "Revue Francaise d'Informatique et de Recherche Operationnelle", volume = "2", issue = "1", page = "57-75", language = "fr",
+    URL = "https://www.numdam.org/item/RO_1968__2_1_57_0/"),
   macKinnon_2008 = list(type = "book", author = list(.n("MacKinnon", "D. P.")), issued = .yr(2008),
     title = "Introduction to statistical mediation analysis", publisher = "Lawrence Erlbaum"),
   aiken_1991 = list(type = "book", author = list(.n("Aiken", "L. S."), .n("West", "S. G.")), issued = .yr(1991),
@@ -798,7 +817,7 @@ sframe_builtin_reference <- function(key) {
   r_core = list(type = "book", author = list(list(literal = "R Core Team")),
     title = "R: A language and environment for statistical computing", publisher = "R Foundation for Statistical Computing"),
   surveyframe = list(type = "software", author = list(.n("Sharafuddin", "M. A.")),
-    title = "surveyframe: Design, Plan, Seal and Report Questionnaire Studies", URL = "https://github.com/MohammedAliSharafuddin/surveyframe")
+    title = "surveyframe: Design, Plan, Seal and Report Questionnaire Studies", DOI = "10.32614/CRAN.package.surveyframe")
 )
 rm(.n, .yr)
 
@@ -862,14 +881,15 @@ sframe_resolve_citations <- function(text, refs) {
     done <- vapply(hits, function(h) {
       segs <- trimws(strsplit(substr(h, 2, nchar(h) - 1), ";", fixed = TRUE)[[1]])
       out <- character(0)
+      key <- character(0)
       resolved <- 0L
       for (seg in segs) {
         mm <- regmatches(seg, regexec(
           "^(.*?)(-?)@([A-Za-z0-9_](?:[A-Za-z0-9_:.#$%&+?<>~/-]*[A-Za-z0-9_])?)(.*)$",
           seg, perl = TRUE))[[1]]
-        if (length(mm) < 5) { out <- c(out, seg); next }
+        if (length(mm) < 5) { out <- c(out, seg); key <- c(key, NA); next }
         ref <- sframe_reference_lookup(refs, mm[4])
-        if (is.null(ref)) { out <- c(out, seg); next }
+        if (is.null(ref)) { out <- c(out, seg); key <- c(key, NA); next }
         fam <- sframe_reference_family(ref)
         who <- if (length(fam) >= 3) paste(fam[1], "et al.")
                else if (length(fam) == 2) paste(fam, collapse = " & ")
@@ -880,10 +900,14 @@ sframe_resolve_citations <- function(text, refs) {
         # The text is HTML, so "Smith & Jones" is written "Smith &amp; Jones".
         out <- c(out, paste0(trimws(mm[2]), if (nzchar(trimws(mm[2]))) " " else "",
                              htmltools_escape(body), mm[5]))
+        key <- c(key, if (nzchar(trimws(mm[2]))) NA else tolower(body))
         resolved <- resolved + 1L
       }
       # Brackets with no known key, such as "[contact a@b.org]", stay as written.
       if (resolved == 0L) return(h)
+      # A group of plain citations in alphabetical order, as APA 7 and
+      # pandoc's APA style write it: "(Cohen, 1988; Field, 2018)".
+      if (length(out) > 1 && !anyNA(key)) out <- out[order(key)]
       paste0("(", paste(out, collapse = "; "), ")")
     }, character(1))
     regmatches(txt, m)[[1]] <- done
@@ -940,46 +964,48 @@ sframe_ref_ordinal <- function(x) {
 # Handles article-journal, book, chapter, report, webpage and software.
 sframe_format_reference_html <- function(ref) {
   e <- htmltools_escape
-  type <- ref$type %||% "article-journal"
+  type <- ref[["type"]] %||% "article-journal"
   if (!type %in% c("article-journal", "book", "chapter", "report", "webpage", "software")) return(NULL)
-  if (is.null(ref$title) || !nzchar(ref$title)) return(NULL)
+  if (is.null(ref[["title"]]) || !nzchar(ref[["title"]])) return(NULL)
   dot <- function(x) if (grepl("[.?!]$", sub("</em>$", "", x))) x else paste0(x, ".")
-  who <- sframe_ref_names_html(ref$author)
+  who <- sframe_ref_names_html(ref[["author"]])
   lead <- if (nzchar(who)) paste0(dot(who), " ") else ""
   yr <- paste0("(", e(sframe_reference_year(ref)), "). ")
-  title <- e(ref$title)
-  pages <- if (!is.null(ref$page)) gsub("-+", "&ndash;", e(ref$page), perl = TRUE)
-  link <- if (!is.null(ref$DOI)) paste0("https://doi.org/", e(ref$DOI))
-          else if (!is.null(ref$URL)) e(ref$URL)
-  pub <- if (!is.null(ref$publisher)) e(ref$publisher)
+  title <- e(ref[["title"]])
+  pages <- if (!is.null(ref[["page"]])) gsub("-+", "&ndash;", e(ref[["page"]]), perl = TRUE)
+  link <- if (!is.null(ref[["DOI"]])) paste0("https://doi.org/", e(ref[["DOI"]]))
+          else if (!is.null(ref[["URL"]])) e(ref[["URL"]])
+  pub <- if (!is.null(ref[["publisher"]])) e(ref[["publisher"]])
   tail <- function(...) {
     z <- Filter(function(s) !is.null(s) && nzchar(s), list(...))
     if (length(z)) paste0(" ", paste(z, collapse = " ")) else ""
   }
   body <- switch(type,
     "article-journal" = {
-      src <- if (!is.null(ref$`container-title`)) paste0("<em>", e(ref$`container-title`), "</em>")
-      vol <- if (!is.null(ref$volume)) paste0("<em>", e(ref$volume), "</em>")
-      iss <- if (!is.null(ref$issue)) paste0("(", e(ref$issue), ")")
+      src <- if (!is.null(ref[["container-title"]])) paste0("<em>", e(ref[["container-title"]]), "</em>")
+      vol <- if (!is.null(ref[["volume"]])) paste0("<em>", e(ref[["volume"]]), "</em>")
+      # [[ ]], not $: a reference with no issue number would partially match
+      # `issued`, its date, and print "70(list(list(2023)))".
+      iss <- if (!is.null(ref[["issue"]])) paste0("(", e(ref[["issue"]]), ")")
       volis <- paste0(vol %||% "", iss %||% "")
       parts <- c(src, if (nzchar(volis)) volis, pages)
       paste0(dot(title), if (length(parts)) paste0(" ", paste(parts, collapse = ", "), ".") else "", tail(link))
     },
     "book" = paste0("<em>", title, "</em>",
-                    if (!is.null(ref$edition)) paste0(" (", sframe_ref_ordinal(ref$edition), ")") else "",
+                    if (!is.null(ref[["edition"]])) paste0(" (", sframe_ref_ordinal(ref[["edition"]]), ")") else "",
                     ".", tail(if (!is.null(pub)) dot(pub), link)),
     "chapter" = {
-      ed <- if (length(ref$editor)) paste0("In ", sframe_ref_names_html(ref$editor, inverted = FALSE),
-                                           if (length(ref$editor) > 1) " (Eds.), " else " (Ed.), ") else "In "
-      book <- if (!is.null(ref$`container-title`)) paste0("<em>", e(ref$`container-title`), "</em>") else ""
+      ed <- if (length(ref[["editor"]])) paste0("In ", sframe_ref_names_html(ref[["editor"]], inverted = FALSE),
+                                           if (length(ref[["editor"]]) > 1) " (Eds.), " else " (Ed.), ") else "In "
+      book <- if (!is.null(ref[["container-title"]])) paste0("<em>", e(ref[["container-title"]]), "</em>") else ""
       pp <- if (!is.null(pages)) paste0(" (pp. ", pages, ")") else ""
       paste0(dot(title), " ", ed, book, pp, ".", tail(if (!is.null(pub)) dot(pub), link))
     },
-    "report" = paste0("<em>", title, "</em>.", tail(if (!is.null(pub) && !identical(ref$publisher, who)) dot(pub), link)),
+    "report" = paste0("<em>", title, "</em>.", tail(if (!is.null(pub) && !identical(ref[["publisher"]], who)) dot(pub), link)),
     "webpage" = paste0("<em>", title, "</em>.",
-                       tail(if (!is.null(ref$`container-title`)) dot(e(ref$`container-title`)), link)),
+                       tail(if (!is.null(ref[["container-title"]])) dot(e(ref[["container-title"]])), link)),
     "software" = paste0("<em>", title, "</em>",
-                        if (!is.null(ref$version)) paste0(" (Version ", e(ref$version), ")") else "",
+                        if (!is.null(ref[["version"]])) paste0(" (Version ", e(ref[["version"]]), ")") else "",
                         " [Computer software].", tail(if (!is.null(pub)) dot(pub), link))
   )
   paste0(lead, yr, body)

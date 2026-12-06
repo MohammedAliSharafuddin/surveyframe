@@ -178,9 +178,15 @@ test_that("the printed quality report shows duplicates", {
   checked <- sframe_quality_results(dat, ins, respondent_id = "respondent_id")
   out <- paste(utils::capture.output(print(checked)), collapse = "\n")
   expect_match(out, "Duplicates:", fixed = TRUE)
-  expect_match(out, "1 duplicate", fixed = TRUE)
+  expect_match(out, "1 repeated respondent ID", fixed = TRUE)
 
-  unchecked <- sframe_quality_results(dat, ins)
+  # respondent_id defaults to "respondent_id" since 0.4.3, so a bare call
+  # checks it too. NULL turns the check off.
+  defaulted <- sframe_quality_results(dat, ins)
+  out <- paste(utils::capture.output(print(defaulted)), collapse = "\n")
+  expect_match(out, "1 repeated respondent ID", fixed = TRUE)
+
+  unchecked <- sframe_quality_results(dat, ins, respondent_id = NULL)
   out <- paste(utils::capture.output(print(unchecked)), collapse = "\n")
   expect_match(out, "not checked", fixed = TRUE)
 })

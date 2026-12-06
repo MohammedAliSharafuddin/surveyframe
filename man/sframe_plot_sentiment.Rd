@@ -20,7 +20,7 @@ A ggplot2 diverging bar for a \code{tidy_sentiment} result by default:
 positive counts extend one direction and negative counts the other, so bar
 position carries the polarity and the chart reads without colour. Likert
 charts follow the same convention, with a darker shade toward each pole.
-Facets by group when \code{result$table} carries a
+Facets by group when \code{result[["table"]]} carries a
 \code{group} column, mirroring \code{\link[=sframe_plot_term_frequency]{sframe_plot_term_frequency()}}'s grouped
 branch.
 }
@@ -57,7 +57,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

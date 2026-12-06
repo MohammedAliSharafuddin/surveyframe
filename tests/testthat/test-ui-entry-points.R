@@ -13,13 +13,15 @@ app_source <- function() {
   sframe_installed_text("inst", "shiny", "app.R")
 }
 
-test_that("The preview gate names a route Studio has", {
+test_that("The preview route names a screen Studio has", {
   src <- app_source()
   expect_false(grepl("Build Survey", src, fixed = TRUE))
-  # It links to the Design screen, which holds the builder where questions
-  # are written, and to Open Instrument.
-  expect_match(src, "so there is nothing to preview. Design", fixed = TRUE)
-  expect_match(src, "open a file that has them.\"), c(\"design\", \"open\")", fixed = TRUE)
+  # The Preview screen and its gate became Design's Try it (owner review
+  # S-02, e2ffaf69). The old preview address opens Design in Try it, and the
+  # builder offers Try it only once the survey has questions.
+  expect_match(src, "if (tab === 'preview') { tab = 'design'; nav = null; studioDesignTry = true; }", fixed = TRUE)
+  builder <- sframe_installed_text("inst", "builder", "survey_builder.html")
+  expect_match(builder, "var tryIt=centreM==='try'&&(S.items||[]).length>0;", fixed = TRUE)
 })
 
 test_that("Every screen the app names is one it has", {

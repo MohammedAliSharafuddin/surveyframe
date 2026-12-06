@@ -47,6 +47,33 @@ sframe_md_keys <- function(instrument = NULL, references = NULL) {
   unique(c(names(idx), names(.sframe_citation_csl)))
 }
 
+# Whether a link or image address is safe to follow: http, https and mailto,
+# an anchor, or a relative address with no scheme. Control characters and
+# spaces are dropped first, as a browser drops them, so "java\tscript:"
+# reads as the javascript: it is. Used for every link in a field and for
+# the thank-you redirect.
+sframe_safe_url <- function(url, schemes = c("http", "https", "mailto"),
+                            relative = TRUE) {
+  url <- gsub("[[:cntrl:][:space:]]", "", as.character(url %||% ""))
+  vapply(url, function(u) {
+    if (!nzchar(u)) return(isTRUE(relative))
+    scheme <- regmatches(u, regexpr("^[A-Za-z][A-Za-z0-9+.-]*:", u))
+    if (!length(scheme)) return(isTRUE(relative))
+    tolower(sub(":$", "", scheme)) %in% schemes
+  }, logical(1), USE.NAMES = FALSE)
+}
+
+# The address of every link and image commonmark reads in a field, with
+# entities decoded and reference definitions resolved, as a browser and
+# Pandoc would read them.
+sframe_md_destinations <- function(md) {
+  xml <- commonmark::markdown_xml(md, extensions = FALSE)
+  m <- regmatches(xml, gregexpr("destination=\"[^\"]*\"", xml))[[1]]
+  d <- sub("^destination=\"(.*)\"$", "\\1", m)
+  for (e in list(c("&lt;", "<"), c("&gt;", ">"), c("&quot;", "\""), c("&apos;", "'"), c("&amp;", "&")))
+    d <- gsub(e[1], e[2], d, fixed = TRUE)
+  d
+}
 sframe_field_md <- function(text, keys = character(0)) {
   if (is.null(text) || !length(text) || is.na(text[1])) return("")
   text <- gsub("\r\n?", "\n", as.character(text[1]))
@@ -74,8 +101,16 @@ sframe_field_md <- function(text, keys = character(0)) {
   if (length(hits)) {
     regmatches(t, m)[[1]] <- ifelse(substring(hits, 2) %in% keys, hits, paste0("\\", hits))
   }
-  t <- sframe_md_restore(t, code$hits)
-  sframe_md_restore(t, math$hits)
+  out <- sframe_md_restore(sframe_md_restore(t, code$hits), math$hits)
+  # Any link or image whose address fails sframe_safe_url() (vbscript:,
+  # data:, a javascript: reached through a reference definition or an
+  # entity) turns every bracket in the field into text, so no link is made
+  # in either engine. Code and equations keep their brackets.
+  if (!all(sframe_safe_url(sframe_md_destinations(out)))) {
+    t <- gsub("(?<!\\\\)((?:\\\\\\\\)*)([][])", "\\1\\\\\\2", t, perl = TRUE)
+    out <- sframe_md_restore(sframe_md_restore(t, code$hits), math$hits)
+  }
+  out
 }
 
 # One line for a heading: a research question.
@@ -101,6 +136,9 @@ sframe_field_html <- function(text, keys = character(0), inline = FALSE) {
   # A footnote reads as a parenthesis on the built-in page.
   t <- gsub("\\^\\[([^]]*)\\]", " (\\1)", t)
   html <- commonmark::markdown_html(t, extensions = FALSE)
+  # A second check on the HTML itself: an href or src that is not safe
+  # becomes "#".
+  html <- sframe_html_safe_urls(html)
   html <- sframe_md_subsup(html)
   html <- sframe_md_restore(html, math$hits, function(tex) {
     sprintf("<code class=\"sf-tex\">%s</code>", htmltools_escape(tex))
@@ -109,3 +147,19 @@ sframe_field_html <- function(text, keys = character(0), inline = FALSE) {
   if (isTRUE(inline)) html <- sub("^<p>(.*)</p>$", "\\1", html)
   html
 }
+
+# Every href and src in rendered HTML that fails sframe_safe_url() becomes
+# "#".
+sframe_html_safe_urls <- function(html) {
+  m <- gregexpr("(href|src)=\"[^\"]*\"", html, perl = TRUE)
+  hits <- regmatches(html, m)[[1]]
+  if (!length(hits)) return(html)
+  attr_name <- sub("=.*$", "", hits)
+  value <- sub("^[a-z]+=\"(.*)\"$", "\\1", hits)
+  value <- gsub("&amp;", "&", value, fixed = TRUE)
+  ok <- sframe_safe_url(value)
+  hits[!ok] <- paste0(attr_name[!ok], "=\"#\"")
+  regmatches(html, m)[[1]] <- hits
+  html
+}
+

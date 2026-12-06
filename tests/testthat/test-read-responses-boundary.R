@@ -41,6 +41,8 @@ test_that("CSV, typed data frame and all-character data frame read the same", {
                      "001,4,ok,3,2",
                      "002,,fine,1,5"))
   from_csv <- read_responses(path, instrument(), respondent_id = "respondent_id")
+  # The CSV read also names its source file; the values are what is compared.
+  attr(from_csv, "sframe_source_file") <- NULL
   typed <- data.frame(respondent_id = c("001", "002"), q1 = c(4, NA),
                       note = c("ok", "fine"), mx__a = c(3, 1), mx__b = c(2, 5),
                       stringsAsFactors = FALSE)

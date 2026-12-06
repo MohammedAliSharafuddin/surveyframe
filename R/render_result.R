@@ -69,7 +69,7 @@ sframe_format_result <- function(result, data, instrument = NULL,
               apa = result$apa %||% "", error = result$error)
 
   lookup <- sframe_label_lookup(instrument)
-  table <- result$table %||% tryCatch(sframe_result_table(result), error = function(e) NULL)
+  table <- result[["table"]] %||% tryCatch(sframe_result_table(result), error = function(e) NULL)
   if (is.data.frame(table)) {
     table <- tryCatch(sframe_humanize_table(table, lookup, exclude_cols = "Code"),
                       error = function(e) table)
@@ -78,7 +78,9 @@ sframe_format_result <- function(result, data, instrument = NULL,
   if (!is.null(result$syntax)) out$syntax <- result$syntax
   out$supplement <- tryCatch(sframe_result_supplement(result), error = function(e) NULL)
   keys <- names(result$citations %||% list())
-  out$note <- if (length(keys)) paste0("Method references: ", sframe_intext_citation(keys), ".") else ""
+  out$note <- paste(c(if (nzchar(tn <- sframe_result_table_note(result))) tn,
+                      if (length(keys)) paste0("Method references: ", sframe_intext_citation(keys), ".")),
+                    collapse = " ")
 
   # The chart the report would draw, labelled from the instrument, from the
   # data the plan ran on: run_analysis_plan() scores the scales first, and a
@@ -123,13 +125,14 @@ sframe_format_result <- function(result, data, instrument = NULL,
         if (nzchar(out$apa)) sprintf("<p class=\"sf-apa\">%s</p>", sframe_apa_html(out$apa)),
         if (is.data.frame(table)) .render_report_table(table, caption = caption, note = out$note),
         if (is.list(out$supplement) && is.data.frame(out$supplement$table)) {
-          .render_report_table(out$supplement$table, caption = out$supplement$caption)
+          .render_report_table(out$supplement$table, caption = out$supplement$caption,
+                               note = out$supplement$note)
         },
         if (inherits(out$chart, "ggplot")) sframe_apa_figure(.render_report_ggplot_png(
-          out$chart, alt = paste("Chart of the result for", caption)), caption),
+          sframe_figure_plot(out$chart), alt = paste("Chart of the result for", caption)), caption,
+          note = result$figure_note),
         if (nzchar(interp <- sframe_written_interpretation(result))) {
-          sprintf("<p><strong>%s:</strong> %s</p>", sframe_interpretation_label,
-                  htmltools_escape(interp))
+          sprintf("<p class=\"sf-interpretation\">%s</p>", htmltools_escape(interp))
         }
       )
       # Numbered as the first table and figure of a document of its own.

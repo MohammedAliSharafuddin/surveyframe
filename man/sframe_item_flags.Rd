@@ -16,7 +16,7 @@ is kept as the attribute \code{htmt_threshold}.}
 \item{all}{Logical. If \code{TRUE}, every row is returned, flagged or not.
 Defaults to \code{FALSE}.}
 
-\item{block}{Character or \code{NULL}. The plan block named in the reasons. A
+\item{block}{Character or \code{NULL}. The research question named in the reasons. A
 plan result supplies its own.}
 }
 \value{
@@ -57,7 +57,7 @@ before removing it.
 }
 
 A result from \code{\link[=run_analysis_plan]{run_analysis_plan()}} for one of these methods is read the
-same way, and its reasons name the block.
+same way, and its reasons name the research question.
 }
 \examples{
 d <- sframe_demo("likert_scale")

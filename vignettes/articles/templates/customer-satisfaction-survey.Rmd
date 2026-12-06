@@ -19,7 +19,7 @@ This is the questionnaire as respondents see it. It is a preview to try, and it 
 
 ## The example analysis plan
 
-Before any data is collected, surveyframe writes the pre-analysis plan: the study, the questionnaire, each research question with its hypotheses, method and decision rule, and the fields a preregistration still asks you to complete. [Read the Customer satisfaction survey plan](../../templates/logistic/plan.html), or [download the Customer satisfaction survey instrument (.sframe)](../../templates/logistic/logistic.sframe) to adapt it.
+Before any data is collected, surveyframe writes the pre-analysis plan: the study, the questionnaire, each research question with its hypotheses, method and decision rule, and the fields a preregistration still asks you to complete. [Read the Customer satisfaction survey plan](../../templates/logistic/plan.html), or [download the Customer satisfaction survey questionnaire (.sframe)](../../templates/logistic/logistic.sframe) to adapt it.
 
 Methods it declares: Binary logistic regression, Ordinal logistic regression, Multinomial logistic regression.
 
@@ -33,12 +33,12 @@ The study in SurveyStudio, stage by stage: design, collect, check, analyse and r
 ![The Customer satisfaction survey study on the Analyse screen, with the declared plan.](../../templates/logistic/analyse.png){width=100%}
 ![The Customer satisfaction survey study on the Report screen, which exports the report.](../../templates/logistic/report.png){width=100%}
 
-## Open this instrument in SurveyStudio
+## Open this questionnaire in SurveyStudio
 
 1. Set up R, RStudio and surveyframe as [Get started](../start.html) shows.
 2. To explore the example with its demonstration responses, open RStudio's **Addins** menu, choose **surveyframe: Try a demo** and pick `logistic`, which opens this template's study.
-3. To make it your own study, download the instrument above, choose **surveyframe: Open analysis workspace** from the **Addins** menu, then **Open Instrument** in SurveyStudio's left menu, and select the file.
-4. Adapt the questions on the **Design** screen and the research questions under **Plan**, press **Save to Studio**, then press **Download copy** on the **Report** screen to save your study.
+3. To make it your own study, download the questionnaire file above, choose **surveyframe: Open a questionnaire** from the **Addins** menu, then **Open Questionnaire** in SurveyStudio's left menu, and select the file.
+4. Adapt the questions on the **Design** screen and the research questions under **Plan**, press **Save to Studio**, then press **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 

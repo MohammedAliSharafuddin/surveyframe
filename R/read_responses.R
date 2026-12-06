@@ -46,7 +46,29 @@
 #' go through the same conversion, so a CSV file and a data frame holding the
 #' same responses read the same.
 #'
+#' # Codebook check
+#'
+#' Every coded value is then checked against the instrument
+#' ([sframe_response_problems()]): a code the choice set does not declare, a
+#' label typed in place of its code, a fraction on a scale of whole numbers,
+#' and a value outside a numeric, slider or rating item's limits. A
+#' respondent id given more than once, a start or submission time that cannot
+#' be read, and a submission before its start are checked too. The problems
+#' are returned as a table (column, problem, value, count, rows) in
+#' `attr(responses, "sframe_problems")`, with 1 warning summarising them, and
+#' the file loads. With `values = "error"` any of these problems stops the
+#' read instead, naming the first few. Nothing is recoded but spaces around a code
+#' (`"online "` is read as `"online"`, and listed); text answers keep their
+#' spaces. Every analysis treats a value the check names as missing and says
+#' how many it set aside, as [score_scales()] does.
+#'
+#' A code declared in a scale's choices is scored as a value. Leave
+#' non-substantive answers out of the scale's choices, or treat them as
+#' missing before scoring.
+#'
 #' @param x A file path to a delimited text file, a `data.frame` or a `tibble`.
+#'   An SPSS, Stata, SAS or Excel file is read with haven or readxl first and
+#'   passed in as a data frame; a path to one is refused with that advice.
 #' @param instrument An `sframe` object created by [sframe_instrument()].
 #' @param respondent_id Character or NULL. The name of the column containing
 #'   unique respondent identifiers. If NULL, no respondent ID column is
@@ -64,8 +86,17 @@
 #'   source URL).
 #' @param strict Logical. When `TRUE` (default), a column outside the declared
 #'   item IDs, their expansion columns and the metadata columns is an error,
-#'   naming the columns. When `FALSE`, such columns are kept, placed last, with
-#'   a warning.
+#'   naming the columns. When `FALSE`, such columns are kept, placed last,
+#'   with a warning. `strict` concerns the file's columns only. Values are
+#'   governed by `values`.
+#' @param values `"warn"` (default) or `"error"`. What a value the codebook
+#'   does not accept does (see Codebook check): an undeclared code, a value
+#'   outside the limits, a fraction on a whole-number scale, a label typed as
+#'   a code, a repeated respondent id or a time that cannot be read. Under
+#'   `"warn"` the file loads with 1 warning, the problems are listed in
+#'   `attr(responses, "sframe_problems")`, and every analysis treats those
+#'   values as missing and says how many it set aside. Under `"error"` the
+#'   read stops, naming the first few. Trimmed spaces never stop a read.
 #' @param delim `NULL` (default), `","`, `";"` or `"\t"`. The field separator
 #'   of a file. When `NULL` it is detected from the header line as a comma,
 #'   semicolon or tab, and a message names the separator when it is not a
@@ -95,6 +126,10 @@
 #'   meta_cols = "started_at"
 #' )
 #' head(responses[, c("respondent_id", "format", "sessions_attended")])
+#'
+#' # Values the codebook does not accept load with a warning and are listed
+#' # here. Read with values = "error" to stop on them instead.
+#' attr(responses, "sframe_problems")
 #' @family Responses functions
 read_responses <- function(
     x,
@@ -103,11 +138,14 @@ read_responses <- function(
     submitted_at  = NULL,
     meta_cols     = NULL,
     strict        = TRUE,
-    delim         = NULL
+    delim         = NULL,
+    values        = c("warn", "error")
 ) {
   sframe_check_instrument(instrument)
+  values <- match.arg(values)
 
   dec <- "."
+  source_file <- NULL
   # Load data
   if (is.character(x)) {
     if (!file.exists(x)) {
@@ -116,13 +154,38 @@ read_responses <- function(
         path = x
       )
     }
+    # A binary file read as text gave a message about field counts, or an
+    # internal error. Each format is read by its own package, then passed
+    # in as a data frame.
+    ext <- tolower(tools::file_ext(x))
+    readers <- c(sav = "haven::read_sav()", zsav = "haven::read_sav()", por = "haven::read_por()",
+                 dta = "haven::read_dta()", sas7bdat = "haven::read_sas()",
+                 xlsx = "readxl::read_excel()", xls = "readxl::read_excel()", rds = "readRDS()")
+    if (ext %in% names(readers)) {
+      sframe_abort_import(
+        paste0("'", basename(x), "' is a .", ext, " file, and read_responses() reads delimited ",
+               "text (CSV or TSV). Read it with ", readers[[ext]], " and pass the data frame to ",
+               "read_responses()."),
+        path = x
+      )
+    }
+    # Excel's "Unicode text" (UTF-16) and its "sep=;" first line are read as
+    # Excel means them, from a UTF-8 copy, with a message saying so.
+    # The file as exported, before anything is read from it, so a report's
+    # manifest can name the exact bytes the responses came from.
+    source_file <- list(file = basename(x), sha256 = sframe_sha256_file(x))
+    prepared <- sframe_prepare_csv_file(x)
+    shown_name <- basename(x)
+    if (!identical(prepared$path, x)) on.exit(unlink(prepared$path), add = TRUE)
+    if (is.null(delim) && !is.null(prepared$sep)) delim <- prepared$sep
+    x <- prepared$path
     # Read as text, with only an empty cell as missing. Type inference turned
     # an id of 001 into 1 and a text answer of NA into a missing value.
     # Declared numeric columns are converted below, for both routes.
     sep <- sframe_resolve_delim(x, delim)
     if (!identical(sep, ",")) {
       rlang::inform(paste0(
-        "Reading '", basename(x), "' with ",
+        "Reading '", shown_name, "' with ",
         c(";" = "a semicolon", "\t" = "a tab")[[sep]],
         " as the separator",
         if (identical(sep, ";")) " and a comma as the decimal mark",
@@ -141,6 +204,31 @@ read_responses <- function(
       "`x` must be a CSV file path, a data.frame, or a tibble.",
       class = c("sframe_import_error", "sframe_error")
     )
+  }
+
+  # A respondent id given twice is usually a response submitted twice, and
+  # an empty one cannot be traced. Both are named here; sframe_quality_results()
+  # flags the rows.
+  if (!is.null(respondent_id) && respondent_id %in% colnames(data)) {
+    ids <- as.character(data[[respondent_id]])
+    blank <- is.na(ids) | !nzchar(trimws(ids))
+    twice <- unique(ids[!blank & duplicated(ids)])
+    if (length(twice)) {
+      rlang::inform(paste0(
+        sframe_count_noun(length(twice), "respondent id"), " ",
+        if (length(twice) == 1) "appears" else "appear", " more than once in `", respondent_id, "`: ",
+        paste0("'", utils::head(twice, 3), "'", collapse = ", "),
+        if (length(twice) > 3) paste0(" and ", length(twice) - 3, " more") else "",
+        ". A repeated id usually means a response was submitted twice; ",
+        "sframe_quality_results() flags the rows."), class = "sframe_message")
+    }
+    if (any(blank)) {
+      rlang::inform(paste0(
+        sframe_count_noun(sum(blank), "row"), " ", if (sum(blank) == 1) "has" else "have",
+        " no respondent id in `", respondent_id, "`, so ",
+        if (sum(blank) == 1) "it" else "they", " cannot be traced to a respondent."),
+        class = "sframe_message")
+    }
   }
 
   dup <- unique(colnames(data)[duplicated(colnames(data))])
@@ -298,7 +386,37 @@ read_responses <- function(
   )
 
   out <- sframe_as_data_frame(data[, ordered_cols, drop = FALSE])
-  out <- sframe_convert_declared_columns(out, instrument, response_items, dec)
+  # Spaces around a code are trimmed, and said so: " online" is the code
+  # "online". Text answers keep their spaces.
+  trimmed <- sframe_trim_coded_columns(out, instrument)
+  out <- sframe_convert_declared_columns(trimmed$data, instrument, response_items, dec)
+  # Every value against the codebook (sframe_response_problems()). Nothing
+  # but spaces is recoded: the analyses treat what is named here as missing.
+  problems <- rbind(
+    trimmed$problems[, c("column", "problem", "value", "count", "rows")],
+    sframe_response_problems(out, instrument,
+                             respondent_id = respondent_id %||% "respondent_id",
+                             submitted_at = submitted_at %||% "submitted_at")[
+      , c("column", "problem", "value", "count", "rows")])
+  problems$description <- unname(.sframe_problem_kinds[problems$problem])
+  problems <- problems[, c("column", "problem", "description", "value", "count", "rows"), drop = FALSE]
+  rownames(problems) <- NULL
+  attr(out, "sframe_problems") <- problems
+  stopping <- problems[problems$problem %in% .sframe_problem_hard_stops, , drop = FALSE]
+  if (identical(values, "error") && nrow(stopping)) {
+    shown <- utils::head(stopping, 5)
+    sframe_abort_import(paste0(
+      sframe_problems_summary(stopping), " For example: ",
+      paste0(shown$column, " = \"", shown$value, "\" (", shown$description, ", row ",
+             sub(",.*", "", shown$rows), ")", collapse = "; "),
+      ". Correct the values, or read with values = \"warn\" (the default) to load ",
+      "the file with them named in attr(responses, \"sframe_problems\") and treated ",
+      "as missing in every analysis."))
+  }
+  summary <- sframe_problems_summary(problems)
+  if (!is.null(summary)) {
+    sframe_warn_quality(summary, class = "sframe_problems_warning", problems = problems)
+  }
   sframe_next_stage(
     paste0("Read ", nrow(out), " responses to ", sframe_stage_title(instrument), "."),
     if (length(instrument$analysis_plan)) {
@@ -306,6 +424,7 @@ read_responses <- function(
     } else {
       "declare an analysis plan, or describe the answers with sframe_item_results()."
     })
+  if (!is.null(source_file)) attr(out, "sframe_source_file") <- source_file
   out
 }
 
@@ -499,4 +618,47 @@ sframe_read_csv_records <- function(x, sep) {
     " (", paste(utils::head(widths[wrong], 3), collapse = ", "), " fields). ",
     "Reading it would move answers into the wrong columns. Check the separator ",
     "and quoting, or fix those rows."), path = x)
+}
+
+
+# A CSV path as Excel writes it, made readable. Excel's "Unicode text" is
+# UTF-16 with a byte order mark: it is re-encoded to a UTF-8 copy. A first
+# line "sep=;" (Excel's separator hint) gives the separator and is dropped
+# from the copy. Returns the path to read and the separator, if declared.
+sframe_prepare_csv_file <- function(path) {
+  con <- file(path, "rb")
+  bom <- readBin(con, "raw", n = 2L)
+  close(con)
+  utf16 <- length(bom) == 2L && (identical(bom, as.raw(c(0xff, 0xfe))) || identical(bom, as.raw(c(0xfe, 0xff))))
+  lines <- NULL
+  if (utf16) {
+    size <- file.info(path)$size
+    raw <- readBin(path, "raw", n = size)
+    enc <- if (identical(bom, as.raw(c(0xff, 0xfe)))) "UTF-16LE" else "UTF-16BE"
+    text <- iconv(list(raw[-(1:2)]), from = enc, to = "UTF-8")
+    if (is.na(text)) {
+      sframe_abort_import(paste0("'", basename(path), "' is a UTF-16 file that could not be read. ",
+                                 "Save it from Excel as 'CSV UTF-8' and read that file."), path = path)
+    }
+    lines <- strsplit(gsub("\r\n?", "\n", text), "\n", fixed = TRUE)[[1]]
+    rlang::inform(paste0("'", basename(path), "' is saved as UTF-16 (Excel's Unicode text). ",
+                         "It is read as UTF-8."), class = "sframe_message")
+  }
+  first <- if (is.null(lines)) readLines(path, n = 1L, warn = FALSE, encoding = "UTF-8") else lines[1]
+  first <- sub("^\ufeff", "", first %||% "")
+  hint <- regmatches(first, regexec("^\"?sep=(.)\"?,*\\s*$", first))[[1]]
+  sep <- NULL
+  if (length(hint) == 2L) {
+    sep <- hint[2]
+    if (!sep %in% c(",", ";", "\t")) sep <- NULL
+    if (is.null(lines)) lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+    lines <- lines[-1]
+    rlang::inform(paste0("'", basename(path), "' starts with Excel's '", first,
+                         "' line, which is dropped and used as the separator."),
+                  class = "sframe_message")
+  }
+  if (is.null(lines)) return(list(path = path, sep = NULL))
+  copy <- tempfile(fileext = ".csv")
+  writeLines(enc2utf8(lines), copy, useBytes = TRUE)
+  list(path = copy, sep = sep)
 }

@@ -36,8 +36,8 @@ test_that("A host that confirms delivery is shown as recorded", {
   expect_identical(ctx$get("deliveryState"), "confirmed")
   expect_identical(ctx$get("window.__sent.q1"), "fine")
   html <- app_html(ctx)
-  expect_match(html, "has been recorded", fixed = TRUE)
-  expect_no_match(html, "cannot confirm", fixed = TRUE)
+  expect_match(html, "were received and saved", fixed = TRUE)
+  expect_no_match(html, "cannot tell", fixed = TRUE)
   expect_match(html, "Submit another response", fixed = TRUE)
 })
 
@@ -46,7 +46,7 @@ test_that("A host that cannot confirm is unconfirmed, and a rejection fails", {
     pre = "window.sframeSendResponse = function(row){ return Promise.resolve(false); };")
   ctx$eval("responses['q1'] = 'fine'; doSubmit();")
   expect_identical(ctx$get("deliveryState"), "sent")
-  expect_match(app_html(ctx), "cannot confirm", fixed = TRUE)
+  expect_match(app_html(ctx), "cannot tell whether the researcher received them", fixed = TRUE)
   ctx2 <- static_survey_context(host_instrument(),
     pre = "window.sframeSendResponse = function(row){ return Promise.reject(new Error('down')); };")
   ctx2$eval("responses['q1'] = 'fine'; doSubmit();")
@@ -87,4 +87,29 @@ test_that("Drafts stay off unless the instrument asks for them", {
   ctx <- static_survey_context(host_instrument(), pre = memory_storage)
   ctx$eval("startSurvey(); responses['q1'] = 'x'; saveDraft();")
   expect_length(ctx$get("Object.keys(window.localStorage._d)"), 0L)
+})
+
+test_that("A failed send is kept in the browser and sent again when the page is reopened", {
+  pre <- paste(memory_storage,
+    "window.__ok = false; window.__sent = null;",
+    "window.sframeSendResponse = function(row){ window.__sent = row;",
+    "  return window.__ok ? Promise.resolve({confirmed: true}) : Promise.reject(new Error('offline')); };")
+  ctx <- static_survey_context(host_instrument(), pre = pre)
+  ctx$eval("responses['q1'] = 'fine'; doSubmit();")
+  expect_identical(ctx$get("deliveryState"), "failed")
+  key <- ctx$get("outboxKey()")
+  expect_match(key, "^sframe_outbox_")
+  expect_identical(ctx$get(sprintf("JSON.parse(window.localStorage.getItem('%s')).q1", key)), "fine")
+  # Reopened: the kept response goes without asking, and is then removed.
+  ctx$eval("window.__ok = true; window.__sent = null; outboxRetry();")
+  expect_identical(ctx$get("window.__sent.q1"), "fine")
+  expect_null(ctx$get(sprintf("window.localStorage.getItem('%s')", key)))
+})
+
+test_that("A confirmed send says the answers were saved, with their reference", {
+  ctx <- static_survey_context(host_instrument(),
+    pre = "window.sframeSendResponse = function(row){ return Promise.resolve(true); };")
+  ctx$eval("responses['q1'] = 'fine'; doSubmit();")
+  id <- ctx$get("window._lastRow.respondent_id")
+  expect_match(app_html(ctx), paste0("Your answers were received and saved, with the reference ", id, "."), fixed = TRUE)
 })

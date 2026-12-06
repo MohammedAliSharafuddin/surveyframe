@@ -23,11 +23,11 @@ amended_instr <- function() {
 test_that("(e) the amendment table lists every entry, oldest first", {
   tab <- sframe_report_amendments(amended_instr())
   expect_equal(nrow(tab), 2L)
-  expect_identical(names(tab), c("Date", "Tier", "Reason", "What changed",
+  expect_identical(names(tab), c("Date", "Kind", "Reason", "What changed",
                                  "Deviation report", "Author", "Sign-off"))
-  expect_identical(tab$Tier, c("pipeline", "design"))
+  expect_identical(tab$Kind, c("Correction", "Design amendment"))
   expect_match(tab$Reason[1], "Other: Clarified the wording of org_1.", fixed = TRUE)
-  expect_match(tab$Reason[2], "Instrument revision: Dropped org_4.", fixed = TRUE)
+  expect_match(tab$Reason[2], "Questionnaire change: Dropped org_4.", fixed = TRUE)
   expect_identical(tab$`What changed`, sframe_get_amendments(amended_instr())$changed_fields)
   expect_identical(tab$`Deviation report`, c("", "org_4 loaded below .40."))
   expect_null(sframe_report_amendments(sframe_demo("likert_scale")$instrument))
@@ -50,17 +50,16 @@ test_that("(e) the built-in report gives the version and the amendments", {
   f2 <- tempfile(fileext = ".html")
   surveyframe:::.render_report_html(plain, NULL, output_path = f2, include_analysis = FALSE)
   doc2 <- paste(readLines(f2, warn = FALSE), collapse = "\n")
-  expect_match(doc2, "None. This is the instrument as first planned.", fixed = TRUE)
+  expect_match(doc2, "None. This is the questionnaire as first planned.", fixed = TRUE)
 })
 
 test_that("(e) the Quarto template is fed the same table", {
   ins <- amended_instr()
   content <- sframe_report_content(ins)
   expect_identical(content$amendments, sframe_report_amendments(ins))
-  qmd <- paste(readLines(system.file("templates", "report.qmd", package = "surveyframe")),
-               collapse = "\n")
+  qmd <- report_template_text()
   expect_match(qmd, "content$amendments", fixed = TRUE)
-  expect_match(qmd, "Instrument version", fixed = TRUE)
+  expect_match(qmd, "Questionnaire version", fixed = TRUE)
 })
 
 test_that("(e) the Quarto report gives the version and the amendments", {
@@ -75,9 +74,9 @@ test_that("(e) the Quarto report gives the version and the amendments", {
   ins <- amended_instr()
   resp <- sframe_demo("likert_scale")$responses
   resp <- resp[, setdiff(names(resp), "org_4"), drop = FALSE]
-  render_report(ins, data = resp, output_file = out, open = FALSE)
+  render_report(ins, data = resp, output_file = out, sections = "full", open = FALSE)
   doc <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  expect_match(doc, "Instrument version:</strong> 1.1.0", fixed = TRUE)
+  expect_match(doc, "Questionnaire version:</strong> 1.1.0", fixed = TRUE)
   expect_match(doc, "Amendments (2)", fixed = TRUE)
   expect_match(doc, "org_4 loaded below .40.", fixed = TRUE)
 })

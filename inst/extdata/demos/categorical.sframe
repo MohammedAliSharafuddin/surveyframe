@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "ce13e678eee59675743fa6a3fe6678366176dd2e21b805d04bcc9a47cd86057c",
+    "value": "fd040dce8d3aeff8bf20f1c2961c1d0b1d73ea5301b2ad71a0c7d5b16d73d59f",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "What do attendees prefer?",
     "version": "1.0.0",
-    "description": "A study of whether attendance format is associated with the session type attendees value most.",
+    "description": "A study of whether attendance format is associated with the session type attendees value most, among the programme's workshops, keynotes and panel discussions.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

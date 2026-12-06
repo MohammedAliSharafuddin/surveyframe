@@ -56,6 +56,13 @@ sframe_labelled_html <- function(label, text, keys = character(0)) {
 }
 
 # The same for the Quarto template, as Markdown.
+# An interpretation, as the paragraph it is: the report prints it after the
+# result and its chart with no label, as a paper does.
+sframe_unlabelled_md <- function(md) {
+  if (!nzchar(md)) return("")
+  paste0(md, "\n\n")
+}
+
 sframe_labelled_md <- function(label, md) {
   if (!nzchar(md)) return("")
   if (grepl("\n", md, fixed = TRUE)) sprintf("**%s:**\n\n%s\n\n", label, md)
@@ -83,7 +90,7 @@ sframe_plan_declarations <- function(instrument, interpretations = list(),
          interpretation = interp,
          declaration_md = vapply(names(d), function(l) sframe_labelled_md(l, sframe_field_md(d[[l]], keys)),
                                  character(1)),
-         interpretation_md = sframe_labelled_md(sframe_interpretation_label, sframe_field_md(interp, keys)))
+         interpretation_md = sframe_unlabelled_md(sframe_field_md(interp, keys)))
   })
   names(blocks) <- vapply(plan, function(b) as.character(b$id %||% "")[1], character(1))
   list(interpretation_label = sframe_interpretation_label, blocks = blocks)
@@ -99,7 +106,7 @@ sframe_exploratory_label <- "Exploratory: no hypothesis declared before the data
 sframe_result_has_p <- function(result) {
   apa <- paste(as.character(result$apa %||% ""), collapse = " ")
   if (grepl("(^|[^A-Za-z])p [<=>]", apa)) return(TRUE)
-  tbl <- result$table
+  tbl <- result[["table"]]
   is.data.frame(tbl) && any(grepl("^p$|^p\\.value$|^p_value$|^Pr\\(>", names(tbl), ignore.case = TRUE))
 }
 

@@ -360,7 +360,7 @@ test_that("builder registry declares roles and conditional significance level", 
   expect_match(html, "ANALYSIS_REGISTRY", fixed = TRUE)
   expect_match(html, "showAlpha:false", fixed = TRUE)
   expect_match(html, "showAlpha:true", fixed = TRUE)
-  expect_match(html, "Variables and roles", fixed = TRUE)
+  expect_match(html, "<label class=\"fl\">Variables</label>", fixed = TRUE)
   expect_match(html, "Significance level", fixed = TRUE)
   expect_match(html, "Save analysis plan", fixed = TRUE)
   expect_match(html, "Model Builder", fixed = TRUE)
@@ -458,7 +458,7 @@ test_that("Firth logistic runner returns penalised odds ratios on a small sample
 
   tbl <- sframe_result_table(res)
   expect_true(is.data.frame(tbl))
-  expect_true("Odds ratio" %in% names(tbl))
+  expect_true("OR" %in% names(tbl))
 })
 
 test_that("Firth logistic runner degrades gracefully when logistf is absent", {

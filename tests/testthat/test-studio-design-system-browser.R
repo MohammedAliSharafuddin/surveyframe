@@ -42,9 +42,9 @@ ui3_levels <- function(b, root) {
 ui3_secondary_screens <- c("collect", "responses", "quality", "analysis", "export")
 
 # Polls a screen's buttons until its primary, and if asked a secondary, has
-# drawn and the reading holds still across 2 polls 0.5 s apart, so a colour
-# or width transition has finished, for up to `timeout` seconds. Returns the
-# last reading.
+# drawn, its download buttons are bound, and the reading holds still across
+# 2 polls 0.5 s apart, so a colour or width transition has finished, for up
+# to `timeout` seconds. Returns the last reading.
 ui3_await_levels <- function(b, screen, secondary = FALSE, timeout = 20) {
   root <- sprintf("document.getElementById('screen-%s')", screen)
   lv <- NULL
@@ -52,8 +52,12 @@ ui3_await_levels <- function(b, screen, secondary = FALSE, timeout = 20) {
   for (i in seq_len(timeout * 2)) {
     raw <- ui2_js(b, sprintf(ui3_levels_js, root))
     lv <- jsonlite::fromJSON(raw)
+    # Shiny draws a download button with the class disabled until the server
+    # binds its handler, so the wait also covers that binding (the Collect
+    # primary is a download button).
+    bound <- isTRUE(ui2_js(b, sprintf("!%s.querySelector('a.shiny-download-link.disabled')", root)))
     ok <- is.data.frame(lv) && nrow(lv) && any(lv$level == "primary") &&
-      (!secondary || any(lv$level == "secondary"))
+      (!secondary || any(lv$level == "secondary")) && bound
     if (isTRUE(ok) && identical(raw, last)) return(lv)
     last <- if (isTRUE(ok)) raw else ""
     Sys.sleep(0.5)
@@ -93,11 +97,12 @@ test_that("Design and Plan have 1 header row, with undo, redo and Save to Studio
   expect_true(ui2_wait(b, paste0("(function(){ try { return !!", frame, ".S && ", frame, ".S.items.length > 0; } catch (e) { return false; } })()"), 60))
   # The builder's own bar is merged into Studio's head, so it hides.
   expect_true(ui2_js(b, paste0(doc, ".querySelector('.topbar').offsetParent === null")))
-  # Left: the title, the instrument and version, the save state. Right: undo,
-  # redo and the primary Save to Studio, last.
+  # Left: the title, the instrument and version, the save state. Right: Share
+  # this survey (owner review S-02, e2ffaf69), undo, redo and the primary Save
+  # to Studio, last.
   order <- ui2_js(b, "$('#screen-design > .screen-head').children(':visible').map(function(){ return this.id || this.className; }).get().join('|')")
   expect_match(order, "^design_title\\|design_status\\|design_saved\\|design-actions$")
-  expect_identical(ui2_js(b, "$('#screen-design .design-actions').children().map(function(){ return this.id; }).get().join('|')"), "design_undo|design_redo|design_save")
+  expect_identical(ui2_js(b, "$('#screen-design .design-actions').children().map(function(){ return this.id; }).get().join('|')"), "design_share|design_undo|design_redo|design_save")
   expect_true(ui2_js(b, "(function(){ var h = $('#screen-design > .screen-head')[0].getBoundingClientRect(), s = document.getElementById('design_save').getBoundingClientRect(), t = document.getElementById('design_title').getBoundingClientRect(); return Math.abs(s.top + s.height / 2 - (t.top + t.height / 2)) < 12 && h.right - s.right < 24; })()"))
   lv <- ui3_levels(b, "document.querySelector('#screen-design > .screen-head')")
   p <- lv[lv$level == "primary", ]
@@ -145,7 +150,7 @@ test_that("the builder panel has 1 filled button, Survey settings until saved on
   lv <- ui3_levels(s, "document.querySelector('.sidebar')")
   expect_identical(lv$id[lv$level == "primary"], "settingsBtn")
   expect_identical(ui2_js(s, "document.querySelector('.sb-top').children[1].id"), "settingsBtn")
-  expect_identical(ui2_js(s, "document.querySelector('#settingsBtn .sb-row-sub').textContent"), "Title, welcome and thank-you pages")
+  expect_identical(ui2_js(s, "document.querySelector('#settingsBtn .sb-row-sub').textContent"), "Title, authors, study, pages and references")
   expect_identical(ui2_js(s, "getComputedStyle(document.getElementById('fabMoreBtn')).backgroundColor"), "rgba(0, 0, 0, 0)")
   expect_match(ui2_js(s, "document.querySelector('.sb-empty-b').textContent"), "^Start with Survey settings above")
   filled <- function() ui2_js(s, paste0("(function(){ var p = getComputedStyle(document.getElementById('saveBtn')).backgroundColor, n = 0;",
@@ -184,7 +189,7 @@ test_that("the builder panel has 1 filled button, Survey settings until saved on
   ui2_js(s, "Array.prototype.filter.call(document.querySelectorAll('#fabMenu [role=menuitem]'), function(e){ return /Section break$/.test(e.textContent); })[0].click(); 1")
   expect_true(ui2_js(s, "S.items.some(function(i){ return i.type === 'section_break'; })"))
   # Configure is a text link with a plain name, and its menu opens the same way.
-  expect_identical(ui2_js(s, "document.getElementById('cfgMoreBtn').textContent"), "Answer sets, scales and checks")
+  expect_identical(ui2_js(s, "document.getElementById('cfgMoreBtn').textContent"), "Answer options, scales and checks")
   expect_true(ui2_js(s, "document.getElementById('cfgMoreBtn').classList.contains('sf-tertiary')"))
   ui2_js(s, "document.getElementById('cfgMoreBtn').focus(); 1")
   ui2_key(s, "", "ArrowDown")

@@ -1,6 +1,6 @@
 # R/zzz.R
 # The message library(surveyframe) prints: how to try a demo, how to start,
-# how to cite, and where to get help. It prints in interactive sessions only,
+# how to cite, where to get help and where to report a bug. It prints in interactive sessions only,
 # so scripts, Quarto renders and R CMD check stay quiet, and it goes through
 # packageStartupMessage() so suppressPackageStartupMessages() silences it.
 
@@ -26,6 +26,8 @@ sframe_startup_message <- function() {
     "Start:  launch_builder() to design, launch_studio() to analyse,\n",
     "        or vignette(\"surveyframe\") for the tour.\n",
     "Cite:   citation(\"surveyframe\")\n",
-    "Help:   https://surveyframe.org/"
+    "Help:   https://surveyframe.org/\n",
+    "Bugs:   please report them at\n",
+    "        https://github.com/MohammedAliSharafuddin/surveyframe/issues"
   )
 }

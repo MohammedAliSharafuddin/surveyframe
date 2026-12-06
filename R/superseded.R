@@ -95,10 +95,10 @@
 #' | `sframe_demo_data()` | [sframe_demo()] with `"tourism_services"` |
 #' | `sframe_input_types_demo_data()` | [sframe_demo()] with `"input_types"` |
 #' | `launch_builder_demo()` | [launch_builder()] with `demo = "input_types"` |
-#' | `launch_studio_demo()` | [launch_studio()] with `demo = "input_types"` |
+#' | `launch_studio_demo()` | [launch_studio()] with `demo = "first_survey"` |
 #' | `preview_demo()` | [preview_survey()] |
 #' | `launch_dashboard()` | [launch_studio()] with `screen = "dashboard"` |
-#' | `launch_dashboard_demo()` | [launch_studio()] with `demo = "input_types"` and `screen = "dashboard"` |
+#' | `launch_dashboard_demo()` | [launch_studio()] with `demo = "first_survey"` and `screen = "dashboard"` |
 #' | `sf_plan(x) <- value` | [sframe_plan<-][sframe_plan] |
 #'
 #' @param ... Passed to the new function.
@@ -659,8 +659,8 @@ launch_builder_demo <- function(open = TRUE) {
 #' @rdname superseded
 #' @export
 launch_studio_demo <- function(screen = "preview", port = NULL, host = "127.0.0.1", launch.browser = TRUE) {
-  sframe_superseded("launch_studio_demo()", "launch_studio(demo = \"input_types\")")
-  launch_studio(demo = "input_types", screen = screen, port = port,
+  sframe_superseded("launch_studio_demo()", "launch_studio(demo = \"first_survey\")")
+  launch_studio(demo = "first_survey", screen = screen, port = port,
                 host = host, launch.browser = launch.browser)
 }
 
@@ -686,7 +686,7 @@ launch_dashboard <- function(instrument = NULL, responses = NULL, port = NULL, h
     rlang::abort(
       paste0(
         "launch_dashboard() needs an instrument to display. Pass one (with ",
-        "responses) from R, use launch_studio(demo = \"input_types\", ",
+        "responses) from R, use launch_studio(demo = \"first_survey\", ",
         "screen = \"dashboard\") for the bundled demo, or use launch_studio() ",
         "to open and upload data interactively."
       ),
@@ -707,7 +707,7 @@ launch_dashboard <- function(instrument = NULL, responses = NULL, port = NULL, h
 #' @rdname superseded
 #' @export
 launch_dashboard_demo <- function(port = NULL, host = "127.0.0.1", launch.browser = TRUE) {
-  sframe_superseded("launch_dashboard_demo()", "launch_studio(demo = \"input_types\", screen = \"dashboard\")")
-  launch_studio(demo = "input_types", screen = "dashboard", port = port,
+  sframe_superseded("launch_dashboard_demo()", "launch_studio(demo = \"first_survey\", screen = \"dashboard\")")
+  launch_studio(demo = "first_survey", screen = "dashboard", port = port,
                 host = host, launch.browser = launch.browser)
 }

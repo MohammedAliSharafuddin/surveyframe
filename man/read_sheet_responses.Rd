@@ -58,6 +58,8 @@ Other Responses functions:
 \code{\link[=read_responses]{read_responses()}},
 \code{\link[=sframe_missing_data_results]{sframe_missing_data_results()}},
 \code{\link[=sframe_outlier_results]{sframe_outlier_results()}},
-\code{\link[=sframe_quality_results]{sframe_quality_results()}}
+\code{\link[=sframe_plan_quality]{sframe_plan_quality()}},
+\code{\link[=sframe_quality_results]{sframe_quality_results()}},
+\code{\link[=sframe_response_problems]{sframe_response_problems()}}
 }
 \concept{Responses functions}

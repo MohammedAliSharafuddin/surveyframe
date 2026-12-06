@@ -357,9 +357,9 @@ sframe_delivery_outcome <- function(output_path, on_submit) {
 # stores nothing says so.
 sframe_delivery_status <- function(outcome) {
   switch(outcome,
-    written = "Your response has been recorded.",
-    handed  = "Your response has been submitted.",
-    "Your response has not been saved.")
+    written = "Your answers were received and saved.",
+    handed  = "Your answers were submitted.",
+    "Your answers have not been saved.")
 }
 
 # The header of an existing response file, or NULL when there is none yet.
@@ -472,6 +472,16 @@ sframe_blank_date_input <- function(tag) {
 # them whose input is <id>__other_text. Typing in the box chooses Other.
 sframe_other_label <- "Other, please specify"
 
+# A Google Sheets cell holds at most 50,000 characters, so an open answer is
+# cut in the form, where the respondent sees it, not later in the Sheet. The
+# static survey's template.html uses the same limit (TEXT_MAX).
+sframe_text_max <- 50000L
+
+sframe_cap_text <- function(tag, selector = "input") {
+  shiny::tagAppendAttributes(tag, maxlength = sframe_text_max,
+                             .cssSelector = selector)
+}
+
 sframe_other_choices <- function(cs, allow_other) {
   cs <- cs %||% character(0)
   if (isTRUE(allow_other)) c(cs, stats::setNames("other", sframe_other_label))
@@ -486,6 +496,7 @@ sframe_with_other <- function(item, values, allow_other, control) {
     shiny::tags$input(id = text_id, type = "text",
       class = "form-control sf-other-txt",
       `aria-label` = sframe_other_label,
+      maxlength = sframe_text_max,
       value = if (sframe_has_answer(typed)) as.character(typed)[1] else "",
       oninput = sprintf("sfOtherTyped(this, %s)", sframe_js_string(item$id))))
 }
@@ -500,6 +511,45 @@ sframe_other_unspecified_items <- function(instrument, items, input_values,
       "other" %in% as.character(unlist(input_values[[i$id]])) &&
       !sframe_has_answer(input_values[[paste0(i$id, "__other_text")]])
   }, items)
+}
+
+# A slider or numeric limit as 1 number, or NULL when none is declared.
+sframe_limit_value <- function(value) {
+  if (is.null(value) || length(value) == 0) return(NULL)
+  num <- suppressWarnings(as.numeric(value)[1])
+  if (is.na(num)) NULL else num
+}
+
+# The visible numeric questions among `items` whose answer lies outside the
+# accepted range the question declares, so the page or the submission stops
+# there, as the static respondent page does.
+sframe_out_of_range_items <- function(items, input_values, branch_lookup) {
+  Filter(function(i) {
+    if (!identical(i$type, "numeric")) return(FALSE)
+    lo <- sframe_limit_value(i$slider_min)
+    hi <- sframe_limit_value(i$slider_max)
+    if (is.null(lo) && is.null(hi)) return(FALSE)
+    if (!sframe_item_visible(i, input_values, branch_lookup)) return(FALSE)
+    v <- suppressWarnings(as.numeric(unlist(input_values[[i$id]]))[1])
+    if (length(v) == 0 || is.na(v)) return(FALSE)
+    (!is.null(lo) && v < lo) || (!is.null(hi) && v > hi)
+  }, items)
+}
+
+sframe_out_of_range_message <- function(items) {
+  parts <- vapply(items, function(i) {
+    lo <- sframe_limit_value(i$slider_min)
+    hi <- sframe_limit_value(i$slider_max)
+    range <- if (!is.null(lo) && !is.null(hi)) {
+      paste0("a number from ", format(lo), " to ", format(hi))
+    } else if (!is.null(lo)) {
+      paste0("a number of ", format(lo), " or more")
+    } else {
+      paste0("a number of ", format(hi), " or less")
+    }
+    paste0(i$label, " (", range, ")")
+  }, character(1))
+  paste0("Please enter an accepted value: ", paste(parts, collapse = "; "))
 }
 
 sframe_other_unspecified_message <- function(items) {
@@ -557,15 +607,17 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
         selected = if (answered) as.character(current) else NULL)),
 
     numeric = numericInput(item$id, lbl,
-      value = if (answered) current else NA),
+      value = if (answered) current else NA,
+      min = sframe_limit_value(item$slider_min) %||% NA,
+      max = sframe_limit_value(item$slider_max) %||% NA),
 
-    text = textInput(item$id, lbl,
+    text = sframe_cap_text(textInput(item$id, lbl,
       value = if (answered) as.character(current) else "",
-      placeholder = item$placeholder %||% ""),
+      placeholder = item$placeholder %||% "")),
 
-    textarea = textAreaInput(item$id, lbl,
+    textarea = sframe_cap_text(textAreaInput(item$id, lbl,
       value = if (answered) as.character(current) else "",
-      placeholder = item$placeholder %||% "", rows = 4),
+      placeholder = item$placeholder %||% "", rows = 4), "textarea"),
 
     date = {
       date_tag <- dateInput(item$id, lbl,
@@ -1206,6 +1258,12 @@ run_survey <- function(
                                   type = "warning", duration = 4)
           return()
         }
+        outside <- sframe_out_of_range_items(list(item), iv, branch_lookup)
+        if (length(outside)) {
+          shiny::showNotification(sframe_out_of_range_message(outside),
+                                  type = "warning", duration = 4)
+          return()
+        }
         if (cur < n) conv_idx(cur + 1L)
         else shiny::updateActionButton(session, "submit_btn",
                                        label = submit_label)
@@ -1232,6 +1290,12 @@ run_survey <- function(
                                                     iv, bl)
       if (length(unspecified)) {
         shiny::showNotification(sframe_other_unspecified_message(unspecified),
+                                type = "error", duration = 6)
+        return()
+      }
+      outside <- sframe_out_of_range_items(instrument$items, iv, bl)
+      if (length(outside)) {
+        shiny::showNotification(sframe_out_of_range_message(outside),
                                 type = "error", duration = 6)
         return()
       }
@@ -1282,8 +1346,10 @@ run_survey <- function(
           tags$div(class = "sf-card",
             tags$div(class = "sf-survey-title", welcome_title),
             if (nzchar(welcome_intro))
-              tags$div(class = "sf-welcome-intro",
-                shiny::HTML(gsub("\n", "<br>", welcome_intro))),
+              # Plain text, as the static export shows it: the intro comes
+              # from the .sframe, so it is never read as HTML.
+              tags$div(class = "sf-welcome-intro", style = "white-space:pre-wrap",
+                welcome_intro),
             if (nzchar(welcome_consent))
               tags$div(class = "sf-consent-box",
                 if (need_consent)
@@ -1308,10 +1374,13 @@ run_survey <- function(
             tags$div(class = "sf-thankyou-msg sf-thankyou-status", role = "status",
                      sframe_delivery_status(delivery_outcome())),
             tags$div(class = "sf-thankyou-msg", thankyou_msg),
-            if (nzchar(thankyou_redirect)) {
-              tags$script(sprintf(
-                "setTimeout(function(){window.location.href='%s';}, 3000);",
-                thankyou_redirect))
+            # Only an http or https address is followed, written into the
+            # script as a JSON string, so nothing in it can end the script.
+            if (nzchar(thankyou_redirect) &&
+                sframe_safe_url(thankyou_redirect, c("http", "https"), relative = FALSE)) {
+              tags$script(shiny::HTML(sprintf(
+                "setTimeout(function(){window.location.href=%s;}, 3000);",
+                gsub("</", "<\\\\/", jsonlite::toJSON(thankyou_redirect, auto_unbox = TRUE), fixed = TRUE))))
             },
             if (thankyou_download && !is.null(submitted_row())) {
               shiny::downloadButton("dl_response", "Download my response",

@@ -286,7 +286,10 @@ syntax_cases <- list(
        want = function(r) r$F_stat, have = aov_f),
   list(m = "anova_two", roles = list(factor1 = "grp", factor2 = "grp_b",
                                      outcome = "score"),
-       want = function(r) r$table[["F"]][[1]], have = aov_f),
+       # Type III: the code ends in drop1(), whose first row is <none>,
+       # so factor_a's F is taken by name.
+       want = function(r) r$table[["F"]][[1]],
+       have = function(g) unname(g[["F value"]][rownames(g) == "factor_a"][[1]])),
   # ancova generates an anova data frame, and the package tables the same rows
   # drop1() lists <none> first and its F is NA, so the group row is taken by
   # name. The package tables the same adjusted effect.
@@ -297,6 +300,11 @@ syntax_cases <- list(
   list(m = "friedman", roles = list(measures = c("m1", "m2", "m3")),
        want = function(r) c(r$chisq %||% r$statistic, r$p),
        have = function(g) c(htest_stat(g), htest_p(g))),
+  # the last line is anova.mlm(test = "Spherical"); its F is the same with or
+  # without the sphericity correction, which only changes df and p
+  list(m = "repeated_anova", roles = list(measures = c("m1", "m2", "m3")),
+       want = function(r) r$F_stat,
+       have = function(g) g[["F"]][1]),
   # correlations report r, which is the estimate rather than the statistic
   list(m = "correlation_pearson", roles = list(x = "score", y = "after"),
        want = function(r) c(r$r, r$p),
@@ -339,11 +347,12 @@ syntax_cases <- list(
   list(m = "mcnemar", roles = list(before = "b1", after = "b2"),
        want = function(r) c(r$chi_sq %||% r$statistic, r$p),
        have = function(g) c(htest_stat(g), htest_p(g))),
-  # The generated block ends on a vapply() of sd over the named variables, so
-  # the sd is the number to compare, one per variable and in that order.
+  # The generated block ends on a matrix with 1 row per variable and every
+  # column of the table (owner review S-06), so the mean, SD, skewness and
+  # CI upper limit are compared, row by row.
   list(m = "descriptives", roles = list(variables = c("score", "after")),
-       want = function(r) as.numeric(r$table[["SD"]]),
-       have = function(g) unname(g))
+       want = function(r) as.numeric(unlist(r$table[, c("Mean", "SD", "Skewness", "95% CI upper")])),
+       have = function(g) as.numeric(g[, c("M", "SD", "skewness", "CI_upper")]))
 )
 
 test_that("every method the generator declares has an execution case", {

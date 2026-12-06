@@ -25,8 +25,9 @@ sframe_instrument(
 \item{description}{Character or NULL. A brief description of the instrument
 and its intended population or purpose.}
 
-\item{authors}{Character vector or NULL. Author names, used in codebooks
-and reports.}
+\item{authors}{Character vector, list or NULL. Author names, used in
+codebooks, plans and reports. A list may hold \code{\link[=sframe_author]{sframe_author()}} entries,
+which add an optional ORCID iD and affiliation to a name.}
 
 \item{languages}{Character vector. Language codes for the instrument.
 Defaults to \code{"en"}. Multi-language support is planned for a later release.}
@@ -40,7 +41,7 @@ sorted by class automatically, so they can be supplied in any order.}
 \item{render}{List or NULL. Optional rendering hints passed to
 \code{\link[=run_survey]{run_survey()}}, such as theme colour or progress bar visibility.}
 
-\item{analysis_plan}{List. Optional pre-planned analysis blocks created in
+\item{analysis_plan}{List. Optional pre-planned research questions created in
 the HTML SurveyBuilder Plan mode.}
 
 \item{models}{List. Optional model specifications created with \code{\link[=sframe_model_spec]{sframe_model_spec()}}
@@ -113,6 +114,7 @@ Other Design functions:
 \code{\link[=launch_builder]{launch_builder()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

@@ -156,7 +156,7 @@ test_that("a supplied matrix and collected weights run end to end", {
   expect_equal(res$alternatives, vendors)
 
   expect_true(is.data.frame(res$table))
-  expect_equal(names(res$table), c("Alternative", "Score", "Rank"))
+  expect_equal(names(res$table), c("Alternative", "D+", "D\u2212", "Closeness coefficient", "Rank"))
   expect_equal(nrow(res$table), 5)
   expect_equal(res$table$Rank, 1:5)             # the table is sorted by rank
   expect_true(all(res$table$Alternative %in% vendors))
@@ -301,8 +301,10 @@ test_that("the decision ranking chart is generic over the method", {
   res <- run_analysis_plan(hotel_responses(), study, scored = FALSE,
                            plots = TRUE)[["RQ2"]]
   expect_s3_class(res$plot, "ggplot")
-  expect_equal(res$plot$labels$y, "Closeness coefficient")
-  expect_equal(res$plot$labels$title, "TOPSIS ranking")
+  # A dot plot: the score on x, the alternatives on y, no title in the image.
+  expect_equal(res$plot$labels$x, "Closeness coefficient")
+  expect_equal(res$plot$labels$y, "Alternative")
+  expect_null(res$plot$labels$title)
 
   # A result carrying a differently named unit and score keeps them, so the
   # same helper serves AHP weights and every other ranking method.
@@ -312,9 +314,9 @@ test_that("the decision ranking chart is generic over the method", {
   )
   p <- sframe_plot_decision_ranking(weights_result)
   expect_s3_class(p, "ggplot")
-  expect_equal(p$labels$x, "Criterion")
-  expect_equal(p$labels$y, "Priority weight")
-  expect_equal(p$labels$title, "AHP ranking")
+  expect_equal(p$labels$x, "Priority weight")
+  expect_equal(p$labels$y, "Criterion")
+  expect_null(p$labels$title)
 
   expect_null(sframe_plot_decision_ranking(list(test = "topsis")))
 })

@@ -8,9 +8,9 @@ sframe_syntax_result(x, which = NULL, data_expr = "scored", header = FALSE)
 }
 \arguments{
 \item{x}{An \code{sframe_analysis_results} object from \code{\link[=run_analysis_plan]{run_analysis_plan()}}, or
-one block's result from it.}
+one research question's result from it.}
 
-\item{which}{Character or NULL. One block id, when \code{x} holds more than 1 block.}
+\item{which}{Character or NULL. One research question id, when \code{x} holds more than 1 research question.}
 
 \item{data_expr}{Character. The expression the code should read its data
 from. Defaults to \code{"scored"}, the scored frame the header sets up.}
@@ -21,7 +21,7 @@ that runs on its own. Defaults to \code{FALSE}.}
 }
 \value{
 A character vector of R code lines, or \code{NULL} for a method this does
-not cover. For more than 1 block, a named list of such vectors.
+not cover. For more than 1 research question, a named list of such vectors.
 }
 \description{
 Returns the statistical call that produced a result, as R code a reader can

@@ -485,6 +485,8 @@ input,textarea,select{font-family:inherit;font-size:13px}
 .cv-pv-frame{flex:1;display:flex;justify-content:center;min-height:320px}
 .cv-pv-frame iframe{border:1px solid var(--cb);border-radius:8px;background:var(--sf-white);height:100%;min-height:320px;width:100%;max-width:100%}
 .cv-pv-frame.mobile iframe{width:390px}
+.cv-pv.noitem .cv-pv-frame{display:none}
+.cv-pv.try{max-width:none}
 .c-prompt-t{font-size:14px;font-weight:600;color:var(--t2)}
 .c-prompt-b{font-size:13px;line-height:1.6}
 .c-steps-t{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:12px}
@@ -558,9 +560,16 @@ input,textarea,select{font-family:inherit;font-size:13px}
 .fc textarea{resize:vertical;min-height:52px}
 .fc select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2394a3b8' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px}
 .fhint{font-size:11px;color:var(--t2);line-height:1.4}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;font-size:13px;color:var(--t1)}
+.chk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.chk-grid .chk{margin:0;white-space:nowrap}
 .ferr{font-size:10px;color:var(--cd);display:none;align-items:center;gap:3px}
 .ferr.show{display:flex}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rqOptFields{display:contents}
+/* A field whose choices are sentences, such as "If the assumption checks
+   fail", spans both columns, where a half-width select cut its text off. */
+.frow .field.fwide{grid-column:1/-1}
 .color-row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
 .color-row input[type=color]{height:32px;padding:2px;cursor:pointer}
 .fcheck{display:flex;align-items:center;gap:6px;font-size:12px;
@@ -704,6 +713,7 @@ body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav
 .plan-msg{font-size:11px;margin-top:8px;padding:7px 9px;border-radius:var(--r);background:var(--plan-bg);color:var(--plan-fg);border:1px solid var(--plan-bd)}
 .plan-msg.ok{background:var(--cs-l2);color:var(--cs-t);border-color:var(--cs-bd)}
 .preview-card{border:1px solid var(--cb);border-radius:8px;background:var(--cg);padding:10px;font-size:12px;color:var(--t2);line-height:1.5}
+.preview-card[hidden]{display:none}
 .model-list{font-size:11px;color:var(--t2);margin-top:8px;display:flex;flex-direction:column;gap:5px}
 .model-row{border:1px solid var(--cb);border-radius:7px;background:var(--cf);padding:7px}
 .model-paths{margin-top:4px;display:flex;gap:3px;flex-wrap:wrap}
@@ -774,6 +784,20 @@ body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav
   line-height:1.5}
 .rs-interp textarea:focus{outline:2px solid var(--cp);outline-offset:1px}
 /* suggestion box */
+/* "Help me choose": the method chooser tree, 1 question at a time. */
+.ch-panel{border:1px solid var(--cb);border-radius:8px;background:var(--cg);padding:10px 12px;display:grid;gap:8px;margin-top:6px}
+.ch-trail{display:flex;flex-wrap:wrap;gap:4px;font-size:11.5px;color:var(--t3);align-items:center}
+.ch-trail button{background:none;border:0;padding:0;font:inherit;color:var(--cp-t);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.ch-q{margin:0;font-weight:600;font-size:13px}
+.ch-hint{margin:0;font-size:12px;color:var(--t2);max-width:62ch}
+.ch-hint[hidden]{display:none}
+.ch-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.ch-opt{display:grid;gap:2px;text-align:left;border:1px solid var(--cb);border-radius:7px;background:var(--cf);padding:8px 10px;min-height:40px;cursor:pointer;font:inherit;font-size:12.5px;color:var(--t1)}
+.ch-opt:hover,.ch-opt:focus-visible{border-color:var(--cp-t);outline:none}
+.ch-opt small{color:var(--t2);font-size:11.5px}
+.ch-res{display:grid;gap:4px;font-size:12.5px}
+.ch-links{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}
+.ch-panel[hidden],.ch-opts[hidden],.ch-res[hidden]{display:none}
 .suggest-box{background:var(--cp-l2);border:1px solid var(--cp-bd);border-radius:var(--r);
   padding:8px 12px;font-size:12px;color:var(--cp-t);margin-top:4px;
   display:flex;align-items:center;gap:6px}
@@ -804,13 +828,22 @@ body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav
 
 /* -- Recovery banner ------------------------------------------------------
    A floating overlay, not an in-flow bar: it must never push the topbar
-   and panels down while it is visible. */
-.rec-ban{position:fixed;top:10px;left:50%;transform:translateX(-50%);
+   and panels down while it is visible. It sits at the foot of the window,
+   so it covers neither the tabs nor the toolbar. */
+.rec-ban{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
   z-index:300;max-width:560px;width:calc(100% - 32px);
   background:var(--cw-l);border:1px solid var(--cw-bd);border-radius:8px;
   box-shadow:0 4px 14px color-mix(in srgb,var(--sf-black) 15%,transparent);padding:9px 14px;
   display:flex;align-items:center;gap:10px;font-size:12px;color:var(--cw-t)}
 .rec-ban[hidden]{display:none}
+/* Study tab: objective rows in fixed columns, their research questions under
+   them. */
+.obj-row{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;margin:0 0 8px}
+.obj-row .obj-rqs{grid-column:2/4;margin:0;padding-left:18px;font-size:12px;color:var(--t2)}
+.obj-rqs li{margin:2px 0}
+.obj-rq-edit{padding:0 6px;font-size:12px}
+.obj-loose{margin:10px 0 6px}
+.obj-loose .obj-rqs{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--t2)}
 .rec-msg{flex:1}
 
 /* -- Keyboard hint -------------------------------------------------------- */
@@ -901,7 +934,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
          and thank-you pages are tabs inside the settings dialog. -->
     <div class="sb-title" id="sbTitle">Untitled Survey</div>
     <button type="button" class="sb-settings-cta btn sf-primary" id="settingsBtn" onclick="openSettings('meta')">
-      <span class="sb-row-l"><span class="sb-row-t"><span aria-hidden="true">&#9881;</span> Survey settings</span><span class="sb-row-sub">Title, welcome and thank-you pages</span></span><span class="sb-row-go" aria-hidden="true">&#8250;</span>
+      <span class="sb-row-l"><span class="sb-row-t"><span aria-hidden="true">&#9881;</span> Survey settings</span><span class="sb-row-sub">Title, authors, study, pages and references</span></span><span class="sb-row-go" aria-hidden="true">&#8250;</span>
     </button>
     <div class="sb-search">
       <span class="sb-si">&#128269;</span>
@@ -945,9 +978,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
         <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeFabMenu(true);openBranchModal()"><span class="fi-ic" aria-hidden="true">&#8627;</span>Branching rule</button>
       </div>
     </div>
-    <div class="fab-menu" id="cfgMenu" role="menu" aria-label="Answer sets, scales and checks">
+    <div class="fab-menu" id="cfgMenu" role="menu" aria-label="Answer options, scales and checks">
       <div class="fg"><div class="fg-lbl">Shared by questions</div>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openChoiceModal()"><span class="fi-ic" aria-hidden="true">&#9673;</span>Choice set</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openChoiceModal()"><span class="fi-ic" aria-hidden="true">&#9673;</span>Answer options</button>
         <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openScaleModal()"><span class="fi-ic" aria-hidden="true">&#128208;</span>Scale</button>
         <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openCheckModal()"><span class="fi-ic" aria-hidden="true">&#10003;</span>Attention check</button>
       </div>
@@ -957,7 +990,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
               title="Add a question, a section break or a branching rule" onclick="toggleFabMenu()">+ Add question <span aria-hidden="true">&#9662;</span></button>
     </div>
     <button type="button" class="btn sf-tertiary sb-cfg-link" id="cfgMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cfgMenu"
-            onclick="toggleCfgMenu()">Answer sets, scales and checks</button>
+            onclick="toggleCfgMenu()">Answer options, scales and checks</button>
   </div>
 </aside>
 
@@ -974,7 +1007,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
              settings, a question and a save, then the next useful step. -->
         <div class="c-prompt" id="cPrompt" aria-live="polite"></div>
         <div class="cv-pv" id="cvPv">
-          <div class="cv-pv-bar"><span id="cvPvT">As respondents see it. Edit it on the right.</span><div class="sp"></div>
+          <div class="cv-pv-bar"><div role="group" class="cv-pv-w" aria-label="Canvas mode"><button type="button" class="btn sf-secondary" id="cvM-edit" aria-pressed="true" onclick="centreMode('edit')">Edit</button><button type="button" class="btn sf-secondary" id="cvM-try" aria-pressed="false" onclick="centreMode('try')">Try it</button></div><span id="cvPvT">As respondents see it. Edit it on the right.</span><div class="sp"></div>
             <div role="group" class="cv-pv-w" aria-label="Preview width"><button type="button" class="btn sf-secondary" id="cvW-desktop" aria-pressed="true" onclick="centreWidth('desktop')">Desktop</button><button type="button" class="btn sf-secondary" id="cvW-mobile" aria-pressed="false" onclick="centreWidth('mobile')">Mobile</button></div></div>
           <div class="cv-pv-frame" id="cvPvFrame"></div>
         </div>
@@ -1080,7 +1113,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
         <div class="field"><label class="fl" for="s-ver">Version</label><div class="fc"><input type="text" id="s-ver"></div></div>
         <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang"></div></div>
       </div>
-      <div class="field"><label class="fl" for="s-authors">Authors</label><div class="fc"><input type="text" id="s-authors"></div></div>
+      <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
       <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3"></textarea></div></div>
       <div class="field"><label class="fl" for="s-mode">Presentation mode</label>
         <div class="fc"><select id="s-mode"><option value="standard">Standard: all questions visible</option><option value="conversational">Conversational: one question at a time</option></select></div>
@@ -1091,7 +1124,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       </div>
     </div>
     <div class="stp" id="sp-study" role="tabpanel" aria-labelledby="st-study">
-      <div class="alert-i">The study this instrument serves: the problem, the objectives, the sampling plan and the preregistration fields. It is saved in the .sframe file and printed in the report, and never shown to respondents, since telling them the aims can bias their answers. A change to it after data collection is a design amendment.</div>
+      <div class="alert-i">The study this questionnaire serves: the problem, the objectives, the sampling plan and the preregistration fields. It is saved in the questionnaire file and printed in the report, and never shown to respondents, since telling them the aims can bias their answers. A change to it after data collection is a design amendment.</div>
       <div class="field"><label class="fl" for="s-problem">Problem statement</label><div class="fc"><textarea id="s-problem" rows="4" placeholder="1 short paragraph: what is not yet known, and why it matters."></textarea></div></div>
       <div class="field"><span class="fl" id="s-objs-l">Objectives</span><div id="s-objs" role="group" aria-labelledby="s-objs-l"></div><button type="button" class="btn sf-secondary" onclick="studyAddObjective()">+ Add objective</button><span class="fhint">Each has an id such as O1, and a research question names the objective it serves.</span></div>
       <div class="field"><label class="fl" for="s-pop">Population</label><div class="fc"><input type="text" id="s-pop" placeholder="Delegates registered for the 2026 conference"></div></div>
@@ -1101,13 +1134,29 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       </div>
       <div class="field" id="s-other-f" hidden><label class="fl" for="s-other">Describe the method <span class="fr">*</span></label><div class="fc"><input type="text" id="s-other"></div></div>
       <h3 class="fl" id="s-prereg-h" style="margin:14px 0 4px">Preregistration</h3>
-      <p class="fhint" style="margin:0 0 6px">What a preregistration asks for beyond the analysis plan. Each is optional, saved in the .sframe file and printed in the pre-analysis plan.</p>
-      <div class="field"><label class="fl" for="s-pr-exclusion_rules">Exclusion rules</label><div class="fc"><textarea id="s-pr-exclusion_rules" rows="2" placeholder="Which responses will be excluded, and why."></textarea></div></div>
+      <p class="fhint" style="margin:0 0 6px">What a registry asks for beyond the analysis plan, named for what each asks and not for 1 registry. Each is optional, saved in the .sframe file and printed in the pre-analysis plan; Report &gt; Reproduce and register &gt; Registration answers maps them onto OSF's or AsPredicted's questions.</p>
+      <h4 class="fl" style="margin:10px 0 4px">Design</h4>
+      <div class="field"><label class="fl" for="s-pr-existing_data">Existing data</label><div class="fc"><textarea id="s-pr-existing_data" rows="2" placeholder="Whether any data exist yet, and whether you have looked at them."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-design">Study design</label><div class="fc"><textarea id="s-pr-design" rows="2" placeholder="The design: for example a cross-sectional survey, an experiment or a panel."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-conditions">Conditions</label><div class="fc"><textarea id="s-pr-conditions" rows="2" placeholder="The conditions or groups respondents are assigned to, if any."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-randomisation">Randomisation</label><div class="fc"><textarea id="s-pr-randomisation" rows="2" placeholder="How respondents are assigned to conditions, if they are."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-blinding">Blinding</label><div class="fc"><textarea id="s-pr-blinding" rows="2" placeholder="Who does not know which condition a respondent is in, if anyone."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-causal_aim">Causal claims</label><div class="fc"><textarea id="s-pr-causal_aim" rows="2" placeholder="Whether the study aims to show cause and effect, and why its design allows it."></textarea></div></div>
+      <h4 class="fl" style="margin:10px 0 4px">Sampling and data collection</h4>
+      <div class="field"><label class="fl" for="s-pr-data_collection">Data collection</label><div class="fc"><textarea id="s-pr-data_collection" rows="2" placeholder="How and where responses are collected, and how respondents are recruited."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-sample_size_rationale">Sample size rationale</label><div class="fc"><textarea id="s-pr-sample_size_rationale" rows="2" placeholder="Why the planned sample size is enough: a power analysis or another reason."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-stopping_rule">Stopping rule</label><div class="fc"><textarea id="s-pr-stopping_rule" rows="2" placeholder="When data collection ends: a date, a sample size or another rule."></textarea></div></div>
+      <h4 class="fl" style="margin:10px 0 4px">Analysis</h4>
       <div class="field"><label class="fl" for="s-pr-primary_outcomes">Primary outcomes</label><div class="fc"><textarea id="s-pr-primary_outcomes" rows="2" placeholder="The outcomes that answer the main question."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-secondary_outcomes">Secondary outcomes</label><div class="fc"><textarea id="s-pr-secondary_outcomes" rows="2" placeholder="The secondary outcomes."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-exclusion_rules">Exclusion rules</label><div class="fc"><textarea id="s-pr-exclusion_rules" rows="2" placeholder="Which responses will be excluded, and why."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-transformations">Transformations</label><div class="fc"><textarea id="s-pr-transformations" rows="2" placeholder="How answers are recoded, combined or transformed before analysis, beyond the scales' scoring."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-missing_data">Missing data</label><div class="fc"><textarea id="s-pr-missing_data" rows="2" placeholder="How missing answers are handled, beyond each scale's own rule."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-multiplicity">Multiplicity</label><div class="fc"><textarea id="s-pr-multiplicity" rows="2" placeholder="How the tests are corrected for being run together, if at all."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-contingency">Contingency decisions</label><div class="fc"><textarea id="s-pr-contingency" rows="2" placeholder="What you will do if an assumption fails or the planned sample is not reached."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-exploratory_analyses">Exploratory analyses</label><div class="fc"><textarea id="s-pr-exploratory_analyses" rows="2" placeholder="Analyses you may run that the plan does not declare."></textarea></div></div>
+      <h4 class="fl" style="margin:10px 0 4px">Other</h4>
+      <div class="field"><label class="fl" for="s-pr-context">Other information</label><div class="fc"><textarea id="s-pr-context" rows="2" placeholder="Anything else a reader of the plan should know."></textarea></div></div>
     </div>
     <div class="stp" id="sp-header" role="tabpanel" aria-labelledby="st-header">
       <div class="field"><label class="fl" for="s-inst">Institution or study name</label><div class="fc"><input type="text" id="s-inst" placeholder="University: Department"></div></div>
@@ -1133,11 +1182,11 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     <div class="stp" id="sp-refs" role="tabpanel" aria-labelledby="st-refs">
       <div class="alert-i studio-only" hidden>In SurveyStudio, references are managed on its References screen. <button type="button" class="btn sf-tertiary" onclick="studioGoto('references')">Open References</button></div>
       <div class="studio-not">
-      <div class="alert-i">The works this instrument draws on: where a scale or an item comes from, and what supports a planned analysis. Each change applies at once. They are saved in the .sframe file, and the report cites them in text and lists them once, in its References section at the end.</div>
+      <div class="alert-i">The works this questionnaire draws on: where a scale or a question comes from, and what supports a planned analysis. Each change applies at once. They are saved in the questionnaire file, and the report cites them in text and lists them once, in its References section at the end.</div>
       <div id="refList" aria-live="polite"></div>
       <div class="field"><label class="fl" for="r-bib">Paste BibTeX</label><div class="fc"><textarea id="r-bib" rows="4" placeholder="From Google Scholar (Cite, then BibTeX), Zotero, Mendeley or a journal page"></textarea></div></div>
-      <div class="field"><label class="fl" for="r-cite">Where is this source used?</label><div class="fc"><select id="r-cite" multiple size="4"></select></div><span class="fhint">Stored as the reference's cited by list. Ctrl-click or Cmd-click to choose more than one. Leave empty to cite it from the instrument as a whole.</span></div>
-      <div style="display:flex;gap:8px;margin:4px 0 12px"><button type="button" class="btn sf-secondary" onclick="addRefsFromBib()">Add from BibTeX</button></div>
+      <div class="field"><label class="fl" for="r-cite">Where is this source used?</label><div class="fc"><select id="r-cite" multiple size="4"></select></div><span class="fhint">Stored as the reference's cited by list. Ctrl-click or Cmd-click to choose more than one. Leave empty to cite it for the questionnaire as a whole.</span></div>
+      <div style="display:flex;gap:8px;margin:4px 0 12px"><button type="button" class="btn sf-secondary" onclick="addRefsFromBib()">Add references</button></div>
       <details><summary class="fl" style="cursor:pointer">Or type one in</summary>
         <div class="frow">
           <div class="field"><label class="fl" for="r-id">Citation key</label><div class="fc"><input type="text" id="r-id" placeholder="likert_1932"></div></div>
@@ -1174,9 +1223,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Choice modal -->
 <div class="mov" id="m-choice" onclick="if(event.target===this)closeModal('m-choice')">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ch-title">
-  <div class="mhdr"><span class="mtitle" id="ch-title">Define Choice Set</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-choice')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="ch-title">Define Answer Options</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-choice')">&#215;</button></div>
   <div class="mbody">
-    <div class="field"><label class="fl" for="c-id">Choice set ID <span class="fr">*</span></label><div class="fc"><input type="text" id="c-id" placeholder="agree5"></div></div>
+    <div class="field"><label class="fl" for="c-id">Answer option set ID <span class="fr">*</span></label><div class="fc"><input type="text" id="c-id" placeholder="agree5"></div></div>
     <div>
       <div class="crow-wrap" id="cRows"></div>
       <div style="margin-bottom:6px"><button type="button" class="btn sf-tertiary" onclick="addCRow()">+ Add option</button></div>
@@ -1195,7 +1244,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <span class="fhint" id="c-other-h" hidden>An ordered set has no place for "Other", so it is off.</span>
     </div>
   </div>
-  <div class="mfoot"><button type="button" class="btn sf-secondary" onclick="closeModal('m-choice')">Cancel</button><div class="sp"></div><button type="button" class="btn sf-primary" onclick="saveChoice()">Save choice set</button></div>
+  <div class="mfoot"><button type="button" class="btn sf-secondary" onclick="closeModal('m-choice')">Cancel</button><div class="sp"></div><button type="button" class="btn sf-primary" onclick="saveChoice()">Save answer options</button></div>
 </div>
 </div>
 
@@ -1263,8 +1312,14 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
   <div class="mhdr"><span class="mtitle" id="rq-modal-title">Add Research Question</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-rq')">&#215;</button></div>
   <div class="mbody">
     <div class="field"><label class="fl" for="rq-q">Research question <span class="fr">*</span></label><div class="fc"><textarea id="rq-q" rows="3" placeholder="Is there a significant difference in satisfaction between groups?"></textarea></div></div>
+    <!-- "Help me choose": the chooser tree (METHOD_TREE, from
+         inst/extdata/method_tree.json) asked 1 question at a time, the
+         same tree the flowcharts at surveyframe.org draw. Its answer sets
+         the method below and fills each role that only 1 question fits. -->
+    <div class="field" id="rq-ch-field"><div class="ch-links"><button type="button" class="btn sf-secondary" id="rqChBtn" onclick="chooserOpen()" aria-expanded="false" aria-controls="rqChooser">Help me choose a method</button><a href="https://surveyframe.org/articles/docs/methods/choose-a-method.html" target="_blank" rel="noopener" style="align-self:center">Which test? Open the charts</a></div>
+      <div class="ch-panel" id="rqChooser" hidden><div class="ch-trail" id="rqChTrail"></div><p class="ch-q" id="rqChQ" role="heading" aria-level="3"></p><p class="ch-hint" id="rqChHint" hidden></p><div class="ch-opts" id="rqChOpts"></div><div class="ch-res" id="rqChRes" hidden></div></div></div>
     <div class="field" id="rq-obj-field" hidden><label class="fl" for="rq-obj">Objective served</label><div class="fc"><select id="rq-obj"></select></div><span class="fhint">The study objective this research question answers. Objectives are set in Survey settings, Study.</span></div>
-    <div class="field"><label class="fl">Variables and roles</label><div class="vcbs" id="rqVarCBs"></div><div class="role-grid" id="rqRoleFields"></div></div>
+    <div class="field"><label class="fl">Variables</label><div class="vcbs" id="rqVarCBs"></div><div class="role-grid" id="rqRoleFields"></div></div>
     <!-- A method suggested from 2 variables of any kind, before a method
          is chosen. The role selects above list only what the current method
          takes, so a likert item could never be picked beside a numeric one
@@ -1280,18 +1335,22 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     </div>
     <div class="frow">
       <div class="field"><label class="fl" for="rq-test">Analysis method</label>
-        <div class="fc"><select id="rq-test" onchange="onTestChg()">
-          <optgroup label="Descriptive"><option value="frequency">Frequency table</option><option value="descriptives">Descriptives</option><option value="missing_data">Missing values</option><option value="quality">Quality report</option><option value="scale_descriptives">Scale descriptives</option><option value="crosstab">Cross-tab</option></optgroup>
-          <optgroup label="Difference"><option value="mann_whitney">Mann-Whitney U</option><option value="t_test_ind">Independent t-test</option><option value="t_test_pair">Paired t-test</option><option value="wilcoxon_pair">Wilcoxon signed-rank</option><option value="kruskal_wallis">Kruskal-Wallis</option><option value="anova_one">One-way ANOVA</option><option value="anova_two">Two-way ANOVA</option><option value="ancova">ANCOVA</option><option value="repeated_anova">Repeated-measures ANOVA</option><option value="friedman">Friedman</option></optgroup>
-          <optgroup label="Categorical"><option value="chi_square">Chi-square</option><option value="fisher_exact">Fisher's exact</option><option value="mcnemar">McNemar</option><option value="cochran_q">Cochran's Q</option></optgroup>
-          <optgroup label="Association"><option value="correlation_pearson">Pearson correlation</option><option value="correlation_spearman">Spearman correlation</option><option value="correlation_kendall">Kendall tau</option><option value="partial_correlation">Partial correlation</option></optgroup>
-          <optgroup label="Regression"><option value="regression_linear">Linear regression</option><option value="regression_logistic_binary">Binary logistic</option><option value="regression_logistic_ordinal">Ordinal logistic</option><option value="regression_logistic_multinomial">Multinomial logistic</option><option value="firth_logistic">Firth penalised logistic</option><option value="mediation">Mediation</option><option value="moderation">Moderation</option></optgroup>
-          <optgroup label="Measurement and models"><option value="reliability_alpha">Cronbach alpha</option><option value="reliability_omega">McDonald omega</option><option value="item_diagnostics">Item diagnostics</option><option value="efa_readiness">EFA readiness</option><option value="efa_solution">EFA solution</option><option value="cfa_lavaan_syntax">CFA lavaan syntax</option><option value="sem_lavaan_syntax">CB-SEM lavaan syntax</option><option value="seminr_syntax">PLS-SEM seminr syntax</option></optgroup>
-          <optgroup label="Decision"><option value="topsis">TOPSIS</option><option value="vikor">VIKOR</option><option value="moora">MOORA</option><option value="smart">SMART</option><option value="waspas">WASPAS</option><option value="promethee">PROMETHEE II</option><option value="electre">ELECTRE I</option><option value="ahp">AHP</option><option value="anp">ANP</option><option value="dematel">DEMATEL</option></optgroup>
-          <optgroup label="Text"><option value="term_freq">Term frequency</option><option value="co_occurrence">Co-occurrence</option><option value="ngram_freq">N-gram frequency</option><option value="term_context">Keyword in context</option><option value="co_occurrence_network">Co-occurrence network</option><option value="tidy_sentiment">Sentiment</option><option value="quanteda_dfm">Document-feature matrix</option><option value="topic_model_lda">Topic model (LDA)</option><option value="stm_topics">Topic model (STM)</option></optgroup>
-        </select></div>
+        <div class="fc"><select id="rq-test" onchange="onTestChg()"><option value="" disabled>Choose a method</option></select></div>
       </div>
       <div class="field" id="rq-alpha-field"><label class="fl" for="rq-alpha">Significance level</label><div class="fc"><select id="rq-alpha"><option value="0.05">0.05</option><option value="0.01">0.01</option><option value="0.10">0.10</option></select></div></div>
+      <!-- One- or two-sided, declared before the data (options$alternative).
+           Shown for the methods R can test a direction with; the options
+           name the groups, the measures or the sign of a correlation. -->
+      <div class="field" id="rq-alt-field" hidden><label class="fl" for="rq-alt">Direction</label><div class="fc"><select id="rq-alt"><option value="two.sided">Two-sided: a difference in either direction</option><option value="greater">One-sided: the first higher</option><option value="less">One-sided: the first lower</option></select></div><span class="fhint">Choose one-sided only when the hypothesis predicts the direction before the data. A one-sided test cannot find an effect in the other direction.</span></div>
+      <!-- The options a plan declares before the data, per method (PLAN_OPTS). -->
+      <div id="rqOptFields"></div>
+      <!-- How many respondents? SurveyStudio computes it in R
+           (sframe_sample_size_for_method()); the builder alone cannot. -->
+      <div class="field" id="rq-size-field" hidden><label class="fl" for="rq-size-effect">How many respondents?</label>
+        <div class="frow"><div class="fc"><input type="number" id="rq-size-effect" step="0.05" min="0" aria-describedby="rq-size-hint"></div>
+        <div class="fc"><select id="rq-size-power" aria-label="Power"><option value="0.8">Power .80</option><option value="0.9">Power .90</option></select></div>
+        <div class="fc"><button type="button" class="btn sf-secondary" onclick="rqSizeAsk()">Calculate</button></div></div>
+        <span class="fhint" id="rq-size-hint"></span><div id="rq-size-out" class="ch-res" hidden></div></div>
       <div id="rq-hyp-field" style="display:none">
         <div class="field"><label class="fl" for="rq-h0">Null hypothesis (H0) <span class="fopt">optional</span></label><div class="fc"><textarea id="rq-h0" rows="2" placeholder="State what you expect if there is no effect."></textarea></div></div>
         <div class="field"><label class="fl" for="rq-h1">Alternative hypothesis (H1) <span class="fopt">optional</span></label><div class="fc"><textarea id="rq-h1" rows="2" placeholder="State what you expect if there is an effect."></textarea></div></div>
@@ -1307,7 +1366,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     <div id="rqPreview" class="preview-card"></div>
     <div id="rqValidMsg" class="plan-msg"></div>
     <div class="field"><label class="fl" for="rq-interp">Decision rule (declared now)</label><div class="fc"><textarea id="rq-interp" rows="3" placeholder="State how the result will answer the research question."></textarea></div></div>
-    <p class="fhint" style="margin:-4px 0 0">Type @ or /cite in a field above, or use Cite on its format toolbar, to cite one of the instrument's references. <a href="#" id="rq-manage-refs" onclick="event.preventDefault();manageRefs()">Manage references</a></p>
+    <p class="fhint" style="margin:-4px 0 0">Type @ or /cite in a field above, or use Cite on its format toolbar, to cite one of the questionnaire's references. <a href="#" id="rq-manage-refs" onclick="event.preventDefault();manageRefs()">Manage references</a></p>
   </div>
   <div class="mfoot">
     <button type="button" class="btn sf-secondary sf-danger" id="rqDelBtn" style="display:none" onclick="deleteRQ()">Delete</button>
@@ -1323,17 +1382,17 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="am-title">
   <div class="mhdr"><span class="mtitle" id="am-title">This survey has changed since it was opened</span><button type="button" class="mx" aria-label="Cancel" onclick="resAmend(false)">&#215;</button></div>
   <div class="mbody">
-    <div class="alert-i">It was opened from a file with an integrity hash. Saved as it is, it would claim to be that file. Record the change as an amendment, which keeps the file's history, or save it as a new instrument.</div>
+    <div class="alert-i">It was opened from a file with a hash, so saved as it is it would claim to be that file. Record the change as an amendment, which keeps the file's history, or save it as a new questionnaire.</div>
     <div class="plan-msg" id="am-changed"></div>
     <div class="field" role="radiogroup" aria-label="How to save">
       <label id="am-opt-amend" style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-amend" onchange="amendModeSync()"> Record an amendment</label>
-      <label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-new" onchange="amendModeSync()"> Save as a new instrument</label>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-new" onchange="amendModeSync()"> Save as a new questionnaire</label>
       <div class="plan-msg" id="am-noamend" hidden>The file did not pass its integrity check when opened, so no amendment can start from it.</div>
     </div>
     <div id="am-fields">
       <div class="frow">
-        <div class="field"><label class="fl" for="am-code">Why was this change made?</label><div class="fc"><select id="am-code" onchange="amendTierSync()"><option value="data_correction">Data correction</option><option value="bot_removal">Bot or fraud removal</option><option value="model_respecification">Model respecification</option><option value="instrument_revision">Instrument revision</option><option value="other">Other</option></select></div></div>
-        <div class="field"><label class="fl" for="am-tier">Type of change</label><div class="fc"><select id="am-tier" onchange="amendTierChg()"><option value="pipeline">Data or wording correction (pipeline)</option><option value="design">Change to what is measured or analysed (design)</option></select></div><span class="fhint">The tier. A pipeline amendment corrects data or wording. A design amendment changes what is measured or analysed, and needs a deviation report.</span></div>
+        <div class="field"><label class="fl" for="am-code">Why was this change made?</label><div class="fc"><select id="am-code" onchange="amendTierSync()"><option value="data_correction">Data correction</option><option value="bot_removal">Bot or fraud removal</option><option value="model_respecification">Model respecification</option><option value="instrument_revision">Questionnaire change</option><option value="other">Other</option></select></div></div>
+        <div class="field"><label class="fl" for="am-tier">Type of change</label><div class="fc"><select id="am-tier" onchange="amendTierChg()"><option value="pipeline">Correction: data or wording</option><option value="design">Design amendment: what is measured or analysed</option></select></div><span class="fhint">A correction fixes data or wording. A design amendment changes what is measured or analysed, and needs a deviation report.</span></div>
       </div>
       <div class="field"><label class="fl" for="am-text">What changed and why <span class="fr">*</span></label><div class="fc"><textarea id="am-text" rows="2" placeholder="Reworded item q3 after the pilot."></textarea></div></div>
       <div class="field" id="am-dev-field"><label class="fl" for="am-dev">Deviation report <span class="fr">*</span></label><div class="fc"><textarea id="am-dev" rows="3" placeholder="What changed in the research question, method or model, and why."></textarea></div></div>
@@ -1344,7 +1403,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="am-version">Version after the amendment</label><div class="fc"><input type="text" id="am-version" oninput="this.dataset.touched='1'"></div><div class="plan-msg" id="am-why"></div></div>
     </div>
     <div id="am-newfields" hidden>
-      <div class="field"><label class="fl" for="am-newver">Version of the new instrument</label><div class="fc"><input type="text" id="am-newver"></div><div class="plan-msg">A new instrument carries no amendment log. The log stays with the file opened.</div></div>
+      <div class="field"><label class="fl" for="am-newver">Version of the new questionnaire</label><div class="fc"><input type="text" id="am-newver"></div><div class="plan-msg">A new questionnaire carries no amendment log. The log stays with the file opened.</div></div>
     </div>
   </div>
   <div class="mfoot"><button type="button" class="btn sf-secondary" onclick="resAmend(false)">Cancel</button><div class="sp"></div><button type="button" class="btn sf-primary" id="am-ok" onclick="resAmend(true)">Record amendment</button></div>
@@ -1428,6 +1487,7 @@ body[data-only] .prog-bar-wrap,body[data-only] .sf-hdr{display:none!important}
 .ty-title{font-family:var(--serif);font-size:27px;font-weight:500;text-align:center;margin-bottom:8px}
 .ty-msg{color:var(--t2);text-align:center;font-size:15px;margin-bottom:22px;white-space:pre-wrap}
 .ty-status{font-weight:600;margin-bottom:10px}
+.outbox-note{max-width:640px;margin:12px auto}
 .ty-note{background:var(--tint);border:1px solid var(--tint-bd);border-radius:6px;
   padding:10px 14px;font-size:13px;color:var(--t2);text-align:center;margin-bottom:16px}
 .ty-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -1712,8 +1772,15 @@ const ENDPOINT = document.body.dataset.endpoint||'';
 // included, so a host's callback cannot receive a preview answer.
 const PREVIEW  = '{{PREVIEW}}'==='true';
 const MODE     = R.mode||'standard';
+// A Google Sheets cell holds at most 50,000 characters, so an open answer
+// is cut here, where the respondent sees it, not later in the Sheet.
+const TEXT_MAX = 50000;
 const WL       = R.welcome||{};
 const TY       = R.thankyou||{};
+// The thank-you redirect is followed only to an http or https address, after
+// dropping control characters and spaces as a browser does, so a javascript:
+// or data: address in a .sframe never runs.
+const TY_REDIRECT = /^https?:\/\//i.test(String(TY.redirect_url||"").replace(/[\x00-\x20]/g,"")) ? String(TY.redirect_url) : "";
 
 // Apply theme color
 document.documentElement.style.setProperty('--cp', THEME);
@@ -1901,7 +1968,7 @@ function renderItem(item){
   if(t==='ranking')       return wrapItem(item,renderRanking(item,cs));
   if(t==='pairwise_comparison') return wrapItem(item,renderPairwise(item));
   if(t==='criteria_weight')    return wrapItem(item,renderCriteriaWeight(item));
-  return wrapItem(item,'<p style="color:var(--t3);font-size:12px">Unsupported item type: '+esc(t)+'</p>');
+  return wrapItem(item,'<p style="color:var(--t3);font-size:12px">This question cannot be shown here (its type, '+esc(t)+', is not supported).</p>');
 }
 
 function renderSection(item){
@@ -2115,6 +2182,31 @@ function updateCwTotal(itemId){
   el.textContent=cwTotalText(t);
   el.className='cw-total '+(!t.invalid&&t.total===100?'cw-ok':'cw-bad');
 }
+// What is wrong with a numeric answer, or '' when nothing is: not a number,
+// or outside the item's bounds. validatePage() asks for it on Next and
+// Submit, and checkNumeric() as soon as the respondent leaves the field, so
+// a wrong value is named at once (owner review S-01, 2026-12-04).
+function numericProblem(item){
+  var s=String(responses[item.id]==null?'':responses[item.id]).trim();
+  if(s==='')return'';
+  var n=Number(s);
+  var hasMin=item.slider_min!=null,hasMax=item.slider_max!=null;
+  if(!isFinite(n))return'Please enter a number.';
+  if((hasMin&&n<+item.slider_min)||(hasMax&&n>+item.slider_max)){
+    return hasMin&&hasMax?'Please enter a number from '+(+item.slider_min)+' to '+(+item.slider_max)+'.'
+      :hasMin?'Please enter a number of '+(+item.slider_min)+' or more.'
+      :'Please enter a number of '+(+item.slider_max)+' or less.';
+  }
+  return'';
+}
+function checkNumeric(id){
+  var item=(SF.items||[]).filter(function(i){return i.id===id;})[0];
+  var err=document.getElementById('err_'+id);
+  if(!item||!err)return;
+  var msg=numericProblem(item);
+  if(msg){err.textContent=msg;err.classList.add('show');}
+  else if(err.classList.contains('show')&&/number/.test(err.textContent)){err.textContent='';err.classList.remove('show');}
+}
 function renderNumeric(item){
   var saved=responses[item.id]||'';
   // slider_min/slider_max are the bounds for numeric entry. What the
@@ -2124,17 +2216,17 @@ function renderNumeric(item){
   var mn=item.slider_min!=null?' min="'+(+item.slider_min)+'"':'';
   var mx=item.slider_max!=null?' max="'+(+item.slider_max)+'"':'';
   return'<input type="number" class="inp-std inp-narrow" id="inp_'+esc(item.id)+'" value="'+esc(saved)+'"'+mn+mx+ariaFor(item)
-    +' onchange="setResp(\''+esc(item.id)+'\',this.value)">';
+    +' onchange="setResp(\''+esc(item.id)+'\',this.value);checkNumeric(\''+esc(item.id)+'\')">';
 }
 function renderText(item){
   var saved=responses[item.id]||'';
   return'<input type="text" class="inp-std" id="inp_'+esc(item.id)+'" value="'+esc(saved)+'"'+ariaFor(item)
-    +' placeholder="'+esc(item.placeholder||'')+'"'
+    +' maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
     +' oninput="setResp(\''+esc(item.id)+'\',this.value)">';
 }
 function renderTextarea(item){
   var saved=responses[item.id]||'';
-  return'<textarea class="inp-std" id="inp_'+esc(item.id)+'"'+ariaFor(item)+' placeholder="'+esc(item.placeholder||'')+'"'
+  return'<textarea class="inp-std" id="inp_'+esc(item.id)+'"'+ariaFor(item)+' maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
     +' oninput="setResp(\''+esc(item.id)+'\',this.value)">'+esc(saved)+'</textarea>';
 }
 function renderDate(item){
@@ -2221,7 +2313,7 @@ function otherOption(item,cs,multi){
     +(on?' checked':'')+(item.required?' aria-required="true"':'')
     +' onchange="'+(multi?'toggleMulti(\''+id+'\',this)':'setResp(\''+id+'\',this.value)')+'">'
     +'<span class="opt-txt">Other, please specify</span></label>'
-    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify"'
+    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify" maxlength="'+TEXT_MAX+'"'
     +' value="'+esc(responses[item.id+'__other_text']||'')+'" oninput="setOther(\''+id+'\',this.value,'+(multi?'true':'false')+')">';
 }
 function setOther(id,val,multi){
@@ -2371,17 +2463,7 @@ function validatePage(items){
   // optional item.
   items.forEach(function(item){
     if(item.type!=='numeric'||!isVisible(item.id))return;
-    var s=String(responses[item.id]==null?'':responses[item.id]).trim();
-    if(s==='')return;
-    var n=Number(s);
-    var hasMin=item.slider_min!=null,hasMax=item.slider_max!=null;
-    var msg='';
-    if(!isFinite(n))msg='Please enter a number.';
-    else if((hasMin&&n<+item.slider_min)||(hasMax&&n>+item.slider_max)){
-      msg=hasMin&&hasMax?'Please enter a number from '+(+item.slider_min)+' to '+(+item.slider_max)+'.'
-        :hasMin?'Please enter a number of '+(+item.slider_min)+' or more.'
-        :'Please enter a number of '+(+item.slider_max)+' or less.';
-    }
+    var msg=numericProblem(item);
     if(msg){
       var err=document.getElementById('err_'+item.id);
       if(err){err.textContent=msg;err.classList.add('show');}
@@ -2591,8 +2673,8 @@ function sendResponse(row){
     try{p=Promise.resolve(window.sframeSendResponse(row));}catch(e){p=Promise.reject(e);}
     p.then(function(res){
       deliveryState=(res===true||(res&&res.confirmed===true))?'confirmed':'sent';
-      clearDraft();renderScreen();
-    },function(){deliveryState='failed';renderScreen();});
+      clearDraft();outboxClear();renderScreen();
+    },function(){deliveryState='failed';outboxSave(row);renderScreen();});
     return;
   }
   // no-cors with a text/plain body: an application/json header triggers a
@@ -2600,8 +2682,34 @@ function sendResponse(row){
   // silently blocked in real deployments. Apps Script parses the body
   // regardless of content type.
   fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)})
-    .then(function(){deliveryState='sent';clearDraft();renderScreen();})
-    .catch(function(){deliveryState='failed';renderScreen();});
+    .then(function(){deliveryState='sent';clearDraft();outboxClear();renderScreen();})
+    .catch(function(){deliveryState='failed';outboxSave(row);renderScreen();});
+}
+// A response whose send failed is kept in this browser, and sent again
+// without asking when the page is next opened, then removed. It holds only
+// the respondent's own answers, on their own device, as the download does.
+function outboxKey(){return draftKey().replace('sframe_draft_','sframe_outbox_');}
+function outboxStore(){try{return window.localStorage||null;}catch(e){return null;}}
+function outboxSave(row){var st=outboxStore();if(!st)return;try{st.setItem(outboxKey(),JSON.stringify(row));}catch(e){}}
+function outboxClear(){var st=outboxStore();if(!st)return;try{st.removeItem(outboxKey());}catch(e){}}
+function outboxRetry(){
+  if(PREVIEW||!hasCollector())return;
+  var st=outboxStore();if(!st)return;
+  var row=null;try{row=JSON.parse(st.getItem(outboxKey())||'null');}catch(e){row=null;}
+  if(!row||typeof row!=='object')return;
+  var done=function(){outboxClear();outboxNote('Your earlier answers, which could not be sent before, have now been sent.');};
+  if(hostSender()){
+    var p;try{p=Promise.resolve(window.sframeSendResponse(row));}catch(e){p=Promise.reject(e);}
+    p.then(done,function(){});
+    return;
+  }
+  fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)})
+    .then(done).catch(function(){});
+}
+function outboxNote(text){
+  var n=document.createElement('div');
+  n.className='ty-note outbox-note';n.setAttribute('role','status');n.textContent=text;
+  var app=document.getElementById('app');if(app&&app.parentNode)app.parentNode.insertBefore(n,app);
 }
 function retrySubmission(){
   if(!window._lastRow)return;
@@ -2798,7 +2906,7 @@ function renderSurvey(){
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
     +'<h2 id="page-heading" class="sr-only">'+esc(SF.meta.title)
-    +(maxPage>1?' \u2014 page '+currentPage+' of '+maxPage:'')+'</h2>'
+    +(maxPage>1?' (page '+currentPage+' of '+maxPage+')':'')+'</h2>'
     +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(SF.meta.title)+'</h1>'+(SF.meta.description?'<div style="color:var(--t2);font-size:14px;line-height:1.55;margin-bottom:22px">'+esc(SF.meta.description)+'</div>':''):'')
     +paginationInfo
     +'<div id="survey-err" class="err-banner">Please answer all required questions before continuing.</div>'
@@ -2832,7 +2940,7 @@ function renderThankyou(){
   // prove exists, so it is offered whatever the designer chose.
   var showDl=(TY.show_download||!hasCollector()||failed||unconfirmed)&&window._lastCsv;
   var offlineNote=(!PREVIEW&&!hasCollector()&&window._lastCsv)
-    ?'<div class="ty-note">This survey has no online collector. Download your copy below and return the file to the researcher.</div>':'';
+    ?'<div class="ty-note">This survey cannot send answers online. Download your copy below and give the file to the researcher.</div>':'';
   var failNote=failed
     ?'<div class="ty-note" role="alert">Your answers are still held in this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.</div>':'';
   var dlBtn=showDl
@@ -2847,8 +2955,8 @@ function renderThankyou(){
   // thankyou$show_restart = false hides it, for a host that serves one
   // response per link.
   var again=(failed||unconfirmed||TY.show_restart===false)?'':'<button type="button" class="btn btn-s" onclick="restartSurvey()">Submit another response</button>';
-  var cont=(TY.redirect_url&&!failed)
-    ?'<a class="btn btn-s" style="text-decoration:none" href="'+esc(TY.redirect_url)+'">Continue</a>':'';
+  var cont=(TY_REDIRECT&&!failed)
+    ?'<a class="btn btn-s" style="text-decoration:none" href="'+esc(TY_REDIRECT)+'">Continue</a>':'';
   var title=failed?'Almost done':'Thank You';
   var icon=failed?'&#33;':'&#10004;';
   // Two voices, kept apart. The status line is the package's own and says
@@ -2859,9 +2967,12 @@ function renderThankyou(){
   // contact details in front of a respondent whose send can never be confirmed.
   var status=PREVIEW?'Preview only. Nothing was sent, and no response was recorded.'
     :failed?'Your answers could not be sent.'
-    :unconfirmed?'Your answers were sent, and this page cannot confirm the researcher’s collector stored them.'
+    :unconfirmed?'Your answers were sent, but this page cannot tell whether the researcher received them.'
     :!hasCollector()?'Your response has not been sent.'
-    :'Your response has been recorded.';
+    // Stored, with its id, only when the host's sender read its collector's
+    // answer and it said so.
+    :'Your answers were received and saved'
+      +(window._lastRow&&window._lastRow.respondent_id?', with the reference '+window._lastRow.respondent_id:'')+'.';
   var msg=failed?'':(TY.message||'Thank you for participating.');
   var unconfirmedNote=unconfirmed
     ?'<div class="ty-note">Download the file below to keep a copy you can '
@@ -2881,8 +2992,8 @@ function renderThankyou(){
   // yanked away and a failure is never redirected past. An unconfirmed send
   // always offers the download, so it never auto-redirects either: the Continue
   // link is still there for a participant who chooses to go on.
-  if(TY.redirect_url&&!showDl&&!failed&&deliveryState!=='sending'){
-    setTimeout(function(){window.location.href=TY.redirect_url;},2500);
+  if(TY_REDIRECT&&!showDl&&!failed&&deliveryState!=='sending'){
+    setTimeout(function(){window.location.href=TY_REDIRECT;},2500);
   }
 }
 // Reloading is the only way to clear the form for the next participant, and it
@@ -2920,9 +3031,20 @@ function renderOnly(){
   }
   el.setAttribute('inert','');
 }
+// Try it in SurveyBuilder's Design canvas opens the whole survey, working,
+// at the page of the question selected there. Asked for with data-start on
+// the body of a preview; a live survey never takes it (owner review S-02).
+const START_ID=PREVIEW?((document.body.dataset&&document.body.dataset.start)||''):'';
+function startAt(id){
+  for(var p=0;p<pages.length;p++){
+    if(pages[p].some(function(i){return i.id===id;})){screen='survey';currentPage=p+1;return;}
+  }
+}
 document.addEventListener('DOMContentLoaded',function(){
   if(ONLY_ID){renderOnly();return;}
+  if(START_ID)startAt(START_ID);
   renderScreen();
+  outboxRetry();
 });
 <\/script>
 </body>
@@ -2945,9 +3067,13 @@ document.addEventListener('DOMContentLoaded',function(){
 //    collector store an answer literally; see appendResponseRow_() below for why
 //    it matters and what happens without it.
 // 5. Click Deploy > New deployment > Web app
-// 6. Set "Who has access" to "Anyone"
-// 7. Copy the Web App URL and paste it into the SurveyBuilder
-//    under Survey > Google Sheets Setup
+// 6. Set "Who has access" to "Anyone", click Deploy and authorise access.
+//    Google warns that the app is not verified, since you wrote it: choose
+//    Advanced, then Go to the project, then Allow.
+// 7. Copy the Web App URL and paste it into SurveyStudio's Collect screen
+//    (Web app address that receives the responses), the SurveyBuilder's
+//    Google Sheets settings (Apps Script Web App URL), or in R into
+//    study$render$google_sheets_endpoint
 
 const SHEET_NAME = "Responses";
 const UNMAPPED_SHEET_NAME = "Unmapped submissions";
@@ -3494,7 +3620,7 @@ function fieldAdapter(el){
 var TOOLS=[
   {id:'bold',label:'Bold',keys:'Ctrl+B',html:'<b>B</b>'},
   {id:'italic',label:'Italic',keys:'Ctrl+I',html:'<i>I</i>'},
-  {id:'bullets',label:'Bulleted list',html:'&#8226; List'},
+  {id:'bullets',label:'Bulleted list',html:'- List'},
   {id:'numbers',label:'Numbered list',html:'1. List'},
   {id:'link',label:'Link',html:'Link'},
   {id:'cite',label:'Cite a reference',html:'@ Cite'},
@@ -3598,7 +3724,7 @@ function attach(el,references,options){
   var anchor=bar||btn;
   el.parentNode.insertBefore(msg,anchor?anchor.nextSibling:after);
   if(useBar){
-    pv=document.createElement('div');pv.className='sfcp-pv';pv.id='sfcp-pv-'+n;
+    pv=document.createElement('div');pv.className='sfcp-pv'+(options.alwaysPreview?' sfcp-pv-always':'');pv.id='sfcp-pv-'+n;
     el.parentNode.insertBefore(pv,msg.nextSibling);
   }
   var described=(el.getAttribute('aria-describedby')||'').split(/\s+/).filter(function(x){return x;});
@@ -3643,7 +3769,14 @@ function attach(el,references,options){
   function showPreview(){
     if(!pv)return;
     var t=a.getText();
-    pv.innerHTML=hasMarkdown(t)?'<span class="sfcp-pv-l">Preview</span>'+preview(t,refs()):'';
+    var lab='<span class="sfcp-pv-l">'+esc(options.previewLabel||'Preview')+'</span>';
+    // A field may read citations from more works than its picker lists, such
+    // as the works the report cites by itself.
+    var pr=typeof options.previewRefs==='function'?asArr(refs()).concat(asArr(options.previewRefs())):refs();
+    // A field that asks for it (Studio's interpretation) always shows how the
+    // text reads, plain text included, and only its heading while empty.
+    if(options.alwaysPreview){pv.innerHTML=lab+(t.trim()?preview(t,pr):'');return;}
+    pv.innerHTML=hasMarkdown(t)?lab+preview(t,pr):'';
   }
 
   function check(){
@@ -3884,7 +4017,7 @@ function promptSteps(){
   return [
     {t:'Survey settings',b:'Give the survey its title, welcome page and thank-you page.',done:settingsSaved,btn:'Open survey settings',go:"openSettings('meta')"},
     {t:'Add your first question',b:'Pick a question type from the list.',done:qs.length>0,btn:'Add a question',go:"event.stopPropagation();closeCfgMenu();openMenu('fabMenu','fabMoreBtn')"},
-    {t:save,b:studio?'Make this survey the instrument Studio has open.':'Download the survey as a .sframe file.',done:!dirty&&(!!lastSaved||!!openedAt||(studio&&qs.length>0)),btn:save,go:'saveSframe()'}];
+    {t:save,b:studio?'Make this survey the questionnaire Studio has open.':'Download the survey as a .sframe file.',done:!dirty&&(!!lastSaved||!!openedAt||(studio&&qs.length>0)),btn:save,go:'saveSframe()'}];
 }
 function renderPrompt(){
   var el=document.getElementById('cPrompt');if(!el)return;
@@ -3907,7 +4040,7 @@ function renderPrompt(){
 // Plan: in Studio its sidebar entry picks the mode, so ask Studio.
 function openPlan(){if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST){window.parent.postMessage({type:'goto',screen:'plan'},location.origin);return;}setMode('analyse');}
 function uid(){return Math.random().toString(36).slice(2,9);}
-function ra(){renderItemList();renderAnalyse();updSave();document.getElementById('sbTitle').textContent=S.meta.title||'Untitled Survey';updDoc();renderPrompt();}
+function ra(){renderItemList();renderAnalyse();updSave();document.getElementById('sbTitle').textContent=S.meta.title||'Untitled Survey';updDoc();renderPrompt();recSame();}
 // The header row's document line: the title and the version.
 function updDoc(){var d=document.getElementById('tbDoc');if(d)d.textContent=(S.meta.title||'Untitled Survey')+(S.meta.version?' ('+S.meta.version+')':'');}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -3955,9 +4088,17 @@ function chkAutoSave(){
     document.getElementById('recTime').textContent=recoveryAge(Date.now()-(p.ts||Date.now()));
     document.getElementById('recBan').hidden=false;
     window._as=p.state;window._asSettings=!!p.settingsSaved;
+    recSame();
   }catch(e){
     autosaveUnavailable=true;
   }
+}
+// An autosave identical to what is open restores nothing, so it is not
+// offered: the banner goes, and the saved copy with it.
+function recSame(){
+  var b=document.getElementById('recBan');
+  if(!b||b.hidden||!window._as)return;
+  try{if(JSON.stringify(window._as)===JSON.stringify(S))dismissRec();}catch(e){}
 }
 function restoreAuto(){if(window._as){S=window._as;settingsSaved=!!window._asSettings;updPanelLead();ra();setDirty();toast('Session restored','ok');}dismissRec();}
 function dismissRec(){document.getElementById('recBan').hidden=true;try{localStorage.removeItem('sf_as');}catch(e){}}
@@ -4102,7 +4243,7 @@ function openSettings(tab){
   var r=S.render||{},w=r.welcome||{},ty=r.thankyou||{},h=r.header||{};
   var theme=normHex(r.theme||'#2563eb');
   sv('s-title',S.meta.title);sv('s-ver',S.meta.version||'1.0.0');
-  sv('s-lang',S.meta.languages||'en');sv('s-authors',S.meta.authors);
+  sv('s-lang',S.meta.languages||'en');authFill(S.meta.authors);
   sv('s-desc',S.meta.description);sv('s-mode',r.mode||'standard');
   sv('s-submit',r.submit_label||'Submit');sv('s-theme',theme);
   var tp=document.getElementById('s-theme-picker');if(tp)tp.value=theme;
@@ -4126,7 +4267,7 @@ function openSettings(tab){
 // a content change nobody made, which write_sframe() refuses on an amended
 // instrument.
 var settingsShown=null;
-var SETTINGS_TEXT=['s-title','s-ver','s-lang','s-authors','s-desc','s-mode','s-submit','s-theme','s-wt','s-wi','s-wc','s-wsl','s-tym','s-tyu','s-inst','s-gsu','s-gsep'];
+var SETTINGS_TEXT=['s-title','s-ver','s-lang','s-desc','s-mode','s-submit','s-theme','s-wt','s-wi','s-wc','s-wsl','s-tym','s-tyu','s-inst','s-gsu','s-gsep'];
 var SETTINGS_CHECK=['s-wreq','s-tydl','s-prog'];
 function settingsInputs(){
   var o={};
@@ -4166,7 +4307,9 @@ function saveSettings(){
   function changed(id){return now[id]!==was[id];}
   var st=studyRead(),stChanged=JSON.stringify(st)!==studyShown;
   if(stChanged){var sp=studyProblems(st);if(sp.length){showST('study');toast(sp[0],'err');return;}}
-  if(!stChanged&&!SETTINGS_TEXT.concat(SETTINGS_CHECK).some(changed)){closeModal('m-settings');settingsDone();toast('No settings changed','inf');return;}
+  var au=authRead(),auChanged=JSON.stringify(authRows)!==authShown;
+  if(auChanged){var ap=authProblems();if(ap.length){showST('meta');toast(ap[0],'err');return;}}
+  if(!stChanged&&!auChanged&&!SETTINGS_TEXT.concat(SETTINGS_CHECK).some(changed)){closeModal('m-settings');settingsDone();toast('No settings changed','inf');return;}
   snap();
   // The study is written only when its fields changed, so a study the user
   // left alone keeps its exact form and the content hash it had.
@@ -4180,7 +4323,7 @@ function saveSettings(){
   if(changed('s-title'))S.meta.title=now['s-title']||'Untitled Survey';
   if(changed('s-ver'))S.meta.version=now['s-ver']||'1.0.0';
   if(changed('s-lang'))S.meta.languages=now['s-lang']||'en';
-  if(changed('s-authors'))S.meta.authors=orNull(now['s-authors']);
+  if(auChanged){if(au==null)delete S.meta.authors;else S.meta.authors=au;authShown=JSON.stringify(authRows);}
   if(changed('s-desc'))S.meta.description=orNull(now['s-desc']);
   if(changed('s-mode'))R.mode=now['s-mode']||'standard';
   if(changed('s-submit'))R.submit_label=now['s-submit']||'Submit';
@@ -4205,6 +4348,65 @@ function saveSettings(){
 // The problem, the objectives and the sampling plan, read back from the Study
 // tab in the shape write_sframe() writes: only what is declared, and no study
 // at all when nothing is.
+// The authors as rows of name, ORCID iD and affiliation. A name with
+// neither is written as a plain name, and 1 plain name as a text, as R
+// writes them, so a list the user left alone keeps its form and hash.
+var authRows=[],authShown='[]';
+function authFill(a){
+  var list=a==null?[]:(Array.isArray(a)?a:[a]);
+  authRows=list.map(function(x){
+    if(x&&typeof x==='object')return {name:String(x.name||''),orcid:String(x.orcid||''),affiliation:String(x.affiliation||'')};
+    return {name:String(x==null?'':x),orcid:'',affiliation:''};
+  });
+  authShown=JSON.stringify(authRows);renderAuths();
+}
+function renderAuths(){
+  var box=document.getElementById('s-auths');if(!box)return;
+  box.innerHTML=authRows.length?authRows.map(function(r,i){var n=i+1;
+    return '<div class="frow" style="align-items:center;margin:0 0 6px">'
+      +'<input type="text" aria-label="Author '+n+' name" placeholder="Name" value="'+esc(r.name)+'" oninput="authRows['+i+'].name=this.value">'
+      +'<input type="text" style="max-width:190px" aria-label="Author '+n+' ORCID iD, optional" placeholder="ORCID iD (optional)" value="'+esc(r.orcid)+'" oninput="authRows['+i+'].orcid=this.value">'
+      +'<input type="text" aria-label="Author '+n+' affiliation, optional" placeholder="Affiliation (optional)" value="'+esc(r.affiliation)+'" oninput="authRows['+i+'].affiliation=this.value">'
+      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove author '+n+'" onclick="authRemove('+i+')">Remove</button></div>';
+  }).join(''):'<p class="fhint" style="margin:0 0 6px">No authors yet.</p>';
+}
+function authAdd(){
+  authRows.push({name:'',orcid:'',affiliation:''});renderAuths();
+  var box=document.getElementById('s-auths'),ins=box?box.querySelectorAll('input'):[];
+  if(ins.length>2)ins[ins.length-3].focus();
+}
+function authRemove(i){authRows.splice(i,1);renderAuths();}
+// The 16-character iD from an iD or its orcid.org link, or '' when the
+// pattern or the check digit (ISO 7064 MOD 11-2) is wrong.
+function orcidId(x){
+  x=String(x||'').trim().replace(/^https?:\/\/(www\.)?orcid\.org\//,'');
+  if(!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(x))return '';
+  var d=x.replace(/-/g,''),t=0;for(var i=0;i<15;i++)t=(t+Number(d[i]))*2;
+  var c=(12-t%11)%11;return d[15]===(c===10?'X':String(c))?x:'';
+}
+function authProblems(){
+  var out=[];
+  authRows.forEach(function(r,i){
+    var n=r.name.trim();
+    if(!n&&(r.orcid.trim()||r.affiliation.trim()))out.push('Author '+(i+1)+' needs a name.');
+    if(r.orcid.trim()&&!orcidId(r.orcid))out.push('Author '+(i+1)+"'s ORCID iD is not valid. It is 16 digits in 4 groups, such as 0000-0002-1825-0097, and the last is a check digit.");
+  });
+  return out;
+}
+function authRead(){
+  var out=authRows.filter(function(r){return r.name.trim();}).map(function(r){
+    var o={name:r.name.trim()},id=orcidId(r.orcid),af=r.affiliation.trim();
+    if(id)o.orcid=id;if(af)o.affiliation=af;
+    return (id||af)?o:o.name;
+  });
+  if(!out.length)return null;
+  return (out.length===1&&typeof out[0]==='string')?out[0]:out;
+}
+// The authors' names, for the report preview.
+function authNames(a){
+  var list=a==null?[]:(Array.isArray(a)?a:[a]);
+  return list.map(function(x){return (x&&typeof x==='object')?(x.name||''):String(x);}).filter(function(x){return x;}).join(', ');
+}
 var studyShown=null,studyObjs=[];
 var STUDY_ID=/^[A-Za-z][A-Za-z0-9_]*$/;
 function studyFill(s){
@@ -4222,13 +4424,33 @@ function studyFill(s){
   renderStudyObjs();studyMethodSync();
   studyShown=JSON.stringify(studyRead());
 }
+// Each objective is 1 row, id, text and Remove in fixed columns, with the
+// research questions that serve it listed under it, read-only: they are
+// edited in Plan, which "Edit in Plan" opens after saving the settings.
+function studyRqLine(rq,i){
+  return '<li><span>'+esc('RQ '+(i+1)+': '+(rq.research_question||'(untitled)'))+'</span> '
+    +'<button type="button" class="btn sf-tertiary obj-rq-edit" aria-label="Edit RQ '+(i+1)+' in Plan" onclick="studyEditPlan(\''+esc(rq.id)+'\')">Edit in Plan</button></li>';
+}
 function renderStudyObjs(){
   var box=document.getElementById('s-objs');if(!box)return;
-  box.innerHTML=studyObjs.length?studyObjs.map(function(o,i){var n=i+1;
-    return '<div class="frow" style="align-items:center;margin:0 0 6px"><input type="text" style="max-width:70px" aria-label="Objective '+n+' id" value="'+esc(o.id)+'" oninput="studyObjs['+i+'].id=this.value">'
+  var plan=S.analysis_plan||[],ids={};
+  studyObjs.forEach(function(o){ids[o.id]=true;});
+  var rows=studyObjs.length?studyObjs.map(function(o,i){var n=i+1;
+    var rqs=plan.map(function(rq,k){return rq.objective===o.id&&o.id?studyRqLine(rq,k):'';}).join('');
+    return '<div class="obj-row"><input type="text" aria-label="Objective '+n+' id" value="'+esc(o.id)+'" oninput="studyObjs['+i+'].id=this.value">'
       +'<input type="text" aria-label="Objective '+n+' text" value="'+esc(o.text)+'" oninput="studyObjs['+i+'].text=this.value">'
-      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove objective '+n+'" onclick="studyRemoveObjective('+i+')">Remove</button></div>';
+      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove objective '+n+'" onclick="studyRemoveObjective('+i+')">Remove</button>'
+      +(rqs?'<ul class="obj-rqs">'+rqs+'</ul>':'<p class="fhint obj-rqs">No research question serves it yet.</p>')+'</div>';
   }).join(''):'<p class="fhint" style="margin:0 0 6px">No objectives yet.</p>';
+  var loose=plan.map(function(rq,k){return rq.objective&&ids[rq.objective]?'':studyRqLine(rq,k);}).join('');
+  if(loose)rows+='<div class="obj-loose"><span class="fl">Research questions with no objective</span><ul class="obj-rqs">'+loose+'</ul></div>';
+  box.innerHTML=rows;
+}
+function studyEditPlan(id){
+  saveSettings();
+  var m=document.getElementById('m-settings');
+  if(m&&m.classList.contains('open'))return;
+  openRQModal(id);
 }
 function studyAddObjective(){
   var used={},k=1;studyObjs.forEach(function(o){used[o.id]=true;});while(used['O'+k])k++;
@@ -4255,7 +4477,7 @@ function studyRead(){
 }
 // The preregistration fields of the study, each an
 // optional text, as sframe_preregistration_fields lists them in R.
-var PREREG_FIELDS=['exclusion_rules','stopping_rule','primary_outcomes','secondary_outcomes','multiplicity','contingency'];
+var PREREG_FIELDS=['existing_data','design','conditions','randomisation','blinding','causal_aim','data_collection','sample_size_rationale','stopping_rule','primary_outcomes','secondary_outcomes','exclusion_rules','transformations','missing_data','multiplicity','contingency','exploratory_analyses','context'];
 // The study as write_sframe() writes it: an empty sampling or objectives
 // left out, and nothing when the study is then empty.
 function studyPlain(s){
@@ -4293,12 +4515,16 @@ function rqObjectiveFill(rq){
   if(cur&&ids.indexOf(cur)<0)ids.push(cur);
   var texts={};var s=S._carry&&S._carry.study;(s&&Array.isArray(s.objectives)?s.objectives:[]).forEach(function(o){if(o&&o.id)texts[o.id]=o.text||'';});
   var sel=document.getElementById('rq-obj');
-  if(sel)sel.innerHTML='<option value="">None</option>'+ids.map(function(i){return '<option value="'+esc(i)+'">'+esc(i+(texts[i]?': '+texts[i]:''))+'</option>';}).join('');
-  sv('rq-obj',cur);
+  // A new plan chooses its objective, or None, as it chooses its method: "None"
+  // stood selected, so a research question was stored as serving no
+  // objective when nobody had said so. A saved plan shows what it holds.
+  if(sel)sel.innerHTML='<option value="" disabled>Choose an objective</option>'+ids.map(function(i){return '<option value="'+esc(i)+'">'+esc(i+(texts[i]?': '+texts[i]:''))+'</option>';}).join('')+'<option value="__none">None of the objectives</option>';
+  sv('rq-obj',cur||(rq?'__none':''));
   var f=document.getElementById('rq-obj-field');if(f)f.hidden=!ids.length;
 }
 function rqObjectiveKeep(rq,was){
   var o=gv('rq-obj');
+  if(o==='__none')o='';
   if(o)rq.objective=o;
   else if(was&&was.objective==='')rq.objective='';
 }
@@ -4324,7 +4550,7 @@ var REF_ID=/^[A-Za-z0-9_]([A-Za-z0-9_:.#$%&+?<>~\/-]*[A-Za-z0-9_])?$/;
 function planDeclaresHyp(b){var h=b&&b.hypotheses;if(!h||typeof h!=='object')return false;
   return [h.null,h.alternative].some(function(v){return typeof v==='string'&&v.trim();});}
 function refTargets(){
-  var t=[{v:'instrument',l:'The instrument as a whole'}];
+  var t=[{v:'instrument',l:'The questionnaire as a whole'}];
   if(studyPlain(S._carry&&S._carry.study))t.push({v:'study',l:'The study: problem and objectives'});
   (S.scales||[]).forEach(function(x){t.push({v:'scale:'+x.id,l:'Scale: '+(x.label||x.id)});});
   (S.items||[]).forEach(function(x){if(x.type!=='section_break'&&x.type!=='text_block')t.push({v:'item:'+x.id,l:'Item: '+x.id});});
@@ -4516,8 +4742,8 @@ function openSframeText(text){
         // No file vouches for this content, so no amendment can start from it.
         if(h!==fileHash&&!old&&S._origin){S._origin.baseline='';S._origin.anchor='';}
         if(old)toast('Loaded: '+S.meta.title+'. Integrity verified in an earlier hash form. Save it again to update the hash','ok');
-        else if(h===fileHash&&hc.form===SFRAME_CANONICAL)toast('Loaded: '+S.meta.title+' — integrity verified (sha256 '+fileHash.slice(0,8)+')','ok');
-        else toast('Loaded: '+S.meta.title+' — integrity hash mismatch; the file was changed outside surveyframe','err');
+        else if(h===fileHash&&hc.form===SFRAME_CANONICAL)toast('Loaded: '+S.meta.title+', integrity verified (sha256 '+fileHash.slice(0,8)+')','ok');
+        else toast('Loaded: '+S.meta.title+', with an integrity hash mismatch: the file was changed outside surveyframe','err');
       });
     }else{
       toast('Loaded: '+S.meta.title+' (no integrity hash in this file)','inf');
@@ -4692,7 +4918,7 @@ function sframeSuggestVersion(version,tier){
   if(tier==='design')return {version:n[0]+'.'+(n[1]+1)+'.0',
     reason:'A design amendment changes what is measured or analysed, so the minor number moves.'};
   return {version:n[0]+'.'+n[1]+'.'+(n[2]+1),
-    reason:'A pipeline amendment corrects data or wording, so the patch number moves.'};
+    reason:'A correction fixes data or wording, so the patch number moves.'};
 }
 // True when a save changed only wording: the text of questions, help,
 // options or the title, with the same items, codes and structure. Such a
@@ -4765,12 +4991,12 @@ async function sframeRevisionGate(){
   var ans=await amendDialog(info);
   if(!ans||!ans.mode)return false;
   if(ans.mode==='amend'){
-    if(!info.can_amend){toast('This file did not pass its integrity check, so no amendment can start from it. Save it as a new instrument.','err');return false;}
+    if(!info.can_amend){toast('This file did not pass its integrity check, so no amendment can start from it. Save it as a new questionnaire.','err');return false;}
     return sframeRecordAmendment(o,ans,info);
   }
   var v=String(ans.version||'').trim();
   if(!v||(v===o.version&&S.meta.title===o.title)){
-    toast('A new instrument needs a new version or title. Nothing was saved.','err');return false;
+    toast('A new questionnaire needs a new version or title. Nothing was saved.','err');return false;
   }
   S.meta.version=v;
   if(S._carry)delete S._carry.amendments;
@@ -4781,7 +5007,7 @@ async function sframeRevisionGate(){
 // {mode:'new', version}, or with null for Cancel.
 var _amRes=null,_amInfo=null;
 var SFRAME_REASON_LABELS={data_correction:'Data correction',bot_removal:'Bot or fraud removal',
-  model_respecification:'Model respecification',instrument_revision:'Instrument revision',other:'Other'};
+  model_respecification:'Model respecification',instrument_revision:'Questionnaire change',other:'Other'};
 function amendDialog(info){
   _amInfo=info;
   var g=function(id){return document.getElementById(id);};
@@ -4802,7 +5028,7 @@ function amendModeSync(){
   var amend=document.getElementById('am-mode-amend').checked;
   document.getElementById('am-fields').hidden=!amend;
   document.getElementById('am-newfields').hidden=amend;
-  document.getElementById('am-ok').textContent=amend?'Record amendment':'Save as a new instrument';
+  document.getElementById('am-ok').textContent=amend?'Record amendment':'Save as a new questionnaire';
 }
 function amendTierSync(){
   var g=function(id){return document.getElementById(id);},info=_amInfo||{};
@@ -4845,7 +5071,26 @@ function sframePayload(){
   if(S.references&&S.references.length)payload.references=S.references;
   return payload;
 }
+// The most criteria a pairwise or criteria-weight item may compare, and why.
+// The same text as sframe_comparison_limit_message() in R/sf_item.R.
+var CRIT_MAX=10;
+var CRIT_MAX_WHY='The consistency ratio cannot be computed past 10 criteria, because the random index table ends at 10 (R. W. Saaty, 1987, p. 171), and R. W. Saaty (1987, p. 172) advises comparing fewer than 10 elements, so that each priority stays above about 10% and small errors in the judgements do not change the order.';
+function critLimitMsg(item,n){
+  var saaty=item.type==='pairwise_comparison'&&item.comparison_scale!=='influence';
+  return '\u201c'+(item.label||item.id)+'\u201d compares '+n+' items. The maximum is '+CRIT_MAX+'. '
+    +(saaty?CRIT_MAX_WHY+' Group the criteria under fewer headings, or drop some.'
+           :'Each added item lengthens the comparison for every respondent.');
+}
+// The pre-save check: an item past the limit is named before the file is
+// written or the survey exported, as validate_sframe() would refuse it.
+function critLimitProblem(){
+  var over=(S.items||[]).filter(function(i){
+    return (i.type==='pairwise_comparison'||i.type==='criteria_weight')&&(i.comparison_items||[]).length>CRIT_MAX;});
+  return over.length?critLimitMsg(over[0],over[0].comparison_items.length):null;
+}
 async function saveSframe(){
+  var critProblem=critLimitProblem();
+  if(critProblem){toast(critProblem,'err',12000);return;}
   // In Studio, Studio keeps the version before and its 1 amendment dialog
   // asks, so the save goes to it as it is.
   if(!STUDIO_HOST&&!(await sframeRevisionGate()))return;
@@ -4872,6 +5117,8 @@ async function saveSframe(){
 function sub(str,ph,val){return str.split(ph).join(val);}
 function exportSurveyHtml(){
   if(!S.items||!S.items.length){toast('Add at least one item before exporting a survey','err');return;}
+  var critProblem=critLimitProblem();
+  if(critProblem){toast(critProblem,'err',12000);return;}
   var html=surveyHtml(false);
   if(html===null){toast('Survey template unavailable in this build','err');return;}
   var blob=new Blob([html],{type:'text/html'});
@@ -5091,7 +5338,7 @@ function openScreenInsp(id){
       +txt('s-wsl','Start button label')
     :'<div class="alert-i">Shown after the last question is submitted.</div>'
       +area('s-tym','Thank-you message',4)+txt('s-tyu','Redirect URL (optional)','https://example.com/thank-you','url')
-      +'<span class="fhint">After submission, respondents are redirected to this URL.</span>'
+      +'<span class="fhint">After they submit, respondents are sent to this URL.</span>'
       +box('s-tydl','Show "Download my response" button');
   // The same inner padding as a question's field groups.
   var ib=document.getElementById('inspBody');ib.innerHTML='<div class="fgs-body">'+ib.innerHTML+'</div>';
@@ -5137,20 +5384,41 @@ function inspBack(){
 // The selected item as a respondent sees it, drawn by the survey template's
 // own show-only mode, so there is 1 renderer. Read-only: the editor is on
 // the right. Redrawn a moment after each edit, at desktop or mobile width.
-var centreTimer=null,centreW='desktop';
+// Try it shows the whole survey working, as respondents get it, from the
+// edits made here (saved or not), with collection off, at the page of the
+// selected question. It replaces Studio's separate Preview screen, which
+// showed only the last saved version (owner review S-01 and S-02).
+var centreTimer=null,centreW='desktop',centreM='edit';
 function centreItemId(){return selId;}
 function renderCentre(){
   var box=document.getElementById('cvPv'),fr=document.getElementById('cvPvFrame');
   if(!box||!fr||!fr.appendChild||!box.classList)return;
   var id=centreItemId(),ins=document.getElementById('inspector');
-  var on=!!id&&!!ins&&ins.classList.contains('open');
+  var editing=!!id&&!!ins&&ins.classList.contains('open');
+  var tryIt=centreM==='try'&&(S.items||[]).length>0;
+  var on=editing||tryIt||(S.items||[]).length>0;
   if(on)box.classList.add('on');else box.classList.remove('on');
-  if(!on)return;
+  box.classList.toggle('try',tryIt);
+  box.classList.toggle('noitem',!editing&&!tryIt);
+  var prompt=document.getElementById('cPrompt');
+  if(prompt)prompt.style.display=(editing||tryIt)?'none':'flex';
+  var t=document.getElementById('cvPvT');
+  if(t)t.textContent=tryIt?'The whole survey, working, from your edits. Collection is off: nothing entered here is sent.'
+    :editing?'As respondents see it. Edit it on the right.':'Choose a question to edit it, or Try it to answer the survey.';
+  if(!editing&&!tryIt)return;
   var html=surveyHtml(true);if(html===null)return;
-  html=html.replace('<body data-endpoint=','<body data-only="'+esc(id)+'" data-endpoint=');
+  html=html.replace('<body data-endpoint=',(tryIt?'<body data-start="'+esc(id||'')+'"':'<body data-only="'+esc(id)+'"')+' data-endpoint=');
   var f=fr.querySelector&&fr.querySelector('iframe');
-  if(!f){f=document.createElement('iframe');f.title='Preview of the selected item';fr.appendChild(f);}
+  if(!f){f=document.createElement('iframe');fr.appendChild(f);}
+  f.title=tryIt?'Try the survey':'Preview of the selected item';
   f.srcdoc=html;
+}
+function centreMode(m){
+  centreM=m==='try'?'try':'edit';
+  ['edit','try'].forEach(function(k){var b=document.getElementById('cvM-'+k);if(b)b.setAttribute('aria-pressed',k===centreM?'true':'false');});
+  renderCentre();
+  if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST&&window.parent!==window)
+    window.parent.postMessage({type:'centre-mode',mode:centreM},location.origin);
 }
 function centreLater(){
   if(typeof setTimeout!=='function'||typeof clearTimeout!=='function')return;
@@ -5268,17 +5536,17 @@ function renderInspBody(item){
   function sel(fid,opts,val){return'<select id="'+fid+'" onchange="updF(\''+fid+'\')">'+opts.map(function(p){return'<option value="'+esc(p[0])+'"'+(p[0]===val?' selected':'')+'>'+esc(p[1])+'</option>';}).join('')+'</select>';}
   function chk(fid,checked,lbl){return'<label class="fcheck"><input type="checkbox" id="'+fid+'"'+(checked?' checked':'')+' onchange="updF(\''+fid+'\')"><span>'+lbl+'</span></label>';}
   var identity=fgs('Identity',
-    fld('Item ID','<input type="text" id="fi-id" value="'+esc(item.id)+'" onblur="updIdF(this.value)"><div class="ferr" id="fi-id-err">&#9888; Invalid or duplicate ID</div>','Letters, numbers, and _ characters only.',true)+
-    fld(isSec?'Section header':isTxt?'Block text':'Question text',ta('fi-lbl',item.label||'',isSec?'Enter the section header':isTxt?'Enter the block text':'Enter the question text',2),'',true)+
+    fld('Question ID','<input type="text" id="fi-id" value="'+esc(item.id)+'" onblur="updIdF(this.value)"><div class="ferr" id="fi-id-err">&#9888; Invalid or duplicate ID</div>','Letters, numbers, and _ characters only.',true)+
+    fld(isSec?'Section header':isTxt?'Text to show':'Question text',ta('fi-lbl',item.label||'',isSec?'Enter the section header':isTxt?'Enter the text to show':'Enter the question text',2),'',true)+
     (isSec?fld('Introduction text',ta('fi-intro',item.section_intro||'','Optional intro paragraph')):'')
   );
   var config=isSec||isTxt?'':fgs('Configuration',
     fld('Response type',sel('fi-type',tO,item.type))+
-    (NCS.includes(item.type)?fld('Choice set',sel('fi-cs',csO,item.choice_set||'')):'') +
+    (NCS.includes(item.type)?fld('Answer options',sel('fi-cs',csO,item.choice_set||'')):'') +
     (item.type==='single_choice'&&item.choice_set?('<div class="field"><div class="fc">'+
       '<label class="fcheck"><input type="checkbox" id="fi-csord"'+(csOrdered(item.choice_set)?' checked':'')+' onchange="setCsOrdered(this.checked)"><span>Options run in order (ordinal)</span></label></div>'+
-      '<span class="fhint">For a frequency, an education level or any ranked categories. It applies to the choice set, so every question using it.</span></div>'):'') +
-    (NCS.includes(item.type)?fld('Choice labels','<textarea id="fi-choice-lines" rows="5" placeholder="One option per line, or value = Label" onblur="saveItemChoices()">'+esc(itemChoiceLines(item))+'</textarea>','For single choice, these are the respondent-facing category labels.')+
+      '<span class="fhint">For a frequency, an education level or any ranked categories. It applies to the answer options, so to every question that uses them.</span></div>'):'') +
+    (NCS.includes(item.type)?fld('Answer option labels','<textarea id="fi-choice-lines" rows="5" placeholder="One option per line, or value = Label" onblur="saveItemChoices()">'+esc(itemChoiceLines(item))+'</textarea>','The words respondents see for each answer option.')+
       '<div class="fc tpl-chips" role="group" aria-label="Quick-fill choice templates"><button type="button" onclick="applyCsTemplate(\'agree5\')">5-pt agree</button><button type="button" onclick="applyCsTemplate(\'agree7\')">7-pt agree</button><button type="button" onclick="applyCsTemplate(\'yesno\')">No / Yes</button><button type="button" onclick="applyCsTemplate(\'freq\')">Frequency</button><button type="button" onclick="applyCsTemplate(\'importance\')">Importance</button></div>':'') +
     (item.type==='matrix'?fld('Matrix row labels'+(isSampleList(item)?SAMPLE_TAG:''),ta('fi-mrows',(item.matrix_items||[]).join('\n'),'One label per line'),(isSampleList(item)?SAMPLE_HINT:'')+'One per line.'):'') +
     (['pairwise_comparison','criteria_weight'].includes(item.type)?
@@ -5292,10 +5560,11 @@ function renderInspBody(item){
     (item.type==='pairwise_comparison'?fld('Comparison scale',
       sel('fi-cmpscale',[['saaty','Saaty 1-9 ratio (AHP, ANP)'],['influence','Influence 0-4 directed (DEMATEL)']],item.comparison_scale||'saaty'),
       'Saaty compares each pair once. Influence asks both directions separately.'):'') +
+    (item.type==='numeric'?'<div class="frow">'+fld('Lowest accepted value',inp('fi-nmin',item.slider_min==null?'':String(item.slider_min),'No limit','number'))+fld('Highest accepted value',inp('fi-nmax',item.slider_max==null?'':String(item.slider_max),'No limit','number'))+'</div><span class="fhint">Optional. The survey page refuses an answer outside these, and the Check screen flags one that arrives anyway.</span>':'') +
     (item.type==='slider'?'<div class="frow">'+fld('Min',inp('fi-smin',item.slider_min||0,'','number'))+fld('Max',inp('fi-smax',item.slider_max||100,'','number'))+fld('Step',inp('fi-sstep',item.slider_step||1,'','number'))+'</div>':'') +
     (item.type==='rating'?'<div class="frow">'+fld('Max stars',inp('fi-rmax',item.rating_max||5,'','number'))+fld('Icon',sel('fi-ricon',[['star','Star ★'],['heart','Heart ♥']],item.rating_icon||'star'))+'</div>':'') +
     (item.type==='date'?'<div class="frow">'+fld('Earliest date',inp('fi-dmin',item.date_min||'','','date'))+fld('Latest date',inp('fi-dmax',item.date_max||'','','date'))+'</div>':'') +
-    fld('Scale',sel('fi-scale',scO,item.scale_id||''))+
+    (SCALE_TYPES.includes(item.type)?fld('Scale',sel('fi-scale',scO,item.scale_id||'')):'')+
     fld('Page number',inp('fi-page',item.page||'','Leave blank','number'),'Group items across pages.')
   );
   var options=isSec||isTxt?'':fgs('Options',
@@ -5306,7 +5575,10 @@ function renderInspBody(item){
   );
   document.getElementById('inspBody').innerHTML=identity+config+options;
 }
-var FMAP={'fi-lbl':'label','fi-intro':'section_intro','fi-type':'type','fi-cs':'choice_set','fi-scale':'scale_id','fi-help':'help','fi-ph':'placeholder','fi-req':'required','fi-rev':'reverse','fi-smin':'slider_min','fi-smax':'slider_max','fi-sstep':'slider_step','fi-rmax':'rating_max','fi-ricon':'rating_icon','fi-dmin':'date_min','fi-dmax':'date_max','fi-page':'page','fi-mrows':'matrix_items','fi-cmpitems':'comparison_items','fi-cmpscale':'comparison_scale'};
+var FMAP={'fi-lbl':'label','fi-intro':'section_intro','fi-type':'type','fi-cs':'choice_set','fi-scale':'scale_id','fi-help':'help','fi-ph':'placeholder','fi-req':'required','fi-rev':'reverse','fi-smin':'slider_min','fi-smax':'slider_max','fi-nmin':'slider_min','fi-nmax':'slider_max','fi-sstep':'slider_step','fi-rmax':'rating_max','fi-ricon':'rating_icon','fi-dmin':'date_min','fi-dmax':'date_max','fi-page':'page','fi-mrows':'matrix_items','fi-cmpitems':'comparison_items','fi-cmpscale':'comparison_scale'};
+// The item types a scale can score, as SurveyBuilder offers them. R also
+// accepts single_choice (sframe_scale_item_types).
+var SCALE_TYPES=['likert','numeric','slider','rating'];
 function updF(id){
   if(!selId)return;var idx=S.items.findIndex(function(i){return i.id===selId;});if(idx<0)return;
   var el=document.getElementById(id);if(!el)return;
@@ -5318,8 +5590,17 @@ function updF(id){
     // Mirrors sframe_warn_design() and the R-side validator: the Saaty RI
     // table stops at 10, and respondent burden degrades well before that.
     var lim=S.items[idx].comparison_scale==='influence'?6:7;
-    if(v.length>10){toast('More than 10 items to compare is rejected by validate_sframe(); the Saaty consistency table only covers 10.','err');}
+    if(v.length>CRIT_MAX){toast(critLimitMsg(S.items[idx],v.length),'err',12000);}
     else if(v.length>lim){toast(v.length+' items means '+(S.items[idx].comparison_scale==='influence'?v.length*(v.length-1):v.length*(v.length-1)/2)+' comparison rows, which is a lot to ask of a respondent.','inf');}
+  }
+  else if((id==='fi-nmin'||id==='fi-nmax')){
+    // A numeric question's limits are optional: blank is no limit.
+    v=String(v).trim()===''?null:parseFloat(v);
+    if(v!==null&&!isFinite(v)){toast('An accepted value has to be a number.','err');v=null;}
+    var otherLim=id==='fi-nmin'?S.items[idx].slider_max:S.items[idx].slider_min;
+    if(v!==null&&otherLim!=null&&(id==='fi-nmin'?v>=+otherLim:v<=+otherLim)){
+      toast('The lowest accepted value has to be below the highest.','err');
+    }
   }
   else if(['slider_min','slider_max','slider_step','rating_max'].includes(f))v=parseFloat(v)||0;
   else if(f==='page')v=v?parseInt(v):null;
@@ -5348,6 +5629,22 @@ function updF(id){
   var prevType=S.items[idx].type;
   S.items[idx][f]=v;
   if(f==='type'){
+    // Slider settings belong to the type, as in sframe_builder_update_item()
+    // in R: a new type starts without the old one's. A slider starts at 0 to
+    // 100, and a numeric question with no limits.
+    // A scale scores items answered with 1 number. An item changed to a
+    // type with none (text, date, ...) leaves its scale, as validate_sframe()
+    // refuses a scale that lists one (V-01).
+    if(prevType!==v&&!SCALE_TYPES.includes(v)){
+      var leftScales=[];
+      S.scales.forEach(function(s){var its=asArr(s.items);if(its.includes(S.items[idx].id)){s.items=its.filter(function(x){return x!==S.items[idx].id;});if(s.reverse_items)s.reverse_items=asArr(s.reverse_items).filter(function(x){return x!==S.items[idx].id;});leftScales.push(s.id);}});
+      S.items[idx].scale_id=null;S.items[idx].reverse=false;
+      if(leftScales.length)toast('Removed from scale '+leftScales.join(', ')+': a scale scores numbers, and this type has none to score.','inf');
+    }
+    if(prevType!==v){
+      var isSl=v==='slider';
+      S.items[idx].slider_min=isSl?0:null;S.items[idx].slider_max=isSl?100:null;S.items[idx].slider_step=isSl?1:null;
+    }
     if(NCS.includes(v)&&!S.items[idx].choice_set){
       S.items[idx].choice_set=['likert','matrix'].includes(v)?ensureChoiceSet('agree'):ensureChoiceSet('basic');
     }
@@ -5469,7 +5766,7 @@ function qAdd(type,variant){
       S.choices.push({id:choice,values:['option_1','option_2','option_3'],labels:['Option 1','Option 2','Option 3'],allow_other:false,randomise:false});
     }
   }
-  var item={id:nid,label:defaultLabel(type,n),type:type,required:false,reverse:false,choice_set:choice,scale_id:null,help:null,placeholder:null,matrix_items:null,comparison_items:null,comparison_scale:null,slider_min:0,slider_max:100,slider_step:1,rating_max:5,rating_icon:'star',date_min:null,date_max:null,section_intro:null,page:null};
+  var item={id:nid,label:defaultLabel(type,n),type:type,required:false,reverse:false,choice_set:choice,scale_id:null,help:null,placeholder:null,matrix_items:null,comparison_items:null,comparison_scale:null,slider_min:type==='slider'?0:null,slider_max:type==='slider'?100:null,slider_step:type==='slider'?1:null,rating_max:5,rating_icon:'star',date_min:null,date_max:null,section_intro:null,page:null};
   if(type==='matrix')item.matrix_items=['Service quality','Sustainability','Overall experience'];
   if(type==='pairwise_comparison'||type==='criteria_weight'){
     // A decision item is unusable without the things being compared, and
@@ -5517,7 +5814,7 @@ function choiceOrdSync(){
   if(h)h.hidden=!on;
 }
 function saveChoice(){
-  var id=gv('c-id').trim();if(!id){toast('Choice set ID required','err');return;}
+  var id=gv('c-id').trim();if(!id){toast('Answer option set ID required','err');return;}
   var rows=Array.from(document.querySelectorAll('#cRows .crow'));
   var vals=[],lbls=[];
   rows.forEach(function(r){var ins=r.querySelectorAll('input');var v=ins[0].value.trim(),l=ins[1].value.trim();if(v&&l){vals.push(isNaN(v)?v:Number(v));lbls.push(l);}});
@@ -5529,13 +5826,13 @@ function saveChoice(){
   if(document.getElementById('c-ord').checked)cs.ordered=true;
   var ex=S.choices.findIndex(function(c){return c.id===id;});
   if(ex>=0)S.choices[ex]=cs;else S.choices.push(cs);
-  closeModal('m-choice');toast('Choice set saved','ok');
+  closeModal('m-choice');toast('Answer options saved','ok');
 }
 
 // -- Scales -----------------------------------------------------------------
 function openScaleModal(){
   sv('sc-id','');sv('sc-lbl','');document.getElementById('sc-meth').value='mean';sv('sc-minv','');
-  var eli=S.items.filter(function(i){return['likert','numeric','slider','rating'].includes(i.type);});
+  var eli=S.items.filter(function(i){return SCALE_TYPES.includes(i.type);});
   document.getElementById('scItemCBs').innerHTML=eli.length?eli.map(function(i){return'<label class="fcheck"><input type="checkbox" id="sci_'+i.id+'" value="'+esc(i.id)+'" onchange="updRevCBs()"><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join(''):'<span style="font-size:11px;color:var(--t3)">Add scale-compatible items first.</span>';
   document.getElementById('scRevCBs').innerHTML='<span style="font-size:11px;color:var(--t3)">Select items above first.</span>';
   openModal('m-scale');
@@ -5605,14 +5902,14 @@ function saveCheck(){
   if(ckSet&&pvArr){
     var codes=asArr(ckSet.values).map(String);
     var stray=pvArr.map(String).filter(function(x){return!codes.includes(x);});
-    if(stray.length){toast('Pass '+(stray.length===1?'value ':'values ')+stray.join(', ')+(stray.length===1?' is no code':' are no codes')+' of '+ckItem.id+"'s choice set "+ckSet.id+', whose codes are '+codes.join(', ')+'.','err');return;}
+    if(stray.length){toast('Pass '+(stray.length===1?'value ':'values ')+stray.join(', ')+(stray.length===1?' is no code':' are no codes')+' of '+ckItem.id+"'s answer options "+ckSet.id+', whose codes are '+codes.join(', ')+'.','err');return;}
   }
   snap();S.checks.push({id:id,item_id:gv('ck-item'),type:gv('ck-type'),pass_values:pvArr,fail_action:gv('ck-fail'),label:gv('ck-lbl')||null,notes:null});
   closeModal('m-check');toast('Attention check added','ok');
 }
 
 // Analyse registry and role-based plan editor
-var CSHORT={field_2018:'Field (2018)',cohen_1988:'Cohen (1988)',mann_1947:'Mann & Whitney (1947)',kruskal_1952:'Kruskal & Wallis (1952)',spearman_1904:'Spearman (1904)',kendall_1938:'Kendall (1938)',cronbach_1951:'Cronbach (1951)',hosmer_2013:'Hosmer et al. (2013)',mackinnon_2008:'MacKinnon (2008)',aiken_1991:'Aiken & West (1991)',firth_1993:'Firth (1993)',heinze_2002:'Heinze & Schemper (2002)',blondel_2008:'Blondel et al. (2008)',fruchterman_1991:'Fruchterman & Reingold (1991)'};
+var CSHORT={field_2018:'Field (2018)',cohen_1988:'Cohen (1988)',mann_1947:'Mann & Whitney (1947)',kruskal_1952:'Kruskal & Wallis (1952)',spearman_1904:'Spearman (1904)',kendall_1938:'Kendall (1938)',cronbach_1951:'Cronbach (1951)',hosmer_2013:'Hosmer et al. (2013)',mackinnon_2008:'MacKinnon (2008)',aiken_1991:'Aiken & West (1991)',firth_1993:'Firth (1993)',heinze_2002:'Heinze & Schemper (2002)',blondel_2008:'Blondel et al. (2008)',fruchterman_1991:'Fruchterman & Reingold (1991)',saaty_1980:'T. L. Saaty (1980)',saaty_1987:'R. W. Saaty (1987)'};
 var ANALYSIS_REGISTRY={
 frequency:{family:'descriptive',label:'Frequency table',roles:[{id:'variable',label:'Variables',min:1,max:99,levels:['nominal','ordinal','likert']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:[],output:'Counts, percentages, valid percentages, missing values.',refs:[]},
 descriptives:{family:'descriptive',label:'Descriptives',roles:[{id:'variables',label:'Variables',min:1,max:99,levels:['continuous','scale','ordinal','likert']},{id:'split_by',label:'Split by (optional)',min:0,max:1,levels:['nominal','ordinal']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:[],output:'N, valid N, missing N, mean, SD, median, IQR, range, skewness, kurtosis, SE, CI.',refs:[]},
@@ -5625,18 +5922,18 @@ fisher_exact:{family:'categorical',label:"Fisher's exact",roles:[{id:'row',label
 mcnemar:{family:'related_samples',label:'McNemar',roles:[{id:'before',label:'Before/condition 1',min:1,max:1,levels:['nominal']},{id:'after',label:'After/condition 2',min:1,max:1,levels:['nominal']}],showAlpha:true,showHypotheses:true,showEffectSize:false,assumptions:['Paired binary categories'],output:'McNemar chi-square and p value.',refs:['field_2018']},
 cochran_q:{family:'related_samples',label:"Cochran's Q",roles:[{id:'measures',label:'Binary repeated measures',min:2,max:99,levels:['nominal']}],showAlpha:true,showHypotheses:true,showEffectSize:false,assumptions:['Related binary measures'],output:"Cochran's Q and pairwise McNemar plan.",refs:['field_2018']},
 mann_whitney:{family:'group_comparison',label:'Mann-Whitney U',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Exactly two groups'],output:'U statistic, p value, rank-biserial effect size.',refs:['mann_1947','cohen_1988']},
-t_test_ind:{family:'group_comparison',label:'Independent t-test',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality','Equal variance'],output:'t, df, p value, Cohen d.',refs:['field_2018','cohen_1988']},
+t_test_ind:{family:'group_comparison',label:'Independent t-test',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality','Equal variance'],output:'t, df, p value, Cohen d.',refs:['field_2018','cohen_1988']},
 t_test_pair:{family:'related_samples',label:'Paired t-test',roles:[{id:'before',label:'Measure 1',min:1,max:1,levels:['continuous','scale']},{id:'after',label:'Measure 2',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality of differences'],output:'Paired t, df, p value, dz.',refs:['field_2018']},
 wilcoxon_pair:{family:'related_samples',label:'Wilcoxon signed-rank',roles:[{id:'before',label:'Measure 1',min:1,max:1,levels:['ordinal','continuous','scale','likert']},{id:'after',label:'Measure 2',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Paired ordinal or continuous measures'],output:'V, p value, r effect size.',refs:['cohen_1988']},
 kruskal_wallis:{family:'group_comparison',label:'Kruskal-Wallis',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Independent groups'],output:'H, p value, eta-squared.',refs:['kruskal_1952','cohen_1988']},
-anova_one:{family:'group_comparison',label:'One-way ANOVA',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality','Homogeneity of variance'],output:'F, p value, eta-squared, post-hoc plan.',refs:['field_2018','cohen_1988']},
-anova_two:{family:'group_comparison',label:'Two-way ANOVA',roles:[{id:'factor1',label:'Factor 1',min:1,max:1,levels:['nominal']},{id:'factor2',label:'Factor 2',min:1,max:1,levels:['nominal']},{id:'outcome',label:'Outcome',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Interaction interpretation','Homogeneity of variance'],output:'Main effects, interaction, partial eta-squared.',refs:['field_2018','cohen_1988']},
-ancova:{family:'group_comparison',label:'ANCOVA',roles:[{id:'group',label:'Group',min:1,max:1,levels:['nominal']},{id:'covariates',label:'Covariates',min:1,max:99,levels:['continuous','scale']},{id:'outcome',label:'Outcome',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Homogeneity of regression slopes'],output:'Adjusted group effects and slope warning.',refs:['field_2018']},
+anova_one:{family:'group_comparison',label:'One-way ANOVA',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality','Homogeneity of variance'],output:'F, p value, eta-squared, post-hoc plan.',refs:['field_2018','cohen_1988']},
+anova_two:{family:'group_comparison',label:'Two-way ANOVA',roles:[{id:'factor1',label:'Factor 1',min:1,max:1,levels:['nominal','ordinal']},{id:'factor2',label:'Factor 2',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Interaction interpretation','Homogeneity of variance'],output:'Main effects, interaction, partial eta-squared.',refs:['field_2018','cohen_1988']},
+ancova:{family:'group_comparison',label:'ANCOVA',roles:[{id:'group',label:'Group',min:1,max:1,levels:['nominal','ordinal']},{id:'covariates',label:'Covariates',min:1,max:99,levels:['continuous','scale']},{id:'outcome',label:'Outcome',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Homogeneity of regression slopes'],output:'Adjusted group effects and slope warning.',refs:['field_2018']},
 repeated_anova:{family:'related_samples',label:'Repeated-measures ANOVA',roles:[{id:'measures',label:'Repeated measures',min:2,max:99,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Within-subject design'],output:'Within-subject ANOVA summary.',refs:['field_2018']},
 friedman:{family:'related_samples',label:'Friedman',roles:[{id:'measures',label:'Repeated ordinal measures',min:2,max:99,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:false,assumptions:['Related measures'],output:'Friedman chi-square and p value.',refs:['field_2018']},
 correlation_pearson:{family:'association',label:'Pearson correlation',roles:[{id:'x',label:'Variable X',min:1,max:1,levels:['continuous','scale']},{id:'y',label:'Variable Y',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Linearity','Bivariate normality'],output:'r, p value, confidence interval where feasible.',refs:['field_2018','cohen_1988']},
 correlation_spearman:{family:'association',label:'Spearman correlation',roles:[{id:'x',label:'Variable X',min:1,max:1,levels:['ordinal','continuous','scale','likert']},{id:'y',label:'Variable Y',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Monotonic association'],output:'rho and p value.',refs:['spearman_1904','cohen_1988']},
-correlation_kendall:{family:'association',label:'Kendall tau',roles:[{id:'x',label:'Variable X',min:1,max:1,levels:['ordinal','likert']},{id:'y',label:'Variable Y',min:1,max:1,levels:['ordinal','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Ordinal association'],output:'tau and p value.',refs:['kendall_1938']},
+correlation_kendall:{family:'association',label:'Kendall tau',roles:[{id:'x',label:'Variable X',min:1,max:1,levels:['ordinal','likert','continuous','scale']},{id:'y',label:'Variable Y',min:1,max:1,levels:['ordinal','likert','continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Ordinal association'],output:'tau and p value.',refs:['kendall_1938']},
 partial_correlation:{family:'association',label:'Partial correlation',roles:[{id:'x',label:'Variable X',min:1,max:1,levels:['continuous','scale']},{id:'y',label:'Variable Y',min:1,max:1,levels:['continuous','scale']},{id:'controls',label:'Control variables',min:1,max:99,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Linear control model'],output:'Partial r and p value.',refs:['field_2018']},
 regression_linear:{family:'regression',label:'Linear regression',roles:[{id:'dependent',label:'Dependent variable',min:1,max:1,levels:['continuous','scale']},{id:'predictors',label:'Predictors',min:1,max:99,levels:['nominal','ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Residual normality','VIF','Cook distance'],output:'Model fit, coefficients, assumptions.',refs:['field_2018']},
 regression_logistic_binary:{family:'regression',label:'Binary logistic',roles:[{id:'dependent',label:'Binary outcome',min:1,max:1,levels:['nominal']},{id:'predictors',label:'Predictors',min:1,max:99,levels:['nominal','ordinal','continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Sparse cells','Separation warning'],output:'Odds ratios, pseudo R-squared, classification table.',refs:['hosmer_2013']},
@@ -5660,9 +5957,9 @@ smart:{family:'decision',label:'SMART',roles:[{id:'performance_items',label:'Per
 waspas:{family:'decision',label:'WASPAS',roles:[{id:'performance_items',label:'Performance matrix items (one per criterion)',min:1,max:99,levels:['matrix']},{id:'weights_item',label:'Weights item',min:1,max:1,levels:['pairwise_saaty','criteria_weight']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Weights sum to 1 (renormalised if not)','Criteria labelled benefit or cost'],output:'Ranking table (alternative, score, rank) by the WSM/WPM blend.',refs:[]},
 promethee:{family:'decision',label:'PROMETHEE II',roles:[{id:'performance_items',label:'Performance matrix items (one per criterion)',min:1,max:99,levels:['matrix']},{id:'weights_item',label:'Weights item',min:1,max:1,levels:['pairwise_saaty','criteria_weight']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Weights sum to 1 (renormalised if not)','Criteria labelled benefit or cost'],output:'Ranking table (alternative, score, rank) by net preference flow.',refs:[]},
 electre:{family:'decision',label:'ELECTRE I',roles:[{id:'performance_items',label:'Performance matrix items (one per criterion)',min:1,max:99,levels:['matrix']},{id:'weights_item',label:'Weights item',min:1,max:1,levels:['pairwise_saaty','criteria_weight']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Weights sum to 1 (renormalised if not)','Criteria labelled benefit or cost'],output:'Outranking relation and best-effort ranking (ELECTRE I does not always produce a total order).',refs:[]},
-ahp:{family:'decision',label:'AHP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Consistency ratio below 0.10 recommended'],output:'Criterion weights and consistency ratio.',refs:['saaty_1980']},
+ahp:{family:'decision',label:'AHP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Consistency ratio below 0.10 recommended'],output:'Criterion weights and consistency ratio.',refs:['saaty_1980','saaty_1987']},
 anp:{family:'decision',label:'ANP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Supermatrix must converge'],output:'Limiting priority weights from the supermatrix.',refs:[]},
-dematel:{family:'decision',label:'DEMATEL',roles:[{id:'pairwise',label:'Influence comparison item',min:1,max:1,levels:['pairwise_influence']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Directed 0-4 influence matrix'],output:'Cause-effect table (prominence, relation, role) and influence map.',refs:[]},
+dematel:{family:'decision',label:'DEMATEL',roles:[{id:'pairwise',label:'Influence comparison item',min:1,max:1,levels:['pairwise_influence']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Directed 0-4 influence matrix'],output:'Cause-effect table (prominence, relation, cause or effect group) and influence map.',refs:[]},
 term_freq:{family:'text',label:'Term frequency',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']},{id:'group',label:'Group by (optional)',min:0,max:1,levels:['nominal','ordinal']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showWordcloud:true,assumptions:['At least 10 usable responses'],output:'Top terms by frequency, optionally split by a group variable, and a bar chart or word cloud.',refs:[]},
 co_occurrence:{family:'text',label:'Co-occurrence',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showTopN:true,assumptions:['At least 10 usable responses','At least 1 co-occurring term pair'],output:'Pairwise within-response co-occurrence counts on the top terms, and a heatmap.',refs:[]},
 ngram_freq:{family:'text',label:'N-gram frequency',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showTopN:true,assumptions:['At least 10 usable responses'],output:'Top bigrams or trigrams by frequency, and a bar chart.',refs:[]},
@@ -5677,7 +5974,6 @@ var TCITS={};var TLBLS={};Object.keys(ANALYSIS_REGISTRY).forEach(function(k){TCI
 // Likert items are ordinal scores: pairing them with continuous or other
 // Likert variables suggests Spearman, never a two-group test. A nominal
 // grouping variable with more than two categories suggests Kruskal-Wallis.
-var TEST_SUGGEST={'cat+cat':'chi_square','cat+cont':'mann_whitney','cont+cat':'mann_whitney','cont+cont':'correlation_pearson','lik+lik':'correlation_spearman','lik+cont':'correlation_spearman','cont+lik':'correlation_spearman','cat+lik':'mann_whitney','lik+cat':'mann_whitney','many':'regression_linear'};
 function groupLevels(id){
   var i=S.items.find(function(x){return x.id===id;});
   // Sub-column ids (item__sub): a multiple-choice option column is binary
@@ -5701,7 +5997,7 @@ function setCsOrdered(on){
   var item=S.items.find(function(x){return x.id===selId;});if(!item||!item.choice_set)return;
   var ex=S.choices.findIndex(function(c){return c.id===item.choice_set;});if(ex<0)return;
   snap();var cs=Object.assign({},S.choices[ex]);if(on)cs.ordered=true;else delete cs.ordered;S.choices[ex]=cs;
-  ra();toast(on?'Choice set '+cs.id+' marked as ordered':'Choice set '+cs.id+' marked as unordered','ok');
+  ra();toast(on?'Answer options '+cs.id+' marked as ordered':'Answer options '+cs.id+' marked as unordered','ok');
 }
 function varLevel(id){
   var sc=S.scales.find(function(s){return s.id===id;});if(sc)return{level:'scale',code:'SCL',cls:'scl',type:'scale score'};
@@ -5815,14 +6111,23 @@ function hypExample(method){var reg=ANALYSIS_REGISTRY[method]||{};return HYP_EXA
 // saved on their behalf count as unwritten.
 function writtenHyp(v){v=typeof v==='string'?v.trim():'';return HYP_OLD_TEXT.indexOf(v)>=0?'':v;}
 function openRQModal(id){
+  chooserMethodList();chooserLabels();
+  // Each plan starts Help me choose afresh: the panel stayed open on the last
+  // plan's steps.
+  var chp=document.getElementById('rqChooser');if(chp){chp.hidden=true;document.getElementById('rqChBtn').setAttribute('aria-expanded','false');}CH.trail=[];CH.pref=null;
   editRqId=id||null;var rq=id?S.analysis_plan.find(function(r){return r.id===id;}):null;
-  var method=rq?(rq.method||rq.test||'mann_whitney'):'mann_whitney';if(method==='efa')method='efa_readiness';if(method==='cfa')method='cfa_lavaan_syntax';
+  // A new plan, or a plan with no method, has no method until one is chosen:
+  // Mann-Whitney U stood here as a placeholder, and a plan saved without
+  // touching the list was preregistered as a test nobody chose.
+  var method=rq?(rq.method||rq.test||''):'';if(method==='efa')method='efa_readiness';if(method==='cfa')method='cfa_lavaan_syntax';if(method==='pls_sem')method='seminr_syntax';
   document.getElementById('rq-modal-title').textContent=id?'Edit Analysis Plan':'Add Analysis Plan';
   sv('rq-q',rq?rq.research_question||'':'');sv('rq-interp',rq?ruleOf(rq):'');
   sv('rq-h0',rq&&rq.hypotheses?writtenHyp(rq.hypotheses.null):'');sv('rq-h1',rq&&rq.hypotheses?writtenHyp(rq.hypotheses.alternative):'');
   document.getElementById('rq-test').value=method;
   rqObjectiveFill(rq);
   document.getElementById('rq-alpha').value=rq?String((rq.options&&rq.options.alpha)||rq.alpha||0.05):'0.05';
+  document.getElementById('rq-alt').value=rq&&rq.options&&['greater','less'].indexOf(rq.options.alternative)>-1?rq.options.alternative:'two.sided';
+  rqOptState={isNew:!rq,opts:(rq&&rq.options)||{}};
   document.getElementById('rq-term').value=rq&&rq.options&&rq.options.term?String(rq.options.term):'';
   document.getElementById('rq-wordcloud').checked=!!(rq&&rq.options&&rq.options.wordcloud);
   document.getElementById('rq-seed').value=rq&&rq.options&&rq.options.seed!=null?String(rq.options.seed):'';
@@ -5844,7 +6149,7 @@ function popRQVars(roleValues){
   var opts='<option value="">(choose)</option>'+vars.map(function(v){return'<option value="'+esc(v.id)+'">'+esc(v.label)+'</option>';}).join('');
   ['rq-sug-a','rq-sug-b'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=opts;});
   var sf=document.getElementById('rq-sug-field');if(sf)sf.hidden=!!editRqId||vars.length<2;
-  document.getElementById('rqVarCBs').innerHTML=vars.length?'<span style="font-size:11px;color:var(--t3)">Assign each variable its role in the analysis.</span>':'<span style="font-size:11px;color:var(--t3)">Define items and scales first.</span>';
+  document.getElementById('rqVarCBs').innerHTML=vars.length?'<span style="font-size:11px;color:var(--t3)">Choose the part each variable plays in the analysis.</span>':'<span style="font-size:11px;color:var(--t3)">Define items and scales first.</span>';
   renderRoleFields(roleValues||{});
 }
 // R reads some roles under more than one name (a mediation's x is its predictor),
@@ -5856,13 +6161,115 @@ var ROLE_ALIASES_BY_METHOD={"frequency":{"variable":["variables"]},"descriptives
 /* ALIAS_TABLE_END */
 function roleValueFor(roleValues,id,method){if(roleValues[id]!=null&&roleValues[id]!=='')return roleValues[id];var al=((ROLE_ALIASES_BY_METHOD[method]||{})[id])||[];for(var k=0;k<al.length;k++){var v=roleValues[al[k]];if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length))return v;}return [];}
 function renderRoleFields(roleValues){
-  var method=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[method]||ANALYSIS_REGISTRY.mann_whitney;
+  var method=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[method];
+  if(!reg){document.getElementById('rqRoleFields').innerHTML='<div class="fhint">Choose a method below, or use Help me choose, and its roles appear here.</div>';validatePlanRoles();return;}
   document.getElementById('rqRoleFields').innerHTML=(reg.roles||[]).map(function(role){var selected=roleValueFor(roleValues,role.id,method);if(!Array.isArray(selected))selected=selected?[selected]:[];var multi=role.max>1;return'<div class="role-card"><label class="fl" for="role_'+esc(role.id)+'">'+esc(role.label)+(role.min>0?' <span class="fr">*</span>':'')+'</label><select id="role_'+esc(role.id)+'" data-role-id="'+esc(role.id)+'" '+(multi?'multiple size="4"':'')+' onchange="validatePlanRoles();suggestTest()">'+roleOptions(role,selected)+'</select></div>';}).join('');
   validatePlanRoles();
 }
 function collectRoles(){var roles={};document.querySelectorAll('[data-role-id]').forEach(function(sel){var id=sel.getAttribute('data-role-id');var vals=Array.from(sel.selectedOptions||[]).map(function(o){return o.value;}).filter(Boolean);roles[id]=sel.multiple?vals:(vals[0]||'');});return roles;}
 function asArr(x){return x==null?[]:(Array.isArray(x)?x:[x]);}
 function flattenRoles(roles){if(roles&&!Array.isArray(roles)&&typeof roles==='object'){var out=[];Object.keys(roles).forEach(function(k){var v=roles[k];if(Array.isArray(v))out=out.concat(v);else if(v)out.push(v);});return Array.from(new Set(out));}return [];}
+// The options each method's plan can declare before the data, mirroring R:
+// the pre-declared alternative (sframe_assumption_alternatives), Welch's F,
+// the sphericity correction, McNemar's continuity correction, the number of
+// factors and the decision methods' parameters. A value is written only when
+// it differs from the stated default, so a plan saved unchanged keeps its hash.
+var PLAN_ALT={t_test_ind:'mann_whitney',t_test_pair:'wilcoxon_pair',anova_one:'kruskal_wallis',repeated_anova:'friedman',
+  correlation_pearson:'correlation_spearman',chi_square:'fisher_exact',crosstab:'fisher_exact',regression_logistic_binary:'firth_logistic'};
+var PLAN_OPTS={
+  anova_one:[{k:'welch',label:"Welch's F",type:'select',def:'auto',opts:[['auto','Automatic: when the variances differ (Brown-Forsythe p < .05)'],['true','Always Welch\'s F'],['false','Never: the classic F']]}],
+  repeated_anova:[{k:'sphericity_correction',label:'Sphericity correction',type:'select',def:'auto',opts:[['auto','Automatic: when Mauchly\'s test is significant (Greenhouse-Geisser, or Huynh-Feldt when epsilon is .75 or more)'],['greenhouse_geisser','Always Greenhouse-Geisser'],['huynh_feldt','Always Huynh-Feldt'],['none','None: sphericity assumed']]}],
+  mcnemar:[{k:'correct',label:'Continuity correction',type:'select',def:'false',opts:[['false','None (exact binomial p under 25 discordant pairs)'],['true',"Edwards' continuity correction"]]}],
+  efa_solution:[{k:'nfactors',label:'Number of factors',type:'number',min:1,step:1,placeholder:'Empty: parallel analysis chooses'}],
+  quality:[{k:'speed_ratio',label:'Too fast: under this share of the median time',type:'number',min:0,max:1,step:0.05,placeholder:'Empty: no share cut-off (1/3 is common)'},
+           {k:'time_min',label:'Too fast: under this many seconds',type:'number',min:0,step:1,placeholder:'Empty: no cut-off in seconds'},
+           {k:'missing_threshold',label:'Missing answers: above this share',type:'number',min:0,max:1,step:0.05,def:0.2},
+           {k:'straightline_min_items',label:'Straight-lining: scales of at least this many items',type:'number',min:2,step:1,def:4},
+           {k:'duplicate_window',label:'Duplicate submissions: same answers, started within this many minutes',type:'number',min:0,step:1,def:60},
+           {k:'exclude',label:'Exclude respondents flagged as',type:'checks',opts:[['speed','Too fast'],['straightline','Straight-lining'],['missing','Missing answers'],['duplicate','Duplicate submissions'],['range','Outside the accepted range']]}],
+  vikor:[{k:'v',label:'v (weight of group utility)',type:'number',min:0,max:1,step:0.05,def:0.5}],
+  waspas:[{k:'lambda',label:'lambda (weighted sum share)',type:'number',min:0,max:1,step:0.05,def:0.5}],
+  electre:[{k:'concordance_threshold',label:'Concordance threshold',type:'number',min:0,max:1,step:0.05,def:0.7},
+           {k:'discordance_threshold',label:'Discordance threshold',type:'number',min:0,max:1,step:0.05,def:0.3},
+           {k:'discordance_scale',label:'Discordance divides each gap by',type:'select',def:'range',opts:[['range',"The criterion's observed range across the alternatives"],['scale',"The extent of the criterion's scale (Roy, 1968)"]]},
+           {k:'scale_extent',label:'Extent of the scale (for Roy\'s rule)',type:'number',min:0,step:1,placeholder:"Empty: each rated item's declared scale"}]
+};
+var TEXT_DEFAULTS={term_freq:{top_n:30},co_occurrence:{top_n:30},co_occurrence_network:{top_n:30,seed:42},ngram_freq:{n:2,top_n:30},
+  term_context:{window:6,max_matches:20},topic_model_lda:{k:4,seed:42},stm_topics:{k:4,seed:42},quanteda_dfm:{top_n:30}};
+var rqOptState={isNew:true,opts:{}};
+var SIZE_EFFECT={t_test_ind:'d',mann_whitney:'d',t_test_pair:'dz',wilcoxon_pair:'dz',anova_one:'f',kruskal_wallis:'f',
+  correlation_pearson:'r',correlation_spearman:'r',correlation_kendall:'r',regression_linear:'f2'};
+var SIZE_HINT={d:"Cohen's d: small .2, medium .5, large .8",dz:"Cohen's dz for the paired differences: small .2, medium .5, large .8",
+  f:"Cohen's f: small .10, medium .25, large .40",r:'Expected r: small .10, medium .30, large .50',f2:"Cohen's f squared: small .02, medium .15, large .35"};
+function rqSizeRender(){
+  var f=document.getElementById('rq-size-field');if(!f)return;var m=document.getElementById('rq-test').value,e=SIZE_EFFECT[m];
+  f.hidden=!e;document.getElementById('rq-size-out').hidden=true;if(!e)return;
+  document.getElementById('rq-size-effect').placeholder='Expected '+e;document.getElementById('rq-size-hint').textContent=SIZE_HINT[e]+'. Enter the effect you expect from a pilot or prior studies.';
+}
+function rqSizeAsk(){
+  var m=document.getElementById('rq-test').value,out=document.getElementById('rq-size-out');out.hidden=false;
+  if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST){out.textContent='Open the study in SurveyStudio to calculate this: it runs in R.';return;}
+  var roles=collectRoles(),grp=roles.group?groupLevels(roles.group):null,pred=Array.isArray(roles.predictors)?roles.predictors.filter(Boolean).length:(roles.predictors?1:1);
+  out.textContent='Calculating...';
+  window.parent.postMessage({type:'sample-size',method:m,effect:parseFloat(gv('rq-size-effect')),power:parseFloat(gv('rq-size-power')),
+    alpha:parseFloat(gv('rq-alpha'))||0.05,groups:grp||2,predictors:pred||1},location.origin);
+}
+function rqSizeShow(r){
+  var out=document.getElementById('rq-size-out');if(!out)return;out.hidden=false;
+  out.innerHTML='<div>'+esc(r.message||'')+'</div>'+(r.n?'<div><button type="button" class="btn sf-secondary" onclick="rqSizeUse('+Number(r.n_rank_any||r.n)+')">Use as planned sample size</button></div>':'');
+}
+// The study's planned sample size keeps the largest any research question needs.
+function rqSizeUse(n){
+  S._carry=S._carry||{};S._carry.study=S._carry.study||{};var st=S._carry.study;st.sampling=st.sampling||{};
+  var cur=Number(st.sampling.planned_n)||0;st.sampling.planned_n=Math.max(cur,n);setDirty();
+  toast('Planned sample size: '+st.sampling.planned_n+(cur>n?' (another research question needs more)':''),'ok');
+}
+function planOptsRender(){
+  var box=document.getElementById('rqOptFields');if(!box)return;
+  var m=document.getElementById('rq-test').value,fields=(PLAN_OPTS[m]||[]).slice(),cur=rqOptState.opts||{},html='';
+  if(PLAN_ALT[m]){
+    var alt=PLAN_ALT[m],lab=(ANALYSIS_REGISTRY[alt]||{}).label||alt;
+    var val=rqOptState.isNew?alt:(cur.if_assumptions_fail||'');
+    html+='<div class="field fwide"><label class="fl" for="rq-opt-if_assumptions_fail">If the assumption checks fail</label><div class="fc"><select id="rq-opt-if_assumptions_fail" data-opt="if_assumptions_fail"><option value="'+esc(alt)+'"'+(val===alt?' selected':'')+'>Report '+esc(lab)+' instead, with the planned test beside it</option><option value=""'+(val===alt?'':' selected')+'>Report the planned test, with the failed check named</option></select></div><span class="fhint">Declared now, before the data: the alternative on the method chooser\'s No arrow. surveyframe checks the assumptions when the responses arrive.</span></div>';
+  }
+  fields.forEach(function(f){
+    var v=cur[f.k];var id='rq-opt-'+f.k;
+    if(f.type==='select'){var sv=v==null?f.def:String(v);
+      var wide=f.opts.some(function(o){return String(o[1]).length>40;});
+      html+='<div class="field'+(wide?' fwide':'')+'"><label class="fl" for="'+id+'">'+esc(f.label)+'</label><div class="fc"><select id="'+id+'" data-opt="'+f.k+'">'+f.opts.map(function(o){return'<option value="'+esc(o[0])+'"'+(o[0]===sv?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></div></div>';}
+    else if(f.type==='checks'){var on=Array.isArray(v)?v.map(String):(v?[String(v)]:[]);
+      html+='<div class="field fwide"><span class="fl" id="'+id+'-lbl">'+esc(f.label)+'</span><div class="fc chk-grid" role="group" aria-labelledby="'+id+'-lbl">'+f.opts.map(function(o,i){return'<label class="chk"><input type="checkbox" id="'+id+'-'+i+'" data-opt="'+f.k+'" value="'+esc(o[0])+'"'+(on.indexOf(o[0])>=0?' checked':'')+'> '+esc(o[1])+'</label>';}).join(' ')+'</div><span class="fhint">A failed attention check excludes when the check says so. The excluded respondents are left out of every other research question.</span></div>';}
+    else{// a stored third shows as 0.333 and is kept exactly unless the field is edited
+      var full=v==null?'':String(v),nv=Number(v),shown=(v!=null&&full!==''&&isFinite(nv))?String(Number(nv.toFixed(3))):full;
+      html+='<div class="field"><label class="fl" for="'+id+'">'+esc(f.label)+'</label><div class="fc"><input type="number" id="'+id+'" data-opt="'+f.k+'"'+(f.min!=null?' min="'+f.min+'"':'')+(f.max!=null?' max="'+f.max+'"':'')+(f.step!=null?' step="'+f.step+'"':'')+' placeholder="'+esc(f.placeholder||('Default '+f.def))+'" value="'+esc(shown)+'"'+(shown!==full?' data-orig="'+esc(full)+'" data-shown="'+esc(shown)+'" oninput="this.removeAttribute(\'data-orig\')"':'')+'></div></div>';}
+  });
+  box.innerHTML=html;
+  // the text methods' existing fields show the defaults they stand for
+  var td=TEXT_DEFAULTS[m]||{};[['rq-seed','seed'],['rq-topn','top_n'],['rq-k','k']].forEach(function(p){var el=document.getElementById(p[0]);if(el&&td[p[1]]!=null)el.placeholder='Default '+td[p[1]];});
+}
+function planOptsCollect(m,opts){
+  if(PLAN_ALT[m]){var a=gv('rq-opt-if_assumptions_fail');if(a)opts.if_assumptions_fail=a;}
+  (PLAN_OPTS[m]||[]).forEach(function(f){
+    if(f.type==='checks'){var picked=[];f.opts.forEach(function(o,i){var el=document.getElementById('rq-opt-'+f.k+'-'+i);if(el&&el.checked)picked.push(o[0]);});if(picked.length)opts[f.k]=picked;return;}
+    var raw=gv('rq-opt-'+f.k);if(raw==null||raw==='')return;
+    var nel=document.getElementById('rq-opt-'+f.k);if(nel&&nel.getAttribute('data-orig')!=null&&raw===nel.getAttribute('data-shown'))raw=nel.getAttribute('data-orig');
+    if(f.type==='select'){if(raw===String(f.def))return;opts[f.k]=raw==='true'?true:raw==='false'?false:raw;}
+    else{var n=parseFloat(raw);if(!isFinite(n)||(f.def!=null&&n===f.def))return;opts[f.k]=f.step===1?Math.round(n):n;}});
+}
+// The methods R can test a direction with, and the Direction field's
+// options worded for the plan's own groups, measures or correlation.
+var ALT_METHODS=['t_test_ind','t_test_pair','mann_whitney','wilcoxon_pair','correlation_pearson','correlation_spearman','correlation_kendall'];
+function rqAltLabels(){
+  var f=document.getElementById('rq-alt-field');if(!f)return;
+  var m=document.getElementById('rq-test').value;f.hidden=ALT_METHODS.indexOf(m)<0;if(f.hidden)return;
+  var roles=collectRoles(),hi='the first higher',lo='the first lower';
+  var lab=function(id){var i=S.items.find(function(x){return x.id===id;});return i?(i.label||id):id;};
+  if(/^correlation_/.test(m)){hi='a positive correlation';lo='a negative correlation';}
+  else if(roles.group){var i=S.items.find(function(x){return x.id===roles.group;}),cs=i&&(S.choices||[]).find(function(c){return c.id===i.choice_set;});
+    if(cs&&cs.values&&cs.values.length>=2){var a=cs.labels[0]||cs.values[0],b=cs.labels[1]||cs.values[1];hi=a+' higher than '+b;lo=a+' lower than '+b;}}
+  else if(roles.before&&roles.after){hi=lab(roles.before)+' higher than '+lab(roles.after);lo=lab(roles.before)+' lower than '+lab(roles.after);}
+  var s=document.getElementById('rq-alt');if(!s||!s.options||s.options.length<3)return;s.options[1].textContent='One-sided: '+hi;s.options[2].textContent='One-sided: '+lo;
+}
 function validatePlanRoles(){
   var method=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[method]||{},roles=collectRoles(),msgs=[];
   (reg.roles||[]).forEach(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);if(n<role.min)msgs.push('Select '+role.min+' '+role.label.toLowerCase()+'.');if(role.max&&n>role.max)msgs.push(role.label+' allows at most '+countNoun(role.max,'variable')+'.');});
@@ -5872,7 +6279,7 @@ function validatePlanRoles(){
   var roleOfVar={};
   Object.keys(roles).forEach(function(rid){asArr(roles[rid]).filter(Boolean).forEach(function(v){(roleOfVar[v]=roleOfVar[v]||[]).push(rid);});});
   var dupVars=Object.keys(roleOfVar).filter(function(v){return roleOfVar[v].length>1;});
-  if(dupVars.length)msgs.push('The same variable cannot fill more than one role: '+dupVars.join(', ')+'.');
+  if(dupVars.length)msgs.push('The same variable cannot play more than one part: '+dupVars.join(', ')+'.');
   var guidance={
     frequency:'Select one variable for the frequency table.',
     mann_whitney:'Mann-Whitney U requires one grouping variable with exactly two groups and one ordinal or continuous outcome.',
@@ -5887,9 +6294,13 @@ function validatePlanRoles(){
     seminr_syntax:'PLS-SEM requires at least one construct and one structural path.'
   }[method]||'Review compatibility before saving.';
   var complete=(reg.roles||[]).every(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);return n>=role.min;})&&dupVars.length===0;
-  var msg=document.getElementById('rqValidMsg');if(msg){msg.className='plan-msg '+(complete?'ok':'');msg.textContent=complete?'Required roles are complete. '+guidance:msgs.join(' ');}
+  // No method yet: nothing is complete, there is no output to describe, and
+  // Save waits (an empty role list made every() true, so it read complete).
+  var chosen=!!ANALYSIS_REGISTRY[method];if(!chosen)complete=false;
+  rqAltLabels();
+  var msg=document.getElementById('rqValidMsg');if(msg){msg.className='plan-msg '+(complete?'ok':'');msg.textContent=!chosen?'Choose a method first: from the list, or with Help me choose.':complete?'Required roles are complete. '+guidance:msgs.join(' ');}
   var btn=document.getElementById('rqSaveBtn');if(btn)btn.disabled=!complete;
-  var prev=document.getElementById('rqPreview');if(prev)prev.innerHTML='<strong>Planned output</strong><br>'+esc(reg.output||'Structured result')+(reg.assumptions&&reg.assumptions.length?'<br><strong>Assumptions</strong>: '+esc(reg.assumptions.join(', ')):'');
+  var prev=document.getElementById('rqPreview');if(prev){prev.hidden=!chosen;prev.innerHTML=chosen?'<strong>Planned output</strong><br>'+esc(reg.output||'Structured result')+(reg.assumptions&&reg.assumptions.length?'<br><strong>Assumptions</strong>: '+esc(reg.assumptions.join(', ')):''):'';}
 }
 // The decision rule is declared at the Plan stage. An older file may carry
 // only the legacy name, interpretation, which R reads as the rule. The
@@ -5901,6 +6312,7 @@ function interpOf(rq){var i=(rq&&rq.interpretation)||'';return i===ruleOf(rq)?''
 function hypLines(rq){var h=rq.hypotheses||{},a=writtenHyp(h.null),b=writtenHyp(h.alternative);return(a?'<div><strong>H0:</strong> '+esc(a)+'</div>':'')+(b?'<div><strong>H1:</strong> '+esc(b)+'</div>':'');}
 function onTestChg(renderRoles){
   if(renderRoles!==false)renderRoleFields({});
+  planOptsRender();rqSizeRender();
   var t=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[t]||{},cits=reg.refs||[];
   var af=document.getElementById('rq-alpha-field');if(af)af.style.display=reg.showAlpha?'block':'none';
   var hf=document.getElementById('rq-hyp-field');if(hf)hf.style.display=reg.showHypotheses?'block':'none';
@@ -5925,95 +6337,173 @@ function hasTextItems(){return S.items.some(function(i){return i.type==='text'||
 // item and an outcome suggest Mann-Whitney for 2 groups and Kruskal-Wallis for
 // 3 or more; 2 grouping items a chi-square; 2 numeric ones Pearson; a text
 // item term frequency. The suggestion fills the method's roles with the 2.
+/* METHOD_TREE_START: generated by data-raw/inline_method_tree.R from inst/extdata/method_tree.json, do not edit by hand */
+var METHOD_TREE={"about":"The method chooser: from a research question to the plan method that answers it. Read by pkgdown/method_chooser/chooser.js for the flowcharts, by the test pages and by tests/testthat/test-method-tree.R. Each run node's id is a plan method, and its slug names its page at surveyframe.org/articles/tests/<slug>.html.","version":1,"charts":[{"id":"difference","title":"Difference between groups or conditions","desc":"By the outcome's level of measurement, then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test.","links":[["a","ord","No, or n < 30"]],"root":{"t":"Difference","k":"root","c":[{"t":"Level of measurement?","k":"ask","c":[{"t":"Scale","k":"kind","c":[{"t":"Normal distribution expected?","hint":"You answer this before collecting data, from what you expect: a mean or sum of several items, or a measurement such as age or minutes, is usually roughly normal; a single rating item, a count with many zeros or a very skewed answer is not. With fewer than 30 per group, plan the rank test. Your answer only picks the planned test. When the responses arrive, surveyframe tests normality on the data. If it fails, the rank test is reported as the main result, with the check that failed, and the planned test is shown beside it, so no result rests on an assumption the data broke.","k":"ask","key":"a","c":[{"t":"Related samples","k":"design","el":"Yes, n ≥ 30","c":[{"t":"Paired t test","k":"run","id":"t_test_pair","slug":"paired-samples-t-test","c":[{"t":"Repeated-measures ANOVA","k":"run","id":"repeated_anova","slug":"repeated-measures-anova","el":"k ≥ 3"}]}]},{"t":"Independent samples","k":"design","el":"Yes, n ≥ 30","c":[{"t":"Independent t test","k":"run","id":"t_test_ind","slug":"independent-samples-t-test","c":[{"t":"One-way ANOVA","k":"run","id":"anova_one","slug":"one-way-anova","el":"k ≥ 3","c":[{"t":"Two-way ANOVA","k":"run","id":"anova_two","slug":"two-way-anova","el":"2 factors"},{"t":"ANCOVA","k":"run","id":"ancova","slug":"ancova","el":"covariate"}]}]}]}]}]},{"t":"Ordinal","k":"kind","skip":1,"key":"ord","c":[{"t":"Related samples","k":"design","c":[{"t":"Wilcoxon signed-rank","k":"run","id":"wilcoxon_pair","slug":"wilcoxon-signed-rank-test","c":[{"t":"Friedman","k":"run","id":"friedman","slug":"friedman-test","el":"k ≥ 3"}]}]},{"t":"Independent samples","k":"design","c":[{"t":"Mann-Whitney U","k":"run","id":"mann_whitney","slug":"mann-whitney-u-test","c":[{"t":"Kruskal-Wallis","k":"run","id":"kruskal_wallis","slug":"kruskal-wallis-test","el":"k ≥ 3"}]}]}]},{"t":"Nominal","k":"kind","skip":1,"c":[{"t":"Related samples","k":"design","c":[{"t":"McNemar","k":"run","id":"mcnemar","slug":"mcnemar-test","c":[{"t":"Cochran's Q","k":"run","id":"cochran_q","slug":"cochrans-q-test","el":"k ≥ 3"}]}]},{"t":"Independent samples","k":"design","c":[{"t":"Chi-squared","k":"run","id":"chi_square","slug":"chi-squared-test","c":[{"t":"Fisher's exact","k":"run","id":"fisher_exact","slug":"fishers-exact-test","el":"expected < 5"}]}]}]}]}]}},{"id":"relationship","title":"Relationship between variables","desc":"By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test.","links":[["a","ord","No, or n < 30"]],"root":{"t":"Relationship","k":"root","c":[{"t":"Level of measurement?","k":"ask","c":[{"t":"Scale","k":"kind","c":[{"t":"Linear and normal expected?","hint":"You answer this before collecting data, from what you expect: a straight-line relationship between 2 roughly normal scores, with at least 30 respondents. If you expect a curve, outliers or a single rating item, plan Spearman's rho. Your answer only picks the planned test. When the responses arrive, surveyframe checks linearity, normality and outliers on the data. If a check fails, Spearman's rho is reported as the main result, with the check that failed, and Pearson's r is shown beside it.","k":"ask","key":"a","c":[{"t":"Pearson correlation","k":"run","id":"correlation_pearson","slug":"pearson-correlation","el":"Yes, n ≥ 30","c":[{"t":"Partial correlation","k":"run","id":"partial_correlation","slug":"partial-correlation","el":"controlling"}]}]}]},{"t":"Ordinal","k":"kind","skip":1,"key":"ord","c":[{"t":"Spearman correlation","k":"run","id":"correlation_spearman","slug":"spearman-correlation","c":[{"t":"Kendall's tau","k":"run","id":"correlation_kendall","slug":"kendalls-tau","el":"small n, ties"}]}]},{"t":"Nominal","k":"kind","skip":1,"c":[{"t":"Chi-squared","k":"run","id":"chi_square","slug":"chi-squared-test","c":[{"t":"Fisher's exact","k":"run","id":"fisher_exact","slug":"fishers-exact-test","el":"expected < 5"}]}]}]}]}},{"id":"prediction","title":"Predict an outcome","desc":"One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator.","links":[],"root":{"t":"Prediction","k":"root","c":[{"t":"1 outcome","k":"kind","c":[{"t":"Level of measurement?","k":"ask","c":[{"t":"Scale","k":"design","skip":1,"c":[{"t":"Linear regression","k":"run","id":"regression_linear","slug":"linear-regression"}]},{"t":"Binary","k":"design","c":[{"t":"Rare outcome or small n expected?","hint":"You answer this before collecting data. Plan Firth's regression when you expect a rare outcome (fewer than about 10 cases per predictor in the smaller outcome group), a small sample, or a predictor that may separate the outcome completely. Your answer only picks the planned model. When the responses arrive, surveyframe checks for separation. If it finds it, Firth's regression is reported as the main result, with the reason, and the planned model is shown beside it.","k":"ask","c":[{"t":"Binary logistic","k":"run","id":"regression_logistic_binary","slug":"binary-logistic-regression","el":"No"},{"t":"Firth logistic","k":"run","id":"firth_logistic","slug":"firth-logistic-regression","el":"Yes"}]}]},{"t":"Ordinal","k":"design","skip":1,"c":[{"t":"Ordinal logistic","k":"run","id":"regression_logistic_ordinal","slug":"ordinal-logistic-regression"}]},{"t":"Nominal","k":"design","skip":1,"c":[{"t":"Multinomial logistic","k":"run","id":"regression_logistic_multinomial","slug":"multinomial-logistic-regression"}]}]}]},{"t":"Third variable","k":"kind","skip":1,"c":[{"t":"Moderator","k":"design","skip":1,"c":[{"t":"Moderation","k":"run","id":"moderation","slug":"moderation-analysis"}]},{"t":"Mediator","k":"design","skip":1,"c":[{"t":"Mediation","k":"run","id":"mediation","slug":"mediation-analysis"}]}]}]}},{"id":"measurement","title":"Measure a construct","desc":"Internal consistency with alpha, omega and item diagnostics. An exploratory structure goes to the sampling adequacy check, then exploratory factor analysis. A confirmatory structure goes to CFA, CB-SEM or PLS-SEM syntax.","links":[],"root":{"t":"Measurement","k":"root","c":[{"t":"Internal consistency","k":"kind","skip":1,"c":[{"t":"Cronbach's alpha","k":"run","id":"reliability_alpha","slug":"cronbachs-alpha"},{"t":"McDonald's omega","k":"run","id":"reliability_omega","slug":"mcdonalds-omega"},{"t":"Item diagnostics","k":"run","id":"item_diagnostics","slug":"item-analysis"}]},{"t":"Exploratory","k":"kind","skip":1,"c":[{"t":"Sampling adequacy (KMO, Bartlett)","k":"run","id":"efa_readiness","slug":"kmo-and-bartletts-test","c":[{"t":"Exploratory factor analysis","k":"run","id":"efa_solution","slug":"exploratory-factor-analysis","el":"then"}]}]},{"t":"Confirmatory","k":"kind","c":[{"t":"Structural paths?","k":"ask","c":[{"t":"CFA syntax","k":"run","id":"cfa_lavaan_syntax","slug":"confirmatory-factor-analysis","el":"No"},{"t":"CB-SEM syntax","k":"run","id":"sem_lavaan_syntax","slug":"structural-equation-modelling","el":"Yes"},{"t":"PLS-SEM syntax","k":"run","id":"seminr_syntax","slug":"pls-sem","el":"Yes, predictive"}]}]}]}},{"id":"describe","title":"Descriptive statistics","desc":"Univariate: nominal or ordinal variables go to a frequency table, scale variables to descriptives. A multi-item scale goes to scale descriptives, 2 nominal variables to a cross-tab, and data screening to missing values and the quality report.","links":[],"root":{"t":"Descriptive statistics","k":"root","c":[{"t":"Univariate","k":"kind","c":[{"t":"Nominal or ordinal","k":"design","c":[{"t":"Frequency table","k":"run","id":"frequency","slug":"frequency-table"}]},{"t":"Scale","k":"design","c":[{"t":"Descriptives","k":"run","id":"descriptives","slug":"descriptive-statistics"}]}]},{"t":"Multi-item scale","k":"kind","skip":1,"c":[{"t":"Scale descriptives","k":"run","id":"scale_descriptives","slug":"scale-descriptives"}]},{"t":"Bivariate nominal","k":"kind","skip":1,"c":[{"t":"Cross-tab","k":"run","id":"crosstab","slug":"cross-tabulation"}]},{"t":"Data screening","k":"kind","skip":1,"c":[{"t":"Missing values","k":"run","id":"missing_data","slug":"missing-data-analysis"},{"t":"Quality report","k":"run","id":"quality","slug":"data-quality-checks"}]}]}},{"id":"weights","title":"Weight the criteria","desc":"Pairwise comparison of criteria goes to AHP, or to ANP when the criteria are interdependent. Causal relations among criteria go to DEMATEL.","links":[],"root":{"t":"Weight the criteria","k":"root","c":[{"t":"Pairwise comparison","k":"kind","c":[{"t":"Criteria interdependent?","k":"ask","c":[{"t":"AHP","k":"run","id":"ahp","slug":"analytic-hierarchy-process","el":"No"},{"t":"ANP","k":"run","id":"anp","slug":"analytic-network-process","el":"Yes"}]}]},{"t":"Causal relations among criteria","k":"kind","skip":1,"c":[{"t":"DEMATEL","k":"run","id":"dematel","slug":"dematel"}]}]}},{"id":"rank","title":"Rank the alternatives","desc":"Compensatory methods: weighted scoring (SMART, WASPAS), distance to a reference (TOPSIS, VIKOR) or a ratio system (MOORA). Non-compensatory outranking: PROMETHEE II for a complete ranking, ELECTRE I for a kernel.","geom":{"BW":112,"COL":120},"links":[],"root":{"t":"Rank the alternatives","k":"root","c":[{"t":"Compensatory","k":"kind","c":[{"t":"Aggregation?","k":"ask","c":[{"t":"Weighted scoring","k":"design","c":[{"t":"SMART","k":"run","id":"smart","slug":"smart-method","el":"additive"},{"t":"WASPAS","k":"run","id":"waspas","slug":"waspas","el":"sum, product"}]},{"t":"Distance to reference","k":"design","c":[{"t":"TOPSIS","k":"run","id":"topsis","slug":"topsis","el":"ideal"},{"t":"VIKOR","k":"run","id":"vikor","slug":"vikor","el":"compromise"}]},{"t":"Ratio system","k":"design","c":[{"t":"MOORA","k":"run","id":"moora","slug":"moora"}]}]}]},{"t":"Outranking (non-compensatory)","k":"kind","skip":2,"c":[{"t":"PROMETHEE II","k":"run","id":"promethee","slug":"promethee-ii","el":"complete"},{"t":"ELECTRE I","k":"run","id":"electre","slug":"electre-i","el":"kernel"}]}]}},{"id":"text","title":"Text analysis","desc":"Word frequency, concordance (keyword in context), collocation with its network, sentiment, topic modelling (LDA, or STM with document covariates) and the document-feature matrix.","links":[],"root":{"t":"Text analysis","k":"root","c":[{"t":"Word frequency","k":"kind","skip":1,"c":[{"t":"Term frequency","k":"run","id":"term_freq","slug":"term-frequency"},{"t":"N-gram frequency","k":"run","id":"ngram_freq","slug":"n-gram-frequency"}]},{"t":"Concordance (KWIC)","k":"kind","skip":1,"c":[{"t":"Keyword in context","k":"run","id":"term_context","slug":"keyword-in-context"}]},{"t":"Collocation","k":"kind","skip":1,"c":[{"t":"Co-occurrence","k":"run","id":"co_occurrence","slug":"word-co-occurrence","c":[{"t":"Co-occurrence network","k":"run","id":"co_occurrence_network","slug":"co-occurrence-network","el":"as a network"}]}]},{"t":"Sentiment","k":"kind","skip":1,"c":[{"t":"Sentiment analysis","k":"run","id":"tidy_sentiment","slug":"sentiment-analysis"}]},{"t":"Topic modelling","k":"kind","c":[{"t":"Document covariates?","k":"ask","c":[{"t":"Topic model (LDA)","k":"run","id":"topic_model_lda","slug":"lda-topic-model","el":"No"},{"t":"Topic model (STM)","k":"run","id":"stm_topics","slug":"structural-topic-model","el":"Yes"}]}]},{"t":"Text representation","k":"kind","skip":1,"c":[{"t":"Document-feature matrix","k":"run","id":"quanteda_dfm","slug":"document-feature-matrix"}]}]}}]};
+/* METHOD_TREE_END */
+chooserLabels();
+// "Help me choose" walks METHOD_TREE 1 question at a time. A question node
+// (k 'ask') offers its branches, grouped by the label on their arrow, and its
+// cross links ("No, or n < 30"); a node with several children offers them; a
+// method that extends to another (2 groups, then k >= 3) asks which; a node
+// with 1 child passes straight to it. The trail lets the user step back.
+var CH={trail:[],pref:null};
+// The method list and the registry's labels come from the tree, so the list,
+// the charts and Help me choose name each method alike, in the charts' order:
+// each chart's methods together, parametric before rank-based.
+function chooserMethodList(){
+  var sel=document.getElementById('rq-test');if(sel.getAttribute('data-built'))return;
+  var seen={},html='<option value="" disabled>Choose a method</option>';
+  METHOD_TREE.charts.forEach(function(ch){
+    var opts=[];(function walk(n){if(n.k==='run'&&!seen[n.id]&&ANALYSIS_REGISTRY[n.id]){seen[n.id]=1;opts.push(n);}(n.c||[]).forEach(walk);})(ch.root);
+    if(opts.length)html+='<optgroup label="'+esc(ch.title)+'">'+opts.map(function(n){return'<option value="'+esc(n.id)+'">'+esc(n.t)+'</option>';}).join('')+'</optgroup>';
+  });
+  sel.innerHTML=html;sel.setAttribute('data-built','1');
+}
+function chooserLabels(){METHOD_TREE.charts.forEach(function(ch){(function walk(n){if(n.k==='run'&&ANALYSIS_REGISTRY[n.id]&&!ANALYSIS_REGISTRY[n.id]._treeLabel){ANALYSIS_REGISTRY[n.id].label=n.t;ANALYSIS_REGISTRY[n.id]._treeLabel=1;if(typeof TLBLS==='object')TLBLS[n.id]=n.t;}(n.c||[]).forEach(walk);})(ch.root);});}
+// Opens Help me choose part way down a chart, at the node each label names in turn.
+function chooserJump(chartId,labels){
+  var ch=METHOD_TREE.charts.find(function(c){return c.id===chartId;});if(!ch)return;
+  var p=document.getElementById('rqChooser'),b=document.getElementById('rqChBtn');p.hidden=false;b.setAttribute('aria-expanded','true');
+  var find=function(n,t){if(n.t===t)return n;var c=n.c||[];for(var i=0;i<c.length;i++){var f=find(c[i],t);if(f)return f;}return null;};
+  CH.trail=[{label:ch.title,show:function(){chooserAt(ch,ch.root);}}];var node=ch.root;
+  labels.forEach(function(l){var n=find(node,l);if(n){node=n;CH.trail.push({label:l,show:function(){chooserAt(ch,n);}});}});
+  CH.trail[CH.trail.length-1].show();
+}
+function chooserOpen(){CH.pref=null;
+  var p=document.getElementById('rqChooser'),b=document.getElementById('rqChBtn');
+  if(!p.hidden){p.hidden=true;b.setAttribute('aria-expanded','false');return;}
+  p.hidden=false;b.setAttribute('aria-expanded','true');CH.trail=[];chooserRoots();
+}
+function chooserStep(label,show){CH.trail.push({label:label,show:show});show();}
+function chooserRoots(){
+  chooserRender('What does the research question ask?',METHOD_TREE.charts.map(function(ch){
+    return{label:ch.title,hint:'',go:function(){chooserStep(ch.title,function(){chooserAt(ch,ch.root);});}};
+  }));
+}
+function chooserByKey(node,key){if(node.key===key)return node;var c=node.c||[];for(var i=0;i<c.length;i++){var f=chooserByKey(c[i],key);if(f)return f;}return null;}
+function chooserAt(chart,node){
+  var kids=node.c||[];
+  if(node.k==='run'){
+    if(!kids.length){chooserFinish(node);return;}
+    var q=kids.every(function(c){return /^k\b/.test(c.el||'');})?'How many groups or conditions?':'Which one fits?';
+    chooserRender(q,[{label:node.t,hint:kids.some(function(c){return /^k\b/.test(c.el||'');})?'2 groups or conditions':'',go:function(){chooserFinish(node);}}].concat(kids.map(function(c){
+      return{label:c.t,hint:c.el||'',go:function(){chooserStep(c.t,function(){chooserAt(chart,c);});}};})));
+    return;
+  }
+  if(node.k==='ask'){
+    var groups=[],seen={};
+    kids.forEach(function(c){var g=c.el||c.t;if(!seen[g]){seen[g]={label:g,kids:[]};groups.push(seen[g]);}seen[g].kids.push(c);});
+    var opts=groups.map(function(g){return{label:g.label,hint:g.kids.length===1&&g.kids[0].el?g.kids[0].t:'',go:function(){chooserStep(g.label,function(){
+      if(g.kids.length===1)chooserAt(chart,g.kids[0]);else chooserPick(chart,g.kids);});}};});
+    (chart.links||[]).forEach(function(l){if(l[0]!==node.key)return;var t=chooserByKey(chart.root,l[1]);if(!t)return;
+      opts.push({label:l[2],hint:t.t,go:function(){chooserStep(l[2],function(){chooserAt(chart,t);});}});});
+    chooserRender(node.t,opts,node.hint);return;
+  }
+  if(kids.length===1){chooserAt(chart,kids[0]);return;}
+  chooserPick(chart,kids);
+}
+function chooserPick(chart,kids){
+  var design=kids.every(function(c){return c.k==='design'&&/samples$/.test(c.t);});
+  var q=design?'Related or independent samples?':kids.every(function(c){return c.k==='run';})?'Which method?':'Which one fits?';
+  // An arrow label every option shares is the answer just given, not a hint.
+  var same=kids.every(function(c){return (c.el||'')===(kids[0].el||'');});
+  chooserRender(q,kids.map(function(c){return{label:c.t,hint:same?'':(c.el||''),go:function(){chooserStep(c.t,function(){chooserAt(chart,c);});}};}));
+}
+function chooserRender(q,opts,hint){
+  var tr=document.getElementById('rqChTrail');
+  tr.innerHTML='<button type="button" data-i="-1">Start</button>'+CH.trail.map(function(s,i){return'<span aria-hidden="true">&#8250;</span>'+(i<CH.trail.length-1?'<button type="button" data-i="'+i+'">'+esc(s.label)+'</button>':'<span>'+esc(s.label)+'</span>');}).join('');
+  tr.onclick=function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-i');if(i===null||i===undefined)return;i=+i;
+    if(i<0){CH.trail=[];chooserRoots();return;}var s=CH.trail[i];CH.trail=CH.trail.slice(0,i+1);s.show();};
+  document.getElementById('rqChQ').textContent=q;
+  var hn=document.getElementById('rqChHint');hn.textContent=hint||'';hn.hidden=!hint;
+  var box=document.getElementById('rqChOpts');box.hidden=false;document.getElementById('rqChRes').hidden=true;
+  box.innerHTML=opts.map(function(o,i){return'<button type="button" class="ch-opt" data-o="'+i+'"><span>'+esc(o.label)+'</span>'+(o.hint?'<small>'+esc(o.hint)+'</small>':'')+'</button>';}).join('');
+  box.onclick=function(e){var b=e.target.closest&&e.target.closest('.ch-opt');if(!b)return;opts[+b.getAttribute('data-o')].go();};
+  var first=box.querySelector('.ch-opt');if(first)first.focus();
+}
+function chooserFinish(node){
+  var sel=document.getElementById('rq-test');
+  if(!ANALYSIS_REGISTRY[node.id]){document.getElementById('rqChQ').textContent=node.t+' is not offered here.';return;}
+  sel.value=node.id;onTestChg();
+  // The 2 variables a suggestion started from fill the roles they fit, in
+  // order; then a role that only 1 question fits is filled; the rest are
+  // left to choose.
+  var filled=0,open=0,used={};
+  if(CH.pref){document.querySelectorAll('#rqRoleFields select[data-role-id]').forEach(function(s){
+    if(s.multiple||s.value)return;var v=CH.pref.find(function(x){return !used[x]&&[].some.call(s.options,function(o){return o.value===x;});});
+    if(v){s.value=v;used[v]=1;filled++;}
+  });CH.pref=null;}
+  document.querySelectorAll('#rqRoleFields select[data-role-id]').forEach(function(s){
+    if(s.multiple)return;var c=Array.prototype.filter.call(s.options,function(o){return o.value!=='';});
+    if(c.length===1&&!s.value){s.value=c[0].value;filled++;}else if(!s.value)open++;
+  });
+  validatePlanRoles();
+  document.getElementById('rqChQ').textContent='Suggested method';document.getElementById('rqChHint').hidden=true;
+  document.getElementById('rqChOpts').hidden=true;
+  var r=document.getElementById('rqChRes');r.hidden=false;
+  r.innerHTML='<div><b>'+esc(node.t)+'</b> is set as the analysis method below.</div>'+
+    '<div style="color:var(--t2)">'+(open?'Choose a question for each part still empty under Variables.':filled?'Each part is filled by the only question that fits it. Check them under Variables.':'Check the variables under Variables.')+'</div>'+
+    '<div class="ch-links"><a href="https://surveyframe.org/articles/tests/'+esc(node.slug||'')+'.html" target="_blank" rel="noopener">About this test</a></div>';
+}
+// From 2 variables, Help me choose opens at the question their levels of
+// measurement lead to, and the 2 variables fill the method's roles when it is
+// chosen. A table here once picked the method itself, from the levels alone:
+// a scale outcome with a grouping variable always got Mann-Whitney U, never
+// the t test, because the design and the expected distribution were never
+// asked.
 function suggestFromPair(){
   var a=gv('rq-sug-a'),b=gv('rq-sug-b'),box=document.getElementById('rqSuggest'),msg=document.getElementById('rqSuggestMsg');
   if(!a||!b){box.style.display='none';return;}
   if(a===b){msg.textContent='Pick 2 different variables for a suggestion.';box.style.display='flex';return;}
-  var ca=getVarCat(a),cb=getVarCat(b),sug,order=[a,b];
-  if(ca==='text'||cb==='text'){sug='term_freq';order=[ca==='text'?a:b];}
-  else{
-    sug=TEST_SUGGEST[ca+'+'+cb]||'correlation_pearson';
-    if(sug==='mann_whitney'){
-      var g=ca==='cat'?a:b;order=[g,g===a?b:a];
-      var n=groupLevels(g);if(n!==null&&n>2)sug='kruskal_wallis';
-    }
+  var la=varLevel(a).level,lb=varLevel(b).level;
+  var nom=function(l){return l==='nominal';},sc=function(l){return l==='continuous'||l==='scale';};
+  var chart,path,pref=[a,b],why;
+  if(la==='text'||lb==='text'){chart='text';path=[];pref=[la==='text'?a:b];why='an open-ended answer';}
+  else if(nom(la)&&nom(lb)){chart='relationship';path=['Nominal'];why='2 nominal variables';}
+  else if(nom(la)||nom(lb)){
+    var g=nom(la)?a:b,o=g===a?b:a;chart='difference';path=[sc(varLevel(o).level)?'Scale':'Ordinal'];pref=[g,o];
+    why='a grouping variable and '+(sc(varLevel(o).level)?'a scale':'an ordinal')+' outcome';
   }
-  var reg=ANALYSIS_REGISTRY[sug];if(!reg){box.style.display='none';return;}
-  document.getElementById('rq-test').value=sug;
-  var vals={},rest=order.slice();
-  (reg.roles||[]).forEach(function(r){if(!rest.length)return;vals[r.id]=r.max>1?rest.splice(0):rest.shift();});
-  renderRoleFields(vals);onTestChg(false);
-  msg.textContent=reg.label+' is suggested for '+a+' and '+b+', from their measurement levels.';
+  else if(sc(la)&&sc(lb)){chart='relationship';path=['Scale'];why='2 scale variables';}
+  else{chart='relationship';path=['Ordinal'];why='ordinal or Likert variables';}
+  CH.pref=pref;chooserJump(chart,path);
+  msg.textContent=a+' and '+b+' are '+why+'. Help me choose continues from there, and they fill the roles of the method you choose.';
   box.style.display='flex';
 }
 function suggestTest(){
-  var sel=flattenRoles(collectRoles()),box=document.getElementById('rqSuggest'),msg=document.getElementById('rqSuggestMsg'),curMethod=document.getElementById('rq-test').value;
-  if(sel.length===0){
-    // No role picked yet, so the variables-first suggestion logic below
-    // can never fire for text data: role selects filter their options by
-    // level, and no non-text method declares levels:['text'], so a text
-    // item is not even a selectable option before a text method is
-    // already chosen. Surface the same nudge here instead, driven off
-    // whether the survey has any text/textarea items at all rather than
-    // off a role selection -- this is what actually makes the text
-    // family reachable from a fresh, still-empty modal. Guarded the same
-    // way as the general suggestion below: only on a brand-new plan
-    // still on the modal's placeholder default, so it never overrides a
-    // plan the user (or a saved plan being edited) already chose.
-    // The nudge names the text methods without switching to one: switching
-    // on open left the plan on term frequency, whose roles list text items
-    // alone, so no other method was ever suggested.
-    if(!editRqId&&curMethod==='mann_whitney'&&hasTextItems()){
-      msg.textContent='This survey has open-ended text items. For those, '+((ANALYSIS_REGISTRY.term_freq||{}).label)+' is a starting point, under Analysis method. For other questions, pick 2 variables above.';
-      box.style.display='flex';
-      return;
-    }
-    box.style.display='none';return;
+  // A new plan shows no roles until a method is chosen, so the only
+  // suggestion before that is the nudge towards the text methods; the
+  // 2-variable suggestion above opens Help me choose instead.
+  var box=document.getElementById('rqSuggest'),msg=document.getElementById('rqSuggestMsg'),curMethod=document.getElementById('rq-test').value;
+  if(!editRqId&&!curMethod&&hasTextItems()){
+    msg.textContent='This survey has open-ended text items. For those, use Help me choose and pick Text analysis, or pick 2 variables above.';
+    box.style.display='flex';return;
   }
-  var cats=sel.map(getVarCat);
-  // A single selected text/textarea item has no pairwise partner to look
-  // up in TEST_SUGGEST below (every other suggestion path needs >=2
-  // variables), but it is the single most common case for the whole
-  // text-analysis family, so it gets its own path rather than falling
-  // through to "no suggestion" the way every other 1-variable selection
-  // correctly still does. A text item combined with anything else also
-  // bypasses the pairwise table below (its 2-category combinations were
-  // never meant to include 'text'), suggesting term_freq regardless of
-  // what else is selected.
-  if(cats.indexOf('text')>-1){
-    // Never override an ALREADY-chosen text method just because its own
-    // role got filled in: every text method's primary role is a single
-    // text item, and this function is wired to fire on every role
-    // select's onchange, so without this guard picking the item for
-    // term_context (say) would immediately bounce the method back to
-    // term_freq on every edit, making every other text method
-    // unreachable through the role picker.
-    if(TEXT_METHOD_IDS.indexOf(curMethod)>-1){box.style.display='none';return;}
-    document.getElementById('rq-test').value='term_freq';onTestChg();
-    msg.textContent=(ANALYSIS_REGISTRY.term_freq||{}).label+' is suggested from the selected variable type.';box.style.display='flex';
-    return;
-  }
-  if(sel.length<2){box.style.display='none';return;}
-  // Only auto-apply a suggestion while still on the modal's initial
-  // placeholder method ('mann_whitney', set by openRQModal() for a new
-  // plan): once a user has deliberately picked something else, refiring
-  // this on every role edit would otherwise fight that choice the same
-  // way the text case above would.
-  if(curMethod!=='mann_whitney'){box.style.display='none';return;}
-  var sug=sel.length===2?(TEST_SUGGEST[cats[0]+'+'+cats[1]]||'correlation_pearson'):'regression_linear';
-  if(sug==='mann_whitney'){
-    var gid=sel[cats[0]==='cat'?0:1],n=groupLevels(gid);
-    if(n!==null&&n>2)sug='kruskal_wallis';
-  }
-  document.getElementById('rq-test').value=sug;onTestChg();
-  msg.textContent=(ANALYSIS_REGISTRY[sug]||{}).label+' is suggested from the selected variable types.';box.style.display='flex';
+  box.style.display='none';
 }
 function saveRQ(){
   var q=gv('rq-q').trim();if(!q){toast('Research question text required','err');return;}
   var t=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[t]||{},roles=collectRoles(),vars=flattenRoles(roles);
+  if(!ANALYSIS_REGISTRY[t]){toast('Choose an analysis method, or use Help me choose','err');document.getElementById('rq-test').focus();return;}
+  var of=document.getElementById('rq-obj-field');
+  if(of&&!of.hidden&&!gv('rq-obj')){toast('Choose the objective this research question serves, or None of the objectives','err');document.getElementById('rq-obj').focus();return;}
   if(reg.showTerm&&!gv('rq-term').trim()){toast('Keyword is required for this method','err');return;}
-  var opts={};if(reg.showAlpha)opts.alpha=parseFloat(gv('rq-alpha'))||0.05;
+  // Options the dialog does not show are kept when the method is unchanged:
+  // the options were rebuilt from the dialog's fields alone, so editing a plan
+  // here dropped an alternative, a sphericity rule or a seed declared in R, or
+  // a decision method's matrix and criteria. The keys the dialog controls are
+  // cleared first and written again from its fields.
+  var editPrev=editRqId?S.analysis_plan.find(function(r){return r.id===editRqId;}):null;
+  var opts=(editPrev&&(editPrev.method||editPrev.test)===t&&editPrev.options&&typeof editPrev.options==='object'&&!Array.isArray(editPrev.options))?JSON.parse(JSON.stringify(editPrev.options)):{};
+  var controlled=['alpha','term','alternative','if_assumptions_fail','wordcloud','seed','top_n','k','percent'];
+  Object.keys(PLAN_OPTS).forEach(function(mm){PLAN_OPTS[mm].forEach(function(f){controlled.push(f.k);});});
+  controlled.forEach(function(k){delete opts[k];});
+  if(reg.showAlpha)opts.alpha=parseFloat(gv('rq-alpha'))||0.05;
   if(reg.showTerm)opts.term=gv('rq-term').trim();
+  // Only a 1-sided direction is written: 2-sided is the convention, and a
+  // plan saved without it keeps its hash.
+  if(ALT_METHODS.indexOf(t)>-1&&gv('rq-alt')!=='two.sided')opts.alternative=gv('rq-alt');
+  planOptsCollect(t,opts);
   if(reg.showWordcloud)opts.wordcloud=document.getElementById('rq-wordcloud').checked;
   if(reg.showSeed&&gv('rq-seed').trim())opts.seed=parseInt(gv('rq-seed'),10);
   if(reg.showTopN&&gv('rq-topn').trim())opts.top_n=parseInt(gv('rq-topn'),10);
@@ -6128,7 +6618,7 @@ function reportSkeletonHtml(plans){
   var phRow='<tr><td><div class="rs-ph"></div></td><td><div class="rs-ph" style="width:45%"></div></td><td><div class="rs-ph" style="width:55%"></div></td></tr>';
   var out='<div class="rs-doc">';
   out+='<div class="rs-title">'+esc(S.meta.title||'Untitled Survey')+'</div>';
-  out+='<div class="rs-meta">Version '+esc(S.meta.version||'1.0.0')+(S.meta.authors?' · '+esc(S.meta.authors):'')+' · generated by <code>render_report()</code> in R</div>';
+  out+='<div class="rs-meta">Version '+esc(S.meta.version||'1.0.0')+(authNames(S.meta.authors)?' · '+esc(authNames(S.meta.authors)):'')+' · generated by <code>render_report()</code> in R</div>';
   out+='<div class="rs-h2">1. Data quality</div><div class="rs-p">Completion, straight-lining, attention checks, and missingness summaries appear here once responses are collected.</div>';
   out+='<div class="rs-h2">2. Descriptives and reliability</div><div class="rs-p">'+(S.scales.length?countNoun(S.scales.length,'scale')+': scale descriptives, Cronbach alpha, and McDonald omega tables with their charts.':'No scales defined yet. Scale descriptives and reliability appear here once items are grouped into scales.')+'</div>';
   out+='<div class="rs-h2">3. Analysis plan results</div>';
@@ -6267,10 +6757,11 @@ function studioHostInit(){
   document.querySelectorAll('.studio-not').forEach(function(e){e.hidden=true;});
   updSave();
   var sb=document.getElementById('saveBtn');
-  sb.textContent='Save to Studio';sb.title='Make this survey the instrument Studio has open (Ctrl+S)';
+  sb.textContent='Save to Studio';sb.title='Make this survey the questionnaire Studio has open (Ctrl+S)';
   window.addEventListener('message',function(e){
     if(e.source!==window.parent||e.origin!==location.origin)return;
     var d=e.data||{};
+    if(d.type==='sample-size-result'){rqSizeShow(d);return;}
     if(d.type==='sframe-blocked'){
       // Studio holds an instrument it cannot send, so nothing here may
       // replace it until it sends one.
@@ -6279,7 +6770,7 @@ function studioHostInit(){
     }else if(d.type==='sframe'&&typeof d.text==='string'){
       document.getElementById('saveBtn').disabled=false;studioPostState();
       if(!dirty){openSframeText(d.text);return;}
-      conf2('Load the instrument Studio has open?','The instrument open in Studio has changed. Loading it replaces the survey here, and your unsaved changes will be lost.','Load it').then(function(ok){if(ok)openSframeText(d.text);});
+      conf2('Load the questionnaire Studio has open?','The questionnaire open in Studio has changed. Loading it replaces the survey here, and your unsaved changes will be lost.','Load it').then(function(ok){if(ok)openSframeText(d.text);});
     }else if(d.type==='sframe-saved'){
       if(d.ok){
         if(studioPendingOrigin)S._origin=studioPendingOrigin;
@@ -6292,6 +6783,9 @@ function studioHostInit(){
       if(d.command==='undo')undo();
       else if(d.command==='redo')redo();
       else if(d.command==='save'&&!document.getElementById('saveBtn').disabled)saveSframe();
+    }else if(d.type==='centre-mode'&&(d.mode==='try'||d.mode==='edit')){
+      // Studio's old Preview address opens Design in Try it.
+      centreMode(d.mode);
     }else if(d.type==='mode'&&(d.mode==='build'||d.mode==='analyse')){
       // Studio's Design and Plan entries open this builder in their mode.
       setMode(d.mode);

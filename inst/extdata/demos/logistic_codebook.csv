@@ -1,7 +1,7 @@
 "item_id","item_label","type","scale_id","value","value_label"
-"sessions_attended","How many times did you use the service this year?","numeric",,,
-"will_return","Will you use the service again next year?","single_choice",,"no","No"
-"will_return","Will you use the service again next year?","single_choice",,"yes","Yes"
+"sessions_attended","How many times did you use the service in the last 12 months?","numeric",,,"Accepted values 0 to 52"
+"will_return","Will you use the service again in the next 12 months?","single_choice",,"no","No"
+"will_return","Will you use the service again in the next 12 months?","single_choice",,"yes","Yes"
 "satisfaction","I was satisfied with the service.","likert",,"1","Strongly disagree"
 "satisfaction","I was satisfied with the service.","likert",,"2","Disagree"
 "satisfaction","I was satisfied with the service.","likert",,"3","Neither agree nor disagree"

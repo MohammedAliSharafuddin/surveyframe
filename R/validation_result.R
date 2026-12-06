@@ -91,7 +91,8 @@ sframe_new_validation <- function(log, roster, subject, title = NULL,
 #' sframe_is_valid(v)
 #' sframe_problems(v)
 #' as.data.frame(v)
-#' summary(v)
+#' # One row per check, the first few shown here
+#' head(summary(v))
 #' @family Design functions
 NULL
 

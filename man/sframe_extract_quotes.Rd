@@ -32,6 +32,13 @@ topic-document probability using \code{stm::findThoughts()}. Each quote is
 mapped back to its original respondent row through the mapping the
 result stores on \code{result$fit}.
 }
+\section{Personal data}{
+
+The quotes are respondents' answers word for word, and an answer may name
+or identify a person. Read them before a report that prints them is
+shared.
+}
+
 \examples{
 \donttest{
 if (requireNamespace("stm", quietly = TRUE) &&

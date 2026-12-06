@@ -15,8 +15,8 @@ Add a question, choose Matrix, list the rows, and pick the scale every row is ra
 
 ## Settings
 
-- **Rows.** List the things rated. Each row becomes its own column, named after it.
-- **Choice set.** Choose the answer options that respondents use to rate every row.
+- **Rows:** list the things rated. Each row becomes its own column, named after it.
+- **Answer options:** choose the answer options that respondents use to rate every row.
 
 ## Best practices for research
 

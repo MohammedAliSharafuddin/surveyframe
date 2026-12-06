@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "fab7ddf43799e6e6f52be79a288a62dc103e2b291dc3abc2ee862bab96380147",
+    "value": "69013abf4e7c65c6f625f8cef01124334ee75c03d1a33c5cade4665e7208ef95",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -32,6 +32,14 @@
       "required": false,
       "choice_set": "agree5",
       "scale_id": "organisation",
+      "reverse": false
+    },
+    {
+      "id": "attention",
+      "label": "To show you are reading each statement, please choose Disagree.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
       "reverse": false
     },
     {
@@ -73,7 +81,17 @@
     }
   ],
   "branching": [],
-  "checks": [],
+  "checks": [
+    {
+      "id": "read_check",
+      "item_id": "attention",
+      "type": "instructional",
+      "pass_values": 2,
+      "fail_action": "flag",
+      "label": "Instructed answer: Disagree",
+      "notes": null
+    }
+  ],
   "analysis_plan": [
     {
       "id": "RQ1",
@@ -138,6 +156,30 @@
       "test": "item_diagnostics",
       "interpretation": "",
       "citations": []
+    },
+    {
+      "id": "RQ5",
+      "research_question": "Which respondents does the plan exclude, and why?",
+      "family": "data_quality",
+      "method": "quality",
+      "roles": [],
+      "options": {
+        "speed_ratio": 0.3333333333333333,
+        "exclude": [
+          "speed",
+          "straightline",
+          "missing",
+          "duplicate"
+        ]
+      },
+      "objective": "O3",
+      "decision_rule": "Exclude a respondent who took less than a third of the median time, gave the same answer to every item of a scale or grid of 4 or more items, left more than 20% of the questions shown unanswered, or sent an earlier respondent's answers again within an hour (the later copy). A failed attention check is reported and excludes no one on its own.",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "quality",
+      "interpretation": "",
+      "citations": []
     }
   ],
   "models": [],
@@ -163,12 +205,19 @@
       {
         "id": "O2",
         "text": "Check that the organisation scale is reliable."
+      },
+      {
+        "id": "O3",
+        "text": "Screen the answers for speeding, straight-lining, missing answers and repeated submissions, and set aside those the plan excludes."
       }
     ],
     "sampling": {
       "population": "Attendees of a regional conference",
       "method": "convenience",
       "planned_n": 80
+    },
+    "preregistration": {
+      "exclusion_rules": "Exclude a respondent who took less than a third of the median time, gave the same answer to every item of a scale or grid of 4 or more items, left more than 20% of the questions shown unanswered, or sent an earlier respondent's answers again within an hour (the later copy). A failed attention check is reported and excludes no one on its own."
     }
   }
 }

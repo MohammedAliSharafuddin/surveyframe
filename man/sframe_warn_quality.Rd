@@ -4,12 +4,15 @@
 \alias{sframe_warn_quality}
 \title{Warn about a data quality issue}
 \usage{
-sframe_warn_quality(message, respondent_ids = NULL, ...)
+sframe_warn_quality(message, respondent_ids = NULL, class = NULL, ...)
 }
 \arguments{
 \item{message}{Character. The warning message.}
 
 \item{respondent_ids}{Character vector or NULL. IDs of affected respondents.}
+
+\item{class}{Character or NULL. A more specific condition class, placed before
+\code{sframe_quality_warning}.}
 
 \item{...}{Additional named fields passed to \code{rlang::warn()}.}
 }

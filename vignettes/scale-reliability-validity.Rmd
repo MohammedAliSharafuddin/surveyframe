@@ -3,7 +3,7 @@ lang: en-GB
 title: "Scale reliability and validity"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Scale reliability and validity}
+  %\VignetteIndexEntry{08 Scale reliability and validity}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

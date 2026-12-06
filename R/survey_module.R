@@ -264,6 +264,13 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
         return()
       }
 
+      outside <- sframe_out_of_range_items(page_items, values, bl)
+      if (length(outside)) {
+        shiny::showNotification(sframe_out_of_range_message(outside),
+                                type = "warning", duration = 6)
+        return()
+      }
+
       if (state$page >= length(pages)) {
         sframe_module_do_submit(state, instr, values, bl, on_submit)
       } else {

@@ -49,7 +49,7 @@ test_that("every Studio screen draws its content when opened", {
 
   # The output each screen must draw once it is opened.
   screens <- c(
-    open = "instrument_summary_card", preview = "survey_preview_items",
+    open = "instrument_summary_card",
     responses = "responses_summary_card", quality = "studio_quality_chart",
     reliability = "reliability_output", analysis = "analysis_declared_plan",
     dashboard = "studio_dashboard_content", export = "export_sframe_ui")
@@ -117,11 +117,12 @@ test_that("the launch screen does not override a screen picked before it", {
     Sys.sleep(0.25)
   }
   expect_true(shown)
-  # The researcher opens Preview, then the start-up switch to the launch
-  # screen arrives late, as it does after a slow first flush.
-  js("document.querySelector('[data-tab=\"preview\"]').click(); true")
+  # The researcher opens Explore, then the start-up switch to the launch
+  # screen arrives late, as it does after a slow first flush. (Preview is
+  # Design's Try it since the owner's review S-02.)
+  js("document.querySelector('[data-tab=\"dashboard\"]').click(); true")
   js("studioLaunchScreen('open'); true")
-  expect_true(js("$('#screen-preview').hasClass('active')"))
+  expect_true(js("$('#screen-dashboard').hasClass('active')"))
   expect_false(js("$('#screen-open').hasClass('active')"))
 })
 
@@ -171,7 +172,12 @@ test_that("a dashboard filter lowers the filtered-responses tile", {
     return e ? e.querySelector('.stat-val').innerText.trim() : ''; })()"
   expect_true(wait(sprintf("%s === '%d'", gsub("\n", " ", tile), total)),
               label = "tile shows every response before filtering")
-  js(sprintf("Shiny.setInputValue('dash_filter_visit_type', ['%s']); true", chosen))
+  # Choose through the filter's own control once it is built, as a person
+  # does. A value sent before then could be overwritten by the control's
+  # first value, which made this test fail under load.
+  expect_true(wait("(function(){ var e = document.getElementById('dash_filter_visit_type');
+    return !!(e && e.selectize); })()"), label = "the visit_type filter is built")
+  js(sprintf("document.getElementById('dash_filter_visit_type').selectize.setValue(['%s']); true", chosen))
   expect_true(wait(sprintf("%s === '%d'", gsub("\n", " ", tile), expected)),
               label = "tile shows the filtered count")
 })

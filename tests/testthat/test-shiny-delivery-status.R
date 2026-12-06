@@ -40,7 +40,7 @@ module_thankyou <- function(on_submit = NULL, message = NULL) {
 
 test_that("a module that stores nothing says so, above the researcher's message", {
   html <- module_thankyou(message = "Debrief text.")
-  expect_match(html, "Your response has not been saved.", fixed = TRUE)
+  expect_match(html, "Your answers have not been saved.", fixed = TRUE)
   expect_no_match(html, "recorded", fixed = TRUE)
   expect_match(html, "Debrief text.", fixed = TRUE)
   expect_lt(regexpr("not been saved", html), regexpr("Debrief text", html))
@@ -48,7 +48,7 @@ test_that("a module that stores nothing says so, above the researcher's message"
 
 test_that("a module with on_submit says the response was handed on", {
   html <- module_thankyou(on_submit = function(r) NULL)
-  expect_match(html, "Your response has been submitted.", fixed = TRUE)
+  expect_match(html, "Your answers were submitted.", fixed = TRUE)
   expect_match(html, "Thank you for participating.", fixed = TRUE)
 })
 
@@ -65,11 +65,11 @@ app_thankyou <- function(...) {
 
 test_that("run_survey() states delivery on its thank-you screen", {
   html <- app_thankyou()
-  expect_match(html, "Your response has not been saved.", fixed = TRUE)
+  expect_match(html, "Your answers have not been saved.", fixed = TRUE)
   expect_no_match(html, "Submitted successfully", fixed = TRUE)
   expect_match(html, "Debrief text.", fixed = TRUE)
 
   html <- app_thankyou(save_responses = "csv",
                        output_path = tempfile(fileext = ".csv"))
-  expect_match(html, "Your response has been recorded.", fixed = TRUE)
+  expect_match(html, "Your answers were received and saved.", fixed = TRUE)
 })

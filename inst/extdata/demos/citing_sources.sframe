@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "27cb1a5e0f90a5e41eba77d4a72349c9e90829b62dfc7fe168e0a058666486c9",
+    "value": "a34eec2444921dae4009cfcf215b5b5a5f63d1b72ae15fbd33baa3891d304b4f",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -106,7 +106,7 @@
       "roles": {
         "scales": "trust"
       },
-      "objective": "O1",
+      "objective": "O2",
       "decision_rule": "Treat the scale as reliable when Cronbach's alpha is .70 or above [@cronbach_1951].",
       "options": [],
       "reporting_references": [],
@@ -125,7 +125,7 @@
         "group": "tenure",
         "outcome": "trust"
       },
-      "objective": "O2",
+      "objective": "O3",
       "hypotheses": {
         "null": "Mean trust does not differ between newer and longer-serving members.",
         "alternative": "Mean trust differs between newer and longer-serving members."
@@ -158,11 +158,15 @@
     "objectives": [
       {
         "id": "O1",
-        "text": "Measure trust in the new leader and check the scale."
+        "text": "Measure trust in the new leader."
       },
       {
         "id": "O2",
-        "text": "Compare newer and longer-serving team members."
+        "text": "Check that the trust scale holds together."
+      },
+      {
+        "id": "O3",
+        "text": "Compare the trust of newer and longer-serving team members."
       }
     ],
     "sampling": {

@@ -22,9 +22,9 @@ test_that("the factor_structure demo keeps its suggested factor count", {
   res <- run_analysis_plan(d, ins)
   readiness <- Filter(function(r) identical(r$test, "efa_readiness"), res)[[1]]
   tbl <- readiness$table
-  value <- tbl$Value[tbl$Statistic == "Suggested factors"]
+  value <- as.character(tbl[["Suggested factors"]])
   expect_match(value, "^[0-9]+$")
-  expect_false(any(tbl$Value %in% c("Strongly disagree", "Disagree", "Neutral",
+  expect_false(any(unlist(tbl) %in% c("Strongly disagree", "Disagree", "Neutral",
                                     "Agree", "Strongly agree")))
 })
 

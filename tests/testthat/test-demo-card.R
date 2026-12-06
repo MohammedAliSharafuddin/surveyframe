@@ -101,9 +101,9 @@ test_that("sframe_list_demos() prints 1 line per demo, grouped, two_group first"
   out <- capture.output(print(x))
   expect_identical(out[1], 'Start here: sframe_demo("two_group")')
   expect_true(all(c("Analysis (19)", "Presentation (3)", "Provenance (3)",
-                    "Reference datasets (2)") %in% out))
+                    "Reference datasets (3)") %in% out))
   for (nm in x$name) expect_true(any(startsWith(out, paste0("  ", nm, " "))), info = nm)
-  expect_lte(length(out), 35)
+  expect_lte(length(out), 36)
   expect_identical(class(as.data.frame(x)), "data.frame")
   expect_identical(nrow(as.data.frame(x)), nrow(x))
 })

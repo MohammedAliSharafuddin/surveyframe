@@ -100,8 +100,8 @@ sframe_check_svg <- function() {
 #' @param format One of `"png"` (default), `"tiff"`, `"jpeg"`, `"pdf"` or
 #'   `"svg"`.
 #'
-#' @return The paths written, named by block id, invisibly. Only blocks
-#'   that drew a chart write a file. A block with a second chart, a linear
+#' @return The paths written, named by research question id, invisibly. Only research questions
+#'   that drew a chart write a file. A research question with a second chart, a linear
 #'   regression's standardised coefficients or a mediation's path diagram,
 #'   writes it as `<id>_2`.
 #' @export
@@ -156,6 +156,25 @@ sframe_wrap_text <- function(x, chars) {
       if (nchar(line) <= chars) line else strwrap(line, width = chars)
     })), collapse = "\n")
   }, character(1), USE.NAMES = FALSE)
+}
+
+# A chart placed in a report under its APA figure number and title, with no
+# title of its own: the caption names it, and the title drawn inside the
+# image repeated it in another style. The subtitle stays, since it can carry
+# what the chart needs read with it (a guideline's dashed line). A chart a
+# user draws directly keeps its title. Anything that is not a ggplot is
+# returned unchanged.
+sframe_figure_plot <- function(p) {
+  if (!inherits(p, "ggplot") || !requireNamespace("ggplot2", quietly = TRUE)) return(p)
+  p + ggplot2::labs(title = NULL)
+}
+
+# The title a chart carries, or "" (a diagnostic panel's title moves into its
+# figure caption, where the caption alone could not tell the 4 panels apart).
+sframe_plot_title <- function(p) {
+  if (!inherits(p, "ggplot") || !requireNamespace("ggplot2", quietly = TRUE)) return("")
+  t <- tryCatch(ggplot2::get_labs(p)$title, error = function(e) NULL) %||% p$labels$title
+  if (is.null(t) || !is.character(t) || !length(t) || is.na(t[1])) "" else t[1]
 }
 
 # Fits a finished chart to the export width, so the default 6.5 by 4 inch

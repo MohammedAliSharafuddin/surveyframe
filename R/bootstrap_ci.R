@@ -80,7 +80,7 @@ sframe_with_seed <- function(seed, expr) {
 #' @param x A numeric vector.
 #' @param FUN A function of one vector returning a single number. Defaults
 #'   to [stats::median()].
-#' @param R Integer. Number of bootstrap resamples. Defaults to 2000.
+#' @param R Integer. Number of bootstrap resamples. Defaults to 5000, the count surveyframe uses for every bootstrap.
 #' @param conf.level Confidence level. Defaults to 0.95.
 #' @param seed Integer or NULL. When supplied, sets the random seed so the
 #'   interval is reproducible.
@@ -98,7 +98,7 @@ sframe_with_seed <- function(seed, expr) {
 #' sframe_bootstrap_ci(mtcars$mpg, seed = 42)
 #' sframe_bootstrap_ci(mtcars$mpg, FUN = mean, conf.level = 0.90, seed = 42)
 #' @family Confidence interval functions
-sframe_bootstrap_ci <- function(x, FUN = stats::median, R = 2000,
+sframe_bootstrap_ci <- function(x, FUN = stats::median, R = 5000,
                          conf.level = 0.95, seed = NULL) {
   if (!is.null(seed)) {
     # set.seed() mutates the global RNG stream; restore whatever state the
@@ -132,7 +132,7 @@ sframe_bootstrap_ci <- function(x, FUN = stats::median, R = 2000,
 #' each group, preserving the group sizes.
 #'
 #' @param x,y Numeric vectors, 1 per group.
-#' @param R Integer. Number of bootstrap resamples. Defaults to 2000.
+#' @param R Integer. Number of bootstrap resamples. Defaults to 5000, the count surveyframe uses for every bootstrap.
 #' @param conf.level Confidence level. Defaults to 0.95.
 #' @param seed Integer or NULL. When supplied, sets the random seed.
 #'
@@ -149,7 +149,7 @@ sframe_bootstrap_ci <- function(x, FUN = stats::median, R = 2000,
 #' sframe_cohens_d_ci(mtcars$mpg[mtcars$am == 1], mtcars$mpg[mtcars$am == 0],
 #'             seed = 42)
 #' @family Confidence interval functions
-sframe_cohens_d_ci <- function(x, y, R = 2000, conf.level = 0.95, seed = NULL) {
+sframe_cohens_d_ci <- function(x, y, R = 5000, conf.level = 0.95, seed = NULL) {
   if (!is.null(seed)) {
     # set.seed() mutates the global RNG stream; restore whatever state the
     # caller had on exit so an opt-in, reproducible seed here does not
@@ -205,7 +205,7 @@ sframe_cohens_d_ci <- function(x, y, R = 2000, conf.level = 0.95, seed = NULL) {
 #' @examples
 #' sframe_cramers_v_ci(table(mtcars$am, mtcars$cyl))
 #' @family Confidence interval functions
-sframe_cramers_v_ci <- function(tab, R = 2000, conf.level = 0.95, seed = NULL) {
+sframe_cramers_v_ci <- function(tab, R = 5000, conf.level = 0.95, seed = NULL) {
   tab <- as.table(as.matrix(tab))
   n <- sum(tab)
   k <- min(dim(tab)) - 1
@@ -279,7 +279,7 @@ sframe_cramers_v <- function(tbl) {
 #' @examples
 #' sframe_eta_sq_ci(mtcars$mpg, mtcars$cyl)
 #' @family Confidence interval functions
-sframe_eta_sq_ci <- function(outcome, group, R = 2000, conf.level = 0.95,
+sframe_eta_sq_ci <- function(outcome, group, R = 5000, conf.level = 0.95,
                       seed = NULL) {
   keep <- is.finite(suppressWarnings(as.numeric(outcome))) & !is.na(group)
   outcome <- as.numeric(outcome)[keep]
@@ -346,7 +346,7 @@ sframe_ci_string <- function(ci) {
 
 # --- Internal helpers backing the runners' CI keys ------------------------
 # Fast recomputations of the rank-based effect sizes the runners report, so
-# a 2000-resample bootstrap does not pay wilcox.test/kruskal.test overhead
+# a 5000-resample bootstrap does not pay wilcox.test/kruskal.test overhead
 # on every draw. Each mirrors the normal approximation the corresponding
 # test uses (tie-corrected).
 
@@ -371,7 +371,7 @@ sframe_rank_r <- function(g1, g2) {
   sframe_rank_z(g1, g2) / sqrt(length(g1) + length(g2))
 }
 
-sframe_rank_r_ci <- function(g1, g2, R = 2000, conf.level = 0.95) {
+sframe_rank_r_ci <- function(g1, g2, R = 5000, conf.level = 0.95) {
   obs <- sframe_rank_r(g1, g2)
   if (length(g1) < 3 || length(g2) < 3 || is.na(obs)) {
     return(c(estimate = unname(obs), lower = NA_real_, upper = NA_real_))
@@ -404,7 +404,7 @@ sframe_signed_rank_r <- function(d) {
   sframe_signed_rank_z(d) / sqrt(sum(is.finite(d) & d != 0))
 }
 
-sframe_signed_rank_r_ci <- function(d, R = 2000, conf.level = 0.95) {
+sframe_signed_rank_r_ci <- function(d, R = 5000, conf.level = 0.95) {
   obs <- sframe_signed_rank_r(d)
   if (length(d) < 3 || is.na(obs)) {
     return(c(estimate = unname(obs), lower = NA_real_, upper = NA_real_))
@@ -432,7 +432,7 @@ sframe_kw_eta_sq <- function(outcome, group) {
   max(0, (H - k + 1) / (n - k))
 }
 
-sframe_kw_eta_sq_ci <- function(outcome, group, R = 2000, conf.level = 0.95,
+sframe_kw_eta_sq_ci <- function(outcome, group, R = 5000, conf.level = 0.95,
                                 seed = NULL) {
   if (!is.null(seed)) {
     return(sframe_with_seed(seed, sframe_kw_eta_sq_ci(outcome, group, R,
@@ -452,7 +452,7 @@ sframe_kw_eta_sq_ci <- function(outcome, group, R = 2000, conf.level = 0.95,
 }
 
 # Bootstrap CI for Spearman and Kendall correlations by resampling pairs.
-sframe_cor_boot_ci <- function(x, y, method, R = 2000, conf.level = 0.95) {
+sframe_cor_boot_ci <- function(x, y, method, R = 5000, conf.level = 0.95) {
   n <- length(x)
   obs <- suppressWarnings(stats::cor(x, y, method = method))
   if (n < 4 || is.na(obs)) {

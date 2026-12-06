@@ -50,9 +50,17 @@ test_that("The preview still renders every question", {
   expect_match(html, "How was it?", fixed = TRUE)
 })
 
-test_that("Studio's preview asks for an isolated export", {
-  src <- sframe_installed_text("inst", "shiny", "app.R")
-  expect_match(src, "preview = TRUE", fixed = TRUE)
+# Studio's Preview screen became Design's Try it (owner review S-02,
+# e2ffaf69). Try it builds its page in the builder, through
+# surveyHtml(true), which drops the endpoint and the redirect and sets the
+# page's preview mode, so nothing entered there is sent.
+test_that("Studio's Try it asks for an isolated page", {
+  src <- sframe_installed_text("inst", "builder", "survey_builder.html")
+  expect_match(src, "var tryIt=centreM==='try'", fixed = TRUE)
+  expect_match(src, "var html=surveyHtml(true);if(html===null)return;", fixed = TRUE)
+  expect_match(src, "delete render.google_sheets_endpoint;", fixed = TRUE)
+  expect_match(src, "delete render.thankyou.redirect_url;", fixed = TRUE)
+  expect_match(src, "html=sub(html,'{{PREVIEW}}',preview?'true':'false');", fixed = TRUE)
 })
 
 # The preview removed the endpoint and redirect, but a

@@ -15,9 +15,9 @@ export_responses(data, instrument, path)
 chosen from the extension.}
 }
 \value{
-The path, invisibly. When any name or label was changed, the path
+The path, invisibly. When any name, label or value was changed, the path
 carries an attribute \code{"renamed"}, a data frame with the columns \code{kind}
-(\code{"name"}, \code{"variable label"} or \code{"value label"}), \code{column}, \code{old} and
+(\code{"name"}, \code{"variable label"}, \code{"value label"} or \code{"value"}), \code{column}, \code{old} and
 \code{new}. An unchanged file returns silently with an empty attribute.
 }
 \description{
@@ -54,6 +54,24 @@ labels at 120 bytes for SPSS and 80 characters for Stata. Everything else
 keeps its full label. One message lists each change as old -> new.
 }
 
+\section{Values outside the codebook}{
+
+A value the instrument does not accept, such as a code its choice set
+does not declare or a number outside an item's limits (see
+\code{\link[=sframe_response_problems]{sframe_response_problems()}}), is written as missing, as every analysis
+treats it, so the column keeps its value labels. The message lists each
+such value, and \code{attr(path, "renamed")} holds it with \code{kind = "value"}.
+}
+
+\section{Text answers}{
+
+Open-ended answers are written as they are, in UTF-8, with line breaks,
+quotes, non-Latin scripts and long answers kept. Both files read back
+with \code{haven::read_sav()} or \code{haven::read_dta()}, and then
+\code{\link[=read_responses]{read_responses()}}, as written, with one exception: SPSS pads text to a
+fixed width, so a \code{.sav} loses the spaces at the end of an answer.
+}
+
 \examples{
 \donttest{
 demo <- sframe_demo("two_group")
@@ -72,6 +90,8 @@ Other Responses functions:
 \code{\link[=read_sheet_responses]{read_sheet_responses()}},
 \code{\link[=sframe_missing_data_results]{sframe_missing_data_results()}},
 \code{\link[=sframe_outlier_results]{sframe_outlier_results()}},
-\code{\link[=sframe_quality_results]{sframe_quality_results()}}
+\code{\link[=sframe_plan_quality]{sframe_plan_quality()}},
+\code{\link[=sframe_quality_results]{sframe_quality_results()}},
+\code{\link[=sframe_response_problems]{sframe_response_problems()}}
 }
 \concept{Responses functions}

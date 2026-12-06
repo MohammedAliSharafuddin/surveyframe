@@ -26,7 +26,7 @@ p1_quarto_html <- function() {
   out <- tempfile(fileext = ".html")
   res <- suppressMessages(render_report(d$instrument, data = d$data,
                                         output_file = out,
-                                        include_analysis = FALSE, open = FALSE))
+                                        include_analysis = FALSE, sections = "full", open = FALSE))
   expect_identical(attr(res, "engine"), "quarto")
   paste(readLines(out, warn = FALSE), collapse = "\n")
 }
@@ -42,7 +42,24 @@ p1_table <- function(doc, caption) {
     trimws(gsub("<[^>]+>", "", m))
   }
   rows <- regmatches(hit[1], gregexpr("(?s)<tr.*?</tr>", hit[1], perl = TRUE))[[1]]
-  list(head = cells_of(rows[grepl("<th", rows)][1], "th"),
+  heads <- rows[grepl("<th", rows)]
+  head <- cells_of(heads[1], "th")
+  # The built-in engine sets an interval as "95% CI" over Lower and Upper
+  # (G10); read back as the flat headings the Quarto engine prints.
+  if (length(heads) > 1) {
+    spans <- regmatches(heads[1], gregexpr("(?s)<th[^>]*>.*?</th>", heads[1], perl = TRUE))[[1]]
+    sub_cells <- cells_of(heads[2], "th")
+    k <- 0L
+    head <- unlist(lapply(spans, function(th) {
+      txt <- trimws(gsub("<[^>]+>", "", th))
+      if (!grepl("colspan=", th, fixed = TRUE)) return(txt)
+      n <- as.integer(sub(".*colspan=\"([0-9]+)\".*", "\\1", th))
+      out <- paste(txt, sub_cells[k + seq_len(n)])
+      k <<- k + n
+      out
+    }))
+  }
+  list(head = head,
        body = lapply(rows[!grepl("<th", rows)], cells_of, tag = "td"))
 }
 
@@ -50,7 +67,9 @@ p1_table <- function(doc, caption) {
 p1_counts <- function(doc, caption, item) {
   t <- p1_table(doc, caption)
   if (is.null(t)) return(NULL)
-  row <- Filter(function(r) item %in% r, t$body)[[1]]
+  hit <- Filter(function(r) item %in% r, t$body)
+  if (!length(hit)) return(NULL)
+  row <- hit[[1]]
   valid <- grep("valid", t$head, ignore.case = TRUE)[1]
   missing <- grep("missing", t$head, ignore.case = TRUE)[1]
   c(valid = row[valid], missing = row[missing])
@@ -99,22 +118,26 @@ test_that("Descriptives count a categorical item's answers as valid", {
   expect_equal(dr2$table$mean, 7 / 3)
 })
 
-test_that("The built-in report gives format 60 valid, 0 missing in both tables", {
+test_that("The built-in report gives format 60 valid, 0 missing in the missingness and categorical tables", {
   doc <- p1_builtin_html()
-  expect_identical(p1_counts(doc, "Item-wise missingness", "format"),
+  expect_identical(p1_counts(doc, "Item-wise missingness", "How did you attend?"),
                    c(valid = "60", missing = "0"))
-  expect_identical(p1_counts(doc, "Descriptive statistics", "format"),
+  # A categorical item sits in its own table, with its mode in place of a
+  # mean, and not among the numeric items' descriptives.
+  expect_identical(p1_counts(doc, "Items answered with categories or in words", "How did you attend?"),
                    c(valid = "60", missing = "0"))
-  expect_true(grepl("does not apply to an item answered with categories", doc, fixed = TRUE))
+  expect_null(p1_counts(doc, "Descriptive statistics: centre", "How did you attend?"))
 })
 
-test_that("The Quarto report gives format 60 valid, 0 missing in both tables", {
+test_that("The Quarto report gives format 60 valid, 0 missing in the missingness and categorical tables", {
   doc <- p1_quarto_html()
-  expect_identical(p1_counts(doc, "Item-wise missingness", "format"),
+  expect_identical(p1_counts(doc, "Item-wise missingness", "How did you attend?"),
                    c(valid = "60", missing = "0"))
-  expect_identical(p1_counts(doc, "Descriptive statistics", "format"),
+  # A categorical item sits in its own table, with its mode in place of a
+  # mean, and not among the numeric items' descriptives.
+  expect_identical(p1_counts(doc, "Items answered with categories or in words", "How did you attend?"),
                    c(valid = "60", missing = "0"))
-  expect_true(grepl("does not apply to an item answered with categories", doc, fixed = TRUE))
+  expect_null(p1_counts(doc, "Descriptive statistics: centre", "How did you attend?"))
 })
 
 # Column names a report must never print as a heading.
@@ -135,11 +158,11 @@ test_that("1 label map gives the headings, with italic symbols and the CI level"
   md <- sframe_apa_col_labels(nm, "markdown")
   expect_identical(html, c("<em>n</em>", "Valid <em>n</em>", "Missing <em>n</em>",
                            "Missing proportion", "<em>M</em>", "<em>SD</em>",
-                           "<em>Mdn</em>", "IQR", "<em>SE</em>", "95% CI lower",
-                           "95% CI upper", "Weighted <em>M</em>"))
-  expect_identical(md[c(1, 5, 7, 10)], c("*n*", "*M*", "*Mdn*", "95% CI lower"))
+                           "<em>Mdn</em>", "IQR", "<em>SE</em>", "95% CI <em>LL</em>",
+                           "95% CI <em>UL</em>", "Weighted <em>M</em>"))
+  expect_identical(md[c(1, 5, 7, 10)], c("*n*", "*M*", "*Mdn*", "95% CI *LL*"))
   expect_identical(sframe_apa_col_labels("ci_low", "markdown", conf_level = 0.9),
-                   "90% CI lower")
+                   "90% CI *LL*")
   # The built-in engine's headings come from the same map.
   expect_identical(surveyframe:::sframe_apa_headings(nm), html)
 })
@@ -154,7 +177,7 @@ test_that("The Quarto HTML report prints no raw column name or row-name column",
   h <- p1_headings(p1_quarto_html())
   expect_identical(intersect(h, p1_raw_names), character(0))
   expect_false(any(h == ""))
-  expect_true(all(c("M", "SD", "Mdn", "95% CI lower") %in% h))
+  expect_true(all(c("M", "SD", "Mdn", "95% CI LL") %in% h))
 })
 
 # The checks below read the report in Word, OpenDocument and PDF through Typst
@@ -175,7 +198,7 @@ p1_quarto_file <- function(to) {
   out <- tempfile(fileext = paste0(".", format))
   res <- suppressMessages(render_report(d$instrument, data = d$data, output_file = out,
                                         format = format, include_analysis = TRUE,
-                                        open = FALSE))
+                                        sections = "full", open = FALSE))
   expect_identical(attr(res, "engine"), "quarto")
   p1_files[[to]] <- out
   out
@@ -290,12 +313,13 @@ p1_expect_apa_floats <- function(to) {
   tab1 <- grep("^Table 1$", p$text)
   # The two_group demo is demonstration data, so every table title carries
   # the stamp.
-  expect_identical(p$text[tab1 + 1], "Provenance (demonstration data)")
-  # The not-applicable dash and its note print, and no raw column name does.
+  # The study opens the report, so its objectives table is Table 1.
+  expect_identical(p$text[tab1 + 1], "Objectives and the research questions that serve them (demonstration data)")
+  # Items answered with categories get their own table, not a row of
+  # dashes, and no raw column name prints.
   all_text <- paste(p$text, collapse = " ")
-  expect_true(grepl("—", all_text, fixed = TRUE))
-  expect_true(grepl(gsub(" ", "\\s+", surveyframe:::sframe_not_applicable_note, fixed = TRUE),
-                    all_text, perl = TRUE))
+  expect_true(grepl("Items answered with categories or in words", all_text, fixed = TRUE))
+  expect_false(grepl(surveyframe:::sframe_not_applicable_note, all_text, fixed = TRUE))
   expect_false(any(grepl("missing_n|valid_n|ci_low|ci_high|missing_prop", p$text)))
 }
 
@@ -328,13 +352,45 @@ test_that("Descriptives split into centre and spread, and shape and interval", {
   dr <- surveyframe:::sframe_report_descriptives(d$instrument, d$data)
   expect_identical(names(dr$centre), p1_centre)
   expect_identical(names(dr$shape), p1_shape)
-  expect_identical(dr$centre$variable, c("format", "sessions_attended"))
-  expect_identical(dr$centre$valid_n, c("60", "60"))
-  expect_identical(dr$shape$skewness[1], "—")
+  # Items read as their questions, not their ids.
+  # Only items answered with numbers have a mean; the others are counted,
+  # with their most frequent answer, in a table of their own.
+  expect_identical(dr$centre$variable, "How many sessions did you attend?")
+  expect_identical(dr$centre$valid_n, "60")
+  expect_false(identical(dr$shape$skewness[1], "—"))
+  expect_identical(names(dr$categorical), c("variable", "n", "valid_n", "missing_n", "mode", "mode_percent"))
+  expect_identical(dr$categorical$variable, "How did you attend?")
+  expect_true(nzchar(dr$categorical$mode) && dr$categorical$mode != "—")
   d$data$w <- seq_len(nrow(d$data))
   dw <- surveyframe:::sframe_report_descriptives(d$instrument, d$data, weights = "w")
   expect_identical(names(dw$shape), c(p1_shape, "weighted_mean"))
   expect_identical(names(dw$centre), p1_centre)
+})
+
+test_that("a date item has a mode, and only text typed in words has a dash", {
+  # first_survey's "Which day did you attend?" showed a dash under a note
+  # saying the dash marks an answer typed in words.
+  d <- sframe_demo("first_survey", preview = FALSE)
+  dr <- surveyframe:::sframe_report_descriptives(d$instrument, d$responses)
+  cat_tab <- dr$categorical
+  day <- startsWith(cat_tab$variable, "Which day did you attend?")
+  v <- as.character(d$responses$attended_on)
+  v <- v[!is.na(v) & nzchar(v)]
+  f <- table(v)
+  expect_identical(cat_tab$mode[day], names(f)[which.max(f)])
+  expect_equal(as.numeric(cat_tab$mode_percent[day]), round(100 * max(f) / length(v), 1))
+  expect_identical(cat_tab$mode[cat_tab$variable == "What should we do differently next year?"],
+                   surveyframe:::sframe_not_applicable_cell)
+})
+
+test_that("a cumulative percent prints as its percent column does", {
+  # first_survey's frequency table read Percent 56, 44 and Cumulative
+  # percent 56.00, 100.00.
+  tab <- data.frame(Value = c("a", "b"), Frequency = c(28L, 22L), Percent = c(56, 44),
+                    `Cumulative percent` = c(56, 100), check.names = FALSE)
+  cells <- surveyframe:::sframe_apa_cells(tab)
+  expect_identical(cells[["Percent"]], c("56", "44"))
+  expect_identical(cells[["Cumulative percent"]], c("56", "100"))
 })
 
 p1_expect_split <- function(doc) {
@@ -345,7 +401,7 @@ p1_expect_split <- function(doc) {
   expect_identical(centre$head, c("Variable", "n", "Valid n", "Missing n", "M", "SD",
                                   "Mdn", "IQR", "Min", "Max"))
   expect_identical(shape$head, c("Variable", "Skewness", "Kurtosis", "SE",
-                                 "95% CI lower", "95% CI upper"))
+                                 "95% CI LL", "95% CI UL"))
   expect_false(grepl("Weighted", doc, fixed = TRUE))
 }
 
@@ -376,7 +432,12 @@ p1_expect_no_overlap <- function(to) {
   # margin's width leaves off.
   # A glyph's side bearing can reach 1 or 2 points past it.
   right <- w$width - min(w$x0) + 4
-  past <- w$x1 > right
+  # A landscape page is rotated, and pdftotext gives its words in turned
+  # coordinates against the portrait width, so it is left out here.
+  info <- system2("pdfinfo", c("-f", "1", "-l", "9999", shQuote(p1_quarto_file(to))), stdout = TRUE)
+  rot <- grep("^Page +[0-9]+ rot: +[1-9]", info, value = TRUE)
+  turned <- as.integer(sub("^Page +([0-9]+) rot.*", "\\1", rot))
+  past <- w$x1 > right & !w$page %in% turned
   expect_identical(w$word[past], character(0),
     info = paste(sprintf("page %d x1 %.1f right %.1f %s", w$page[past], w$x1[past], right, w$word[past]), collapse = "; "))
   # Words on 1 line share a baseline, and none may cover another. The dot

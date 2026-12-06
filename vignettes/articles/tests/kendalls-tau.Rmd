@@ -1,0 +1,71 @@
+---
+title: "Kendall's tau"
+description: "When to use the Kendall's tau in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Kendall's tau
+
+**When do I use the Kendall's tau?** Use the Kendall's tau when your research question and data follow this path on the method chooser: Relationship → Ordinal → Spearman correlation → small n, ties → Kendall's tau.
+
+## Is it the right test?
+
+Check the path on the [chart for relationship between variables](../docs/methods/choose-a-method.html).
+
+## How do I plan it?
+
+In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+
+![SurveyStudio's Plan dialog with the Kendall's tau planned.](../../docs/methods/correlation_kendall.png){width=90%}
+
+In R, the same plan:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ3",
+  research_question = "Do use and perceived value go together, by Kendall's tau?",
+  method = "correlation_kendall",
+  roles = list(x = "sessions_attended", y = "overall_value")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+85 respondents. r = 0.3, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies.
+
+## What if the assumptions fail?
+
+surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+
+## What if my sample is small?
+
+Small sample (N = 20): Kendall's tau suits a sample this size, and its power is low, so read the effect size and its interval beside the p value.
+
+## How do I read and report it?
+
+From the `correlation_regression` demo, in APA 7 style:
+
+> τ = .39, 95% CI \[.25, .52\], *p* \< .001, *N* = 60 (demonstration data)
+
+| Statistic | n | tau | p | ci_low | ci_high | Effect size |
+|---|---|---|---|---|---|---|
+| Kendall tau | 60 | 0.3936908 | 2.472359e-05 | 0.2495887 | 0.5229313 | medium |
+
+## FAQ
+
+<h3 data-toc-skip>How many respondents does the Kendall's tau need?</h3>
+
+85 respondents. r = 0.3, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies.
+
+<h3 data-toc-skip>How do I report the Kendall's tau?</h3>
+
+In APA 7 style, for example: τ = .39, 95% CI \[.25, .52\], *p* \< .001, *N* = 60.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Kendall's tau?","acceptedAnswer":{"@type":"Answer","text":"Use the Kendall's tau when your research question and data follow this path on the method chooser: Relationship → Ordinal → Spearman correlation → small n, ties → Kendall's tau."}},{"@type":"Question","name":"How many respondents does the Kendall's tau need?","acceptedAnswer":{"@type":"Answer","text":"85 respondents. r = 0.3, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Kendall's tau?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: τ = .39, 95% CI [.25, .52], p < .001, N = 60."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Kendall's tau","about":"Use the Kendall's tau when your research question and data follow this path on the method chooser: Relationship → Ordinal → Spearman correlation → small n, ties → Kendall's tau.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

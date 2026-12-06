@@ -1,6 +1,6 @@
 # tests/testthat/test-studio-open-status-browser.R
 #
-# The Open Instrument screen says where the open instrument came from
+# The Open Questionnaire screen says where the open instrument came from
 # "Loaded from R" for one launch_studio()
 # was given, "File checked: hash verified" for an opened file, "Saved from
 # Design: hash verified" for a Design save, and the failure wording when a
@@ -9,7 +9,7 @@
 # and the plan's count is labelled "Research questions". Driven in a real
 # Chrome against the build under test.
 
-test_that("the Open Instrument screen says where the instrument came from", {
+test_that("the Open Questionnaire screen says where the instrument came from", {
   skip_on_cran()
   skip_if_not_slow()
   skip_if_not_installed("shiny")
@@ -80,7 +80,8 @@ test_that("the Open Instrument screen says where the instrument came from", {
   doc <- b$DOM$getDocument()
   node <- b$DOM$querySelector(doc$root$nodeId, "#instr_file")
   b$DOM$setFileInputFiles(files = list(normalizePath(path)), nodeId = node$nodeId)
-  expect_true(wait("$('#screen-preview').hasClass('active')"))
+  # An opened file shows in Design, to try (owner review S-02).
+  expect_true(wait("$('#screen-design').hasClass('active')"))
   expect_true(go_open())
   expect_true(wait(paste0(status, ".indexOf('File checked: hash verified') >= 0")))
 })

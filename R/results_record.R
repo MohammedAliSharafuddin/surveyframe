@@ -37,7 +37,7 @@ sframe_record_plain <- function(x) {
 
 # The results record as a JSON string: canonical (keys sorted, compact,
 # full precision), so its sha256 is a fingerprint of the numbers.
-sframe_results_record_json <- function(results, instrument, seed, style = NULL) {
+sframe_results_record_json <- function(results, instrument, seed, style = NULL, data = NULL) {
   # Each block with whether it is exploratory.
   blocks <- if (is.list(results)) {
     lapply(unclass(results), function(r) {
@@ -58,6 +58,10 @@ sframe_results_record_json <- function(results, instrument, seed, style = NULL) 
   # The citation style the report formats its references in: its name and
   # the sha256 of the file used.
   if (!is.null(style)) record$citation_style <- list(name = style$name, sha256 = style$sha256)
+  # The report's other numbers (data quality, missing data, descriptives and
+  # reliability), so a changed response is caught there too, not only in the
+  # plan's results. Absent without data, and in records written before.
+  if (!is.null(data)) record$report_numbers <- sframe_report_numbers(data, instrument)
   # An empty list would serialise as {} after canonicalisation, so the result
   # list is kept an array.
   payload <- sframe_canonical_payload(record[setdiff(names(record), "results")])
@@ -102,6 +106,9 @@ sframe_sha256_file <- function(path) {
 # and a time was written in the session's zone.
 sframe_responses_sha256 <- function(data) {
   if (is.null(data)) return(NA_character_)
+  # The responses as supplied, with any respondents the plan excludes: the
+  # hash names the data a reader holds, not the screened rows.
+  data <- sframe_unscreened(data)
   df <- as.data.frame(data, stringsAsFactors = FALSE)
   num <- function(x) {
     out <- sprintf("%.17g", x)
@@ -158,7 +165,7 @@ sframe_instrument_verification <- function(instrument) {
 sframe_report_provenance <- function(instrument, data, record_sha) {
   n_amend <- length(instrument$amendments %||% list())
   data.frame(
-    Field = c("Instrument hash", "Instrument check", "Amendments disclosed",
+    Field = c("Questionnaire hash", "Questionnaire check", "Amendments recorded",
               "Responses sha256", "Results record sha256", "surveyframe"),
     Value = c(
       sframe_hex(sframe_hash_value(instrument)),
@@ -176,6 +183,8 @@ sframe_report_provenance <- function(instrument, data, record_sha) {
 sframe_write_manifest <- function(dest, instrument, data, record_path, extra = list(),
                                   rendering = NULL) {
   if (!file.exists(dest) || !file.exists(record_path)) return(invisible(NULL))
+  # The source file's record sits on the responses as supplied.
+  data <- sframe_unscreened(data)
   paths <- sframe_record_paths(dest)
   obj <- function(id, type, file, hash, ...) {
     c(list(object_id = id, object_type = type, file_name = file,
@@ -190,6 +199,13 @@ sframe_write_manifest <- function(dest, instrument, data, record_path, extra = l
     objects <- c(objects, list(obj("responses", "responses", "",
                                    sframe_responses_sha256(data),
                                    hash_of = "the responses by column, each with its type and every value in full")))
+    # The raw export the responses were read from, when read_responses()
+    # read them from a file: a reader can check the file they hold.
+    src <- attr(data, "sframe_source_file")
+    if (is.list(src) && length(src$sha256) == 1 && nzchar(src$sha256)) {
+      objects <- c(objects, list(obj("responses_file", "responses_export", as.character(src$file %||% ""),
+                                     src$sha256, hash_of = "the response file as exported, byte for byte")))
+    }
   }
   objects <- c(objects, list(
     obj("results", "results_record", basename(record_path), sframe_sha256_file(record_path)),
@@ -250,3 +266,28 @@ sframe_style_manifest_object <- function(style, file_name = "") {
        hash_algorithm = "SHA-256", hash_value = style$sha256, name = style$name)
 }
 
+
+
+# The numbers a report prints outside the plan's results, as plain lists.
+sframe_report_numbers <- function(data, instrument) {
+  plain_table <- function(df, drop = character(0)) {
+    if (!is.data.frame(df)) return(NULL)
+    df <- df[setdiff(names(df), drop)]
+    lapply(df, function(v) if (is.factor(v)) as.character(v) else v)
+  }
+  q <- tryCatch(sframe_report_quality(data, instrument), error = function(e) NULL)
+  m <- tryCatch(sframe_missing_data_results(data, instrument), error = function(e) NULL)
+  ids <- intersect(vapply(instrument$items %||% list(), function(i) as.character(i$id), character(1)),
+                   colnames(data))
+  d <- tryCatch(sframe_descriptives_results(data, variables = ids)$table, error = function(e) NULL)
+  r <- if (length(instrument$scales %||% list())) {
+    tryCatch(sframe_reliability_results(data, instrument), error = function(e) NULL)
+  }
+  list(
+    quality = if (!is.null(q)) q$summary[intersect(c("n_respondents", "n_items", "n_flagged", "flag_rate"),
+                                                  names(q$summary))],
+    missing = if (!is.null(m)) plain_table(m$item_missing, "missing_pct"),
+    descriptives = plain_table(d),
+    reliability = if (length(r)) lapply(unname(r), function(s)
+      list(scale = s$scale_id, n = s$n, alpha = s$alpha, omega = s$omega_t)))
+}

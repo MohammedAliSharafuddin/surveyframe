@@ -158,7 +158,10 @@ test_that("geometric aggregation preserves reciprocity, arithmetic does not", {
   expect_true(all(abs(geo$matrix * t(geo$matrix) - 1) < 1e-12))
   expect_equal(geo$n_respondents, 2)
 
-  arith <- sframe_aggregate_judgements(list(m1, m2), "arithmetic")
+  expect_warning(
+    arith <- sframe_aggregate_judgements(list(m1, m2), "arithmetic"),
+    class = "sframe_design_warning"
+  )
   expect_equal(arith$matrix["a", "b"], 4)          # (3 + 5) / 2
   expect_equal(arith$matrix["b", "a"], (1 / 3 + 1 / 5) / 2)
   # The arithmetic mean is not reciprocal: 4 * 0.2667 = 1.067, not 1.
@@ -462,4 +465,26 @@ test_that("options without a matrix pass through untouched", {
   expect_true(opts$cr_filter)
   expect_null(opts$matrix)
   expect_equal(length(sframe_decision_options(NULL)), 0)
+})
+
+test_that("arithmetic aggregation of reciprocal matrices warns and notes it", {
+  m1 <- matrix(c(1, 3, 1 / 3, 1), 2, 2)
+  m2 <- matrix(c(1, 5, 1 / 5, 1), 2, 2)
+  expect_warning(
+    res <- sframe_aggregate_judgements(list(m1, m2), method = "arithmetic"),
+    class = "sframe_design_warning"
+  )
+  expect_match(res$note, "geometric", fixed = TRUE)
+  expect_gt(abs(res$matrix[1, 2] * res$matrix[2, 1] - 1), 1e-6)
+
+  geo <- sframe_aggregate_judgements(list(m1, m2))
+  expect_null(geo$note)
+
+  # DEMATEL-style influence matrices are not reciprocal: no warning.
+  d1 <- matrix(c(0, 2, 3, 0), 2, 2)
+  d2 <- matrix(c(0, 4, 1, 0), 2, 2)
+  expect_no_warning(
+    dem <- sframe_aggregate_judgements(list(d1, d2), method = "arithmetic")
+  )
+  expect_null(dem$note)
 })

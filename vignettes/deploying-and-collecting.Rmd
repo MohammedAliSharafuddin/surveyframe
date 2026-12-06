@@ -3,7 +3,7 @@ lang: en-GB
 title: "Deploying a survey and collecting responses on free hosting"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Deploying a survey and collecting responses on free hosting}
+  %\VignetteIndexEntry{06 Deploying a survey and collecting responses on free hosting}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -92,7 +92,11 @@ its rank.
    than risk changing its values when this service is unavailable.
 5. Click Deploy, then New deployment. Set the type to Web app.
 6. Set "Who has access" to Anyone.
-7. Authorise the script when Google prompts you.
+7. Click Deploy and authorise the script when Google prompts you. Google
+   warns that the app has not been verified, because you wrote it yourself
+   and did not submit it for Google's review. Choose **Advanced**, then **Go
+   to** your project, check that it asks for your spreadsheets and for
+   connecting to an external service, and click **Allow**.
 8. Copy the Web App URL. It ends in `/exec`.
 
 This URL is your collection endpoint. Keep it for the next step.
@@ -165,6 +169,68 @@ Blogger can serve a survey inside a page.
 The iframe approach keeps the survey self-contained and avoids conflicts with
 the Blogger theme. The same iframe works in Google Sites, WordPress, and most
 content systems.
+
+## Step 4c: Host on Netlify Drop
+
+Netlify Drop puts a folder on the web without git.
+
+1. Put `index.html` in a folder of its own.
+2. Open [app.netlify.com/drop](https://app.netlify.com/drop) and drag the
+   folder onto the page.
+3. Netlify gives the site an address ending in `netlify.app`. Sign in to a
+   free Netlify account to keep the site. Netlify's own
+   [Drop documentation](https://docs.netlify.com/site-deploys/create-deploys/#netlify-drop)
+   says how long a site deployed without an account stays up.
+
+To update the survey, drag the folder with the new `index.html` onto the
+site's Deploys page.
+
+## Step 4d: Show it on Google Sites
+
+Google Sites cannot serve the survey file itself, but it can show a page
+hosted elsewhere.
+
+1. Host `index.html` on GitHub Pages or Netlify Drop first (Step 4a or 4c).
+2. In Google Sites, choose Insert, then Embed, then By URL, and paste the
+   survey's address.
+3. Make the embedded frame tall enough for the longest page of the survey,
+   then publish the site.
+
+The answers still go to your Google Sheet through the collector of Step 1.
+
+## Collecting in Google Forms instead
+
+If you built the questions in Google Forms, keep the instrument in surveyframe
+for the plan and the analysis, and read the Forms export with
+`read_responses()`.
+
+1. In the form, open Responses, then the spreadsheet icon, and in the sheet
+   choose File, Download, Comma-separated values.
+2. Google names each column by the question's text and adds a Timestamp
+   column, so give the columns your item ids before reading:
+
+```{r forms, eval = FALSE}
+raw <- read.csv("Form responses 1.csv", check.names = FALSE)
+names(raw) <- c("submitted_at", "attendee_type", "age", "suggestion")
+responses <- read_responses(raw, instrument, submitted_at = "submitted_at")
+```
+
+3. Answers must use the codes your instrument declares. Where a Forms option
+   reads "This is my first time" and the instrument's code is `first_time`,
+   recode the column before `read_responses()`.
+
+## Which route to choose
+
+| Route | Cost | Account needed | Where the answers are kept | Who can see the survey |
+|---|---|---|---|---|
+| Survey page on GitHub Pages, answers to your Google Sheet | Free | GitHub and Google | Your Google Sheet | Anyone with the link |
+| Survey page on Netlify Drop, answers to your Google Sheet | Free tier | Netlify and Google | Your Google Sheet | Anyone with the link |
+| Survey page shown in Google Sites or Blogger | Free | Google, and the page's host | Your Google Sheet | Anyone with the link, or your organisation, as the site is shared |
+| Google Forms, read with `read_responses()` | Free | Google | Your Google account, then a CSV you download | Anyone with the form's link, as the form is shared |
+
+Every route keeps the answers in an account you own: surveyframe sends them
+nowhere else. The survey page is public to anyone with its address, so share
+the link only with the people you mean to ask.
 
 ## Step 5: Read the responses back
 

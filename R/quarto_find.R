@@ -150,16 +150,70 @@ sframe_quarto_typst_note <- function(version, minimum = "1.7.0") {
   invisible(NULL)
 }
 
-# Whether a LaTeX engine is at hand for a Quarto PDF: xelatex, lualatex or
-# pdflatex on the PATH, or a TinyTeX install, where Quarto looks for one.
+# The LaTeX engine for a Quarto PDF: xelatex or lualatex on the PATH, or
+# xelatex from a TinyTeX install, where Quarto looks for one. "" when there
+# is none. pdflatex alone does not count: Quarto's default engine is
+# xelatex, and with pdflatex alone it tried to install xelatex through
+# tlmgr and the render stopped. The render names the engine it found.
 # options(surveyframe.latex = FALSE) hides LaTeX, so the Typst route can be
 # tested on a machine that has it.
-sframe_latex_available <- function() {
-  if (identical(getOption("surveyframe.latex"), FALSE)) return(FALSE)
-  if (any(nzchar(Sys.which(c("xelatex", "lualatex", "pdflatex"))))) return(TRUE)
-  tinytex <- c(file.path(path.expand("~"), ".TinyTeX", "bin"),
-               file.path(path.expand("~"), "Library", "TinyTeX", "bin"),
-               file.path(Sys.getenv("APPDATA", ""), "TinyTeX", "bin"))
-  any(dir.exists(tinytex[nzchar(tinytex)]))
+sframe_latex_engine <- function(paths = Sys.which(c("xelatex", "lualatex")),
+                                tinytex = c(file.path(path.expand("~"), ".TinyTeX", "bin"),
+                                            file.path(path.expand("~"), "Library", "TinyTeX", "bin"),
+                                            file.path(Sys.getenv("APPDATA", ""), "TinyTeX", "bin"))) {
+  if (identical(getOption("surveyframe.latex"), FALSE)) return("")
+  found <- names(paths)[nzchar(paths)]
+  if (length(found)) return(found[[1]])
+  tinytex <- tinytex[nzchar(tinytex)]
+  if (length(tinytex) && any(dir.exists(tinytex))) return("xelatex")
+  ""
 }
 
+# The serif face for a Typst PDF: the first Times face Typst can find, so
+# the PDF matches APA 7 and the Word and ODT reports. Typst's own default is
+# Libertinus Serif, and it warns once for each family in a list it does not
+# have, so one installed family is named, or none ("") to keep the default.
+# fonts is the list of families Typst reports (Quarto prints it on stderr);
+# it is read once a session.
+sframe_typst_serif <- function(quarto_path = NULL, fonts = NULL) {
+  wanted <- c("Times New Roman", "TeX Gyre Termes", "Liberation Serif")
+  if (is.null(fonts)) {
+    fonts <- .sframe_quarto_env$typst_fonts
+    if (is.null(fonts)) {
+      fonts <- character(0)
+      if (!is.null(quarto_path) && length(quarto_path) == 1L && !is.na(quarto_path) &&
+          nzchar(quarto_path)) {
+        fonts <- tryCatch(
+          suppressWarnings(system2(quarto_path, c("typst", "fonts"),
+                                   stdout = TRUE, stderr = TRUE)),
+          error = function(e) character(0))
+        fonts <- trimws(fonts)
+      }
+      .sframe_quarto_env$typst_fonts <- fonts
+    }
+  }
+  hit <- wanted[tolower(wanted) %in% tolower(fonts)]
+  if (length(hit)) hit[[1]] else ""
+}
+
+# Whether a LaTeX engine is at hand for a Quarto PDF.
+sframe_latex_available <- function() {
+  nzchar(sframe_latex_engine())
+}
+
+
+# Quarto renders the report in its own R process, which inherits this
+# process's locale. In a C or other non-UTF-8 locale, cat() in the report's
+# chunks wrote every non-ASCII character as <U+XXXX>: the report's dash and
+# any accented question text. Returns the LC_ALL setting that gives that
+# process a UTF-8 locale, or character(0) when this one is UTF-8 already (as
+# on Windows, macOS and most Linux desktops) or none is found.
+sframe_utf8_locale_env <- function() {
+  if (.Platform$OS.type == "windows" || isTRUE(l10n_info()[["UTF-8"]])) return(character(0))
+  old <- Sys.getlocale("LC_CTYPE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_CTYPE", old)), add = TRUE)
+  for (loc in c("C.UTF-8", "en_US.UTF-8")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", loc)))) return(paste0("LC_ALL=", loc))
+  }
+  character(0)
+}

@@ -35,7 +35,7 @@ test_that("A failed delivery says so, and keeps the response reachable", {
   expect_equal(ctx$get("deliveryState"), "failed")
   html <- app_html(ctx)
   # the claim that it was recorded is gone
-  expect_false(grepl("has been recorded", html, fixed = TRUE))
+  expect_false(grepl("were received and saved", html, fixed = TRUE))
   # and the participant is told, and given both ways out
   expect_match(html, "could not be sent", fixed = TRUE)
   expect_match(html, "Download my response", fixed = TRUE)
@@ -85,9 +85,9 @@ test_that("An unconfirmed send does not claim the response was recorded", {
   skip_if_not_installed("V8")
   html <- app_html(submit_with(fails = FALSE))
 
-  expect_false(grepl("has been recorded", html, fixed = TRUE))
+  expect_false(grepl("were received and saved", html, fixed = TRUE))
   # and it says what is actually known, which is that receipt is unconfirmed
-  expect_match(html, "cannot confirm", fixed = TRUE)
+  expect_match(html, "cannot tell whether", fixed = TRUE)
 })
 
 test_that("An unconfirmed send keeps the response downloadable", {
@@ -158,9 +158,9 @@ test_that("An unconfirmed send keeps the package's status beside a custom messag
     message = "Thank you. Contact the team with questions."))
   html <- app_html(ctx)
 
-  expect_false(grepl("has been recorded", html, fixed = TRUE))
+  expect_false(grepl("were received and saved", html, fixed = TRUE))
   expect_match(html, "Contact the team with questions.", fixed = TRUE)
-  expect_match(html, "cannot confirm", fixed = TRUE)
+  expect_match(html, "cannot tell whether", fixed = TRUE)
   expect_match(html, "Download my response", fixed = TRUE)
 })
 

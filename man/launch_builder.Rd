@@ -34,13 +34,13 @@ Save instruments as \code{.sframe} files from the browser and load them into R
 with \code{\link[=read_sframe]{read_sframe()}}.
 }
 \details{
-The builder includes a 3-mode interface.
+The builder has 3 modes.
 
 \describe{
 \item{Build}{An item editor with a persistent inspector panel,
 drag-to-reorder, undo/redo and autosave to browser localStorage.}
 \item{Preview}{The deployable survey, the page \code{\link[=export_survey]{export_survey()}} writes
-with \code{preview = TRUE} and SurveyStudio's Preview screen shows.
+with \code{preview = TRUE} and SurveyStudio's Try it shows.
 Answering, required checks and branching run as a respondent sees
 them, and nothing is collected: the collector endpoint and the
 completion redirect are removed.}
@@ -48,10 +48,10 @@ completion redirect are removed.}
 options, planned outputs, reporting references and decision rules.}
 }
 
-The builder includes a pure-JavaScript SHA-256 fallback for browsers or
-security policies where \code{crypto.subtle} is unavailable on \verb{file://}
-origins. Saved \code{.sframe} files can be loaded and validated with
-\code{\link[=read_sframe]{read_sframe()}}.
+Saving works in every current browser, also when the page is opened as a
+local file: the builder computes the file's SHA-256 hash itself when the
+browser does not offer it there. \code{\link[=read_sframe]{read_sframe()}} loads and checks a saved
+\code{.sframe} file.
 }
 \examples{
 # Retrieve the builder path for inspection without opening the browser
@@ -74,6 +74,7 @@ Other Design functions:
 \code{\link[=as_sframe]{as_sframe()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},
 \code{\link[=sframe_choice_set]{sframe_choice_set()}},
 \code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},

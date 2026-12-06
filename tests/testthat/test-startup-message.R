@@ -19,6 +19,11 @@ test_that("the message names the version, the citation and the site", {
   expect_match(txt, 'citation("surveyframe")', fixed = TRUE)
   expect_match(txt, "https://surveyframe.org/",
                fixed = TRUE)
+  # Where to report a bug: the BugReports field of DESCRIPTION.
+  expect_match(txt, "https://github.com/MohammedAliSharafuddin/surveyframe/issues",
+               fixed = TRUE)
+  expect_identical(utils::packageDescription("surveyframe")$BugReports,
+                   "https://github.com/MohammedAliSharafuddin/surveyframe/issues")
 })
 
 test_that("every function the message names is exported", {

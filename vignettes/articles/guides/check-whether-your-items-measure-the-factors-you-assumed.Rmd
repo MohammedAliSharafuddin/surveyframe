@@ -28,7 +28,7 @@ results <- run_analysis_plan(d$responses, d$instrument)
 | Research question | Method | What the report gives |
 |---|---|---|
 | Is this data suitable for factor analysis? | Factorability checks (KMO and Bartlett's test) | The APA 7 sentence and a table, with a chart where the method has one |
-| How many factors, and which items load where? | Exploratory factor analysis | The APA 7 sentence and a table, with a chart where the method has one |
+| What factor structure do the items form? | Exploratory factor analysis | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as demonstration data.
 

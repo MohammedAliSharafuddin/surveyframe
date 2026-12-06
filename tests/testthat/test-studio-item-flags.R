@@ -29,7 +29,7 @@ test_that("a flagged reliability item is dropped from the scale holding it", {
   p <- surveyframe:::sframe_studio_drop_proposal(x$instrument, x$flags)
   org <- Filter(function(s) s$id == "organisation", p$after$scales)[[1]]
   expect_false("org_4" %in% org$items)
-  expect_match(p$defaults$reason_text, "org_4: alpha if deleted .73 in RQ2, above the scale's .69",
+  expect_match(p$defaults$reason_text, "org_4: alpha if deleted .76 in RQ2, above the scale's .72",
                fixed = TRUE)
   expect_match(p$start_label, "Drop org_4 from organisation", fixed = TRUE)
 })
@@ -69,9 +69,9 @@ test_that("Put back is a second amendment that restores the scale and the item",
                    "1.2.0, 2 amendments")
 
   hist <- surveyframe:::sframe_studio_amendment_history(back)
-  expect_identical(names(hist), c("Date", "Tier", "Reason", "What changed",
+  expect_identical(names(hist), c("Date", "Kind", "Reason", "What changed",
                                   "Deviation report", "Hash before", "Hash after"))
-  expect_identical(hist$Tier, c("Design", "Design"))
+  expect_identical(hist$Kind, c("Design amendment", "Design amendment"))
   expect_match(hist$Reason[2], "^Model respecification: Put org_4 back")
   expect_identical(hist$`Hash before`[2], hist$`Hash after`[1])
   expect_identical(nchar(hist$`Hash after`), c(12L, 12L))

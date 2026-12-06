@@ -7,7 +7,7 @@ description: "These methods test whether 2 categorical answers go together."
 
 These methods test whether 2 categorical answers go together.
 
-**Assumptions.** Use responses from independent respondents. The chi-square test needs expected counts of about 5 or more per cell, Fisher's exact test does not.
+**Assumptions:** use responses from independent respondents. The chi-square test needs expected counts of about 5 or more per cell, Fisher's exact test does not.
 
 In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set 2 single-choice answers, 1 for the rows of the table and 1 for its columns. Declare the hypotheses and the decision rule before collecting responses.
 
@@ -17,7 +17,7 @@ In SurveyStudio, open **Plan** on the Design screen, add a research question and
 
 In the pre-analysis plan:
 
-> **RQ3.** Did in-person and online students rate the lectures differently?
+> **RQ3:** Did in-person and online students rate the lectures differently?
 > **Null hypothesis (H0):** The rating of the lectures does not depend on how the course was taken.
 > **Alternative hypothesis (H1):** The rating of the lectures depends on how the course was taken.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -30,7 +30,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 In the pre-analysis plan:
 
-> **RQ2.** Are format and preference associated?
+> **RQ2:** Are format and preference associated?
 > **Null hypothesis (H0):** Format and preferred session type are independent.
 > **Alternative hypothesis (H1):** Format and preferred session type are associated.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -45,7 +45,7 @@ References: Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
 
 In the pre-analysis plan:
 
-> **RQ3.** Are format and preference associated, on an exact test for the small cell?
+> **RQ3:** Are format and preference associated, on an exact test for the small cell?
 > **Null hypothesis (H0):** Format and preferred session type are independent.
 > **Alternative hypothesis (H1):** Format and preferred session type are associated.
 > **Planned decision rule:** Reject H0 if the exact p < .05, and report Cramer's V.

@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "c4ad310f8d5e965b7b4e4a61de8cc665089b5fb8b17fe82b10a13eecc98c467a",
+    "value": "c63f30fec8d4096ca45aaa87d3e22344d462be460b079724c47cc03fbe6c6742",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -134,7 +134,7 @@
         "column": "recommend",
         "weights": "survey_weight"
       },
-      "objective": "O2",
+      "objective": "O3",
       "hypotheses": {
         "null": "Weighted to the population, region and recommending are independent.",
         "alternative": "Weighted to the population, region and recommending are associated."
@@ -167,16 +167,20 @@
     "objectives": [
       {
         "id": "O1",
-        "text": "Describe the sample and the population across regions."
+        "text": "Compare the sample's regional shares with the population's."
       },
       {
         "id": "O2",
-        "text": "Estimate satisfaction and its link with region for the population."
+        "text": "Estimate satisfaction in the population."
+      },
+      {
+        "id": "O3",
+        "text": "Test whether region is associated with recommending the service, in the population."
       }
     ],
     "sampling": {
       "population": "Adult residents of the 3 regions",
-      "method": "quota",
+      "method": "convenience",
       "planned_n": 120
     }
   }

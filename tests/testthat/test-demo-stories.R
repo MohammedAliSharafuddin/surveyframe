@@ -41,7 +41,7 @@ test_that("every block serves an objective of its study", {
 test_that("the two_group plan shows the author, the purpose and the hypotheses", {
   ins <- sframe_demo("two_group", preview = FALSE)$instrument
   md <- paste(surveyframe:::sframe_plan_md(surveyframe:::sframe_plan_blocks(ins)), collapse = "\n")
-  expect_match(md, "**Authors:** Demo author", fixed = TRUE)
+  expect_match(md, "**Author:** Demo author", fixed = TRUE)
   expect_match(md, "**Population:** Attendees of a hybrid conference", fixed = TRUE)
   expect_match(md, "**Null hypothesis (H0):**", fixed = TRUE)
   expect_false(grepl("commonest comparison", md, fixed = TRUE))

@@ -155,10 +155,30 @@ test_that("the plan dialog sets and clears the objective", {
   ctx$eval("document.getElementById('rq-obj').value = 'O2';")
   ctx$call("saveRQ")
   expect_identical(plan_objective(ctx), "O2")
+  # clearing is a choice: None of the objectives
   ctx$call("openRQModal", "rq1")
-  ctx$eval("document.getElementById('rq-obj').value = '';")
+  ctx$eval("document.getElementById('rq-obj').value = '__none';")
   ctx$call("saveRQ")
   expect_null(plan_objective(ctx))
+})
+
+test_that("a saved plan with no objective opens on None of the objectives", {
+  ctx <- plan_context()
+  builder_open(ctx, study_instrument(two_objectives))
+  ctx$call("openRQModal", "rq1")
+  expect_identical(ctx$get("document.getElementById('rq-obj').value"), "__none")
+})
+
+test_that("a new plan chooses its objective, or None, before it can be saved", {
+  ctx <- plan_context()
+  builder_open(ctx, study_instrument(two_objectives, objective = "O1"))
+  n0 <- ctx$get("S.analysis_plan.length")
+  ctx$eval("openRQModal(); document.getElementById('rq-q').value = 'Do the groups differ?';
+            var t = document.getElementById('rq-test'); t.value = 'chi_square'; onTestChg();")
+  expect_identical(ctx$get("document.getElementById('rq-obj').value"), "")
+  ctx$call("saveRQ")
+  expect_identical(ctx$get("S.analysis_plan.length"), n0)
+  expect_match(builder_toasts(ctx)$msg, "Choose the objective this research question serves", fixed = TRUE, all = FALSE)
 })
 
 test_that("with no study objectives the field is hidden and nothing is written", {

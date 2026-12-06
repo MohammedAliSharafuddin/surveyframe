@@ -18,7 +18,7 @@ tabular record of an instrument, through \code{\link[=sframe_codebook]{sframe_co
 \code{scale_id}, \code{reverse} and \code{required}.
 \item \code{sframe_codebook}: one row per item, the codebook's item table.
 \item \code{sframe_validation}: one row per problem, with \code{check} and \code{problem}.
-\item \code{sframe_analysis_results}: one row per block, with \code{block},
+\item \code{sframe_analysis_results}: one row per research question, with \code{block},
 \code{research_question}, \code{method} and \code{apa}.
 \item \code{sframe_reliability_report}: one row per scale, with \code{scale_id}, \code{label},
 \code{n_items}, \code{n}, \code{alpha} and \code{omega}.

@@ -134,12 +134,11 @@ test_that("the bundled schema describes the RFC 8785 hash and its canonical fiel
   expect_setequal(names(sframe_hash_object(strrep("0", 64))), names(hash$properties))
 })
 
-test_that("the bundled schema declares study$preregistration and its 6 fields", {
+test_that("the bundled schema declares study$preregistration and every field R writes", {
   path <- system.file("schema", "sframe_schema.json", package = "surveyframe")
   skip_if(!nzchar(path), "bundled schema not found")
   pre <- jsonlite::fromJSON(path, simplifyVector = FALSE)$properties$study$properties$preregistration
   expect_identical(pre$type, "object")
   expect_false(pre$additionalProperties)
-  expect_setequal(names(pre$properties), c("exclusion_rules", "stopping_rule", "primary_outcomes",
-                                            "secondary_outcomes", "multiplicity", "contingency"))
+  expect_identical(names(pre$properties), surveyframe:::sframe_preregistration_fields)
 })

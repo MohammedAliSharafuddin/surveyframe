@@ -46,9 +46,9 @@ test_that("launch_studio() refuses demo together with instrument or responses", 
                "demo", class = "sframe_error")
 })
 
-test_that("launch_studio_demo() forwards with the preview screen", {
+test_that("launch_studio_demo() opens first_survey, the beginner's demo, on the preview screen", {
   seen <- capture_studio(launch_studio_demo(launch.browser = FALSE))
-  expect_identical(seen$instrument, sframe_demo("input_types")$instrument)
+  expect_identical(seen$instrument, sframe_demo("first_survey")$instrument)
   expect_identical(seen$screen, "preview")
 })
 
@@ -62,9 +62,9 @@ test_that("launch_dashboard() forwards to the Studio dashboard screen", {
   expect_identical(seen$args$port, 4322)
 })
 
-test_that("launch_dashboard_demo() opens the Studio dashboard with the input_types demo", {
+test_that("launch_dashboard_demo() opens the Studio dashboard with the first_survey demo", {
   seen <- capture_studio(launch_dashboard_demo(launch.browser = FALSE))
-  expect_identical(seen$instrument, sframe_demo("input_types")$instrument)
+  expect_identical(seen$instrument, sframe_demo("first_survey")$instrument)
   expect_identical(seen$screen, "dashboard")
 })
 
@@ -73,4 +73,9 @@ test_that("launch_dashboard() keeps its argument checks", {
   d <- sframe_demo("input_types")
   expect_error(launch_dashboard(d$instrument, responses = 1:3),
                "data.frame", class = "sframe_error")
+})
+
+test_that("launch_builder_demo() stays on input_types, the tour of every question type", {
+  src <- deparse(body(launch_builder_demo))
+  expect_true(any(grepl("demo = \"input_types\"", src, fixed = TRUE)))
 })

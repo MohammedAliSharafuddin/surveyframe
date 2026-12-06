@@ -82,7 +82,7 @@ print.sf_component_list <- function(x, ...) {
 #' [sf_component_list], which prints as a list and is subset with `[` and
 #' `[[`. Given a codebook, the same verbs return the table the codebook
 #' already holds, a plain data frame with one row per item, scale, choice set,
-#' model or plan block.
+#' model or research question.
 #'
 #' | Accessor | On an `sframe` | On an `sframe_codebook` |
 #' | --- | --- | --- |
@@ -93,7 +93,7 @@ print.sf_component_list <- function(x, ...) {
 #' | `sframe_get_branches()` | `sf_component_list` of branching rules | use the instrument |
 #' | `sframe_get_attention_checks()` | `sf_component_list` of checks | use the instrument |
 #' | `sframe_get_models()` | `sf_component_list` of models | data frame of models |
-#' | `sframe_plan()` | list of plan blocks | data frame of plan blocks |
+#' | `sframe_plan()` | list of research questions | data frame of research questions |
 #'
 #' `as.data.frame()` on an instrument gives its items as a table, which is one
 #' part of it. A component list remains a list. For every
@@ -223,16 +223,16 @@ sframe_get_models <- function(x, ...) UseMethod("sframe_get_models")
 
 #' Get the pre-declared analysis plan
 #'
-#' Returns the ordered analysis blocks attached to an instrument or codebook.
+#' Returns the ordered research questions attached to an instrument or codebook.
 #'
 #' @inheritParams sframe_meta
-#' @return A list of analysis blocks for an instrument or a plan data frame for
+#' @return A list of research questions for an instrument or a plan data frame for
 #'   a codebook.
 #' @seealso [sframe_accessors], [sframe_plan<-]
 #' @examples
 #' plan <- sframe_plan(sframe_demo("two_group")$instrument)
 #' length(plan)
-#' # 1 block, its fields
+#' # 1 research question, its fields
 #' str(plan[[1]], max.level = 1)
 #' @export
 #' @family Plan functions
@@ -289,7 +289,7 @@ sframe_plan.sframe <- function(x, ...) x$analysis_plan %||% list()
 #' assignment into the object's internals.
 #'
 #' @param x An `sframe` object.
-#' @param value A list of analysis blocks.
+#' @param value A list of research questions.
 #'
 #' @return The updated `sframe` object.
 #' @export
@@ -583,12 +583,12 @@ as_sframe.sframe_validation <- function(x, ...) {
 #' `sframe_apa()` returns the APA-formatted sentence a result carries.
 #' `sframe_flagged()` returns the rows a quality report flagged.
 #'
-#' Given analysis results, `sframe_apa()` answers for every block at once, as a
-#' character vector named by block. Given one of the standalone reports that
+#' Given analysis results, `sframe_apa()` answers for every research question at once, as a
+#' character vector named by research question. Given one of the standalone reports that
 #' carry a sentence of their own, an assumption report, a descriptives report,
 #' a missing-data report or a validity report, it returns that single
 #' sentence. A result lacking a sentence gives an empty string, so the shape of
-#' the answer follows the number of blocks asked about.
+#' the answer follows the number of research questions asked about.
 #'
 #' The sentence is plain text. APA 7 asks for italic Latin statistical symbols,
 #' so italicise `t`, `F`, `p`, `r`, `d` and the remaining Latin statistical
@@ -602,8 +602,8 @@ as_sframe.sframe_validation <- function(x, ...) {
 #' duplicates. Read the report itself for which check flagged a row.
 #'
 #'
-#' @return `sframe_apa()` returns a character vector: one element per block, named
-#'   by block, for analysis results, and one element for a single report.
+#' @return `sframe_apa()` returns a character vector: one element per research question, named
+#'   by research question, for analysis results, and one element for a single report.
 #'   `sframe_flagged()` returns an integer vector of row positions, sorted, each
 #'   row once.
 #' @name sframe_report_accessors

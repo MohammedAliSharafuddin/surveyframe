@@ -34,11 +34,11 @@ section_of <- function(doc, heading, level = "h2") {
 }
 
 check_sites <- function(doc) {
-  expect_match(section_of(doc, "Reliability</h2>"), "Scaler, 2002", fixed = TRUE)
+  expect_match(section_of(doc, "Reliability and validity</h2>"), "Scaler, 2002", fixed = TRUE)
   expect_match(section_of(doc, "Codebook</h2>"), "Itemer, 2003", fixed = TRUE)
   expect_match(section_of(doc, "Codebook</h2>"), "Scaler, 2002", fixed = TRUE)
-  # Inside the Analysis Plan section, past the table of contents.
-  rq2 <- section_of(section_of(doc, "Analysis Plan</h2>"), "RQ 2:", "h3")
+  # Inside the Results section, past the table of contents.
+  rq2 <- section_of(section_of(doc, "Results</h2>"), "RQ 2:", "h3")
   expect_match(rq2, "Planner, 2004", fixed = TRUE)
   expect_match(rq2, "Hypo, 2005", fixed = TRUE)
   # Beside the hypotheses: after the H1 line and before the result.
@@ -77,7 +77,7 @@ test_that("the Quarto report cites each source where it is used", {
   d <- sframe_demo("likert_scale")
   out <- tempfile(fileext = ".html")
   res <- suppressMessages(render_report(cite_instrument(), data = d$responses,
-                                        output_file = out, show_code = FALSE, open = FALSE))
+                                        output_file = out, show_code = FALSE, sections = "full", open = FALSE))
   expect_identical(attr(res, "engine"), "quarto")
   doc <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_match(doc, "Whole, 2001", fixed = TRUE)

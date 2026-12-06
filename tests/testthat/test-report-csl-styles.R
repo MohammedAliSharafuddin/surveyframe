@@ -98,8 +98,10 @@ test_that("each style renders 1 reference through Quarto", {
       include_reliability = FALSE, include_models = FALSE))
     expect_identical(attr(res, "engine"), "quarto", info = nm)
     doc <- paste(readLines(out, warn = FALSE), collapse = "\n")
+    # The instrument's reference, and surveyframe and R, which every report
+    # cites for the software that produced it.
     entries <- regmatches(doc, gregexpr("class=\"csl-entry\"", doc, fixed = TRUE))[[1]]
-    expect_length(entries, 1)
+    expect_length(entries, 3)
     # Chicago and MLA title-case the title.
     expect_match(doc, "Coefficient alpha", ignore.case = TRUE, info = nm)
   }

@@ -293,7 +293,7 @@ test_that("render_report groups a scale's Likert items into one chart, not one p
   on.exit(options(old_opt), add = TRUE)
   out <- tempfile(fileext = ".html")
   on.exit(unlink(out), add = TRUE)
-  render_report(instr, dat, output_file = out)
+  render_report(sections = "full", instr, dat, output_file = out)
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # Item labels legitimately appear elsewhere (the codebook's Survey items
   # table lists every item regardless of charting), so scope the check to
@@ -399,7 +399,7 @@ test_that("render_report accepts plot_palette and renders with the print theme",
   out <- tempfile(fileext = ".html")
   old <- options(surveyframe.use_quarto = FALSE)
   on.exit({options(old); unlink(out)}, add = TRUE)
-  render_report(demo$instrument, demo$responses, output_file = out,
+  render_report(sections = "full", demo$instrument, demo$responses, output_file = out,
                 plot_palette = "print")
   expect_true(file.exists(out))
   expect_true(grepl("<img", paste(readLines(out, warn = FALSE), collapse = "")))
@@ -413,7 +413,7 @@ test_that("render_report embeds regression diagnostic panels beside the main cha
   on.exit(options(old_opt), add = TRUE)
   out <- tempfile(fileext = ".html")
   on.exit(unlink(out), add = TRUE)
-  render_report(demo$instrument, demo$responses, output_file = out)
+  render_report(sections = "full", demo$instrument, demo$responses, output_file = out)
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   n_images <- lengths(regmatches(html, gregexpr("data:image/png;base64", html)))
   expect_gt(n_images, 30) # item distributions + family plots + 4 diagnostic panels
@@ -517,7 +517,7 @@ test_that("repeated_anova computes a real F/p table instead of only fit_summary 
   skip_if(length(ra) == 0, "demo plan has no repeated_anova block")
   r <- ra[[1]]
   expect_s3_class(r$table, "data.frame")
-  expect_true(all(c("df1", "df2", "Estimate", "p") %in% colnames(r$table)))
+  expect_true(all(c("df1", "df2", "F", "p") %in% colnames(r$table)))
   expect_match(r$apa, "^F\\(")
 })
 
@@ -533,11 +533,11 @@ test_that("friedman, partial_correlation, and mediation tables are populated", {
 
   fr <- by_test("friedman")
   skip_if(length(fr) == 0, "demo plan has no friedman block")
-  expect_true("Kendall's W" %in% colnames(fr[[1]]$table))
+  expect_true("W" %in% colnames(fr[[1]]$table))
 
   pc <- by_test("partial_correlation")
   skip_if(length(pc) == 0, "demo plan has no partial_correlation block")
-  expect_true(all(c("Estimate", "Controls") %in% colnames(pc[[1]]$table)))
+  expect_true(all(c("r", "Controls") %in% colnames(pc[[1]]$table)))
 
   med <- by_test("mediation")
   skip_if(length(med) == 0, "demo plan has no mediation block")
@@ -552,10 +552,13 @@ test_that("friedman, partial_correlation, and mediation tables are populated", {
   expect_true(any(grepl("Direct", effects, fixed = TRUE)))
   expect_true(any(grepl("Indirect", effects, fixed = TRUE)))
   expect_true(any(grepl("Total", effects, fixed = TRUE)))
-  # the variables are named, so the label is more than a Greek letter
+  # the variables are named, so the label is more than a Greek letter. They
+  # are named by their labels in the instrument since 0.4.3, as the
+  # coefficient tables name them, where they used to print the ids.
   vars <- med[[1]]$vars
+  lk <- sframe_label_lookup(demo$instrument)
   expect_true(all(vapply(vars, function(v) {
-    any(grepl(v, effects, fixed = TRUE))
+    any(grepl(lk[[v]] %||% v, effects, fixed = TRUE))
   }, logical(1))))
 })
 

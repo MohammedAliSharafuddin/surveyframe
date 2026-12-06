@@ -4,8 +4,8 @@
 \alias{sframe_report_accessors}
 \title{Read the reportable parts of an analysis or quality result}
 \value{
-\code{sframe_apa()} returns a character vector: one element per block, named
-by block, for analysis results, and one element for a single report.
+\code{sframe_apa()} returns a character vector: one element per research question, named
+by research question, for analysis results, and one element for a single report.
 \code{sframe_flagged()} returns an integer vector of row positions, sorted, each
 row once.
 }
@@ -14,12 +14,12 @@ row once.
 \code{sframe_flagged()} returns the rows a quality report flagged.
 }
 \details{
-Given analysis results, \code{sframe_apa()} answers for every block at once, as a
-character vector named by block. Given one of the standalone reports that
+Given analysis results, \code{sframe_apa()} answers for every research question at once, as a
+character vector named by research question. Given one of the standalone reports that
 carry a sentence of their own, an assumption report, a descriptives report,
 a missing-data report or a validity report, it returns that single
 sentence. A result lacking a sentence gives an empty string, so the shape of
-the answer follows the number of blocks asked about.
+the answer follows the number of research questions asked about.
 
 The sentence is plain text. APA 7 asks for italic Latin statistical symbols,
 so italicise \code{t}, \code{F}, \code{p}, \code{r}, \code{d} and the remaining Latin statistical

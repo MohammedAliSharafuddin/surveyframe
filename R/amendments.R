@@ -29,6 +29,20 @@ sframe_amendment_reason_codes <- c(
 
 sframe_amendment_tiers <- c("pipeline", "design")
 
+# The words a reader sees for each reason and each tier, the same in
+# SurveyStudio, the reports, the plan and the web verifier. The codes stay
+# as they are in the file.
+sframe_amendment_reason_labels <- c(
+  data_correction = "Data correction", bot_removal = "Bot or fraud removal",
+  model_respecification = "Model respecification",
+  instrument_revision = "Questionnaire change", other = "Other")
+sframe_amendment_tier_labels <- c(pipeline = "Correction", design = "Design amendment")
+sframe_amendment_tier_label <- function(tier) {
+  tier <- as.character(tier)
+  ifelse(tier %in% names(sframe_amendment_tier_labels),
+         unname(sframe_amendment_tier_labels[tier]), tier)
+}
+
 # reason_code -> default tier. data_correction/bot_removal are ordinary
 # pipeline hygiene; model_respecification is design-level by construction;
 # instrument_revision and other default to design-level too, since a
@@ -310,7 +324,7 @@ sframe_suggest_version <- function(version, tier = c("design", "pipeline")) {
                   "so the minor number moves.")
   } else {
     n <- c(n[1], n[2], n[3] + 1L)
-    why <- paste0("A pipeline amendment corrects data or wording, so the ",
+    why <- paste0("A correction fixes data or wording, so the ",
                   "patch number moves.")
   }
   list(version = paste(n, collapse = "."), reason = why)
@@ -418,9 +432,9 @@ sframe_amendment_preview <- function(previous, instrument) {
   )
 }
 
-#' Record a disclosed amendment to an instrument
+#' Record an amendment to an instrument
 #'
-#' Appends a structured, disclosed-revision entry to an instrument's
+#' Appends a structured entry to an instrument's
 #' amendment log, comparing `previous` against `instrument` to record what
 #' changed and why: a data-entry correction, bot-response removal or a
 #' documented model respecification. The record is kept inside the file,
@@ -434,18 +448,19 @@ sframe_amendment_preview <- function(previous, instrument) {
 #' who rewrites both a file and its log, and recomputes the hashes, is not
 #' detected, and nothing here establishes who made a change or when.
 #'
-#' Amendments come in 2 tiers. A `"pipeline"` amendment (data corrections,
-#' bot removal) needs only a reason. A `"design"` amendment also requires a
+#' Amendments are of 2 kinds. A correction (`tier = "pipeline"`: data
+#' corrections, bot removal) needs only a reason. A design amendment
+#' (`tier = "design"`) also requires a
 #' `deviation_report` describing what changed in the research question,
-#' method or model, and why. The tier follows the change itself: an amendment
+#' method or model, and why. The kind follows the change itself: an amendment
 #' that changes the analysis plan, a model, a conjoint design or how a scale
 #' is scored (its items, reverse keys, weights, method or minimum answered)
-#' is always design tier, whatever `reason_code` or `tier` says. So is a
+#' is always a design amendment, whatever `reason_code` or `tier` says. So is a
 #' change to an item's own `reverse` or `scale_id`, to the choice codes of an
 #' item a scale scores, or to what an attention check tests and its pass
 #' values, since each moves scale scores or who is flagged. `second_signoff` is
 #' optional. When omitted, the entry records `signoff = "none"`, so the
-#' absence of a named reviewer is visible. The tier, report and signoff are
+#' absence of a named reviewer is visible. The kind, report and signoff are
 #' what the author records. None of them is independent approval.
 #'
 #' `previous_hash` and `new_hash` on each entry are a content fingerprint: a
@@ -471,7 +486,7 @@ sframe_amendment_preview <- function(previous, instrument) {
 #' The welcome, consent and thank-you wording lives in `render`, and both
 #' hashes cover `render`, so editing that wording changes the instrument as
 #' much as editing an item does. On a published instrument, record it as a
-#' pipeline-tier amendment with `reason_code = "other"` and a `reason_text`
+#' correction (`tier = "pipeline"`) with `reason_code = "other"` and a `reason_text`
 #' saying what was reworded, then write the file with [write_sframe()]. This
 #' is the intended path for a host that lets researchers edit these screens.
 #' A file whose JSON is edited directly fails [read_sframe()]'s hash check.
@@ -584,8 +599,8 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
   if (length(design_changes) > 0) {
     if (tier_requested && identical(tier, "pipeline")) {
       rlang::abort(
-        sprintf(paste0("This amendment changes %s, which makes it a design-tier ",
-                       "amendment. It cannot be recorded as \"pipeline\"."),
+        sprintf(paste0("This amendment changes %s, which makes it a design ",
+                       "amendment. It cannot be recorded as a correction (tier = \"pipeline\")."),
                 paste(design_changes, collapse = " and ")),
         class = c("sframe_validation_error", "sframe_error"))
     }
@@ -596,10 +611,10 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
       (is.null(deviation_report) || !nzchar(trimws(deviation_report)))) {
     rlang::abort(
       paste0(
-        "A \"design\"-tier amendment requires `deviation_report`: describe ",
-        "what changed in the research question, method, or model, and why. ",
-        "Pipeline-tier amendments (data_correction, bot_removal) do not ",
-        "need one."
+        "A design amendment (tier = \"design\") needs `deviation_report`: ",
+        "describe what changed in the research question, method or model, ",
+        "and why. A correction (tier = \"pipeline\"), such as a ",
+        "data_correction or bot_removal, does not need one."
       ),
       class = c("sframe_validation_error", "sframe_error")
     )
@@ -697,7 +712,7 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
 
 #' Read an instrument's amendment log
 #'
-#' Returns the disclosed-amendment history recorded by [amend_sframe()] as a
+#' Returns the amendment history recorded by [amend_sframe()] as a
 #' data frame, one row per amendment in the order they were recorded.
 #'
 #' @param instrument An `sframe` object.
@@ -759,14 +774,12 @@ sframe_get_amendments <- function(instrument) {
 sframe_report_amendments <- function(instrument) {
   log <- sframe_get_amendments(instrument)
   if (nrow(log) == 0) return(NULL)
-  labels <- c(data_correction = "Data correction", bot_removal = "Bot removal",
-              model_respecification = "Model respecification",
-              instrument_revision = "Instrument revision", other = "Other")
+  labels <- sframe_amendment_reason_labels
   code <- ifelse(log$reason_code %in% names(labels), labels[log$reason_code], log$reason_code)
   blank <- function(x) ifelse(is.na(x), "", x)
   data.frame(
     Date = substr(log$timestamp, 1, 10),
-    Tier = log$tier,
+    Kind = sframe_amendment_tier_label(log$tier),
     Reason = paste0(code, ": ", log$reason_text),
     `What changed` = log$changed_fields,
     `Deviation report` = blank(log$deviation_report),

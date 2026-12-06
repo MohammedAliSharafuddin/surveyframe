@@ -29,28 +29,33 @@ teaches, its size, its files and the commands to try next. The parts are
 The codebook carries variable and value labels, so the data means
 something outside R. The results table is what surveyframe reports for
 this demo, which is the reference to compare against when you run the
-same data through another package. The 2 reference datasets omit
+same data through another package. The 3 reference datasets omit
 codebook or results table, so those 2 paths are \code{NA}.
 }
 \description{
 One of the 25 demos in the teaching library: 19 analysis examples, 3
-presentation examples and 3 provenance examples. Or 1 of the 2 reference
-datasets: \code{"tourism_services"}, a realistic multi-scale instrument, and
+presentation examples and 3 provenance examples. Or 1 of the 3 reference
+datasets: \code{"tourism_services"}, a realistic multi-scale instrument,
 \code{"input_types"}, which uses every input type SurveyBuilder and
-SurveyStudio support in a single instrument.
+SurveyStudio support in a single instrument, and \code{"collected_elsewhere"},
+which reads 2,800 published responses from \code{psych::bfi}.
 }
 \section{How the demos may be used}{
 
-The demos' responses are simulated. Each
-respondent id starts with \verb{DEMO-}, and a \code{data_status} column says
+The responses of the 25 teaching demos and of \code{"tourism_services"} and
+\code{"input_types"} are simulated. Each respondent id starts with \verb{DEMO-}, and
+a \code{data_status} column says
 "Demonstration data, not collected from participants". Every output made
 from data that carries it says so too: each APA sentence from
 \code{\link[=run_analysis_plan]{run_analysis_plan()}} ends with "(demonstration data)", and a report's
 title, its opening line and each table and figure title carry the same,
-also after the data is copied into another project. Use the demos to
-learn, teach and test a method or an instrument. Presenting their results
-as findings, or editing the data to hide where it came from, is
-fabrication. The stamp makes a copied output visible to a reader.
+also after the data is copied into another project. The demos are made
+for learning, teaching and testing a method or an instrument, and for
+comparing surveyframe with another package on the same data. Their
+results describe simulated respondents, so they are not findings about
+anyone. The stamp keeps that clear to every reader of a copied output.
+\code{"collected_elsewhere"} holds 2,800 published responses from
+\code{psych::bfi}, so its ids, its data and its outputs carry no such stamp.
 }
 
 \examples{

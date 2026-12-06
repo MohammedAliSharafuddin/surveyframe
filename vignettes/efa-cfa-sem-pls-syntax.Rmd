@@ -3,7 +3,7 @@ lang: en-GB
 title: "EFA, CFA, CB-SEM, and PLS-SEM syntax generation"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{EFA, CFA, CB-SEM, and PLS-SEM syntax generation}
+  %\VignetteIndexEntry{09 EFA, CFA, CB-SEM, and PLS-SEM syntax generation}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

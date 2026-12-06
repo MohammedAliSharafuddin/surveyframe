@@ -7,19 +7,19 @@ description: "These methods test whether an outcome differs between 2 or more gr
 
 These methods test whether an outcome differs between 2 or more groups of respondents.
 
-**Assumptions.** Use responses from independent respondents. The t-test and ANOVA assume a roughly normal outcome in each group and similar spread, the rank-based tests do not. ANCOVA adds a straight-line relation with the covariate.
+**Assumptions:** use responses from independent respondents. The t-test and ANOVA assume a roughly normal outcome in each group and similar spread, the rank-based tests do not. ANCOVA adds a straight-line relation with the covariate.
 
 In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set the outcome, a numeric answer, and the grouping variable, a single-choice answer. Two-way ANOVA takes a second grouping variable, and ANCOVA a numeric covariate. Declare the hypotheses and the decision rule before collecting responses.
 
 ## Independent samples t-test
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Independent samples t-test research question, from the `two_group` demo.](../../../docs/methods/t_test_ind.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Independent samples t-test research question, from the `first_survey` demo.](../../../docs/methods/t_test_ind.png){width=90%}
 
 In the pre-analysis plan:
 
-> **RQ1.** Do in-person and online attendees reach a different number of sessions?
-> **Null hypothesis (H0):** Mean sessions attended do not differ between in-person and online attendees.
-> **Alternative hypothesis (H1):** Mean sessions attended differ between in-person and online attendees.
+> **RQ3:** Do first-time and returning attendees differ in age?
+> **Null hypothesis (H0):** Mean age does not differ between first-time and returning attendees.
+> **Alternative hypothesis (H1):** Mean age differs between first-time and returning attendees.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
 
 In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.
@@ -32,7 +32,7 @@ References: Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
 
 In the pre-analysis plan:
 
-> **RQ2.** Do in-person and online attendees differ in sessions attended, without assuming normality?
+> **RQ2:** Do in-person and online attendees differ in sessions attended, without assuming normality?
 > **Null hypothesis (H0):** The distribution of sessions attended is the same for both formats.
 > **Alternative hypothesis (H1):** Sessions attended tend to be higher in one format.
 > **Planned decision rule:** Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval.
@@ -47,7 +47,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ1.** Do the 3 attendee roles differ in sessions attended?
+> **RQ1:** Do the 3 attendee roles differ in sessions attended?
 > **Null hypothesis (H0):** Mean sessions attended are equal across the 3 roles.
 > **Alternative hypothesis (H1):** Mean sessions attended differ for at least 1 role.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -62,7 +62,7 @@ References: Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
 
 In the pre-analysis plan:
 
-> **RQ2.** Do the 3 attendee roles differ in sessions attended according to a Kruskal-Wallis test?
+> **RQ2:** Do the 3 attendee roles differ in sessions attended according to a Kruskal-Wallis test?
 > **Null hypothesis (H0):** Sessions attended have the same distribution across roles.
 > **Alternative hypothesis (H1):** Sessions attended differ in distribution for at least 1 role.
 > **Planned decision rule:** Reject H0 if p < .05 on this rank-based test, and report the effect size with its 95% confidence interval.
@@ -77,7 +77,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ3.** Do role and format both matter?
+> **RQ3:** Do role and format both matter?
 > **Null hypothesis (H0):** Neither role, format nor their interaction affects sessions attended.
 > **Alternative hypothesis (H1):** Role, format or their interaction affects sessions attended.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.
@@ -92,7 +92,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 In the pre-analysis plan:
 
-> **RQ4.** Does the role difference survive adjusting for age?
+> **RQ4:** Does the role difference survive adjusting for age?
 > **Null hypothesis (H0):** Adjusted for age, mean sessions attended are equal across roles.
 > **Alternative hypothesis (H1):** Adjusted for age, mean sessions attended differ for at least 1 role.
 > **Planned decision rule:** Reject H0 if p < .05, and report the effect size with its 95% confidence interval.

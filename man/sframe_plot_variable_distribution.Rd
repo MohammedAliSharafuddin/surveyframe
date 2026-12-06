@@ -4,7 +4,12 @@
 \alias{sframe_plot_variable_distribution}
 \title{Raw-variable distribution panels: histogram, boxplot and Q-Q}
 \usage{
-sframe_plot_variable_distribution(data, variable, palette = c("web", "print"))
+sframe_plot_variable_distribution(
+  data,
+  variable,
+  palette = c("web", "print"),
+  instrument = NULL
+)
 }
 \arguments{
 \item{data}{A data frame of survey responses.}
@@ -13,6 +18,13 @@ sframe_plot_variable_distribution(data, variable, palette = c("web", "print"))
 
 \item{palette}{One of \code{"web"} (brand colours) or \code{"print"} (black, grey and
 white). See \code{\link[=theme_surveyframe]{theme_surveyframe()}}.}
+
+\item{instrument}{Optional \code{sframe} instrument. When given, the titles and
+axes name the variable by its question label (a matrix row reads as its
+question and its row), an answer coded on a choice set is marked with its
+choice labels on the value axis, and a value outside the declared codes
+or limits is treated as missing, as in every analysis. Without it the
+column name is tidied into a title.}
 }
 \value{
 A named list of 3 ggplot2 objects (\code{histogram}, \code{boxplot},
@@ -46,7 +58,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

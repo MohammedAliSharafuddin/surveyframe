@@ -72,11 +72,11 @@ test_that("the page claims nothing that is false under the weakest outcome", {
 
   # Under "unmapped" and under "write refused" nothing was stored, so a claim of
   # recording is false in both. The page must not make it.
-  expect_false(grepl("has been recorded", html, fixed = TRUE))
+  expect_false(grepl("were received and saved", html, fixed = TRUE))
   expect_false(grepl("saved", html, fixed = TRUE))
   # It says what is true of all three: the answers left the browser.
   expect_match(html, "were sent", fixed = TRUE)
-  expect_match(html, "cannot confirm", fixed = TRUE)
+  expect_match(html, "cannot tell whether", fixed = TRUE)
   # And the copy that survives a non-storing outcome stays reachable.
   expect_match(html, "Download my response", fixed = TRUE)
 })

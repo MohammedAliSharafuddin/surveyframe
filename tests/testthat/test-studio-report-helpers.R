@@ -43,8 +43,12 @@ test_that("the declared plan names each method, or says what is missing", {
   ins$analysis_plan[[1]]$test <- NULL
   ins$analysis_plan[[2]]$method <- "made_up_test"
   tbl <- surveyframe:::sframe_studio_declared_plan(ins, c(efa_readiness = "EFA readiness"))
-  expect_identical(names(tbl), c("ID", "Research question", "Method", "Variables",
-                                 "Percentages", "Hypotheses", "Runs"))
+  # No Percentages column when no cross-tab declares any, and each
+  # research question numbered by its place, never by an internal id.
+  expect_identical(names(tbl), c("Research question", "Method", "Variables",
+                                 "Hypotheses", "Runs"))
+  expect_match(tbl$`Research question`[1], "^RQ 1: ")
+  expect_false(any(grepl("_", tbl$Variables, fixed = TRUE)))
   expect_identical(tbl$Method, c("No method declared",
                                  "made_up_test (not a method Studio knows)"))
 
@@ -162,4 +166,13 @@ test_that("the Report screen has no BibTeX box and cites through the shared pick
   expect_match(src, 'id = "rpt_manage_refs", "Manage references"', fixed = TRUE)
   expect_match(src, 'paste0("hypothesis:", hyp)', fixed = TRUE)
   expect_match(src, '"study")', fixed = TRUE)
+})
+
+test_that("the declared plan names a syntax method's model by its label", {
+  # Found on the retaken sem_pls screenshot: Variables read m1, m2 and m3.
+  d <- sframe_demo("sem_pls", preview = FALSE)
+  tbl <- sframe_studio_declared_plan(d$instrument)
+  labels <- vapply(d$instrument$models, function(m) m$label, character(1))
+  expect_true(all(labels %in% tbl$Variables))
+  expect_false(any(c("m1", "m2", "m3") %in% tbl$Variables))
 })

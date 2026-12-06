@@ -88,7 +88,7 @@ test_that("What moves a score or a flag outside the scale is design tier", {
   for (n in names(changes)) {
     expect_error(amend_sframe(scored_instr(), changes[[n]](scored_instr()),
                               "data_correction", "Tidy up", tier = "pipeline"),
-                 "design-tier", class = "sframe_validation_error", label = n)
+                 "makes it a design amendment", class = "sframe_validation_error", label = n)
   }
   p <- sframe_amendment_preview(scored_instr(), changes$item_reverse(scored_instr()))
   expect_true(p$design_forced)

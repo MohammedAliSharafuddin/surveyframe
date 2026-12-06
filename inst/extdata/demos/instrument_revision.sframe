@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "4706c4e7c1be3560bfbad8070eef12e61edbacc5f2cc8d9a61cf50148c379856",
+    "value": "0b6085fbedc74cbec301d148298400a496e63caffd5d0a43f866acb56aa165f6",
     "canonical": "rfc8785"
   },
   "version": "1.1.0",
   "meta": {
     "title": "Event feedback",
     "version": "1.1.0",
-    "description": "A short feedback survey for a one-day professional event, run to describe who attended and to check the quality of the answers before the programme is planned again.",
+    "description": "A short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -29,16 +29,26 @@
       "label": "How old are you?",
       "type": "numeric",
       "required": false,
-      "reverse": false
+      "reverse": false,
+      "slider_min": 18,
+      "slider_max": 99
     },
     {
       "id": "attended_on",
-      "label": "Which day did you attend?",
+      "label": "Which day did you attend? If you came on more than one day, choose the first.",
       "type": "date",
       "required": false,
       "reverse": false,
       "date_min": "2026-06-01",
       "date_max": "2026-06-03"
+    },
+    {
+      "id": "attention",
+      "label": "To show you are reading each question, please choose Agree.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "reverse": false
     },
     {
       "id": "optional_intro",
@@ -70,15 +80,32 @@
       "labels": ["This is my first time", "I have attended before"],
       "allow_other": false,
       "randomise": false
+    },
+    {
+      "id": "agree5",
+      "values": [1, 2, 3, 4, 5],
+      "labels": ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"],
+      "allow_other": false,
+      "randomise": false
     }
   ],
   "scales": [],
   "branching": [],
-  "checks": [],
+  "checks": [
+    {
+      "id": "read_check",
+      "item_id": "attention",
+      "type": "instructional",
+      "pass_values": 4,
+      "fail_action": "flag",
+      "label": "Instructed answer: Agree",
+      "notes": null
+    }
+  ],
   "analysis_plan": [
     {
       "id": "RQ1",
-      "research_question": "Who came to the event?",
+      "research_question": "What share of attendees came for the first time?",
       "family": "descriptive",
       "method": "frequency",
       "roles": {
@@ -102,7 +129,7 @@
       "roles": {
         "variables": "age"
       },
-      "objective": "O1",
+      "objective": "O2",
       "options": [],
       "decision_rule": "",
       "reporting_references": [],
@@ -114,34 +141,43 @@
     },
     {
       "id": "RQ3",
-      "research_question": "How complete is the data?",
-      "family": "data_quality",
-      "method": "missing_data",
+      "research_question": "Do first-time and returning attendees differ in age?",
+      "family": "group_comparison",
+      "method": "t_test_ind",
       "roles": {
-        "variables": [
-          "age",
-          "suggestion"
-        ]
+        "group": "attendee_type",
+        "outcome": "age"
       },
-      "objective": "O2",
-      "decision_rule": "Treat a question with more than 10% missing answers as a problem to report.",
+      "objective": "O3",
+      "hypotheses": {
+        "null": "Mean age does not differ between first-time and returning attendees.",
+        "alternative": "Mean age differs between first-time and returning attendees."
+      },
+      "decision_rule": "Reject H0 if p < .05, and report the effect size with its 95% confidence interval.",
       "options": [],
       "reporting_references": [],
       "status": "draft",
       "requires_data": true,
-      "test": "missing_data",
+      "test": "t_test_ind",
       "interpretation": "",
       "citations": []
     },
     {
       "id": "RQ4",
-      "research_question": "Are there inattentive responses?",
+      "research_question": "Which respondents does the plan exclude, and why?",
       "family": "data_quality",
       "method": "quality",
       "roles": [],
-      "objective": "O2",
-      "decision_rule": "Flag a response as inattentive when it fails the quality checks, and report the count.",
-      "options": [],
+      "options": {
+        "speed_ratio": 0.3333333333333333,
+        "exclude": [
+          "speed",
+          "missing",
+          "duplicate"
+        ]
+      },
+      "objective": "O4",
+      "decision_rule": "Exclude a respondent who took less than a third of the median time, left more than 20% of the questions shown unanswered, or sent an earlier respondent's answers again within an hour (the later copy). A failed attention check is reported and excludes no one on its own.",
       "reporting_references": [],
       "status": "draft",
       "requires_data": true,
@@ -172,27 +208,38 @@
       "author": "M. A. Sharafuddin",
       "deviation_report": "The open question moved from an unbounded prompt to a single-change prompt. No analysis block changed. Responses collected before this amendment remain analysable and are reported separately.",
       "signoff": "none",
-      "previous_hash": "a28fe329dae3d3a50895073c328330b7d13f0e7e9e0b10526b0e80e41709b345",
-      "new_hash": "b152244493cdf956285051db1f1fca130435caac8ec50bc4051873edd5ba88fd",
+      "previous_hash": "a172fbc105984c04fe1377f753f81014846ea50510c9a094303e5731d672e8e0",
+      "new_hash": "5fea70346c0765371ed3e8cd9e3b6aa0eaa8a6edd5d6132813b47e112b73c3ba",
       "changed_fields": ["version", "meta", "items"]
     }
   ],
   "study": {
-    "problem": "The organisers plan next year's programme without knowing who attends or whether feedback forms are completed with care.",
+    "problem": "The organisers plan next year's programme without knowing how many attendees are new, or whether the event draws a younger audience among first-time attendees than among returning ones.",
     "objectives": [
       {
         "id": "O1",
-        "text": "Describe who attended and how old they are."
+        "text": "Describe the share of first-time and returning attendees."
       },
       {
         "id": "O2",
-        "text": "Check how complete and attentive the responses are."
+        "text": "Describe the attendees' ages."
+      },
+      {
+        "id": "O3",
+        "text": "Compare the age of first-time and returning attendees."
+      },
+      {
+        "id": "O4",
+        "text": "Screen the answers for speeding, missing answers and repeated submissions, and set aside those the plan excludes."
       }
     ],
     "sampling": {
-      "population": "Registered attendees of the 2025 event",
+      "population": "Registered attendees of the June 2026 event",
       "method": "census",
       "planned_n": 50
+    },
+    "preregistration": {
+      "exclusion_rules": "Exclude a respondent who took less than a third of the median time, left more than 20% of the questions shown unanswered, or sent an earlier respondent's answers again within an hour (the later copy). A failed attention check is reported and excludes no one on its own."
     }
   }
 }

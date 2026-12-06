@@ -2,7 +2,7 @@
 % Please edit documentation in R/amendments.R
 \name{amend_sframe}
 \alias{amend_sframe}
-\title{Record a disclosed amendment to an instrument}
+\title{Record an amendment to an instrument}
 \usage{
 amend_sframe(
   previous,
@@ -61,7 +61,7 @@ The amended \code{sframe} object, with the new entry appended to its
 amendment log. Call \code{\link[=write_sframe]{write_sframe()}} to persist it.
 }
 \description{
-Appends a structured, disclosed-revision entry to an instrument's
+Appends a structured entry to an instrument's
 amendment log, comparing \code{previous} against \code{instrument} to record what
 changed and why: a data-entry correction, bot-response removal or a
 documented model respecification. The record is kept inside the file,
@@ -76,18 +76,19 @@ recomputed. These checks are local and the hashes are unsigned: someone
 who rewrites both a file and its log, and recomputes the hashes, is not
 detected, and nothing here establishes who made a change or when.
 
-Amendments come in 2 tiers. A \code{"pipeline"} amendment (data corrections,
-bot removal) needs only a reason. A \code{"design"} amendment also requires a
+Amendments are of 2 kinds. A correction (\code{tier = "pipeline"}: data
+corrections, bot removal) needs only a reason. A design amendment
+(\code{tier = "design"}) also requires a
 \code{deviation_report} describing what changed in the research question,
-method or model, and why. The tier follows the change itself: an amendment
+method or model, and why. The kind follows the change itself: an amendment
 that changes the analysis plan, a model, a conjoint design or how a scale
 is scored (its items, reverse keys, weights, method or minimum answered)
-is always design tier, whatever \code{reason_code} or \code{tier} says. So is a
+is always a design amendment, whatever \code{reason_code} or \code{tier} says. So is a
 change to an item's own \code{reverse} or \code{scale_id}, to the choice codes of an
 item a scale scores, or to what an attention check tests and its pass
 values, since each moves scale scores or who is flagged. \code{second_signoff} is
 optional. When omitted, the entry records \code{signoff = "none"}, so the
-absence of a named reviewer is visible. The tier, report and signoff are
+absence of a named reviewer is visible. The kind, report and signoff are
 what the author records. None of them is independent approval.
 
 \code{previous_hash} and \code{new_hash} on each entry are a content fingerprint: a
@@ -114,7 +115,7 @@ asked for. See the Revisions section of \code{\link[=write_sframe]{write_sframe(
 The welcome, consent and thank-you wording lives in \code{render}, and both
 hashes cover \code{render}, so editing that wording changes the instrument as
 much as editing an item does. On a published instrument, record it as a
-pipeline-tier amendment with \code{reason_code = "other"} and a \code{reason_text}
+correction (\code{tier = "pipeline"}) with \code{reason_code = "other"} and a \code{reason_text}
 saying what was reworded, then write the file with \code{\link[=write_sframe]{write_sframe()}}. This
 is the intended path for a host that lets researchers edit these screens.
 A file whose JSON is edited directly fails \code{\link[=read_sframe]{read_sframe()}}'s hash check.

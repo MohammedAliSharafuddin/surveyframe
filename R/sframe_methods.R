@@ -2,7 +2,7 @@
 # S3 methods for the sframe class.
 
 # The status print(), format() and summary() show, from validate_sframe()
-# run on the object as Studio's Open Instrument does, never the stored
+# run on the object as Studio's Open Questionnaire does, never the stored
 # meta$validated, which is a cache that a later edit can leave stale. short
 # = TRUE drops the pointer to the problem list, for format().
 sframe_status_text <- function(x, short = FALSE) {

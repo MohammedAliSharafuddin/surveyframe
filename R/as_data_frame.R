@@ -33,6 +33,9 @@ sframe_items_table <- function(instrument) {
       h <- i$help
       if (is.null(h) || !length(h) || is.na(h[1])) "" else as.character(h[1])
     }, character(1)),
+    # The lowest and highest accepted answer of a numeric or slider
+    # question, as words ("18 to 99"), "" when it declares none.
+    accepted_range = vapply(instrument$items, sframe_item_range_text, character(1)),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
@@ -138,7 +141,7 @@ sframe_models_table <- function(instrument) {
 #'   `scale_id`, `reverse` and `required`.
 #' * `sframe_codebook`: one row per item, the codebook's item table.
 #' * `sframe_validation`: one row per problem, with `check` and `problem`.
-#' * `sframe_analysis_results`: one row per block, with `block`,
+#' * `sframe_analysis_results`: one row per research question, with `block`,
 #'   `research_question`, `method` and `apa`.
 #' * `sframe_reliability_report`: one row per scale, with `scale_id`, `label`,
 #'   `n_items`, `n`, `alpha` and `omega`.
@@ -506,11 +509,11 @@ as.data.frame.sframe_sensitivity <- function(x, row.names = NULL,
 
 #' Summarise analysis-plan results as a data frame
 #'
-#' Returns one row per analysis block, including its research question, method,
+#' Returns one row per research question, including its wording, method,
 #' APA summary and any error.
 #'
 #' @inheritParams as.data.frame.sframe
-#' @return A data frame with one row per analysis block.
+#' @return A data frame with one row per research question.
 #' @seealso [sframe_as_data_frame], [run_analysis_plan()]
 #' @exportS3Method as.data.frame sframe_analysis_results
 #' @family Inspect functions
@@ -530,7 +533,7 @@ as.data.frame.sframe_analysis_results <- function(x, row.names = NULL,
     block_id          = names(x) %||% rep("", length(x)),
     research_question = chr("research_question"),
     test              = chr("test"),
-    apa               = chr("apa"),
+    apa               = sframe_apa_plain(chr("apa")),
     error             = chr("error"),
     stringsAsFactors  = FALSE,
     row.names = row.names

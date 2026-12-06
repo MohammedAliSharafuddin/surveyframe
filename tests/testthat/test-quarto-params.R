@@ -90,3 +90,14 @@ test_that("The existing reasons for no seed still hold", {
                        include_analysis = TRUE),
     "not applicable, no analysis plan run")
 })
+
+test_that("the plan template declares every parameter the report template does", {
+  # render_report() passes the same parameters whichever template it uses,
+  # and Quarto stops on one a template does not declare: descriptives_scope,
+  # added for the report in December 2026, made every Quarto plan fall back
+  # to the plain version (HTML) or fail (Word, OpenDocument, PDF).
+  skip_if_not_installed("rmarkdown")
+  declared <- function(f) names(rmarkdown::yaml_front_matter(
+    system.file("templates", f, package = "surveyframe"))$params)
+  expect_setequal(declared("plan.qmd"), declared("report.qmd"))
+})

@@ -12,7 +12,7 @@ A demo is shown with the standard demo branding, as
 \code{sframe_demo(name, branded = TRUE)} applies it.}
 
 \item{where}{One of \code{"browser"}, a standalone HTML page written by
-\code{\link[=export_survey]{export_survey()}}, or \code{"studio"}, the preview screen of
+\code{\link[=export_survey]{export_survey()}}, or \code{"studio"}, Design in Try it in
 \code{\link[=launch_studio]{launch_studio()}}.}
 
 \item{open}{Logical. Whether to open the browser. Defaults to
@@ -24,7 +24,8 @@ For \code{"browser"}, the path of the HTML page, invisibly. For
 }
 \description{
 Opens an instrument as a respondent would meet it, either as a standalone
-page in the browser or on SurveyStudio's preview screen. The preview has
+page in the browser or in SurveyStudio's Design, with its canvas in Try it.
+The preview has
 its collector removed, so trying it is safe: no answer is sent anywhere.
 }
 \examples{

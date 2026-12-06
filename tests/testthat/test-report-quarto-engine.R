@@ -25,8 +25,7 @@ test_that("the built-in report carries the Install Quarto banner", {
 })
 
 test_that("the Quarto template carries the sections only the built-in engine had", {
-  qmd <- paste(readLines(system.file("templates", "report.qmd", package = "surveyframe")),
-               collapse = "\n")
+  qmd <- report_template_text()
   expect_match(qmd, "caption = \"Quality summary\"", fixed = TRUE)
   expect_match(qmd, "caption = \"Respondent-wise missingness\"", fixed = TRUE)
   expect_match(qmd, "content$quality_note", fixed = TRUE)
@@ -41,7 +40,7 @@ test_that("the Quarto report has the quality table, respondent missingness and i
   on.exit(options(old), add = TRUE)
   d <- demo_with_data()
   out <- tempfile(fileext = ".html")
-  res <- suppressMessages(render_report(d$instrument, data = d$data, output_file = out,
+  res <- suppressMessages(render_report(sections = "full", d$instrument, data = d$data, output_file = out,
                                         include_analysis = FALSE, open = FALSE))
   expect_identical(attr(res, "engine"), "quarto")
   found <- surveyframe:::sframe_quarto_find()

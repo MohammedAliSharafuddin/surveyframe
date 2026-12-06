@@ -1,6 +1,6 @@
 # tests/testthat/test-studio-schema-status.R
 #
-# Open Instrument's status comes from validate_sframe() run on the open
+# Open Questionnaire's status comes from validate_sframe() run on the open
 # instrument, never from the stored meta$validated, which is a cache only
 # The valid two_group demo showed "Draft"
 # and "Status: fix in Design" with no reason given. studio_schema_status() is

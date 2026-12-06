@@ -1,7 +1,7 @@
 # tests/testthat/test-sframe-print-status.R
 #
 # print(), format() and summary() of an sframe give the status from
-# validate_sframe() run on the object, as Studio's Open Instrument does
+# validate_sframe() run on the object, as Studio's Open Questionnaire does
 # (studio_schema_status()), never from the stored
 # meta$validated, which is a cache only. Counts are in words, "1 block" and
 # "2 blocks" in print() and summary(), "1 analysis block" in format(), never

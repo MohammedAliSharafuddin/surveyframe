@@ -56,8 +56,10 @@
 #'   before renormalisation.
 #' @param alternatives Optional labels for the rows of `x`.
 #' @param criteria Optional labels for the columns of `x`.
-#' @param ... Passed to the underlying method, for example `v` for VIKOR or
-#'   `lambda` for WASPAS.
+#' @param ... Passed to the underlying method, for example `v` for VIKOR,
+#'   `lambda` for WASPAS, or `discordance_scale` and `scale_extent` for
+#'   ELECTRE (see the ELECTRE discordance section of
+#'   [sframe_decision_options()]).
 #'
 #' @return An object of class `sframe_sensitivity`, a list with `$table` (one
 #'   row per criterion and direction, carrying `criterion`, `direction`,
@@ -296,6 +298,10 @@ sframe_attach_sensitivity <- function(result, data, roles, options,
     if (!is.null(options$discordance_threshold)) {
       extra$discordance_threshold <- options$discordance_threshold
     }
+    rule <- sframe_electre_scale(options, resolved, instrument)
+    if (!is.null(rule$error)) return(failed(rule$error))
+    extra$discordance_scale <- rule$scale
+    extra$scale_extent <- rule$extent
   }
 
   sa <- tryCatch(

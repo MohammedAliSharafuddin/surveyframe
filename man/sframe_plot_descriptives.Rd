@@ -24,11 +24,11 @@ enough data to draw.
 One violin per variable in an \code{\link[=sframe_descriptives_results]{sframe_descriptives_results()}} table, built from
 the underlying response data, so the reader sees the shape that the
 skewness and kurtosis numbers summarise: asymmetry, multimodality and
-tails. Each
-variable is standardised (z-scored) before plotting so variables on
-different original scales (a 5-point Likert item next to a 0-100 slider)
-share one comparable y-axis. Standardising is a linear transform and does
-not change skewness. Each variable's axis label gives its skewness.
+tails. When the variables sit on different original scales (a 5-point
+Likert item next to a 0-100 slider), each is standardised (z-scored) so
+they share one comparable y-axis. A single variable, or several on the same
+scale, is plotted in its own units. Standardising is a linear transform and
+does not change skewness. Each variable's axis label gives its skewness.
 Grouped \code{sframe_descriptives_results()}
 output (one row per variable per \code{split_by} group) is faceted by group.
 }
@@ -54,7 +54,9 @@ Other Chart functions:
 \code{\link[=sframe_plot_dematel_influence]{sframe_plot_dematel_influence()}},
 \code{\link[=sframe_plot_efa_loadings]{sframe_plot_efa_loadings()}},
 \code{\link[=sframe_plot_efa_scree]{sframe_plot_efa_scree()}},
+\code{\link[=sframe_plot_electre_graph]{sframe_plot_electre_graph()}},
 \code{\link[=sframe_plot_group_comparison]{sframe_plot_group_comparison()}},
+\code{\link[=sframe_plot_interaction]{sframe_plot_interaction()}},
 \code{\link[=sframe_plot_likert_matrix]{sframe_plot_likert_matrix()}},
 \code{\link[=sframe_plot_likert_scale]{sframe_plot_likert_scale()}},
 \code{\link[=sframe_plot_missingness]{sframe_plot_missingness()}},

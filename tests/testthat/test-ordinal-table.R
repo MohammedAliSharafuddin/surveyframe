@@ -13,8 +13,8 @@ test_that("slopes have p and an interval, thresholds have no odds ratio", {
   co <- summary(fit)$coefficients
   expect_equal(r$coefficients["x", "p"], 2 * pnorm(-abs(co["x", 1] / co["x", 2])))
   expect_true(all(is.na(r$coefficients[c("low|medium", "medium|high"), "odds_ratio"])))
-  expect_true(all(c("p", "CI low", "CI high") %in% names(r$table)))
+  expect_true(all(c("p", "95% CI LL", "95% CI UL") %in% names(r$table)))
   thr <- r$table[r$table$Term %in% c("low|medium", "medium|high"), ]
-  expect_true(all(thr$`Odds ratio` == ""))
-  expect_true(nzchar(r$table$`Odds ratio`[r$table$Term == "x"]))
+  expect_true(all(thr$OR == ""))
+  expect_true(nzchar(r$table$OR[r$table$Term == "x"]))
 })

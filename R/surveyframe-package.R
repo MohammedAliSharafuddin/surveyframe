@@ -11,57 +11,62 @@
 #'
 #' ## Start here
 #'
-#' [launch_studio()] opens SurveyStudio, where you point and click an
-#' instrument through every stage below. `launch_studio(demo = "first_survey")`
-#' opens it on a whole survey to try. In code, `sframe_demo("first_survey")`
-#' loads the same survey, and [sframe_list_demos()] lists 25 teaching demos,
-#' each one instrument, its responses and the results surveyframe produced.
-#' `vignette("learn-by-example")` teaches from the same library.
+#' [launch_studio()] opens SurveyStudio, which takes a study through 5
+#' stages in the order its left menu lists them: Build, Collect, Analyse,
+#' Report and Record. `launch_studio(demo = "first_survey")` opens it on a
+#' whole survey to try, and in RStudio the Addins menu opens the same
+#' screens. In code, `sframe_demo("first_survey")` loads the same survey,
+#' and [sframe_list_demos()] lists 25 teaching demos.
 #'
-#' The stages follow, in order. Each names where it lives in SurveyStudio or
-#' SurveyBuilder and the function that does it in code.
+#' The functions fall into the 9 groups below, in the order of the stages.
+#' Build holds Design and Plan, Collect holds Preview and Collect, Analyse
+#' holds Responses and Analyse, Report is its own group, and Record holds
+#' References and Amendments. Each group names its SurveyStudio screen and
+#' the functions that do it in code.
 #'
 #' ## Design
 #'
-#' In SurveyBuilder, [launch_builder()], the Build mode. In code,
-#' [sframe_instrument()] and its makers: [sframe_item()],
-#' [sframe_choice_set()], [sframe_scale()], [sframe_branch()] and
-#' [sframe_attention_check()]. [validate_sframe()] checks the instrument and
-#' [write_sframe()] saves it as a `.sframe` file. `validate_sframe()`
-#' returns an `sframe_validation` diagnostic, and [as_sframe()] recovers the
-#' validated instrument.
+#' In SurveyStudio, the Design screen, under Build. In SurveyBuilder,
+#' [launch_builder()], the Build mode. In code, [sframe_instrument()] and its
+#' makers: [sframe_item()], [sframe_choice_set()], [sframe_scale()],
+#' [sframe_branch()] and [sframe_attention_check()]. [validate_sframe()]
+#' checks the questionnaire and [write_sframe()] saves it as a `.sframe`
+#' file. `validate_sframe()` returns an `sframe_validation` diagnostic, and
+#' [as_sframe()] recovers the validated instrument.
 #'
 #' ## Plan
 #'
-#' In SurveyBuilder, the Plan mode. In code, `sframe_plan(x) <- plan`,
-#' read back with [sframe_plan()]. [sframe_sample_size_plan()] says how many
-#' responses the plan needs.
+#' In SurveyStudio, Plan, under Build. In SurveyBuilder, the Plan mode. In
+#' code, `sframe_plan(x) <- plan`, read back with [sframe_plan()].
+#' [sframe_sample_size_plan()] says how many responses the plan needs.
 #'
 #' ## Preview
 #'
-#' In SurveyStudio, the Preview screen. In code, [preview_survey()], which
-#' collects nothing, or [run_survey()] for a local Shiny survey.
+#' In SurveyStudio, Try it on the Design screen. In code, [preview_survey()],
+#' which collects nothing, or [run_survey()] for a local Shiny survey.
 #'
 #' ## Collect
 #'
-#' In SurveyBuilder, Export survey. In code, [export_survey()] writes a
-#' standalone page, optionally saving answers to a Google Sheet through
-#' [export_google_sheet()]. [sframe_survey_ui()] and
-#' [sframe_survey_server()] put the survey inside your own Shiny app.
+#' In SurveyStudio, the Collect screen. In SurveyBuilder, Export survey. In
+#' code, [export_survey()] writes a standalone page, optionally saving
+#' answers to a Google Sheet through [export_google_sheet()].
+#' [sframe_survey_ui()] and [sframe_survey_server()] put the survey inside
+#' your own Shiny app.
 #'
 #' ## Responses
 #'
-#' In SurveyStudio, the Responses and Quality screens. In code,
-#' [read_responses()] or [read_sheet_responses()], then
+#' In SurveyStudio, the Responses and Quality screens, under Analyse. In
+#' code, [read_responses()] or [read_sheet_responses()], then
 #' [sframe_quality_results()]. [export_responses()] writes them with labels
 #' for SPSS or Stata.
 #'
 #' ## Analyse
 #'
-#' In SurveyStudio, the Explore, Reliability and Analyse screens. In
-#' code, [score_scales()] and [run_analysis_plan()], which runs every block of
-#' the plan, decision-analysis blocks included. The `_results` functions,
-#' such as [sframe_reliability_results()], run one analysis on its own.
+#' In SurveyStudio, the Explore, Reliability and validity, and Analyse
+#' screens. In code, [score_scales()] and [run_analysis_plan()], which runs
+#' every research question of the plan, decision analyses included. The
+#' `_results` functions, such as [sframe_reliability_results()], run one
+#' analysis on its own.
 #'
 #' ## Report
 #'
@@ -70,13 +75,14 @@
 #'
 #' ## References
 #'
-#' In SurveyStudio, the References screen. In code, [sframe_reference()] and
-#' [sframe_add_references()]. The report lists each work once, at the end.
+#' In SurveyStudio, the References screen, under Record. In code,
+#' [sframe_reference()] and [sframe_add_references()]. The report lists each
+#' work once, at the end.
 #'
 #' ## Amendments
 #'
-#' In SurveyStudio, the Amendments screen. In code, [amend_sframe()], read
-#' back with [sframe_get_amendments()].
+#' In SurveyStudio, the Amendments screen, under Record. In code,
+#' [amend_sframe()], read back with [sframe_get_amendments()].
 #'
 #' ## The instrument object
 #'

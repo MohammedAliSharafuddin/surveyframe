@@ -11,7 +11,8 @@ run_analysis_plan(
   plots = FALSE,
   plot_palette = c("web", "print"),
   seed = 20260828L,
-  strict = FALSE
+  strict = FALSE,
+  exclusions = TRUE
 )
 }
 \arguments{
@@ -24,9 +25,9 @@ run_analysis_plan(
 the analysis. Defaults to \code{TRUE}.}
 
 \item{plots}{Logical. When \code{TRUE} and ggplot2 is installed, supported
-blocks gain a \verb{$plot} element holding a brand-styled ggplot object:
-bar charts for frequency and chi-square blocks, scatter plots with a
-regression overlay for correlation and linear-regression blocks.
+research questions gain a \verb{$plot} element holding a brand-styled ggplot object:
+bar charts for frequency and chi-square analyses, scatter plots with a
+regression overlay for correlation and linear-regression analyses.
 Defaults to \code{FALSE}.}
 
 \item{plot_palette}{One of \code{"web"} (brand colours, for on-screen use) or
@@ -39,38 +40,48 @@ Defaults to a fixed value so the same instrument and the same data give
 the same answer every time, which is what makes a rendered report usable
 as an audit artefact. Every bootstrap confidence interval in the plan, and
 the parallel analysis behind the EFA family, depend on it. Pass \code{NULL} for
-the unseeded behaviour of releases before 0.4.1. Each block's stream
-starts from this seed and the block's id, so a block gives the same
-interval whatever blocks come before it. The caller's own random
+the unseeded behaviour of releases before 0.4.1. Each research question's stream
+starts from this seed and the research question's id, so a research question gives the same
+interval whatever research questions come before it. The caller's own random
 stream is restored afterwards, so seeding here does not affect anything
 that runs later.}
 
-\item{strict}{Logical. When \code{TRUE}, an error is raised if any block fails
+\item{strict}{Logical. When \code{TRUE}, an error is raised if any research question fails
 or scale scoring fails, listing each failure. When \code{FALSE}, the default,
 failures are kept in the results and counted in their \code{status}.}
+
+\item{exclusions}{Logical. When \code{TRUE}, the default, respondents the plan
+excludes are left out of every research question but the data quality
+check. The plan excludes through its data quality question: the
+\code{exclude} option names the flags that exclude (\code{"speed"},
+\code{"straightline"}, \code{"missing"}, \code{"duplicate"}, \code{"range"}), and an attention check
+excludes when its \code{fail_action} is \code{"exclude"}. See
+\code{\link[=sframe_quality_results]{sframe_quality_results()}}. The excluded rows and their reasons are in
+\code{attr(results, "exclusions")}, and their number in the \code{status}. A plan
+with no exclusion rule leaves everyone in. \code{FALSE} analyses everyone.}
 }
 \value{
 An object of class \code{sframe_analysis_results}, a list with one
-element per analysis block, named by block id. Its \code{status} attribute
+element per research question, named by research question id. Its \code{status} attribute
 holds \code{blocks}, \code{succeeded}, \code{failed}, \code{failed_blocks} and \code{scoring}, the
 outcome of scoring scales before analysis. A normal return can hold
-failed blocks, so check \code{attr(results, "status")$failed} or use
+failed research questions, so check \code{attr(results, "status")$failed} or use
 \code{strict = TRUE}. Each element contains the test result,
 APA string, interpretation prompt and reporting-reference metadata.
-Inferential blocks also carry a \verb{$table} data frame suitable for
+Inferential analyses also carry a \verb{$table} data frame suitable for
 \code{knitr::kable()}. Pass to \code{\link[=render_results]{render_results()}} to generate a formatted
 report.
 }
 \description{
-Executes every analysis block defined in the instrument's \code{analysis_plan}
-slot against the supplied response data. Each block corresponds to one
-research question defined during instrument design in the SurveyBuilder.
+Executes every research question defined in the instrument's \code{analysis_plan}
+slot against the supplied response data, one research question at a time,
+as they were planned in SurveyBuilder or in R.
 Results include APA-formatted statistics, effect sizes, interpretation
 prompts and reporting references.
 }
 \section{Cross-tabulations}{
 
-A \code{crosstab} or \code{chi_square} block's result carries \verb{$totals}, the
+A \code{crosstab} or \code{chi_square} research question's result carries \verb{$totals}, the
 counts with a Total row and column. Set \code{options = list(percent = "row")},
 \code{"column"} or \code{"total"} for \verb{$percent_table}, the percentages over that
 denominator. The Total row of row percentages is the column distribution,
@@ -81,13 +92,44 @@ draws the percentages.
 
 \section{Weights}{
 
-A frequency, descriptives, cross-tabulation or chi-square block may name a
+A frequency, descriptives, cross-tabulation or chi-square analysis may name a
 case-weight column in its \code{weights} role. The researcher sets a design
 weight, so it may be a column that is not an
 item: \code{\link[=validate_sframe]{validate_sframe()}} notes it, and it must then be in the responses,
-read with \code{read_responses(meta_cols = )}. A block whose weight column is
+read with \code{read_responses(meta_cols = )}. A research question whose weight column is
 missing, or holds a negative, non-finite or non-numeric value, fails with
 a message saying so.
+}
+
+\section{Estimators}{
+
+Each result table's note names the estimator behind its figures. In brief:
+\itemize{
+\item Skewness is \eqn{b_1} and kurtosis \eqn{b_2 - 3} (type 3 in e1071),
+which SPSS and jamovi replace with the bias-adjusted \eqn{G_1} and
+\eqn{G_2}. See \code{\link[=sframe_descriptives_results]{sframe_descriptives_results()}}.
+\item An independent t-test is Welch's unless \code{options$var_equal = TRUE}, and
+its d is the mean difference over the pooled standard deviation. A
+paired t-test gives \eqn{d_z}, the mean difference over the standard
+deviation of the differences. Both intervals are percentile bootstraps
+under \code{seed}.
+\item A two-way ANOVA uses Type III sums of squares with sum-to-zero
+contrasts, as \code{car::Anova(type = 3)}, SPSS and jamovi give, so each
+effect is tested after the others. ANCOVA also tests each term after
+all the others. Partial \eqn{\eta^2} is a term's
+sum of squares over itself plus the residual sum of squares.
+\item Mann-Whitney and Wilcoxon signed-rank p values follow R's
+\code{wilcox.test()}: exact with fewer than 50 cases, otherwise the normal
+approximation with continuity correction. R 4.6.0 and later give the
+exact p with tied ranks too, conditional on the ties. Earlier R uses the
+approximation whenever there are ties or zero differences. The result's
+\code{p_method} and \code{p_note} say which was used, so the same data can give a
+slightly different p on an older R.
+\item A chi-square p is asymptotic, or simulated when
+\code{options$simulate_p_value = TRUE} and an expected count is below 5.
+McNemar's test on a 2 by 2 table gives the exact binomial p for fewer
+than 25 discordant pairs, unless a continuity correction is asked for.
+}
 }
 
 \section{How answers are coded}{
@@ -113,6 +155,11 @@ category of its outcome in that order (1 of 0 and 1, the last declared
 code of a choice set). \code{options = list(event = "yes")} names another.
 The result's \verb{$event} and \verb{$reference_level}, and its sentence, name
 both. A multinomial model's reference is the first category.
+\item In a logistic model's table, an odds ratio above 999 prints as ">999"
+and one below 0.001 as "<0.001", since such a value comes from
+separation and its digits carry no meaning. That column is text for
+this reason. The raw values are numbers in the result's
+\verb{$coefficients} (\code{odds_ratio}, \code{or_ci_low} and \code{or_ci_high}).
 }
 }
 
