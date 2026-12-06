@@ -36,3 +36,23 @@ test_that("launch_studio() runs the app object, not the folder", {
   expect_s3_class(seen, "shiny.appobj")
   expect_true("sfstudio" %in% names(shiny::resourcePaths()))
 })
+
+test_that("every shiny function app.R calls bare has a local alias", {
+  # launch_studio() sources app.R under the package namespace, where shiny is
+  # not attached. A bare call to a shiny function with no `name <-
+  # shiny::name` line fails for a user who has not run library(shiny); the
+  # full test suite hid this for actionLink() and 11 others until the
+  # CRAN-mode run of 6 December 2026, because an earlier file attached shiny.
+  src <- sframe_installed_text("shiny", "app.R")
+  pd <- utils::getParseData(parse(text = src, keep.source = TRUE))
+  pd <- pd[pd$terminal, ]
+  pd <- pd[order(pd$line1, pd$col1), ]
+  i <- which(pd$token == "SYMBOL_FUNCTION_CALL")
+  prev <- pd$token[pmax(i - 1L, 1L)]
+  bare <- unique(pd$text[i][!(prev %in% c("'$'", "NS_GET", "NS_GET_INT", "'@'"))])
+  shiny_fns <- intersect(bare, getNamespaceExports("shiny"))
+  aliased <- vapply(shiny_fns, function(fn) {
+    grepl(paste0("(^|\n)", fn, " <- shiny::", fn, "\n"), src)
+  }, logical(1))
+  expect_identical(shiny_fns[!aliased], character(0))
+})

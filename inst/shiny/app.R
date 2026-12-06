@@ -40,6 +40,18 @@ selectizeInput <- shiny::selectizeInput
 updateSelectizeInput <- shiny::updateSelectizeInput
 plotOutput <- shiny::plotOutput
 reactiveVal <- shiny::reactiveVal
+actionLink <- shiny::actionLink
+debounce <- shiny::debounce
+isolate <- shiny::isolate
+modalButton <- shiny::modalButton
+modalDialog <- shiny::modalDialog
+outputOptions <- shiny::outputOptions
+removeModal <- shiny::removeModal
+removeNotification <- shiny::removeNotification
+showModal <- shiny::showModal
+updateActionButton <- shiny::updateActionButton
+updateCheckboxInput <- shiny::updateCheckboxInput
+updateRadioButtons <- shiny::updateRadioButtons
 
 builder_empty_state <- sframe_builder_empty_state
 builder_state_from_instrument <- sframe_builder_state_from_instrument
