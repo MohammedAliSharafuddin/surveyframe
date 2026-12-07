@@ -1,5 +1,5 @@
 # tests/testthat/test-demo-objectives-model-labels.R
-# Items 11 and 12 of the owner's list: sem_pls's moderation question served
+# sem_pls's moderation question served
 # the mediation objective, and the reference datasets' models were labelled
 # with their ids.
 

@@ -1090,8 +1090,7 @@ sframe_short_hash <- function(instrument) {
 
 # The questionnaire's amendments in one sentence, under the short hash at the
 # top of a report, so the standard report, which leaves out Reproducibility,
-# still says the questionnaire changed after it was first saved (owner
-# decision, 2026-12-05). NULL when there are none. `listed` is TRUE when the
+# still says the questionnaire changed after it was first saved. NULL when there are none. `listed` is TRUE when the
 # report's Reproducibility section lists them.
 sframe_report_amendment_sentence <- function(instrument, listed = FALSE) {
   n <- tryCatch(nrow(sframe_get_amendments(instrument)), error = function(e) 0L)
@@ -1772,9 +1771,8 @@ sframe_clean_interpretations <- function(interpretations) {
       # sframe_extract_quotes() attaches $quotes (topic, rank, respondent, quote) to
       # a topic-model result: a second, separate table alongside the main
       # $table rather than a substitute for it, so it renders through the
-      # same generic table builder under its own heading (todo_text_analysis.md's
-      # ground-truth note: mirror the $syntax pattern, don't build a new
-      # render_text_section()).
+      # same generic table builder under its own heading, mirroring the
+      # $syntax pattern instead of a separate render_text_section().
       quotes_html <- if (is.data.frame(result$quotes) && nrow(result$quotes) > 0) {
         .render_report_table(result$quotes, "Representative quotes")
       } else ""
@@ -1931,7 +1929,7 @@ sframe_study_html <- function(instrument, keys = sframe_md_keys(instrument), sam
 # are given, the weighted mean). Items answered with categories or in words
 # have no mean, so they get their own table: their counts and, for
 # categories, the most frequent answer and its share. A row of dashes for
-# them said nothing (owner, 2026-12-03). The group column goes when there is
+# them said nothing. The group column goes when there is
 # no split.
 # The items an attention check reads. Their answers test the respondent, not
 # the topic, so the Data Quality section reports them and the descriptives
@@ -2039,9 +2037,8 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
        note_categorical = cat_note)
 }
 # The estimators behind the shape and interval table, named so a reader can
-# match them against other software (Step 3f).
-# The plain reading comes first, the estimator names after it (owner review
-# S-05, 2026-12-04).
+# match them against other software.
+# The plain reading comes first, the estimator names after it.
 sframe_shape_note <- paste(
   "Skewness and kurtosis are 0 for a normal distribution. SE is the standard",
   "error of the mean, and the confidence interval is the t interval for the",
@@ -2093,7 +2090,7 @@ sframe_descriptives_not_repeated <- function(instrument, reported) {
 # setup printed once at the head of Results. Every result has code.
 # The last line keeps the rows the analyses used, without the respondents
 # the plan's data quality question excludes, so the check code below each
-# result reproduces its numbers (owner review S-06, 2026-12-04).
+# result reproduces its numbers.
 sframe_report_code_setup <- c(
   "library(surveyframe)",
   "instrument <- read_sframe(\"questionnaire.sframe\")",
@@ -2106,8 +2103,7 @@ sframe_report_code_setup <- c(
 
 # Each result's code stands on its own: where `results` comes from, the
 # result's table, the exported function that computes the block where there
-# is one, then code that checks the numbers without surveyframe (owner review
-# S-06, 2026-12-04).
+# is one, then code that checks the numbers without surveyframe.
 sframe_report_result_code <- function(result) {
   id <- as.character(result$block_id %||% "")[1]
   ref <- if (length(id) && !is.na(id) && nzchar(id)) sprintf("results[[\"%s\"]]", id) else "results"
@@ -2772,8 +2768,7 @@ sframe_docx_fit_tables <- function(xml) {
     # The table's own width in twips too: a width of 100% was read against
     # the first section's page by LibreOffice.
     t <- sub("<w:tblW [^>]*/>", sprintf("<w:tblW w:type=\"dxa\" w:w=\"%d\" />", width), t, perl = TRUE)
-    # Table text is 10 point, as APA 7 allows for tables and the owner's
-    # table plan sets (never below 9), so numbers stay on 1 line.
+    # Table text is 10 point, as APA 7 allows for tables (never below 9), so numbers stay on 1 line.
     t <- gsub("<w:r><w:rPr>", paste0("<w:r><w:rPr>", small), t, fixed = TRUE)
     t <- gsub("<w:r>(?!<w:rPr>)", paste0("<w:r><w:rPr>", small, "</w:rPr>"), t, perl = TRUE)
     t

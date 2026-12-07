@@ -1,7 +1,7 @@
 # tests/testthat/test-demo-branding-print.R
 #
 # sframe_demo_branding() printed a raw nested list, which a first-time user
-# read as a failed demo (todo_0.4.3.md, section 2). It now prints each
+# read as a failed demo. It now prints each
 # setting as a respondent meets it, and stays a plain list wherever it
 # becomes an instrument's render block.
 

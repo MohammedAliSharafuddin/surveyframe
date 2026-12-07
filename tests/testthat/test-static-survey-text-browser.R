@@ -1,6 +1,6 @@
 # tests/testthat/test-static-survey-text-browser.R
 #
-# Round 3, Step 3f (text answers, stage 1: collection). Answers typed into
+# Text answers, stage 1: collection. Answers typed into
 # the respondent page export_survey() writes reach the submitted row and
 # the page's CSV download as typed, and read_responses() reads that CSV
 # back unchanged: line breaks, quotes, commas, a leading "=", right-to-left
@@ -112,7 +112,7 @@ test_that("a required text answer of only spaces is refused on the respondent pa
 })
 
 test_that("a paste longer than 50,000 characters is cut at the limit on the page", {
-  # Owner decision 2026-12-04: a Google Sheets cell holds at most 50,000
+  # A Google Sheets cell holds at most 50,000
   # characters, so the page cuts a longer answer where the respondent sees
   # it, not later in the Sheet. The paste goes through Chrome's own text
   # insertion, as a real paste does, since setting .value from script

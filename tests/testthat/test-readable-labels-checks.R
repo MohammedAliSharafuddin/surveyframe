@@ -1,5 +1,5 @@
 # tests/testthat/test-readable-labels-checks.R
-# Items 7 to 9 of the owner's list: a question-length label ran into the
+# A question-length label ran into the
 # words around it in the moderation and mediation tables, a "To check"
 # reason began with the item's id, and the attention-check tables showed
 # the check's id.

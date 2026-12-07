@@ -348,7 +348,7 @@ syntax_cases <- list(
        want = function(r) c(r$chi_sq %||% r$statistic, r$p),
        have = function(g) c(htest_stat(g), htest_p(g))),
   # The generated block ends on a matrix with 1 row per variable and every
-  # column of the table (owner review S-06), so the mean, SD, skewness and
+  # column of the table, so the mean, SD, skewness and
   # CI upper limit are compared, row by row.
   list(m = "descriptives", roles = list(variables = c("score", "after")),
        want = function(r) as.numeric(unlist(r$table[, c("Mean", "SD", "Skewness", "95% CI upper")])),

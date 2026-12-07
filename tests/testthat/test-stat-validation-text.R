@@ -1,4 +1,4 @@
-# Round 3, Step 3e item 5: the 9 text runners on a corpus small enough to
+# The 9 text runners on a corpus small enough to
 # count by hand, against tidytext, quanteda, topicmodels and stm called
 # directly with the same settings. The corpus has a missing and an empty
 # response, a one-word response, upper case, punctuation, a number joined

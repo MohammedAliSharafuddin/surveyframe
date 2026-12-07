@@ -1,5 +1,5 @@
 # Helpers for the statistical validation tests (test-stat-validation-*.R),
-# ported from handback/stat_validation/.
+# ported from the package's statistical validation scripts.
 
 # A dataset from tests/testthat/fixtures/stat_validation/.
 sv_fixture <- function(name) {

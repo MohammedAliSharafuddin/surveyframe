@@ -16,9 +16,9 @@ app_source <- function() {
 test_that("The preview route names a screen Studio has", {
   src <- app_source()
   expect_false(grepl("Build Survey", src, fixed = TRUE))
-  # The Preview screen and its gate became Design's Try it (owner review
-  # S-02, e2ffaf69). The old preview address opens Design in Try it, and the
-  # builder offers Try it only once the survey has questions.
+  # The Preview screen and its gate became Design's Try it. The old preview
+  # address opens Design in Try it, and the builder offers Try it only once
+  # the survey has questions.
   expect_match(src, "if (tab === 'preview') { tab = 'design'; nav = null; studioDesignTry = true; }", fixed = TRUE)
   builder <- sframe_installed_text("inst", "builder", "survey_builder.html")
   expect_match(builder, "var tryIt=centreM==='try'&&(S.items||[]).length>0;", fixed = TRUE)

@@ -1,5 +1,5 @@
 # tests/testthat/test-report-fonts-code.R
-# Items 2 and 6 of the owner's list. Code in a Word or LaTeX report took the
+# Code in a Word or LaTeX report took the
 # body's double spacing (and in Word, Times New Roman), and the LaTeX PDF was
 # set in Latin Modern and the Typst PDF in Libertinus Serif, where APA 7 and
 # the Word and ODT reports use Times.

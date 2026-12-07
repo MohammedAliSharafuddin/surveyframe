@@ -1,4 +1,4 @@
-# Round 3, Step 3f item 4: each value the codebook does not accept, injected
+# Each value the codebook does not accept, injected
 # into a demo's responses, gives every item-level block the same N and the
 # same numbers as removing that value by hand, and the note says how many
 # were set aside.

@@ -46,7 +46,7 @@ Small sample (N = 20): The Wilcoxon signed-rank test suits a sample this size, a
 
 From the `paired` demo, in APA 7 style:
 
-> *V* = 156, *z* = −4.31, *p* \< .001, *r* = −.63, 95% CI \[−.78, −.43\], pseudomedian = −7.50, 95% CI \[−12.00, −4.00\], higher in confidence after (demonstration data)
+> *V* = 156, *z* = −4.31, *p* \< .001, *r* = −.63, 95% CI \[−.78, −.43\], pseudomedian = −7.50, 95% CI \[−12.00, −4.00\], higher in confidence after (*Mdn* = 64.50) than confidence before (*Mdn* = 56.00) (demonstration data)
 
 | Variable | n | Median |
 |---|---|---|
@@ -61,11 +61,11 @@ From the `paired` demo, in APA 7 style:
 
 <h3 data-toc-skip>How do I report the Wilcoxon signed-rank?</h3>
 
-In APA 7 style, for example: *V* = 156, *z* = −4.31, *p* \< .001, *r* = −.63, 95% CI \[−.78, −.43\], pseudomedian = −7.50, 95% CI \[−12.00, −4.00\], higher in confidence after.
+In APA 7 style, for example: *V* = 156, *z* = −4.31, *p* \< .001, *r* = −.63, 95% CI \[−.78, −.43\], pseudomedian = −7.50, 95% CI \[−12.00, −4.00\], higher in confidence after (*Mdn* = 64.50) than confidence before (*Mdn* = 56.00).
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Wilcoxon signed-rank?","acceptedAnswer":{"@type":"Answer","text":"Use the Wilcoxon signed-rank when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank."}},{"@type":"Question","name":"How many respondents does the Wilcoxon signed-rank need?","acceptedAnswer":{"@type":"Answer","text":"36 pairs if the data are normal, up to 40 otherwise (the paired t test's 34, divided by the rank test's efficiency, 0.955 or 0.864). dz = 0.5, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Wilcoxon signed-rank?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: V = 156, z = -4.31, p < .001, r = -.63, 95% CI [-.78, -.43], pseudomedian = -7.50, 95% CI [-12.00, -4.00], higher in confidence after."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Wilcoxon signed-rank?","acceptedAnswer":{"@type":"Answer","text":"Use the Wilcoxon signed-rank when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank."}},{"@type":"Question","name":"How many respondents does the Wilcoxon signed-rank need?","acceptedAnswer":{"@type":"Answer","text":"36 pairs if the data are normal, up to 40 otherwise (the paired t test's 34, divided by the rank test's efficiency, 0.955 or 0.864). dz = 0.5, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Wilcoxon signed-rank?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: V = 156, z = -4.31, p < .001, r = -.63, 95% CI [-.78, -.43], pseudomedian = -7.50, 95% CI [-12.00, -4.00], higher in confidence after (Mdn = 64.50) than confidence before (Mdn = 56.00)."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"Wilcoxon signed-rank","about":"Use the Wilcoxon signed-rank when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

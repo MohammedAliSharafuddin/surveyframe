@@ -1,6 +1,6 @@
 # tests/testthat/test-studio-interpret-cards-browser.R
 #
-# The Interpret tab's cards (owner review, 2026-12-05): each gives the
+# The Interpret tab's cards: each gives the
 # research question, its result and whether an interpretation is written,
 # then the box and how the report reads it side by side, with no click; the
 # table and chart fold under a chevron. Interpretations are saved as typed.
@@ -49,11 +49,11 @@ test_that("each Interpret card shows the result, the box and the report's readin
   expect_identical(js(paste0(card, ".querySelector('.sf-interp-status').innerText.trim()")), "Not written yet")
   expect_null(js(paste0(card, ".querySelector('.sf-interp-action')")))
   # Result lines are set as the HTML report sets them: italic symbols, and d
-  # and r with subscripts, never d_z or r_s (owner decision, 2026-12-05).
+  # and r with subscripts, never d_z or r_s.
   expect_true(wait("document.querySelectorAll('#export_interpretations_ui .sf-interp-result em').length > 0"))
   expect_false(js("/\\b[dr]_[a-z]\\b/.test([].map.call(document.querySelectorAll('#export_interpretations_ui .sf-interp-result'), function(e){return e.innerText;}).join(' '))"))
-  # The box and how the report reads it show without a click (owner review,
-  # 2026-12-05), side by side, the reading empty under its heading.
+  # The box and how the report reads it show without a click,
+  # side by side, the reading empty under its heading.
   pv <- paste0(card, ".querySelector('.sf-interp-write .sfcp-pv')")
   expect_true(wait(paste0("!!", pv, " && ", pv, ".innerText.trim() === 'How it reads in the report'")))
   expect_true(js(paste0("(function(){ var t = ", card, ".querySelector('textarea').getBoundingClientRect(), p = ", pv,
@@ -83,7 +83,7 @@ test_that("each Interpret card shows the result, the box and the report's readin
   expect_identical(js(paste0(card, ".querySelector('.sfcp-tb[data-tool=\"bullets\"]').innerText")), "- List")
 
   # Saved as it is typed: after a reload the box and the reading show the
-  # text, and the other cards stay empty (owner decision, 2026-12-05). The
+  # text, and the other cards stay empty. The
   # store is a temporary folder (helper-interp-store.R).
   js(paste0("(function(){ var t = ", card, ".querySelector('textarea'); t.value = 'Kept after a reload.'; t.dispatchEvent(new Event('input', {bubbles: true})); return true; })()"))
   Sys.sleep(2.5)
@@ -97,7 +97,7 @@ test_that("each Interpret card shows the result, the box and the report's readin
   expect_identical(js("document.querySelectorAll('#export_interpretations_ui .sf-interp-status[data-written=\"true\"]').length"), 1L)
 
   # Clear saved interpretations empties the box and its reading too. The
-  # server empties the box, which the reading missed (owner, 2026-12-05).
+  # server empties the box, which the reading once missed.
   js("document.getElementById('interp_clear').click(); true")
   expect_true(wait("!!document.getElementById('interp_clear_ok')"))
   js("document.getElementById('interp_clear_ok').click(); true")

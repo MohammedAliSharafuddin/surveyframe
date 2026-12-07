@@ -1,7 +1,7 @@
 # APA 7 in the slow tier: the Quarto report's tables and figures, the 2
 # engines printing the same headings, the rules and alignment Chrome draws,
 # and the regression table's columns in Word, OpenDocument and PDF. Ported
-# from section B and C of the owner's 16_apa7.R.
+# from section B and C of the APA 7 benchmark script 16_apa7.R.
 
 apa7_skip_slow <- function() {
   apa7_skip()

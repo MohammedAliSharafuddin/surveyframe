@@ -9,7 +9,7 @@
 # 3. A descriptives block reported a mean and SD for nominal choice codes.
 # 8. A 3-item scale was never checked for straight-lining, and the printed
 #    report gave no way forward.
-# Plus 2 display defects from todo_0.4.3.md: the printed quality report left
+# Plus 2 display defects: the printed quality report left
 # out duplicates.
 
 teaching_instrument <- function(plan = list()) {

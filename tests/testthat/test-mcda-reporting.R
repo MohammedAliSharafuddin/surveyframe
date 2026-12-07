@@ -1,4 +1,4 @@
-# What each MCDA result reports (round 3, Step 3d): named columns with each
+# What each MCDA result reports: named columns with each
 # method's components at full precision, the weights and their source in
 # the table note, consistency for AHP and ANP, DEMATEL's threshold and
 # total-relation matrix, ELECTRE's pairwise table and kernel order, labels

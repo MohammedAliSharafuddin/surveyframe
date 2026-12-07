@@ -1,5 +1,5 @@
 # tests/testthat/test-report-toc-filled.R
-# Item 3 of the owner's list. pandoc left the Word TOC field and the
+# pandoc left the Word TOC field and the
 # OpenDocument index body empty, so the contents opened blank in
 # LibreOffice, Word on the web and Google Docs.
 

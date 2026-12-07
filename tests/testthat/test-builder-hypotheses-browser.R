@@ -178,7 +178,7 @@ test_that("H0 and H1 start in the left column when the method has no options", {
 })
 
 test_that("a plan option whose choices are sentences is not cut off", {
-  # Item 10 of the owner's list: "If the assumption checks fail" sat in a
+  # "If the assumption checks fail" sat in a
   # half-width cell, and its select cut "Report Welch's t-test instead, with
   # the planned test beside it" off at the edge.
   src <- tempfile(fileext = ".sframe")

@@ -1,4 +1,4 @@
-# Round 3, Step 3e item 6: results that must not move when the data are
+# Results that must not move when the data are
 # reordered, the groups swapped, the codes relabelled or a variable
 # rescaled, and results that must move in a known way.
 

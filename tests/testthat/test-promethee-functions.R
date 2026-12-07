@@ -1,6 +1,6 @@
 # PROMETHEE's preference functions at their boundaries, against Brans,
 # Vincke and Mareschal's generalised criteria as PROMETHEE 1.1 and
-# mcdabench 1.1.2 implement them (Step 3c items 2 to 4).
+# mcdabench 1.1.2 implement them.
 
 pref <- function(d, fn, p = NULL, q = NULL) surveyframe:::.sframe_promethee_preference(d, fn, p, q)
 
@@ -15,7 +15,7 @@ test_that("each preference function takes the right value at its boundaries", {
   expect_equal(pref(c(0, 1, 1.5, 2, 2.001), "level", p = 2, q = 1), c(0, 0, 0.5, 0.5, 1))
 })
 
-test_that("level gives 1/2 at d = p (the reproduction in the brief)", {
+test_that("level gives 1/2 at d = p", {
   x <- matrix(c(0, 2, 4), ncol = 1, dimnames = list(c("a", "b", "c"), "g"))
   fit <- sframe_promethee_compute(x, 1, "benefit", "level", list(list(preference = 2, indifference = 1)))
   # b over a and c over b are gaps of exactly p = 2; c over a is 4 > p.

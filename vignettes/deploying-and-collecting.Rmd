@@ -101,6 +101,15 @@ its rank.
 
 This URL is your collection endpoint. Keep it for the next step.
 
+The endpoint accepts a response from anyone who has its address, as any
+anonymous survey link does. The address is written into the survey page, so
+anyone who can open the survey can find it and post made-up rows or many rows
+at once. The collector limits each submission to 200,000 characters, writes
+every value as plain text so no spreadsheet formula runs, and files a row it
+cannot match to your columns in a separate sheet. Screen the responses before
+you analyse them: `sframe_quality_results()` and SurveyStudio's Quality screen
+flag duplicate rows, very fast completions and failed attention checks.
+
 ## Step 3: Put the endpoint into the survey
 
 The exported survey posts each response to whatever endpoint it carries. Set the

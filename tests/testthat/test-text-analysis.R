@@ -1,9 +1,9 @@
 # tests/testthat/test-text-analysis.R
-# Text and open-ended response analysis (todo_text_analysis.md). This file covers the
-# lead reference diff: sframe_clean_text(), sframe_term_frequency(),
+# Text and open-ended response analysis. This file covers
+# sframe_clean_text(), sframe_term_frequency(),
 # .sframe_tokenise(), sframe_run_term_freq() (including the group role and
 # the minimum-response guard), sframe_plot_term_frequency(), and the
-# $quotes reporting hook. Later ids land in their own test files.
+# $quotes reporting hook. The other text methods have their own test files.
 
 phrases <- c(
   "The staff were very friendly and helpful",
@@ -230,8 +230,7 @@ test_that("sframe_plot_term_frequency draws a word cloud when opted in", {
   built <- ggplot2::ggplot_build(res[[1]]$plot)
   # A word cloud lays out one label per term at distinct (x, y) coordinates;
   # duplicated coordinates would mean the spiral layout degenerated (e.g.
-  # back to a single point), which is the concrete overlap failure mode
-  # todo_text_analysis.md's exit checklist calls out.
+  # back to a single point), which is the concrete overlap failure mode.
   coords <- unique(built$data[[1]][c("x", "y")])
   expect_equal(nrow(coords), nrow(built$data[[1]]))
 })

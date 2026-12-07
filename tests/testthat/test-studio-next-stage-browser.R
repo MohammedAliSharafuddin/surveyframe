@@ -10,7 +10,7 @@ test_that("the screens list has the Design and Collect stages in order", {
   screens <- sframe_studio_screens()
   expect_true(all(c("design", "collect") %in% screens))
   expect_lt(match("design", screens), match("collect", screens))
-  # "preview" opens Design in Try it (owner review S-02), so it is no screen.
+  # "preview" opens Design in Try it, so it is no screen.
   expect_false("preview" %in% screens)
   expect_lt(match("collect", screens), match("responses", screens))
 })
@@ -71,7 +71,7 @@ test_that("with no instrument every later screen names Design and Open Questionn
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
-  # "preview" opens Design in Try it (owner review S-02), so it has no
+  # "preview" opens Design in Try it, so it has no
   # screen of its own.
   for (screen in setdiff(sframe_studio_screens(), c("design", "open", "preview"))) {
     expect_setequal(s$links(screen), c("design", "open"))

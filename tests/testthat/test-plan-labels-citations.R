@@ -1,5 +1,5 @@
 # tests/testthat/test-plan-labels-citations.R
-# Items 4 and 5 of the owner's list. The plan's Variables line gave bare
+# The plan's Variables line gave bare
 # ids, and a method with 2 references printed "(Field, 2018) (Cohen, 1988)".
 
 test_that("the plan names each variable by its label, with its id", {

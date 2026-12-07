@@ -194,7 +194,7 @@ test_that("Rated items pair with differently named weights in declared order, an
                weights_item = "w"), list(), ins, method = "TOPSIS")
   expect_null(res$error)
   expect_equal(unname(res$weights), c(0.25, 0.75))
-  # Named by wording, not by id (Step 3d item 8).
+  # Named by wording, not by id.
   expect_match(paste(res$notes, collapse = " "), "\u201cPrice\u201d with price", fixed = TRUE)
   expect_match(paste(res$notes, collapse = " "), "\u201cQuality\u201d with quality", fixed = TRUE)
   expect_false(grepl("rate_price", paste(res$notes, collapse = " "), fixed = TRUE))

@@ -297,7 +297,7 @@ sframe_apa_html <- function(x) {
             "<em>\\1</em><sub>\\2</sub>", x, perl = TRUE)
   x <- gsub(paste0(before, "R(?=\u00b2", substring(follows, 4)),
             "<em>R</em>", x, perl = TRUE)
-  gsub(paste0(before, "(SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
+  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
        "<em>\\1</em>", x, perl = TRUE)
 }
 
@@ -318,7 +318,7 @@ sframe_apa_markdown <- function(x) {
             "*\\1*~\\2~", x, perl = TRUE)
   x <- gsub(paste0(before, "R(?=\u00b2", substring(follows, 4)),
             "*R*", x, perl = TRUE)
-  gsub(paste0(before, "(SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
+  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
        "*\\1*", x, perl = TRUE)
 }
 

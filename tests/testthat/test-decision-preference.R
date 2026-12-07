@@ -1,11 +1,8 @@
 # tests/testthat/test-decision-preference.R
 # PROMETHEE II and ELECTRE I: the two outranking methods in the decision
 # family. Both are computed and runner-tested directly (sframe_run_promethee()
-# / sframe_run_electre()) rather than through run_analysis_plan(), because
-# the method-id registry (sframe_decision_methods) and the
-# sframe_run_one_block() switch are wired centrally by the lead after every
-# parallel agent's file lands; the runners themselves are already
-# self-contained and callable.
+# / sframe_run_electre()) rather than through run_analysis_plan(). The
+# runners are self-contained and callable.
 
 # ---------------------------------------------------------------------------
 # PROMETHEE II computation

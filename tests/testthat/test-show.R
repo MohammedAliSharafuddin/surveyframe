@@ -66,10 +66,17 @@ test_that("not interactive, it opens nothing and prints the path on its own line
   old <- options(viewer = function(url, ...) calls <<- calls + 1)
   on.exit(options(old), add = TRUE)
   out <- show_fixture()
-  printed <- capture.output(res <- sframe_show(out))
+  # The path goes out as a message, so suppressMessages() silences it.
+  msgs <- character()
+  res <- withCallingHandlers(sframe_show(out), message = function(m) {
+    msgs <<- c(msgs, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  })
   expect_false(res)
+  printed <- strsplit(sub("\n$", "", paste(msgs, collapse = "")), "\n")[[1]]
   expect_identical(printed, c("Written:", normalizePath(out, winslash = "/")))
-  expect_identical(capture.output(sframe_show(out, quiet = TRUE)), character(0))
+  expect_identical(capture.output(type = "output", sframe_show(out)), character(0))
+  expect_silent(sframe_show(out, quiet = TRUE))
   expect_equal(calls, 0)
 })
 

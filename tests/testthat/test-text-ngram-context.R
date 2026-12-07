@@ -1,6 +1,6 @@
 # tests/testthat/test-text-ngram-context.R
-# N-gram frequency and keyword-in-context (todo_text_analysis.md), built on the lead
-# reference diff in test-text-analysis.R: sframe_ngram_frequency(), sframe_term_context(),
+# N-gram frequency and keyword-in-context, built on the term-frequency
+# tests in test-text-analysis.R: sframe_ngram_frequency(), sframe_term_context(),
 # sframe_run_ngram_freq(), sframe_run_term_context().
 
 phrases <- c(

@@ -1,4 +1,4 @@
-# Round 3, Step 3e item 7: every number a result sentence prints is a value
+# Every number a result sentence prints is a value
 # the result holds, at the precision printed, across every shipped demo.
 # Numbers that are part of the wording (95% CI, p < .001, a year, a count
 # in a question's label) are set apart by sa_literal().

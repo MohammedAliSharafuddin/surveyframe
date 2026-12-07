@@ -1,7 +1,7 @@
 # tests/testthat/test-report-sections-standard.R
 #
-# render_report()'s sections = "standard" (the default) or "full" (owner
-# review, 2026-12-04). Standard is the report a student writes: the study
+# render_report()'s sections = "standard" (the default) or "full".
+# Standard is the report a student writes: the study
 # with the sample, descriptives without what a research question already
 # reports, reliability, the results and the references. Full is every
 # section. The top of every report gives the questionnaire's short hash.

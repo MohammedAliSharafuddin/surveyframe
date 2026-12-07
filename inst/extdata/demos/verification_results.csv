@@ -22,7 +22,7 @@
 "RQ2","descriptives","ci_low","36.2248"
 "RQ2","descriptives","ci_high","42.4835"
 "RQ2","descriptives","weighted_mean","NA"
-"RQ3","t_test_ind","apa","t(44.32) = 0.23, p = .821, d = 0.07, 95% CI [-0.50, 0.67], higher in This is my first time (demonstration data)"
+"RQ3","t_test_ind","apa","t(44.32) = 0.23, p = .821, d = 0.07, 95% CI [-0.50, 0.67]; This is my first time (M = 39.67, SD = 11.18), I have attended before (M = 38.95, SD = 10.50) (demonstration data)"
 "RQ3","t_test_ind","n [1]","27"
 "RQ3","t_test_ind","n [2]","21"
 "RQ3","t_test_ind","Mean [1]","39.6667"

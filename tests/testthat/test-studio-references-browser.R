@@ -49,7 +49,7 @@ test_that("the References screen adds and removes a reference", {
   table_text <- "((document.getElementById('refs_table')||{}).innerText||'')"
   expect_true(wait(paste0(table_text, ".indexOf('References in this questionnaire') >= 0")))
   expect_true(wait(paste0(table_text, ".indexOf('None added yet') >= 0")))
-  # Owner review S-08 (2026-12-04): with nothing added, Remove says so; the
+  # With nothing added, Remove says so; the
   # automatic works show the key to cite them by.
   expect_true(wait("((document.getElementById('refs_remove_note')||{}).innerText||'').indexOf('Nothing to remove') >= 0"))
   expect_true(wait("((document.getElementById('refs_auto')||{}).innerText||'').indexOf('[@surveyframe]') >= 0"))

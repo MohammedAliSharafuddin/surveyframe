@@ -98,7 +98,7 @@ test_that("Design and Plan have 1 header row, with undo, redo and Save to Studio
   # The builder's own bar is merged into Studio's head, so it hides.
   expect_true(ui2_js(b, paste0(doc, ".querySelector('.topbar').offsetParent === null")))
   # Left: the title, the instrument and version, the save state. Right: Share
-  # this survey (owner review S-02, e2ffaf69), undo, redo and the primary Save
+  # this survey, undo, redo and the primary Save
   # to Studio, last.
   order <- ui2_js(b, "$('#screen-design > .screen-head').children(':visible').map(function(){ return this.id || this.className; }).get().join('|')")
   expect_match(order, "^design_title\\|design_status\\|design_saved\\|design-actions$")

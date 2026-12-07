@@ -11,7 +11,7 @@ verifier_page <- function() {
 
 test_that("the verifier lists the 4 levels", {
   html <- verifier_page()
-  # The policy's short names, then the plain sentence (owner, 2026-12-05).
+  # The policy's short names, then the plain sentence.
   for (level in c("1. Integrity: the content is unchanged since it was saved",
                   "2. Precedence: the plan was fixed before the data",
                   "3. Collection witnessed: someone other than the researcher received each response",

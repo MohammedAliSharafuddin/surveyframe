@@ -40,6 +40,18 @@ selectizeInput <- shiny::selectizeInput
 updateSelectizeInput <- shiny::updateSelectizeInput
 plotOutput <- shiny::plotOutput
 reactiveVal <- shiny::reactiveVal
+actionLink <- shiny::actionLink
+debounce <- shiny::debounce
+isolate <- shiny::isolate
+modalButton <- shiny::modalButton
+modalDialog <- shiny::modalDialog
+outputOptions <- shiny::outputOptions
+removeModal <- shiny::removeModal
+removeNotification <- shiny::removeNotification
+showModal <- shiny::showModal
+updateActionButton <- shiny::updateActionButton
+updateCheckboxInput <- shiny::updateCheckboxInput
+updateRadioButtons <- shiny::updateRadioButtons
 
 builder_empty_state <- sframe_builder_empty_state
 builder_state_from_instrument <- sframe_builder_state_from_instrument
@@ -1199,7 +1211,7 @@ studio_result_tables <- function(result, label) {
   sup <- tryCatch(sframe_result_supplement(result), error = function(e) NULL)
   # Each table and its note sit in 1 block as wide as the table, so the note
   # wraps at the table's edge, as an APA table note does, and not at the
-  # card's (owner review S-04, 2026-12-04).
+  # card's.
   tagList(
     studio_table_block(studio_result_table_tag(result$table, label),
                        note = sframe_result_table_note(result)),
@@ -1498,7 +1510,7 @@ ui <- fluidPage(
       .screen-head > :last-child:not(:first-child) { margin-left: auto; }
       .screen-head .hint { margin-top: 0; }
       /* Code, such as a citation key, in the ink colour on a light ground,
-         not Bootstrap's pink (owner review S-08, 2026-12-04). */
+         not Bootstrap's pink. */
       .studio-main code { color: var(--sf-ink); background: var(--sf-canvas); border: 1px solid var(--sf-border); }
       .design-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
       .btn.sf-tertiary.design-hist { min-width: 36px; min-height: 36px; justify-content: center; font-size: 18px; text-decoration: none; color: var(--sf-text-2); }
@@ -1664,8 +1676,7 @@ ui <- fluidPage(
       details > summary { min-height: 24px; }
       details.amend-import > summary { line-height: 24px; cursor: pointer; }
       /* A result card folds: the whole head is the control, with a chevron
-         on the right that turns when the card opens (owner review,
-         2026-12-05; it was a 6 px triangle on the left). */
+         on the right that turns when the card opens. */
       details.result-canvas-block > summary { cursor: pointer; list-style: none; padding-right: 36px;
         position: relative; border-radius: 6px; }
       details.result-canvas-block > summary::-webkit-details-marker { display: none; }
@@ -1798,7 +1809,7 @@ ui <- fluidPage(
           });
         });
 
-        // Preview became Design's Try it (owner review S-02, 2026-12-04):
+        // Preview became Design's Try it:
         // the screen id still opens, as launch_studio(screen = 'preview')
         // and old links ask for it, and lands on Design with the whole
         // survey working.
@@ -2171,7 +2182,7 @@ ui <- fluidPage(
           tags$span(id = "design_unsaved", class = "hint design-save-state", style = "display: none;",
                  "Unsaved changes"),
           tags$div(class = "design-actions",
-            # Preview is Design's Try it now (owner review S-02, 2026-12-04),
+            # Preview is Design's Try it now,
             # so the step to Collect it offered sits here, before undo, and
             # Save to Studio stays at the far right.
             tags$a(href = "#collect", `data-tab` = "collect", id = "design_share",
@@ -2254,8 +2265,7 @@ ui <- fluidPage(
           actionButton("refs_add_btn", "Add to the questionnaire", class = "btn-primary sf-primary")
         ),
         # Only an added reference can be removed. The list searches key,
-        # author and year as the researcher types (owner review S-08,
-        # 2026-12-04), and says so when nothing has been added.
+        # author and year as the researcher types, and says so when nothing has been added.
         tags$div(class = "card",
           tags$div(class = "card-title", "Remove a reference"),
           uiOutput("refs_remove_note"),
@@ -3224,7 +3234,7 @@ server <- function(input, output, session) {
   })
 
   # The Add button names where the reference goes, from "Where is this
-  # source used?" (owner review S-08, 2026-12-04): "Add to the
+  # source used?": "Add to the
   # questionnaire", "Add to Hypotheses: RQ3" or "Add to 3 places".
   observe({
     picked <- input$refs_cited_by %||% character(0)
@@ -4794,8 +4804,7 @@ server <- function(input, output, session) {
         plot_tags <- all_plot_tags[[hit_idx]] %||% list()
       }
       # Each research question shows its result and, side by side, the
-      # interpretation box and how the report reads it (owner review,
-      # 2026-12-05). The result's table and chart fold under the box's
+      # interpretation box and how the report reads it. The result's table and chart fold under the box's
       # heading, so 36 research questions still read as a list.
       typed <- shiny::isolate(input[[fld]])
       written <- typed %||% saved[[block_id]] %||% ""
@@ -4870,7 +4879,7 @@ server <- function(input, output, session) {
     out
   }
   # Saved as the user types, once the boxes are on the page for this
-  # questionnaire (owner decision, 2026-12-05).
+  # questionnaire.
   interp_to_save <- debounce(reactive({
     plan <- rv$instrument$analysis_plan %||% list()
     shown <- any(vapply(seq_along(plan), function(i)

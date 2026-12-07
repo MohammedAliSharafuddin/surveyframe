@@ -1,7 +1,7 @@
 # APA 7 result lines: what each method reports (JARS-Quant, APA_METHOD in
 # helper-apa7-spec.R), the formatting rules every line follows (APA_FORMAT),
 # labels instead of ids, and statistics in italics once rendered. Ported from
-# section A of the owner's 16_apa7.R.
+# section A of the APA 7 benchmark script 16_apa7.R.
 
 apa7_lines <- function() {
   out <- list()

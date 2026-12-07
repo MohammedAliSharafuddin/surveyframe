@@ -15,7 +15,7 @@
 #' folder is never left unseen. The examples that write a file end with it.
 #'
 #' @param path Character. The file to show.
-#' @param quiet Logical. When `TRUE`, nothing is printed when the file is not
+#' @param quiet Logical. When `TRUE`, no message is given when the file is not
 #'   opened. Defaults to `FALSE`.
 #' @param option Character or `NULL`. The name of an option that, set to
 #'   `FALSE`, keeps the file closed, for a function with its own switch.
@@ -34,7 +34,7 @@ sframe_show <- function(path, quiet = FALSE, option = NULL) {
   shown <- sframe_is_interactive() && !isTRUE(getOption("knitr.in.progress")) &&
     (is.null(option) || !isFALSE(getOption(option)))
   if (!shown) {
-    if (!isTRUE(quiet)) cat(sframe_path_line("Written", path), "\n", sep = "")
+    if (!isTRUE(quiet)) message(sframe_path_line("Written", path))
     return(invisible(FALSE))
   }
   path <- normalizePath(path)

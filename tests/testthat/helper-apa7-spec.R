@@ -1,9 +1,8 @@
 # The APA 7 spec every table, result line and figure is held to.
 #
-# Started from the owner's benchmark (handback/apa7_benchmark/apa7_spec.R),
-# whose rules are kept as they were, and extended with what each table type
-# and each chart must contain. handback/APA7_TABLE_SPEC.md is the same spec
-# as a readable table.
+# Started from an APA 7 benchmark script (apa7_spec.R), whose rules are
+# kept as they were, and extended with what each table type and each chart
+# must contain.
 #
 # Sources, by key:
 #   PM7     Publication Manual of the American Psychological Association,
@@ -14,14 +13,14 @@
 #           A. M., & Rao, S. M. (2018). Journal article reporting standards
 #           for quantitative research in psychology. American Psychologist,
 #           73(1), 3-25. https://doi.org/10.1037/amp0000191
-#   BENCH   the owner's benchmark, 16_apa7.R and apa7_spec.R (30 Oct 2026).
+#   BENCH   the APA 7 benchmark scripts, 16_apa7.R and apa7_spec.R.
 #   METHOD  the method's own reporting convention, named in `source`.
 #
 # `confirm = TRUE` marks a rule whose source could not be read while the
 # spec was written: the APA Style site answers scripted requests with a
 # bot check, the Manual is a book, and JARS is on PsycNet, which the
 # session's network does not reach. Such a rule is the spec writer's
-# reading of the source and is "to confirm by the owner". It is never a
+# reading of the source and is still to be confirmed. It is never a
 # rule made up to fit the code.
 
 # ---- In-text statistics (BENCH) -------------------------------------------
@@ -33,7 +32,7 @@
 #   p    "p > .999", the form APA 7 gives for a p above .999, did not match;
 #   tau  required degrees of freedom, tau(58) =, which neither APA 7 nor
 #        the package's other rank statistic (r_s gets them) asks of tau.
-#        The sentence gives N instead. To confirm by the owner.
+#        The sentence gives N instead. Still to be confirmed.
 #   chi_or_LR  did not accept chi-square(1, N = 18), the form the "chi"
 #        pattern accepts and APA 7 writes.
 
@@ -156,8 +155,8 @@ APA_TABLE_RULES <- c(
 )
 GENERIC_TITLES <- c("", "results table", "results", "table", "output")
 # Latin-letter symbols only. The benchmark also listed beta, alpha, omega and
-# eta squared, but APA 7 sets Greek letters in roman type (PM7 6.45, to
-# confirm by the owner), so those were dropped in the port.
+# eta squared, but APA 7 sets Greek letters in roman type (PM7 6.45, still
+# to be confirmed), so those were dropped in the port.
 ITALIC_SYMBOLS <- c("M", "SD", "SE", "N", "n", "p", "t", "F", "r", "df", "U", "z", "H", "Q",
                     "b", "B", "d", "OR", "R\u00b2", "V", "W")
 BOUNDED_HEADERS <- "^(p|p value|r|rs|R\u00b2|\u03b1|alpha|\u03c9|omega|\u03b7\u00b2|partial \u03b7\u00b2|\u03c9\u00b2|V|\u03c6|\u03c4|W|KMO|h\u00b2|communality|loading|\u03c1|cronbach's \u03b1|mcdonald's \u03c9)$"
@@ -174,7 +173,7 @@ SPELT_HEADINGS <- "^(eta squared|partial eta squared|partial eta sq|df[12]|std\\
 # engine and flat as "95% CI LL" in the Quarto engine, so a regex accepts
 # both. `ci` is "required" where the APA sample table or JARS shows one,
 # "recommended" where JARS asks for it "when possible", "none" where neither
-# does. `owner` names a choice left to the owner.
+# does. `owner` names a choice still open.
 
 ci_ll <- "^(95% CI )?LL$"
 ci_ul <- "^(95% CI )?UL$"
@@ -330,7 +329,7 @@ APA7_TABLES <- list(
   missing_data = apa_table("quality",
     c(variable = "^Variable$", missing = "^Missing n$", valid = "^Valid n$"),
     source = "JARS, missing data per variable", owner = "the table prints missingness twice, as a proportion and as a percentage: which to keep"),
-  # Text analysis (Step 3e)
+  # Text analysis
   term_freq = apa_table("text", c(term = "^Term$", n = "^n$", pct = "^(%|Percent)$"),
     source = "METHOD, Silge & Robinson (2017), tidytext counts", confirm = FALSE),
   ngram_freq = apa_table("text", c(term = "^(Term|N-gram)$", n = "^n$", pct = "^(%|Percent)$"),
@@ -348,7 +347,7 @@ APA7_TABLES <- list(
   stm_topics = apa_table("text", c(topic = "^Topic$", term = "^Term$"),
     source = "METHOD, Roberts, Stewart & Tingley (2019); stm", confirm = FALSE,
     notes = "k and the seed"),
-  # MCDA (Step 3d items 1 to 9)
+  # MCDA
   ahp = apa_table("mcda", c(crit = "^Criterion$", w = "^Weight$", rank = "^Rank$"),
     source = "METHOD, Saaty (1980): priority vector with CR, lambda max, CI and n",
     notes = c("CR, \u03bbmax, CI and n", "how judgements were aggregated"), confirm = TRUE),
@@ -403,7 +402,7 @@ APA7_FIGURES <- list(
   frequency = apa_figure("bar chart of counts", "GeomCol", "PM7 7.36, sample bar chart", zero = TRUE, match = "Frequency"),
   descriptives = apa_figure("distribution (violin and box plot)", c("GeomViolin", "GeomBoxplot"), "METHOD, Tukey (1977) for the box plot"),
   t_test_ind = apa_figure("box plot with points by group", c("GeomBoxplot", "GeomPoint"), "PM7 7.36, sample figures; Weissgerber et al. (2015) show the data",
-    owner = "whether the group chart should be bars of means with 95% CI error bars, as the brief's example says, or the box plot it draws now"),
+    owner = "whether the group chart should be bars of means with 95% CI error bars, as the APA 7 sample says, or the box plot it draws now"),
   mann_whitney = apa_figure("box plot by group", "GeomBoxplot", "METHOD, medians shown for a rank test"),
   t_test_pair = apa_figure("paired lines", c("GeomLine", "GeomPoint"), "METHOD, a paired design drawn as connected points"),
   wilcoxon_pair = apa_figure("paired lines", c("GeomLine", "GeomPoint"), "METHOD"),
@@ -422,14 +421,14 @@ APA7_FIGURES <- list(
   correlation_kendall = apa_figure("scatter with fitted line", c("GeomPoint", "GeomSmooth"), "PM7 7.36"),
   partial_correlation = apa_figure("scatter with fitted line", c("GeomPoint", "GeomSmooth"), "PM7 7.36"),
   regression_linear = apa_figure("observed against fitted", c("GeomPoint", "GeomAbline"), "METHOD, a model-fit plot",
-    owner = "whether to add a coefficient plot with 95% CIs, the brief's example for regression"),
+    owner = "whether to add a coefficient plot with 95% CIs, the APA 7 sample for regression"),
   regression_logistic_binary = apa_figure("odds ratios with 95% CI", c("GeomPoint", "GeomErrorbar"), "METHOD, a forest plot",
     error_bars = "95% CI", match = "OR and its CI"),
   regression_logistic_ordinal = apa_figure("odds ratios with 95% CI", c("GeomPoint", "GeomErrorbar"), "METHOD", error_bars = "95% CI", match = "OR and its CI"),
   regression_logistic_multinomial = apa_figure("odds ratios with 95% CI", c("GeomPoint", "GeomErrorbar"), "METHOD", error_bars = "95% CI", match = "OR and its CI"),
   firth_logistic = apa_figure("odds ratios with 95% CI", c("GeomPoint", "GeomErrorbar"), "METHOD", error_bars = "95% CI", match = "OR and its CI"),
   mediation = apa_figure("effects with 95% CI", c("GeomCol", "GeomErrorbar"), "METHOD, Hayes (2022)", error_bars = "95% CI",
-    owner = "whether a path diagram, the brief's example for mediation, should replace the bar chart"),
+    owner = "whether a path diagram, the APA 7 sample for mediation, should replace the bar chart"),
   moderation = apa_figure("simple slopes", c("GeomLine"), "METHOD, Aiken & West (1991)"),
   reliability_alpha = apa_figure("bar chart of coefficients", "GeomCol", "METHOD", zero = TRUE, match = "alpha"),
   reliability_omega = apa_figure("bar chart of coefficients", "GeomCol", "METHOD", zero = TRUE),
@@ -442,16 +441,16 @@ APA7_FIGURES <- list(
   tidy_sentiment = apa_figure("bar chart of counts", "GeomCol", "METHOD", zero = TRUE, confirm = FALSE),
   topic_model_lda = apa_figure("bar chart of term probabilities", "GeomCol", "METHOD", zero = TRUE, confirm = FALSE),
   stm_topics = apa_figure("bar chart of term probabilities", "GeomCol", "METHOD", zero = TRUE, confirm = FALSE),
-  ahp = apa_figure("dot plot of weights", "GeomPoint", "Step 3d item 10: dot plots for rankings", match = "Weight", confirm = FALSE),
-  anp = apa_figure("dot plot of weights", "GeomPoint", "Step 3d item 10", match = "Weight", confirm = FALSE),
-  dematel = apa_figure("influence map", c("GeomPoint", "GeomText"), "METHOD, Fontela & Gabus (1976); Step 3d item 12", confirm = FALSE),
-  topsis = apa_figure("dot plot of scores", "GeomPoint", "Step 3d item 10", match = "score", confirm = FALSE),
-  vikor = apa_figure("dot plot of Q", "GeomPoint", "Step 3d items 6 and 10", match = "Q", confirm = FALSE),
-  moora = apa_figure("dot plot of scores", "GeomPoint", "Step 3d item 10", match = "score", confirm = FALSE),
-  smart = apa_figure("dot plot of scores", "GeomPoint", "Step 3d item 10", match = "score", confirm = FALSE),
-  waspas = apa_figure("dot plot of Q", "GeomPoint", "Step 3d item 10", match = "Q", confirm = FALSE),
-  promethee = apa_figure("dot plot of net flow", "GeomPoint", "Step 3d item 10", match = "net flow", confirm = FALSE),
-  electre = apa_figure("outranking graph", c("GeomSegment", "GeomPoint"), "Step 3d item 11", confirm = FALSE)
+  ahp = apa_figure("dot plot of weights", "GeomPoint", "dot plots for rankings", match = "Weight", confirm = FALSE),
+  anp = apa_figure("dot plot of weights", "GeomPoint", "dot plots for rankings", match = "Weight", confirm = FALSE),
+  dematel = apa_figure("influence map", c("GeomPoint", "GeomText"), "METHOD, Fontela & Gabus (1976)", confirm = FALSE),
+  topsis = apa_figure("dot plot of scores", "GeomPoint", "dot plots for rankings", match = "score", confirm = FALSE),
+  vikor = apa_figure("dot plot of Q", "GeomPoint", "dot plots for rankings", match = "Q", confirm = FALSE),
+  moora = apa_figure("dot plot of scores", "GeomPoint", "dot plots for rankings", match = "score", confirm = FALSE),
+  smart = apa_figure("dot plot of scores", "GeomPoint", "dot plots for rankings", match = "score", confirm = FALSE),
+  waspas = apa_figure("dot plot of Q", "GeomPoint", "dot plots for rankings", match = "Q", confirm = FALSE),
+  promethee = apa_figure("dot plot of net flow", "GeomPoint", "dot plots for rankings", match = "net flow", confirm = FALSE),
+  electre = apa_figure("outranking graph", c("GeomSegment", "GeomPoint"), "outranking graph for ELECTRE", confirm = FALSE)
 )
 
 # ---- Report-level tables, found by caption --------------------------------

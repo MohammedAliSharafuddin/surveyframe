@@ -4,8 +4,8 @@
 # slow tier the Quarto report) is rendered once and parsed with xml2.
 
 # 6 demos cover every method a demo uses (input_types, mcdm_choice,
-# open_text, multi_response, paired, small_sample); the 3 the brief names
-# hold the headline tables.
+# open_text, multi_response, paired, small_sample). The other 3 hold the
+# headline tables.
 APA7_DEMOS <- c("input_types", "mcdm_choice", "open_text", "multi_response",
                 "paired", "small_sample", "correlation_regression",
                 "two_group", "factor_structure")

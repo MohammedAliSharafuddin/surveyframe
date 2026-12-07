@@ -76,7 +76,7 @@ test_that("free-text answers never become a filter, however few their values", {
   expect_true("visit_type" %in% cols)
 })
 
-# Owner review S-03 (2026-12-04): a date question is not a list filter, a
+# A date question is not a list filter, a
 # long question is clipped with its wording on hover, and the submission
 # range reads as a word.
 test_that("Explore leaves a date question out of the list filters", {

@@ -1,12 +1,11 @@
 # tests/testthat/test-studio-try-it-browser.R
 #
-# Owner review of SurveyStudio, 2026-12-04.
-# S-02: Preview is Design's Try it. The old screen id opens Design with the
+# Preview is Design's Try it. The old screen id opens Design with the
 #   whole survey working in the canvas, built from the builder's own state,
 #   so an unsaved edit shows at once. The sidebar has no Preview entry.
-# S-01: a number outside a numeric question's bounds is named as soon as the
+# A number outside a numeric question's bounds is named as soon as the
 #   respondent leaves the field, not only on Next or Submit.
-# S-04: a result table's note wraps at the table's width.
+# A result table's note wraps at the table's width.
 
 test_that("Try it shows the working survey, unsaved edits and number limits", {
   skip_on_cran()
@@ -79,7 +78,7 @@ test_that("Try it shows the working survey, unsaved edits and number limits", {
   js(paste0(bw, ".centreMode('edit'); true"))
   expect_true(wait(paste0(bw, ".centreM === 'edit'")))
 
-  # S-04: on Analyse, each table's note is no wider than its table.
+  # On Analyse, each table's note is no wider than its table.
   js("document.querySelector('[data-tab=\"analysis\"]').click(); true")
   expect_true(wait("document.querySelectorAll('#screen-analysis .sf-table-block .sf-table-note').length > 0", n = 240))
   too_wide <- js(paste0(

@@ -1,5 +1,5 @@
 # A scale whose choices carry a non-substantive answer ("Don't know" and the
-# like) is named, with whether its code is scored (Step 3f item 10).
+# like) is named, with whether its code is scored.
 
 ns_instrument <- function(values, labels) {
   cs <- sframe_choice_set("cs", values = values, labels = labels)

@@ -44,7 +44,7 @@ test_that("the template takes the same code lines and setup", {
   expect_match(content$results[[1]]$code_lines[1], "^# With surveyframe")
 })
 
-# Owner review S-06 (2026-12-04): a descriptives block names the function
+# A descriptives block names the function
 # that computes it, and its check code, run on the rows the plan analysed,
 # gives every number in the table.
 test_that("descriptives check code reproduces the table", {

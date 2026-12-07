@@ -105,7 +105,7 @@
   ),
   # The source of the random index table (p. 171), the CR < 0.10 rule
   # (p. 171) and the advice to compare fewer than 10 elements (p. 172).
-  # Supplied by the owner on 2026-12-04. The author is R. W. Saaty.
+  # The author is R. W. Saaty.
   saaty_1987 = list(
     key  = "saaty_1987",
     apa  = "Saaty, R. W. (1987). The analytic hierarchy process: What it is and how it is used. *Mathematical Modelling*, *9*(3-5), 161-176. https://doi.org/10.1016/0270-0255(87)90473-8",
@@ -343,10 +343,38 @@ sframe_result_small_sample_advisory <- function(result) {
 }
 
 # ", higher in <group>" for a signed two-group effect, empty when the effect
-# is zero or missing.
-sframe_higher_group <- function(effect, groups) {
+# is zero or missing, or when p is not below alpha: a difference that is not
+# significant has no direction to report.
+sframe_higher_group <- function(effect, groups, p = NA_real_, alpha = sframe_alpha()) {
   if (is.na(effect) || effect == 0 || length(groups) < 2) return("")
+  if (is.na(p) || p >= alpha) return("")
   paste0(", higher in ", if (effect > 0) groups[1] else groups[2])
+}
+
+# The two groups' (or measures') central values for a two-group sentence, as
+# APA 7 writes them: "A (M = 3.40, SD = 0.90)". When the result is
+# significant, the higher one is named first, ", higher in A (M = ...) than
+# B (M = ...)". Otherwise both are given in their own order with no
+# direction, "; A (M = ...), B (M = ...)". symbol is "M" or "Mdn", and
+# sds, when given, adds each group's SD.
+sframe_group_values <- function(effect, groups, values, p = NA_real_,
+                                alpha = sframe_alpha(), symbol = "M", sds = NULL) {
+  if (length(groups) < 2 || length(values) < 2) return("")
+  num <- function(v) sframe_apa_number(v, 2, count = FALSE)
+  part <- vapply(1:2, function(k) {
+    if (!is.finite(values[k])) return(groups[k])
+    stat <- sprintf("%s = %s", symbol, num(values[k]))
+    if (!is.null(sds) && length(sds) >= k && is.finite(sds[k])) {
+      stat <- sprintf("%s, SD = %s", stat, num(sds[k]))
+    }
+    sprintf("%s (%s)", groups[k], stat)
+  }, character(1))
+  higher <- sframe_higher_group(effect, groups, p, alpha)
+  if (nzchar(higher)) {
+    first <- if (effect > 0) 1L else 2L
+    return(sprintf(", higher in %s than %s", part[first], part[3L - first]))
+  }
+  sprintf("; %s, %s", part[1], part[2])
 }
 
 # A paired measure as the "higher in" phrase names it: its label when that is
@@ -988,6 +1016,7 @@ sframe_run_mann_whitney <- function(data, vars, instrument = NULL, options = lis
   g2 <- sframe_num((data[[outcome_col]][data[[group_col]] == groups[2]]))
   g1 <- g1[!is.na(g1)]; g2 <- g2[!is.na(g2)]
   shown <- sframe_text_value(group_col, groups)
+  alpha <- sframe_alpha(options)
   wt <- sframe_wilcox(g1, g2, alternative = sframe_alternative(options))
   if (inherits(wt, "error")) {
     return(list(test = "mann_whitney", error = sframe_test_failure(wt, data, outcome_col)))
@@ -1020,16 +1049,17 @@ sframe_run_mann_whitney <- function(data, vars, instrument = NULL, options = lis
       "U = %.0f, z = %.2f, p %s%s, r = %.2f%s, Hodges-Lehmann shift = %.2f%s%s",
       wt$statistic, z, sframe_p_string(wt$p.value), if (identical(wt$p_method, "exact")) " (exact)" else "", r,
       sframe_ci_string(r_ci), hl_shift, sframe_ci_string(hl_ci_named),
-      sframe_higher_group(r, shown)
+      sframe_group_values(r, shown, c(stats::median(g1), stats::median(g2)),
+                          wt$p.value, alpha, symbol = "Mdn")
     ),
     prompt   = sprintf(
       "The Mann-Whitney test %s a significant difference between %s (Mdn = %.2f) and %s (Mdn = %.2f), U = %.0f, p %s, r = %.2f%s (%s effect%s). Interpret the direction and practical significance.",
-      if (wt$p.value < sframe_alpha()) "revealed" else "did not reveal",
+      if (wt$p.value < alpha) "revealed" else "did not reveal",
       shown[1], stats::median(g1),
       shown[2], stats::median(g2),
       wt$statistic, sframe_p_string(wt$p.value),
       r, sframe_ci_string(r_ci), sframe_effect_label(r, "r"),
-      sframe_higher_group(r, shown)
+      sframe_higher_group(r, shown, wt$p.value, alpha)
     )
   )
 }
@@ -1072,7 +1102,9 @@ sframe_run_t_test <- function(data, vars, options = list(), instrument = NULL) {
     apa      = sprintf(
       "t(%.2f) = %.2f, p %s, d = %.2f%s%s",
       tt$parameter, tt$statistic, sframe_p_string(tt$p.value), d,
-      sframe_ci_string(d_ci), sframe_higher_group(d, shown)
+      sframe_ci_string(d_ci),
+      sframe_group_values(d, shown, c(mean(g1), mean(g2)), tt$p.value, alpha,
+                          sds = c(stats::sd(g1), stats::sd(g2)))
     ),
     prompt   = sprintf(
       "The independent-samples t-test %s a significant difference between %s (M = %.2f, SD = %.2f) and %s (M = %.2f, SD = %.2f), t(%.2f) = %.2f, p %s, d = %.2f%s (%s effect%s). Discuss the direction and magnitude.",
@@ -1081,7 +1113,7 @@ sframe_run_t_test <- function(data, vars, options = list(), instrument = NULL) {
       shown[2], mean(g2), stats::sd(g2),
       tt$parameter, tt$statistic,
       sframe_p_string(tt$p.value), d, sframe_ci_string(d_ci),
-      sframe_effect_label(d, "d"), sframe_higher_group(d, shown)
+      sframe_effect_label(d, "d"), sframe_higher_group(d, shown, tt$p.value, alpha)
     )
   )
 }
@@ -1271,6 +1303,7 @@ sframe_run_t_test_pair <- function(data, vars, options = list()) {
     return(list(test = "t_test_pair", error = sframe_test_failure(tt, data, vars)))
   }
 
+  alpha <- sframe_alpha(options)
   diff <- x - y
   dz <- mean(diff, na.rm = TRUE) / stats::sd(diff, na.rm = TRUE)
   d_ci <- sframe_bootstrap_ci(diff, FUN = function(v) {
@@ -1298,16 +1331,17 @@ sframe_run_t_test_pair <- function(data, vars, options = list()) {
       "t(%d) = %.2f, p %s, d_z = %.2f%s%s",
       unname(tt$parameter), unname(tt$statistic),
       sframe_p_string(tt$p.value), dz, sframe_ci_string(d_ci),
-      sframe_higher_group(dz, sframe_short_var(vars))
+      sframe_group_values(dz, sframe_short_var(vars), c(mean(x), mean(y)),
+                          tt$p.value, alpha, sds = c(stats::sd(x), stats::sd(y)))
     ),
     prompt = sprintf(
       "The paired-samples t-test %s a significant mean difference between %s (M = %.2f) and %s (M = %.2f), t(%d) = %.2f, p %s, d_z = %.2f%s (%s effect%s). Interpret the direction and practical significance of the change.",
-      if (tt$p.value < sframe_alpha()) "revealed" else "did not reveal",
+      if (tt$p.value < alpha) "revealed" else "did not reveal",
       sframe_text_var(vars[1]), mean(x), sframe_text_var(vars[2]), mean(y),
       unname(tt$parameter), unname(tt$statistic),
       sframe_p_string(tt$p.value),
       dz, sframe_ci_string(d_ci), sframe_effect_label(abs(dz), "d"),
-      sframe_higher_group(dz, sframe_short_var(vars))
+      sframe_higher_group(dz, sframe_short_var(vars), tt$p.value, alpha)
     )
   )
 }
@@ -1342,6 +1376,7 @@ sframe_run_wilcoxon_pair <- function(data, vars, options = list()) {
   V <- unname(wt$statistic)
   z <- sframe_signed_rank_z(differences)
   p <- wt$p.value
+  alpha <- sframe_alpha(options)
   r <- z / sqrt(n_nonzero)
   r_ci <- sframe_signed_rank_r_ci(differences)
   pseudomedian <- unname(wt$estimate)
@@ -1370,17 +1405,19 @@ sframe_run_wilcoxon_pair <- function(data, vars, options = list()) {
       "V = %.0f, z = %.2f, p %s%s, r = %.2f%s, pseudomedian = %.2f%s%s",
       V, z, sframe_p_string(p), if (identical(wt$p_method, "exact")) " (exact)" else "", r,
       sframe_ci_string(r_ci), pseudomedian, sframe_ci_string(pm_ci_named),
-      sframe_higher_group(r, sframe_short_var(vars))
+      sframe_group_values(r, sframe_short_var(vars),
+                          c(stats::median(x), stats::median(y)), p, alpha,
+                          symbol = "Mdn")
     ),
     prompt = sprintf(
       "The Wilcoxon signed-rank test %s a significant difference between %s (Mdn = %.2f) and %s (Mdn = %.2f), V = %.0f, z = %.2f, p %s, r = %.2f%s (%s effect%s). Discuss the direction and practical significance.",
-      if (p < sframe_alpha()) "revealed" else "did not reveal",
+      if (p < alpha) "revealed" else "did not reveal",
       sframe_text_var(vars[1]), stats::median(x),
       sframe_text_var(vars[2]), stats::median(y),
       V, z,
       sframe_p_string(p),
       r, sframe_ci_string(r_ci), sframe_effect_label(r, "r"),
-      sframe_higher_group(r, sframe_short_var(vars))
+      sframe_higher_group(r, sframe_short_var(vars), p, alpha)
     )
   )
 }
@@ -1951,7 +1988,7 @@ sframe_result_supplement <- function(result) {
   if (!is.list(result)) return(NULL)
   test <- result$test %||% ""
 
-  # MCDA: the matrices the ranking table summarises (Step 3d, item 2 and 5).
+  # MCDA: the matrices the ranking table summarises.
   if (identical(test, "quality")) return(sframe_problems_supplement(result))
   if (identical(test, "dematel")) return(sframe_dematel_supplement(result))
   if (identical(test, "electre")) return(sframe_electre_supplement(result))
@@ -2505,8 +2542,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
   if (length(weights) > 0 && is.null(options$weights)) {
     options$weights <- weights[1]
   }
-  # Optional `group` role on term_freq/tidy_sentiment (todo_text_analysis.md section
-  # 1a): resolved into options the same way weights is above, so the 2
+  # Optional `group` role on term_freq/tidy_sentiment: resolved into options the same way weights is above, so the 2
   # runners read options$group without knowing about roles at all. Additive
   # only, so every other method's options are untouched.
   if (test %in% c("term_freq", "tidy_sentiment")) {

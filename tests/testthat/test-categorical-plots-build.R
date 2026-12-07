@@ -1,7 +1,7 @@
 # Every categorical chart, checked through ggplot_build(): bar heights equal
 # the counts, categories in the declared order (not by count or alphabet),
 # zero-count categories kept, and axes, legends and labels by label
-# (Step 3f item 8). The fixture's counts make count order, alphabetical
+# The fixture's counts make count order, alphabetical
 # order and declared order differ.
 
 cat_fixture <- function() {

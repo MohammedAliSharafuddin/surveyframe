@@ -1,4 +1,4 @@
-# Round 3, Step 3e item 4: the scale and validity numbers surveyframe
+# The scale and validity numbers surveyframe
 # computes itself, against psych, semTools or the published formula, on
 # psych::bfi (with its reverse-keyed items and missing answers) and
 # lavaan::HolzingerSwineford1939, at 1e-6.

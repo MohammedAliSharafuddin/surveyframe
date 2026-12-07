@@ -1,4 +1,4 @@
-# Owner decision 2026-12-04: the two-way ANOVA uses Type III sums of squares
+# The two-way ANOVA uses Type III sums of squares
 # with sum-to-zero contrasts, matching surveyframe's ANCOVA,
 # car::Anova(type = 3), SPSS and jamovi. Checked at 1e-6 on 2 shipped
 # datasets: multi_group (unbalanced cells, where Type I and Type III differ)
