@@ -1,4 +1,4 @@
-# Owner decision 2026-12-04: open answers are capped at 50,000 characters,
+# Open answers are capped at 50,000 characters,
 # because a Google Sheets cell holds no more. The cap is set where the
 # respondent types: the static survey page, the builder's inlined copy of
 # it, and the Shiny module. The browser check that a longer paste is cut is

@@ -86,7 +86,7 @@ end
 -- the Codebook heading was in Word and ODT. The short paragraphs between
 -- the heading and the table, such as a research question's result line, go
 -- with it, where they were left alone on a page of their own (first_survey's
--- RQ 2 in PDF, 2026-12-05). The web page keeps them outside.
+-- RQ 2 in PDF). The web page keeps them outside.
 local function heading_into_landscape(blocks)
   if FORMAT:match('html') then return nil end
   local short = { Para = true, Plain = true, BlockQuote = true, LineBlock = true }

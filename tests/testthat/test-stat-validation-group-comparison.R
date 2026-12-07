@@ -1,4 +1,4 @@
-# Ported from handback/stat_validation/ (round 3, Step 3e): each check
+# Ported from the package's statistical validation scripts: each check
 # compares a surveyframe runner with an independent implementation at 1e-6.
 # Data: tests/testthat/fixtures/stat_validation/. Helpers:
 # helper-stat-validation.R.
@@ -51,7 +51,7 @@ test_that("21_t_test_pair matches its reference at 1e-6", {
   sv_expect(rows)
 })
 
-# mann_whitney: sframe_run_mann_whitney() vs base R wilcox.test(). v0.4-dev
+# mann_whitney: sframe_run_mann_whitney() vs base R wilcox.test(). surveyframe
 # additionally reports a Hodges-Lehmann shift + CI, checked here too.
 # Since 0.4.3 the runner takes wilcox.test()'s default, the exact test where
 # it can be computed, so the reference does too (it used exact = FALSE,
@@ -72,7 +72,7 @@ test_that("22_mann_whitney matches its reference at 1e-6", {
 })
 
 # wilcoxon_pair: sframe_run_wilcoxon_pair() vs base R wilcox.test(paired=TRUE).
-# v0.4-dev additionally reports a pseudomedian + CI, checked here too.
+# surveyframe additionally reports a pseudomedian + CI, checked here too.
 test_that("23_wilcoxon_pair matches its reference at 1e-6", {
   fixture <- sv_fixture("classical")
 
@@ -130,8 +130,8 @@ test_that("25_anova_one matches its reference at 1e-6", {
 })
 
 # anova_two: sframe_run_anova_two() vs car::Anova(type = 3) on lm() with
-# sum-to-zero contrasts, which is what jamovi and SPSS give (owner decision
-# 2026-12-04: Type III sums of squares).
+# sum-to-zero contrasts, which is what jamovi and SPSS give (Type III sums of
+# squares).
 test_that("26_anova_two matches its reference at 1e-6", {
   skip_if_not_installed("car")
   fixture <- sv_fixture("classical")
@@ -196,8 +196,7 @@ test_that("27_ancova matches its reference at 1e-6", {
 # df = (2,114), p = 0.39 -- the difference between "no effect" and a highly
 # significant one. No warning or error is raised either way; aov() accepts
 # a numeric Error() grouping variable silently and just computes the wrong
-# strata. Confirmed present in surveyframe-dev, v0.4-dev, and v0.5-dev (same
-# unpatched line in all three).
+# strata.
 # Fix: `mat$.subject <- factor(seq_len(nrow(mat)))`.
 test_that("28_repeated_anova matches its reference at 1e-6", {
   skip_if_not_installed("jmv")

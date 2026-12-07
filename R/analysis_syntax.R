@@ -328,7 +328,7 @@ sframe_syntax_call <- function(result, frame = "scored") {
     ),
     descriptives = {
       # Every column of the table, by its definition, so a reader can match
-      # each number (owner review S-06, 2026-12-04).
+      # each number.
       cols <- paste(vapply(vars, function(v) sprintf("\"%s\"", v),
                            character(1)), collapse = ", ")
       conf <- result$conf_level %||% 0.95

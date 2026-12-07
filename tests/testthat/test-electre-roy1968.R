@@ -2,7 +2,7 @@
 # of Figure 2 (p. 65), the weights of the Figure 4 caption (p. 67), the
 # concordance of Figure 4, the discordance of Figure 5 (p. 69) under Roy's
 # rule, the extent of the scale (20), and the kernels in the text (p. 72).
-# Transcribed in handback/electre_roy1968/. Roy prints the index of e_j over
+# Roy prints the index of e_j over
 # e_i in row i, so the printed tables are compared transposed.
 
 roy_x <- function() {

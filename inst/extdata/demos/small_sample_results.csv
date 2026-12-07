@@ -1,5 +1,5 @@
 "block","method","quantity","value"
-"RQ1","mann_whitney","apa","U = 65, z = 2.20, p = .028 (exact), r = .52, 95% CI [.10, .82], Hodges-Lehmann shift = 2.00, 95% CI [0.00, 4.00], higher in In person (demonstration data)"
+"RQ1","mann_whitney","apa","U = 65, z = 2.20, p = .028 (exact), r = .52, 95% CI [.10, .82], Hodges-Lehmann shift = 2.00, 95% CI [0.00, 4.00], higher in In person (Mdn = 8.00) than Online (Mdn = 6.00) (demonstration data)"
 "RQ1","mann_whitney","n [1]","9"
 "RQ1","mann_whitney","n [2]","9"
 "RQ1","mann_whitney","Median [1]","8"

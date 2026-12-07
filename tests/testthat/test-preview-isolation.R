@@ -50,10 +50,10 @@ test_that("The preview still renders every question", {
   expect_match(html, "How was it?", fixed = TRUE)
 })
 
-# Studio's Preview screen became Design's Try it (owner review S-02,
-# e2ffaf69). Try it builds its page in the builder, through
-# surveyHtml(true), which drops the endpoint and the redirect and sets the
-# page's preview mode, so nothing entered there is sent.
+# Studio's Preview screen became Design's Try it. Try it builds its page in
+# the builder, through surveyHtml(true), which drops the endpoint and the
+# redirect and sets the page's preview mode, so nothing entered there is
+# sent.
 test_that("Studio's Try it asks for an isolated page", {
   src <- sframe_installed_text("inst", "builder", "survey_builder.html")
   expect_match(src, "var tryIt=centreM==='try'", fixed = TRUE)

@@ -21,7 +21,7 @@ test_that("sframe_descriptives_results() keeps its own column names", {
 })
 
 test_that("Report sentences give the numbers and agree in number", {
-  # Owner review S-05 (2026-12-04): 1 to 3 variables are reported with their
+  # 1 to 3 variables are reported with their
   # mean, SD and n; more say how many the table covers.
   d <- sframe_demo("likert_scale")
   item <- d$instrument$items[[1]]$id

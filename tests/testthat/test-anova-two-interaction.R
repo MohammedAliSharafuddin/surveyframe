@@ -1,6 +1,6 @@
 # Two-way ANOVA: a result line with F, df, p and partial eta squared for each
 # term, stored cell means, and an interaction plot whose points are those
-# means (Step 3f bug 4).
+# means.
 
 two_way_result <- function(palette = "web") {
   dm <- sframe_demo("multi_group", preview = FALSE)

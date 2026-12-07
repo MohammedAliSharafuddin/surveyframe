@@ -1,5 +1,5 @@
 # Alternatives that share rank 1 are all named in the result line, as the
-# table shows them (Step 3c item 1). A duplicated alternative ties with its
+# table shows them. A duplicated alternative ties with its
 # copy in every compensatory method and in PROMETHEE.
 
 ties_opts <- function(types = c("benefit", "benefit", "benefit", "cost")) {

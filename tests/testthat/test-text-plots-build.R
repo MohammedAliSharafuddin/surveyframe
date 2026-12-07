@@ -1,4 +1,4 @@
-# Round 3, Step 3e item 5 (text answers, stage 6): what each text chart
+# Text answers, stage 6: what each text chart
 # draws, read back with ggplot_build(). Bar lengths equal the table's
 # counts, the chart reads in the table's order (ties included), and the
 # title names the question by its wording.

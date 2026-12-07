@@ -321,8 +321,8 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
 # whenever positions happened to land close together (visible in the
 # 0.5 vignette/demo's word clouds: "comfortable" overlapping "respond").
 #
-# Still no new dependency (todo_text_analysis.md: "do not add a wordcloud/
-# ggwordcloud package for this"): text is measured with base
+# Still no new dependency (no wordcloud or ggwordcloud package): text is
+# measured with base
 # `grDevices::pdf(NULL)` (a null device, writes no file, the standard R
 # trick for off-screen `strwidth()`/`strheight()`) plus base graphics
 # string-metric functions, not the wordcloud/ggwordcloud packages
@@ -369,8 +369,7 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
 # organic edge. `shape = "organic"` (default) is uncapped, the original
 # freeform behaviour.
 #
-# Still no new dependency (todo_text_analysis.md: "do not add a wordcloud/
-# ggwordcloud package for this"): `grid` and `grDevices::pdf(NULL)` (a
+# Still no new dependency (no wordcloud or ggwordcloud package): `grid` and `grDevices::pdf(NULL)` (a
 # null device, writes no file) are both base R, not the wordcloud/
 # ggwordcloud packages themselves.
 .sframe_wordcloud_layout <- function(words, sizes, centers = NULL, padding = 0.15,
@@ -2274,7 +2273,7 @@ sframe_plot_descriptives <- function(x, data, palette = c("web", "print")) {
   if (is.null(long) || nrow(long) == 0) return(NULL)
   # Standardise only when the variables sit on different scales, so they
   # can share 1 axis. A single variable, or several on 1 scale (Likert items
-  # coded 1 to 5), keeps its own units (owner review S-05, 2026-12-04).
+  # coded 1 to 5), keeps its own units.
   standardised <- sframe_descriptives_needs_z(long)
   if (standardised) {
     long$value <- stats::ave(long$value, long$variable, long$group,
@@ -2956,24 +2955,20 @@ sframe_plot_topics <- function(result, palette = c("web", "print")) {
 # network plot, plus a 9th "Other" grey bucket for a 9th-or-later cluster.
 # Deliberately NOT sframe_series_colours()/sframe_series_fill_colours():
 # those interpolate a colour ramp past their fixed 5-colour set, which is
-# exactly the "hue-cycling" the dataviz skill says not to do for a
-# categorical channel. Per the dataviz skill's colour-formula guidance,
-# more series than the fixed hue count should fold into an explicit "Other"
+# exactly the "hue-cycling" to avoid for a categorical channel. More
+# series than the fixed hue count should fold into an explicit "Other"
 # bucket rather than generate a new, unvalidated hue.
 #
-# The `web` 8 hues are the dataviz skill's own documented default
-# categorical palette (references/palette.md, light-mode column), already
-# validated there: all 8 pass the *adjacent*-pair CVD/contrast gates used
+# The `web` 8 hues are a validated default categorical palette (light-mode
+# column): all 8 pass the *adjacent*-pair CVD/contrast gates used
 # for bar/stack/line charts. This network plot draws points, an *all-pairs*
 # form (any two nodes can sit side by side), where the same reference
 # documents that no ordering of the full eight clears the all-pairs floor
 # past the first three slots; a true all-pairs-safe cap would be 3, not 8.
-# The brief for this method id fixes the boundary at 8 explicitly, so that
-# is what is implemented and tested here; the shortfall past slot 3 is
+# The boundary is fixed at 8, which is what is implemented and tested here; the shortfall past slot 3 is
 # mitigated, not eliminated, by three secondary encodings already in the
 # plot (point size = term frequency, edges = topology, and the legend/table
-# = text) rather than colour alone carrying cluster identity. Flagged for
-# the lead rather than silently narrowed to 3.
+# = text) rather than colour alone carrying cluster identity.
 .sframe_cluster_palette <- function(n_clusters, palette = c("web", "print")) {
   palette <- match.arg(palette)
   hues <- if (palette == "web") {
@@ -3119,8 +3114,8 @@ sframe_plot_cooccurrence_network <- function(result, palette = c("web", "print")
 # tidytext comparison cloud (bookdown.org/jdholster1/idsr/text-analysis.html
 # section 8.4: count(word, sentiment) %>% acast() %>% comparison.cloud()),
 # without adding the wordcloud/reshape2 dependency that reference code
-# uses, consistent with todo_text_analysis.md's "no wordcloud/ggwordcloud package"
-# rule for the plain term-frequency cloud.
+# uses, as the plain term-frequency cloud does without the wordcloud and
+# ggwordcloud packages.
 .sframe_sentiment_cloud_layout <- function(word_sentiment, max_per_side = 25) {
   neg <- utils::head(word_sentiment[word_sentiment$sentiment == "negative", , drop = FALSE], max_per_side)
   pos <- utils::head(word_sentiment[word_sentiment$sentiment == "positive", , drop = FALSE], max_per_side)

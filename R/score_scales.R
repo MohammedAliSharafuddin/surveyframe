@@ -426,7 +426,7 @@ score_scales <- function(data, instrument, keep_items = TRUE, keep_meta = TRUE) 
 
 # Labels of non-substantive answers, compared after lower-casing, turning a
 # curly apostrophe straight and dropping full stops. Documented in
-# sframe_scale() and score_scales() (Step 3f item 10).
+# sframe_scale() and score_scales().
 .sframe_nonsubstantive_labels <- c(
   "don't know", "do not know", "dont know", "prefer not to say",
   "prefer not to answer", "rather not say", "not applicable", "n/a",

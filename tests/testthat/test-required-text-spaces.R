@@ -1,5 +1,5 @@
 # A required text or long-text answer of only spaces counts as unanswered in
-# the Shiny module, as on the respondent page (Step 3f added item).
+# the Shiny module, as on the respondent page.
 
 test_that("sframe_missing_value() treats spaces and line breaks as no answer", {
   for (type in c("text", "textarea")) {

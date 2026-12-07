@@ -119,7 +119,7 @@ test_that("the launch screen does not override a screen picked before it", {
   expect_true(shown)
   # The researcher opens Explore, then the start-up switch to the launch
   # screen arrives late, as it does after a slow first flush. (Preview is
-  # Design's Try it since the owner's review S-02.)
+  # Design's Try it.)
   js("document.querySelector('[data-tab=\"dashboard\"]').click(); true")
   js("studioLaunchScreen('open'); true")
   expect_true(js("$('#screen-dashboard').hasClass('active')"))

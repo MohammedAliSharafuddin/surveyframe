@@ -1,6 +1,6 @@
 # tests/testthat/test-apa-ci-and-label-lists.R
 #
-# 2 fixes found in the GUI guide's Analyse screenshot (2026-12-05). A
+# 2 fixes found in the GUI guide's Analyse screenshot. A
 # correlation's 95% CI is bounded by 1 like r, so APA 7 drops its leading
 # zero (.48 and .71, where the table printed 0.48 and 0.71). A list of labels
 # never doubles the punctuation ("visit?; Overall", "plan.; The").

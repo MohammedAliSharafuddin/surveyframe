@@ -1,4 +1,4 @@
-# Round 3, Step 3f bug 2: Fisher's test tabled raw codes alphabetically
+# Fisher's test tabled raw codes alphabetically
 # while crosstab used the declared order, so on the same 2 variables the
 # categories read in a different order and took different colours.
 

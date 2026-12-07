@@ -241,8 +241,8 @@ test_that("the centre has a desktop and a mobile width, and closes with the edit
   js(s, "document.getElementById('cvW-desktop').click();1")
   expect_gt(js(s, "document.querySelector('#cvPvFrame iframe').getBoundingClientRect().width"), 390)
   # Closing the editor hides the item's preview. The bar stays, with its Edit
-  # and Try it switch, so the whole survey can be tried with nothing selected
-  # (owner review S-02, 2026-12-04).
+  # and Try it switch, so the whole survey can be tried with nothing
+  # selected.
   js(s, "closeInsp();1")
   expect_true(js(s, "document.getElementById('cvPv').classList.contains('noitem')"))
   expect_identical(js(s, "getComputedStyle(document.getElementById('cvPvFrame')).display"), "none")

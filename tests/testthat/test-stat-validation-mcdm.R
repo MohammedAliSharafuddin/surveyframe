@@ -1,4 +1,4 @@
-# Ported from handback/stat_validation/ (round 3, Step 3e): each check
+# Ported from the package's statistical validation scripts: each check
 # compares a surveyframe runner with an independent implementation at 1e-6.
 # Data: tests/testthat/fixtures/stat_validation/. Helpers:
 # helper-stat-validation.R.
@@ -45,7 +45,7 @@ test_that("46_ahp matches its reference at 1e-6", {
   ref_w <- ref[[2]]
   names(ref_w) <- colnames(decision$ahp_pairwise)
 
-  # Round 3: the exact reference is the published formula. The weights are the
+  # The exact reference is the published formula. The weights are the
   # principal eigenvector of the matrix, scaled to sum to 1, and
   # CR = ((lambda_max - n) / (n - 1)) / RI, with Saaty's RI = 0.90 at n = 4.
   # RMCDA's column-sum approximation stays as a printed gap only, since it is
@@ -275,7 +275,7 @@ test_that("53_promethee matches its reference at 1e-6", {
   ref_net <- ref[[3]]
   names(ref_net) <- rownames(mat_benefit)
 
-  # Round 3: the exact reference is the published usual-criterion formula
+  # The exact reference is the published usual-criterion formula
   # (Brans & Vincke, 1985): P_j(a, b) = 1 when a beats b on criterion j (on the
   # raw matrix, with price as a cost), pi(a, b) = sum_j w_j P_j(a, b) with the
   # weights summing to 1, phi+ and phi- the row and column means of pi over

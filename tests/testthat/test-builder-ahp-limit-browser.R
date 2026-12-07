@@ -2,7 +2,7 @@
 #
 # AHP stays within 10 criteria (R. W. Saaty, 1987, p. 172), and the builder
 # says so in a real Chrome: when an 11th criterion is typed into a Saaty
-# comparison item, and again before a save (owner decision B1, 2026-12-04).
+# comparison item, and again before a save.
 #
 # Skipped on CRAN and wherever chromote or Chrome is unavailable.
 
@@ -48,7 +48,7 @@ test_that("an 11th criterion on a Saaty item shows the AHP limit and its reason"
   expect_true(ui2_wait(s, "Array.from(document.querySelectorAll('#toastR .toast')).some(function(t){return t.textContent.indexOf('compares 11 items')>=0})"))
 })
 
-# The owner kept an 11th criterion refused (2026-12-04), so the save check
+# An 11th criterion stays refused, so the save check
 # names the item and the reason and writes nothing.
 test_that("the save check names the item past 10 criteria and stops the save", {
   on.exit(ui2_close(), add = TRUE)

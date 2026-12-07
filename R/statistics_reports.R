@@ -376,7 +376,7 @@ sframe_analysis_roles <- function(block) {
     ahp = list(pairwise = vars[1]),
     anp = list(pairwise = vars[1]),
     dematel = list(pairwise = vars[1]),
-    # Text family (todo_text_analysis.md). `group` (section 1a) is optional so a bare
+    # Text family. `group` is optional so a bare
     # 2-element variable list still resolves without one.
     term_freq = list(item = vars[1], group = vars[2]),
     co_occurrence = list(item = vars[1]),
@@ -1451,8 +1451,7 @@ sframe_run_descriptives_result <- function(data, roles, options = list(),
   res$table_note <- sframe_shape_note
   # The result line gives the numbers, as APA reports a descriptive result:
   # the mean, SD and n of each numeric variable when there are 1 to 3 and no
-  # split, and otherwise says how many the table covers (owner review S-05,
-  # 2026-12-04).
+  # split, and otherwise says how many the table covers.
   res$apa <- sframe_descriptives_sentence(out$table, numeric_vars, split_by, weights)
   if (!is.null(cat_tbl) || !is.null(usable$note)) {
     if (!is.null(cat_tbl)) res$categorical <- cat_tbl

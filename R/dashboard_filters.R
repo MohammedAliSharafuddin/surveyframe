@@ -16,8 +16,7 @@ dashboard_categorical_columns <- function(data, instrument = NULL) {
       if (i$type %in% c("text", "textarea")) i$id))
     text_ids <- c(text_ids, sframe_other_text_columns(instrument))
     # A date question stored as text has few distinct values in a short
-    # field period, but a list of dates is not a useful filter (owner review
-    # S-03, 2026-12-04).
+    # field period, but a list of dates is not a useful filter.
     text_ids <- c(text_ids, unlist(lapply(instrument$items, function(i)
       if (identical(i$type, "date")) i$id)))
   }

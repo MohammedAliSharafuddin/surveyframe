@@ -1,4 +1,4 @@
-# Round 3, Step 3f: open-ended answers followed from storage to the report,
+# Open-ended answers followed from storage to the report,
 # on a set written to break each stage.
 
 sv_hostile <- function() {

@@ -46,7 +46,7 @@ Small sample (N = 20): the p value of this paired t test rests on large-sample a
 
 From the `paired` demo, in APA 7 style:
 
-> *t*(49) = −5.11, *p* \< .001, *d*~z~ = −0.72, 95% CI \[−0.99, −0.49\], higher in confidence after (demonstration data)
+> *t*(49) = −5.11, *p* \< .001, *d*~z~ = −0.72, 95% CI \[−0.99, −0.49\], higher in confidence after (*M* = 65.08, *SD* = 18.17) than confidence before (*M* = 56.42, *SD* = 13.64) (demonstration data)
 
 | Variable | n | Mean | SD |
 |---|---|---|---|
@@ -65,11 +65,11 @@ surveyframe checks them when the responses arrive and names any that fail. Decla
 
 <h3 data-toc-skip>How do I report the Paired t test?</h3>
 
-In APA 7 style, for example: *t*(49) = −5.11, *p* \< .001, *d*~z~ = −0.72, 95% CI \[−0.99, −0.49\], higher in confidence after.
+In APA 7 style, for example: *t*(49) = −5.11, *p* \< .001, *d*~z~ = −0.72, 95% CI \[−0.99, −0.49\], higher in confidence after (*M* = 65.08, *SD* = 18.17) than confidence before (*M* = 56.42, *SD* = 13.64).
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Paired t test?","acceptedAnswer":{"@type":"Answer","text":"Use the Paired t test when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test."}},{"@type":"Question","name":"What if the assumptions of the Paired t test are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Wilcoxon signed-rank as the alternative before the data, and it is reported instead, with the planned Paired t test beside it."}},{"@type":"Question","name":"How many respondents does the Paired t test need?","acceptedAnswer":{"@type":"Answer","text":"34 pairs. dz = 0.5, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Paired t test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: t(49) = -5.11, p < .001, dz = -0.72, 95% CI [-0.99, -0.49], higher in confidence after."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Paired t test?","acceptedAnswer":{"@type":"Answer","text":"Use the Paired t test when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test."}},{"@type":"Question","name":"What if the assumptions of the Paired t test are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Wilcoxon signed-rank as the alternative before the data, and it is reported instead, with the planned Paired t test beside it."}},{"@type":"Question","name":"How many respondents does the Paired t test need?","acceptedAnswer":{"@type":"Answer","text":"34 pairs. dz = 0.5, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Paired t test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: t(49) = -5.11, p < .001, dz = -0.72, 95% CI [-0.99, -0.49], higher in confidence after (M = 65.08, SD = 18.17) than confidence before (M = 56.42, SD = 13.64)."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"Paired t test","about":"Use the Paired t test when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

@@ -41,7 +41,7 @@ test_that("the epsilons and corrected p values match jamovi", {
   m <- rm_sph_data()
   # jamovi runs in a fresh R process. In the full suite, jmv loaded beside
   # the packages earlier test files attach gave a different table than
-  # it gives alone (D1-13), so the reference must not depend on test order.
+  # it gives alone, so the reference must not depend on test order.
   jm <- callr::r(function(m) {
     j <- jmv::anovaRM(data = m, rm = list(list(label = "condition", levels = c("t1", "t2", "t3"))),
       rmCells = list(list(measure = "t1", cell = "t1"), list(measure = "t2", cell = "t2"),

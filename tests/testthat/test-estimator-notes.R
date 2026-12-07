@@ -1,5 +1,5 @@
 # Each table names the estimator behind its figures, and descriptives and
-# frequency results carry their counts (Step 3f item 6).
+# frequency results carry their counts.
 
 plan_results <- function(id, exclusions = TRUE) {
   dm <- sframe_demo(id, preview = FALSE)

@@ -1,7 +1,7 @@
 # tests/testthat/test-report-amendment-count.R
 #
-# The top of a report says how many amendments the questionnaire has (owner
-# decision, 2026-12-05). The standard report leaves out Reproducibility, where
+# The top of a report says how many amendments the questionnaire has. The
+# standard report leaves out Reproducibility, where
 # the amendment list sits, so the sentence names the full report there and
 # names Reproducibility in the full report.
 

@@ -1,7 +1,7 @@
 # tests/testthat/test-studio-report-sections-browser.R
 #
-# The Sections choice on the Report screen's Configure tab (owner review,
-# 2026-12-04): Standard, the report a student writes, is where a session
+# The Sections choice on the Report screen's Configure tab:
+# Standard, the report a student writes, is where a session
 # starts; Full ticks every section; a box ticked by hand moves the choice to
 # Custom, or back to the preset it now matches.
 

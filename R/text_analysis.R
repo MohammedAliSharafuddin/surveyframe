@@ -1,8 +1,7 @@
 # R/text_analysis.R
 # Text and open-ended response analysis: cleaning, base-R term/n-gram
-# frequency, keyword-in-context, and co-occurrence. See todo_text_analysis.md for the
-# full 9-method-id build plan; this file grows across that build rather than
-# landing complete in one diff.
+# frequency, keyword-in-context, and co-occurrence, followed by the
+# sentiment, document-feature matrix and co-occurrence network runners.
 
 # The 9 text-family method ids.
 .sframe_text_method_ids <- c(
@@ -471,7 +470,7 @@ sframe_run_co_occurrence <- function(data, roles, options, instrument) {
 # is deliberate: sframe_plot_topics() below reads that shared shape and needs
 # no result$test dispatch to serve both. STM's table additionally carries a
 # `proportion` column (mean per-document topic weight from fit$theta) since
-# that is part of the brief's requested STM table, but it is not needed by
+# that is part of the STM table, but it is not needed by
 # the shared plot.
 #
 # The fitted model object is runtime-only, exactly like every
@@ -672,8 +671,9 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
     )))
   }
 
-  set.seed(seed)
-  fit <- stm::stm(prepped$documents, prepped$vocab, K = k, verbose = FALSE)
+  # The seed is set for the fit and the caller's random stream restored after.
+  fit <- sframe_with_seed(seed,
+    stm::stm(prepped$documents, prepped$vocab, K = k, verbose = FALSE))
 
   proportions <- colMeans(fit$theta)
   beta_mat <- exp(fit$beta$logbeta[[1]])  # K x V probabilities, no content covariate
@@ -1036,16 +1036,13 @@ sframe_run_term_context <- function(data, roles, options, instrument) {
 
 
 # ---------------------------------------------------------------------------
-# Co-occurrence network (method id `co_occurrence_network`, todo_text_analysis.md)
+# Co-occurrence network (method id `co_occurrence_network`)
 # ---------------------------------------------------------------------------
 
 # Pairwise within-response co-occurrence edge list over the top-N terms by
-# frequency. Named and shaped to match the `.sframe_cooccurrence(text, top_n,
-# stop_words)` contract Agent 2 is landing in a separate worktree (long
-# data.frame term_a, term_b, n; term_a < term_b; n > 0 only) so the lead can
-# de-duplicate the two implementations at merge time. This copy is
-# self-contained (no dependency on Agent 2's function, which cannot be
-# present in an isolated worktree) and additionally returns the
+# frequency. Shaped like the result of `.sframe_cooccurrence(text, top_n,
+# stop_words)` (long data.frame term_a, term_b, n; term_a < term_b; n > 0
+# only). This copy is self-contained and additionally returns the
 # sframe_term_frequency() table it computed the top terms from, so the runner below
 # does not have to tokenise/rank twice.
 #
@@ -1157,12 +1154,12 @@ sframe_run_cooccurrence_network <- function(data, roles, options, instrument) {
   igraph::E(g)$weight <- edges$n
 
   # Reseed immediately before each RNG-drawing call, not once at the top:
-  # see the roxygen note above.
-  set.seed(seed)
-  comm <- igraph::cluster_louvain(g, weights = igraph::E(g)$weight)
+  # see the roxygen note above. The caller's random stream is restored after.
+  comm <- sframe_with_seed(seed,
+    igraph::cluster_louvain(g, weights = igraph::E(g)$weight))
 
-  set.seed(seed)
-  layout <- igraph::layout_with_fr(g, weights = igraph::E(g)$weight)
+  layout <- sframe_with_seed(seed,
+    igraph::layout_with_fr(g, weights = igraph::E(g)$weight))
 
   node_names  <- igraph::V(g)$name
   membership  <- igraph::membership(comm)
@@ -1208,7 +1205,7 @@ sframe_run_cooccurrence_network <- function(data, roles, options, instrument) {
 
 
 # ---------------------------------------------------------------------------
-# tidy_sentiment (todo_text_analysis.md section 1b): tidytext + the bundled "bing"
+# tidy_sentiment: tidytext + the bundled "bing"
 # lexicon. quanteda_dfm below uses quanteda. Both guard via the
 # sframe_require_*() helpers in R/conditions.R.
 
@@ -1374,7 +1371,7 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
 }
 
 # ---------------------------------------------------------------------------
-# quanteda_dfm (todo_text_analysis.md section 1b): a descriptive document-feature
+# quanteda_dfm: a descriptive document-feature
 # matrix summary. Table-only (no plot, no group role for this method id).
 
 # Runner contract wrapper: $table with feature count, sparsity, and the top

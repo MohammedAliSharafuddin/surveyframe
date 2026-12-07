@@ -1,7 +1,7 @@
 # tests/testthat/test-studio-interp-store.R
 #
-# SurveyStudio keeps the interpretations as they are typed (owner decision,
-# 2026-12-05): one file per questionnaire, named from its title and creation
+# SurveyStudio keeps the interpretations as they are typed:
+# one file per questionnaire, named from its title and creation
 # time, so an edit or an amendment keeps them; never in the .sframe file.
 
 test_that("interpretations are saved, read back and removed when emptied", {

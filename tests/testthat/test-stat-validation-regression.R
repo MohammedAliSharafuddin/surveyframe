@@ -1,4 +1,4 @@
-# Ported from handback/stat_validation/ (round 3, Step 3e): each check
+# Ported from the package's statistical validation scripts: each check
 # compares a surveyframe runner with an independent implementation at 1e-6.
 # Data: tests/testthat/fixtures/stat_validation/. Helpers:
 # helper-stat-validation.R.
@@ -99,7 +99,7 @@ test_that("37_regression_logistic_multinomial matches its reference at 1e-6", {
   sv_expect(rows)
 })
 
-# firth_logistic (v0.4-dev): sframe_run_firth_logistic() vs logistf::logistf()
+# firth_logistic: sframe_run_firth_logistic() vs logistf::logistf()
 # called directly, on a deliberately separated dataset -- exactly the failure
 # mode Firth's bias-reduced estimator exists to fix (ordinary glm() would not
 # converge / would give infinite estimates here).

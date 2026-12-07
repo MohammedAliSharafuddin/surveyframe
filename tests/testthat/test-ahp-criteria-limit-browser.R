@@ -1,6 +1,6 @@
 # tests/testthat/test-ahp-criteria-limit-browser.R
 #
-# Owner decisions 2026-12-04 (B1): AHP stays within 10 criteria, and the
+# AHP stays within 10 criteria, and the
 # researcher learns why before deploying. In a real Chrome, SurveyBuilder
 # names the limit and the reason (Saaty, 1987, pp. 171-172) when an 11th
 # criterion is entered, and its pre-save check refuses to save or export.

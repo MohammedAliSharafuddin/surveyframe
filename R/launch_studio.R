@@ -1,8 +1,8 @@
 # launch_studio.R
 
 # The screens SurveyStudio has, in navigation order, matching the tabs in
-# inst/shiny/app.R. "preview" is no screen of its own since the owner's
-# review S-02 (2026-12-04): it is accepted and opens Design in Try it.
+# inst/shiny/app.R. "preview" is no screen of its own. It is accepted and
+# opens Design in Try it.
 sframe_studio_screens <- function() {
   c("open", "design", "collect", "responses", "quality", "dashboard",
     "reliability", "analysis", "export", "references", "amendments")

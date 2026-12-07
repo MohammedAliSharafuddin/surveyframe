@@ -1,5 +1,5 @@
-# Owner decisions 2026-12-04 (B1): AHP stays within 10 criteria. An 11th
-# criterion stays refused (owner's choice when asked, kept as an error), and
+# AHP stays within 10 criteria. An 11th criterion stays refused, as an
+# error, and
 # every refusal and note says why: past 10 the consistency ratio cannot be
 # computed (R. W. Saaty, 1987, p. 171), and R. W. Saaty (1987, p. 172) advises comparing
 # fewer than 10 elements. The builder's message is in

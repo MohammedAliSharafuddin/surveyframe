@@ -80,7 +80,7 @@ test_that("the Open Questionnaire screen says where the instrument came from", {
   doc <- b$DOM$getDocument()
   node <- b$DOM$querySelector(doc$root$nodeId, "#instr_file")
   b$DOM$setFileInputFiles(files = list(normalizePath(path)), nodeId = node$nodeId)
-  # An opened file shows in Design, to try (owner review S-02).
+  # An opened file shows in Design, to try.
   expect_true(wait("$('#screen-design').hasClass('active')"))
   expect_true(go_open())
   expect_true(wait(paste0(status, ".indexOf('File checked: hash verified') >= 0")))

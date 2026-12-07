@@ -1,4 +1,4 @@
-# AHP's consistency ratio and its random index (Step 3c items 6 to 8).
+# AHP's consistency ratio and its random index.
 
 test_that("the random index table is pinned", {
   expect_identical(sframe_saaty_ri[3:10], c(0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49))

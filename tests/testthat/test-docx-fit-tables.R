@@ -2,8 +2,8 @@
 #
 # pandoc sets Word column widths on a fixed 5.5-inch basis, so a table in a
 # landscape section filled half the page and its numbers wrapped (seen in
-# LibreOffice, 2026-12-02); scaling every grid to the text width then
-# stretched small tables across the page (owner, 2026-12-03). Each column is
+# LibreOffice); scaling every grid to the text width then
+# stretched small tables across the page. Each column is
 # now as wide as its longest cell, a table that fits keeps that width and is
 # centred, a wider one is shrunk to its section's text width, and the rules
 # are APA's: above the table, under the header and at the foot.

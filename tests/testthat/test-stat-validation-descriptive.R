@@ -1,4 +1,4 @@
-# Ported from handback/stat_validation/ (round 3, Step 3e): each check
+# Ported from the package's statistical validation scripts: each check
 # compares a surveyframe runner with an independent implementation at 1e-6.
 # Data: tests/testthat/fixtures/stat_validation/. Helpers:
 # helper-stat-validation.R.

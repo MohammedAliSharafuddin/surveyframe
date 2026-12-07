@@ -252,7 +252,7 @@ sframe_problems_summary <- function(problems) {
     "See attr(responses, \"sframe_problems\") for the values and rows.")
 }
 
-# The shared cleaning rule (Step 3f): every value the codebook does not
+# The shared cleaning rule: every value the codebook does not
 # accept is missing, for scoring, descriptives, frequency, crosstab,
 # Fisher, every test and export alike. Returns the cleaned column, with the
 # number of values set aside in attr "n_invalid". A column with no rule is

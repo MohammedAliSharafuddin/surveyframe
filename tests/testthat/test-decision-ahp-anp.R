@@ -94,16 +94,9 @@ test_that("sframe_ahp_compute() reports non-matrix and shape faults", {
 # ---------------------------------------------------------------------------
 # AHP runner: resolution order and output shape
 #
-# `sframe_run_one_block()`'s dispatch switch (R/analysis_plan.R) does not
-# yet carry an "ahp"/"anp" case: wiring every new decision method into that
-# switch, `sframe_plot_for_result()`'s switch, and the two JS UI registries
-# is an explicit later pass by the lead across all 4 parallel agents, kept
-# out of this task to avoid a 4-way merge conflict on those exact files. So
-# these tests call `sframe_run_ahp()`/`sframe_run_anp()` directly with the
+# These tests call `sframe_run_ahp()`/`sframe_run_anp()` directly with the
 # same (data, roles, options, instrument) shape `sframe_run_one_block()`
-# will eventually pass them, rather than going through
-# `run_analysis_plan()`, which would currently return "Test 'ahp' is
-# unavailable."
+# passes them, rather than going through `run_analysis_plan()`.
 # ---------------------------------------------------------------------------
 
 ahp_instrument <- function() {

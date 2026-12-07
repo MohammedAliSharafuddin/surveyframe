@@ -9,7 +9,7 @@
 # function generates, and cutting it would hide the result.
 example_line_exceptions <- c(sframe_syntax_pls = 42L)
 
-example_output <- function(rd) {
+example_output <- function(rd, messages = FALSE) {
   ex <- tempfile(fileext = ".R")
   tools::Rd2ex(rd, ex, commentDontrun = TRUE, commentDonttest = FALSE)
   if (!file.exists(ex)) return(NULL)
@@ -17,9 +17,17 @@ example_output <- function(rd) {
   dir.create(wd)
   old <- setwd(wd)
   on.exit(setwd(old), add = TRUE)
-  utils::capture.output(suppressMessages(suppressWarnings(
+  # With messages = TRUE the messages are returned after the printed output:
+  # sframe_show() gives the written path as a message.
+  msgs <- character()
+  out <- utils::capture.output(withCallingHandlers(suppressWarnings(
     source(ex, echo = FALSE, print.eval = TRUE, local = new.env(parent = globalenv()))
-  )))
+  ), message = function(m) {
+    msgs <<- c(msgs, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  }))
+  if (!messages) return(out)
+  c(out, unlist(strsplit(paste(msgs, collapse = ""), "\n")))
 }
 
 example_console_lines <- function(rd) {
@@ -72,7 +80,7 @@ test_that("the examples that write a file end with sframe_show(), and open nothi
              "sframe_demo_qmd", "sframe_save_figures", "write_sframe",
              "export_responses", "export_google_sheet")
   for (page in pages) {
-    out <- example_output(file.path(man, paste0(page, ".Rd")))
+    out <- example_output(file.path(man, paste0(page, ".Rd")), messages = TRUE)
     expect_true(any(grepl("^Written:$", out)), info = page)
   }
   expect_equal(opened, 0)

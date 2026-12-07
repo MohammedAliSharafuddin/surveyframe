@@ -199,7 +199,7 @@ test_that("the Quarto plan's title page shows the date as the body does", {
   expect_gte(lengths(regmatches(html, gregexpr(surveyframe:::sframe_plan_date(), html, fixed = TRUE))), 2L)
 })
 
-test_that("surveyframe, R and the study's own references are cited in the text (D1-7, D1-11)", {
+test_that("surveyframe, R and the study's own references are cited in the text", {
   md <- plan_md("two_group", function(ins) {
     sframe_add_references(ins, list(sframe_reference("davis_1989", "Perceived usefulness",
       author = "Davis, F. D.", year = 1989, container = "MIS Quarterly", volume = "13",
@@ -216,7 +216,7 @@ test_that("surveyframe, R and the study's own references are cited in the text (
   expect_match(rq1, "(Cohen, 1988; Davis, 1989; Field, 2018)", fixed = TRUE)
 })
 
-test_that("a skip rule on a list of answers prints their labels (D1-8)", {
+test_that("a skip rule on a list of answers prints their labels", {
   ins <- sframe_demo("branching", preview = FALSE)$instrument
   dep <- ins$branching[[1]]$depends_on
   it <- Filter(function(i) identical(i$id, dep), ins$items)[[1]]
@@ -227,7 +227,7 @@ test_that("a skip rule on a list of answers prints their labels (D1-8)", {
   expect_match(md, paste0("is one of ", cs$labels[[1]], " or ", cs$labels[[2]], "."), fixed = TRUE)
 })
 
-test_that("a model prints its label, constructs and paths (D1-9)", {
+test_that("a model prints its label, constructs and paths", {
   md <- gsub("\\", "", plan_md("sem_pls"), fixed = TRUE)
   expect_match(md, "- Content quality to intention (covariance-based SEM). Constructs: content_quality: cq_1, cq_2, cq_3",
                fixed = TRUE)
@@ -235,7 +235,7 @@ test_that("a model prints its label, constructs and paths (D1-9)", {
   expect_false(grepl("- m1 (cb sem)", md, fixed = TRUE))
 })
 
-test_that("a block with hypotheses and no decision rule is listed to complete (D1-10)", {
+test_that("a block with hypotheses and no decision rule is listed to complete", {
   ins <- sframe_demo("first_survey", preview = FALSE)$instrument
   k <- which(vapply(ins$analysis_plan, function(b) length(b$hypotheses) > 0, logical(1)))[1]
   ins$analysis_plan[[k]]$decision_rule <- NULL

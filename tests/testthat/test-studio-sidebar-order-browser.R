@@ -8,7 +8,7 @@
 
 studio_sidebar <- list(
   list(heading = NULL,      entries = c("Open Questionnaire" = "open")),
-  # Preview is Design's Try it (owner review S-02, 2026-12-04); the screen id
+  # Preview is Design's Try it. The screen id
   # stays for launch_studio(screen = "preview").
   list(heading = "Build",   entries = c(Design = "design", Plan = "design")),
   list(heading = "Collect", entries = c(Collect = "collect", Responses = "responses")),

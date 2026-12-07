@@ -1,6 +1,6 @@
 # tests/testthat/test-ahp-criteria-limit-block.R
 # AHP stays within 10 criteria (R. W. Saaty, 1987, p. 172), and the
-# researcher learns it at design time (owner decision B1, 2026-12-04).
+# researcher learns it at design time.
 
 ahp_limit_instrument <- function(n_crit) {
   crits <- paste0("c", seq_len(n_crit))

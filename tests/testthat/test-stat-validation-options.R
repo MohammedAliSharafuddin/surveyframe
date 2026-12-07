@@ -1,4 +1,4 @@
-# Round 3, Step 3e item 3: every documented option that changes a number,
+# Every documented option that changes a number,
 # against base R or the reference package at 1e-6. The defaults are checked
 # in the other test-stat-validation-*.R files.
 

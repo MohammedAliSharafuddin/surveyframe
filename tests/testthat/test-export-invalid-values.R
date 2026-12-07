@@ -1,4 +1,4 @@
-# Round 3, Step 3f bug 1: a column holding a value the codebook does not
+# A column holding a value the codebook does not
 # accept kept its labels in neither format. In a .dta the whole column was
 # written as unlabelled text, with no message.
 

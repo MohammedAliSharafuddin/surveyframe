@@ -1,6 +1,6 @@
 # APA 7 tables, descriptive family: each method's table against the spec in
 # helper-apa7-spec.R (columns in order, then the format rules of the
-# owner's benchmark), in sframe_format_result() and the built-in report.
+# APA 7 benchmark), in sframe_format_result() and the built-in report.
 
 test_that("frequency tables meet the APA 7 spec", {
   apa7_skip()

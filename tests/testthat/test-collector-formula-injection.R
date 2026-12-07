@@ -171,7 +171,7 @@ test_that("A8: no shipped path stores a response through user-entered semantics"
 })
 
 test_that("a multi-line answer in any script is stored as typed", {
-  # Round 3, Step 3f (text answers, stage 2: storage).
+  # Text answers, stage 2: storage.
   cols <- c("respondent_id", "submitted_at", "q_comment")
   ctx <- apps_script_context(cols)
   typed <- paste0("Line one\nLine two, \"quoted\"\n",

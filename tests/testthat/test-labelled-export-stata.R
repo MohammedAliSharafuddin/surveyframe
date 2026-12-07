@@ -34,7 +34,7 @@ test_that("SPSS keeps the text codes with their labels", {
   expect_identical(unname(attr(back$fmt, "labels")), c("online", "in_person", "hybrid"))
 })
 
-# Round 3, Step 3f bug 1: a code the set lacks left the whole column as
+# A code the set lacks left the whole column as
 # unlabelled text, with no message. It is now missing, as every analysis
 # treats it, the column keeps its labels, and the message names the code.
 test_that("A code the set lacks is written as missing, and the Stata column keeps its labels", {

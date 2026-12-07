@@ -1,4 +1,4 @@
-# Round 3, Step 3f item 1: read_responses() checks every value against the
+# read_responses() checks every value against the
 # codebook, lists the problems in an attribute and warns once. The file
 # loads, and values = "error" stops instead. It recodes nothing but spaces
 # around a code.
@@ -59,7 +59,7 @@ test_that("nothing is recoded but the spaces around a code", {
 })
 
 test_that("read_responses() warns once and loads, and stops only under values = \"error\"", {
-  # Owner decision 2026-12-04: value problems warn and the file loads by
+  # Value problems warn and the file loads by
   # default, under strict = TRUE too. strict concerns columns only.
   w <- testthat::capture_warnings(r <- suppressMessages(read_responses(rp_data(), rp_instrument())))
   hits <- grep("values the instrument does not accept", w, value = TRUE)

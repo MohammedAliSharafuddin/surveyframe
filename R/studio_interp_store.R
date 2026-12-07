@@ -1,7 +1,7 @@
 # R/studio_interp_store.R
 #
 # SurveyStudio keeps the interpretations written on its Interpret tab as the
-# user types (owner decision, 2026-12-05), so a reload or a restart does not
+# user types, so a reload or a restart does not
 # lose them. They go in R's own user-data folder, tools::R_user_dir(), one
 # JSON file per questionnaire, and never into the .sframe file. The file is
 # named from the questionnaire's title and creation time, which an edit or an
