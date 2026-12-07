@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-6 December 2026
+7 December 2026
 
 **Questionnaire:** Before and after the workshop
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 6 December 2026
+**Date:** 7 December 2026
 
 **Questionnaire hash (SHA-256):**
 

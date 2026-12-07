@@ -754,7 +754,7 @@ function updateCwTotal(itemId){
 // What is wrong with a numeric answer, or '' when nothing is: not a number,
 // or outside the item's bounds. validatePage() asks for it on Next and
 // Submit, and checkNumeric() as soon as the respondent leaves the field, so
-// a wrong value is named at once (owner review S-01, 2026-12-04).
+// a wrong value is named at once.
 function numericProblem(item){
   var s=String(responses[item.id]==null?'':responses[item.id]).trim();
   if(s==='')return'';
@@ -1602,7 +1602,7 @@ function renderOnly(){
 }
 // Try it in SurveyBuilder's Design canvas opens the whole survey, working,
 // at the page of the question selected there. Asked for with data-start on
-// the body of a preview; a live survey never takes it (owner review S-02).
+// the body of a preview; a live survey never takes it.
 const START_ID=PREVIEW?((document.body.dataset&&document.body.dataset.start)||''):'';
 function startAt(id){
   for(var p=0;p<pages.length;p++){

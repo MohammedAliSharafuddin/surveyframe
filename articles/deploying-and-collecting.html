@@ -215,6 +215,16 @@ external service, and click <strong>Allow</strong>.</li>
 <li>Copy the Web App URL. It ends in <code>/exec</code>.</li>
 </ol>
 <p>This URL is your collection endpoint. Keep it for the next step.</p>
+<p>The endpoint accepts a response from anyone who has its address, as
+any anonymous survey link does. The address is written into the survey
+page, so anyone who can open the survey can find it and post made-up
+rows or many rows at once. The collector limits each submission to
+200,000 characters, writes every value as plain text so no spreadsheet
+formula runs, and files a row it cannot match to your columns in a
+separate sheet. Screen the responses before you analyse them:
+<code><a href="../reference/sframe_quality_results.html">sframe_quality_results()</a></code> and SurveyStudio’s Quality screen
+flag duplicate rows, very fast completions and failed attention
+checks.</p>
 </div>
 <div class="section level2">
 <h2 id="step-3-put-the-endpoint-into-the-survey">Step 3: Put the endpoint into the survey<a class="anchor" aria-label="anchor" href="#step-3-put-the-endpoint-into-the-survey"></a>

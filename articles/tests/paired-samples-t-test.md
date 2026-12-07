@@ -67,7 +67,8 @@ From the `paired` demo, in APA 7 style:
 > ``` math
 > −0.99, −0.49
 > ```
-> , higher in confidence after (demonstration data)
+> , higher in confidence after (*M* = 65.08, *SD* = 18.17) than
+> confidence before (*M* = 56.42, *SD* = 13.64) (demonstration data)
 
 | Variable | n | Mean | SD |
 |----|----|----|----|
@@ -95,4 +96,5 @@ In APA 7 style, for example: *t*(49) = −5.11, *p* \< .001, *d*_(z) =
 ``` math
 −0.99, −0.49
 ```
-, higher in confidence after.
+, higher in confidence after (*M* = 65.08, *SD* = 18.17) than confidence
+before (*M* = 56.42, *SD* = 13.64).

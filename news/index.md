@@ -1469,9 +1469,9 @@ bibliography style.
   now reads `tau = 0.39, 95% CI [...], p < .001, N = 60`. Pearson and
   Spearman keep `r(df)` and `r_s(df)`.
 
-- The paired t test names the higher measure. Its APA line and prompt
-  end with `", higher in <measure>"`, as the Wilcoxon signed-rank line
-  already did.
+- The paired t test names the higher measure when the difference is
+  significant. Its APA line and prompt say `"higher in <measure>"`, as
+  the Wilcoxon signed-rank line already did.
 
 - Named weights in
   [`sensitivity_analysis()`](https://surveyframe.org/reference/superseded.md)
@@ -4607,6 +4607,16 @@ ordered and labelled before and after the arithmetic.
   stated in the codebook and the plan, and flagged by
   [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
   and the Check screen when an answer lies outside it.
+- The independent and paired t test, Mann-Whitney and Wilcoxon
+  signed-rank lines name the higher group or measure only when p is
+  below the alpha in force. A result that was not significant used to
+  name a direction, as in
+  `p = .821, ..., higher in This is my first time`. Each line now ends
+  with the two groups’ means and standard deviations, or their medians
+  for the rank tests, as in
+  `higher in In person (M = 6.80, SD = 2.14) than Online (M = 4.90, SD = 2.23)`.
+  The reference results of 7 demos and the 4 method pages are
+  regenerated for it.
 
 ## surveyframe 0.4.2
 

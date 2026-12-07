@@ -69,7 +69,8 @@ From the `two_group` demo, in APA 7 style:
 > ``` math
 > 0.00, 3.00
 > ```
-> , higher in In person (demonstration data)
+> , higher in In person (*Mdn* = 6.50) than Online (*Mdn* = 5.00)
+> (demonstration data)
 
 | Group     | n   | Median |
 |-----------|-----|--------|
@@ -96,4 +97,4 @@ In APA 7 style, for example: *U* = 626, *z* = 2.63, *p* = .008 (exact),
 ``` math
 0.00, 3.00
 ```
-, higher in In person.
+, higher in In person (*Mdn* = 6.50) than Online (*Mdn* = 5.00).
