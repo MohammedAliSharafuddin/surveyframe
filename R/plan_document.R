@@ -95,6 +95,12 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     if (!isTRUE(b$md)) {
       if (!is.null(b$text)) b$text <- cite(b$text)
       if (!is.null(b$items)) b$items <- cite(b$items)
+      # Question wording and answer options may cite a reference too.
+      if (!is.null(b$entries)) b$entries <- lapply(b$entries, function(q) {
+        q$text <- cite(q$text)
+        if (length(q$options)) q$options <- cite(q$options)
+        q
+      })
     }
     out[[length(out) + 1L]] <<- b
   }
