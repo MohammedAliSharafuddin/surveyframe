@@ -90,11 +90,15 @@ Already have data from Google Forms, Qualtrics or REDCap? Describe the questions
 
 Start from what your research question asks: a difference, a relationship, a prediction or a measurement. Then follow the level of measurement of your answers (scale, ordinal or nominal) and the design. In SurveyStudio, **Help me choose** in the Plan dialog asks these questions and sets the test.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/method-chooser-start.svg" width="880" alt="Flowchart that starts from what the research question asks and leads to 1 of 8 charts: a difference between groups or conditions, a relationship between variables, predicting an outcome, measuring a construct, descriptive statistics, weighting criteria, ranking alternatives or text analysis." />
+</p>
+
 <details>
 <summary>Show the chart for differences between groups or conditions</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/method-chooser-difference.svg" width="880" alt="Flowchart for a difference between groups or conditions, by the outcome's level of measurement. Scale: if normality is met and n is at least 30, the paired or independent samples t test, then repeated-measures, one-way or two-way ANOVA or ANCOVA for k of 3 or more; otherwise the rank tests. Ordinal: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when expected counts are under 5." />
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/method-chooser-difference.svg" width="880" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from several items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5." />
 </p>
 
 </details>

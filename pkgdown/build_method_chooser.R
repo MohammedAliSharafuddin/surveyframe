@@ -1,6 +1,7 @@
 # pkgdown/build_method_chooser.R
 # Draws the method chooser flowcharts from inst/extdata/method_tree.json with
 # pkgdown/method_chooser/chooser.js and writes them as static SVG:
+#   .github/readme/method-chooser-start.svg        (README, the first question)
 #   .github/readme/method-chooser-difference.svg   (README)
 #   pkgdown/assets/docs/methods/choose-<chart>.svg (Docs pages, every chart)
 # The README and GitHub cannot run JavaScript, so the charts are drawn once in
@@ -11,6 +12,9 @@
 #     the arms of the switch() in R/analysis_plan.R), and every one is in
 #     the tree, pls_sem excepted: it is seminr_syntax's other name, and the
 #     tree uses SurveyBuilder's name;
+#   - every leaf is a plan method, a goto box that names another chart, or an
+#     outside box (grey, for a design surveyframe does not run), and goto and
+#     outside boxes have no children;
 #   - no text crosses its box, with the build fonts and again with DejaVu
 #     Sans, which is wider than Segoe UI and stands in for a viewer's font;
 #   - no arrow label overlaps another label or a box.
@@ -43,6 +47,11 @@ for (i in 1:100) {
 }
 charts <- unlist(js(sprintf("chooserLoad(%s)", json(tree))))
 
+leaf_problems <- unlist(js("chooserLeafProblems()"))
+if (length(leaf_problems)) {
+  stop("Leaves that are not plan methods, goto boxes or outside boxes:\n",
+       paste(leaf_problems, collapse = "\n"), call. = FALSE)
+}
 ids <- unlist(js("chooserRunIds()"))
 unknown <- setdiff(ids, arms)
 if (length(unknown)) {
@@ -54,7 +63,9 @@ if (length(absent)) {
   stop("Plan methods missing from ", tree_file, ": ", paste(absent, collapse = ", "), ".", call. = FALSE)
 }
 
-out <- list(list(chart = "difference",
+out <- list(list(chart = "start",
+                 file = file.path(".github", "readme", "method-chooser-start.svg")),
+            list(chart = "difference",
                  file = file.path(".github", "readme", "method-chooser-difference.svg")))
 for (k in charts) {
   out[[length(out) + 1]] <- list(chart = k,

@@ -5,7 +5,7 @@ description: "When to use the Friedman in survey research, how to plan it in Sur
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Friedman
 
-**When do I use the Friedman?** Use the Friedman when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank → k ≥ 3 → Friedman.
+**When do I use the Friedman?** Use the Friedman when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank → 3 or more conditions → Friedman.
 
 ## Is it the right test?
 
@@ -59,9 +59,9 @@ In APA 7 style, for example: Friedman χ²(2, *N* = 50) = 22.90, *p* \< .001, Ke
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Friedman?","acceptedAnswer":{"@type":"Answer","text":"Use the Friedman when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank → k ≥ 3 → Friedman."}},{"@type":"Question","name":"How do I report the Friedman?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Friedman χ²(2, N = 50) = 22.90, p < .001, Kendall's W = .23."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Friedman?","acceptedAnswer":{"@type":"Answer","text":"Use the Friedman when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank → 3 or more conditions → Friedman."}},{"@type":"Question","name":"How do I report the Friedman?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Friedman χ²(2, N = 50) = 22.90, p < .001, Kendall's W = .23."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Friedman","about":"Use the Friedman when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank → k ≥ 3 → Friedman.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Friedman","about":"Use the Friedman when your research question and data follow this path on the method chooser: Difference → Ordinal → Related samples → Wilcoxon signed-rank → 3 or more conditions → Friedman.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

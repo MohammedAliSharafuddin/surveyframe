@@ -133,6 +133,18 @@
   page in the Report family, with an example of each, for code that writes
   its own tables in the report's APA 7 style. The page now says that a
   column bounded by 1 drops its leading zero, as the function does.
+* The method chooser starts with a front chart, "What does your research
+  question ask?", which leads to the 8 charts and opens the README and the
+  Choose a method page. The level boxes give examples, such as "Scale (a
+  score from several items, age)". Decisions read as plain questions:
+  "What kind of answer is the outcome?", "3 or more groups" and "Any
+  expected cell count below 5?". A scale box points to the Measurement
+  chart to check the score's reliability first, and the Relationship
+  chart sends 1 grouping variable and 1 score to the Difference chart.
+  The test boxes name what surveyframe runs, Welch's t test and one-way
+  ANOVA with Tukey or Games-Howell, and a grey box names the mixed-effects
+  model for panel waves or nested respondents, which surveyframe does not
+  run. Help me choose in SurveyBuilder asks the same questions.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

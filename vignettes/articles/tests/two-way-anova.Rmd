@@ -5,7 +5,7 @@ description: "When to use the Two-way ANOVA in survey research, how to plan it i
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Two-way ANOVA
 
-**When do I use the Two-way ANOVA?** Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way ANOVA → 2 factors → Two-way ANOVA.
+**When do I use the Two-way ANOVA?** Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA.
 
 ## Is it the right test?
 
@@ -63,9 +63,9 @@ In APA 7 style, for example: "Which best describes you?", *F*(2, 69) = 8.87, *p*
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way ANOVA → 2 factors → Two-way ANOVA."}},{"@type":"Question","name":"How do I report the Two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: \"Which best describes you?\", F(2, 69) = 8.87, p < .001, partial η² = .20; \"How did you attend?\", F(1, 69) = 0.00, p = .959, partial η² = .000; \"Which best describes you?\" × \"How did you attend?\", F(2, 69) = 2.49, p = .090, partial η² = .07. Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA."}},{"@type":"Question","name":"How do I report the Two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: \"Which best describes you?\", F(2, 69) = 8.87, p < .001, partial η² = .20; \"How did you attend?\", F(1, 69) = 0.00, p = .959, partial η² = .000; \"Which best describes you?\" × \"How did you attend?\", F(2, 69) = 2.49, p = .090, partial η² = .07. Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Two-way ANOVA","about":"Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way ANOVA → 2 factors → Two-way ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Two-way ANOVA","about":"Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

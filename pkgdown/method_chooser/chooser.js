@@ -11,9 +11,13 @@
 //
 // A node: {t: label, k: kind, id: method ID, slug: its page, c: children,
 // el: label on the arrow into it, skip: extra rows before its children, key:
-// name for a cross link}. Kinds: root, kind, design, ask (a question, drawn as
-// a diamond), run (a plan method). A down arrow means "then" or "extend to";
-// alternatives are siblings or the branches of a diamond.
+// name for a cross link, ex: a smaller line under the label, such as the
+// examples on a level box or what a test runs, to: the chart a goto box
+// leads to}. Kinds: root, kind, design, ask (a question, drawn as a diamond),
+// run (a plan method), goto (a dashed box that leads to another chart) and
+// outside (a grey box for a design surveyframe does not run). A down arrow
+// means "then" or "extend to"; alternatives are siblings or the branches of a
+// diamond. goto and outside boxes are leaves.
 
 (function () {
   let CHARTS = {};
@@ -35,14 +39,15 @@
   const C = {
     bg: "#ffffff", border: "#bdbdbd", text: "#111111", muted: "#444444", root: "#111111", onRoot: "#ffffff",
     kind: "#e8e8e8", accent: "#333333", onAccent: "#111111", design: "#ffffff", designLine: "#777777",
-    edge: "#111111", runFill: "#ffffff", runLine: "#111111", askLine: "#111111"
+    edge: "#111111", runFill: "#ffffff", runLine: "#111111", askLine: "#111111",
+    gotoFill: "#ffffff", gotoLine: "#111111", outFill: "#eeeeee", outLine: "#9e9e9e", outText: "#555555"
   };
   const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif";
   const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
   // Fits GitHub's README column (about 880 px) and the site's content column.
   const GEOM = {
-    compact: { ids: false, BW: 98, COL: 106, PAD: 14, GAP: 46, size: { root: 14, kind: 13, design: 12.5, ask: 11.5, run: 12, id: 10.5, el: 11 } }
+    compact: { ids: false, BW: 98, COL: 106, PAD: 14, GAP: 46, size: { root: 14, kind: 13, design: 12.5, ask: 11.5, run: 12, goto: 11.5, outside: 11.5, id: 10.5, el: 11, ex: 10.5 } }
   };
   // A viewer's font can be wider than the one this runs with (Segoe UI is
   // wider than the Arial metrics Chrome uses on Linux), so text wraps at 88%
@@ -56,9 +61,10 @@
   // the box (it cannot wrap), down to 10.5 px.
   const sizeOf = (n, g) => n._fs || g.size[n.k];
   const fontOf = (n, g, px) => {
-    const w = { root: 600, kind: 600, design: 400, ask: 400, run: 600 }[n.k];
+    const w = { root: 600, kind: 600, design: 400, ask: 400, run: 600, goto: 400, outside: 400 }[n.k];
     return `${n.k === "ask" ? "italic " : ""}${w} ${px || sizeOf(n, g)}px Arial, sans-serif`;
   };
+  const exFont = g => `400 ${g.size.ex}px Arial, sans-serif`;
   function wrap(text, font, max) {
     ctx.font = font; const out = []; let cur = "";
     // A hyphenated word too wide for the line breaks after its hyphen.
@@ -135,7 +141,8 @@
       n._h = h;
     } else {
       n._l = wrap(n.t, fontOf(n, g), (g.BW - 14) * SLACK); n._i = (g.ids && n.id) ? idLines(n.id, g) : [];
-      n._h = n._l.length * lh + n._i.length * ih + (n.k === "run" ? 16 : 18);
+      n._x = n.ex ? wrap(n.ex, exFont(g), (g.BW - 14) * SLACK) : [];
+      n._h = n._l.length * lh + n._x.length * (g.size.ex + 3) + n._i.length * ih + (n.k === "run" ? 16 : 18);
     }
   }
   function place(n, col, depth, keys, g) {
@@ -196,8 +203,8 @@
     }
     walk(root, n => {
       const x = n.cx - g.BW / 2, y = top(n), h = n._h, box = S("g", { "data-box": n.id || n.t });
-      const fill = { root: C.root, kind: C.kind, design: C.design, ask: C.bg, run: C.runFill || C.accent }[n.k];
-      const color = { root: C.onRoot, run: C.onAccent }[n.k] || C.text;
+      const fill = { root: C.root, kind: C.kind, design: C.design, ask: C.bg, run: C.runFill || C.accent, goto: C.gotoFill, outside: C.outFill }[n.k];
+      const color = { root: C.onRoot, run: C.onAccent, outside: C.outText }[n.k] || C.text;
       if (n.k === "ask") {
         const hw = n._hw, cy = y + h / 2;
         box.append(S("polygon", { points: `${n.cx},${y - 6} ${n.cx + hw},${cy} ${n.cx},${y + h + 6} ${n.cx - hw},${cy}`, fill, stroke: C.askLine || C.accent, "stroke-width": 1.4 }));
@@ -206,16 +213,22 @@
         if (n.k === "kind") Object.assign(r, { stroke: C.accent, "stroke-width": 1.1 });
         if (n.k === "design") Object.assign(r, { stroke: C.designLine, "stroke-width": 1.1 });
         if (n.k === "run" && C.runLine) Object.assign(r, { stroke: C.runLine, "stroke-width": 2 });
+        if (n.k === "goto") Object.assign(r, { stroke: C.gotoLine, "stroke-width": 1.4, "stroke-dasharray": "5 3" });
+        if (n.k === "outside") Object.assign(r, { stroke: C.outLine, "stroke-width": 1.1, "stroke-dasharray": "2 2" });
         box.append(S("rect", r));
       }
       const lh = sizeOf(n, g) + 3.5, ih = g.size.id + 3.5;
-      const total = n._l.length * lh + n._i.length * ih;
+      const xh = g.size.ex + 3, total = n._l.length * lh + (n._x || []).length * xh + n._i.length * ih;
       let ty = y + h / 2 - total / 2 + sizeOf(n, g) * 0.8;
-      const weight = { root: 600, kind: 600, design: 400, ask: 400, run: 600 }[n.k];
+      const weight = { root: 600, kind: 600, design: 400, ask: 400, run: 600, goto: 400, outside: 400 }[n.k];
       for (const l of n._l) {
         const a = { x: n.cx, y: ty, "text-anchor": "middle", fill: color, "font-family": SANS, "font-size": sizeOf(n, g), "font-weight": weight };
         if (n.k === "ask") a["font-style"] = "italic";
         box.append(S("text", a, l)); ty += lh;
+      }
+      for (const l of n._x || []) {
+        box.append(S("text", { x: n.cx, y: ty - 1, "text-anchor": "middle", fill: color, "font-family": SANS, "font-size": g.size.ex, "font-weight": 400 }, l));
+        ty += xh;
       }
       for (const l of n._i) {
         box.append(S("text", { x: n.cx, y: ty - 1, "text-anchor": "middle", fill: color, "font-family": MONO, "font-size": g.size.id, opacity: 0.92 }, l));
@@ -237,6 +250,21 @@
     const ids = new Set();
     for (const k of Object.keys(CHARTS)) walk(CHARTS[k].root(), n => { if (n.k === "run") ids.add(n.id); });
     return [...ids];
+  }
+
+  // Leaves that are neither a plan method, a goto box naming a chart, nor an
+  // outside box, and goto or outside boxes with children: the build stops on
+  // any of them.
+  function chooserLeafProblems() {
+    const bad = [];
+    for (const k of Object.keys(CHARTS)) walk(CHARTS[k].root(), n => {
+      const leaf = !n.c.length;
+      if (leaf && !["run", "goto", "outside"].includes(n.k)) bad.push(`${k}: ${n.t} is a leaf but not a method, a goto box or an outside box`);
+      if (!leaf && ["goto", "outside"].includes(n.k)) bad.push(`${k}: ${n.t} is a ${n.k} box with children`);
+      if (n.k === "goto" && !CHARTS[n.to]) bad.push(`${k}: ${n.t} leads to no chart (${n.to})`);
+      if (n.k === "goto" && n.to === k) bad.push(`${k}: ${n.t} leads to its own chart`);
+    });
+    return bad;
   }
 
   // Text that crosses its box edge, measured in the browser. `font` swaps in
@@ -283,6 +311,7 @@
   window.chooserLoad = chooserLoad;
   window.chooserSvg = (name, geom, link) => chooserSvg(name, geom, link).outerHTML;
   window.chooserRunIds = chooserRunIds;
+  window.chooserLeafProblems = chooserLeafProblems;
   window.chooserOverflow = chooserOverflow;
   Object.defineProperty(window, "chooserCharts", { get: () => Object.keys(CHARTS) });
 })();

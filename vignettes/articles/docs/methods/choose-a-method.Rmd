@@ -9,30 +9,32 @@ description: "Decision flowcharts for survey data: find the statistical test for
 
 **Roughly normal, at least 30 per group?** That is the condition a t test, an ANOVA or Pearson's r relies on. You answer it before collecting data, from what you expect, and surveyframe checks it when the responses arrive and names any check that fails. A plan can declare the alternative on the chart's No arrow, which is then reported instead, with the planned result beside it.
 
+<p><img src="../../../docs/methods/choose-start.svg" alt="The first question: what the research question asks, which leads to 1 of the 8 charts." style="max-width:100%;height:auto"></p>
+
 ## Which test compares groups or conditions?
 
-<p><img src="../../../docs/methods/choose-difference.svg" alt="By the outcome's level of measurement, then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test." style="max-width:100%;height:auto"></p>
+<p><img src="../../../docs/methods/choose-difference.svg" alt="By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from several items leads to the Measurement chart first, to check its reliability." style="max-width:100%;height:auto"></p>
 
 | Your answers | Test |
 |---|---|
 | Scale → Yes, n ≥ 30 → Related samples | [Paired t test](../../tests/paired-samples-t-test.html) |
-| Scale → Yes, n ≥ 30 → Related samples → k ≥ 3 | [Repeated-measures ANOVA](../../tests/repeated-measures-anova.html) |
+| Scale → Yes, n ≥ 30 → Related samples → 3 or more conditions | [Repeated-measures ANOVA](../../tests/repeated-measures-anova.html) |
 | Scale → Yes, n ≥ 30 → Independent samples | [Independent t test](../../tests/independent-samples-t-test.html) |
-| Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 | [One-way ANOVA](../../tests/one-way-anova.html) |
-| Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 → 2 factors | [Two-way ANOVA](../../tests/two-way-anova.html) |
-| Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 → covariate | [ANCOVA](../../tests/ancova.html) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups | [One-way ANOVA](../../tests/one-way-anova.html) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → 2 factors | [Two-way ANOVA](../../tests/two-way-anova.html) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → covariate | [ANCOVA](../../tests/ancova.html) |
 | Ordinal, or Scale with No, or n < 30 → Related samples | [Wilcoxon signed-rank](../../tests/wilcoxon-signed-rank-test.html) |
-| Ordinal, or Scale with No, or n < 30 → Related samples → k ≥ 3 | [Friedman](../../tests/friedman-test.html) |
+| Ordinal, or Scale with No, or n < 30 → Related samples → 3 or more conditions | [Friedman](../../tests/friedman-test.html) |
 | Ordinal, or Scale with No, or n < 30 → Independent samples | [Mann-Whitney U](../../tests/mann-whitney-u-test.html) |
-| Ordinal, or Scale with No, or n < 30 → Independent samples → k ≥ 3 | [Kruskal-Wallis](../../tests/kruskal-wallis-test.html) |
+| Ordinal, or Scale with No, or n < 30 → Independent samples → 3 or more groups | [Kruskal-Wallis](../../tests/kruskal-wallis-test.html) |
 | Nominal → Related samples | [McNemar](../../tests/mcnemar-test.html) |
-| Nominal → Related samples → k ≥ 3 | [Cochran's Q](../../tests/cochrans-q-test.html) |
+| Nominal → Related samples → 3 or more conditions | [Cochran's Q](../../tests/cochrans-q-test.html) |
 | Nominal → Independent samples | [Chi-squared](../../tests/chi-squared-test.html) |
-| Nominal → Independent samples → expected < 5 | [Fisher's exact](../../tests/fishers-exact-test.html) |
+| Nominal → Independent samples → Any expected cell count below 5? | [Fisher's exact](../../tests/fishers-exact-test.html) |
 
 ## Which test measures a relationship?
 
-<p><img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test." style="max-width:100%;height:auto"></p>
+<p><img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart." style="max-width:100%;height:auto"></p>
 
 | Your answers | Test |
 |---|---|
@@ -41,11 +43,11 @@ description: "Decision flowcharts for survey data: find the statistical test for
 | Ordinal, or Scale with No, or n < 30 | [Spearman correlation](../../tests/spearman-correlation.html) |
 | Ordinal, or Scale with No, or n < 30 → small n, ties | [Kendall's tau](../../tests/kendalls-tau.html) |
 | Nominal | [Chi-squared](../../tests/chi-squared-test.html) |
-| Nominal → expected < 5 | [Fisher's exact](../../tests/fishers-exact-test.html) |
+| Nominal → Any expected cell count below 5? | [Fisher's exact](../../tests/fishers-exact-test.html) |
 
 ## Which model predicts an outcome?
 
-<p><img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator." style="max-width:100%;height:auto"></p>
+<p><img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run." style="max-width:100%;height:auto"></p>
 
 | Your answers | Test |
 |---|---|

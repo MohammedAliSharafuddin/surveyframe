@@ -5,7 +5,7 @@ description: "When to use the Repeated-measures ANOVA in survey research, how to
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Repeated-measures ANOVA
 
-**When do I use the Repeated-measures ANOVA?** Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → k ≥ 3 → Repeated-measures ANOVA.
+**When do I use the Repeated-measures ANOVA?** Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA.
 
 ## Is it the right test?
 
@@ -63,9 +63,9 @@ In APA 7 style, for example: *F*(2, 98) = 14.51, *p* \< .001, partial η² = .22
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → k ≥ 3 → Repeated-measures ANOVA."}},{"@type":"Question","name":"What if the assumptions of the Repeated-measures ANOVA are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Friedman as the alternative before the data, and it is reported instead, with the planned Repeated-measures ANOVA beside it."}},{"@type":"Question","name":"How do I report the Repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: F(2, 98) = 14.51, p < .001, partial η² = .228."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA."}},{"@type":"Question","name":"What if the assumptions of the Repeated-measures ANOVA are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Friedman as the alternative before the data, and it is reported instead, with the planned Repeated-measures ANOVA beside it."}},{"@type":"Question","name":"How do I report the Repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: F(2, 98) = 14.51, p < .001, partial η² = .228."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Repeated-measures ANOVA","about":"Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → k ≥ 3 → Repeated-measures ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Repeated-measures ANOVA","about":"Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

@@ -5,7 +5,7 @@ description: "When to use the Kruskal-Wallis in survey research, how to plan it 
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Kruskal-Wallis
 
-**When do I use the Kruskal-Wallis?** Use the Kruskal-Wallis when your research question and data follow this path on the method chooser: Difference → Ordinal → Independent samples → Mann-Whitney U → k ≥ 3 → Kruskal-Wallis.
+**When do I use the Kruskal-Wallis?** Use the Kruskal-Wallis when your research question and data follow this path on the method chooser: Difference → Ordinal → Independent samples → Mann-Whitney U → 3 or more groups → Kruskal-Wallis.
 
 ## Is it the right test?
 
@@ -63,9 +63,9 @@ In APA 7 style, for example: *H*(2) = 12.01, *p* = .002, η² = .139, 95% CI \[.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Kruskal-Wallis?","acceptedAnswer":{"@type":"Answer","text":"Use the Kruskal-Wallis when your research question and data follow this path on the method chooser: Difference → Ordinal → Independent samples → Mann-Whitney U → k ≥ 3 → Kruskal-Wallis."}},{"@type":"Question","name":"How many respondents does the Kruskal-Wallis need?","acceptedAnswer":{"@type":"Answer","text":"135 respondents if the data are normal, up to 149 otherwise (the one-way ANOVA's 128, divided by the rank test's efficiency, 0.955 or 0.864). f = 0.25, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Kruskal-Wallis?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: H(2) = 12.01, p = .002, η² = .139, 95% CI [.02, .33]."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Kruskal-Wallis?","acceptedAnswer":{"@type":"Answer","text":"Use the Kruskal-Wallis when your research question and data follow this path on the method chooser: Difference → Ordinal → Independent samples → Mann-Whitney U → 3 or more groups → Kruskal-Wallis."}},{"@type":"Question","name":"How many respondents does the Kruskal-Wallis need?","acceptedAnswer":{"@type":"Answer","text":"135 respondents if the data are normal, up to 149 otherwise (the one-way ANOVA's 128, divided by the rank test's efficiency, 0.955 or 0.864). f = 0.25, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Kruskal-Wallis?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: H(2) = 12.01, p = .002, η² = .139, 95% CI [.02, .33]."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Kruskal-Wallis","about":"Use the Kruskal-Wallis when your research question and data follow this path on the method chooser: Difference → Ordinal → Independent samples → Mann-Whitney U → k ≥ 3 → Kruskal-Wallis.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Kruskal-Wallis","about":"Use the Kruskal-Wallis when your research question and data follow this path on the method chooser: Difference → Ordinal → Independent samples → Mann-Whitney U → 3 or more groups → Kruskal-Wallis.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

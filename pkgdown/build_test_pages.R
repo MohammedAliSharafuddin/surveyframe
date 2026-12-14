@@ -218,7 +218,13 @@ page <- c("---", 'title: "Which statistical test should I use?"',
         "For example, 2 independent groups compared on a roughly normal scale score with at least 30 per group call for an independent t test, and the same groups compared on a single Likert item call for a Mann-Whitney U test."), "",
   paste("**Roughly normal, at least 30 per group?** That is the condition a t test, an ANOVA or Pearson's r relies on. You answer it before collecting data, from what you expect,",
         "and surveyframe checks it when the responses arrive and names any check that fails. A plan can declare the alternative on the chart's No arrow, which is then reported instead, with the planned result beside it."), "")
-for (ch in tree$charts) {
+# The start chart, the first question, leads to the others and goes at the top.
+start <- Filter(function(ch) identical(ch$id, "start"), tree$charts)
+if (length(start)) {
+  page <- c(page, sprintf('<p><img src="../../../docs/methods/choose-start.svg" alt="%s" style="max-width:100%%;height:auto"></p>',
+                          gsub('"', "'", start[[1]]$desc)), "")
+}
+for (ch in Filter(function(ch) !identical(ch$id, "start"), tree$charts)) {
   kp <- keyed_paths(ch$root)
   links <- list()
   for (lk in ch$links %||% list()) links[[lk[[2]]]] <- paste(c(kp[[lk[[1]]]][-1], "with", lk[[3]]), collapse = " ")

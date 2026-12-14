@@ -3,9 +3,61 @@
  "version": 1,
  "charts": [
   {
+   "id": "start",
+   "title": "What does your research question ask?",
+   "desc": "The first question: what the research question asks, which leads to 1 of the 8 charts.",
+   "links": [],
+   "root": {
+    "t": "What does your research question ask?",
+    "k": "root",
+    "c": [
+     {
+      "t": "Difference between groups or conditions",
+      "k": "goto",
+      "to": "difference"
+     },
+     {
+      "t": "Relationship between variables",
+      "k": "goto",
+      "to": "relationship"
+     },
+     {
+      "t": "Predict an outcome",
+      "k": "goto",
+      "to": "prediction"
+     },
+     {
+      "t": "Measure a construct",
+      "k": "goto",
+      "to": "measurement"
+     },
+     {
+      "t": "Descriptive statistics",
+      "k": "goto",
+      "to": "describe"
+     },
+     {
+      "t": "Weight the criteria",
+      "k": "goto",
+      "to": "weights"
+     },
+     {
+      "t": "Rank the alternatives",
+      "k": "goto",
+      "to": "rank"
+     },
+     {
+      "t": "Text analysis",
+      "k": "goto",
+      "to": "text"
+     }
+    ]
+   }
+  },
+  {
    "id": "difference",
    "title": "Difference between groups or conditions",
-   "desc": "By the outcome's level of measurement, then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test.",
+   "desc": "By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from several items leads to the Measurement chart first, to check its reliability.",
    "links": [
     [
      "a",
@@ -18,13 +70,18 @@
     "k": "root",
     "c": [
      {
-      "t": "Level of measurement?",
+      "t": "What kind of answer is the outcome?",
       "k": "ask",
       "c": [
        {
         "t": "Scale",
         "k": "kind",
         "c": [
+         {
+          "t": "Score from several items? Check its reliability first",
+          "k": "goto",
+          "to": "measurement"
+         },
          {
           "t": "Normal distribution expected?",
           "hint": "You answer this before collecting data, from what you expect: a mean or sum of several items, or a measurement such as age or minutes, is usually roughly normal; a single rating item, a count with many zeros or a very skewed answer is not. With fewer than 30 per group, plan the rank test. Your answer only picks the planned test. When the responses arrive, surveyframe tests normality on the data. If it fails, the rank test is reported as the main result, with the check that failed, and the planned test is shown beside it, so no result rests on an assumption the data broke.",
@@ -47,7 +104,7 @@
                 "k": "run",
                 "id": "repeated_anova",
                 "slug": "repeated-measures-anova",
-                "el": "k \u2265 3"
+                "el": "3 or more conditions"
                }
               ]
              }
@@ -69,7 +126,7 @@
                 "k": "run",
                 "id": "anova_one",
                 "slug": "one-way-anova",
-                "el": "k \u2265 3",
+                "el": "3 or more groups",
                 "c": [
                  {
                   "t": "Two-way ANOVA",
@@ -85,15 +142,18 @@
                   "slug": "ancova",
                   "el": "covariate"
                  }
-                ]
+                ],
+                "ex": "+ Tukey or Games-Howell"
                }
-              ]
+              ],
+              "ex": "(Welch)"
              }
             ]
            }
           ]
          }
-        ]
+        ],
+        "ex": "(a score from several items, age)"
        },
        {
         "t": "Ordinal",
@@ -116,7 +176,7 @@
               "k": "run",
               "id": "friedman",
               "slug": "friedman-test",
-              "el": "k \u2265 3"
+              "el": "3 or more conditions"
              }
             ]
            }
@@ -137,13 +197,14 @@
               "k": "run",
               "id": "kruskal_wallis",
               "slug": "kruskal-wallis-test",
-              "el": "k \u2265 3"
+              "el": "3 or more groups"
              }
             ]
            }
           ]
          }
-        ]
+        ],
+        "ex": "(1 Likert item, a ranking)"
        },
        {
         "t": "Nominal",
@@ -165,7 +226,7 @@
               "k": "run",
               "id": "cochran_q",
               "slug": "cochrans-q-test",
-              "el": "k \u2265 3"
+              "el": "3 or more conditions"
              }
             ]
            }
@@ -186,23 +247,27 @@
               "k": "run",
               "id": "fisher_exact",
               "slug": "fishers-exact-test",
-              "el": "expected < 5"
+              "el": "Any expected cell count below 5?"
              }
             ]
            }
           ]
          }
-        ]
+        ],
+        "ex": "(gender, yes or no, 1 option of a multi-select)"
        }
       ]
      }
     ]
+   },
+   "geom": {
+    "COL": 128
    }
   },
   {
    "id": "relationship",
    "title": "Relationship between variables",
-   "desc": "By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test.",
+   "desc": "By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart.",
    "links": [
     [
      "a",
@@ -215,13 +280,18 @@
     "k": "root",
     "c": [
      {
-      "t": "Level of measurement?",
+      "t": "What kind of answers do they give?",
       "k": "ask",
       "c": [
        {
         "t": "Scale",
         "k": "kind",
         "c": [
+         {
+          "t": "Score from several items? Check its reliability first",
+          "k": "goto",
+          "to": "measurement"
+         },
          {
           "t": "Linear and normal expected?",
           "hint": "You answer this before collecting data, from what you expect: a straight-line relationship between 2 roughly normal scores, with at least 30 respondents. If you expect a curve, outliers or a single rating item, plan Spearman's rho. Your answer only picks the planned test. When the responses arrive, surveyframe checks linearity, normality and outliers on the data. If a check fails, Spearman's rho is reported as the main result, with the check that failed, and Pearson's r is shown beside it.",
@@ -246,7 +316,8 @@
            }
           ]
          }
-        ]
+        ],
+        "ex": "(a score from several items, age)"
        },
        {
         "t": "Ordinal",
@@ -269,7 +340,8 @@
            }
           ]
          }
-        ]
+        ],
+        "ex": "(1 Likert item, a ranking)"
        },
        {
         "t": "Nominal",
@@ -287,11 +359,17 @@
             "k": "run",
             "id": "fisher_exact",
             "slug": "fishers-exact-test",
-            "el": "expected < 5"
+            "el": "Any expected cell count below 5?"
            }
           ]
          }
-        ]
+        ],
+        "ex": "(gender, yes or no, 1 option of a multi-select)"
+       },
+       {
+        "t": "1 grouping variable and 1 score",
+        "k": "goto",
+        "to": "difference"
        }
       ]
      }
@@ -301,7 +379,7 @@
   {
    "id": "prediction",
    "title": "Predict an outcome",
-   "desc": "One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator.",
+   "desc": "One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run.",
    "links": [],
    "root": {
     "t": "Prediction",
@@ -312,7 +390,7 @@
       "k": "kind",
       "c": [
        {
-        "t": "Level of measurement?",
+        "t": "What kind of answer is the outcome?",
         "k": "ask",
         "c": [
          {
@@ -321,12 +399,18 @@
           "skip": 1,
           "c": [
            {
+            "t": "Score from several items? Check its reliability first",
+            "k": "goto",
+            "to": "measurement"
+           },
+           {
             "t": "Linear regression",
             "k": "run",
             "id": "regression_linear",
             "slug": "linear-regression"
            }
-          ]
+          ],
+          "ex": "(a score from several items, age)"
          },
          {
           "t": "Binary",
@@ -353,7 +437,8 @@
              }
             ]
            }
-          ]
+          ],
+          "ex": "(yes or no)"
          },
          {
           "t": "Ordinal",
@@ -366,7 +451,8 @@
             "id": "regression_logistic_ordinal",
             "slug": "ordinal-logistic-regression"
            }
-          ]
+          ],
+          "ex": "(1 Likert item, a ranking)"
          },
          {
           "t": "Nominal",
@@ -379,7 +465,8 @@
             "id": "regression_logistic_multinomial",
             "slug": "multinomial-logistic-regression"
            }
-          ]
+          ],
+          "ex": "(3 or more options, unordered)"
          }
         ]
        }
@@ -415,6 +502,17 @@
           "slug": "mediation-analysis"
          }
         ]
+       }
+      ]
+     },
+     {
+      "t": "Panel waves or nested respondents",
+      "k": "kind",
+      "skip": 1,
+      "c": [
+       {
+        "t": "Mixed-effects model",
+        "k": "outside"
        }
       ]
      }

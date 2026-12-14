@@ -5,7 +5,7 @@ description: "When to use the One-way ANOVA in survey research, how to plan it i
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / One-way ANOVA
 
-**When do I use the One-way ANOVA?** Use the One-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way ANOVA.
+**When do I use the One-way ANOVA?** Use the One-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA.
 
 ## Is it the right test?
 
@@ -68,9 +68,9 @@ In APA 7 style, for example: *F*(2, 72) = 7.27, *p* = .001, η² = .168, 95% CI 
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the One-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the One-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way ANOVA."}},{"@type":"Question","name":"What if the assumptions of the One-way ANOVA are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Kruskal-Wallis as the alternative before the data, and it is reported instead, with the planned One-way ANOVA beside it."}},{"@type":"Question","name":"How many respondents does the One-way ANOVA need?","acceptedAnswer":{"@type":"Answer","text":"128 respondents in total, 64 per group. f = 0.25, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the One-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: F(2, 72) = 7.27, p = .001, η² = .168, 95% CI [.03, .31]."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the One-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the One-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA."}},{"@type":"Question","name":"What if the assumptions of the One-way ANOVA are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Kruskal-Wallis as the alternative before the data, and it is reported instead, with the planned One-way ANOVA beside it."}},{"@type":"Question","name":"How many respondents does the One-way ANOVA need?","acceptedAnswer":{"@type":"Answer","text":"128 respondents in total, 64 per group. f = 0.25, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the One-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: F(2, 72) = 7.27, p = .001, η² = .168, 95% CI [.03, .31]."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"One-way ANOVA","about":"Use the One-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"One-way ANOVA","about":"Use the One-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

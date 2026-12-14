@@ -5,7 +5,7 @@ description: "When to use the Cochran's Q in survey research, how to plan it in 
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Cochran's Q
 
-**When do I use the Cochran's Q?** Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran's Q.
+**When do I use the Cochran's Q?** Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → 3 or more conditions → Cochran's Q.
 
 ## Is it the right test?
 
@@ -52,9 +52,9 @@ In APA 7 style, for example: Cochran's *Q*(4, *N* = 60) = 37.05, *p* \< .001.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Cochran's Q?","acceptedAnswer":{"@type":"Answer","text":"Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran's Q."}},{"@type":"Question","name":"How do I report the Cochran's Q?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Cochran's Q(4, N = 60) = 37.05, p < .001."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Cochran's Q?","acceptedAnswer":{"@type":"Answer","text":"Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → 3 or more conditions → Cochran's Q."}},{"@type":"Question","name":"How do I report the Cochran's Q?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Cochran's Q(4, N = 60) = 37.05, p < .001."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Cochran's Q","about":"Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran's Q.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Cochran's Q","about":"Use the Cochran's Q when your research question and data follow this path on the method chooser: Difference → Nominal → Related samples → McNemar → 3 or more conditions → Cochran's Q.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

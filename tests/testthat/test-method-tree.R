@@ -52,7 +52,7 @@ test_that("every method in the tree is offered by SurveyBuilder's plan dialog", 
 test_that("the tree's nodes are well formed", {
   tree <- method_tree()
   expect_gte(length(tree$charts), 8)
-  kinds <- c("root", "kind", "design", "ask", "run")
+  kinds <- c("root", "kind", "design", "ask", "run", "goto", "outside")
   bad <- character(0)
   walk <- function(node, path) {
     if (!(is.character(node$t) && nzchar(node$t))) bad <<- c(bad, paste(path, "has no label"))
@@ -61,6 +61,12 @@ test_that("the tree's nodes are well formed", {
       # A method may lead on to another (2 groups, then k >= 3), never to a question.
       kids <- vapply(node$c, function(x) x$k %||% "", "")
       if (any(kids != "run")) bad <<- c(bad, paste(path, "leads from a method to a non-method"))
+    }
+    if (isTRUE(node$k %in% c("goto", "outside")) && length(node$c %||% list())) {
+      bad <<- c(bad, paste(path, "is a", node$k, "box with children"))
+    }
+    if (!length(node$c %||% list()) && !isTRUE(node$k %in% c("run", "goto", "outside"))) {
+      bad <<- c(bad, paste(path, "is a leaf but not a method, a goto box or an outside box"))
     }
     for (child in node$c %||% list()) walk(child, paste(path, ">", child$t))
   }
@@ -83,4 +89,100 @@ test_that("SurveyBuilder's Help me choose step walks the same tree as the file",
   inlined <- jsonlite::fromJSON(sub(";$", "", sub("^var METHOD_TREE=", "", line)), simplifyVector = FALSE)
   # data-raw/inline_method_tree.R writes the file's tree into the builder.
   expect_identical(inlined, method_tree())
+})
+
+# Every node of a chart, as a flat list, each with its parent's kind.
+method_tree_nodes <- function(chart) {
+  out <- list()
+  walk <- function(node, parent) {
+    node$parent_k <- parent
+    out[[length(out) + 1]] <<- node
+    for (child in node$c %||% list()) walk(child, node$k)
+  }
+  walk(chart$root, "")
+  out
+}
+method_tree_chart <- function(tree, id) Filter(function(ch) identical(ch$id, id), tree$charts)[[1]]
+
+test_that("the start chart comes first and leads to every other chart by its title", {
+  tree <- method_tree()
+  expect_identical(tree$charts[[1]]$id, "start")
+  start <- tree$charts[[1]]
+  expect_identical(start$title, "What does your research question ask?")
+  gotos <- start$root$c
+  expect_true(all(vapply(gotos, function(g) identical(g$k, "goto"), TRUE)))
+  others <- tree$charts[-1]
+  expect_identical(vapply(gotos, `[[`, "", "to"), vapply(others, `[[`, "", "id"))
+  expect_identical(vapply(gotos, `[[`, "", "t"), vapply(others, `[[`, "", "title"))
+})
+
+test_that("a goto box names another chart", {
+  tree <- method_tree()
+  ids <- vapply(tree$charts, `[[`, "", "id")
+  for (chart in tree$charts) {
+    for (node in method_tree_nodes(chart)) {
+      if (!identical(node$k, "goto")) next
+      expect_true(isTRUE(node$to %in% setdiff(ids, c(chart$id, "start"))), info = paste(chart$id, node$t))
+    }
+  }
+})
+
+test_that("decisions read as plain questions and level boxes give examples", {
+  tree <- method_tree()
+  for (chart in tree$charts) {
+    for (node in method_tree_nodes(chart)) {
+      expect_false(identical(node$t, "Level of measurement?"), info = chart$id)
+      expect_false(grepl("^k\\b|expected <", node$el %||% ""), info = paste(chart$id, node$el))
+    }
+  }
+  for (id in c("difference", "relationship", "prediction")) {
+    levels <- Filter(function(n) identical(n$parent_k, "ask") && n$t %in% c("Scale", "Ordinal", "Nominal"),
+                     method_tree_nodes(method_tree_chart(tree, id)))
+    expect_length(levels, 3)
+    expect_true(all(vapply(levels, function(n) nzchar(n$ex %||% ""), TRUE)), info = id)
+  }
+  diff_nodes <- method_tree_nodes(method_tree_chart(tree, "difference"))
+  ex <- vapply(Filter(function(n) identical(n$parent_k, "ask") && n$t %in% c("Scale", "Ordinal", "Nominal"), diff_nodes),
+               `[[`, "", "ex")
+  expect_identical(ex, c("(a score from several items, age)", "(1 Likert item, a ranking)",
+                         "(gender, yes or no, 1 option of a multi-select)"))
+  els <- vapply(diff_nodes, function(n) n$el %||% "", "")
+  expect_true(all(c("3 or more groups", "3 or more conditions", "Any expected cell count below 5?") %in% els))
+  asks <- vapply(Filter(function(n) identical(n$k, "ask"), diff_nodes), `[[`, "", "t")
+  expect_true("What kind of answer is the outcome?" %in% asks)
+})
+
+test_that("a scale box points to the Measurement chart for its reliability", {
+  tree <- method_tree()
+  for (id in c("difference", "relationship", "prediction")) {
+    scale <- Filter(function(n) identical(n$t, "Scale") && identical(n$parent_k, "ask"),
+                    method_tree_nodes(method_tree_chart(tree, id)))[[1]]
+    gotos <- Filter(function(n) identical(n$k, "goto"), scale$c)
+    expect_length(gotos, 1)
+    expect_identical(gotos[[1]]$to, "measurement")
+    expect_identical(gotos[[1]]$t, "Score from several items? Check its reliability first")
+  }
+})
+
+test_that("the Relationship chart sends a grouping variable and a score to the Difference chart", {
+  rel <- method_tree_chart(method_tree(), "relationship")
+  box <- Filter(function(n) identical(n$k, "goto") && identical(n$parent_k, "ask"), method_tree_nodes(rel))
+  expect_length(box, 1)
+  expect_identical(box[[1]]$t, "1 grouping variable and 1 score")
+  expect_identical(box[[1]]$to, "difference")
+})
+
+test_that("the charts name what the package runs and what it does not", {
+  tree <- method_tree()
+  diff_nodes <- method_tree_nodes(method_tree_chart(tree, "difference"))
+  by_id <- function(id) Filter(function(n) identical(n$id, id), diff_nodes)[[1]]
+  # t_test_ind runs Welch's test unless the plan sets var_equal.
+  expect_identical(by_id("t_test_ind")$ex, "(Welch)")
+  # anova_one follows a significant F with Tukey, or Games-Howell under Welch.
+  expect_identical(by_id("anova_one")$ex, "+ Tukey or Games-Howell")
+  # kruskal_wallis runs no Dunn comparisons by default, so the box names none.
+  expect_null(by_id("kruskal_wallis")$ex)
+  outside <- Filter(function(n) identical(n$k, "outside"), method_tree_nodes(method_tree_chart(tree, "prediction")))
+  expect_length(outside, 1)
+  expect_identical(outside[[1]]$t, "Mixed-effects model")
 })
