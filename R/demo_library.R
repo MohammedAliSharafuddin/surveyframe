@@ -87,8 +87,8 @@ sframe_reference_demo_index <- function() {
                 "Every input type SurveyBuilder and SurveyStudio support",
                 "Data collected elsewhere: 2,800 published responses (psych::bfi), read and analysed"),
     fields = c("likert, single_choice, textarea", "every input type", "likert, single_choice, numeric"),
-    technique = c("34 plan blocks",
-                  "36 plan blocks",
+    technique = c("34 research questions",
+                  "36 research questions",
                   "reliability_alpha, reliability_omega, efa_readiness, efa_solution"),
     reuse = NA_character_,
     stringsAsFactors = FALSE)

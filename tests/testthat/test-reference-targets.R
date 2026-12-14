@@ -49,7 +49,7 @@ test_that("a hypothesis target needs the block, and hypotheses declared on it", 
   ins2 <- target_instrument(hypotheses = NULL, references = list(
     sframe_reference("h_1", "No hypotheses", cited_by = "hypothesis:RQ1")))
   expect_match(paste(ref_problems(ins2), collapse = " | "),
-               "plan block 'RQ1' declares no hypotheses", fixed = TRUE)
+               "research question 'RQ1' declares no hypotheses", fixed = TRUE)
   expect_false(validate_sframe(ins2, strict = FALSE)$valid)
 })
 

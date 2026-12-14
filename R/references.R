@@ -678,8 +678,8 @@ sframe_reference_problems <- function(instrument) {
       } else if (!id %in% known[[kind]]) {
         problems <- c(problems, paste0("Reference '", r$id, "' is cited by ", kind, " '", id, "', which is missing from the instrument."))
       } else if (identical(kind, "hypothesis") && !with_hyp[match(id, known$hypothesis)]) {
-        problems <- c(problems, paste0("Reference '", r$id, "' is cited by the hypotheses of plan block '", id,
-                                       "', but plan block '", id, "' declares no hypotheses."))
+        problems <- c(problems, paste0("Reference '", r$id, "' is cited by the hypotheses of research question '", id,
+                                       "', but research question '", id, "' declares no hypotheses."))
       }
     }
   }

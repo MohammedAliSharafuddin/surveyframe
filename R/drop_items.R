@@ -112,7 +112,7 @@ sframe_drop_items <- function(instrument, items, from) {
     }
     if (hit) {
       instrument$analysis_plan[[k]] <- b
-      done <- c(done, paste0("plan block ", b$id %||% k))
+      done <- c(done, paste0("research question ", b$id %||% k))
     }
   }
 

@@ -41,7 +41,7 @@ sframe_studio_amend_summary <- function(preview) {
       unlist(preview$model_detail[preview$models])), collapse = ", "), "."))
   }
   if (length(preview$plan_blocks)) {
-    lines <- c(lines, paste0("Plan blocks: ", paste(sprintf("%s (%s)", preview$plan_blocks,
+    lines <- c(lines, paste0("Research questions: ", paste(sprintf("%s (%s)", preview$plan_blocks,
       unlist(preview$plan_detail[preview$plan_blocks])), collapse = ", "), "."))
   }
   if (isTRUE(preview$design_forced)) {

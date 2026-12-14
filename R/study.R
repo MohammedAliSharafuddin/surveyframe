@@ -185,10 +185,10 @@ sframe_study_problems <- function(instrument) {
     o <- plan[[k]]$objective
     if (is.null(o)) next
     if (!one_string(o)) {
-      problems <- c(problems, sprintf(paste0("Plan block %s's objective must be 1 objective id, such as O1, ",
+      problems <- c(problems, sprintf(paste0("Research question %s's objective must be 1 objective id, such as O1, ",
                                              "or \"\" for none."), block_ids[k]))
     } else if (nzchar(o) && !grepl("^[A-Za-z][A-Za-z0-9_]*$", o)) {
-      problems <- c(problems, sprintf(paste0("Plan block %s's objective '%s' is not an objective id: ",
+      problems <- c(problems, sprintf(paste0("Research question %s's objective '%s' is not an objective id: ",
                                              "use letters, digits and underscores, starting with a letter, ",
                                              "such as O1, or \"\" for none."), block_ids[k], o))
     } else {
@@ -198,8 +198,8 @@ sframe_study_problems <- function(instrument) {
   trace <- function(ids) {
     out <- character(0)
     for (u in setdiff(unique(named[nzchar(named)]), ids)) {
-      out <- c(out, sprintf("Plan %s %s %s objective '%s', which the study does not declare.",
-                            sframe_plural(sum(named == u), "block"),
+      out <- c(out, sprintf("%s %s %s objective '%s', which the study does not declare.",
+                            sframe_plural(sum(named == u), "Research question", "Research questions"),
                             paste(block_ids[named == u], collapse = ", "),
                             sframe_plural(sum(named == u), "names", "name"), u))
     }

@@ -106,7 +106,7 @@ sframe_field_shape_problems <- function(instrument) {
   # here too: the reference walk below dereferences all of them.
   for (i in seq_along(instrument$analysis_plan)) {
     keep(component_problem(instrument$analysis_plan[[i]],
-                           paste0("Analysis plan block ", i)))
+                           paste0("Research question ", i)))
   }
   # A rule names the item it shows or hides and the item it reads, and a
   # check the item it tests: each is read as 1 id.
@@ -206,7 +206,7 @@ sframe_plan_block_problems <- function(plan, known_methods) {
   ids <- character(0)
   for (i in seq_along(plan)) {
     block <- plan[[i]]
-    where <- paste0("Analysis plan block ", i)
+    where <- paste0("Research question ", i)
     if (!is.list(block) || length(block) == 0) {
       keep(paste0(where, " is empty or is no list of fields."))
       next
@@ -309,8 +309,8 @@ sframe_plan_block_problems <- function(plan, known_methods) {
   }
   dup <- unique(ids[duplicated(ids)])
   if (length(dup) > 0) {
-    keep(paste0("Duplicate analysis plan block IDs: ",
-                paste(dup, collapse = ", "), ". A block ID has to be unique, ",
+    keep(paste0("Duplicate research question IDs: ",
+                paste(dup, collapse = ", "), ". A research question ID has to be unique, ",
                 "since results are keyed by it."))
   }
   out
@@ -1124,7 +1124,7 @@ sframe_first_contact_problems <- function(instrument) {
     }
   }
   for (b in instrument$analysis_plan %||% list()) {
-    where <- paste0("Plan block '", b$id %||% "", "'")
+    where <- paste0("Research question '", b$id %||% "", "'")
     if (!is.null(b$method) && !is.null(b$test) && !identical(as.character(b$method), as.character(b$test))) {
       problems <- c(problems, paste0(where, " names 2 methods, method '", b$method, "' and test '",
                                      b$test, "'. Keep 1."))

@@ -67,6 +67,11 @@
   shows the questionnaire's title. More actions in the head row holds
   Open Questionnaire, New questionnaire, References, Amendments and Quit
   SurveyStudio.
+* Messages call an analysis-plan entry a research question, as the help
+  and the vignettes do. A plan entry that names an undeclared objective now
+  reads "Research question P1 names objective 'O1', which the study does
+  not declare." The validator, the amendment dialog, `sframe_drop_items()`
+  and the reference checks use the same term.
 
 # surveyframe 0.4.3
 

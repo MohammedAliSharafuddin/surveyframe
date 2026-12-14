@@ -153,20 +153,20 @@ profile_problems <- function(json) {
 test_that("Profile B1, B2: a plan objective is checked with no study, as \"\" or an objective id", {
   expect_match(profile_problems(
     '{"analysis_plan":[{"id":"P1","method":"frequency","variables":"q1","objective":"bad id"}]}'),
-    "Plan block P1's objective 'bad id' is not an objective id", fixed = TRUE)
+    "Research question P1's objective 'bad id' is not an objective id", fixed = TRUE)
   expect_match(profile_problems(
     '{"analysis_plan":[{"id":"P1","method":"frequency","variables":"q1","objective":1}]}'),
-    "Plan block P1's objective must be 1 objective id", fixed = TRUE)
+    "Research question P1's objective must be 1 objective id", fixed = TRUE)
   expect_match(profile_problems('{"analysis_plan":[{"objective":1}]}'),
-               "Plan block 1's objective must be 1 objective id", fixed = TRUE)
+               "Research question 1's objective must be 1 objective id", fixed = TRUE)
   # A well formed id with no study, or a study with no objectives, is undeclared.
   expect_match(profile_problems(
     '{"analysis_plan":[{"id":"P1","method":"frequency","variables":"q1","objective":"O1"}]}'),
-    "Plan block P1 names objective 'O1', which the study does not declare.", fixed = TRUE)
+    "Research question P1 names objective 'O1', which the study does not declare.", fixed = TRUE)
   expect_match(profile_problems(paste0(
     '{"analysis_plan":[{"id":"P1","method":"frequency","variables":"q1","objective":"O1"},',
     '{"id":"P2","method":"frequency","variables":"q1","objective":"O1"}]}')),
-    "Plan blocks P1, P2 name objective 'O1', which the study does not declare.", fixed = TRUE)
+    "Research questions P1, P2 name objective 'O1', which the study does not declare.", fixed = TRUE)
   expect_match(profile_problems(
     '{"study":{"problem":"Why?"},"analysis_plan":[{"id":"P1","method":"frequency","variables":"q1","objective":"O1"}]}'),
     "which the study does not declare", fixed = TRUE)

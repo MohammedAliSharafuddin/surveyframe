@@ -59,7 +59,7 @@ test_that("A malformed plan block is a validation problem", {
   instr$analysis_plan <- list(list())
   res <- validate_sframe(instr, strict = FALSE)
   expect_false(res$valid)
-  expect_match(paste(sframe_problems(res), collapse = " "), "[Aa]nalysis plan")
+  expect_match(paste(sframe_problems(res), collapse = " "), "Research question 1")
 
   # a role container that is a bare string bypassed reference checking
   instr2 <- one_item()
