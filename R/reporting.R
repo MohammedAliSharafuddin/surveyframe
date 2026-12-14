@@ -527,8 +527,10 @@ render_report <- function(
 ) {
   sframe_check_instrument(instrument)
   # A folder given as the file to write fails late and unclearly in the
-  # writer, so it stops here and shows a file name inside it.
-  for (arg in c("output_file", "output_path")) {
+  # writer, so it stops here and shows a file name inside it. The qmd
+  # source is itself a folder, and its writer checks the folder is empty.
+  is_source <- is.character(format) && identical(format[1], "qmd")
+  for (arg in if (is_source) character(0) else c("output_file", "output_path")) {
     target <- get(arg)
     if (is.character(target) && length(target) == 1L && !is.na(target) &&
         dir.exists(path.expand(target))) {
