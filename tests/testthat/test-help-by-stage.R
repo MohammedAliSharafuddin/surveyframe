@@ -110,3 +110,13 @@ test_that("the charts link to 3 smaller families", {
                                       "Text charts"))
   expect_lte(max(table(families)), 12)
 })
+
+test_that("the APA table helpers have a public page in the Report family", {
+  rd <- paste(readLines(rd_files()[["sframe_apa_cells"]], warn = FALSE), collapse = "\n")
+  expect_false(grepl("\\keyword{internal}", rd, fixed = TRUE))
+  expect_match(rd, "\\concept{Report functions}", fixed = TRUE)
+  expect_match(rd, "\\alias{sframe_apa_col_labels}", fixed = TRUE)
+  expect_match(rd, "sframe_apa_col_labels(c(", fixed = TRUE)
+  report <- Filter(function(s) identical(s$title, "Report"), reference_index())[[1]]
+  expect_true("sframe_apa_cells" %in% unlist(report$contents))
+})

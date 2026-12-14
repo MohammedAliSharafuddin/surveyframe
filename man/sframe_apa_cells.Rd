@@ -29,26 +29,41 @@ A data frame of character columns with the same names.
 The cells of a table from \code{\link[=run_analysis_plan]{run_analysis_plan()}} as both report engines and
 \code{\link[=sframe_format_result]{sframe_format_result()}} print them, so a table shows the same numbers wherever it
 appears. A p value column shows 3 decimals with the APA 7 form \code{.032}, or
-\verb{<.001}. A column bounded by 1, such as \code{r}, \code{tau} or \code{alpha}, uses
+\verb{<.001}. A column bounded by 1, such as \code{r}, \code{tau} or \code{alpha}, drops
 its leading zero. Other numbers show 2 decimals, and whole numbers in an
 integer column, a column of counts (n, df, Frequency) or a percent column
 none. A p value
 above .999 shows \verb{>.999}. A missing value is a blank cell.
 }
 \details{
-This is exported because the Quarto report template runs in a separate R
-session against the installed package.
+Both are exported for code that writes its own tables in the same style,
+and because the Quarto report template runs in a separate R session
+against the installed package.
 
 \code{sframe_apa_col_labels()} gives the headings both report engines
 print for a table's columns: words for a column such as \code{valid_n}
 ("Valid \emph{n}"), statistic symbols in italics (\emph{M}, \emph{SD}, \emph{Mdn}, \emph{SE}) and
-the confidence level in an interval heading ("95\% CI lower").
+the confidence level in an interval heading ("95\% CI \emph{LL}").
 }
 \examples{
 sframe_apa_cells(data.frame(t = 2.345, p = 0.004, r = 0.53, n = 40L))
+sframe_apa_col_labels(c("valid_n", "mean", "sd", "ci_low"), "markdown")
 }
 \seealso{
 \code{\link[=render_results]{render_results()}}, \code{\link[=render_report]{render_report()}}
+
+Other Report functions:
+\code{\link[=render_report]{render_report()}},
+\code{\link[=render_results]{render_results()}},
+\code{\link[=sframe_analysis_qmd]{sframe_analysis_qmd()}},
+\code{\link[=sframe_codebook]{sframe_codebook()}},
+\code{\link[=sframe_format_result]{sframe_format_result()}},
+\code{\link[=sframe_registration_answers]{sframe_registration_answers()}},
+\code{\link[=sframe_report_data]{sframe_report_data()}},
+\code{\link[=sframe_report_section]{sframe_report_section()}},
+\code{\link[=sframe_report_source]{sframe_report_source()}},
+\code{\link{sframe_reports}},
+\code{\link[=sframe_save_figures]{sframe_save_figures()}},
+\code{\link[=sframe_show]{sframe_show()}}
 }
-\concept{SurveyStudio helpers}
-\keyword{internal}
+\concept{Report functions}

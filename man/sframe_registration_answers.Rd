@@ -67,6 +67,7 @@ Other Report functions:
 \code{\link[=render_report]{render_report()}},
 \code{\link[=render_results]{render_results()}},
 \code{\link[=sframe_analysis_qmd]{sframe_analysis_qmd()}},
+\code{\link[=sframe_apa_cells]{sframe_apa_cells()}},
 \code{\link[=sframe_codebook]{sframe_codebook()}},
 \code{\link[=sframe_format_result]{sframe_format_result()}},
 \code{\link[=sframe_report_data]{sframe_report_data()}},

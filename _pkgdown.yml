@@ -334,6 +334,7 @@ reference:
       - render_results
       - sframe_reports
       - sframe_format_result
+      - sframe_apa_cells
       - sframe_codebook
       - sframe_save_figures
       - sframe_analysis_qmd
@@ -510,13 +511,6 @@ reference:
       - print.sf_model
       - format.sf_model
       - summary.sf_model
-
-  - title: "For the report template"
-    desc: >
-      The APA cell formatter the Quarto report template calls. Exported
-      because Quarto renders against the installed package.
-    contents:
-      - sframe_apa_cells
 
   - title: "Old names (superseded)"
     desc: >

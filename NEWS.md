@@ -129,6 +129,10 @@
   psych only when the app names it. The numbers match `psych::alpha()` on
   the bundled demos. Omega still needs psych, and without it the result
   carries a note that says so.
+- `sframe_apa_cells()` and `sframe_apa_col_labels()` have a public help
+  page in the Report family, with an example of each, for code that writes
+  its own tables in the report's APA 7 style. The page now says that a
+  column bounded by 1 drops its leading zero, as the function does.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
