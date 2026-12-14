@@ -1697,6 +1697,9 @@ ui <- fluidPage(
       .sf-interp-q .card-title { margin-right: 10px; }
       .sf-interp-text { color: var(--sf-ink); font-weight: 600; }
       .sf-interp-result { margin: 6px 0 0; color: var(--sf-text-2); font-size: 14px; }
+      .sf-plan-running { margin: 0 0 12px; color: var(--sf-text-2); font-size: 14px; }
+      .sf-result-pending { margin: 6px 0 0; }
+      .sf-chart-slot { margin: 8px 0; }
       .sf-interp-head .hint { margin: 6px 0 0; }
       .sf-interp-more { margin: 10px 0 0; }
       .sf-interp-more > summary { font-size: 14px; font-weight: 600; color: var(--sf-primary-ink); }
@@ -1996,12 +1999,78 @@ ui <- fluidPage(
         });
         // A research question left open stays open when its list is
         // rebuilt, as when results are recomputed.
+        // A result's chart is drawn when its place is opened or scrolled
+        // into view. The page asks once, and the server sends the chart
+        // for every place that shows the same result.
+        (function() {
+          var seen = [];
+          function studioWantChart(slot) {
+            if (!slot || slot.getAttribute('data-drawn') === 'true' ||
+                slot.getAttribute('data-asked') === 'true') return;
+            slot.setAttribute('data-asked', 'true');
+            Shiny.setInputValue('sf_chart_want', {k: slot.getAttribute('data-k'),
+              gen: slot.getAttribute('data-gen'), at: Date.now()}, {priority: 'event'});
+          }
+          var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
+            entries.forEach(function(en) {
+              if (en.isIntersecting) { io.unobserve(en.target); studioWantChart(en.target); }
+            });
+          }, {rootMargin: '200px'}) : null;
+          function studioWatchCharts() {
+            if (!io) return;
+            document.querySelectorAll('.sf-chart-slot[data-drawn=false]').forEach(function(slot) {
+              if (seen.indexOf(slot) >= 0) return;
+              seen.push(slot);
+              io.observe(slot);
+            });
+            seen = seen.filter(function(slot) { return document.body.contains(slot); });
+          }
+          function studioChartButton() {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn sf-secondary sf-show-chart';
+            b.textContent = 'Show chart';
+            return b;
+          }
+          $(document).on('click', '.sf-show-chart', function() {
+            studioWantChart(this.closest('.sf-chart-slot'));
+          });
+          $(document).on('shiny:value', function() { setTimeout(studioWatchCharts, 0); });
+          Shiny.addCustomMessageHandler('sf-chart', function(m) {
+            document.querySelectorAll('.sf-chart-slot').forEach(function(slot) {
+              if (slot.getAttribute('data-k') !== String(m.k) ||
+                  slot.getAttribute('data-gen') !== String(m.gen)) return;
+              slot.innerHTML = m.html;
+              slot.setAttribute('data-drawn', 'true');
+              slot.removeAttribute('data-asked');
+              if (io) io.unobserve(slot);
+            });
+          });
+          Shiny.addCustomMessageHandler('sf-chart-reset', function(m) {
+            document.querySelectorAll('.sf-chart-slot[data-drawn=true]').forEach(function(slot) {
+              slot.setAttribute('data-drawn', 'false');
+              slot.removeAttribute('data-asked');
+              slot.innerHTML = '';
+              slot.appendChild(studioChartButton());
+              seen = seen.filter(function(s) { return s !== slot; });
+            });
+            studioWatchCharts();
+          });
+        })();
         window.studioOpenRQ = {};
         document.addEventListener('toggle', function(e) {
           var d = e.target;
           if (d && d.matches && d.matches('details[data-rq]')) studioOpenRQ[d.getAttribute('data-rq')] = d.open;
         }, true);
         $(document).on('shiny:value', function(e) {
+          if (/^sf_interp_more_/.test(e.name)) {
+            setTimeout(function() {
+              document.querySelectorAll('#' + e.name + ' details[data-rq]').forEach(function(d) {
+                if (studioOpenRQ[d.getAttribute('data-rq')]) d.open = true;
+              });
+            }, 0);
+            return;
+          }
           if (e.name !== 'export_interpretations_ui') return;
           // A redraw keeps what is in each box, and the cursor, so text typed
           // since the server last heard it is never lost.
@@ -4093,32 +4162,96 @@ server <- function(input, output, session) {
       tags$a(href = "#", id = "analysis_change_plan", `data-nav` = "plan", class = "btn btn-outline sf-secondary", "Change plan"))
   })
 
-  # One shared execution of the analysis plan (with charts when ggplot2 is
+  # One shared run of the analysis plan (with charts when ggplot2 is
   # installed), reused by the Run result cards and the Report screen's
-  # Interpretations card, so the plan does not run once per consumer.
-  # Depends on input$rpt_palette so switching the Report screen's Chart
-  # theme radio re-renders the preview charts in the chosen palette instead
-  # of leaving them fixed at whatever palette was active on first run.
-  analysis_results_r <- reactive({
-    req(rv$instrument)
-    if (is.null(rv$responses)) {
-      return(NULL)
-    }
-    tryCatch(
-      studio_excl(run_analysis_plan(
-        rv$responses, rv$instrument,
-        plots = requireNamespace("ggplot2", quietly = TRUE),
-        plot_palette = input$rpt_palette %||% "web"
-      )),
-      error = function(e) e
-    )
+  # Interpretations card, so the plan does not run once per consumer. It
+  # runs 1 research question at a time and lets the page update between
+  # them, so each result card fills in as its research question finishes.
+  # A new questionnaire, new responses, the Chart theme or the exclusions
+  # switch starts the run again.
+  plan_run <- reactiveValues(gen = 0L, done = 0L, total = 0L,
+                             final = NULL, error = NULL)
+  # 1 value per research question, named by its place in the plan, so each
+  # result card depends on its own research question only.
+  plan_slots <- reactiveValues()
+  plan_state <- NULL
+  plan_seed <- formals(run_analysis_plan)$seed
+  observe({
+    inst <- rv$instrument
+    resp <- rv$responses
+    pal <- input$rpt_palette %||% "web"
+    input$apply_exclusions
+    isolate({
+      plan_run$gen <- plan_run$gen + 1L
+      for (k in names(shiny::reactiveValuesToList(plan_slots))) plan_slots[[k]] <- NULL
+      plan_run$final <- NULL
+      plan_run$error <- NULL
+      plan_run$done <- 0L
+      plan_run$total <- 0L
+      plan_state <<- NULL
+      if (is.null(inst) || is.null(resp) || !length(inst$analysis_plan %||% list())) return()
+      st <- tryCatch(studio_excl(sframe_plan_seeded(plan_seed, sframe_plan_start(
+        resp, inst, plots = requireNamespace("ggplot2", quietly = TRUE),
+        plot_palette = pal))), error = function(e) e)
+      if (inherits(st, "error")) {
+        plan_run$error <- st
+        return()
+      }
+      plan_state <<- st
+      plan_run$total <- st$total
+    })
   })
+  observe({
+    plan_run$gen
+    st <- plan_state
+    if (is.null(st)) return()
+    more <- isolate({
+      if (st$done >= st$total) return(FALSE)
+      gen <- plan_run$gen
+      ok <- tryCatch({
+        studio_excl(sframe_plan_seeded(plan_seed, sframe_plan_step(st)))
+        TRUE
+      }, error = function(e) {
+        plan_run$error <- e
+        FALSE
+      })
+      if (!isTRUE(ok) || !identical(plan_state, st)) return(FALSE)
+      k <- st$done
+      plan_slots[[as.character(k)]] <- list(gen = gen,
+        result = sframe_plan_stamp(st$results[[k]], st$data))
+      plan_run$done <- k
+      if (k >= st$total) {
+        out <- sframe_plan_finish(st)
+        attr(out, "seed") <- plan_seed
+        plan_run$final <- out
+      }
+      k < st$total
+    })
+    # The next research question runs after the page has the results so
+    # far, which also lets the browser build paint between them.
+    if (isTRUE(more)) invalidateLater(0)
+  })
+  analysis_results_r <- reactive({
+    if (!is.null(plan_run$error)) return(plan_run$error)
+    plan_run$final
+  })
+  # A result card's own result, once its research question has finished.
+  plan_slot_r <- function(k) {
+    slot <- plan_slots[[as.character(k)]]
+    if (is.null(slot) || !identical(slot$gen, plan_run$gen)) NULL else slot$result
+  }
+  # "Running research question 2 of 5" while the plan runs, above the
+  # result cards on the Run and Report screens.
+  studio_plan_progress <- function() {
+    total <- plan_run$total
+    done <- plan_run$done
+    if (!is.null(plan_run$error) || total == 0 || done >= total) return(NULL)
+    tags$p(class = "sf-plan-running", role = "status", `aria-live` = "polite",
+           sprintf("Running research question %d of %d", done + 1L, total))
+  }
+  output$sf_plan_progress_run <- renderUI(studio_plan_progress())
+  output$sf_plan_progress_report <- renderUI(studio_plan_progress())
 
-  # Rendering a chart to an embeddable base64 PNG (studio_ggplot_img()) is
-  # the expensive part of a results canvas with 30+ blocks, so it happens
-  # once per result here and both the Run stage cards and the Export
-  # screen's Interpretations canvas reuse the same tags instead of each
-  # re-encoding every chart.
   # The width of the main pane, sent by the page as it changes, in steps
   # of 80 px, and the charts' width from it in inches at 96 px each.
   studio_chart_width <- shiny::debounce(reactive({
@@ -4127,14 +4260,51 @@ server <- function(input, output, session) {
     # Narrower on a small screen, never wider than a page's 7.2 inches.
     min(7.2, max(4, (px - 80) / 96))
   }), 400)
-  analysis_result_plot_tags_r <- reactive({
-    results <- analysis_results_r()
-    if (is.null(results) || inherits(results, "error")) {
-      return(list())
+  # Charts are drawn when their place on the page is opened or scrolled
+  # into view, and kept once drawn. The page asks for a chart by its
+  # research question's place in the plan and the run it belongs to.
+  chart_cache <- new.env(parent = emptyenv())
+  observeEvent(list(plan_run$gen, studio_chart_width()), {
+    rm(list = ls(chart_cache), envir = chart_cache)
+    session$sendCustomMessage("sf-chart-reset", list(gen = plan_run$gen))
+  }, ignoreInit = TRUE)
+  studio_chart_html <- function(k, result) {
+    key <- as.character(k)
+    if (is.null(chart_cache[[key]])) {
+      plot_tags <- studio_result_plot_tags(result, width = shiny::isolate(studio_chart_width()))
+      chart_cache[[key]] <- as.character(do.call(tagList, plot_tags))
     }
-    w <- studio_chart_width()
-    lapply(results, studio_result_plot_tags, width = w)
+    chart_cache[[key]]
+  }
+  observeEvent(input$sf_chart_want, {
+    want <- input$sf_chart_want
+    k <- suppressWarnings(as.integer(want$k))
+    req(length(k) == 1, !is.na(k), identical(as.integer(want$gen), plan_run$gen))
+    result <- isolate(plan_slot_r(k))
+    req(!is.null(result))
+    session$sendCustomMessage("sf-chart", list(k = k, gen = plan_run$gen,
+                                               html = studio_chart_html(k, result)))
   })
+  # The place a result's chart goes, with a Show chart button until it is
+  # drawn. A chart drawn already comes with the card.
+  studio_chart_slot <- function(k, result) {
+    has_plot <- !is.null(result$plot) ||
+      (is.list(result$diagnostic_plots) && length(result$diagnostic_plots) > 0)
+    if (!has_plot) {
+      return(if (length(result$figure_note) && nzchar(result$figure_note))
+        tags$p(class = "hint sf-figure-note", result$figure_note))
+    }
+    drawn <- chart_cache[[as.character(k)]]
+    tags$div(class = "sf-chart-slot", `data-k` = k, `data-gen` = plan_run$gen,
+             `data-drawn` = if (!is.null(drawn)) "true" else "false",
+      if (!is.null(drawn)) HTML(drawn) else
+        tags$button(type = "button", class = "btn sf-secondary sf-show-chart", "Show chart"))
+  }
+  # A result card's slot while its research question waits to run.
+  studio_pending_result <- function() {
+    tags$p(class = "hint sf-result-pending", `data-sf-pending` = "true",
+           "Waiting for this result.")
+  }
 
   output$analysis_results_row <- renderUI({
     fluidRow(column(12, uiOutput("analysis_results_output")))
@@ -4221,9 +4391,13 @@ server <- function(input, output, session) {
       })
   })
 
+  # The Run results: 1 card per research question, each filled in by its
+  # own output as its research question finishes, so the cards already on
+  # the page stay as they are while the rest run.
   output$analysis_results_output <- renderUI({
     req(rv$instrument)
-    if (length(rv$instrument$analysis_plan %||% list()) == 0) {
+    plan <- rv$instrument$analysis_plan %||% list()
+    if (length(plan) == 0) {
       return(NULL)
     }
     if (is.null(rv$responses)) {
@@ -4231,52 +4405,82 @@ server <- function(input, output, session) {
         tags$div(class = "card-title", "Run results"),
         tags$p(class = "hint", "Upload response data to run saved analysis plans.")))
     }
-
-    results <- analysis_results_r()
-    if (inherits(results, "error")) {
+    if (inherits(plan_run$error, "error")) {
       return(tags$div(class = "card",
         tags$div(class = "card-title", "Run results"),
-        tags$p(conditionMessage(results))))
+        tags$p(conditionMessage(plan_run$error))))
     }
-
-    all_plot_tags <- analysis_result_plot_tags_r()
-    cards <- lapply(seq_along(results), function(i) {
-      result <- results[[i]]
-      # The chart sits inside its result card, directly under the APA
-      # string, matching the report's table-plus-plot pairing. Regression
-      # adds its four diagnostic panels beneath the main chart.
-      plot_tags <- all_plot_tags[[i]] %||% list()
-      tags$div(class = "card",
-        tags$div(class = "card-title",
-          studio_rq_heading(i, result$block_id)),
-        tags$p(result$research_question %||% ""),
-        tags$div(
-          tags$span(class = "vbadge", sframe_method_words(result$test %||% result$method %||% "")),
-          if (!is.null(result$effect_label)) {
-            tags$span(class = "vbadge", paste(result$effect_label, "effect"))
-          }
-        ),
-        if (!is.null(result$error)) {
-          tags$p(class = "hint", paste("Error:", result$error))
-        } else {
-          tagList(
-            # The APA line set as the HTML report sets it: italic symbols,
-            # d and r with their subscripts, where the card printed d_z.
-            tags$p(tags$strong("Result: "),
-                   if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
-                   else "See the matching section of the report."),
-            studio_result_tables(result,
-                                    paste(studio_rq_heading(i, result$block_id), "result table")),
-            # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
-            # whole output is the generated syntax text.
-            if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
-            studio_flag_section(result)
-          )
-        },
-        if (length(plot_tags) > 0) do.call(tagList, plot_tags)
-      )
+    tagList(
+      uiOutput("sf_plan_progress_run"),
+      lapply(seq_along(plan), function(i) {
+        block <- plan[[i]]
+        tags$div(class = "card", `data-rq` = block$id %||% "",
+          tags$div(class = "card-title", studio_rq_heading(i, block$id)),
+          tags$p(block$research_question %||% ""),
+          uiOutput(paste0("sf_run_result_", i)))
+      }))
+  })
+  studio_run_result <- function(i, result) {
+    tagList(
+      tags$div(
+        tags$span(class = "vbadge", sframe_method_words(result$test %||% result$method %||% "")),
+        if (!is.null(result$effect_label)) {
+          tags$span(class = "vbadge", paste(result$effect_label, "effect"))
+        }
+      ),
+      if (!is.null(result$error)) {
+        tags$p(class = "hint", paste("Error:", result$error))
+      } else {
+        tagList(
+          # The APA line set as the HTML report sets it: italic symbols,
+          # d and r with their subscripts, where the card printed d_z.
+          tags$p(tags$strong("Result: "),
+                 if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
+                 else "See the matching section of the report."),
+          studio_result_tables(result,
+                               paste(studio_rq_heading(i, result$block_id), "result table")),
+          # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
+          # whole output is the generated syntax text.
+          if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
+          studio_flag_section(result)
+        )
+      },
+      # The chart sits inside its result card, under the result, matching
+      # the report's table-plus-plot pairing. Regression adds its four
+      # diagnostic panels beneath the main chart.
+      studio_chart_slot(i, result)
+    )
+  }
+  # 1 output per place in the plan, made once for each place the largest
+  # plan so far has. Each reads its own research question's result.
+  result_outputs_made <- 0L
+  observe({
+    n <- length(rv$instrument$analysis_plan %||% list())
+    if (n <= result_outputs_made) return()
+    for (i in seq.int(result_outputs_made + 1L, n)) local({
+      k <- i
+      output[[paste0("sf_run_result_", k)]] <- renderUI({
+        result <- plan_slot_r(k)
+        if (is.null(result)) studio_pending_result() else studio_run_result(k, result)
+      })
+      output[[paste0("sf_interp_result_", k)]] <- renderUI({
+        if (is.null(rv$responses)) {
+          return(tags$p(class = "hint", "Upload response data to see the result while you write."))
+        }
+        result <- plan_slot_r(k)
+        if (is.null(result)) return(studio_pending_result())
+        if (!is.null(result$error)) return(tags$p(class = "hint", paste("Error:", result$error)))
+        if (nzchar(result$apa %||% "")) {
+          tags$p(class = "sf-interp-result", tags$strong("Result: "), HTML(sframe_apa_html(result$apa)))
+        }
+      })
+      output[[paste0("sf_interp_more_", k)]] <- renderUI({
+        result <- plan_slot_r(k)
+        if (is.null(result) || !is.null(result$error)) return(NULL)
+        studio_interp_more(k, result)
+      })
     })
-    do.call(tagList, cards)
+    result_outputs_made <<- n
   })
 
   output$dashboard_gate <- renderUI({
@@ -4766,27 +4970,30 @@ server <- function(input, output, session) {
     n <- max(1L, sum(ends > 0))
     paste0("Written \u00b7 ", n, if (n == 1) " sentence" else " sentences")
   }
+  # A result's table and chart, folded under the interpretation box's
+  # heading, so 36 research questions still read as a list.
+  studio_interp_more <- function(i, result) {
+    block_id <- result$block_id %||% ""
+    tags$details(class = "result-canvas-block sf-interp-more", `data-rq` = block_id,
+      tags$summary("Table and chart"),
+      tags$div(
+        tags$span(class = "vbadge", sframe_method_words(result$method %||% result$test %||% "")),
+        if (!is.null(result$effect_label)) {
+          tags$span(class = "vbadge", paste(result$effect_label, "effect"))
+        }
+      ),
+      studio_result_tables(result, paste(studio_rq_heading(i, block_id), "result table")),
+      if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
+      studio_chart_slot(i, result),
+      studio_copy_result_btn())
+  }
+
   output$export_interpretations_ui <- renderUI({
     req(rv$instrument)
     plan <- rv$instrument$analysis_plan %||% list()
     if (length(plan) == 0) {
       return(tags$p(class = "hint",
         "Declare the analyses in Plan to add interpretations."))
-    }
-    results <- NULL
-    all_plot_tags <- list()
-    if (!is.null(rv$responses)) {
-      results <- analysis_results_r()
-      if (inherits(results, "error")) {
-        results <- NULL
-      } else {
-        all_plot_tags <- analysis_result_plot_tags_r()
-      }
-    }
-    result_block_ids <- if (!is.null(results)) {
-      vapply(results, function(r) r$block_id %||% "", character(1))
-    } else {
-      character(0)
     }
     # The interpretations kept on this computer fill the boxes not typed in
     # yet this session.
@@ -4796,16 +5003,9 @@ server <- function(input, output, session) {
       block <- plan[[i]]
       block_id <- block$id %||% ""
       fld <- studio_interp_input_id(i, block_id, key)
-      result <- NULL
-      plot_tags <- list()
-      hit_idx <- match(block_id, result_block_ids)
-      if (!is.na(hit_idx)) {
-        result <- results[[hit_idx]]
-        plot_tags <- all_plot_tags[[hit_idx]] %||% list()
-      }
       # Each research question shows its result and, side by side, the
-      # interpretation box and how the report reads it. The result's table and chart fold under the box's
-      # heading, so 36 research questions still read as a list.
+      # interpretation box and how the report reads it. The result fills in
+      # by its own output as its research question finishes.
       typed <- shiny::isolate(input[[fld]])
       written <- typed %||% saved[[block_id]] %||% ""
       tags$div(class = "card sf-interp-card", `data-rq` = block_id,
@@ -4813,30 +5013,11 @@ server <- function(input, output, session) {
           tags$span(class = "sf-interp-q",
             tags$span(class = "card-title", studio_rq_heading(i, block_id)),
             tags$span(class = "sf-interp-text", block$research_question %||% "")),
-          if (is.null(result)) {
-            tags$p(class = "hint", "Upload response data to see the result while you write.")
-          } else if (!is.null(result$error)) {
-            tags$p(class = "hint", paste("Error:", result$error))
-          } else if (nzchar(result$apa %||% "")) {
-            tags$p(class = "sf-interp-result", tags$strong("Result: "), HTML(sframe_apa_html(result$apa)))
-          },
+          uiOutput(paste0("sf_interp_result_", i)),
           if (nzchar(block$decision_rule %||% "")) {
             tags$p(class = "hint", paste("Planned decision rule:", block$decision_rule))
           }),
-        if (!is.null(result) && is.null(result$error)) {
-          tags$details(class = "result-canvas-block sf-interp-more", `data-rq` = block_id,
-            tags$summary("Table and chart"),
-            tags$div(
-              tags$span(class = "vbadge", sframe_method_words(block$method %||% block$test %||% "")),
-              if (!is.null(result$effect_label)) {
-                tags$span(class = "vbadge", paste(result$effect_label, "effect"))
-              }
-            ),
-            studio_result_tables(result, paste(studio_rq_heading(i, block_id), "result table")),
-            if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
-            do.call(tagList, plot_tags),
-            studio_copy_result_btn())
-        },
+        uiOutput(paste0("sf_interp_more_", i)),
         tags$div(class = "sf-interp-foot",
           tags$label(class = "vmeta-lbl", `for` = fld, "Interpretation"),
           tags$span(class = "sf-interp-status", `data-written` = tolower(nzchar(trimws(written))),
@@ -4851,7 +5032,7 @@ server <- function(input, output, session) {
             find("textarea")$addAttrs(`data-preview-label` = "How it reads in the report")$allTags())
       )
     })
-    do.call(tagList, fields)
+    tagList(uiOutput("sf_plan_progress_report"), do.call(tagList, fields))
   })
 
   # Collect the non-empty Export-screen interpretation fields as the named

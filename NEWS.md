@@ -1,3 +1,17 @@
+# surveyframe (development version)
+
+* The first Report run is faster. The rank effect size interval of the
+  Mann-Whitney test and the Cohen's d interval of the t test now compute
+  their bootstrap resamples by column, from the same draws in the same
+  order, so every number stays as it was. The `two_group` demo's plan runs
+  in 0.14 s, down from 0.78 s, on the same computer.
+* SurveyStudio shows each result as its research question finishes. The
+  Run and Report screens show "Running research question 2 of 5" while the
+  plan runs, and each result card fills in on its own. A chart is drawn
+  when its card is opened or scrolled into view, with a Show chart button
+  in its place until then. The HTML and document reports still include
+  every chart.
+
 # surveyframe 0.4.3
 
 It fixes what a teaching session on 0.4.2 found and what a research

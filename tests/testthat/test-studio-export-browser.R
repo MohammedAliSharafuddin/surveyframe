@@ -49,14 +49,20 @@ test_that("the Export screen offers the report options and stays short", {
   }
 
   expect_true(wait("$('#screen-export').hasClass('active')"))
-  expect_true(wait("$('#export_interpretations_ui img').length > 0"))
+  expect_true(wait("$('#export_interpretations_ui .result-canvas-block').length === 36 && !document.querySelector('#export_interpretations_ui [data-sf-pending]')"))
   Sys.sleep(2)
   expect_identical(js("$('.result-canvas-block').length"), 36L)
   # Every card shows its box and the report's reading, so the
   # page grows with the plan; each card stays compact,
   # with its table and chart folded until asked for.
   expect_lt(js("Math.max.apply(null, [].map.call(document.querySelectorAll('#export_interpretations_ui .sf-interp-card'), function(c){ return c.getBoundingClientRect().height; }))"), 520)
-  expect_identical(js("[].filter.call(document.querySelectorAll('#export_interpretations_ui img'), function(i){ return !i.closest('details.sf-interp-more:not([open])'); }).length"), 0L)
+  # A chart is drawn when its fold is opened, and only then.
+  expect_identical(js("$('#export_interpretations_ui img').length"), 0L)
+  js("(function(){ var s = document.querySelector('#export_interpretations_ui .sf-chart-slot'); s.closest('details').open = true; s.scrollIntoView(); return true; })()")
+  expect_true(wait("!!document.querySelector('#export_interpretations_ui details[open] .sf-chart-slot img')"))
+  expect_identical(js("[].filter.call(document.querySelectorAll('#export_interpretations_ui img'), function(i){ return !i.closest('details.sf-interp-more:not([open])'); }).length"),
+                   js("document.querySelectorAll('#export_interpretations_ui details[open] img').length"))
+  js("document.querySelectorAll('#export_interpretations_ui details[open]').forEach(function(d){ d.open = false; }); true")
 
   # Every option render_report() takes from a host is on the screen.
   for (id in c("rpt_title", "rpt_authors", "rpt_format", "rpt_show_code",

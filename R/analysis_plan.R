@@ -3078,6 +3078,25 @@ run_analysis_plan <- function(data, instrument, scored = TRUE, plots = FALSE,
       caller = stage_caller)
     return(out)
   }
+  state <- sframe_plan_start(data, instrument, scored = scored, plots = plots,
+                             plot_palette = plot_palette, exclusions = exclusions)
+  while (state$done < state$total) sframe_plan_step(state)
+  out <- sframe_plan_finish(state, strict = strict)
+  sframe_next_stage(
+    paste0("Ran ", length(out), " planned analyses."),
+    "write the report with render_report(instrument, responses).",
+    caller = stage_caller)
+  out
+}
+
+# run_analysis_plan() in 3 parts, so SurveyStudio can show each research
+# question's result as it finishes. sframe_plan_start() checks the plan,
+# works out the exclusions and scores the scales, and returns the state.
+# sframe_plan_step() runs the next research question into the state, and
+# sframe_plan_finish() returns the results as run_analysis_plan() does.
+# The state is an environment, so a step changes it in place.
+sframe_plan_start <- function(data, instrument, scored = TRUE, plots = FALSE,
+                              plot_palette = "web", exclusions = TRUE) {
   if (isTRUE(plots)) {
     rlang::check_installed("ggplot2",
       reason = "to attach plots to analysis results (plots = TRUE).")
@@ -3137,17 +3156,51 @@ run_analysis_plan <- function(data, instrument, scored = TRUE, plots = FALSE,
   # adding, removing or moving a block leaves every other block's bootstrap
   # interval as it was. 1 stream for the whole plan gave a t test's d
   # interval [0.097, 1.221] alone and [0.079, 1.180] after a Spearman block
-  # The caller's stream is restored by sframe_with_seed() above.
+  # The caller's stream is restored by sframe_with_seed() above. The plan
+  # seed is read here once, so a step run later uses the seed the run
+  # started with.
   plan_seed <- .sframe_text_label_env$plan_seed
   screened <- if (is.null(excluded)) data else data[-excluded$row, , drop = FALSE]
-  results <- lapply(plan, function(block) {
-    if (!is.null(plan_seed)) set.seed(sframe_block_seed(plan_seed, block$id))
-    is_quality <- identical(tryCatch(sframe_analysis_method(block),
-                                     error = function(e) ""), "quality")
-    sframe_run_one_block(block, data = if (is_quality) data else screened,
-                         plot_palette = plot_palette,
-                         instrument = instrument, plots = plots)
-  })
+  state <- new.env(parent = emptyenv())
+  state$plan <- plan
+  state$ids <- ids
+  state$data <- data
+  state$screened <- screened
+  state$excluded <- excluded
+  state$scoring <- scoring
+  state$plan_seed <- plan_seed
+  state$plots <- plots
+  state$plot_palette <- plot_palette
+  state$instrument <- instrument
+  state$results <- vector("list", length(plan))
+  state$total <- length(plan)
+  state$done <- 0L
+  state
+}
+
+sframe_plan_step <- function(state) {
+  k <- state$done + 1L
+  if (k > state$total) return(invisible(state))
+  block <- state$plan[[k]]
+  if (!is.null(state$plan_seed)) set.seed(sframe_block_seed(state$plan_seed, block$id))
+  is_quality <- identical(tryCatch(sframe_analysis_method(block),
+                                   error = function(e) ""), "quality")
+  result <- sframe_run_one_block(block,
+                                 data = if (is_quality) state$data else state$screened,
+                                 plot_palette = state$plot_palette,
+                                 instrument = state$instrument, plots = state$plots)
+  # Assigned by position, so a NULL result keeps its place.
+  state$results[k] <- list(result)
+  state$done <- k
+  invisible(state)
+}
+
+sframe_plan_finish <- function(state, strict = FALSE) {
+  results <- state$results
+  ids <- state$ids
+  scoring <- state$scoring
+  excluded <- state$excluded
+  data <- state$data
   names(results) <- ids
   failed <- vapply(results, function(r) !is.null(r$error), logical(1))
   status <- list(
@@ -3171,19 +3224,32 @@ run_analysis_plan <- function(data, instrument, scored = TRUE, plots = FALSE,
   }
   # Every APA sentence from demonstration data says so.
   if (sframe_is_demo_data(data)) {
-    for (k in seq_along(results)) {
-      a <- if (is.list(results[[k]])) results[[k]]$apa else NULL
-      if (length(a) == 1 && !is.na(a) && nzchar(a)) {
-        results[[k]]$apa <- sframe_demo_stamp(a, on = TRUE)
-      }
-    }
+    for (k in seq_along(results)) results[k] <- list(sframe_plan_stamp(results[[k]], data))
   }
-  sframe_next_stage(
-    paste0("Ran ", length(results), " planned analyses."),
-    "write the report with render_report(instrument, responses).",
-    caller = stage_caller)
   structure(results, class = "sframe_analysis_results", status = status,
             exclusions = excluded)
+}
+
+# A result's APA sentence with the demonstration data stamp, when the data
+# is demonstration data, as sframe_plan_finish() sets it.
+sframe_plan_stamp <- function(result, data) {
+  if (!sframe_is_demo_data(data)) return(result)
+  a <- if (is.list(result)) result$apa else NULL
+  if (length(a) == 1 && !is.na(a) && nzchar(a)) {
+    result$apa <- sframe_demo_stamp(a, on = TRUE)
+  }
+  result
+}
+
+# sframe_plan_start() and the rest under the plan's seed, as
+# run_analysis_plan() runs them: each call sets the seed and restores the
+# caller's random stream on exit. SurveyStudio runs 1 step at a time.
+sframe_plan_seeded <- function(seed, code) {
+  if (is.null(seed)) return(force(code))
+  old_plan_seed <- .sframe_text_label_env$plan_seed
+  .sframe_text_label_env$plan_seed <- seed
+  on.exit(.sframe_text_label_env$plan_seed <- old_plan_seed, add = TRUE)
+  sframe_with_seed(seed, code)
 }
 
 # Runs `code` with the plan's exclusions switched on or off, for SurveyStudio,
