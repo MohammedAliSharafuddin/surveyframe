@@ -7,10 +7,10 @@ library(surveyframe)
 # the test files grew from 110 (0.4.2) to 405 (0.4.3).
 #
 # Off CRAN (NOT_CRAN = "true", as devtools and r-lib/actions set it) every
-# file runs. On CRAN the 276 files named in tests/cran-skip.txt are left
+# file runs. On CRAN the 280 files named in tests/cran-skip.txt are left
 # out: each was slow in a CRAN-like run, compares results with a reference
 # package, or calls seminr, jmv, RMCDA, PROMETHEE, pagedown or chromote.
-# The other 129 files run, and all 405 still run on GitHub Actions.
+# The other 130 files run, and all 410 still run on GitHub Actions.
 
 if (identical(Sys.getenv("NOT_CRAN"), "true")) {
   test_check("surveyframe")

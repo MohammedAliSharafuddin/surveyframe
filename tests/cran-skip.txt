@@ -181,6 +181,7 @@ report-scoring-parity
 report-sections-standard
 report-software-citation
 report-source-roundtrip
+report-speed
 report-study
 report-tables-formats
 response-problems
@@ -250,7 +251,10 @@ studio-references-browser
 studio-report-helpers
 studio-report-preview-browser
 studio-report-sections-browser
+studio-results-arrive-browser
 studio-roundtrip-content
+studio-save
+studio-save-browser
 studio-schema-status
 studio-screens-browser
 studio-sidebar-active-browser
