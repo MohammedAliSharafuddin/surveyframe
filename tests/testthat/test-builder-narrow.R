@@ -22,6 +22,11 @@ test_that("the narrow layout is a media rule over those states", {
   src <- sframe_installed_text("inst", "builder", "survey_builder.html")
   expect_match(src, '<body data-mode="build">', fixed = TRUE)
   expect_match(src, "@media (max-width:760px){", fixed = TRUE)
-  expect_match(src, 'body:not([data-mode="build"]) .sidebar,body.editing .sidebar{display:none}', fixed = TRUE)
-  expect_match(src, 'body[data-mode="build"]:not(.editing) .main{display:none}', fixed = TRUE)
+  # The rule holds under 760 px when no size is set, and for the phone size
+  # that SurveyStudio sets on the builder's root element.
+  for (scope in c("html:not([data-size])", 'html[data-size="phone"]')) {
+    expect_match(src, paste0(scope, ' body:not([data-mode="build"]) .sidebar,', scope,
+                             ' body.editing .sidebar{display:none}'), fixed = TRUE)
+    expect_match(src, paste0(scope, ' body[data-mode="build"]:not(.editing) .main{display:none}'), fixed = TRUE)
+  }
 })
