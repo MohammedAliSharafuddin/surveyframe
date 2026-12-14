@@ -33,7 +33,7 @@
 #' ins <- sframe_demo("first_survey")$instrument
 #' path <- preview_survey(ins, open = FALSE)
 #' sframe_show(path)
-#' @family Preview functions
+#' @family Design functions
 preview_survey <- function(x, where = c("browser", "studio"),
                            open = interactive()) {
   where <- match.arg(where)

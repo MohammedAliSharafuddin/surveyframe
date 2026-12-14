@@ -91,10 +91,13 @@ ref$id
 \seealso{
 \code{\link[=read_bibtex]{read_bibtex()}}, \code{\link[=sframe_add_references]{sframe_add_references()}}, \code{\link[=sframe_get_references]{sframe_get_references()}}
 
-Other References functions:
+Other Plan functions:
 \code{\link[=read_bibtex]{read_bibtex()}},
 \code{\link[=sframe_add_references]{sframe_add_references()}},
 \code{\link[=sframe_bibliography]{sframe_bibliography()}},
-\code{\link[=sframe_get_references]{sframe_get_references()}}
+\code{\link[=sframe_get_references]{sframe_get_references()}},
+\code{\link[=sframe_plan]{sframe_plan()}},
+\code{\link[=sframe_plan<-]{sframe_plan<-()}},
+\code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }
-\concept{References functions}
+\concept{Plan functions}

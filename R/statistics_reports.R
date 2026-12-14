@@ -163,7 +163,7 @@ sframe_run_quality <- function(data, instrument, roles, options) {
 #' d <- sframe_demo("first_survey")
 #' qr <- sframe_plan_quality(d$responses, d$instrument)
 #' qr$exclusions
-#' @family Responses functions
+#' @family Collect functions
 sframe_plan_quality <- function(data, instrument, respondent_id = NULL) {
   sframe_check_instrument(instrument)
   stopifnot(is.data.frame(data))
@@ -573,7 +573,7 @@ sframe_descriptives_results <- function(
 #' demo <- sframe_demo("first_survey")
 #' mr <- sframe_missing_data_results(demo$responses, demo$instrument)
 #' mr$item_missing
-#' @family Responses functions
+#' @family Collect functions
 sframe_missing_data_results <- function(data, instrument = NULL, variables = NULL) {
   data <- sframe_analysis_frame(data)
   stopifnot(is.data.frame(data))
@@ -741,7 +741,7 @@ sframe_missing_data_results <- function(data, instrument = NULL, variables = NUL
 #'   method = "zscore"
 #' )
 #' outliers$flagged_rows
-#' @family Responses functions
+#' @family Collect functions
 sframe_outlier_results <- function(
     data,
     variables = NULL,

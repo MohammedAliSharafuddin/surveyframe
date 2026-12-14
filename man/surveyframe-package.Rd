@@ -21,10 +21,10 @@ whole survey to try, and in RStudio the Addins menu opens the same
 screens. In code, \code{sframe_demo("first_survey")} loads the same survey,
 and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 25 teaching demos.
 
-The functions fall into the 9 groups below, in the order of the stages.
-Build holds Design and Plan, Collect holds Preview and Collect, Analyse
-holds Responses and Analyse, Report is its own group, and Record holds
-References and Amendments. Each group names its SurveyStudio screen and
+The functions fall into the 5 stage groups below, in the order of the
+stages: Design, Plan, Collect, Analyse and Report. Design covers
+previews and amendments, Plan covers references, and Collect covers
+reading the responses back. Each group names its SurveyStudio screen and
 the functions that do it in code.
 }
 
@@ -37,6 +37,13 @@ makers: \code{\link[=sframe_item]{sframe_item()}}, \code{\link[=sframe_choice_se
 checks the questionnaire and \code{\link[=write_sframe]{write_sframe()}} saves it as a \code{.sframe}
 file. \code{validate_sframe()} returns an \code{sframe_validation} diagnostic, and
 \code{\link[=as_sframe]{as_sframe()}} recovers the validated instrument.
+
+Try it on the Design screen shows the survey as a respondent meets it.
+In code, \code{\link[=preview_survey]{preview_survey()}} does the same and collects nothing, and
+\code{\link[=run_survey]{run_survey()}} runs a local Shiny survey. A change made after collection
+starts is an amendment, logged with its reason and the hash it replaced.
+In SurveyStudio, the Amendments screen, under Record. In code,
+\code{\link[=amend_sframe]{amend_sframe()}}, read back with \code{\link[=sframe_get_amendments]{sframe_get_amendments()}}.
 }
 
 \subsection{Plan}{
@@ -44,12 +51,10 @@ file. \code{validate_sframe()} returns an \code{sframe_validation} diagnostic, a
 In SurveyStudio, Plan, under Build. In SurveyBuilder, the Plan mode. In
 code, \code{sframe_plan(x) <- plan}, read back with \code{\link[=sframe_plan]{sframe_plan()}}.
 \code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}} says how many responses the plan needs.
-}
 
-\subsection{Preview}{
-
-In SurveyStudio, Try it on the Design screen. In code, \code{\link[=preview_survey]{preview_survey()}},
-which collects nothing, or \code{\link[=run_survey]{run_survey()}} for a local Shiny survey.
+The works a study draws on travel in the \code{.sframe} file, and the report
+lists each one once, at the end. In SurveyStudio, the References screen,
+under Record. In code, \code{\link[=sframe_reference]{sframe_reference()}} and \code{\link[=sframe_add_references]{sframe_add_references()}}.
 }
 
 \subsection{Collect}{
@@ -59,14 +64,11 @@ code, \code{\link[=export_survey]{export_survey()}} writes a standalone page, op
 answers to a Google Sheet through \code{\link[=export_google_sheet]{export_google_sheet()}}.
 \code{\link[=sframe_survey_ui]{sframe_survey_ui()}} and \code{\link[=sframe_survey_server]{sframe_survey_server()}} put the survey inside
 your own Shiny app.
-}
 
-\subsection{Responses}{
-
-In SurveyStudio, the Responses and Quality screens, under Analyse. In
-code, \code{\link[=read_responses]{read_responses()}} or \code{\link[=read_sheet_responses]{read_sheet_responses()}}, then
-\code{\link[=sframe_quality_results]{sframe_quality_results()}}. \code{\link[=export_responses]{export_responses()}} writes them with labels
-for SPSS or Stata.
+The answers come back on the Responses screen, under Collect, and the
+Quality screen, under Analyse. In code, \code{\link[=read_responses]{read_responses()}} or
+\code{\link[=read_sheet_responses]{read_sheet_responses()}}, then \code{\link[=sframe_quality_results]{sframe_quality_results()}}.
+\code{\link[=export_responses]{export_responses()}} writes them with labels for SPSS or Stata.
 }
 
 \subsection{Analyse}{
@@ -82,19 +84,6 @@ analysis on its own.
 
 In SurveyStudio, the Report screen. In code, \code{\link[=render_report]{render_report()}},
 \code{\link[=render_results]{render_results()}} and \code{\link[=sframe_codebook]{sframe_codebook()}}.
-}
-
-\subsection{References}{
-
-In SurveyStudio, the References screen, under Record. In code,
-\code{\link[=sframe_reference]{sframe_reference()}} and \code{\link[=sframe_add_references]{sframe_add_references()}}. The report lists each
-work once, at the end.
-}
-
-\subsection{Amendments}{
-
-In SurveyStudio, the Amendments screen, under Record. In code,
-\code{\link[=amend_sframe]{amend_sframe()}}, read back with \code{\link[=sframe_get_amendments]{sframe_get_amendments()}}.
 }
 
 \subsection{The instrument object}{

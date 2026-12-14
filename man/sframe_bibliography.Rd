@@ -39,10 +39,13 @@ instr <- sframe_demo("two_group")$instrument
 cat(substr(sframe_bibliography(instr), 1, 200))
 }
 \seealso{
-Other References functions:
+Other Plan functions:
 \code{\link[=read_bibtex]{read_bibtex()}},
 \code{\link[=sframe_add_references]{sframe_add_references()}},
 \code{\link[=sframe_get_references]{sframe_get_references()}},
-\code{\link[=sframe_reference]{sframe_reference()}}
+\code{\link[=sframe_plan]{sframe_plan()}},
+\code{\link[=sframe_plan<-]{sframe_plan<-()}},
+\code{\link[=sframe_reference]{sframe_reference()}},
+\code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }
-\concept{References functions}
+\concept{Plan functions}

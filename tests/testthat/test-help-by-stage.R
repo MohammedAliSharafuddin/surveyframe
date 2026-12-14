@@ -3,8 +3,7 @@
 # the builder use, in 3 places: the reference index, ?surveyframe, and the
 # "Other ... functions" links at the foot of each help page.
 
-stage_sections <- c("Design", "Plan", "Preview", "Collect", "Responses",
-                    "Analyse", "Report", "References", "Amendments")
+stage_sections <- c("Design", "Plan", "Collect", "Analyse", "Report")
 toolbox_sections <- c("Inspect", "Models and syntax", "Charts",
                       "Decision analysis", "Text analysis",
                       "Confidence intervals", "Demos", "Methods")
@@ -94,4 +93,20 @@ test_that("?surveyframe opens with Start here, then the stages in order", {
     at(paste0("\\subsection{", s)), numeric(1))
   expect_true(all(pos > 0), info = paste(names(pos)[pos <= 0], collapse = ", "))
   expect_false(is.unsorted(pos))
+})
+
+test_that("the charts link to 3 smaller families", {
+  file_of <- rd_files()
+  charts <- Filter(function(s) identical(s$title, "Charts"), reference_index())[[1]]
+  families <- character()
+  for (t in unlist(charts$contents)) {
+    rd <- readLines(file_of[[t]], warn = FALSE)
+    head <- grep("^Other [^:]+:", rd, value = TRUE)
+    expect_length(head, 1)
+    families <- c(families, sub("^Other ([^:]+):.*$", "\\1", head))
+  }
+  expect_setequal(unique(families), c("Item and scale charts",
+                                      "Model and decision charts",
+                                      "Text charts"))
+  expect_lte(max(table(families)), 12)
 })

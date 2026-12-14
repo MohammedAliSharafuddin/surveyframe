@@ -29,7 +29,7 @@
 #' @export
 #' @seealso [sframe_item_flags()] to find the items past the usual cut-offs,
 #'   [amend_sframe()] to record the drop.
-#' @family Amendments functions
+#' @family Design functions
 #'
 #' @examples
 #' ins <- sframe_demo("likert_scale")$instrument

@@ -130,7 +130,7 @@
 #' # Values the codebook does not accept load with a warning and are listed
 #' # here. Read with values = "error" to stop on them instead.
 #' attr(responses, "sframe_problems")
-#' @family Responses functions
+#' @family Collect functions
 read_responses <- function(
     x,
     instrument,

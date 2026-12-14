@@ -161,7 +161,7 @@ export_google_sheet <- function(instrument, sheet_url, output_dir = ".") {
 #' )
 #' qr <- sframe_quality_results(responses, instr, respondent_id = "respondent_id")
 #' }
-#' @family Responses functions
+#' @family Collect functions
 read_sheet_responses <- function(
     sheet_id,
     instrument,

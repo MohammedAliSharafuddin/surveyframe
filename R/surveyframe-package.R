@@ -18,10 +18,10 @@
 #' screens. In code, `sframe_demo("first_survey")` loads the same survey,
 #' and [sframe_list_demos()] lists 25 teaching demos.
 #'
-#' The functions fall into the 9 groups below, in the order of the stages.
-#' Build holds Design and Plan, Collect holds Preview and Collect, Analyse
-#' holds Responses and Analyse, Report is its own group, and Record holds
-#' References and Amendments. Each group names its SurveyStudio screen and
+#' The functions fall into the 5 stage groups below, in the order of the
+#' stages: Design, Plan, Collect, Analyse and Report. Design covers
+#' previews and amendments, Plan covers references, and Collect covers
+#' reading the responses back. Each group names its SurveyStudio screen and
 #' the functions that do it in code.
 #'
 #' ## Design
@@ -34,16 +34,22 @@
 #' file. `validate_sframe()` returns an `sframe_validation` diagnostic, and
 #' [as_sframe()] recovers the validated instrument.
 #'
+#' Try it on the Design screen shows the survey as a respondent meets it.
+#' In code, [preview_survey()] does the same and collects nothing, and
+#' [run_survey()] runs a local Shiny survey. A change made after collection
+#' starts is an amendment, logged with its reason and the hash it replaced.
+#' In SurveyStudio, the Amendments screen, under Record. In code,
+#' [amend_sframe()], read back with [sframe_get_amendments()].
+#'
 #' ## Plan
 #'
 #' In SurveyStudio, Plan, under Build. In SurveyBuilder, the Plan mode. In
 #' code, `sframe_plan(x) <- plan`, read back with [sframe_plan()].
 #' [sframe_sample_size_plan()] says how many responses the plan needs.
 #'
-#' ## Preview
-#'
-#' In SurveyStudio, Try it on the Design screen. In code, [preview_survey()],
-#' which collects nothing, or [run_survey()] for a local Shiny survey.
+#' The works a study draws on travel in the `.sframe` file, and the report
+#' lists each one once, at the end. In SurveyStudio, the References screen,
+#' under Record. In code, [sframe_reference()] and [sframe_add_references()].
 #'
 #' ## Collect
 #'
@@ -53,12 +59,10 @@
 #' [sframe_survey_ui()] and [sframe_survey_server()] put the survey inside
 #' your own Shiny app.
 #'
-#' ## Responses
-#'
-#' In SurveyStudio, the Responses and Quality screens, under Analyse. In
-#' code, [read_responses()] or [read_sheet_responses()], then
-#' [sframe_quality_results()]. [export_responses()] writes them with labels
-#' for SPSS or Stata.
+#' The answers come back on the Responses screen, under Collect, and the
+#' Quality screen, under Analyse. In code, [read_responses()] or
+#' [read_sheet_responses()], then [sframe_quality_results()].
+#' [export_responses()] writes them with labels for SPSS or Stata.
 #'
 #' ## Analyse
 #'
@@ -72,17 +76,6 @@
 #'
 #' In SurveyStudio, the Report screen. In code, [render_report()],
 #' [render_results()] and [sframe_codebook()].
-#'
-#' ## References
-#'
-#' In SurveyStudio, the References screen, under Record. In code,
-#' [sframe_reference()] and [sframe_add_references()]. The report lists each
-#' work once, at the end.
-#'
-#' ## Amendments
-#'
-#' In SurveyStudio, the Amendments screen, under Record. In code,
-#' [amend_sframe()], read back with [sframe_get_amendments()].
 #'
 #' ## The instrument object
 #'

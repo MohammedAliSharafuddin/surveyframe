@@ -344,7 +344,7 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
 #'   sframe_plot_dematel_influence(res$RQ3)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_dematel_influence <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot DEMATEL influence.")
   palette <- match.arg(palette)

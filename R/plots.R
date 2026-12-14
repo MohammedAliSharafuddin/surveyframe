@@ -54,7 +54,7 @@
 #'
 #' @name sframe_plots
 #' @seealso [run_analysis_plan()], [render_report()]
-#' @family Chart functions
+#' @family Item and scale charts
 NULL
 
 # plots.R
@@ -212,7 +212,7 @@ sframe_category_fills <- function(present, declared = NULL, palette = c("web", "
 #' ggplot(mtcars, aes(wt, mpg)) +
 #'   geom_point(colour = "#0E9694") +
 #'   theme_surveyframe()
-#' @family Chart functions
+#' @family Item and scale charts
 theme_surveyframe <- function(base_size = 12, base_family = "",
                               palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to use theme_surveyframe().")
@@ -475,7 +475,7 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
 #'   sframe_plot_term_frequency(res$RQ1)
 #' }
 #' }
-#' @family Chart functions
+#' @family Text charts
 sframe_plot_term_frequency <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot term frequency.")
   palette <- match.arg(palette)
@@ -614,7 +614,7 @@ sframe_plot_term_frequency <- function(result, palette = c("web", "print")) {
 #'   sframe_plot_ngram_frequency(res$RQ2)
 #' }
 #' }
-#' @family Chart functions
+#' @family Text charts
 sframe_plot_ngram_frequency <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot n-gram frequency.")
   palette <- match.arg(palette)
@@ -648,7 +648,7 @@ sframe_plot_ngram_frequency <- function(result, palette = c("web", "print")) {
 #'   sframe_plot_cooccurrence(res$RQ4)
 #' }
 #' }
-#' @family Chart functions
+#' @family Text charts
 sframe_plot_cooccurrence <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot term co-occurrence.")
   palette <- match.arg(palette)
@@ -1066,7 +1066,7 @@ sframe_draw_likert_diverging <- function(counts, theme_color = "#16B3B1",
 #'   sframe_plot_likert_matrix(item, demo$responses, cs)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_likert_matrix <- function(item, data, choice_set, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a Likert matrix.")
   palette <- match.arg(palette)
@@ -1118,7 +1118,7 @@ sframe_plot_likert_matrix <- function(item, data, choice_set, palette = c("web",
 #'   sframe_plot_likert_scale(items, demo$responses, agree, scale$label)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_likert_scale <- function(items, data, choice_set, title, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a scale's Likert items.")
   palette <- match.arg(palette)
@@ -1293,7 +1293,7 @@ sframe_plot_for_result <- function(result, data, palette = c("web", "print")) {
 #'   sframe_plot_decision_ranking(res$RQ4)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_decision_ranking <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a decision ranking.")
   palette <- match.arg(palette)
@@ -1364,7 +1364,7 @@ sframe_plot_decision_ranking <- function(result, palette = c("web", "print")) {
 #'   sframe_plot_electre_graph(res$RQ10)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_electre_graph <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot an ELECTRE outranking graph.")
   palette <- match.arg(palette)
@@ -1488,7 +1488,7 @@ sframe_plot_sensitivity <- function(result, palette = c("web", "print")) {
 #'   panels$residuals_fitted
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_regression_diagnostics <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot regression diagnostics.")
   palette <- match.arg(palette)
@@ -1563,7 +1563,7 @@ sframe_plot_regression_diagnostics <- function(result, palette = c("web", "print
 #'   sframe_plot_efa_scree(er)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_efa_scree <- function(x, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot an EFA scree plot.")
   palette <- match.arg(palette)
@@ -1615,7 +1615,7 @@ sframe_plot_efa_scree <- function(x, palette = c("web", "print")) {
 #'   sframe_plot_efa_loadings(fit)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_efa_loadings <- function(x, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot an EFA loadings heatmap.")
   palette <- match.arg(palette)
@@ -1675,7 +1675,7 @@ sframe_plot_efa_loadings <- function(x, palette = c("web", "print")) {
 #'   sframe_plot_reliability(rr)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_reliability <- function(x, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a reliability report.")
   palette <- match.arg(palette)
@@ -1793,7 +1793,7 @@ sframe_draw_mosaic <- function(result, palette = c("web", "print")) {
 #'                                    "overall_value", "age"))
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_correlation_matrix <- function(data, vars, method = "pearson",
                                            palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a correlation matrix heatmap.")
@@ -1845,7 +1845,7 @@ sframe_plot_correlation_matrix <- function(data, vars, method = "pearson",
 #'   sframe_plot_quality(qr)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_quality <- function(x, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a quality report.")
   palette <- match.arg(palette)
@@ -1928,7 +1928,7 @@ plot.sframe_efa_solution <- function(x, ..., palette = c("web", "print")) {
 #'   sframe_plot_validity(vr)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_validity <- function(x, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a validity report.")
   palette <- match.arg(palette)
@@ -1981,7 +1981,7 @@ plot.sframe_validity_report <- function(x, ..., palette = c("web", "print")) {
 #'   sframe_plot_missingness(mr)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_missingness <- function(x, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a missing-data report.")
   palette <- match.arg(palette)
@@ -2037,7 +2037,7 @@ plot.sframe_missing_data_report <- function(x, ..., palette = c("web", "print"))
 #' @return A ggplot2 object when `which` is supplied, otherwise an invisible
 #'   named list of ggplot2 objects keyed by research question id.
 #' @export
-#' @family Chart functions
+#' @family Item and scale charts
 plot.sframe_analysis_results <- function(x, ..., which = NULL) {
   plots <- list()
   for (i in seq_along(x)) {
@@ -2235,7 +2235,7 @@ sframe_plot_scale_chart <- function(scores, label, palette = c("web", "print")) 
 #'   sframe_plot_descriptives(dr, demo$responses)
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_descriptives <- function(x, data, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot distribution shape by variable.")
   palette <- match.arg(palette)
@@ -2341,7 +2341,7 @@ plot.sframe_descriptives_report <- function(x, data, ..., palette = c("web", "pr
 #'   sframe_plot_group_comparison(res$RQ1, demo$responses)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_group_comparison <- function(result, data, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a group comparison.")
   palette <- match.arg(palette)
@@ -2404,7 +2404,7 @@ sframe_plot_group_comparison <- function(result, data, palette = c("web", "print
 #'   sframe_plot_interaction(two_way, demo$responses)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_interaction <- function(result, data, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a two-way interaction.")
   palette <- match.arg(palette)
@@ -2486,7 +2486,7 @@ sframe_plot_interaction <- function(result, data, palette = c("web", "print")) {
 #'   sframe_plot_paired_comparison(res$RQ1, demo$responses)
 #' }
 #' }
-#' @family Chart functions
+#' @family Model and decision charts
 sframe_plot_paired_comparison <- function(result, data, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot a paired comparison.")
   palette <- match.arg(palette)
@@ -2815,7 +2815,7 @@ sframe_plot_item_diagnostics <- function(result, palette = c("web", "print")) {
 #'   panels$histogram
 #' }
 #' }
-#' @family Chart functions
+#' @family Item and scale charts
 sframe_plot_variable_distribution <- function(data, variable, palette = c("web", "print"),
                                               instrument = NULL) {
   rlang::check_installed("ggplot2", reason = "to plot a variable's distribution.")
@@ -2908,7 +2908,7 @@ sframe_plot_variable_distribution <- function(data, variable, palette = c("web",
 #'   sframe_plot_topics(res$RQ10)
 #' }
 #' }
-#' @family Chart functions
+#' @family Text charts
 sframe_plot_topics <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot topic terms.")
   palette <- match.arg(palette)
@@ -3022,7 +3022,7 @@ sframe_plot_topics <- function(result, palette = c("web", "print")) {
 #'   sframe_plot_cooccurrence_network(res$RQ6)
 #' }
 #' }
-#' @family Chart functions
+#' @family Text charts
 sframe_plot_cooccurrence_network <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot the co-occurrence network.")
   palette <- match.arg(palette)
@@ -3171,7 +3171,7 @@ sframe_plot_cooccurrence_network <- function(result, palette = c("web", "print")
 #'   sframe_plot_sentiment(res$RQ7)
 #' }
 #' }
-#' @family Chart functions
+#' @family Text charts
 sframe_plot_sentiment <- function(result, palette = c("web", "print")) {
   rlang::check_installed("ggplot2", reason = "to plot sentiment.")
   palette <- match.arg(palette)

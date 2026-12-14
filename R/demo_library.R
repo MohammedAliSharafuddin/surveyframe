@@ -569,7 +569,7 @@ print.sframe_branding <- function(x, ...) {
 #'   sframe_show(out)
 #' }
 #' }
-#' @family Responses functions
+#' @family Collect functions
 export_responses <- function(data, instrument, path) {
   rlang::check_installed("haven", reason = "to write a labelled SPSS or Stata file.")
   sframe_check_instrument(instrument)

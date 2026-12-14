@@ -42,10 +42,13 @@ refs <- read_bibtex(text = "@article{cronbach_1951,
 names(refs)
 }
 \seealso{
-Other References functions:
+Other Plan functions:
 \code{\link[=sframe_add_references]{sframe_add_references()}},
 \code{\link[=sframe_bibliography]{sframe_bibliography()}},
 \code{\link[=sframe_get_references]{sframe_get_references()}},
-\code{\link[=sframe_reference]{sframe_reference()}}
+\code{\link[=sframe_plan]{sframe_plan()}},
+\code{\link[=sframe_plan<-]{sframe_plan<-()}},
+\code{\link[=sframe_reference]{sframe_reference()}},
+\code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }
-\concept{References functions}
+\concept{Plan functions}

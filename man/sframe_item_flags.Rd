@@ -97,10 +97,28 @@ personality research} (R package). Northwestern University.
 \url{https://CRAN.R-project.org/package=psych}
 }
 \seealso{
-Other Amendments functions:
+Other Design functions:
 \code{\link[=amend_sframe]{amend_sframe()}},
+\code{\link[=as_sframe]{as_sframe()}},
+\code{\link[=launch_builder]{launch_builder()}},
+\code{\link[=preview_survey]{preview_survey()}},
+\code{\link[=read_sframe]{read_sframe()}},
+\code{\link[=run_survey]{run_survey()}},
+\code{\link[=sframe_attention_check]{sframe_attention_check()}},
+\code{\link[=sframe_author]{sframe_author()}},
+\code{\link[=sframe_branch]{sframe_branch()}},
+\code{\link[=sframe_choice_set]{sframe_choice_set()}},
+\code{\link[=sframe_conjoint_design]{sframe_conjoint_design()}},
 \code{\link[=sframe_drop_items]{sframe_drop_items()}},
 \code{\link[=sframe_get_amendments]{sframe_get_amendments()}},
-\code{\link[=sframe_link_git_commit]{sframe_link_git_commit()}}
+\code{\link[=sframe_get_study]{sframe_get_study()}},
+\code{\link[=sframe_instrument]{sframe_instrument()}},
+\code{\link[=sframe_item]{sframe_item()}},
+\code{\link[=sframe_link_git_commit]{sframe_link_git_commit()}},
+\code{\link[=sframe_sampling_methods]{sframe_sampling_methods()}},
+\code{\link[=sframe_scale]{sframe_scale()}},
+\code{\link{sframe_validation}},
+\code{\link[=validate_sframe]{validate_sframe()}},
+\code{\link[=write_sframe]{write_sframe()}}
 }
-\concept{Amendments functions}
+\concept{Design functions}

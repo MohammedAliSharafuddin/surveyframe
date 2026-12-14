@@ -108,7 +108,7 @@ sframe_flag_num <- function(x, digits = 2) {
 #' \url{https://CRAN.R-project.org/package=psych}
 #'
 #' @export
-#' @family Amendments functions
+#' @family Design functions
 #'
 #' @examples
 #' d <- sframe_demo("likert_scale")

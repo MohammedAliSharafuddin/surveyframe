@@ -218,7 +218,7 @@ reference:
   - title: "Start here"
     desc: >
       SurveyStudio takes a questionnaire through 5 stages by point and click:
-      Build, Collect, Analyse, Report and Record. The groups below follow
+      Design, Plan, Collect, Analyse and Report. The groups below follow
       them. ?surveyframe is the map of the package, and
       sframe_demo("first_survey") is a whole survey to start from.
     contents:
@@ -228,9 +228,13 @@ reference:
   - title: "Design"
     desc: >
       Make the instrument: its questions, choice sets, scales, branching and
-      attention checks, saved as a portable .sframe file. In SurveyStudio:
-      the Design screen, under Build. In SurveyBuilder: the Build mode. In code: `sframe_instrument()` and the makers listed
-      here, then `write_sframe()`.
+      attention checks, saved as a portable .sframe file. See it as a
+      respondent meets it, and record each change made after collection
+      starts as an amendment with its reason. In SurveyStudio: the Design
+      screen and Try it, under Build, and the Amendments screen. In
+      SurveyBuilder: the Build mode. In code: `sframe_instrument()` and the
+      makers listed here, then `write_sframe()`, `preview_survey()` and
+      `amend_sframe()`.
     contents:
       - launch_builder
       - sframe_instrument
@@ -248,45 +252,46 @@ reference:
       - validate_sframe
       - sframe_validation
       - as_sframe
+      - preview_survey
+      - run_survey
+      - amend_sframe
+      - sframe_get_amendments
+      - sframe_drop_items
+      - sframe_item_flags
+      - sframe_link_git_commit
 
   - title: "Plan"
     desc: >
       Declare the analysis before the data arrive, so the report shows what
-      was planned and what was run. In SurveyBuilder: the Plan mode. In
-      SurveyStudio: Plan, or the Analyse screen. In code: `sframe_plan(x) <-
-      plan`.
+      was planned and what was run, and cite the works the study draws on.
+      The references travel in the .sframe file and the report lists each
+      one once, at the end. In SurveyBuilder: the Plan mode. In
+      SurveyStudio: Plan, and the References screen. In code:
+      `sframe_plan(x) <- plan` and `sframe_add_references()`.
     contents:
       - sframe_plan
       - "sframe_plan<-"
       - sframe_sample_size_plan
-
-  - title: "Preview"
-    desc: >
-      See the survey as a respondent meets it, with nothing collected. In
-      SurveyStudio: Try it on the Design screen. In code: `preview_survey()`.
-    contents:
-      - preview_survey
-      - run_survey
+      - sframe_reference
+      - read_bibtex
+      - sframe_add_references
+      - sframe_get_references
+      - sframe_bibliography
 
   - title: "Collect"
     desc: >
       Send the survey out: a standalone HTML page, optionally saving answers
-      to a Google Sheet, or a Shiny module inside your own app. In
-      SurveyStudio: the Collect screen. In SurveyBuilder: Export survey, with
-      the Google Sheets settings. In code:
-      `export_survey()`.
+      to a Google Sheet, or a Shiny module inside your own app. Then read
+      the answers back against the instrument, check their quality, and
+      export them with labels for other software. In SurveyStudio: the
+      Collect and Responses screens, and Quality under Analyse. In
+      SurveyBuilder: Export survey, with the Google Sheets settings. In
+      code: `export_survey()` and `read_responses()`.
     contents:
       - export_survey
       - export_google_sheet
       - sframe_survey_ui
       - sframe_survey_server
-
-  - title: "Responses"
-    desc: >
-      Read the answers back against the instrument, check their quality, and
-      export them with labels for other software. In SurveyStudio: the
-      Responses and Quality screens. In code: `read_responses()`.
-    contents:
       - read_responses
       - read_sheet_responses
       - sframe_response_problems
@@ -333,31 +338,6 @@ reference:
       - sframe_save_figures
       - sframe_analysis_qmd
       - sframe_show
-
-  - title: "References"
-    desc: >
-      Cite the works an instrument draws on. The references travel in the
-      .sframe file and the report lists each one once, at the end. In
-      SurveyStudio: the References screen. In code:
-      `sframe_add_references()`.
-    contents:
-      - sframe_reference
-      - read_bibtex
-      - sframe_add_references
-      - sframe_get_references
-      - sframe_bibliography
-
-  - title: "Amendments"
-    desc: >
-      Change an instrument mid-study, on the record: each amendment is logged
-      with its reason and the hash it replaced. In SurveyStudio: the
-      Amendments screen. In code: `amend_sframe()`.
-    contents:
-      - amend_sframe
-      - sframe_get_amendments
-      - sframe_drop_items
-      - sframe_item_flags
-      - sframe_link_git_commit
 
   - title: "Inspect"
     desc: >
@@ -427,7 +407,9 @@ reference:
 
   - title: "Charts"
     desc: >
-      Opt-in ggplot2 charts for analysis results, and the package theme.
+      Opt-in ggplot2 charts for analysis results, and the package theme. Each
+      help page links to the charts of its own kind: item and scale charts,
+      model and decision charts, and text charts.
     contents:
       - sframe_plots
       - theme_surveyframe

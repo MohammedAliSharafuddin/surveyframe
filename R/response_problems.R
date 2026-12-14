@@ -174,7 +174,7 @@ sframe_bind_problems <- function(found) {
 #'   `column`, `problem` (a short code), `description`, `value` (as text),
 #'   `count` and `rows` (up to 10 row numbers).
 #' @seealso [read_responses()], [sframe_quality_results()]
-#' @family Responses functions
+#' @family Collect functions
 #' @export
 #' @examples
 #' ins <- sframe_instrument("Check", components = list(

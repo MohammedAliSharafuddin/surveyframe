@@ -53,13 +53,17 @@ qr <- sframe_quality_results(responses, instr, respondent_id = "respondent_id")
 \seealso{
 \code{\link[=export_google_sheet]{export_google_sheet()}}, \code{\link[=read_responses]{read_responses()}}, \code{\link[=sframe_quality_results]{sframe_quality_results()}}
 
-Other Responses functions:
+Other Collect functions:
+\code{\link[=export_google_sheet]{export_google_sheet()}},
 \code{\link[=export_responses]{export_responses()}},
+\code{\link[=export_survey]{export_survey()}},
 \code{\link[=read_responses]{read_responses()}},
 \code{\link[=sframe_missing_data_results]{sframe_missing_data_results()}},
 \code{\link[=sframe_outlier_results]{sframe_outlier_results()}},
 \code{\link[=sframe_plan_quality]{sframe_plan_quality()}},
 \code{\link[=sframe_quality_results]{sframe_quality_results()}},
-\code{\link[=sframe_response_problems]{sframe_response_problems()}}
+\code{\link[=sframe_response_problems]{sframe_response_problems()}},
+\code{\link[=sframe_survey_server]{sframe_survey_server()}},
+\code{\link[=sframe_survey_ui]{sframe_survey_ui()}}
 }
-\concept{Responses functions}
+\concept{Collect functions}

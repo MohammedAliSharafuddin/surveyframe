@@ -254,7 +254,7 @@ sframe_timing_report <- function(
 #' qr <- sframe_quality_results(responses, instr)
 #' print(qr)
 #' qr$problems
-#' @family Responses functions
+#' @family Collect functions
 sframe_quality_results <- function(
     data,
     instrument,
