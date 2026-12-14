@@ -89,10 +89,14 @@
   `output_file` names an existing folder. The message shows the same call
   with a file name inside that folder.
 * An attention check on an item that branching hides from some
-  respondents now counts only the respondents who saw it. Those who did
-  not see it are reported as not shown in `sframe_quality_results()`,
+  respondents now counts only the respondents who saw it. The rest are
+  counted as not shown in `sframe_quality_results()`,
   the report and the Quality screen, and the pass rate is taken over the
   respondents who saw the item.
+* A group comparison with fewer than 2 respondents in a group now names
+  the group and its n, for example "Too few responses in group 'Never'
+  (n = 1) for this test. Each group needs at least 2." The 2-group tests,
+  one-way ANOVA and the Kruskal-Wallis test give this message.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

@@ -1019,7 +1019,7 @@ sframe_run_mann_whitney <- function(data, vars, instrument = NULL, options = lis
   alpha <- sframe_alpha(options)
   wt <- sframe_wilcox(g1, g2, alternative = sframe_alternative(options))
   if (inherits(wt, "error")) {
-    return(list(test = "mann_whitney", error = sframe_test_failure(wt, data, outcome_col)))
+    return(list(test = "mann_whitney", error = sframe_test_failure(wt, data, outcome_col, group_col)))
   }
   # p is wilcox.test()'s, exact where it can be (sframe_wilcox()). z, r and
   # the r interval use the tie-corrected normal approximation, the effect
@@ -1082,7 +1082,7 @@ sframe_run_t_test <- function(data, vars, options = list(), instrument = NULL) {
   tt <- tryCatch(stats::t.test(g1, g2, var.equal = var_equal, alternative = sframe_alternative(options)),
                  error = function(e) e)
   if (inherits(tt, "error")) {
-    return(list(test = "t_test_ind", error = sframe_test_failure(tt, data, outcome_col)))
+    return(list(test = "t_test_ind", error = sframe_test_failure(tt, data, outcome_col, group_col)))
   }
   d <- sframe_cohens_d(g1, g2)
   d_ci <- sframe_cohens_d_ci(g1, g2)
@@ -1189,7 +1189,7 @@ sframe_run_anova_one <- function(data, vars, options = list()) {
     error = function(e) e
   )
   if (inherits(fit, "error")) {
-    return(list(test = "anova_one", error = sframe_test_failure(fit, data, outcome_col)))
+    return(list(test = "anova_one", error = sframe_test_failure(fit, data, outcome_col, group_col)))
   }
 
   s <- summary(fit)[[1]]
@@ -1434,7 +1434,7 @@ sframe_run_kruskal <- function(data, vars) {
     error = function(e) e
   )
   if (inherits(kt, "error")) {
-    return(list(test = "kruskal_wallis", error = sframe_test_failure(kt, data, vars[2])))
+    return(list(test = "kruskal_wallis", error = sframe_test_failure(kt, data, vars[2], vars[1])))
   }
   n <- sum(complete)
   eta2 <- (kt$statistic - length(unique(group[complete])) + 1) / (n - length(unique(group[complete])))
@@ -1730,8 +1730,9 @@ sframe_model_by_id <- function(instrument, id) {
 
 # Why a test could not be computed, in words a researcher can act on. It
 # used to say "Test failed." whatever the cause. `numeric`
-# names the columns the test reads as numbers.
-sframe_test_failure <- function(e, data, numeric = character(0)) {
+# names the columns the test reads as numbers, and `group` the column that
+# splits the respondents, for a group comparison.
+sframe_test_failure <- function(e, data, numeric = character(0), group = NULL) {
   infinite <- sframe_infinite_columns(data, numeric)
   if (length(infinite) > 0) {
     return(sframe_infinite_message(infinite, e))
@@ -1748,9 +1749,29 @@ sframe_test_failure <- function(e, data, numeric = character(0)) {
   }
   msg <- conditionMessage(e)
   if (grepl("not enough|too few|fewer than", msg, ignore.case = TRUE)) {
+    small <- sframe_small_groups(data, numeric, group)
+    if (length(small) > 0) {
+      return(paste0("Too few responses in ",
+                    if (length(small) > 1) "groups " else "group ",
+                    sframe_and_list(sprintf("'%s' (n = %d)", names(small), small)),
+                    " for this test. Each group needs at least 2."))
+    }
     return(paste0("Too few responses with a value for this test (", msg, ")."))
   }
   paste0("The test could not be computed: ", msg)
+}
+
+# The groups of `group` with fewer than 2 respondents who gave a value for
+# the first of `numeric`, as a named count in the order the groups appear.
+sframe_small_groups <- function(data, numeric, group) {
+  if (is.null(group) || !group %in% names(data) || length(numeric) == 0 ||
+      !numeric[1] %in% names(data)) return(integer(0))
+  g <- data[[group]]
+  levels <- if (is.factor(g)) levels(g) else unique(as.character(g[!is.na(g)]))
+  value <- !is.na(sframe_num(data[[numeric[1]]]))
+  n <- vapply(levels, function(l) sum(value & !is.na(g) & as.character(g) == l), integer(1))
+  names(n) <- sframe_text_value(group, levels)
+  n[n < 2]
 }
 
 # The columns among `vars` that hold an infinite value (Inf or -Inf), which no
