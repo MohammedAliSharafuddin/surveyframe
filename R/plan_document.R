@@ -508,8 +508,11 @@ sframe_md_pipe_table <- function(df) {
 
 sframe_plan_html <- function(blocks) {
   e <- htmltools_escape
+  # Lists are escaped 1 entry at a time: htmltools_escape() joins a vector
+  # into 1 string, which put every question in a single list item.
+  each <- function(x) unname(htmltools_escape_each(as.character(x)))
   md_html <- function(x) {
-    x <- gsub("`([^`]+)`", "<code>\\1</code>", e(x))
+    x <- gsub("`([^`]+)`", "<code>\\1</code>", each(x))
     gsub("\\*([^*]+)\\*", "<em>\\1</em>", x)
   }
   txt <- function(b) if (isTRUE(b$md)) md_html(b$text) else e(b$text)
@@ -520,10 +523,10 @@ sframe_plan_html <- function(blocks) {
     p = sprintf("<p>%s</p>", txt(b)),
     kv = sprintf("<p><strong>%s:</strong> %s</p>", e(b$label), txt(b)),
     list = sprintf("<ul>%s</ul>", paste(sprintf("<li>%s</li>",
-                   if (isTRUE(b$md)) md_html(b$items) else e(b$items)), collapse = "")),
+                   if (isTRUE(b$md)) md_html(b$items) else each(b$items)), collapse = "")),
     refs = sprintf("<div class=\"references\">%s</div>",
                    paste(sprintf("<div class=\"csl-entry\">%s</div>", b$html), collapse = "\n")),
-    olist = sprintf("<ol start=\"%d\">%s</ol>", b$start, paste(sprintf("<li>%s</li>", e(b$items)), collapse = "")),
+    olist = sprintf("<ol start=\"%d\">%s</ol>", b$start, paste(sprintf("<li>%s</li>", each(b$items)), collapse = "")),
     table = .render_report_table(b$df, b$caption),
     fill = sprintf("<p><strong>%s:</strong> %s</p>%s", e(b$label), e(b$text),
                    if (is.null(b$value)) "<p class=\"sf-fill\">&nbsp;</p>"

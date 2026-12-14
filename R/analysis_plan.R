@@ -3319,7 +3319,7 @@ print.sframe_analysis_results <- function(x, ...) {
 # Escape HTML and render the limited markdown used in citations (*italic*) so
 # references show as italics rather than literal asterisks.
 sframe_md_em <- function(x) {
-  x <- htmltools_escape(x)
+  x <- unname(htmltools_escape_each(as.character(x)))
   gsub("\\*([^*]+)\\*", "<em>\\1</em>", x)
 }
 

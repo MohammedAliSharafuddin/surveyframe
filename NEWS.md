@@ -97,6 +97,10 @@
   the group and its n, for example "Too few responses in group 'Never'
   (n = 1) for this test. Each group needs at least 2." The 2-group tests,
   one-way ANOVA and the Kruskal-Wallis test give this message.
+* The HTML plan from the built-in engine now prints each question of "The
+  questionnaire" as its own list item. In 0.4.3 the questions and their
+  options ran together in 1 item. The other bullet lists of the plan are
+  escaped 1 entry at a time in the same way.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
