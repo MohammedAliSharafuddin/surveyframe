@@ -1291,6 +1291,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="sc-meth">Method</label><div class="fc"><select id="sc-meth"><option value="mean">Mean</option><option value="sum">Sum</option></select></div></div>
       <div class="field"><label class="fl" for="sc-minv">Min valid items</label><div class="fc"><input type="number" id="sc-minv" placeholder="All" min="1"></div></div>
     </div>
+    <div class="field"><label class="fl" for="sc-src">Source</label><div class="fc"><select id="sc-src"></select></div><p class="fhint">The work this scale was adapted from, from the questionnaire's references. Add a work under References first.</p></div>
     <div class="field"><label class="fl">Items to include</label><div class="vcbs" id="scItemCBs"></div></div>
     <div class="field"><label class="fl">Reverse-coded items within this scale</label><div class="vcbs" id="scRevCBs"><span style="font-size:11px;color:var(--t3)">Select items above first.</span></div></div>
   </div>
@@ -5862,6 +5863,8 @@ function saveChoice(){
 // -- Scales -----------------------------------------------------------------
 function openScaleModal(){
   sv('sc-id','');sv('sc-lbl','');document.getElementById('sc-meth').value='mean';sv('sc-minv','');
+  document.getElementById('sc-src').innerHTML='<option value="">None</option>'+refsList().map(function(r){return '<option value="'+esc(r.id)+'">'+esc(refShort(r))+'</option>';}).join('');
+  sv('sc-src','');
   var eli=S.items.filter(function(i){return SCALE_TYPES.includes(i.type);});
   document.getElementById('scItemCBs').innerHTML=eli.length?eli.map(function(i){return'<label class="fcheck"><input type="checkbox" id="sci_'+i.id+'" value="'+esc(i.id)+'" onchange="updRevCBs()"><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join(''):'<span style="font-size:11px;color:var(--t3)">Add scale-compatible items first.</span>';
   document.getElementById('scRevCBs').innerHTML='<span style="font-size:11px;color:var(--t3)">Select items above first.</span>';
@@ -5882,7 +5885,21 @@ function saveScale(){
   var sc={id:id,label:lbl,items:items,method:document.getElementById('sc-meth').value,min_valid:isNaN(mv)?null:mv,reverse_items:rev.length?rev:null,weights:null};
   var ex=S.scales.findIndex(function(s){return s.id===id;});if(ex>=0)S.scales[ex]=sc;else S.scales.push(sc);
   S.items=S.items.map(function(item){return Object.assign({},item,{scale_id:items.includes(item.id)?id:(item.scale_id===id?null:item.scale_id),reverse:items.includes(item.id)?rev.includes(item.id):item.reverse});});
+  scaleSourceSet(id,gv('sc-src'));
   closeModal('m-scale');renderItemList();toast('Scale saved','ok');if(selId)openInsp(selId);
+}
+// The scale's source is the reference whose cited_by holds "scale:<id>",
+// a target the .sframe format already has. A chosen source takes the link
+// from any other reference. None leaves the links as they are, so a scale
+// saved again keeps its source.
+function scaleSourceSet(id,ref){
+  if(!ref)return;
+  var t='scale:'+id;
+  refsCommit(refsList().map(function(r){
+    var c=(r.cited_by||[]).filter(function(x){return x!==t;});
+    if(r.id===ref)c.push(t);
+    r=Object.assign({},r);if(c.length)r.cited_by=c;else delete r.cited_by;return r;
+  }));
 }
 
 // -- Branching --------------------------------------------------------------

@@ -225,7 +225,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   add("h2", text = "Scales and scoring")
   scales <- instrument$scales %||% list()
   if (length(scales)) {
-    add("table", caption = "Scales and how they are scored", df = data.frame(
+    df <- data.frame(
       Scale = vapply(scales, function(s) paste0(s$label %||% s$id, " (", s$id, ")"), character(1)),
       Items = vapply(scales, function(s) paste(unlist(s$items), collapse = ", "), character(1)),
       Reversed = vapply(scales, function(s) {
@@ -237,7 +237,11 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
         if (k >= length(s$items)) paste("all", length(s$items), "items needed")
         else paste("at least", k, "of", length(s$items), "items")
       }, character(1)),
-      check.names = FALSE, stringsAsFactors = FALSE))
+      check.names = FALSE, stringsAsFactors = FALSE)
+    # The source each scale was adapted from, where a reference cites it.
+    src <- vapply(scales, function(s) cite(cites(paste0("scale:", s$id))), character(1))
+    if (any(nzchar(src))) df$Source <- src
+    add("table", caption = "Scales and how they are scored", df = df)
   } else {
     add("p", text = "The questionnaire has no scales.")
   }

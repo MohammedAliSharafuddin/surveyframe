@@ -117,6 +117,12 @@
   In the registration answers each registry question prints as a small
   grey heading, and an entry the registrant picks on the registry's own
   form is marked with a rule at its left.
+- The scale dialog in SurveyBuilder has a Source field that cites the work
+  a scale was adapted from, for example Davis (1989), from the
+  questionnaire's references. The link is the reference's `scale:<id>`
+  target, which the .sframe format already holds, so files keep their
+  schema. The plan's table of scales gains a Source column when a scale
+  cites one, and the report already prints it with the scale.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
