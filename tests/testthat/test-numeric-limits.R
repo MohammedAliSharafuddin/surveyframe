@@ -113,8 +113,8 @@ test_that("the codebook and the plan state each range", {
   expect_false("accepted_range" %in% names(shown))
   plan <- paste(surveyframe:::sframe_plan_md(surveyframe:::sframe_plan_blocks(ins)),
                 collapse = "\n")
-  expect_match(plan, "How old are you? (Number). Accepted values 18 to 99.", fixed = TRUE)
-  expect_match(plan, "How many visits? (Number).\n", fixed = TRUE)
+  expect_match(plan, "How old are you? (`age`, Number). Accepted values 18 to 99.", fixed = TRUE)
+  expect_match(plan, "How many visits? (`visits`, Number)\n", fixed = TRUE)
 })
 
 test_that("a Shiny-run survey refuses an answer outside the range", {

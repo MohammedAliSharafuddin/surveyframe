@@ -35,7 +35,7 @@ test_that("methods are in words with their reference, and alpha only for tests",
 
 test_that("the questionnaire is in order with its branching in words", {
   md <- plan_md("branching")
-  expect_match(md, "1. In what role did you attend? (Single choice, required). Options: Delegate, Speaker", fixed = TRUE)
+  expect_match(md, "1. In what role did you attend? (`attendee_type`, Single choice, required)\n\n    - Delegate\n    - Speaker", fixed = TRUE)
   expect_match(md, "Shown only when 'In what role did you attend?' is one of Delegate or Speaker.", fixed = TRUE)
 })
 

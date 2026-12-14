@@ -101,6 +101,11 @@
   questionnaire" as its own list item. In 0.4.3 the questions and their
   options ran together in 1 item. The other bullet lists of the plan are
   escaped 1 entry at a time in the same way.
+* The plan prints the questionnaire as a respondent meets it. Each
+  question has its own numbered line with its item id and type, and its
+  answer options follow 1 per line. Section breaks are headings, and a run
+  of Likert items that share 1 answer set prints the set once above the
+  run.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

@@ -173,10 +173,24 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   items <- instrument$items %||% list()
   labels <- stats::setNames(vapply(items, function(it) it$label %||% it$id, character(1)),
                             vapply(items, function(it) it$id, character(1)))
+  # Each question on its own numbered line with its id and type, and its
+  # answer options below it, 1 per line. A run of Likert items that share 1
+  # answer set prints the set once, above the run.
+  set_of <- function(it) if (identical(it$type, "likert")) it$choice_set %||% "" else ""
+  run_len <- function(k) {
+    cs <- set_of(items[[k]]); if (!nzchar(cs)) return(1L)
+    j <- k
+    while (j < length(items) && identical(set_of(items[[j + 1L]]), cs)) j <- j + 1L
+    j - k + 1L
+  }
   n <- 0L
-  qs <- character(0)
-  flush <- function() if (length(qs)) { add("olist", items = qs, start = n - length(qs) + 1L); qs <<- character(0) }
-  for (it in items) {
+  qs <- list()
+  shared_until <- 0L
+  flush <- function() if (length(qs)) {
+    add("questions", entries = qs, start = qs[[1]]$n); qs <<- list()
+  }
+  for (k in seq_along(items)) {
+    it <- items[[k]]
     if (identical(it$type, "section_break")) {
       flush(); add("h3", text = it$label %||% "Section")
       if (nzchar(it$section_intro %||% "")) add("p", text = it$section_intro)
@@ -185,15 +199,25 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     if (identical(it$type, "text_block")) { flush(); add("p", text = it$label %||% ""); next }
     n <- n + 1L
     cs <- choices[[it$choice_set %||% ""]]
-    opts <- if (!is.null(cs)) paste0(" Options: ", paste(cs$labels %||% cs$values, collapse = ", "), ".") else ""
+    opts <- if (!is.null(cs)) as.character(cs$labels %||% cs$values) else NULL
+    if (k > shared_until && !is.null(opts) && run_len(k) >= 2L) {
+      flush()
+      shared_until <- k + run_len(k) - 1L
+      add("optionset", text = sprintf("Questions %d to %d share these answer options:",
+                                      n, n + run_len(k) - 1L), items = opts)
+    }
+    if (k <= shared_until) opts <- NULL
     range_txt <- sframe_item_range_text(it)
-    if (nzchar(range_txt)) opts <- paste0(opts, " Accepted values ", range_txt, ".")
     rules <- Filter(function(b) identical(b$item_id, it$id), instrument$branching %||% list())
     rule_txt <- paste(vapply(rules, sframe_branch_words, character(1), labels = labels, choices = choices,
                              items = items), collapse = " ")
-    qs <- c(qs, paste0(it$label %||% it$id, " (", sframe_type_words[[it$type]] %||% it$type,
-                       if (isTRUE(it$required)) ", required" else "", ").", opts,
-                       if (nzchar(rule_txt)) paste0(" ", rule_txt)))
+    notes <- paste0(if (nzchar(range_txt)) paste0("Accepted values ", range_txt, ".") else "",
+                    if (nzchar(range_txt) && nzchar(rule_txt)) " " else "", rule_txt)
+    qs[[length(qs) + 1L]] <- list(
+      n = n, text = it$label %||% it$id, id = it$id,
+      type = paste0(sframe_type_words[[it$type]] %||% it$type,
+                    if (isTRUE(it$required)) ", required" else ""),
+      notes = notes, options = opts)
   }
   flush()
 
@@ -492,6 +516,12 @@ sframe_plan_md <- function(blocks) {
     list = c(paste0("- ", if (isTRUE(b$md)) b$items else sframe_md_escape(b$items)), ""),
     refs = c(paste0("- ", b$items), ""),
     olist = c(paste0(seq(b$start, length.out = length(b$items)), ". ", sframe_md_escape(b$items)), ""),
+    questions = unlist(lapply(b$entries, function(q) c(
+      paste0(q$n, ". ", sframe_md_escape(q$text), " (`", q$id, "`, ", q$type, ")",
+             if (nzchar(q$notes)) paste0(". ", sframe_md_escape(q$notes)) else ""),
+      if (length(q$options)) c("", paste0("    - ", sframe_md_escape(q$options))),
+      ""))),
+    optionset = c(sframe_md_escape(b$text), "", paste0("- ", sframe_md_escape(b$items)), ""),
     table = c(sframe_md_pipe_table(b$df), "", paste0(": ", b$caption), ""),
     fill = c(paste0("**", b$label, ":** ", sframe_md_escape(b$text)), "",
              if (is.null(b$value)) "\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_"
@@ -527,6 +557,14 @@ sframe_plan_html <- function(blocks) {
     refs = sprintf("<div class=\"references\">%s</div>",
                    paste(sprintf("<div class=\"csl-entry\">%s</div>", b$html), collapse = "\n")),
     olist = sprintf("<ol start=\"%d\">%s</ol>", b$start, paste(sprintf("<li>%s</li>", each(b$items)), collapse = "")),
+    questions = sprintf("<ol class=\"sf-questions\" start=\"%d\">%s</ol>", b$start,
+      paste(vapply(b$entries, function(q) sprintf("<li>%s <code>%s</code> (%s)%s%s</li>",
+        e(q$text), e(q$id), e(q$type), if (nzchar(q$notes)) paste0(". ", e(q$notes)) else "",
+        if (length(q$options)) sprintf("<ul class=\"sf-options\">%s</ul>",
+          paste(sprintf("<li>%s</li>", each(q$options)), collapse = "")) else ""),
+        character(1)), collapse = "")),
+    optionset = sprintf("<p>%s</p><ul class=\"sf-options\">%s</ul>", e(b$text),
+                        paste(sprintf("<li>%s</li>", each(b$items)), collapse = "")),
     table = .render_report_table(b$df, b$caption),
     fill = sprintf("<p><strong>%s:</strong> %s</p>%s", e(b$label), e(b$text),
                    if (is.null(b$value)) "<p class=\"sf-fill\">&nbsp;</p>"
