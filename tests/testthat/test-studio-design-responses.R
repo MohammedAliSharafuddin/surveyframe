@@ -115,7 +115,6 @@ test_that("a Design save keeps or clears the loaded responses in Studio", {
   # The demo has a history, so the save opens the amendment dialog.
   expect_true(wait("$('#amend_dlg-as_new').is(':visible')"))
   js("$('#amend_dlg-as_new').click(); true")
-  # Saved as a new instrument, it has no history, so the next save applies.
   expect_true(wait(paste0(status, ".indexOf('Label edit') >= 0")))
   Sys.sleep(1)
   expect_match(js(side), "Responses loaded", fixed = TRUE)
@@ -128,6 +127,10 @@ test_that("a Design save keeps or clears the loaded responses in Studio", {
             "  s.items = s.items.filter(function(i) { return i !== id; });",
             "  s.reverse_items = (s.reverse_items || []).filter(function(i) { return i !== id; }); });",
             "w.saveSframe(); true"))
+  # Loaded responses keep the questionnaire locked, so this save opens the
+  # amendment dialog too.
+  expect_true(wait("$('#amend_dlg-as_new').is(':visible')"))
+  js("$('#amend_dlg-as_new').click(); true")
   expect_true(wait(paste0(status, ".indexOf('Item removed') >= 0")))
   expect_true(wait(paste0(side, ".indexOf('No responses') >= 0")))
   expect_true(wait(paste0("$('.shiny-notification').text().indexOf('item ", gone,

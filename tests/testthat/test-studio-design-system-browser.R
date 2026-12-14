@@ -98,11 +98,11 @@ test_that("Design and Plan have 1 header row, with undo, redo and Save to Studio
   # The builder's own bar is merged into Studio's head, so it hides.
   expect_true(ui2_js(b, paste0(doc, ".querySelector('.topbar').offsetParent === null")))
   # Left: the title, the instrument and version, the save state. Right: Share
-  # this survey, undo, redo and the primary Save
-  # to Studio, last.
+  # this survey, undo, redo, Download .sframe and the primary Save to
+  # Studio, last. Quit SurveyStudio sits in the head's menu.
   order <- ui2_js(b, "$('#screen-design > .screen-head').children(':visible').map(function(){ return this.id || this.className; }).get().join('|')")
   expect_match(order, "^design_title\\|design_status\\|design_saved\\|design-actions$")
-  expect_identical(ui2_js(b, "$('#screen-design .design-actions').children().map(function(){ return this.id; }).get().join('|')"), "design_share|design_undo|design_redo|design_save")
+  expect_identical(ui2_js(b, "$('#screen-design .design-actions').children().map(function(){ return this.id; }).get().join('|')"), "design_share|design_undo|design_redo|design_dl_ui|design_save")
   expect_true(ui2_js(b, "(function(){ var h = $('#screen-design > .screen-head')[0].getBoundingClientRect(), s = document.getElementById('design_save').getBoundingClientRect(), t = document.getElementById('design_title').getBoundingClientRect(); return Math.abs(s.top + s.height / 2 - (t.top + t.height / 2)) < 12 && h.right - s.right < 24; })()"))
   lv <- ui3_levels(b, "document.querySelector('#screen-design > .screen-head')")
   p <- lv[lv$level == "primary", ]

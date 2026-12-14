@@ -361,7 +361,7 @@ test_that("Studio host mode sends its need, state and dirty messages", {
   js(s, paste0(b, ".setDirty();1"))
   expect_true(ui2_wait(s, "window.__msgs.some(function(m){return m&&m.type==='dirty'&&m.dirty===true;})"))
   state <- js(s, "window.__msgs.filter(function(m){return m&&m.type==='state';}).pop()")
-  expect_named(state, c("type", "undo", "redo", "saveDisabled", "dirty", "label"))
+  expect_named(state, c("type", "undo", "redo", "saveDisabled", "dirty", "items", "label"))
   expect_true(state$dirty)
 })
 
