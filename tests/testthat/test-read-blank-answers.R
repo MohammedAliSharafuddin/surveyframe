@@ -13,10 +13,14 @@ test_that("a blank in a text or factor column is missing", {
 
 test_that("a declared numeric column that stays text warns, naming column and values", {
   ni <- sframe_instrument("P3", components = list(sframe_item("n", "Number", "numeric")))
-  expect_warning(out <- read_responses(data.frame(n = c("", "oops", "1")), ni),
-                 "Column 'n' holds numeric answers, and 1 value did not read as a number (\"oops\")",
+  expect_warning(out <- read_responses(data.frame(n = c("", "oops", "nope")), ni),
+                 "Column 'n' holds numeric answers, and 2 values did not read as a number (\"oops\", \"nope\")",
                  fixed = TRUE, class = "sframe_warning")
-  expect_identical(out$n, c(NA, "oops", "1"))
+  expect_identical(out$n, c(NA, "oops", "nope"))
+  # A word among numbers is read as missing and listed as a problem.
+  expect_warning(mixed <- read_responses(data.frame(n = c("", "oops", "1")), ni),
+                 "1 not a number in a numeric item, read as missing", fixed = TRUE)
+  expect_equal(mixed$n, c(NA, NA, 1))
   expect_no_warning(ok <- read_responses(data.frame(n = c("", " 2", "1")), ni))
   expect_equal(ok$n, c(NA, 2, 1))
 })
