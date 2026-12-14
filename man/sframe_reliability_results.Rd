@@ -41,13 +41,16 @@ no hierarchical meaning and can come out a rounding step above
 Produces Cronbach's alpha and McDonald's omega for each scale defined in
 the instrument, along with the number of items and sample size.
 }
+\details{
+Alpha needs no optional package: with psych installed it comes from
+\code{psych::alpha()}, and without it from the same formulas in base R. Omega
+needs psych and is left out with a note when psych is absent.
+}
 \examples{
 \donttest{
-if (requireNamespace("psych", quietly = TRUE)) {
-  demo <- sframe_demo("likert_scale")
-  rr <- sframe_reliability_results(demo$responses, demo$instrument, omega = FALSE)
-  print(rr)
-}
+demo <- sframe_demo("likert_scale")
+rr <- sframe_reliability_results(demo$responses, demo$instrument, omega = FALSE)
+print(rr)
 }
 }
 \seealso{

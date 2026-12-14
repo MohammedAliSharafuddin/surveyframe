@@ -123,6 +123,12 @@
   target, which the .sframe format already holds, so files keep their
   schema. The plan's table of scales gains a Source column when a scale
   cites one, and the report already prints it with the scale.
+- `sframe_reliability_results()` gives Cronbach's alpha and alpha with
+  each item left out when psych is not installed, from the same formulas
+  in base R, so reliability runs in the browser build, which installs
+  psych only when the app names it. The numbers match `psych::alpha()` on
+  the bundled demos. Omega still needs psych, and without it the result
+  carries a note that says so.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

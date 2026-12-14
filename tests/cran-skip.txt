@@ -12,6 +12,7 @@ ahp-criteria-limit
 ahp-criteria-limit-block
 ahp-criteria-limit-browser
 allow-other
+alpha-plain
 amend-render-wording
 amend-scale-tier
 amendment-preview

@@ -5,6 +5,10 @@
 #' Produces Cronbach's alpha and McDonald's omega for each scale defined in
 #' the instrument, along with the number of items and sample size.
 #'
+#' Alpha needs no optional package: with psych installed it comes from
+#' `psych::alpha()`, and without it from the same formulas in base R. Omega
+#' needs psych and is left out with a note when psych is absent.
+#'
 #' @param data A `tibble` or `data.frame` of responses. Item columns must be
 #'   present.
 #' @param instrument An `sframe` object.
@@ -29,11 +33,9 @@
 #'
 #' @examples
 #' \donttest{
-#' if (requireNamespace("psych", quietly = TRUE)) {
-#'   demo <- sframe_demo("likert_scale")
-#'   rr <- sframe_reliability_results(demo$responses, demo$instrument, omega = FALSE)
-#'   print(rr)
-#' }
+#' demo <- sframe_demo("likert_scale")
+#' rr <- sframe_reliability_results(demo$responses, demo$instrument, omega = FALSE)
+#' print(rr)
 #' }
 #' @family Analyse functions
 sframe_reliability_results <- function(
@@ -45,9 +47,9 @@ sframe_reliability_results <- function(
 ) {
   sframe_check_instrument(instrument)
   stopifnot(is.data.frame(data))
-  if (isTRUE(alpha) || isTRUE(omega)) {
-    sframe_require_psych("to compute reliability statistics")
-  }
+  # Alpha falls back to base R when psych is absent, as in the browser
+  # build. Omega needs psych's factor model and is left out with a note.
+  has_psych <- sframe_psych_available()
 
   target_scales <- instrument$scales
   if (!is.null(scales)) {
@@ -74,19 +76,27 @@ sframe_reliability_results <- function(
     )
 
     if (alpha) {
-      a <- suppressMessages(suppressWarnings(
-        psych::alpha(scale_data, check.keys = FALSE, warnings = FALSE)
-      ))
-      result$alpha      <- a$total$raw_alpha
-      result$alpha_std  <- a$total$std.alpha
+      if (has_psych) {
+        a <- suppressMessages(suppressWarnings(
+          psych::alpha(scale_data, check.keys = FALSE, warnings = FALSE)
+        ))
+        a <- list(raw_alpha = a$total$raw_alpha, std_alpha = a$total$std.alpha,
+                  alpha_drop = stats::setNames(a$alpha.drop$raw_alpha, rownames(a$alpha.drop)))
+      } else {
+        a <- sframe_alpha_plain(scale_data)
+      }
+      result$alpha      <- a$raw_alpha
+      result$alpha_std  <- a$std_alpha
       # Feldt's (1965) 95% interval, the one psych::alpha.ci() gives, from
       # the F distribution on n - 1 and (n - 1)(k - 1) degrees of freedom
       result$alpha_ci <- sframe_alpha_ci(result$alpha, result$n, result$n_items)
       # Alpha with each item left out, for sframe_item_flags().
-      result$alpha_if_deleted <- stats::setNames(a$alpha.drop$raw_alpha, rownames(a$alpha.drop))
+      result$alpha_if_deleted <- a$alpha_drop
     }
     if (omega) {
-      if (ncol(scale_data) < 3L) {
+      if (!has_psych) {
+        result$omega_note <- "omega needs the psych package, which is not installed"
+      } else if (ncol(scale_data) < 3L) {
         # psych::omega needs at least 3 items; silently skip small scales
         # instead of flooding the console with psych internal warnings.
         result$omega_note <- "omega requires >= 3 items; skipped for this scale"
@@ -127,6 +137,28 @@ sframe_reliability_results <- function(
   names(results) <- vapply(results, `[[`, character(1), "scale_id")
 
   structure(results, class = "sframe_reliability_report")
+}
+
+sframe_psych_available <- function() requireNamespace("psych", quietly = TRUE)
+
+# Cronbach's alpha in base R, from complete rows, used when psych is not
+# installed. It returns what psych::alpha() reports as raw_alpha, std.alpha
+# and alpha.drop$raw_alpha. For a 2-item scale psych reports, for each item
+# left out, the covariance of the 2 items over the variance of the item
+# that stays, and so does this.
+sframe_alpha_plain <- function(x) {
+  x <- as.matrix(x)
+  k <- ncol(x)
+  C <- stats::cov(x)
+  R <- stats::cor(x)
+  raw <- function(C) ncol(C) / (ncol(C) - 1) * (1 - sum(diag(C)) / sum(C))
+  drop <- if (k == 2L) {
+    c(C[1, 2] / C[2, 2], C[1, 2] / C[1, 1])
+  } else {
+    vapply(seq_len(k), function(j) raw(C[-j, -j, drop = FALSE]), numeric(1))
+  }
+  list(raw_alpha = raw(C), std_alpha = raw(R),
+       alpha_drop = stats::setNames(drop, colnames(x)))
 }
 
 # Feldt's confidence interval for Cronbach's alpha, as c(lower, upper) with
