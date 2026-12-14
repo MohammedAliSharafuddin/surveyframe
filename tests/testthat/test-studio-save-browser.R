@@ -48,7 +48,7 @@ test_that("a survey built in Design is on disk after SurveyStudio stops", {
     "Visit study", "How was your visit to the museum?"))
   s <- studio_save_session(function(port, dir) {
     library(surveyframe)
-    launch_studio(path = dir, path = tempdir(), port = port, launch.browser = FALSE)
+    launch_studio(path = dir, port = port, launch.browser = FALSE)
   }, list(dir))
   skip_if(is.null(s), "SurveyStudio did not start")
   on.exit({ try(s$b$close(), silent = TRUE); try(s$proc$kill_tree(), silent = TRUE) }, add = TRUE)
