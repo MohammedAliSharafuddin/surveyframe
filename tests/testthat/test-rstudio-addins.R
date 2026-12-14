@@ -19,7 +19,7 @@ test_that("every binding named in addins.dcf exists as a function", {
   bindings <- as.character(entries[, "Binding"])
 
   expect_length(bindings, 5)
-  expect_setequal(bindings, c("addin_launch_builder", "addin_launch_studio",
+  expect_setequal(bindings, c("addin_build_questionnaire", "addin_launch_studio",
                               "addin_launch_dashboard",
                               "addin_insert_skeleton", "addin_try_demo"))
   for (b in bindings) {
@@ -105,7 +105,7 @@ test_that("the add-ins fail soft when rstudioapi is unavailable", {
     sframe_addin_ready = function() FALSE,
     .package = "surveyframe"
   )
-  for (fn in c("addin_launch_builder", "addin_launch_studio",
+  for (fn in c("addin_build_questionnaire", "addin_launch_builder", "addin_launch_studio",
                "addin_launch_dashboard", "addin_insert_skeleton",
                "addin_try_demo")) {
     f <- get(fn, envir = asNamespace("surveyframe"))
@@ -159,7 +159,7 @@ skeleton_file <- function() {
 test_that("with rstudioapi installed but RStudio absent, each add-in stops with one message", {
   local_rstudio(available = FALSE)
   calls <- local_launchers()
-  for (fn in c("addin_launch_builder", "addin_launch_studio",
+  for (fn in c("addin_build_questionnaire", "addin_launch_builder", "addin_launch_studio",
                "addin_launch_dashboard", "addin_insert_skeleton",
                "addin_try_demo")) {
     f <- get(fn, envir = asNamespace("surveyframe"))
@@ -174,8 +174,12 @@ test_that("with rstudioapi installed but RStudio absent, each add-in stops with 
 test_that("Build a new questionnaire opens Studio on Design, and Open a questionnaire opens Studio", {
   local_rstudio()
   calls <- local_launchers()
-  addin_launch_builder()
+  addin_build_questionnaire()
   expect_identical(ls(calls), "studio")
+  expect_identical(calls$studio, list(screen = "design"))
+  rm("studio", envir = calls)
+  # The name up to 0.4.3 still opens the same screen.
+  addin_launch_builder()
   expect_identical(calls$studio, list(screen = "design"))
   rm("studio", envir = calls)
   addin_launch_studio()
@@ -230,7 +234,7 @@ test_that("a launcher's error becomes one message and NULL", {
     launch_studio = function(...) stop("shiny missing"),
     .package = "surveyframe"
   )
-  for (fn in c("addin_launch_builder", "addin_launch_studio")) {
+  for (fn in c("addin_build_questionnaire", "addin_launch_studio")) {
     f <- get(fn, envir = asNamespace("surveyframe"))
     msgs <- testthat::capture_messages(res <- f())
     expect_null(res, info = fn)
@@ -277,7 +281,7 @@ test_that("the menu copy names what each add-in does", {
   copy <- stats::setNames(as.list(as.data.frame(t(entries[, c("Name", "Description")]),
                                                 stringsAsFactors = FALSE)),
                           entries[, "Binding"])
-  expect_identical(copy$addin_launch_builder, c(
+  expect_identical(copy$addin_build_questionnaire, c(
     "surveyframe: Build a new questionnaire",
     "Open SurveyStudio on the Design screen with an empty questionnaire, to build the questions and the analysis plan."))
   expect_identical(copy$addin_launch_studio, c(
@@ -294,7 +298,7 @@ test_that("the menu copy names what each add-in does", {
   expect_true(all(startsWith(entries[, "Name"], "surveyframe: ")))
   # The menu follows the SurveyStudio page: try a demo first, then build,
   # open, analyse, and the R template last.
-  expect_identical(unname(entries[, "Binding"]), c("addin_try_demo", "addin_launch_builder",
+  expect_identical(unname(entries[, "Binding"]), c("addin_try_demo", "addin_build_questionnaire",
     "addin_launch_studio", "addin_launch_dashboard", "addin_insert_skeleton"))
 })
 

@@ -82,6 +82,9 @@
 * The examples of `launch_studio()`, `sframe_survey_ui()` and
   `read_sheet_responses()` now run inside `if (interactive())`, so
   `example()` shows them and an R CMD check parses them.
+* The RStudio add-in "Build a new questionnaire" now calls
+  `addin_build_questionnaire()`, and `addin_launch_builder()` stays as an
+  alias.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

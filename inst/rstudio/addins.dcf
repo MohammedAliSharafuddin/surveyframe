@@ -5,7 +5,7 @@ Interactive: true
 
 Name: surveyframe: Build a new questionnaire
 Description: Open SurveyStudio on the Design screen with an empty questionnaire, to build the questions and the analysis plan.
-Binding: addin_launch_builder
+Binding: addin_build_questionnaire
 Interactive: true
 
 Name: surveyframe: Open a questionnaire

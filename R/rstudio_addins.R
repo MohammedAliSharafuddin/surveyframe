@@ -45,14 +45,18 @@ sframe_addin_ready <- function() {
 
 # The menu entry "Build a new questionnaire". It opens SurveyStudio on the
 # Design screen with nothing loaded, the first step of the 5 stages.
-# launch_builder() still opens SurveyBuilder on its own page. The binding
-# keeps its old name so a shortcut bound to it keeps working.
+# launch_builder() still opens SurveyBuilder on its own page.
 #' @keywords internal
 #' @noRd
-addin_launch_builder <- function() {
+addin_build_questionnaire <- function() {
   if (!sframe_addin_ready()) return(invisible(NULL))
   sframe_run_addin(function() launch_studio(screen = "design"))
 }
+
+# The binding's name up to 0.4.3, kept so code that calls it keeps working.
+#' @keywords internal
+#' @noRd
+addin_launch_builder <- function() addin_build_questionnaire()
 
 #' @keywords internal
 #' @noRd
