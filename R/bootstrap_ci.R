@@ -171,8 +171,7 @@ sframe_cohens_d_ci <- function(x, y, R = 5000, conf.level = 0.95, seed = NULL) {
   if (length(x) < 3 || length(y) < 3 || is.na(obs)) {
     return(c(estimate = unname(obs), lower = NA_real_, upper = NA_real_))
   }
-  boots <- replicate(R, sframe_cohens_d(sample(x, replace = TRUE),
-                                        sample(y, replace = TRUE)))
+  boots <- sframe_cohens_d_boot(x, y, R)
   sframe_percentile_ci(boots, obs, conf.level)
 }
 
@@ -356,13 +355,29 @@ sframe_ci_string <- function(ci) {
 sframe_rank_z <- function(g1, g2) {
   n1 <- length(g1); n2 <- length(g2); n <- n1 + n2
   if (n1 < 1 || n2 < 1) return(NA_real_)
-  r_all <- rank(c(g1, g2))
-  U <- sum(r_all[seq_len(n1)]) - n1 * (n1 + 1) / 2
+  tr <- sframe_tied_ranks(c(g1, g2))
+  U <- sum(tr$rank[seq_len(n1)]) - n1 * (n1 + 1) / 2
   mu <- n1 * n2 / 2
-  ties <- table(r_all)
-  sig2 <- n1 * n2 / 12 * ((n + 1) - sum(ties^3 - ties) / (n * (n - 1)))
+  sig2 <- n1 * n2 / 12 * ((n + 1) - tr$ties / (n * (n - 1)))
   if (!is.finite(sig2) || sig2 <= 0) return(NA_real_)
   (U - mu) / sqrt(sig2)
+}
+
+# Average ranks, as rank() gives them with NA last, and the tie sum
+# sum(t^3 - t) over the tied groups, from 1 sort of the values. Equal values
+# form runs in the sorted vector, so rle() gives each group's size and its
+# average rank is the run's last position less (size - 1) / 2.
+sframe_tied_ranks <- function(x) {
+  o <- order(x, na.last = TRUE)
+  xs <- x[o]
+  ok <- !is.na(xs)
+  len <- c(rle(xs[ok])$lengths, rep.int(1L, sum(!ok)))
+  avg <- cumsum(len) - (len - 1) / 2
+  r <- numeric(length(x))
+  r[o] <- rep.int(avg, len)
+  counts <- tabulate(len)
+  sizes <- seq_along(counts)
+  list(rank = r, ties = sum(counts * (sizes^3 - sizes)))
 }
 
 # Rank effect r = z / sqrt(n) for two independent groups (Mann-Whitney),
@@ -376,9 +391,85 @@ sframe_rank_r_ci <- function(g1, g2, R = 5000, conf.level = 0.95) {
   if (length(g1) < 3 || length(g2) < 3 || is.na(obs)) {
     return(c(estimate = unname(obs), lower = NA_real_, upper = NA_real_))
   }
-  boots <- replicate(R, sframe_rank_r(sample(g1, replace = TRUE),
-                                      sample(g2, replace = TRUE)))
+  boots <- if (anyNA(g1) || anyNA(g2)) {
+    replicate(R, sframe_rank_r(sample(g1, replace = TRUE),
+                               sample(g2, replace = TRUE)))
+  } else {
+    sframe_rank_r_boot(g1, g2, R)
+  }
   sframe_percentile_ci(boots, obs, conf.level)
+}
+
+# Resample indices for 2 groups, R resamples drawn as R pairs of
+# sample(g1, replace = TRUE) and sample(g2, replace = TRUE) in turn, so the
+# same seed gives the same draws. Each group is drawn by its own size, so the
+# draws stay in that order. f() gets the indices of a block of resamples as
+# 2 integer matrices, 1 column per resample, and returns 1 value for each.
+# Blocks keep the matrices small for a large sample.
+sframe_boot_blocks <- function(n1, n2, R, f, cells = 2e6) {
+  out <- numeric(R)
+  step <- max(1L, floor(cells / max(n1 + n2, 1L)))
+  for (start in seq(1L, R, by = step)) {
+    cols <- start:min(R, start + step - 1L)
+    m <- length(cols)
+    i1 <- matrix(0L, n1, m); i2 <- matrix(0L, n2, m)
+    for (b in seq_len(m)) {
+      i1[, b] <- sample.int(n1, n1, replace = TRUE)
+      i2[, b] <- sample.int(n2, n2, replace = TRUE)
+    }
+    out[cols] <- f(i1, i2)
+  }
+  out
+}
+
+# The R bootstrap values of sframe_rank_r() from the draws of
+# sframe_boot_blocks(). The ranks come from counts: each resample is a count
+# of every distinct value in each group, and the average rank of a value
+# follows from the cumulative counts. The rank sums and tie sums are whole or
+# half numbers, so they match rank() exactly.
+sframe_rank_r_boot <- function(g1, g2, R) {
+  n1 <- length(g1); n2 <- length(g2); n <- n1 + n2
+  u <- sort(unique(c(g1, g2)))
+  K <- length(u)
+  id1 <- match(g1, u); id2 <- match(g2, u)
+  mu <- n1 * n2 / 2
+  one_block <- function(i1, i2) {
+    m <- ncol(i1)
+    shift <- (seq_len(m) - 1L) * K
+    c1 <- matrix(tabulate(id1[i1] + rep(shift, each = n1), K * m), K, m)
+    c2 <- matrix(tabulate(id2[i2] + rep(shift, each = n2), K * m), K, m)
+    tot <- c1 + c2
+    ends <- matrix(cumsum(as.numeric(tot)), K, m)
+    ends <- ends - rep(c(0, ends[K, -m]), each = K)
+    avg <- ends - (tot - 1) / 2
+    U <- colSums(c1 * avg) - n1 * (n1 + 1) / 2
+    sig2 <- n1 * n2 / 12 * ((n + 1) - colSums(tot^3 - tot) / (n * (n - 1)))
+    z <- (U - mu) / sqrt(sig2)
+    z[!(is.finite(sig2) & sig2 > 0)] <- NA_real_
+    z / sqrt(n)
+  }
+  sframe_boot_blocks(n1, n2, R, one_block)
+}
+
+# The R bootstrap values of sframe_cohens_d() from the draws of
+# sframe_boot_blocks(), with the means and variances taken by column.
+sframe_cohens_d_boot <- function(x, y, R) {
+  nx <- length(x); ny <- length(y)
+  one_block <- function(i1, i2) {
+    X <- matrix(x[i1], nx); Y <- matrix(y[i2], ny)
+    mx <- colMeans(X); my <- colMeans(Y)
+    vx <- colSums((X - rep(mx, each = nx))^2) / (nx - 1)
+    vy <- colSums((Y - rep(my, each = ny))^2) / (ny - 1)
+    pooled <- sqrt(((nx - 1) * vx + (ny - 1) * vy) / (nx + ny - 2))
+    d <- (mx - my) / pooled
+    # Both groups constant gives a pooled SD of 0, which sframe_cohens_d()
+    # reports as NA. The column sums can leave a rounding trace there.
+    flat <- colSums(X != rep(X[1, ], each = nx)) == 0 &
+      colSums(Y != rep(Y[1, ], each = ny)) == 0
+    d[pooled == 0 | flat] <- NA_real_
+    d
+  }
+  sframe_boot_blocks(nx, ny, R, one_block)
 }
 
 # Signed z for paired differences (Wilcoxon signed rank), tie-corrected and
