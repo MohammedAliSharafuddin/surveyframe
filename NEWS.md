@@ -40,10 +40,33 @@
   only when the file can be written, and the Design screen has the same
   button beside Save to Studio.
 * SurveyStudio asks before the page closes or reloads while changes are
-  still unwritten. The Design screen has a Quit SurveyStudio button, which
+  still unwritten. Quit SurveyStudio, under More actions in the head row,
   stops R serving the app, and SurveyStudio also stops 5 seconds after its
   last browser tab closes. Option `surveyframe.studio_grace` sets that
   period in seconds.
+
+* SurveyStudio opens on a first screen with 3 ways to start: open a
+  saved file, start a new questionnaire or try a demo. The demo list is
+  filled from `sframe_list_demos()`, with `two_group` first. A demo shows
+  the line "You are in a demo. Changes are not saved." with a Leave demo
+  link back to the first screen, and its saves stay in the session. The
+  `?demo=` link of the web version still opens a demo. While a demo or a
+  file loads, the screen reads "Loading the demo" or "Opening your file".
+* SurveyStudio fits phones, tablets and large screens. Below 900 px the
+  5 stages Design, Plan, Collect, Responses and Report sit in a bar at the
+  bottom of the window, and the screens of a stage show as tabs under the
+  head row. From 900 to 1279 px, and on Design and Plan at any width from
+  900 px, the side menu is a strip of icons with a label on hover and
+  focus. From 1280 px it shows its labels. Text scales with the window,
+  dialogs keep their buttons in view, and on a touch screen every button
+  is at least 44 px. SurveyBuilder follows the size of the SurveyStudio
+  window, and its left panel is wider, so its contents fit at 1366 px.
+* The head row of every screen names the stage, the open questionnaire
+  and its save state in words: "No questionnaire open", "Not yet saved to
+  Studio", "Saved in this session" or "Saved to file". The browser tab
+  shows the questionnaire's title. More actions in the head row holds
+  Open Questionnaire, New questionnaire, References, Amendments and Quit
+  SurveyStudio.
 
 # surveyframe 0.4.3
 

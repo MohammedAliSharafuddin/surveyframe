@@ -42,6 +42,8 @@ updateSelectizeInput <- shiny::updateSelectizeInput
 plotOutput <- shiny::plotOutput
 reactiveVal <- shiny::reactiveVal
 actionLink <- shiny::actionLink
+textOutput <- shiny::textOutput
+renderText <- shiny::renderText
 debounce <- shiny::debounce
 isolate <- shiny::isolate
 modalButton <- shiny::modalButton
@@ -1322,6 +1324,15 @@ INITIAL_RESPONSES <- shiny::getShinyOption("surveyframe_responses", NULL)
 INITIAL_SCREEN <- shiny::getShinyOption("surveyframe_initial_screen", "auto")
 # The folder Save to Studio writes to, from launch_studio(path = ).
 STUDIO_PATH <- shiny::getShinyOption("surveyframe_path", NULL) %||% getwd()
+# The demo SurveyStudio opened with, from launch_studio(demo = ), or NULL.
+INITIAL_DEMO <- shiny::getShinyOption("surveyframe_demo", NULL)
+# The demos the first screen offers, two_group first as the place to start.
+STUDIO_DEMO_CHOICES <- tryCatch({
+  d <- as.data.frame(sframe_list_demos())
+  d <- d[order(d$name != "two_group"), , drop = FALSE]
+  labels <- ifelse(d$name == "two_group", paste0("Start here: ", d$teaches), d$teaches)
+  stats::setNames(as.character(d$name), paste0(labels, " (", d$name, ")"))
+}, error = function(e) c("Start here: Two groups on one outcome (two_group)" = "two_group"))
 
 if (is.null(INITIAL_SCREEN) || !nzchar(INITIAL_SCREEN)) {
   INITIAL_SCREEN <- "auto"
@@ -1343,7 +1354,7 @@ if (identical(initial_tab, "auto")) {
   } else if (inherits(INITIAL_INSTRUMENT, "sframe")) {
     "preview"
   } else {
-    "design"
+    "open"
   }
 }
 # launch_studio() has already checked the screen.
@@ -1363,10 +1374,45 @@ screen_class <- function(tab) {
   paste("screen", if (identical(initial_tab, tab)) "active")
 }
 
+# A 24 px line icon for a screen, drawn in the text colour. The icon is
+# decoration: the entry's label names it for assistive technology.
+STUDIO_ICON_PATHS <- c(
+  open = "M3 6h6l2 2h10v11H3z",
+  design = "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3",
+  plan = "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1",
+  collect = "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5",
+  responses = "M3 5h18v14H3zM3 10h18M9 5v14",
+  quality = "M12 3l8 3v6c0 5-4 8-8 9c-4-1-8-4-8-9V6zM8 12l3 3l5-6",
+  dashboard = "M5 20V11M12 20V4M19 20v-7",
+  reliability = "M12 3a9 9 0 1 0 0.01 0zM12 8a4 4 0 1 0 0.01 0z",
+  analysis = "M3 20h18M4 16l5-5l4 3l6-8",
+  export = "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
+  references = "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12",
+  amendments = "M12 7v5l3 2M4.5 9a8 8 0 1 1-0.5 3M4 4v5h5"
+)
+studio_icon <- function(name) {
+  tags$svg(class = "studio-icon", viewBox = "0 0 24 24", width = "20", height = "20",
+           `aria-hidden` = "true", focusable = "false",
+           tags$path(d = STUDIO_ICON_PATHS[[name]], fill = "none", stroke = "currentColor",
+                     `stroke-width` = "2", `stroke-linecap` = "round",
+                     `stroke-linejoin` = "round"))
+}
+
 studio_nav_entry <- function(tab, label) {
   tags$li(class = "studio-nav-item",
     tags$a(href = paste0("#", tab), `data-tab` = tab, class = tab_link_class(tab),
-           `aria-current` = if (identical(initial_tab, tab)) "page", label))
+           title = label,
+           `aria-current` = if (identical(initial_tab, tab)) "page",
+           studio_icon(tab), tags$span(class = "nav-label", label)))
+}
+
+# The bottom tab bar under 900 px holds the 5 stages. A stage with more
+# than 1 screen shows them as sub-tabs under the head row.
+studio_tabbar_entry <- function(stage, label) {
+  plan <- identical(stage, "plan")
+  tags$a(href = paste0("#", stage), class = "studio-tab", `data-stage` = stage,
+         `data-tab` = if (!plan) stage, `data-nav` = if (plan) "plan",
+         studio_icon(stage), tags$span(class = "studio-tab-label", label))
 }
 
 # The open instrument's schema status, from validate_sframe() run on it now. The
@@ -1539,17 +1585,106 @@ ui <- fluidPage(
         min-height: 100vh; box-sizing: border-box;
         min-width: 0;
       }
-      /* Narrow screens: below 800 px the sidebar is a drawer
-         behind a labelled Menu button, cards stack, and a wide table or code
-         block scrolls inside its own region, so no page is wider than the
-         viewport. */
-      .studio-menu-btn { display: none; }
-      @media (max-width: 799px) {
-        .studio-sidebar { transform: translateX(-100%); transition: transform .2s; visibility: hidden; }
-        .studio-shell.drawer-open .studio-sidebar { transform: none; visibility: visible; box-shadow: var(--sf-shadow-2); }
-        .studio-main { margin-left: 0; padding: 12px; width: 100%; }
-        .studio-menu-btn { display: inline-flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 90;
-          margin: 0 0 12px; padding: 8px 14px; border: none; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white); font-weight: 600; }
+      /* Layout by window width. From 1280 px the side menu shows its
+         labels. From 900 to 1279 px, and on Design and Plan at any width
+         from 900 px, it is a 64 px strip of icons whose labels show on
+         hover and focus. Below 900 px a bar of 5 stages sits at the
+         bottom and the screens of a stage are tabs under the head row. */
+      html { font-size: clamp(14px, 0.55rem + 0.35vw, 18px); }
+      .studio-headrow { display: flex; align-items: center; gap: 12px; min-height: 48px;
+        margin: -16px 0 16px; padding: 0 0 8px; border-bottom: 1px solid var(--sf-border); }
+      .studio-head-stage { font-weight: 700; color: var(--sf-ink); white-space: nowrap; }
+      .studio-head-title { flex: 1; min-width: 0; color: var(--sf-text-2);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .studio-head-status { color: var(--sf-text-2); font-size: 0.857rem; white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
+      .studio-more { position: relative; }
+      .studio-more-btn { min-width: 36px; min-height: 36px; font-size: 1.286rem; line-height: 1; }
+      .studio-more-menu { position: absolute; right: 0; top: 100%; z-index: 300; margin: 4px 0 0; padding: 6px 0;
+        list-style: none; min-width: 220px; background: var(--sf-surface); border: 1px solid var(--sf-border);
+        border-radius: 8px; box-shadow: var(--sf-shadow-2); }
+      .studio-more-menu a, .studio-more-menu button { display: block; width: 100%; text-align: left;
+        padding: 8px 16px; background: none; border: none; color: var(--sf-ink); text-decoration: none; }
+      .studio-more-menu a:hover, .studio-more-menu button:hover,
+      .studio-more-menu a:focus, .studio-more-menu button:focus { background: var(--sf-canvas); }
+      .studio-icon { width: 20px; height: 20px; flex: none; }
+      .studio-subtabs, .studio-tabbar { display: none; }
+      .studio-subtabs { gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--sf-border);
+        overflow-x: auto; flex-wrap: nowrap; }
+      .studio-subtabs a { padding: 8px 12px; white-space: nowrap; color: var(--sf-text-2); text-decoration: none;
+        border-bottom: 3px solid transparent; font-weight: 600; }
+      .studio-subtabs a.active { color: var(--sf-ink); border-bottom-color: var(--sf-ink); }
+      .studio-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
+        height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+        background: var(--sf-nav); box-shadow: var(--sf-shadow-2); }
+      .studio-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; min-width: 0; color: var(--sf-nav-muted); text-decoration: none; font-size: 0.786rem; }
+      .studio-tab:hover, .studio-tab:focus { color: var(--sf-nav-text); text-decoration: none; }
+      .studio-tab.active { color: var(--sf-white); font-weight: 700; box-shadow: inset 0 3px 0 var(--sf-primary-on-dark); }
+      .studio-tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .report-tabs, .studio-subtabs { flex-wrap: nowrap; overflow-x: auto; }
+      .studio-main .screen > p, .studio-main .hint, .studio-main .card p { max-width: 80ch; }
+      .screen:not(#screen-design):not(#screen-export) { max-width: 1200px; margin-left: auto; margin-right: auto; }
+      .studio-start { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+      .studio-start .card { margin-bottom: 0; }
+      @media (min-width: 600px) { .studio-start { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 900px) { .studio-start { grid-template-columns: repeat(3, 1fr); } }
+      .start-loading:empty { display: none; }
+      .sf-demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 8px 14px; margin: 0 0 12px; border-radius: 6px; background: var(--sf-canvas);
+        border: 1px solid var(--sf-border-strong); color: var(--sf-ink); font-weight: 600; }
+      .dl-long { display: none; }
+      .dl-short { display: inline; }
+      /* A dialog never runs past the window: its body scrolls and its
+         footer stays in view. */
+      .modal-dialog { max-height: calc(100dvh - 32px); }
+      .modal-content { max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+      .modal-body { overflow-y: auto; min-height: 0; }
+      @media (min-width: 1280px) {
+        .dl-long { display: inline; }
+        .dl-short { display: none; }
+      }
+      @media (min-width: 900px) {
+        #screen-design .screen-head { flex-wrap: nowrap; }
+        #screen-design .screen-head .design-save-state, #design_status { white-space: nowrap; overflow: hidden;
+          text-overflow: ellipsis; min-width: 0; }
+        #screen-design .design-actions { flex-wrap: nowrap; }
+      }
+      @media (min-width: 900px) and (max-width: 1279px) {
+        .studio-shell .studio-sidebar { width: 64px; min-width: 64px; overflow: visible; }
+        .studio-shell .studio-main { margin-left: 64px; padding: 24px; }
+      }
+      @media (min-width: 900px) {
+        .studio-shell.studio-strip .studio-sidebar { width: 64px; min-width: 64px; overflow: visible; }
+        .studio-shell.studio-strip .studio-main { margin-left: 64px; }
+      }
+      @media (min-width: 900px) and (max-width: 1279px) {
+        .studio-sidebar .nav-label, .studio-sidebar .studio-nav-heading, .studio-sidebar .studio-status,
+        .studio-sidebar .studio-logo-text { display: none; }
+        .studio-sidebar .studio-nav-item a { position: relative; justify-content: center; padding: 12px 0; }
+        .studio-sidebar .studio-nav-item a:hover .nav-label, .studio-sidebar .studio-nav-item a:focus .nav-label {
+          display: block; position: absolute; left: 60px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+          padding: 4px 10px; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white);
+          box-shadow: var(--sf-shadow-2); z-index: 400; }
+        .studio-logo { padding: 16px 0; text-align: center; }
+      }
+      @media (min-width: 900px) {
+        .studio-shell.studio-strip .studio-sidebar .nav-label, .studio-shell.studio-strip .studio-nav-heading,
+        .studio-shell.studio-strip .studio-status, .studio-shell.studio-strip .studio-logo-text { display: none; }
+        .studio-shell.studio-strip .studio-nav-item a { position: relative; justify-content: center; padding: 12px 0; }
+        .studio-shell.studio-strip .studio-nav-item a:hover .nav-label,
+        .studio-shell.studio-strip .studio-nav-item a:focus .nav-label {
+          display: block; position: absolute; left: 60px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+          padding: 4px 10px; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white);
+          box-shadow: var(--sf-shadow-2); z-index: 400; }
+        .studio-shell.studio-strip .studio-logo { padding: 16px 0; text-align: center; }
+      }
+      @media (max-width: 899px) {
+        .studio-sidebar { display: none; }
+        .studio-main { margin-left: 0; padding: 12px 12px calc(72px + env(safe-area-inset-bottom)); width: 100%; }
+        .studio-headrow { margin-top: -4px; }
+        .studio-subtabs:not(:empty) { display: flex; }
+        .studio-tabbar { display: flex; }
         .studio-main .row { margin-left: 0; margin-right: 0; }
         .studio-main .row > [class*='col-'] { width: 100%; float: none; padding-left: 0; padding-right: 0; }
         .opt-row, .stat-row, .screen-head, .flag-row { flex-direction: column; align-items: stretch; }
@@ -1560,6 +1695,18 @@ ui <- fluidPage(
         .studio-main .form-group, .studio-main .shiny-input-container { width: 100% !important; max-width: 100%; }
         .card { padding: 14px; }
         .modal-dialog { width: auto; margin: 8px; }
+      }
+      @media (max-width: 599px) {
+        .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
+        .modal-content { max-height: 100dvh; height: 100dvh; border-radius: 0; }
+        .studio-head-status { display: none; }
+      }
+      /* On a touch screen every control is at least 44 px. */
+      @media (pointer: coarse) {
+        .studio-main button, .studio-main .btn, .studio-headrow button, .report-tab, .studio-subtabs a,
+        .studio-tab, .studio-more-menu a, .studio-more-menu button, .modal button, .modal .btn {
+          min-height: 44px; min-width: 44px; }
+        .studio-main a.action-button, .sf-demo-banner a { display: inline-flex; align-items: center; min-height: 44px; }
       }
       .screen { display: none; }
       .screen.active { display: block; }
@@ -1754,7 +1901,8 @@ ui <- fluidPage(
     tags$div(class = "studio-sidebar", id = "studio_sidebar",
       tags$div(class = "studio-logo",
         tags$img(src = "sfstudio/surveyframe-shiny-square-icon.png", alt = "surveyframe"),
-        "Survey", tags$span("Studio", .noWS = "before")
+        tags$span(class = "studio-logo-text", "Survey", tags$span("Studio", .noWS = "before"),
+                  .noWS = c("after-begin", "before-end"))
       ),
       # The study's order, in groups under headings that cannot be clicked.
       # Plan is an entry, not a screen: it opens Design with the builder in
@@ -1765,7 +1913,8 @@ ui <- fluidPage(
         studio_nav_heading("Build"),
         studio_nav_entry("design", "Design"),
         tags$li(class = "studio-nav-item",
-          tags$a(href = "#plan", `data-nav` = "plan", "Plan")),
+          tags$a(href = "#plan", `data-nav` = "plan", title = "Plan",
+                 studio_icon("plan"), tags$span(class = "nav-label", "Plan"))),
         studio_nav_heading("Collect"),
         studio_nav_entry("collect", "Collect"),
         studio_nav_entry("responses", "Responses"),
@@ -1783,9 +1932,40 @@ ui <- fluidPage(
       tags$div(class = "studio-status", uiOutput("sidebar_status"))
     ),
     tags$div(class = "studio-main",
-      tags$button(type = "button", id = "studio_menu_btn", class = "studio-menu-btn",
-        `aria-controls` = "studio_sidebar", `aria-expanded` = "false",
-        `aria-label` = "Menu: Studio screens", "Menu"),
+      # The head row on every stage: the stage, the questionnaire title, the
+      # save state and the More actions menu.
+      tags$header(class = "studio-headrow", id = "studio_headrow",
+        tags$span(class = "studio-head-stage", id = "studio_head_stage", "Open Questionnaire"),
+        tags$span(class = "studio-head-title", id = "studio_head_title",
+                  textOutput("studio_head_title", inline = TRUE)),
+        tags$span(class = "studio-head-status", id = "studio_head_status",
+                  textOutput("studio_save_state", inline = TRUE)),
+        tags$div(class = "studio-more",
+          tags$button(type = "button", id = "studio_more_btn", class = "btn sf-tertiary studio-more-btn",
+                      `aria-label` = "More actions", title = "More actions",
+                      `aria-haspopup` = "true", `aria-expanded` = "false",
+                      `aria-controls` = "studio_more_menu", HTML("&#8943;")),
+          tags$ul(class = "studio-more-menu", id = "studio_more_menu", role = "menu", hidden = NA,
+            tags$li(role = "none", tags$a(role = "menuitem", href = "#open", `data-tab` = "open",
+                                          "Open Questionnaire")),
+            tags$li(role = "none", tags$button(type = "button", role = "menuitem",
+                                               class = "studio-more-new", "New questionnaire")),
+            tags$li(role = "none", tags$a(role = "menuitem", href = "#references",
+                                          `data-tab` = "references", "References")),
+            tags$li(role = "none", tags$a(role = "menuitem", href = "#amendments",
+                                          `data-tab` = "amendments", "Amendments")),
+            # Quit SurveyStudio stops R. Under webR there is no R process to stop.
+            if (!sframe_in_webr())
+              tags$li(role = "none", tags$button(type = "button", role = "menuitem", id = "studio_quit",
+                                                 title = "Stop SurveyStudio", "Quit SurveyStudio"))))),
+      tags$nav(class = "studio-subtabs", id = "studio_subtabs", `aria-label` = "Screens in this stage"),
+      uiOutput("demo_banner"),
+      tags$nav(class = "studio-tabbar", id = "studio_tabbar", `aria-label` = "Stages",
+        studio_tabbar_entry("design", "Design"),
+        studio_tabbar_entry("plan", "Plan"),
+        studio_tabbar_entry("collect", "Collect"),
+        studio_tabbar_entry("responses", "Responses"),
+        studio_tabbar_entry("export", "Report")),
       tags$script(HTML("
         // Screens are shown and hidden with CSS classes, which Shiny cannot
         // see. Shiny suspends an output while it is hidden, so the switch
@@ -1834,6 +2014,7 @@ ui <- fluidPage(
           $('.screen.active').not('#screen-' + tab)
             .removeClass('active').trigger('hidden');
           $('#screen-' + tab).addClass('active').trigger('shown');
+          studioLayoutFor(tab, nav);
           Shiny.setInputValue('current_tab', tab, {priority: 'event'});
           // Each screen is a fragment in the browser history, so Back and
           // Forward move between screens.
@@ -1858,24 +2039,99 @@ ui <- fluidPage(
           studioPicked = true;
           studioShowScreen($(this), $(this).data('tab'));
         });
-        // The drawer on narrow screens: the Menu button opens it, a choice
-        // or Escape closes it, and focus goes back to the button.
-        function studioDrawer(open) {
-          $('.studio-shell').toggleClass('drawer-open', open);
-          $('#studio_menu_btn').attr('aria-expanded', open ? 'true' : 'false');
-          if (open) $('#studio_sidebar a.active, #studio_sidebar a').first().focus();
+        // Each stage and the screens it holds, for the tab bar, the
+        // sub-tabs under the head row and the stage name in the head row.
+        var studioStages = {
+          design: ['open', 'design'], plan: ['plan'], collect: ['collect'],
+          responses: ['responses', 'quality', 'dashboard', 'reliability', 'analysis'],
+          export: ['export', 'references', 'amendments']
+        };
+        function studioStageOf(key) {
+          for (var st in studioStages) if (studioStages[st].indexOf(key) >= 0) return st;
+          return null;
         }
-        $(document).on('click', '#studio_menu_btn', function() {
-          studioDrawer(!$('.studio-shell').hasClass('drawer-open'));
+        function studioNavLabel(key) {
+          var a = key === 'plan' ? $('.studio-nav-item a[data-nav=\'plan\']') : $('.studio-nav-item a[data-tab=\'' + key + '\']');
+          var t = a.find('.nav-label').text();
+          if (!t && key === 'open') t = 'Open Questionnaire';
+          return t || key;
+        }
+        function studioLayoutFor(tab, nav) {
+          var key = nav === 'plan' ? 'plan' : tab;
+          var stage = studioStageOf(key);
+          $('.studio-tab').removeClass('active').removeAttr('aria-current');
+          if (stage) $('.studio-tab[data-stage=\'' + stage + '\']').addClass('active').attr('aria-current', 'page');
+          var sub = $('#studio_subtabs').empty();
+          var keys = stage ? studioStages[stage] : [];
+          if (keys.length > 1) {
+            keys.forEach(function(k) {
+              var a = $('<a></a>').attr('href', '#' + k).attr('data-tab', k).text(studioNavLabel(k));
+              if (k === key) a.addClass('active').attr('aria-current', 'page');
+              sub.append(a);
+            });
+          }
+          $('#studio_head_stage').text(studioNavLabel(key));
+          $('.studio-shell').toggleClass('studio-strip', tab === 'design');
+          studioSizeFrame();
+        }
+        // The More menu in the head row.
+        function studioMore(open) {
+          var m = $('#studio_more_menu');
+          if (open) m.removeAttr('hidden'); else m.attr('hidden', 'hidden');
+          $('#studio_more_btn').attr('aria-expanded', open ? 'true' : 'false');
+          if (open) m.find('a, button').first().focus();
+        }
+        $(document).on('click', '#studio_more_btn', function(e) {
+          e.stopPropagation();
+          studioMore($('#studio_more_menu').is('[hidden]'));
         });
-        $(document).on('click', '#studio_sidebar a', function() {
-          if ($('.studio-shell').hasClass('drawer-open')) { studioDrawer(false); $('#studio_menu_btn').focus(); }
+        $(document).on('click', '#studio_more_menu a, #studio_more_menu button', function() { studioMore(false); });
+        $(document).on('click', function(e) {
+          if (!$(e.target).closest('.studio-more').length && !$('#studio_more_menu').is('[hidden]')) studioMore(false);
         });
         $(document).on('keydown', function(e) {
-          if (e.key === 'Escape' && $('.studio-shell').hasClass('drawer-open') && !$('.modal.in, .modal.show').length) {
-            studioDrawer(false); $('#studio_menu_btn').focus();
-          }
+          if (e.key === 'Escape' && !$('#studio_more_menu').is('[hidden]')) { studioMore(false); $('#studio_more_btn').focus(); }
         });
+        $(document).on('click', '.studio-more-new', function() {
+          Shiny.setInputValue('start_new_btn', Date.now(), {priority: 'event'});
+        });
+        // The size class of the window, also sent to SurveyBuilder so its
+        // layout follows Studio's window and not the frame's width.
+        function studioSizeClass() {
+          var w = window.innerWidth;
+          return w < 600 ? 'phone' : w < 900 ? 'tablet' : w < 1280 ? 'laptop' : w < 1920 ? 'desktop' : 'large';
+        }
+        function studioSizeFrame() {
+          var size = studioSizeClass();
+          document.documentElement.setAttribute('data-size', size);
+          var f = document.getElementById('design_frame');
+          if (!f) return;
+          try { f.contentWindow.postMessage({type: 'size', size: size}, location.origin); } catch (e) {}
+          if (!$('#screen-design').hasClass('active')) return;
+          var top = f.getBoundingClientRect().top + window.scrollY;
+          var bar = $('#studio_tabbar').is(':visible') ? $('#studio_tabbar').outerHeight() : 0;
+          var h = Math.max(window.innerHeight - top - bar - 16, 420);
+          f.style.height = h + 'px';
+        }
+        var studioSizeTimer = null;
+        window.addEventListener('resize', function() {
+          clearTimeout(studioSizeTimer);
+          studioSizeTimer = setTimeout(studioSizeFrame, 100);
+        });
+        $(function() {
+          studioSizeFrame();
+          $('#design_frame').on('load', studioSizeFrame);
+        });
+        $(document).on('shiny:connected', function() {
+          Shiny.addCustomMessageHandler('studio-title', function(m) {
+            document.title = m && m.title ? 'SurveyStudio | ' + m.title : 'SurveyStudio';
+          });
+          Shiny.addCustomMessageHandler('studio-loaded', function(m) {
+            $('#demo_loading, #open_loading').text('');
+          });
+        });
+        $(document).on('click', '#start_demo_btn', function() { $('#demo_loading').text('Loading the demo'); });
+        $(document).on('change', '#instr_file', function() { $('#open_loading').text('Opening your file'); });
         function studioFromHash() {
           var key = location.hash.replace(/^#/, '');
           if (key === 'plan') return {tab: 'design', nav: 'plan'};
@@ -2291,10 +2547,6 @@ ui <- fluidPage(
             # Download .sframe writes the file through the browser, the
             # step that keeps a save made in this session only.
             uiOutput("design_dl_ui", inline = TRUE),
-            # Quit SurveyStudio stops R. Under webR there is no R process to stop.
-            if (!sframe_in_webr())
-              tags$button(type = "button", id = "studio_quit", class = "btn sf-tertiary",
-                          title = "Stop SurveyStudio", "Quit SurveyStudio"),
             tags$button(type = "button", id = "design_save", class = "btn btn-primary sf-primary",
               title = "Make this survey the questionnaire Studio has open (Ctrl+S)", "Save to Studio"))),
         # The cue to the pre-analysis plan: the
@@ -2305,18 +2557,35 @@ ui <- fluidPage(
           " for OSF, Zenodo or your ethics committee."),
         tags$iframe(id = "design_frame", title = "SurveyBuilder",
           src = studio_asset_src("survey_builder.html", "host=studio"),
-          style = paste("width: 100%; height: calc(100vh - 150px); min-height: 600px;",
+          style = paste("width: 100%; height: calc(100vh - 150px); min-height: 420px;",
                         "border: 1px solid var(--sf-border); border-radius: 8px; background: var(--sf-surface);"))
       ),
 
       tags$div(id = "screen-open", class = screen_class("open"),
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Open Questionnaire")),
+        # The first screen: 3 ways to start.
+        tags$div(class = "studio-start", id = "studio_start",
+          tags$div(class = "card start-choice", id = "start_open",
+            tags$div(class = "card-title", "Open a saved file"),
+            tags$p(class = "hint", "A .sframe file you saved before."),
+            studio_primary_file(fileInput("instr_file", NULL,
+                      accept = ".sframe",
+                      buttonLabel = "Browse .sframe file",
+                      placeholder = "No file selected")),
+            tags$p(class = "hint start-loading", id = "open_loading", role = "status")),
+          tags$div(class = "card start-choice", id = "start_new",
+            tags$div(class = "card-title", "Start a new questionnaire"),
+            tags$p(class = "hint", "Build it question by question in Design."),
+            actionButton("start_new_btn", "Start a new questionnaire", class = "btn-outline sf-secondary")),
+          tags$div(class = "card start-choice", id = "start_demo",
+            tags$div(class = "card-title", "Try a demo"),
+            tags$p(class = "hint", "A finished study with its responses, to explore every screen."),
+            selectInput("start_demo_pick", "Demo", choices = STUDIO_DEMO_CHOICES,
+                        selected = "two_group", selectize = FALSE, width = "100%"),
+            actionButton("start_demo_btn", "Open the demo", class = "btn-outline sf-secondary"),
+            tags$p(class = "hint start-loading", id = "demo_loading", role = "status"))),
         tags$div(class = "card",
-          tags$div(class = "card-title", "Load an existing .sframe"),
-          studio_primary_file(fileInput("instr_file", NULL,
-                    accept = ".sframe",
-                    buttonLabel = "Browse .sframe file",
-                    placeholder = "No file selected")),
+          tags$div(class = "card-title", "The open questionnaire"),
           uiOutput("open_status")
         ),
         uiOutput("instrument_summary_card")
@@ -2758,7 +3027,9 @@ server <- function(input, output, session) {
     # stayed in the session.
     saved_path = NULL,
     written = sframe_studio_written_hashes(INITIAL_INSTRUMENT),
-    session_only = FALSE
+    session_only = FALSE,
+    # The demo that is open, by name. A demo's saves stay in the session.
+    demo = INITIAL_DEMO
   )
 
   studio_lock_on_export <- function() {
@@ -2793,6 +3064,11 @@ server <- function(input, output, session) {
   # as read back the open questionnaire. Returns the message for the
   # builder and the label for the Design head.
   studio_write_open <- function(instrument) {
+    if (!is.null(isolate(rv$demo))) {
+      rv$session_only <- TRUE
+      return(list(instrument = instrument, ok = TRUE, label = "Saved in this session",
+                  message = "This is a demo, so the save stays in this session. Download the .sframe to keep it."))
+    }
     out <- sframe_studio_write(instrument, STUDIO_PATH, rv$saved_path,
                                locked = isolate(studio_locked()))
     if (!is.null(out$path)) {
@@ -2954,7 +3230,8 @@ server <- function(input, output, session) {
                               shiny::isolate(rv$active_screen %||% initial_tab))
   }, once = TRUE)
 
-  observeEvent(input$new_survey_btn, {
+  # Clears the open questionnaire and its responses, as a blank start.
+  studio_clear_open <- function() {
     rv$builder <- builder_empty_state()
     rv$instrument <- NULL
     rv$responses <- NULL
@@ -2962,9 +3239,72 @@ server <- function(input, output, session) {
     rv$saved_path <- NULL
     rv$written <- character(0)
     rv$session_only <- FALSE
+    rv$demo <- NULL
     sync_builder_inputs(rv$builder)
+  }
+  observeEvent(input$new_survey_btn, {
+    studio_clear_open()
     showNotification("Cleared the loaded questionnaire.", type = "message")
     switch_tab("open")
+  })
+  # The first screen's 3 choices, and More actions' New questionnaire.
+  observeEvent(input$start_new_btn, {
+    studio_clear_open()
+    switch_tab("design")
+  })
+  observeEvent(input$leave_demo, {
+    studio_clear_open()
+    switch_tab("open")
+  })
+  observeEvent(input$start_demo_btn, {
+    name <- input$start_demo_pick %||% "two_group"
+    tryCatch({
+      if (!name %in% STUDIO_DEMO_CHOICES) stop("There is no demo called ", name, ".")
+      demo <- sframe_demo(name, preview = FALSE)
+      rv$builder <- builder_state_from_instrument(demo$instrument)
+      rv$instrument <- demo$instrument
+      rv$responses <- demo$responses
+      rv$locked <- TRUE
+      rv$saved_path <- NULL
+      rv$written <- sframe_studio_written_hashes(demo$instrument)
+      rv$session_only <- FALSE
+      rv$open_verification <- "r"
+      rv$demo <- name
+      sync_builder_inputs(rv$builder)
+      switch_tab(if (is.null(demo$responses)) "design" else "dashboard")
+    }, error = function(e) {
+      showNotification(paste("Could not open the demo:", conditionMessage(e)), type = "error")
+    })
+    session$sendCustomMessage("studio-loaded", list())
+  })
+
+  output$demo_banner <- renderUI({
+    req(rv$demo)
+    tags$div(class = "sf-demo-banner", id = "studio_demo_banner", role = "status",
+      tags$span("You are in a demo. Changes are not saved."),
+      actionLink("leave_demo", "Leave demo"))
+  })
+
+  # The save state in words, for the head row, the sidebar and Design.
+  studio_save_label <- reactive({
+    if (is.null(rv$instrument)) {
+      if (isTRUE(input$design_has_draft)) "Not yet saved to Studio" else "No questionnaire open"
+    } else if (!is.null(rv$demo) || isTRUE(rv$session_only)) {
+      "Saved in this session"
+    } else if (!is.null(rv$saved_path) ||
+               (identical(rv$open_verification, "file") && isTRUE(studio_written()))) {
+      "Saved to file"
+    } else {
+      "Saved in this session"
+    }
+  })
+  output$studio_save_state <- renderText(studio_save_label())
+  output$studio_head_title <- renderText(rv$instrument$meta$title %||% "")
+  outputOptions(output, "studio_save_state", suspendWhenHidden = FALSE)
+  outputOptions(output, "studio_head_title", suspendWhenHidden = FALSE)
+  # The browser tab reads SurveyStudio and the open questionnaire's title.
+  observe({
+    session$sendCustomMessage("studio-title", list(title = rv$instrument$meta$title %||% ""))
   })
 
   observeEvent(input$go_preview_btn, {
@@ -3236,6 +3576,7 @@ server <- function(input, output, session) {
       rv$written <- sframe_studio_written_hashes(loaded)
       rv$session_only <- FALSE
       rv$open_verification <- "file"
+      rv$demo <- NULL
       sync_builder_inputs(rv$builder)
       showNotification("Questionnaire loaded. Showing the survey in Design, to try as respondents will.", type = "message")
       switch_tab("preview")
@@ -3244,6 +3585,7 @@ server <- function(input, output, session) {
       rv$open_verification <- msg
       showNotification(msg, type = "error")
     })
+    session$sendCustomMessage("studio-loaded", list())
   })
 
   # -- Design -----------------------------------------------------------------
@@ -3736,6 +4078,7 @@ server <- function(input, output, session) {
       rv$saved_path <- NULL
       rv$written <- sframe_studio_written_hashes(demo$instrument)
       rv$session_only <- FALSE
+      rv$demo <- "input_types"
       sync_builder_inputs(rv$builder)
       showNotification(
         paste0("Sample loaded: ", nrow(demo$responses),
@@ -3782,7 +4125,8 @@ server <- function(input, output, session) {
         paste0("Questionnaire ", sframe_studio_version_label(rv$instrument))
         else if (empty) "No questionnaire open"
         else "No valid questionnaire"),
-      tags$div(if (!is.null(rv$responses)) "Responses loaded" else "No responses")
+      tags$div(if (!is.null(rv$responses)) "Responses loaded" else "No responses"),
+      tags$div(id = "status_saved", studio_save_label())
     )
   })
 
@@ -5106,7 +5450,10 @@ server <- function(input, output, session) {
 
   output$design_dl_ui <- renderUI({
     if (is.null(sframe_download()$text)) return(NULL)
-    downloadButton("design_sframe_dl", "Download .sframe", class = "btn sf-secondary",
+    downloadButton("design_sframe_dl",
+                   tagList(tags$span(class = "dl-long", "Download .sframe"),
+                           tags$span(class = "dl-short", "Download")),
+                   class = "btn sf-secondary", `aria-label` = "Download .sframe",
                    title = "Download the questionnaire as a .sframe file")
   })
   output$download_sframe_btn <- studio_sframe_download_handler()

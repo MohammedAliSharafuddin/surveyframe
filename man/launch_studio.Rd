@@ -55,7 +55,9 @@ Defaults to \code{interactive()}.}
 \item{demo}{Optional. A demo name from \code{\link[=sframe_list_demos]{sframe_list_demos()}}. Studio then
 opens with that demo's instrument and responses loaded, in place of
 \code{instrument} and \code{responses}, which must be left out.
-\code{"input_types"} uses every input type Studio supports.}
+\code{"input_types"} uses every input type Studio supports.
+A banner names it as a demo, and Save to Studio keeps its changes in
+the session. Download the \code{.sframe} to keep a copy.}
 
 \item{path}{The folder Save to Studio writes the questionnaire to, as
 \verb{<title>.sframe}. Defaults to the working directory when SurveyStudio

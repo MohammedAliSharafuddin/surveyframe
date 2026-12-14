@@ -244,6 +244,7 @@ studio-internal-helpers
 studio-interp-store
 studio-interpret-cards-browser
 studio-item-flags
+studio-layout-browser
 studio-next-stage-browser
 studio-open-status-browser
 studio-plan-size-browser
@@ -259,6 +260,7 @@ studio-schema-status
 studio-screens-browser
 studio-sidebar-active-browser
 studio-sidebar-order-browser
+studio-start
 studio-try-it-browser
 studio-workflow-browser
 study

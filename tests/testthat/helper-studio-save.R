@@ -36,15 +36,16 @@ studio_save_one_question <- function(title = "Study one", wording = "How was you
 studio_save_server <- function(code, path = tempfile("studio-save-"),
                                instrument = NULL, responses = NULL,
                                screen = "design", create = TRUE,
-                               env = parent.frame()) {
+                               demo = NULL, env = parent.frame()) {
   if (create) dir.create(path, showWarnings = FALSE, recursive = TRUE)
   on.exit(shiny::shinyOptions(surveyframe_instrument = NULL,
     surveyframe_responses = NULL, surveyframe_initial_screen = NULL,
-    surveyframe_path = NULL), add = TRUE)
+    surveyframe_path = NULL, surveyframe_demo = NULL), add = TRUE)
   shiny::shinyOptions(surveyframe_instrument = instrument,
                       surveyframe_responses = responses,
                       surveyframe_initial_screen = screen,
-                      surveyframe_path = path)
+                      surveyframe_path = path,
+                      surveyframe_demo = demo)
   app <- sframe_studio_app()
   code <- substitute(code)
   box <- new.env()

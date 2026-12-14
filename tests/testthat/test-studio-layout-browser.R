@@ -1,0 +1,163 @@
+# tests/testthat/test-studio-layout-browser.R
+#
+# The SurveyStudio layout at the window sizes researchers use. The first
+# screen offers 3 ways to start with two_group first among the demos. A
+# demo opens with a banner. Below 900 px a bar of 5 stages sits at the
+# bottom, and from 900 px the side menu shows. No screen is wider than
+# the window, SurveyBuilder takes the size class of Studio's window, a
+# tall dialog keeps its footer in view and on a touch screen every button
+# is at least 44 px. Driven in a real Chrome against the build under test.
+
+layout_session <- function(launch) {
+  libpath <- sframe_build_libpath()
+  port <- httpuv::randomPort()
+  proc <- callr::r_bg(launch, args = list(port), libpath = libpath)
+  url <- paste0("http://127.0.0.1:", port)
+  for (i in 1:180) {
+    up <- tryCatch({ suppressWarnings(readLines(url, n = 1)); TRUE }, error = function(e) FALSE)
+    if (up) break
+    Sys.sleep(0.5)
+  }
+  if (!up) {
+    proc$kill()
+    return(NULL)
+  }
+  b <- sframe_chrome_session(width = 1366, height = 768)
+  b$Page$navigate(url)
+  js <- function(code) b$Runtime$evaluate(code, returnByValue = TRUE)$result$value
+  wait <- function(cond, n = 120) {
+    for (i in 1:n) {
+      if (isTRUE(tryCatch(js(cond), error = function(e) FALSE))) return(TRUE)
+      Sys.sleep(0.5)
+    }
+    FALSE
+  }
+  size <- function(width, height, touch = FALSE) {
+    b$Emulation$setDeviceMetricsOverride(width = width, height = height,
+                                         deviceScaleFactor = 1, mobile = touch)
+    b$Emulation$setTouchEmulationEnabled(enabled = touch, maxTouchPoints = if (touch) 5L else 1L)
+    wait(paste0("window.innerWidth === ", width), n = 20)
+    Sys.sleep(0.6)
+  }
+  list(proc = proc, b = b, js = js, wait = wait, size = size)
+}
+
+skip_without_layout_browser <- function() {
+  skip_on_cran()
+  skip_if_not_slow()
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("chromote")
+  skip_if_not_installed("callr")
+  chrome <- tryCatch(chromote::find_chrome(), error = function(e) NULL)
+  skip_if(length(chrome) != 1L || is.na(chrome) || !nzchar(chrome), "Chrome not found")
+}
+
+widest <- "Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= window.innerWidth"
+
+test_that("the first screen offers 3 ways to start and a demo opens with its banner", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-open').hasClass('active')"))
+  expect_identical(s$js("$('#studio_start .start-choice').length"), 3L)
+  expect_identical(s$js("$('#start_demo_pick option').first().val()"), "two_group")
+  expect_match(s$js("$('#start_demo_pick option').first().text()"), "^Start here")
+  expect_identical(s$js("document.title"), "SurveyStudio")
+  s$js("$('#start_demo_pick').val('two_group').trigger('change'); $('#start_demo_btn').click(); true")
+  expect_true(s$wait("$('#studio_demo_banner').is(':visible')"))
+  expect_match(s$js("$('#studio_demo_banner').text()"), "You are in a demo")
+  expect_true(s$wait("document.title.indexOf('SurveyStudio | ') === 0"))
+  expect_true(s$wait("$('#demo_loading').text() === ''"))
+  s$js("$('#leave_demo').click(); true")
+  expect_true(s$wait("$('#screen-open').hasClass('active') && !$('#studio_demo_banner').length"))
+})
+
+test_that("the stages are a bottom bar below 900 px and a side menu from 900 px", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-dashboard').hasClass('active')"))
+  sizes <- list(c(390, 844, 1), c(820, 1180, 1), c(960, 800, 0), c(1366, 768, 0))
+  for (sz in sizes) {
+    s$size(sz[1], sz[2], touch = sz[3] == 1)
+    info <- paste0(sz[1], "x", sz[2])
+    bar <- sz[1] < 900
+    expect_identical(s$js("$('#studio_tabbar').is(':visible')"), bar, info = info)
+    expect_identical(s$js("$('#studio_sidebar').is(':visible')"), !bar, info = info)
+    for (screen in c("open", "design", "collect", "responses", "dashboard", "export")) {
+      s$js(sprintf("$('.studio-nav-item a[data-tab=\"%s\"]').first().click(); true", screen))
+      expect_true(s$wait(sprintf("$('#screen-%s').hasClass('active')", screen), n = 20), info = info)
+      Sys.sleep(0.4)
+      expect_true(s$js(widest), info = paste(info, screen))
+    }
+    # SurveyBuilder takes the size class of Studio's window.
+    s$js("$('.studio-nav-item a[data-tab=\"design\"]').first().click(); true")
+    expect_true(s$wait(paste0("(function(){ var f = document.getElementById('design_frame');",
+      " return f && f.contentDocument && f.contentDocument.documentElement.getAttribute('data-size') ===",
+      " document.documentElement.getAttribute('data-size'); })()"), n = 30), info = info)
+  }
+})
+
+test_that("the Design head is 1 row at 960 px", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", screen = "design", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  s$size(960, 800)
+  tops <- unlist(s$js(paste0("$('#screen-design > .screen-head').children(':visible')",
+                             ".map(function(){ var r = this.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }).get()")))
+  expect_lte(max(tops) - min(tops), 8)
+})
+
+test_that("a tall dialog keeps its footer in view at 1366 x 768", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-open').hasClass('active')"))
+  s$js(paste0("(function(){ var body = ''; for (var i = 0; i < 80; i++) body += '<p>Line ' + i + '</p>';",
+    " $('body').append('<div class=\"modal fade\" id=\"tall_dlg\" tabindex=\"-1\"><div class=\"modal-dialog\">",
+    "<div class=\"modal-content\"><div class=\"modal-header\"><h4>Tall</h4></div><div class=\"modal-body\">' + body +",
+    " '</div><div class=\"modal-footer\"><button type=\"button\" id=\"tall_ok\" class=\"btn\">OK</button></div></div></div></div>');",
+    " $('#tall_dlg').modal('show'); return true; })()"))
+  expect_true(s$wait("$('#tall_ok').is(':visible')", n = 20))
+  Sys.sleep(0.6)
+  expect_true(s$js("document.getElementById('tall_ok').getBoundingClientRect().bottom <= window.innerHeight"))
+})
+
+test_that("on a touch screen at 390 x 844 every visible button is at least 44 px", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-dashboard').hasClass('active')"))
+  s$size(390, 844, touch = TRUE)
+  skip_if_not(isTRUE(s$js("window.matchMedia('(pointer: coarse)').matches")),
+              "Chrome did not report a coarse pointer")
+  small <- "$('.studio-main button:visible, .studio-main .btn:visible, .studio-tab:visible').filter(function(){ var r = this.getBoundingClientRect(); return r.width > 0 && r.height < 43.5; }).map(function(){ return this.id || this.className; }).get()"
+  for (screen in c("open", "dashboard", "responses", "export")) {
+    s$js(sprintf("$('[data-tab=\"%s\"]').first().click(); true", screen))
+    expect_true(s$wait(sprintf("$('#screen-%s').hasClass('active')", screen), n = 20))
+    Sys.sleep(0.4)
+    expect_length(unlist(s$js(small)), 0L)
+  }
+})

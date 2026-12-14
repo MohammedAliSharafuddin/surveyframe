@@ -129,7 +129,7 @@ test_that("the Design screen opens the instrument and a save becomes the open in
   expect_true(wait(paste0(frame, ".document.getElementById('saveSt').textContent.indexOf('Saved') >= 0")))
 })
 
-test_that("Studio opens on Design when it has no instrument", {
+test_that("Studio opens on Open Questionnaire when it has no instrument", {
   skip_without_studio_browser()
   s <- studio_design_session(function(port) {
     library(surveyframe)
@@ -137,6 +137,10 @@ test_that("Studio opens on Design when it has no instrument", {
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-open').hasClass('active')"))
+  expect_true(s$wait("$('#studio_start .start-choice').length === 3"))
+  # Start a new questionnaire goes to Design with an empty survey.
+  s$js("$('#start_new_btn').click(); true")
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
   expect_true(s$wait("!!document.getElementById('design_frame').contentWindow.S"))
 })

@@ -96,7 +96,7 @@ test_that("an in-screen link leaves exactly 1 entry selected", {
   skip_without_sidebar_browser()
   s <- sidebar_session(function(port) {
     library(surveyframe)
-    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
+    launch_studio(screen = "design", path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)

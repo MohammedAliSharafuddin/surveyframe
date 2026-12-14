@@ -67,6 +67,8 @@ sframe_studio_screen <- function(screen) {
 #'   opens with that demo's instrument and responses loaded, in place of
 #'   `instrument` and `responses`, which must be left out.
 #'   `"input_types"` uses every input type Studio supports.
+#'   A banner names it as a demo, and Save to Studio keeps its changes in
+#'   the session. Download the `.sframe` to keep a copy.
 #' @param path The folder Save to Studio writes the questionnaire to, as
 #'   `<title>.sframe`. Defaults to the working directory when SurveyStudio
 #'   starts. A save replaces the file it wrote earlier in the same session
@@ -167,7 +169,8 @@ launch_studio <- function(
     surveyframe_instrument = instrument,
     surveyframe_responses = responses,
     surveyframe_initial_screen = screen,
-    surveyframe_path = path
+    surveyframe_path = path,
+    surveyframe_demo = demo
   )
 
   on.exit(
@@ -175,7 +178,8 @@ launch_studio <- function(
       surveyframe_instrument = NULL,
       surveyframe_responses = NULL,
       surveyframe_initial_screen = NULL,
-      surveyframe_path = NULL
+      surveyframe_path = NULL,
+      surveyframe_demo = NULL
     ),
     add = TRUE
   )

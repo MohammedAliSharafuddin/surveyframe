@@ -224,7 +224,7 @@
   --t1:var(--sf-ink);--t2:var(--sf-text-2);--t3:var(--sf-text-3);
   --sb:var(--sf-nav);--st:var(--sf-nav-text);--sh:var(--sf-nav-hover);--sa:var(--sf-primary-on-dark);
   --font:var(--sf-font);
-  --th:56px;--sw:224px;--iw:320px;
+  --th:56px;--sw:256px;--iw:320px;
   --d1:100ms;--d2:180ms;--ease:cubic-bezier(.16,1,.3,1);
   /* Corrected 2026-08-21: --r was declared 8px and referenced nowhere, while
      every control hardcoded 6px. It now carries the value actually in use, so
@@ -852,33 +852,63 @@ body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav
    its live preview below it and a Back control. Preview and Plan take the
    whole width. Nothing is wider than the viewport. */
 .insp-back{display:none}
+/* Phone layout. In SurveyStudio the window's size class decides it,
+   sent as data-size, so the frame's own width does not. Opened on its
+   own, the builder follows its width. */
 @media (max-width:760px){
-  .topbar{display:flex;flex-wrap:wrap;height:auto;padding:6px 10px;gap:6px}
-  .tb-brand{display:none}
-  .tb-modes{width:100%;justify-content:center}
-  .tb-r{width:100%;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-  .tb-sep{display:none}
-  .shell{flex-direction:column;min-width:0}
-  .sidebar{width:100%;flex:1;min-height:0}
-  .main{min-width:0;flex:1}
-  body:not([data-mode="build"]) .sidebar,body.editing .sidebar{display:none}
-  body[data-mode="build"]:not(.editing) .main{display:none}
-  .build-shell{flex-direction:column;overflow-y:auto;min-width:0}
-  .inspector{order:1;width:100%;transform:none;transition:none;border-left:0;flex:none;overflow:visible}
-  .inspector:not(.open){display:none}
-  .insp-body{overflow:visible}
-  .canvas{order:2;flex:none;padding:12px;overflow:visible;min-width:0}
-  .cv-pv-frame.mobile iframe{width:100%}
-  .insp-back{display:inline-flex}
-  .an-split{display:flex;flex-direction:column;height:auto;overflow-y:auto}
-  .an-vars{border-right:0;border-bottom:1px solid var(--cb)}
-  .an-tabs{flex-wrap:wrap}
-  .frow{grid-template-columns:minmax(0,1fr)}
-  .mov{padding:6px}
-  .modal,.modal.wide{max-width:100%;width:100%}
-  .stabs{flex-wrap:wrap}
-  .stab{white-space:normal}
+  html:not([data-size]) .topbar{display:flex;flex-wrap:wrap;height:auto;padding:6px 10px;gap:6px}
+  html:not([data-size]) .tb-brand{display:none}
+  html:not([data-size]) .tb-modes{width:100%;justify-content:center}
+  html:not([data-size]) .tb-r{width:100%;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+  html:not([data-size]) .tb-sep{display:none}
+  html:not([data-size]) .shell{flex-direction:column;min-width:0}
+  html:not([data-size]) .sidebar{width:100%;flex:1;min-height:0}
+  html:not([data-size]) .main{min-width:0;flex:1}
+  html:not([data-size]) body:not([data-mode="build"]) .sidebar,html:not([data-size]) body.editing .sidebar{display:none}
+  html:not([data-size]) body[data-mode="build"]:not(.editing) .main{display:none}
+  html:not([data-size]) .build-shell{flex-direction:column;overflow-y:auto;min-width:0}
+  html:not([data-size]) .inspector{order:1;width:100%;transform:none;transition:none;border-left:0;flex:none;overflow:visible}
+  html:not([data-size]) .inspector:not(.open){display:none}
+  html:not([data-size]) .insp-body{overflow:visible}
+  html:not([data-size]) .canvas{order:2;flex:none;padding:12px;overflow:visible;min-width:0}
+  html:not([data-size]) .cv-pv-frame.mobile iframe{width:100%}
+  html:not([data-size]) .insp-back{display:inline-flex}
+  html:not([data-size]) .an-split{display:flex;flex-direction:column;height:auto;overflow-y:auto}
+  html:not([data-size]) .an-vars{border-right:0;border-bottom:1px solid var(--cb)}
+  html:not([data-size]) .an-tabs{flex-wrap:wrap}
+  html:not([data-size]) .frow{grid-template-columns:minmax(0,1fr)}
+  html:not([data-size]) .mov{padding:6px}
+  html:not([data-size]) .modal,html:not([data-size]) .modal.wide{max-width:100%;width:100%}
+  html:not([data-size]) .stabs{flex-wrap:wrap}
+  html:not([data-size]) .stab{white-space:normal}
+  html:not([data-size]) .cv-pv-w[aria-label="Preview width"]{display:none}
 }
+  html[data-size="phone"] .topbar{display:flex;flex-wrap:wrap;height:auto;padding:6px 10px;gap:6px}
+  html[data-size="phone"] .tb-brand{display:none}
+  html[data-size="phone"] .tb-modes{width:100%;justify-content:center}
+  html[data-size="phone"] .tb-r{width:100%;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+  html[data-size="phone"] .tb-sep{display:none}
+  html[data-size="phone"] .shell{flex-direction:column;min-width:0}
+  html[data-size="phone"] .sidebar{width:100%;flex:1;min-height:0}
+  html[data-size="phone"] .main{min-width:0;flex:1}
+  html[data-size="phone"] body:not([data-mode="build"]) .sidebar,html[data-size="phone"] body.editing .sidebar{display:none}
+  html[data-size="phone"] body[data-mode="build"]:not(.editing) .main{display:none}
+  html[data-size="phone"] .build-shell{flex-direction:column;overflow-y:auto;min-width:0}
+  html[data-size="phone"] .inspector{order:1;width:100%;transform:none;transition:none;border-left:0;flex:none;overflow:visible}
+  html[data-size="phone"] .inspector:not(.open){display:none}
+  html[data-size="phone"] .insp-body{overflow:visible}
+  html[data-size="phone"] .canvas{order:2;flex:none;padding:12px;overflow:visible;min-width:0}
+  html[data-size="phone"] .cv-pv-frame.mobile iframe{width:100%}
+  html[data-size="phone"] .insp-back{display:inline-flex}
+  html[data-size="phone"] .an-split{display:flex;flex-direction:column;height:auto;overflow-y:auto}
+  html[data-size="phone"] .an-vars{border-right:0;border-bottom:1px solid var(--cb)}
+  html[data-size="phone"] .an-tabs{flex-wrap:wrap}
+  html[data-size="phone"] .frow{grid-template-columns:minmax(0,1fr)}
+  html[data-size="phone"] .mov{padding:6px}
+  html[data-size="phone"] .modal,html[data-size="phone"] .modal.wide{max-width:100%;width:100%}
+  html[data-size="phone"] .stabs{flex-wrap:wrap}
+  html[data-size="phone"] .stab{white-space:normal}
+  html[data-size="phone"] .cv-pv-w[aria-label="Preview width"]{display:none}
 
 kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
   border-radius:3px;font-size:10px;font-family:monospace;color:var(--t2);
@@ -6764,6 +6794,7 @@ function studioHostInit(){
   window.addEventListener('message',function(e){
     if(e.source!==window.parent||e.origin!==location.origin)return;
     var d=e.data||{};
+    if(d.type==='size'){if(/^(phone|tablet|laptop|desktop|large)$/.test(String(d.size)))document.documentElement.setAttribute('data-size',d.size);return;}
     if(d.type==='sample-size-result'){rqSizeShow(d);return;}
     if(d.type==='sframe-blocked'){
       // Studio holds an instrument it cannot send, so nothing here may
