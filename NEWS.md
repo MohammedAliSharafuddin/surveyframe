@@ -154,6 +154,12 @@
   Google Sheet card, which needs the googlesheets4 package. CSV upload
   comes first there, with a line on downloading the sheet as a CSV file.
   SurveyStudio on a computer keeps the Google Sheet card.
+* Each block of R code that surveyframe writes for a result, in a report
+  and in SurveyStudio, opens with 1 comment line that names the decision it
+  carries out: the research question's id, the method, and the reason
+  surveyframe gives where it holds one, such as "# RQ1: Independent t test,
+  because normality and n >= 30 are met". The code and its numbers are
+  otherwise unchanged.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

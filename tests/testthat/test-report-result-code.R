@@ -4,14 +4,15 @@
 # after a setup printed once. Before, only results with a base R call had
 # code, so all of open_text, mcdm_choice and sem_pls had none.
 
-test_that("every result gets code, with the surveyframe line first", {
+test_that("every result gets code, with the surveyframe line after the decision comment", {
   for (nm in c("open_text", "mcdm_choice", "two_group")) {
     d <- sframe_demo(nm)
     r <- suppressWarnings(run_analysis_plan(d$responses, d$instrument))
     for (x in r) {
       code <- surveyframe:::sframe_report_result_code(x)
-      expect_match(code[1], "^# With surveyframe")
-      expect_match(code[2], sprintf("^results\\[\\[\"%s\"\\]\\]", x$block_id))
+      expect_match(code[1], sprintf("^# %s: ", x$block_id))
+      expect_match(code[2], "^# With surveyframe")
+      expect_match(code[3], sprintf("^results\\[\\[\"%s\"\\]\\]", x$block_id))
     }
   }
   d <- sframe_demo("two_group")
@@ -41,7 +42,8 @@ test_that("the template takes the same code lines and setup", {
   d <- sframe_demo("two_group")
   content <- surveyframe:::sframe_report_content(d$instrument, d$responses)
   expect_identical(content$code_setup, surveyframe:::sframe_report_code_setup)
-  expect_match(content$results[[1]]$code_lines[1], "^# With surveyframe")
+  expect_match(content$results[[1]]$code_lines[1], "^# RQ1: ")
+  expect_match(content$results[[1]]$code_lines[2], "^# With surveyframe")
 })
 
 # A descriptives block names the function

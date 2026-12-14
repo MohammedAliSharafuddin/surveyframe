@@ -2129,11 +2129,15 @@ sframe_report_code_setup <- c(
 sframe_report_result_code <- function(result) {
   id <- as.character(result$block_id %||% "")[1]
   ref <- if (length(id) && !is.na(id) && nzchar(id)) sprintf("results[[\"%s\"]]", id) else "results"
-  sf <- c("# With surveyframe (results and analysed come from the R setup at the start of Results)",
+  # The decision comment opens the block once, above every part of it.
+  decision <- sframe_syntax_decision(result)
+  sf <- c(decision,
+          "# With surveyframe (results and analysed come from the R setup at the start of Results)",
           if (is.data.frame(result$table)) paste0(ref, "$table") else ref)
   direct <- sframe_report_direct_call(result)
   if (length(direct)) sf <- c(sf, "# The same numbers from the function that computes them", direct)
   base <- tryCatch(sframe_syntax_result(result, data_expr = "analysed"), error = function(e) NULL)
+  if (length(decision) && length(base) && identical(base[1], decision)) base <- base[-1]
   c(sf, if (length(base)) c("", "# Check it without surveyframe", base))
 }
 

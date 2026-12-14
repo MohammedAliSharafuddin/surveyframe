@@ -270,6 +270,7 @@ study
 summary-sentences
 superseded
 survey-module-items
+syntax-decision-comment
 syntax-predictor-coding
 table-spec
 teaching-defects-043

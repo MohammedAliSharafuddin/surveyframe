@@ -159,8 +159,10 @@ test_that("the note records the method, the n and the resolved options", {
   expect_length(note, 1)
   expect_match(note, "t_test_ind", fixed = TRUE)
   expect_match(note, "n = ", fixed = TRUE)
-  # the research question heads the block, so a reader knows what it answers
-  expect_match(code[[1]], "Does it agree?", fixed = TRUE)
+  # the decision comment opens the block, and the research question follows,
+  # so a reader knows what it answers
+  expect_match(code[[1]], "^# RQ1: Independent t test")
+  expect_match(code[[2]], "Does it agree?", fixed = TRUE)
 })
 
 test_that("a method outside the covered set says nothing rather than guessing", {

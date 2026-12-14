@@ -440,12 +440,55 @@ sframe_syntax_result <- function(x, which = NULL, data_expr = "scored",
   # Comments wrap at 72 characters: a code block does not wrap in a PDF, so
   # a long research question ran past the page edge.
   lines <- c(
+    sframe_syntax_decision(x),
     if (nzchar(question)) strwrap(question, width = 72, prefix = "# "),
     strwrap(sframe_syntax_note(x), width = 72, prefix = "# "),
     body
   )
   if (isTRUE(header)) lines <- c(sframe_syntax_header(data_expr), "", lines)
   lines
+}
+
+# The 1-line comment that opens a block of generated code: the research
+# question's id, the method that ran, and the reason surveyframe gives for
+# it where it holds one. A pre-declared alternative names the failed check,
+# and met checks name what was met. The line stays under 80 characters and
+# ASCII, so it drops the reason when the reason makes it longer.
+sframe_syntax_decision <- function(result) {
+  id <- as.character(result$block_id %||% "")[1]
+  if (is.na(id) || !nzchar(id)) return(NULL)
+  test <- as.character(result$test %||% "")[1]
+  if (is.na(test) || !nzchar(test)) return(NULL)
+  label <- sframe_method_label(test)
+  label <- paste0(toupper(substr(label, 1, 1)), substr(label, 2, nchar(label)))
+  reason <- NULL
+  switch_reason <- result$assumption_switch$reason
+  checks <- result$assumptions$checks
+  if (length(switch_reason) && nzchar(switch_reason[1])) {
+    reason <- switch_reason[1]
+  } else if (is.data.frame(checks) && nrow(checks) && isFALSE(result$assumptions$violated)) {
+    words <- c(normality = "normality", n30 = "n >= 30", outliers = "no outliers",
+               expected = "expected counts of 5 or more", epv = "10 events per predictor")
+    met <- unname(words[intersect(unique(checks$check), names(words))])
+    if (length(met)) {
+      reason <- paste(if (length(met) < 2) met else
+        paste(paste(met[-length(met)], collapse = ", "), "and", met[length(met)]),
+        if (length(met) > 1) "are met" else "is met")
+    }
+  }
+  ascii <- function(x) {
+    x <- gsub("\u2265", ">=", x)
+    x <- gsub("\u2264", "<=", x)
+    x <- iconv(x, "UTF-8", "ASCII", sub = "")
+    x
+  }
+  line <- ascii(sprintf("# %s: %s", id, label))
+  if (length(reason)) {
+    long <- ascii(sprintf("%s, because %s", line, reason))
+    if (nchar(long) < 80) line <- long
+  }
+  if (nchar(line) >= 80) line <- substr(line, 1, 79)
+  line
 }
 
 # What a reader needs to know about the run beside the call itself.
