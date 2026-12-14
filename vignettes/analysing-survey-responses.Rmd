@@ -258,4 +258,4 @@ launch_studio(
 
 You now have imported, screened, scored, and analysed responses. Continue with
 the scale reliability and validity vignette for measurement evidence, or copy
-an editable worked notebook with `sframe_demo_qmd("two_group")`.
+an editable worked notebook with `sframe_demo_qmd("two_group", dir = ".")`.

@@ -4,12 +4,13 @@
 \alias{sframe_demo_qmd}
 \title{Copy a demo's Quarto notebook so you can run and change it}
 \usage{
-sframe_demo_qmd(name, dir = ".", overwrite = FALSE)
+sframe_demo_qmd(name, dir, overwrite = FALSE)
 }
 \arguments{
 \item{name}{Character. A demo name, as listed by \code{\link[=sframe_list_demos]{sframe_list_demos()}}.}
 
-\item{dir}{Directory to write into. Defaults to the working directory.}
+\item{dir}{Directory to write into. Required: use \code{dir = "."} for the
+working directory or \code{dir = tempdir()} for a temporary folder.}
 
 \item{overwrite}{Logical. Whether to overwrite an existing file of the
 same name. Defaults to \code{FALSE}.}

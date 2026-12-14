@@ -52,7 +52,8 @@
 #'   the active spreadsheet it is bound to, so the sheet needs no change to
 #'   its sharing settings.
 #' @param output_dir Character. Directory to write the Apps Script file.
-#'   Defaults to the current working directory.
+#'   Required: use `output_dir = "."` for the working directory or
+#'   `output_dir = tempdir()` for a temporary folder.
 #'
 #' @return The path to the generated `.gs` Apps Script file, invisibly.
 #' @export
@@ -70,8 +71,9 @@
 #' )
 #' sframe_show(script)
 #' @family Collect functions
-export_google_sheet <- function(instrument, sheet_url, output_dir = ".") {
+export_google_sheet <- function(instrument, sheet_url, output_dir) {
   sframe_check_instrument(instrument)
+  if (missing(output_dir)) sframe_abort_no_dir("output_dir", "export_google_sheet")
   if (!dir.exists(output_dir)) {
     rlang::abort(
       paste0("Output directory does not exist: '", output_dir, "'."),

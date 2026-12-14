@@ -7,7 +7,7 @@
 sframe_analysis_qmd(
   instrument,
   data,
-  dir = ".",
+  dir,
   basename = NULL,
   overwrite = FALSE
 )
@@ -18,7 +18,8 @@ sframe_analysis_qmd(
 \item{data}{A \code{data.frame} of responses, read by \code{\link[=read_responses]{read_responses()}} when
 the notebook runs.}
 
-\item{dir}{Directory to write into. Defaults to the working directory.}
+\item{dir}{Directory to write into. Required: use \code{dir = "."} for the
+working directory or \code{dir = tempdir()} for a temporary folder.}
 
 \item{basename}{Character or \code{NULL}. File base name shared by the \code{.qmd},
 \code{.sframe} and \verb{_responses.csv} files. Defaults to a slug of the

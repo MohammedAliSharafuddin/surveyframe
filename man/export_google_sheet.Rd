@@ -4,7 +4,7 @@
 \alias{export_google_sheet}
 \title{Export a survey instrument to Google Sheets collection format}
 \usage{
-export_google_sheet(instrument, sheet_url, output_dir = ".")
+export_google_sheet(instrument, sheet_url, output_dir)
 }
 \arguments{
 \item{instrument}{An \code{sframe} object.}
@@ -16,7 +16,8 @@ the active spreadsheet it is bound to, so the sheet needs no change to
 its sharing settings.}
 
 \item{output_dir}{Character. Directory to write the Apps Script file.
-Defaults to the current working directory.}
+Required: use \code{output_dir = "."} for the working directory or
+\code{output_dir = tempdir()} for a temporary folder.}
 }
 \value{
 The path to the generated \code{.gs} Apps Script file, invisibly.

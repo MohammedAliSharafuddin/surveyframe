@@ -392,7 +392,7 @@ print.sframe_demo <- function(x, ...) {
            if (length(plan)) "run_analysis_plan(d$responses, d$instrument)",
            paste0("launch_studio(demo = ", q, ")"),
            paste0("preview_survey(", q, ")"),
-           if (!is_ref) paste0("sframe_demo_qmd(", q, ")"),
+           if (!is_ref) paste0("sframe_demo_qmd(", q, ", dir = tempdir())"),
            "d$instrument", "d$responses")
   note <- c(if (screens) "who was flagged, and whom the plan excludes",
             if (length(plan)) "run the planned analyses",
@@ -777,7 +777,8 @@ sframe_labelled_message <- function(changes, ext) {
 #' elsewhere.
 #'
 #' @param name Character. A demo name, as listed by [sframe_list_demos()].
-#' @param dir Directory to write into. Defaults to the working directory.
+#' @param dir Directory to write into. Required: use `dir = "."` for the
+#'   working directory or `dir = tempdir()` for a temporary folder.
 #' @param overwrite Logical. Whether to overwrite an existing file of the
 #'   same name. Defaults to `FALSE`.
 #'
@@ -788,14 +789,14 @@ sframe_labelled_message <- function(changes, ext) {
 #' out <- sframe_demo_qmd("two_group", dir = tempfile("demo-qmd-"))
 #' sframe_show(out)
 #' @family Demo functions
-sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
+sframe_demo_qmd <- function(name, dir, overwrite = FALSE) {
   idx <- sframe_demo_index()
   if (missing(name)) {
     rlang::abort(
       paste0(
         "`name` is required: pick one of the ", length(idx$name),
         " demo names from sframe_list_demos(), e.g. sframe_demo_qmd(\"",
-        idx$name[[1]], "\")."
+        idx$name[[1]], "\", dir = tempdir())."
       ),
       class = "sframe_error")
   }
@@ -824,6 +825,7 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
   demo_instrument <- sframe_demo(name, preview = FALSE)$instrument
   txt <- gsub("{{NOCITE}}", sframe_notebook_nocite(demo_instrument), txt, fixed = TRUE)
 
+  if (missing(dir)) sframe_abort_no_dir("dir", "sframe_demo_qmd")
   if (!dir.exists(dir)) dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   dest <- file.path(dir, paste0(name, ".qmd"))
   if (file.exists(dest) && !isTRUE(overwrite)) {
@@ -852,7 +854,8 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
 #' @param instrument An `sframe` object.
 #' @param data A `data.frame` of responses, read by [read_responses()] when
 #'   the notebook runs.
-#' @param dir Directory to write into. Defaults to the working directory.
+#' @param dir Directory to write into. Required: use `dir = "."` for the
+#'   working directory or `dir = tempdir()` for a temporary folder.
 #' @param basename Character or `NULL`. File base name shared by the `.qmd`,
 #'   `.sframe` and `_responses.csv` files. Defaults to a slug of the
 #'   instrument's title.
@@ -869,7 +872,7 @@ sframe_demo_qmd <- function(name, dir = ".", overwrite = FALSE) {
 #' out <- sframe_analysis_qmd(instr, resp, dir = tempfile("analysis-qmd-"))
 #' sframe_show(out$qmd)
 #' @family Report functions
-sframe_analysis_qmd <- function(instrument, data, dir = ".", basename = NULL,
+sframe_analysis_qmd <- function(instrument, data, dir, basename = NULL,
                                  overwrite = FALSE) {
   if (missing(instrument)) {
     rlang::abort(
@@ -899,6 +902,7 @@ sframe_analysis_qmd <- function(instrument, data, dir = ".", basename = NULL,
   slug  <- gsub("^_+|_+$", "", slug)
   if (!nzchar(slug)) slug <- "survey"
 
+  if (missing(dir)) sframe_abort_no_dir("dir", "sframe_analysis_qmd")
   if (!dir.exists(dir)) dir.create(dir, recursive = TRUE, showWarnings = FALSE)
 
   sframe_path <- file.path(dir, paste0(slug, ".sframe"))
@@ -1076,4 +1080,14 @@ sframe_collected_elsewhere_demo <- function() {
   list(instrument = instrument, responses = responses,
        instrument_path = instrument_path, responses_path = NA_character_,
        codebook_path = NA_character_, results_path = NA_character_)
+}
+
+# The stop for a writer called with no folder. Each writer takes its folder
+# as a required argument, so nothing lands in the working directory unasked.
+sframe_abort_no_dir <- function(arg, fn) {
+  rlang::abort(
+    paste0("`", arg, "` is required: name the folder to write into, such as `",
+           fn, "(..., ", arg, " = \".\")` for the working directory or `",
+           fn, "(..., ", arg, " = tempdir())` for a temporary folder."),
+    class = "sframe_error")
 }

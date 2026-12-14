@@ -80,6 +80,14 @@
   model and decision charts, and text charts, so their link lists fit the
   page of the PDF manual.
 
+## Upgrading from 0.4.3
+* `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
+  now need their folder argument, `dir` or `output_dir`. In 0.4.3 each
+  wrote to the working directory when the folder was left out. A call
+  with no folder now stops and names the argument. Add `dir = "."` or
+  `output_dir = "."` to keep writing to the working directory, or use
+  `tempdir()` for a temporary folder.
+
 # surveyframe 0.4.3
 
 It fixes what a teaching session on 0.4.2 found and what a research
