@@ -70,7 +70,7 @@ test_that("a sidebar click leaves exactly 1 entry selected, with the mouse on an
   # The child loads the build under test with library(), never load_all().
   s <- sidebar_session(function(port) {
     library(surveyframe)
-    launch_studio(demo = "likert_scale", screen = "open", port = port,
+    launch_studio(demo = "likert_scale", screen = "open", path = tempdir(), port = port,
                   launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
@@ -96,7 +96,7 @@ test_that("an in-screen link leaves exactly 1 entry selected", {
   skip_without_sidebar_browser()
   s <- sidebar_session(function(port) {
     library(surveyframe)
-    launch_studio(port = port, launch.browser = FALSE)
+    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)

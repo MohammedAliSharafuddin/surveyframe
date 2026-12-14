@@ -20,7 +20,7 @@ test_that("Try it shows the working survey, unsaved edits and number limits", {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "first_survey", screen = "preview", port = port,
+    launch_studio(demo = "first_survey", screen = "preview", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)

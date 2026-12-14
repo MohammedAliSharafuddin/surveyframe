@@ -61,8 +61,8 @@ test_that("a blank start saves, gains a research question, saves and downloads",
     second <- read_sframe(text = srv$design_out()$text)
     second$analysis_plan <- list(list(
       id = "rq1", research_question = "How do visitors rate the visit?",
-      family = "descriptive", method = "descriptive", test = "descriptive",
-      roles = list(outcome = "q1"), variables = "q1"))
+      family = "descriptive", method = "descriptives",
+      roles = list(variables = "q1")))
     session$setInputs(builder_sframe = studio_save_builder_text(second))
     saved <- sent("surveyframe-design-saved")
     expect_length(saved, 2L)

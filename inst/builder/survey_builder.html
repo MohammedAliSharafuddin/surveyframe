@@ -3995,7 +3995,7 @@ function setDirty(){dirty=true;updSave();centreLater();}
 // opening a file reads as saved in the host, and nothing has been saved.
 function updSave(){var e=document.getElementById('saveSt');
   // In Studio the save goes to Studio, so the state is Saved or not.
-  if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST){e.textContent=dirty?'Unsaved changes':(S.items.length||lastSaved?'Saved':'No changes');e.className='save-st '+(dirty?'dirty':'saved');studioPostDirty();studioPostState();renderPrompt();return;}
+  if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST){e.textContent=dirty?'Unsaved changes':(S.items.length||lastSaved?studioSavedLabel:'No changes');e.className='save-st '+(dirty?'dirty':'saved');studioPostDirty();studioPostState();renderPrompt();return;}
   if(!dirty&&lastSaved){e.textContent='Saved '+tAgo(lastSaved);e.className='save-st saved';}else if(!dirty&&openedAt){e.textContent='Opened '+tAgo(openedAt);e.className='save-st';}else if(dirty){e.textContent='Unsaved changes';e.className='save-st dirty';}else{e.textContent='No changes';e.className='save-st';}renderPrompt();}
 function tAgo(d){var s=Math.round((Date.now()-d)/1000);if(s<10)return'just now';if(s<60)return s+'s ago';return Math.round(s/60)+'m ago';}
 // The canvas prompt. A checklist of the 3 first steps, each
@@ -6730,6 +6730,9 @@ setInterval(function(){if(lastSaved||openedAt)updSave();},30000);
 var STUDIO_HOST=typeof location!=="undefined"&&/[?&]host=studio(&|$)/.test(location.search)&&window.parent!==window;
 var studioPendingOrigin=null,studioLastDirty=null;
 // Studio shows a reminder while the builder has unsaved changes.
+// The Design head's word for a save: Saved once Studio wrote the file,
+// Saved in this session when it could not.
+var studioSavedLabel='Saved';
 function studioPostDirty(){
   if(studioLastDirty===dirty)return;
   studioLastDirty=dirty;
@@ -6740,7 +6743,7 @@ function studioPostDirty(){
 function studioPostState(){
   if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST)return;
   var sb=document.getElementById('saveBtn');
-  window.parent.postMessage({type:'state',undo:hist.length>0,redo:fut.length>0,saveDisabled:!!(sb&&sb.disabled),dirty:!!dirty,label:(document.getElementById('saveSt')||{}).textContent||''},location.origin);
+  window.parent.postMessage({type:'state',undo:hist.length>0,redo:fut.length>0,saveDisabled:!!(sb&&sb.disabled),dirty:!!dirty,items:(S.items||[]).length,label:(document.getElementById('saveSt')||{}).textContent||''},location.origin);
 }
 function studioHostInit(){
   // Studio has its own name, Preview screen and Collect screen, and its
@@ -6774,6 +6777,11 @@ function studioHostInit(){
     }else if(d.type==='sframe-saved'){
       if(d.ok){
         if(studioPendingOrigin)S._origin=studioPendingOrigin;
+        // Studio names where the save went: a file, or this session only.
+        studioSavedLabel=(typeof d.label==='string'&&d.label)?d.label:'Saved';
+        // Studio stamps when a new questionnaire was created on its first
+        // save, and the builder keeps it so later saves hash the same.
+        if(typeof d.created_at==='string'&&d.created_at&&!S.meta.created_at)S.meta.created_at=d.created_at;
         dirty=false;lastSaved=Date.now();updSave();
       }
       studioPendingOrigin=null;
@@ -6790,6 +6798,11 @@ function studioHostInit(){
       // Studio's Design and Plan entries open this builder in their mode.
       setMode(d.mode);
     }
+  });
+  // Unsaved edits here are in no file, so leaving asks first.
+  window.addEventListener('beforeunload',function(e){
+    if(!dirty)return;
+    e.preventDefault();e.returnValue='';
   });
   window.parent.postMessage({type:'need-sframe'},location.origin);
 }

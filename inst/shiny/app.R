@@ -1320,6 +1320,8 @@ studio_parse_indirect <- function(text) {
 INITIAL_INSTRUMENT <- shiny::getShinyOption("surveyframe_instrument", NULL)
 INITIAL_RESPONSES <- shiny::getShinyOption("surveyframe_responses", NULL)
 INITIAL_SCREEN <- shiny::getShinyOption("surveyframe_initial_screen", "auto")
+# The folder Save to Studio writes to, from launch_studio(path = ).
+STUDIO_PATH <- shiny::getShinyOption("surveyframe_path", NULL) %||% getwd()
 
 if (is.null(INITIAL_SCREEN) || !nzchar(INITIAL_SCREEN)) {
   INITIAL_SCREEN <- "auto"
@@ -2152,9 +2154,11 @@ ui <- fluidPage(
           } else if (d.type === 'sframe' && typeof d.text === 'string') {
             Shiny.setInputValue('builder_sframe', d.text, {priority: 'event'});
           } else if (d.type === 'dirty') {
+            studioBuilderDirty = d.dirty === true;
             $('#design_unsaved').toggle(d.dirty === true);
             $('#design_saved').toggle(d.dirty !== true);
           } else if (d.type === 'state') {
+            if (typeof d.items === 'number') Shiny.setInputValue('design_has_draft', d.items > 0);
             $('#design_undo').prop('disabled', d.undo !== true);
             $('#design_redo').prop('disabled', d.redo !== true);
             $('#design_save').prop('disabled', d.saveDisabled === true);
@@ -2186,8 +2190,31 @@ ui <- fluidPage(
         Shiny.addCustomMessageHandler('surveyframe-sample-size', function(m) {
           m.type = 'sample-size-result'; studioDesignPost(m);
         });
+        // Changes that are in no written file: the builder's unsaved edits,
+        // or a save that stayed in this session. Leaving the page then
+        // asks first: tab close, reload and Quit SurveyStudio.
+        var studioWritten = true, studioBuilderDirty = false, studioQuitting = false;
+        window.studioUnwritten = function() { return !studioWritten || studioBuilderDirty; };
+        Shiny.addCustomMessageHandler('surveyframe-written', function(m) {
+          studioWritten = m.written === true;
+        });
+        window.addEventListener('beforeunload', function(e) {
+          if (studioQuitting || !window.studioUnwritten()) return;
+          e.preventDefault();
+          e.returnValue = '';
+        });
+        $(document).on('click', '#studio_quit', function() {
+          Shiny.setInputValue('studio_quit', {unwritten: window.studioUnwritten(), at: Date.now()}, {priority: 'event'});
+        });
+        Shiny.addCustomMessageHandler('surveyframe-stopped', function(m) {
+          studioQuitting = true;
+          document.title = 'SurveyStudio has stopped';
+          document.body.innerHTML = '<main style=\"max-width: 36em; margin: 15vh auto; padding: 0 24px; font-family: system-ui, sans-serif;\">' +
+            '<h1 style=\"font-size: 24px;\">SurveyStudio has stopped</h1>' +
+            '<p>R is no longer serving SurveyStudio. You can close this tab.</p></main>';
+        });
         Shiny.addCustomMessageHandler('surveyframe-design-saved', function(m) {
-          studioDesignPost({type: 'sframe-saved', ok: m.ok, message: m.message});
+          studioDesignPost({type: 'sframe-saved', ok: m.ok, message: m.message, label: m.label || '', created_at: m.created_at || ''});
         });
 
         Shiny.addCustomMessageHandler('surveyframe-switch-tab', function(tab) {
@@ -2261,6 +2288,13 @@ ui <- fluidPage(
               title = "Undo (Ctrl+Z)", `aria-label` = "Undo", disabled = NA, HTML("&#8630;")),
             tags$button(type = "button", id = "design_redo", class = "btn sf-tertiary design-hist",
               title = "Redo (Ctrl+Y)", `aria-label` = "Redo", disabled = NA, HTML("&#8631;")),
+            # Download .sframe writes the file through the browser, the
+            # step that keeps a save made in this session only.
+            uiOutput("design_dl_ui", inline = TRUE),
+            # Quit SurveyStudio stops R. Under webR there is no R process to stop.
+            if (!sframe_in_webr())
+              tags$button(type = "button", id = "studio_quit", class = "btn sf-tertiary",
+                          title = "Stop SurveyStudio", "Quit SurveyStudio"),
             tags$button(type = "button", id = "design_save", class = "btn btn-primary sf-primary",
               title = "Make this survey the questionnaire Studio has open (Ctrl+S)", "Save to Studio"))),
         # The cue to the pre-analysis plan: the
@@ -2658,7 +2692,50 @@ no_responses_next <- function(what) {
                     c("collect", "responses"), primary = "collect")
 }
 
+# The sessions SurveyStudio is serving. When the last one closes, the app
+# stops after a grace period, so a reload reconnects first. Option
+# surveyframe.studio_grace sets the period in seconds.
+STUDIO_SESSIONS <- new.env()
+STUDIO_SESSIONS$n <- 0L
+studio_session_closed <- function() {
+  STUDIO_SESSIONS$n <- max(0L, STUDIO_SESSIONS$n - 1L)
+  if (STUDIO_SESSIONS$n > 0L || sframe_in_webr() || !shiny::isRunning()) return(invisible())
+  if (!requireNamespace("later", quietly = TRUE)) return(invisible())
+  grace <- getOption("surveyframe.studio_grace", 5)
+  later::later(function() {
+    if (STUDIO_SESSIONS$n == 0L && shiny::isRunning()) shiny::stopApp(invisible(NULL))
+  }, delay = grace)
+  invisible()
+}
+
 server <- function(input, output, session) {
+  STUDIO_SESSIONS$n <- STUDIO_SESSIONS$n + 1L
+  session$onSessionEnded(studio_session_closed)
+
+  # Quit SurveyStudio stops R serving the app. With changes in no written
+  # file it asks first.
+  studio_quit <- function() {
+    session$sendCustomMessage("surveyframe-stopped", list())
+    session$onFlushed(function() {
+      if (shiny::isRunning()) shiny::stopApp(invisible(NULL))
+    }, once = TRUE)
+  }
+  observeEvent(input$studio_quit, {
+    if (isTRUE(input$studio_quit$unwritten)) {
+      showModal(modalDialog(
+        title = "Quit SurveyStudio?",
+        tags$p("Some changes are in no file yet. Save to Studio or download the .sframe first to keep them."),
+        footer = tagList(
+          modalButton("Keep working"),
+          actionButton("studio_quit_confirm", "Quit and lose the changes", class = "btn-danger"))))
+    } else {
+      studio_quit()
+    }
+  })
+  observeEvent(input$studio_quit_confirm, {
+    removeModal()
+    studio_quit()
+  })
   rv <- reactiveValues(
     builder = initial_builder,
     instrument = INITIAL_INSTRUMENT,
@@ -2669,8 +2746,74 @@ server <- function(input, output, session) {
     open_verification = if (is.null(INITIAL_INSTRUMENT)) NULL else "r",
     # The instruments from before and after each Drop from scale recorded
     # in this session, keyed by the amendment's new hash, for Put back.
-    drops = list()
+    drops = list(),
+    # A questionnaire locks on its first plan export or responses load, and
+    # a changed locked questionnaire is saved as an amendment. A draft
+    # saves freely. A questionnaire opened with an amendment log or with
+    # responses is locked from the start.
+    locked = length(INITIAL_INSTRUMENT$amendments %||% list()) > 0 ||
+      !is.null(INITIAL_RESPONSES),
+    # The file Save to Studio last wrote for the open questionnaire, the
+    # content hashes that count as written, and whether the last save
+    # stayed in the session.
+    saved_path = NULL,
+    written = sframe_studio_written_hashes(INITIAL_INSTRUMENT),
+    session_only = FALSE
   )
+
+  studio_lock_on_export <- function() {
+    if (!isTRUE(rv$locked)) {
+      rv$locked <- TRUE
+      showNotification(paste(
+        "The pre-analysis plan is exported, so later changes to this",
+        "questionnaire are recorded as amendments."), type = "message", duration = 10)
+    }
+  }
+  studio_locked <- reactive({
+    isTRUE(rv$locked) || !is.null(rv$responses) ||
+      length(rv$instrument$amendments %||% list()) > 0
+  })
+  observe({
+    if (!is.null(rv$responses)) rv$locked <- TRUE
+  })
+  # Whether every change to the open questionnaire is in a written file.
+  studio_written <- reactive({
+    ins <- rv$instrument
+    if (is.null(ins)) return(TRUE)
+    if (isTRUE(rv$session_only)) return(FALSE)
+    h <- tryCatch(sframe_content_hash(ins), error = function(e) "")
+    h %in% rv$written
+  })
+  observe({
+    session$sendCustomMessage("surveyframe-written",
+      list(written = isTRUE(studio_written())))
+  })
+
+  # Writes the open questionnaire to the launch folder and makes the file
+  # as read back the open questionnaire. Returns the message for the
+  # builder and the label for the Design head.
+  studio_write_open <- function(instrument) {
+    out <- sframe_studio_write(instrument, STUDIO_PATH, rv$saved_path,
+                               locked = isolate(studio_locked()))
+    if (!is.null(out$path)) {
+      rv$saved_path <- out$path
+      rv$written <- sframe_studio_written_hashes(out$instrument)
+      rv$session_only <- FALSE
+      list(instrument = out$instrument, ok = TRUE, label = "Saved",
+           message = paste0("Saved to ", out$path, "."))
+    } else {
+      rv$session_only <- TRUE
+      why <- if (identical(out$reason, "webr")) {
+        "This browser has no folder to write to."
+      } else if (identical(out$reason, "folder")) {
+        paste0("The folder ", STUDIO_PATH, " takes no writes.")
+      } else {
+        paste0("The file could not be written: ", out$reason)
+      }
+      list(instrument = out$instrument, ok = TRUE, label = "Saved in this session",
+           message = paste(why, "Saved in this session. Download the .sframe to keep it."))
+    }
+  }
 
   set_builder_state <- function(state) {
     rv$builder <- state
@@ -2721,7 +2864,7 @@ server <- function(input, output, session) {
     )
   })
 
-  draft_result <- reactive({
+  draft_core <- reactive({
     builder_validate_draft(
       meta = builder_meta(),
       choices = rv$builder$choices,
@@ -2738,6 +2881,12 @@ server <- function(input, output, session) {
       study = rv$builder$study,
       origin = rv$builder$origin
     )
+  })
+  draft_result <- reactive({
+    out <- draft_core()
+    # A draft saves freely until it locks, so its changes need no amendment.
+    if (!isTRUE(studio_locked())) out$revision_problem <- NULL
+    out
   })
 
   observe({
@@ -2809,6 +2958,10 @@ server <- function(input, output, session) {
     rv$builder <- builder_empty_state()
     rv$instrument <- NULL
     rv$responses <- NULL
+    rv$locked <- FALSE
+    rv$saved_path <- NULL
+    rv$written <- character(0)
+    rv$session_only <- FALSE
     sync_builder_inputs(rv$builder)
     showNotification("Cleared the loaded questionnaire.", type = "message")
     switch_tab("open")
@@ -3078,6 +3231,10 @@ server <- function(input, output, session) {
       rv$builder <- builder_state_from_instrument(loaded)
       rv$instrument <- loaded
       rv$responses <- NULL
+      rv$locked <- length(loaded$amendments %||% list()) > 0
+      rv$saved_path <- NULL
+      rv$written <- sframe_studio_written_hashes(loaded)
+      rv$session_only <- FALSE
       rv$open_verification <- "file"
       sync_builder_inputs(rv$builder)
       showNotification("Questionnaire loaded. Showing the survey in Design, to try as respondents will.", type = "message")
@@ -3130,17 +3287,25 @@ server <- function(input, output, session) {
       # with a log that does not end at it, until the dialog records it.
       loaded <- suppressWarnings(read_sframe(text = input$builder_sframe),
                                  classes = "sframe_amendment_warning")
-      # An instrument with a history (read from a file, or amended) that
-      # changed goes through the amendment dialog. Studio keeps the
-      # open instrument as the version before.
       before <- rv$instrument
-      tracked <- !is.null(before) &&
-        (!is.null(attr(before, "sframe_origin")) || length(before$amendments) > 0)
-      # A plan change once responses are loaded is a design amendment too,
+      locked <- studio_locked()
+      if (!locked) {
+        # A draft saves freely: the builder's text is no file, so it
+        # carries no load record. The builder writes no created_at, so the
+        # first save stamps it and later saves keep it.
+        attr(loaded, "sframe_origin") <- NULL
+        if (is.null(loaded$meta$created_at)) {
+          loaded$meta$created_at <- before$meta$created_at %||%
+            format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+        }
+      }
+      # A locked questionnaire that changed goes through the amendment
+      # dialog. Studio keeps the open instrument as the version before.
+      tracked <- locked && !is.null(before)
+      # A plan change once responses are loaded is a design amendment,
       # with the blocks it changed in the deviation report.
       plan_report <- if (!is.null(before) && !is.null(rv$responses))
         sframe_studio_plan_change_report(before, loaded)
-      tracked <- tracked || !is.null(plan_report)
       if (tracked && !identical(sframe_content_hash(loaded), sframe_content_hash(before))) {
         amend_dlg$open(before, loaded,
           start_label = if (is.null(plan_report)) "Saved from Design. The open questionnaire is the version before."
@@ -3152,9 +3317,13 @@ server <- function(input, output, session) {
             # Sent back to the builder, so it holds the log and version.
             design_from_builder <<- FALSE
             msg <- studio_apply_amended(new, how)
+            saved <- studio_write_open(rv$instrument)
+            rv$instrument <- saved$instrument
+            rv$builder <- builder_state_from_instrument(saved$instrument)
             rv$open_verification <- "design"
             session$sendCustomMessage("surveyframe-design-saved",
-              list(ok = TRUE, message = msg))
+              list(ok = TRUE, message = paste(msg, saved$message), label = saved$label,
+                   created_at = saved$instrument$meta$created_at))
           },
           on_cancel = function() {
             session$sendCustomMessage("surveyframe-design-saved",
@@ -3162,6 +3331,10 @@ server <- function(input, output, session) {
           })
         return(invisible(NULL))
       }
+      # The questionnaire is written to the launch folder and read back,
+      # and the file as read is the open questionnaire.
+      saved <- studio_write_open(loaded)
+      loaded <- saved$instrument
       design_from_builder <<- TRUE
       rv$builder <- builder_state_from_instrument(loaded)
       cleared <- if (!is.null(rv$responses) && !is.null(rv$instrument))
@@ -3174,7 +3347,8 @@ server <- function(input, output, session) {
       rv$open_verification <- "design"
       sync_builder_inputs(rv$builder)
       session$sendCustomMessage("surveyframe-design-saved",
-        list(ok = TRUE, message = "Saved to Studio as the open questionnaire."))
+        list(ok = TRUE, message = saved$message, label = saved$label,
+             created_at = loaded$meta$created_at))
     }, error = function(e) {
       design_from_builder <<- FALSE
       session$sendCustomMessage("surveyframe-design-saved",
@@ -3189,13 +3363,25 @@ server <- function(input, output, session) {
       tags$div(class = "plan-msg", problem)
     } else if (is.null(ins)) {
       # Short, so the head stays 1 row with Save to Studio at 1280 px.
-      tags$p(class = "hint", "No questionnaire open. Build one here or open a file.")
+      # A draft with content in the builder is not yet saved, which is
+      # different from no questionnaire.
+      if (isTRUE(input$design_has_draft)) {
+        tags$p(class = "hint", "Not yet saved to Studio.")
+      } else {
+        tags$p(class = "hint", "No questionnaire open. Build one here or open a file.")
+      }
     } else {
       warn <- tryCatch(sframe_ahp_limit_notes(ins), error = function(e) character(0))
+      where <- if (isTRUE(rv$session_only)) {
+        "Saved in this session only. Download the .sframe to keep it."
+      } else if (!is.null(rv$saved_path)) {
+        paste0("Saved to ", rv$saved_path, ".")
+      }
       tagList(
         tags$p(class = "hint", paste0(
           "Editing: ", ins$meta$title %||% "Untitled", " (",
           ins$meta$version %||% "", ")")),
+        if (!is.null(where)) tags$p(class = "hint design-saved-path", id = "design_saved_path", where),
         if (length(warn)) tags$div(class = "plan-msg", id = "design_ahp_warning", warn[1]))
     }
   })
@@ -3546,6 +3732,10 @@ server <- function(input, output, session) {
       rv$builder <- builder_state_from_instrument(demo$instrument)
       rv$instrument <- demo$instrument
       rv$responses <- demo$responses
+      rv$locked <- TRUE
+      rv$saved_path <- NULL
+      rv$written <- sframe_studio_written_hashes(demo$instrument)
+      rv$session_only <- FALSE
       sync_builder_inputs(rv$builder)
       showNotification(
         paste0("Sample loaded: ", nrow(demo$responses),
@@ -4819,18 +5009,71 @@ server <- function(input, output, session) {
     )
   }
 
+  # The .sframe text Download .sframe writes, worked out before the button
+  # shows, so the download always holds a file. A draft is written with no
+  # load record. A locked questionnaire with a change that is not recorded
+  # is written only as a new questionnaire, when that box is ticked.
+  sframe_download <- reactive({
+    draft <- draft_result()
+    if (!isTRUE(draft$valid)) {
+      return(list(text = NULL, problem = "Open or build a valid questionnaire before downloading the .sframe file."))
+    }
+    ins <- sframe_studio_writable(draft$instrument, studio_locked())
+    as_new <- !is.null(draft$revision_problem) && isTRUE(input$export_as_new)
+    if (!is.null(draft$revision_problem) && !as_new) {
+      return(list(text = NULL, problem = draft$revision_problem, instrument = ins))
+    }
+    if (as_new) {
+      ins$amendments <- list()
+      attr(ins, "sframe_origin") <- NULL
+    }
+    tmp <- tempfile(fileext = ".sframe")
+    on.exit(unlink(tmp), add = TRUE)
+    tryCatch({
+      suppressMessages(write_sframe(ins, tmp, overwrite = TRUE))
+      list(text = readLines(tmp, warn = FALSE, encoding = "UTF-8"), problem = NULL,
+           instrument = ins, name = sframe_studio_sframe_filename(ins))
+    }, error = function(e) list(text = NULL, problem = conditionMessage(e), instrument = ins))
+  })
+  studio_sframe_download_handler <- function() {
+    downloadHandler(
+      filename = function() sframe_download()$name %||% "survey.sframe",
+      content = function(file) {
+        out <- sframe_download()
+        if (is.null(out$text)) {
+          showNotification(out$problem %||% "The .sframe could not be written.", type = "error")
+          writeLines(character(0), file)
+          return(invisible(NULL))
+        }
+        writeLines(out$text, file, useBytes = TRUE)
+        # The downloaded file holds the open questionnaire, so its changes
+        # are written.
+        rv$written <- unique(c(rv$written, sframe_studio_written_hashes(rv$instrument)))
+        rv$session_only <- FALSE
+      },
+      contentType = "application/json"
+    )
+  }
+
   output$export_sframe_ui <- renderUI({
+    dl <- sframe_download()
     if (isTRUE(draft_result()$valid) && !is.null(draft_result()$revision_problem)) {
       # An edited file needs its change disclosed on the Amendments screen, or
       # an explicit decision to save it as a new instrument.
       tagList(
         tags$p(class = "hint", draft_result()$revision_problem),
         checkboxInput("export_as_new",
-          "Save as a new questionnaire, without the previous amendment log", value = FALSE),
-        downloadButton("download_sframe_btn", "Download .sframe", class = "btn-outline sf-secondary")
+          "Save as a new questionnaire, without the previous amendment log",
+          value = isTRUE(isolate(input$export_as_new))),
+        if (!is.null(dl$text))
+          downloadButton("download_sframe_btn", "Download .sframe", class = "btn-outline sf-secondary")
+        else
+          export_disabled_btn("Download .sframe", "Tick the box above to download it as a new questionnaire.")
       )
-    } else if (isTRUE(draft_result()$valid)) {
+    } else if (!is.null(dl$text)) {
       downloadButton("download_sframe_btn", "Download .sframe", class = "btn-outline sf-secondary")
+    } else if (isTRUE(draft_result()$valid)) {
+      export_disabled_btn("Download .sframe", dl$problem)
     } else {
       export_disabled_btn(
         "Download .sframe",
@@ -4861,30 +5104,14 @@ server <- function(input, output, session) {
     }
   })
 
-  output$download_sframe_btn <- downloadHandler(
-    filename = function() {
-      title <- draft_result()$instrument$meta$title %||% "survey"
-      paste0(gsub("[^a-zA-Z0-9]", "_", title), ".sframe")
-    },
-    content = function(file) {
-      draft <- draft_result()
-      if (!draft$valid) {
-        stop("Draft validation must pass before exporting a .sframe file.")
-      }
-      tmp <- tempfile(fileext = ".sframe")
-      instrument <- draft$instrument
-      as_new <- !is.null(draft$revision_problem) && isTRUE(input$export_as_new)
-      if (!is.null(draft$revision_problem) && !as_new) {
-        stop(draft$revision_problem)
-      }
-      if (as_new) {
-        instrument$amendments <- list()
-        attr(instrument, "sframe_origin") <- NULL
-      }
-      write_sframe(instrument, tmp, overwrite = TRUE, new_instrument = as_new)
-      file.copy(tmp, file, overwrite = TRUE)
-    }
-  )
+  output$design_dl_ui <- renderUI({
+    if (is.null(sframe_download()$text)) return(NULL)
+    downloadButton("design_sframe_dl", "Download .sframe", class = "btn sf-secondary",
+                   title = "Download the questionnaire as a .sframe file")
+  })
+  output$download_sframe_btn <- studio_sframe_download_handler()
+  output$design_sframe_dl <- studio_sframe_download_handler()
+  outputOptions(output, "design_sframe_dl", suspendWhenHidden = FALSE)
 
   output$export_source_ui <- renderUI({
     if (!is.null(rv$instrument)) {
@@ -5254,8 +5481,12 @@ server <- function(input, output, session) {
       )
     },
     content = function(file) {
+      plan_only <- is.null(rv$responses)
       tryCatch({
         studio_excl(do.call(render_report, c(studio_report_args(), list(format = input$rpt_format %||% "html", output_file = file))))
+        # The first plan export locks the questionnaire: later changes
+        # are recorded as amendments.
+        if (plan_only) studio_lock_on_export()
       }, error = function(e) {
         showNotification(paste("Report error:", conditionMessage(e)), type = "error")
       })
@@ -5286,6 +5517,7 @@ server <- function(input, output, session) {
         args <- studio_report_args()
         args$data <- NULL
         studio_excl(do.call(render_report, c(args, list(format = input$rpt_format %||% "html", output_file = file))))
+        studio_lock_on_export()
       }, error = function(e) {
         showNotification(paste("Plan error:", conditionMessage(e)), type = "error")
       })

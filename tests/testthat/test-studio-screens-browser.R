@@ -21,7 +21,7 @@ test_that("every Studio screen draws its content when opened", {
     library(surveyframe)
     demo <- sframe_demo("likert_scale")
     launch_studio(demo$instrument, responses = demo$responses, screen = "open",
-                  port = port, launch.browser = FALSE)
+                  path = tempdir(), port = port, launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)
   url <- paste0("http://127.0.0.1:", port)
@@ -85,7 +85,7 @@ test_that("the launch screen does not override a screen picked before it", {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "likert_scale", screen = "open", port = port,
+    launch_studio(demo = "likert_scale", screen = "open", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)
@@ -145,7 +145,7 @@ test_that("a dashboard filter lowers the filtered-responses tile", {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "input_types", screen = "dashboard", port = port,
+    launch_studio(demo = "input_types", screen = "dashboard", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)

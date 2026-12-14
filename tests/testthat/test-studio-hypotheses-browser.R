@@ -32,7 +32,7 @@ d12_with_studio <- function(ins, code) {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port, ins) {
     library(surveyframe)
-    launch_studio(ins, screen = "analysis", port = port, launch.browser = FALSE)
+    launch_studio(ins, screen = "analysis", path = tempdir(), port = port, launch.browser = FALSE)
   }, args = list(port, ins), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)
   url <- paste0("http://127.0.0.1:", port)

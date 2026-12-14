@@ -23,7 +23,7 @@ test_that("the Open Questionnaire screen says where the instrument came from", {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "likert_scale", screen = "open", port = port,
+    launch_studio(demo = "likert_scale", screen = "open", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)

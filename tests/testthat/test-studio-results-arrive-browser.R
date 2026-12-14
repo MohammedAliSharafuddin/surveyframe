@@ -19,7 +19,7 @@ test_that("the Report screen shows results as they arrive", {
   proc <- callr::r_bg(function(port) {
     options(surveyframe.use_quarto = FALSE)
     library(surveyframe)
-    launch_studio(demo = "input_types", screen = "export", port = port,
+    launch_studio(demo = "input_types", screen = "export", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill_tree(), add = TRUE)

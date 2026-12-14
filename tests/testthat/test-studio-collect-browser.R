@@ -24,7 +24,7 @@ test_that("the Collect screen downloads the survey and its collector", {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "likert_scale", screen = "collect", port = port,
+    launch_studio(demo = "likert_scale", screen = "collect", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)

@@ -66,7 +66,7 @@ test_that("with no instrument every later screen names Design and Open Questionn
   # The child loads the build under test with library(), never load_all().
   s <- next_stage_session(function(port) {
     library(surveyframe)
-    launch_studio(port = port, launch.browser = FALSE)
+    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
@@ -86,7 +86,7 @@ test_that("with no responses the screens that need them name Collect and Respons
   s <- next_stage_session(function(port) {
     library(surveyframe)
     launch_studio(sframe_demo("likert_scale")$instrument, screen = "open",
-                  port = port, launch.browser = FALSE)
+                  path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)

@@ -15,7 +15,8 @@ launch_studio(
   port = NULL,
   host = "127.0.0.1",
   launch.browser = interactive(),
-  demo = NULL
+  demo = NULL,
+  path = getwd()
 )
 }
 \arguments{
@@ -55,6 +56,14 @@ Defaults to \code{interactive()}.}
 opens with that demo's instrument and responses loaded, in place of
 \code{instrument} and \code{responses}, which must be left out.
 \code{"input_types"} uses every input type Studio supports.}
+
+\item{path}{The folder Save to Studio writes the questionnaire to, as
+\verb{<title>.sframe}. Defaults to the working directory when SurveyStudio
+starts. A save replaces the file it wrote earlier in the same session
+for the same questionnaire. Any other file of that name keeps its
+content, and the save takes the next numbered name, such as
+\verb{<title> (2).sframe}. When the folder takes no writes, or under webR,
+the save stays in the session and Download .sframe writes the file.}
 }
 \value{
 Called for its side effect of running the app. When the app
@@ -69,8 +78,9 @@ them, check reliability and validity and run the plan), Report and Record (its
 references and amendments).
 }
 \details{
-The Design screen holds the SurveyBuilder, and a save there becomes the
-instrument Studio has open. \code{\link[=launch_builder]{launch_builder()}} opens the builder on its own.
+The Design screen holds the SurveyBuilder. Save to Studio makes the survey
+the questionnaire Studio has open and writes it to \code{path} as
+\verb{<title>.sframe}. \code{\link[=launch_builder]{launch_builder()}} opens the builder on its own.
 }
 \examples{
 \dontrun{

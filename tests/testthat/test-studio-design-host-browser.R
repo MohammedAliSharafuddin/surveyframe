@@ -23,7 +23,7 @@ test_that("inside Studio the builder is a Design screen, not a second app", {
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "likert_scale", screen = "design", port = port,
+    launch_studio(demo = "likert_scale", screen = "design", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)

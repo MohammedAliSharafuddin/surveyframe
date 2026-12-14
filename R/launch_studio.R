@@ -37,8 +37,9 @@ sframe_studio_screen <- function(screen) {
 #' them, check reliability and validity and run the plan), Report and Record (its
 #' references and amendments).
 #'
-#' The Design screen holds the SurveyBuilder, and a save there becomes the
-#' instrument Studio has open. [launch_builder()] opens the builder on its own.
+#' The Design screen holds the SurveyBuilder. Save to Studio makes the survey
+#' the questionnaire Studio has open and writes it to `path` as
+#' `<title>.sframe`. [launch_builder()] opens the builder on its own.
 #'
 #' @param instrument An `sframe` object or NULL.
 #' @param responses A data.frame, tibble, CSV file path or NULL.
@@ -66,6 +67,13 @@ sframe_studio_screen <- function(screen) {
 #'   opens with that demo's instrument and responses loaded, in place of
 #'   `instrument` and `responses`, which must be left out.
 #'   `"input_types"` uses every input type Studio supports.
+#' @param path The folder Save to Studio writes the questionnaire to, as
+#'   `<title>.sframe`. Defaults to the working directory when SurveyStudio
+#'   starts. A save replaces the file it wrote earlier in the same session
+#'   for the same questionnaire. Any other file of that name keeps its
+#'   content, and the save takes the next numbered name, such as
+#'   `<title> (2).sframe`. When the folder takes no writes, or under webR,
+#'   the save stays in the session and Download .sframe writes the file.
 #'
 #' @return Called for its side effect of running the app. When the app
 #'   closes, the value [shiny::runApp()] returns, invisibly.
@@ -102,9 +110,15 @@ launch_studio <- function(
     port = NULL,
     host = "127.0.0.1",
     launch.browser = interactive(),
-    demo = NULL
+    demo = NULL,
+    path = getwd()
 ) {
   sframe_require_shiny("to launch SurveyStudio")
+
+  if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(path)) {
+    rlang::abort("`path` must be the path of 1 folder.", class = "sframe_error")
+  }
+  path <- normalizePath(path, mustWork = FALSE)
 
   screen <- sframe_studio_screen(screen)
 
@@ -152,14 +166,16 @@ launch_studio <- function(
   shiny::shinyOptions(
     surveyframe_instrument = instrument,
     surveyframe_responses = responses,
-    surveyframe_initial_screen = screen
+    surveyframe_initial_screen = screen,
+    surveyframe_path = path
   )
 
   on.exit(
     shiny::shinyOptions(
       surveyframe_instrument = NULL,
       surveyframe_responses = NULL,
-      surveyframe_initial_screen = NULL
+      surveyframe_initial_screen = NULL,
+      surveyframe_path = NULL
     ),
     add = TRUE
   )

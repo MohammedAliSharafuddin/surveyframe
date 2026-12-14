@@ -21,10 +21,10 @@ ui1_studio <- function(demo = "factor_structure", screen = "open",
       library(surveyframe)
       if (startsWith(demo, "instrument:")) {
         launch_studio(sframe_demo(sub("^instrument:", "", demo))$instrument,
-                      screen = screen, port = port, launch.browser = FALSE)
+                      screen = screen, path = tempdir(), port = port, launch.browser = FALSE)
       } else {
         launch_studio(demo = if (identical(demo, "none")) NULL else demo,
-                      screen = screen, port = port,
+                      screen = screen, path = tempdir(), port = port,
                       launch.browser = FALSE)
       }
     }, args = list(demo, screen, port), libpath = libpath)

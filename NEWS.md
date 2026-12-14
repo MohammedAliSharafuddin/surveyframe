@@ -11,6 +11,39 @@
   when its card is opened or scrolled into view, with a Show chart button
   in its place until then. The HTML and document reports still include
   every chart.
+* Save to Studio now writes the questionnaire to disk. In 0.4.3 it handed
+  the survey to the running SurveyStudio only, so closing
+  SurveyStudio lost a survey built in Design. The save writes
+  `<title>.sframe` into the folder given by the new `path` argument of
+  `launch_studio()`, which defaults to the working directory, reads the
+  file back and shows its full path on the Design screen. A save replaces
+  the file it wrote earlier in the same session, and a file of the same name
+  from elsewhere keeps its content while the save takes
+  the name `<title> (2).sframe`. Under webR, or when the folder takes no
+  writes, the Design screen reads "Saved in this session" and its Download
+  .sframe button writes the file.
+* A questionnaire built from a blank start in Design saves again. In 0.4.3
+  the second save failed, because the builder leaves the creation time empty and
+  SurveyStudio stamped a new one on every rebuild, so the content moved away
+  from the hash it was read with. SurveyStudio now stamps the creation time
+  once, on the first save.
+* A draft saves freely until its plan is exported or responses are loaded.
+  Before that point, Save to Studio writes each change directly to the
+  file. The first Export pre-analysis plan or the first load of responses
+  locks the questionnaire, and each later change goes through the
+  amendment dialog as in 0.4.3. A file opened with an amendment log, or
+  opened together with responses, is locked from the start.
+* Download .sframe names the file after the questionnaire's title, as in
+  `Visit study.sframe`, and replaces only the characters that file systems
+  refuse. In 0.4.3 an unrecorded change made the download fail, and Chrome
+  saved an error page as `download_sframe_btn.html`. The button now shows
+  only when the file can be written, and the Design screen has the same
+  button beside Save to Studio.
+* SurveyStudio asks before the page closes or reloads while changes are
+  still unwritten. The Design screen has a Quit SurveyStudio button, which
+  stops R serving the app, and SurveyStudio also stops 5 seconds after its
+  last browser tab closes. Option `surveyframe.studio_grace` sets that
+  period in seconds.
 
 # surveyframe 0.4.3
 

@@ -22,7 +22,7 @@ test_that("the Export screen offers the report options and stays short", {
   proc <- callr::r_bg(function(port) {
     options(surveyframe.use_quarto = FALSE)
     library(surveyframe)
-    launch_studio(demo = "input_types", screen = "export", port = port,
+    launch_studio(demo = "input_types", screen = "export", path = tempdir(), port = port,
                   launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)

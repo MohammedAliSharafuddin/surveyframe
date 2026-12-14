@@ -83,7 +83,7 @@ test_that("the Design screen opens the instrument and a save becomes the open in
   # The child loads the build under test with library(), never load_all().
   s <- studio_design_session(function(port) {
     library(surveyframe)
-    launch_studio(demo = "likert_scale", screen = "design", port = port,
+    launch_studio(demo = "likert_scale", screen = "design", path = tempdir(), port = port,
                   launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
@@ -133,7 +133,7 @@ test_that("Studio opens on Design when it has no instrument", {
   skip_without_studio_browser()
   s <- studio_design_session(function(port) {
     library(surveyframe)
-    launch_studio(port = port, launch.browser = FALSE)
+    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
@@ -153,7 +153,7 @@ test_that("Design shows why it cannot load an instrument with an unrecorded chan
                             reason_text = "Clarified wording.",
                             deviation_report = "Wording only.")
     amended$items[[1]]$label <- "Changed with no amendment"
-    launch_studio(amended, screen = "design", port = port, launch.browser = FALSE)
+    launch_studio(amended, screen = "design", path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)

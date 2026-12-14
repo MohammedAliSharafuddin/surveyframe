@@ -20,7 +20,7 @@ test_that("each Interpret card shows the result, the box and the report's readin
   port <- httpuv::randomPort()
   proc <- callr::r_bg(function(port) {
     library(surveyframe)
-    launch_studio(demo = "first_survey", screen = "export", port = port, launch.browser = FALSE)
+    launch_studio(demo = "first_survey", screen = "export", path = tempdir(), port = port, launch.browser = FALSE)
   }, args = list(port), libpath = libpath)
   on.exit(proc$kill(), add = TRUE)
   url <- paste0("http://127.0.0.1:", port)
