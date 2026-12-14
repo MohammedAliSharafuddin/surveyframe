@@ -255,7 +255,11 @@ sframe_write_registration <- function(instrument, ans, prof, output_file, format
     blocks[[length(blocks) + 1L]] <- sframe_pb("h3", text = ans$question[i])
     if (nzchar(ans$asks[i])) blocks[[length(blocks) + 1L]] <- sframe_pb("p", text = paste0("Asks: ", ans$asks[i]))
     for (para in strsplit(ans$answer[i], "\n\n", fixed = TRUE)[[1]]) {
-      blocks[[length(blocks) + 1L]] <- sframe_pb("p", text = cite(para))
+      # An entry the registrant picks on the registry's own form is marked,
+      # so it stands apart from the answers the file supplies.
+      chosen <- grepl("Chosen on the form", para, fixed = TRUE)
+      blocks[[length(blocks) + 1L]] <- sframe_pb("p", text = cite(para),
+                                                 class = if (chosen) "sf-chosen")
     }
   }
   used <- unique(c("surveyframe", "r_core", unlist(regmatches(
@@ -275,8 +279,12 @@ sframe_write_registration <- function(instrument, ans, prof, output_file, format
   } else if (format == "html") {
     writeLines(c("<!doctype html>", "<html lang=\"en\"><head><meta charset=\"utf-8\">",
                  sprintf("<title>%s</title>", htmltools_escape(title)),
-                 "<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}code{word-break:break-all}</style>",
-                 "</head><body>", sprintf("<h1>%s</h1>", htmltools_escape(title)),
+                 "<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}code{word-break:break-all}",
+                 "h3 { font-size: 0.95rem; color: #52606d; font-weight: 600; margin: 1.4rem 0 0.2rem; }",
+                 "h3 + p { margin-top: 0; }",
+                 ".sf-chosen { border-left: 3px solid #0e7c7a; padding-left: 0.6rem; font-style: italic; }",
+                 sframe_print_css(title, sframe_short_hash(instrument)), "</style>",
+                 "</head><body>", sprintf("<h1>%s</h1>", htmltools_escape(title)), sframe_print_link,
                  sframe_plan_html(blocks), "</body></html>"), output_file, useBytes = TRUE)
   } else {
     quarto <- sframe_quarto_find()$path

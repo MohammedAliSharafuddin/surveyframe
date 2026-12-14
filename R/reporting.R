@@ -1563,7 +1563,8 @@ sframe_clean_interpretations <- function(interpretations) {
                   class = "sframe_report_progress")
   }
 
-  title <- htmltools_escape(title %||% meta$title %||% "Survey report")
+  plain_title <- title %||% meta$title %||% "Survey report"
+  title <- htmltools_escape(plain_title)
   subtitle <- paste(c(
     if (length(authors)) htmltools_escape(paste(sframe_author_names(authors), collapse = ", ")),
     sprintf("Version %s", htmltools_escape(meta$version %||% "")),
@@ -1655,6 +1656,13 @@ sframe_clean_interpretations <- function(interpretations) {
       sframe_builtin_banner(plan = is.null(data))),
     paste(c(demo_lead, sections), collapse = "\n")
   )
+
+  # The plan prints on A4, with a link to print it shown on screen.
+  if (is.null(data)) {
+    html <- sframe_insert_before(html, "</style>",
+                                 paste0(sframe_print_css(plain_title, sframe_short_hash(instrument)), "\n"))
+    html <- sframe_insert_before(html, "<p class=\"meta\">", paste0(sframe_print_link, "\n"))
+  }
 
   # Every table and figure numbered in reading order.
   writeLines(sframe_apa_number_floats(html), output_path)

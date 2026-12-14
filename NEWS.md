@@ -106,6 +106,17 @@
   answer options follow 1 per line. Section breaks are headings, and a run
   of Likert items that share 1 answer set prints the set once above the
   run.
+- The plan and the registration answers now print on A4 with 20 mm and
+  18 mm margins. Each page carries the questionnaire title, its short hash
+  and the page number in the footer. "The questionnaire" and "Pre-declared
+  analysis plan" each start a new page, a heading stays with the text that
+  follows it, each research question keeps to 1 page where it fits, and a
+  table keeps its caption and header row with its first rows. A "Print or
+  save as PDF" link sits at the top of both documents on screen, because
+  the browser build has no Quarto and its HTML is the copy people print.
+  In the registration answers each registry question prints as a small
+  grey heading, and an entry the registrant picks on the registry's own
+  form is marked with a rule at its left.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

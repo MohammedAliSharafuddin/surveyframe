@@ -45,6 +45,10 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      - name: Install pdftotext for the A4 print test
+        if: matrix.config.browser == 'true'
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true

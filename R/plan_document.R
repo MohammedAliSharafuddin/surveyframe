@@ -166,7 +166,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   }
 
   # 4 The questionnaire
-  add("h2", text = "The questionnaire")
+  add("h2", text = "The questionnaire", new_page = TRUE)
   add("p", text = "The questions in the order respondents see them.")
   choices <- instrument$choices %||% list()
   names(choices) <- vapply(choices, function(cs) cs$id %||% "", character(1))
@@ -243,12 +243,14 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   }
 
   # 6 Pre-declared analyses
-  add("h2", text = "Pre-declared analysis plan")
+  add("h2", text = "Pre-declared analysis plan", new_page = TRUE)
   plan <- instrument$analysis_plan %||% list()
   if (!length(plan)) add("p", text = "The questionnaire plans no analyses yet.")
   for (i in seq_along(plan)) {
     b <- plan[[i]]
     m <- sframe_analysis_method(b)
+    # Each research question kept on 1 printed page where it fits.
+    add("group", open = TRUE)
     add("h3", text = paste0("RQ ", i, ": ",
                             b$research_question %||% paste("Research question", i)))
     d <- sframe_plan_declaration(b)
@@ -292,6 +294,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       add("kv", label = if (length(keys) > 1) "Method references" else "Method reference",
           text = paste0("[", paste0("@", keys, collapse = "; "), "]"))
     }
+    add("group", open = FALSE)
   }
 
   # 6b The preregistration fields the study declares.
@@ -509,6 +512,7 @@ sframe_plan_md <- function(blocks) {
   txt <- function(b) if (isTRUE(b$md)) b$text else sframe_md_escape(b$text)
   unlist(lapply(blocks, function(b) switch(b$type,
     title = character(0),
+    group = character(0),
     h2 = c(paste("##", sframe_md_escape(b$text)), ""),
     h3 = c(paste("###", sframe_md_escape(b$text)), ""),
     p = c(txt(b), ""),
@@ -536,6 +540,49 @@ sframe_md_pipe_table <- function(df) {
     apply(df, 1, function(r) paste0("| ", paste(esc(r), collapse = " | "), " |")))
 }
 
+# The A4 page for the plan and the registration answers. Chrome draws the
+# footer boxes when it prints: the title and the questionnaire's short hash
+# on the left and the page number on the right. The title sits in a CSS
+# string, so a quote, a backslash or a "<" in it is escaped.
+sframe_print_css <- function(title, hash) {
+  s <- gsub("\\", "\\\\", paste(as.character(title), collapse = " "), fixed = TRUE)
+  s <- gsub("\"", "\\\"", s, fixed = TRUE)
+  s <- gsub("<", "\\3c ", s, fixed = TRUE)
+  s <- gsub("[\r\n]+", " ", s)
+  foot <- "font: 8pt system-ui, sans-serif; color: #52606d;"
+  paste(
+    "@page {",
+    "  size: A4;",
+    "  margin: 20mm 18mm;",
+    sprintf("  @bottom-left { content: \"%s \\00b7  %s\"; %s }", s, hash, foot),
+    sprintf("  @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); %s }", foot),
+    "}",
+    "@media print {",
+    "  .sf-print-link { display: none; }",
+    "  .sf-new-page { break-before: page; }",
+    "  .sf-keep { break-inside: avoid; }",
+    "  h1, h2, h3 { break-after: avoid; }",
+    "  caption, thead { break-after: avoid; }",
+    "  tbody tr:first-child { break-before: avoid; }",
+    "  table { display: table; width: 100%; table-layout: auto; overflow-x: visible; }",
+    "  th, td { overflow-wrap: anywhere; }",
+    "  p, li { orphans: 3; widows: 3; }",
+    "}",
+    sep = "\n")
+}
+
+# A link at the top of the page to print it or save it as a PDF, shown on
+# screen only. The browser build has no Quarto, so this HTML is the copy
+# people print.
+sframe_print_link <- "<p class=\"sf-print-link\"><a href=\"#\" onclick=\"window.print(); return false;\">Print or save as PDF</a></p>"
+
+# Text put in before the first match of a fixed string, taken literally.
+sframe_insert_before <- function(x, at, text) {
+  i <- regexpr(at, x, fixed = TRUE)
+  if (i < 0) return(x)
+  paste0(substr(x, 1, i - 1), text, substring(x, i))
+}
+
 sframe_plan_html <- function(blocks) {
   e <- htmltools_escape
   # Lists are escaped 1 entry at a time: htmltools_escape() joins a vector
@@ -548,9 +595,10 @@ sframe_plan_html <- function(blocks) {
   txt <- function(b) if (isTRUE(b$md)) md_html(b$text) else e(b$text)
   paste(unlist(lapply(blocks, function(b) switch(b$type,
     title = character(0),
-    h2 = sprintf("<h2>%s</h2>", e(b$text)),
+    group = if (isTRUE(b$open)) "<div class=\"sf-keep\">" else "</div>",
+    h2 = sprintf("<h2%s>%s</h2>", if (isTRUE(b$new_page)) " class=\"sf-new-page\"" else "", e(b$text)),
     h3 = sprintf("<h3>%s</h3>", e(b$text)),
-    p = sprintf("<p>%s</p>", txt(b)),
+    p = sprintf("<p%s>%s</p>", if (is.null(b$class)) "" else sprintf(" class=\"%s\"", b$class), txt(b)),
     kv = sprintf("<p><strong>%s:</strong> %s</p>", e(b$label), txt(b)),
     list = sprintf("<ul>%s</ul>", paste(sprintf("<li>%s</li>",
                    if (isTRUE(b$md)) md_html(b$items) else each(b$items)), collapse = "")),
