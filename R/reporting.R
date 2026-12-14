@@ -526,6 +526,20 @@ render_report <- function(
     sections          = getOption("surveyframe.report_sections", "standard")
 ) {
   sframe_check_instrument(instrument)
+  # A folder given as the file to write fails late and unclearly in the
+  # writer, so it stops here and shows a file name inside it.
+  for (arg in c("output_file", "output_path")) {
+    target <- get(arg)
+    if (is.character(target) && length(target) == 1L && !is.na(target) &&
+        dir.exists(path.expand(target))) {
+      ext <- if (is.character(format) && length(format) == 1L) format else "html"
+      rlang::abort(
+        paste0("`", arg, "` names a folder, '", target, "'. Name a file inside it, ",
+               "such as render_report(instrument, data, ", arg, " = file.path(\"",
+               target, "\", \"report.", ext, "\"))."),
+        class = "sframe_error")
+    }
+  }
   # Each section left NULL follows the preset: standard, the report a student
   # writes, or full, every section.
   sections <- match.arg(sections, c("standard", "full"))

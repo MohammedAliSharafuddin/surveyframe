@@ -85,6 +85,9 @@
 * The RStudio add-in "Build a new questionnaire" now calls
   `addin_build_questionnaire()`, and `addin_launch_builder()` stays as an
   alias.
+* `render_report()` now stops at once with a clear message when
+  `output_file` names an existing folder. The message shows the same call
+  with a file name inside that folder.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
