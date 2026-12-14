@@ -293,6 +293,10 @@ sframe_quality_results <- function(
     if (!col %in% colnames(data)) next
     responses  <- data[[col]]
     pass       <- responses %in% chk$pass_values
+    # A check item that branching hid from a respondent is not applicable to
+    # them, so it counts as neither a pass nor a fail, as in the missing-data
+    # figures below.
+    not_shown  <- sframe_hidden_cells(data, instrument, col)[, 1]
     shown      <- as.character(chk$label %||% "")[1]
     if (is.na(shown) || !nzchar(trimws(shown))) shown <- unname(item_labels[col])
     if (length(shown) != 1 || is.na(shown) || !nzchar(trimws(shown))) shown <- chk$id
@@ -302,10 +306,11 @@ sframe_quality_results <- function(
       item_id     = col,
       type        = chk$type,
       fail_action = chk$fail_action,
-      n_pass      = sum(pass, na.rm = TRUE),
-      n_fail      = sum(!pass, na.rm = TRUE),
-      pass_rate   = mean(pass, na.rm = TRUE),
-      failed_rows = which(!pass)
+      n_pass      = sum(pass & !not_shown, na.rm = TRUE),
+      n_fail      = sum(!pass & !not_shown, na.rm = TRUE),
+      n_not_shown = sum(not_shown),
+      pass_rate   = if (any(!not_shown)) mean(pass[!not_shown], na.rm = TRUE) else NA_real_,
+      failed_rows = which(!pass & !not_shown)
     )
   }
 
@@ -558,10 +563,11 @@ print.sframe_quality_report <- function(x, ...) {
   if (length(x$attention) > 0) {
     cat("\nAttention checks:\n")
     for (chk in x$attention) {
-      cat(sprintf("  %-20s pass %.0f%%  fail %d\n",
+      cat(sprintf("  %-20s pass %.0f%%  fail %d  not shown %d\n",
                   chk$check_id,
                   chk$pass_rate * 100,
-                  chk$n_fail))
+                  chk$n_fail,
+                  chk$n_not_shown %||% 0L))
     }
   }
   if (isTRUE(x$timing$available)) {

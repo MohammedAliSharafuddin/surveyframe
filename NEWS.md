@@ -88,6 +88,11 @@
 * `render_report()` now stops at once with a clear message when
   `output_file` names an existing folder. The message shows the same call
   with a file name inside that folder.
+* An attention check on an item that branching hides from some
+  respondents now counts only the respondents who saw it. Those who did
+  not see it are reported as not shown in `sframe_quality_results()`,
+  the report and the Quality screen, and the pass rate is taken over the
+  respondents who saw the item.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

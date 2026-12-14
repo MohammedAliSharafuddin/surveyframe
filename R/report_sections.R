@@ -597,10 +597,11 @@ sframe_report_section_code <- list(
         attn_df <- do.call(rbind, lapply(qr$attention, function(a)
           data.frame(Check = a$label %||% a$check_id, Type = a$type,
                      Pass_rate = sprintf("%.1f%%", a$pass_rate * 100),
-                     Failures = a$n_fail, Action = a$fail_action,
+                     Failures = a$n_fail, Not_shown = a$n_not_shown %||% 0L,
+                     Action = a$fail_action,
                      stringsAsFactors = FALSE)))
         print(apa_kable(attn_df, caption = "Attention check results", raw = TRUE,
-                        align = c("l", "l", "r", "r", "l")))
+                        align = c("l", "l", "r", "r", "r", "l")))
       }
       miss_pct <- mean(qr$missing$respondent_miss > qr$missing$flagged_threshold, na.rm = TRUE) * 100
       cat(sprintf("**Respondent missingness:** %.1f%% exceed the %.0f%% threshold.\n\n",

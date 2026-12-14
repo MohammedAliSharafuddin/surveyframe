@@ -4419,11 +4419,12 @@ server <- function(input, output, session) {
             tags$td(chk$type),
             tags$td(chk$n_pass %||% NA),
             tags$td(chk$n_fail),
+            tags$td(chk$n_not_shown %||% 0L),
             tags$td(pct(chk$pass_rate))
           )
         })
         table_card("Attention checks",
-          headers = c("Check", "Type", "n pass", "n fail", "Pass rate"),
+          headers = c("Check", "Type", "n pass", "n fail", "n not shown", "Pass rate"),
           rows = rows,
           empty_label = "No checks.")
       },

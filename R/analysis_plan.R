@@ -2426,7 +2426,8 @@ sframe_quality_checks_table <- function(qr) {
   for (a in qr$attention %||% list()) {
     rows[[length(rows) + 1]] <- data.frame(
       Check = a$label %||% a$check_id %||% "", Type = "Attention check",
-      Result = sprintf("%.1f%% pass (%d fail)", (a$pass_rate %||% NA_real_) * 100, a$n_fail %||% NA_integer_),
+      Result = paste0(sprintf("%.1f%% pass (%d fail)", (a$pass_rate %||% NA_real_) * 100, a$n_fail %||% NA_integer_),
+                      if (isTRUE((a$n_not_shown %||% 0L) > 0L)) sprintf(", %d not shown", a$n_not_shown) else ""),
       stringsAsFactors = FALSE
     )
   }
