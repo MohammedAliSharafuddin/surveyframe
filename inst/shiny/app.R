@@ -22,6 +22,7 @@ fileInput <- shiny::fileInput
 numericInput <- shiny::numericInput
 observe <- shiny::observe
 observeEvent <- shiny::observeEvent
+invalidateLater <- shiny::invalidateLater
 radioButtons <- shiny::radioButtons
 reactive <- shiny::reactive
 reactiveValues <- shiny::reactiveValues
