@@ -234,6 +234,7 @@ studio-accessibility-browser
 studio-amend-browser
 studio-builder-fixes-browser
 studio-collect-browser
+studio-collect-steps
 studio-decision-roles
 studio-design-browser
 studio-design-host-browser

@@ -57,7 +57,10 @@ test_that("the Collect screen downloads the survey and its collector", {
 
   endpoint <- "https://script.google.com/macros/s/TESTDEPLOYMENT/exec"
   sheet <- "https://docs.google.com/spreadsheets/d/TESTSHEET"
+  expect_identical(js("$('#screen-collect .sf-stepper > li').length"), 6L)
   js(paste0("$('#collect_endpoint').val('", endpoint, "').trigger('change'); true"))
+  # The survey link to share shows once the web app address is in.
+  expect_true(wait("$('#collect_survey_link').is(':visible')"))
   js(paste0("$('#collect_sheet_url').val('", sheet, "').trigger('change'); true"))
   Sys.sleep(1.5)
 

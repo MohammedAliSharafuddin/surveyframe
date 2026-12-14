@@ -1226,6 +1226,22 @@ studio_result_tables <- function(result, label) {
 
 # A table with its caption above and its note below, the note opening with
 # an italic "Note." as both report engines print it.
+# A numbered step on the Collect screen. The number shows in a round badge,
+# and any fields or buttons the step needs sit under its text.
+studio_collect_step <- function(n, text, ...) {
+  tags$li(class = "sf-step",
+    tags$span(class = "sf-step-n", `aria-hidden` = "true", as.character(n)),
+    tags$div(class = "sf-step-body", tags$p(text), ...))
+}
+
+# A Copy button. It copies the value of a text field, or the text of the
+# file a download link serves.
+studio_copy_button <- function(label, input = NULL, href = NULL) {
+  tags$button(type = "button", class = "btn sf-tertiary sf-copy",
+              `data-copy-input` = input, `data-copy-href` = href,
+              title = label, `aria-label` = label, "Copy")
+}
+
 studio_table_block <- function(table, caption = NULL, note = NULL) {
   has <- function(x) length(x) && !is.na(x[1]) && nzchar(x[1])
   tags$div(class = "sf-table-block",
@@ -1561,6 +1577,19 @@ ui <- fluidPage(
       /* Code, such as a citation key, in the ink colour on a light ground,
          not Bootstrap's pink. */
       .studio-main code { color: var(--sf-ink); background: var(--sf-canvas); border: 1px solid var(--sf-border); }
+      .sf-stepper { list-style: none; margin: 12px 0 0; padding: 0; }
+      .sf-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0;
+        border-top: 1px solid var(--sf-border); }
+      .sf-step:first-child { border-top: 0; }
+      .sf-step-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex;
+        align-items: center; justify-content: center; font-weight: 600;
+        background: var(--sf-primary); color: var(--sf-white); }
+      .sf-step-body { flex: 1; min-width: 0; }
+      .sf-step-body > p { margin: 3px 0 8px; }
+      .sf-copy-row { display: flex; gap: 8px; align-items: flex-end; }
+      .sf-copy-row > .form-group { flex: 1; min-width: 0; }
+      .sf-copy-row > .sf-copy { margin-bottom: 15px; }
+      .sf-share-link { margin-top: 12px; }
       .design-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
       .btn.sf-tertiary.design-hist { min-width: 36px; min-height: 36px; justify-content: center; font-size: 18px; text-decoration: none; color: var(--sf-text-2); }
       .btn.sf-tertiary.design-hist:hover:not(:disabled) { background: var(--sf-canvas); color: var(--sf-ink); }
@@ -2488,6 +2517,34 @@ ui <- fluidPage(
         // string baked in at render time) so the interpretation textarea's
         // current value is included even though it was typed after the
         // page loaded.
+        // Copy buttons on Collect: a field's value, or the text of the file
+        // that a download link serves.
+        $(document).on('click', '.sf-copy', function() {
+          var btn = this, label = btn.textContent;
+          var done = function() {
+            btn.textContent = 'Copied';
+            setTimeout(function() { btn.textContent = label; }, 1400);
+          };
+          var field = btn.getAttribute('data-copy-input');
+          if (field) {
+            var el = document.getElementById(field);
+            var value = el ? (el.value || '').trim() : '';
+            if (value && navigator.clipboard) navigator.clipboard.writeText(value).then(done);
+            return;
+          }
+          var link = document.getElementById(btn.getAttribute('data-copy-href') || '');
+          var href = link ? link.getAttribute('href') : '';
+          if (!href || href === '#' || !navigator.clipboard) return;
+          var text = fetch(href).then(function(r) { return r.text(); });
+          if (window.ClipboardItem && navigator.clipboard.write) {
+            var blob = text.then(function(t) { return new Blob([t], {type: 'text/plain'}); });
+            navigator.clipboard.write([new ClipboardItem({'text/plain': blob})]).then(done, function() {
+              text.then(function(t) { return navigator.clipboard.writeText(t); }).then(done);
+            });
+          } else {
+            text.then(function(t) { return navigator.clipboard.writeText(t); }).then(done);
+          }
+        });
         window.studioCopyResultBlock = function(btn) {
           var block = btn.closest('.result-canvas-block');
           if (!block) return;
@@ -2663,32 +2720,60 @@ ui <- fluidPage(
             "Responses go to a Google Sheet you own, through an Apps Script collector bound to it. Keep the sheet private. The collector writes with your access, so the sheet needs no sharing."),
           tags$p(class = "hint", id = "collect-text-limit",
             "A Google Sheets cell holds at most 50,000 characters, so the survey caps each open answer at 50,000. A longer paste is cut in the form, where the respondent sees it, not later in the Sheet."),
-          textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
-                    placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
-          downloadButton("collect_gs_dl", "Download Apps Script (.gs)", class = "btn-outline sf-secondary"),
-          tags$ol(
-            tags$li("Create a Google Sheet, paste its URL above, and download the Apps Script."),
-            tags$li("In the sheet, open Extensions, then Apps Script. Paste the whole file, replacing any code there."),
-            tags$li("In the editor, open Services and add the Google Sheets API, with the identifier Sheets."),
-            tags$li("Click Deploy, then New deployment, and pick Web app."),
-            tags$li("Set Who has access to Anyone. This lets the survey submit to the web app. It gives no one access to the sheet."),
-            tags$li("Copy the Web app URL into step 2.")
+          # The 6 steps of the sheet route, numbered, with the 3 things the
+          # user carries between Studio and Google each on a Copy button.
+          tags$ol(class = "sf-stepper",
+            studio_collect_step(1,
+              "Create a Google Sheet, paste its address here, and download the Apps Script.",
+              tags$div(class = "sf-copy-row",
+                textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
+                          placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
+                studio_copy_button("Copy the sheet address", input = "collect_sheet_url")),
+              downloadButton("collect_gs_dl", "Download Apps Script (.gs)", class = "btn-outline sf-secondary")),
+            studio_collect_step(2,
+              "In the sheet, open Extensions, then Apps Script. Paste the whole file, replacing any code there.",
+              studio_copy_button("Copy the Apps Script", href = "collect_gs_dl")),
+            studio_collect_step(3,
+              "In the editor, open Services and add the Google Sheets API, with the identifier Sheets."),
+            studio_collect_step(4,
+              "Click Deploy, then New deployment, and pick Web app."),
+            studio_collect_step(5,
+              "Set Who has access to Anyone. This lets the survey submit to the web app. It gives no one access to the sheet."),
+            studio_collect_step(6,
+              "Copy the Web app URL and paste it here.",
+              tags$div(class = "sf-copy-row",
+                textInput("collect_endpoint", "Web app address that receives the responses", width = "100%",
+                          placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
+                studio_copy_button("Copy the web app address", input = "collect_endpoint")))
           )
         ),
         tags$div(class = "card",
           tags$div(class = "card-title", "2. The survey file"),
           tags$p(class = "hint",
-            "One HTML file holds the whole survey. Put it on any web host, such as GitHub Pages or Netlify, or send the file itself. With a collector URL, each response goes to your sheet. Without one, the survey runs but stores nothing."),
-          textInput("collect_endpoint", "Web app address that receives the responses", width = "100%",
-                    placeholder = "https://script.google.com/macros/s/.../exec"),
-          downloadButton("collect_survey_dl", "Download survey (.html)", class = "btn-primary sf-primary")
+            "One HTML file holds the whole survey. Put it on any web host, such as GitHub Pages or Netlify, or send the file itself. With a web app address from step 6, each response goes to your sheet. Without one, the survey runs but stores nothing."),
+          downloadButton("collect_survey_dl", "Download survey (.html)", class = "btn-primary sf-primary"),
+          # The web app address receives responses. Respondents open the
+          # page where the survey file is hosted, so that address is the
+          # link to share, shown once the web app address is in.
+          shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== ''",
+            tags$div(class = "sf-share-link",
+              tags$p(class = "hint",
+                "The web app address receives the responses. Respondents open the page where you put the survey file, so paste that page's address here and share it."),
+              tags$div(class = "sf-copy-row",
+                textInput("collect_survey_link", "Survey link to share", width = "100%",
+                          placeholder = "https://YOUR_HOST/survey.html"),
+                studio_copy_button("Copy the survey link", input = "collect_survey_link"))))
         ),
         tags$div(class = "card",
           tags$div(class = "card-title", "3. Read the responses"),
-          tags$p(class = "hint",
-            "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from step 1."),
+          if (sframe_in_webr())
+            tags$p(class = "hint",
+              "As responses arrive, download the sheet as a CSV file and load it on the Responses screen.")
+          else
+            tags$p(class = "hint",
+              "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from step 1."),
           tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
-                 "Read from Google Sheet")
+                 if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet")
         )
       ),
 
@@ -2697,22 +2782,28 @@ ui <- fluidPage(
         uiOutput("responses_gate"),
         # The planned workflow first (item 12f): the Google Sheet the survey
         # submits to, then a CSV file, then help for files from other tools.
-        tags$div(class = "card",
-          tags$div(class = "card-title", "Read responses from a deployed Google Sheet"),
-          tags$p(class = "hint",
-            "If the survey was deployed with the surveyframe Google Sheets collector, read the live responses straight from the sheet. This needs the googlesheets4 package and access to the sheet."),
-          uiOutput("sheet_pkg_note"),
-          textInput("sheet_url", "Google Sheet ID or URL",
-                    placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
-          fluidRow(
-            column(4, textInput("sheet_tab", "Sheet tab", value = "Responses")),
-            column(4, textInput("sheet_id_col", "Column holding each response's ID", value = "respondent_id")),
-            column(4, textInput("sheet_time_col", "Column holding the time of each response", value = "submitted_at"))
+        # In webR there is no googlesheets4, so the CSV file comes first.
+        if (!sframe_in_webr())
+          tags$div(class = "card",
+            tags$div(class = "card-title", "Read responses from a deployed Google Sheet"),
+            tags$p(class = "hint",
+              "If the survey was deployed with the surveyframe Google Sheets collector, read the live responses straight from the sheet. This needs the googlesheets4 package and access to the sheet."),
+            uiOutput("sheet_pkg_note"),
+            textInput("sheet_url", "Google Sheet ID or URL",
+                      placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
+            fluidRow(
+              column(4, textInput("sheet_tab", "Sheet tab", value = "Responses")),
+              column(4, textInput("sheet_id_col", "Column holding each response's ID", value = "respondent_id")),
+              column(4, textInput("sheet_time_col", "Column holding the time of each response", value = "submitted_at"))
+            ),
+            actionButton("load_sheet_btn", "Read from Google Sheet", class = "btn-primary sf-primary")
           ),
-          actionButton("load_sheet_btn", "Read from Google Sheet", class = "btn-primary sf-primary")
-        ),
         tags$div(class = "card",
           tags$div(class = "card-title", "Response data"),
+          # In webR Studio reads no sheet, so the sheet comes in as a CSV file.
+          if (sframe_in_webr())
+            tags$p(class = "hint",
+              "To read a Google Sheet here, open it and choose File, then Download, then Comma-separated values (.csv), and load that file."),
           fileInput("resp_file", NULL,
                     accept = ".csv",
                     buttonLabel = "Browse CSV file",

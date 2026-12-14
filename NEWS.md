@@ -145,6 +145,15 @@
   ANOVA with Tukey or Games-Howell, and a grey box names the mixed-effects
   model for panel waves or nested respondents, which surveyframe does not
   run. Help me choose in SurveyBuilder asks the same questions.
+* The Collect screen in SurveyStudio sets out the Google Sheet route as 6
+  numbered steps. The sheet address, the Apps Script file and the web app
+  address each have a Copy button. Once the web app address is filled in,
+  a field for the survey link to share appears with its own Copy button,
+  since respondents open the page where the survey file is hosted.
+* In SurveyStudio on the web (webR), the Responses screen leaves out the
+  Google Sheet card, which needs the googlesheets4 package. CSV upload
+  comes first there, with a line on downloading the sheet as a CSV file.
+  SurveyStudio on a computer keeps the Google Sheet card.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
