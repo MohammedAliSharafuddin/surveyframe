@@ -33,28 +33,42 @@ test_that("the Report screen shows results as they arrive", {
   skip_if(!up, "Studio did not start")
   b <- sframe_chrome_session(width = 1366, height = 768)
   on.exit(b$close(), add = TRUE)
-  # The page records what it shows every 50 ms from its first moment, so a
-  # line or a card that shows briefly is still seen.
-  b$Page$addScriptToEvaluateOnNewDocument(source = "
-    window.sfSeen = {running: [], firstCardAt: null, pendingAtFirstCard: null, lastAt: null};
-    setInterval(function() {
-      var run = document.querySelector('.sf-plan-running');
-      if (run && run.innerText) window.sfSeen.running.push(run.innerText.trim());
-      var cards = document.querySelectorAll('#export_interpretations_ui .sf-interp-result');
-      var pending = document.querySelectorAll('#export_interpretations_ui [data-sf-pending]');
-      if (cards.length && window.sfSeen.firstCardAt === null) {
-        window.sfSeen.firstCardAt = Date.now();
-        window.sfSeen.pendingAtFirstCard = pending.length;
-      }
-      if (cards.length && !pending.length && window.sfSeen.lastAt === null) window.sfSeen.lastAt = Date.now();
-    }, 50);")
-  b$Page$navigate(url)
+  # The page records what it shows every 50 ms, so a line or a card that
+  # shows briefly is still seen. The recorder is set to run on page load,
+  # is put in again once the page loads and on each wait, and starts once
+  # per page.
+  recorder <- "
+    if (!window.sfSeen) {
+      window.sfSeen = {running: [], firstCardAt: null, pendingAtFirstCard: null, lastAt: null};
+      setInterval(function() {
+        var run = document.querySelector('.sf-plan-running');
+        if (run && run.innerText) window.sfSeen.running.push(run.innerText.trim());
+        var cards = document.querySelectorAll('#export_interpretations_ui .sf-interp-result');
+        var pending = document.querySelectorAll('#export_interpretations_ui [data-sf-pending]');
+        if (cards.length && window.sfSeen.firstCardAt === null) {
+          window.sfSeen.firstCardAt = Date.now();
+          window.sfSeen.pendingAtFirstCard = pending.length;
+        }
+        if (cards.length && !pending.length && window.sfSeen.lastAt === null) window.sfSeen.lastAt = Date.now();
+      }, 50);
+    }
+    true"
   js <- function(code) {
     b$Runtime$evaluate(code, returnByValue = TRUE, awaitPromise = TRUE,
                        timeout_ = 120)$result$value
   }
+  tryCatch(b$Page$addScriptToEvaluateOnNewDocument(source = recorder),
+           error = function(e) NULL)
+  b$Page$navigate(url)
+  for (i in 1:100) {
+    ready <- tryCatch(js("document.readyState"), error = function(e) "")
+    if (identical(ready, "interactive") || identical(ready, "complete")) break
+    Sys.sleep(0.1)
+  }
+  tryCatch(js(recorder), error = function(e) NULL)
   wait <- function(cond) {
     for (i in 1:400) {
+      tryCatch(js(recorder), error = function(e) NULL)
       if (isTRUE(tryCatch(js(cond), error = function(e) FALSE))) return(TRUE)
       Sys.sleep(0.5)
     }
