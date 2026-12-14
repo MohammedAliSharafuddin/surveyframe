@@ -55,7 +55,8 @@ frames.}
 \item{values}{\code{"warn"} (default) or \code{"error"}. What a value the codebook
 does not accept does (see Codebook check): an undeclared code, a value
 outside the limits, a fraction on a whole-number scale, a label typed as
-a code, a repeated respondent id or a time that cannot be read. Under
+a code, a word in a numeric item's column, a repeated respondent id or a
+time that cannot be read. Under
 \code{"warn"} the file loads with 1 warning, the problems are listed in
 \code{attr(responses, "sframe_problems")}, and every analysis treats those
 values as missing and says how many it set aside. Under \code{"error"} the
@@ -103,8 +104,11 @@ answers arrive exactly as written, a literal \code{NA} included. Columns of item
 with numeric responses (numeric, slider and rating items, choice items whose
 codes are all numbers, and ranking, multiple-choice and decision expansion
 columns) are then converted to numbers, with an empty cell or \code{NA} read as
-missing. A column that does not convert cleanly is kept as text, with a
-warning naming the column and up to 3 of the values. In every column, a
+missing. In the column of a numeric, slider or rating item, a value that
+is not a number (\code{"ten"}) is read as missing and listed as a problem with
+its row (see Codebook check). Any other column that does not convert
+cleanly is kept as text, with a warning naming the column and up to 3 of
+the values. In every column, a
 blank answer (an empty cell, or only spaces) is missing, and a factor
 column of a data frame becomes text. The column
 of a single choice item that allows Other, and every \verb{<id>__other_text}
@@ -117,7 +121,8 @@ same responses read the same.
 Every coded value is then checked against the instrument
 (\code{\link[=sframe_response_problems]{sframe_response_problems()}}): a code the choice set does not declare, a
 label typed in place of its code, a fraction on a scale of whole numbers,
-and a value outside a numeric, slider or rating item's limits. A
+a value outside a numeric, slider or rating item's limits, and a value in
+such an item's column that is not a number. A
 respondent id given more than once, a start or submission time that cannot
 be read, and a submission before its start are checked too. The problems
 are returned as a table (column, problem, value, count, rows) in

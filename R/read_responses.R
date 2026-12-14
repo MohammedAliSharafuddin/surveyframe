@@ -37,8 +37,11 @@
 #' with numeric responses (numeric, slider and rating items, choice items whose
 #' codes are all numbers, and ranking, multiple-choice and decision expansion
 #' columns) are then converted to numbers, with an empty cell or `NA` read as
-#' missing. A column that does not convert cleanly is kept as text, with a
-#' warning naming the column and up to 3 of the values. In every column, a
+#' missing. In the column of a numeric, slider or rating item, a value that
+#' is not a number (`"ten"`) is read as missing and listed as a problem with
+#' its row (see Codebook check). Any other column that does not convert
+#' cleanly is kept as text, with a warning naming the column and up to 3 of
+#' the values. In every column, a
 #' blank answer (an empty cell, or only spaces) is missing, and a factor
 #' column of a data frame becomes text. The column
 #' of a single choice item that allows Other, and every `<id>__other_text`
@@ -51,7 +54,8 @@
 #' Every coded value is then checked against the instrument
 #' ([sframe_response_problems()]): a code the choice set does not declare, a
 #' label typed in place of its code, a fraction on a scale of whole numbers,
-#' and a value outside a numeric, slider or rating item's limits. A
+#' a value outside a numeric, slider or rating item's limits, and a value in
+#' such an item's column that is not a number. A
 #' respondent id given more than once, a start or submission time that cannot
 #' be read, and a submission before its start are checked too. The problems
 #' are returned as a table (column, problem, value, count, rows) in
@@ -92,7 +96,8 @@
 #' @param values `"warn"` (default) or `"error"`. What a value the codebook
 #'   does not accept does (see Codebook check): an undeclared code, a value
 #'   outside the limits, a fraction on a whole-number scale, a label typed as
-#'   a code, a repeated respondent id or a time that cannot be read. Under
+#'   a code, a word in a numeric item's column, a repeated respondent id or a
+#'   time that cannot be read. Under
 #'   `"warn"` the file loads with 1 warning, the problems are listed in
 #'   `attr(responses, "sframe_problems")`, and every analysis treats those
 #'   values as missing and says how many it set aside. Under `"error"` the
@@ -390,10 +395,13 @@ read_responses <- function(
   # "online". Text answers keep their spaces.
   trimmed <- sframe_trim_coded_columns(out, instrument)
   out <- sframe_convert_declared_columns(trimmed$data, instrument, response_items, dec)
+  coerced <- attr(out, "sframe_coerced")
+  attr(out, "sframe_coerced") <- NULL
   # Every value against the codebook (sframe_response_problems()). Nothing
   # but spaces is recoded: the analyses treat what is named here as missing.
   problems <- rbind(
     trimmed$problems[, c("column", "problem", "value", "count", "rows")],
+    coerced[, c("column", "problem", "value", "count", "rows")],
     sframe_response_problems(out, instrument,
                              respondent_id = respondent_id %||% "respondent_id",
                              submitted_at = submitted_at %||% "submitted_at")[
@@ -525,6 +533,10 @@ sframe_blank_to_na <- function(x) {
 # warning naming the column and up to 3 of the values.
 sframe_convert_declared_columns <- function(data, instrument, response_items,
                                             dec = ".") {
+  measured <- unlist(lapply(response_items, function(item) {
+    if (as.character(item$type %||% "")[1] %in% c("numeric", "slider", "rating")) item$id
+  }), use.names = FALSE)
+  coerced <- list()
   for (col in colnames(data)) {
     if (is.character(data[[col]]) || is.factor(data[[col]])) {
       data[[col]] <- sframe_blank_to_na(data[[col]])
@@ -545,6 +557,17 @@ sframe_convert_declared_columns <- function(data, instrument, response_items,
     bad <- !is.na(text) & is.na(converted)
     if (!any(bad)) {
       data[[col]] <- converted
+    } else if (col %in% measured && any(!is.na(converted))) {
+      # A numeric, slider or rating item with a stray word ("ten") among its
+      # numbers: the numbers are kept and the word is read as missing,
+      # listed with its rows in the problem table.
+      for (val in unique(x[bad])) {
+        rows <- which(bad & x == val)
+        coerced[[length(coerced) + 1]] <- data.frame(
+          column = col, problem = "not_number", value = val, count = length(rows),
+          rows = sframe_problem_rows(rows), stringsAsFactors = FALSE)
+      }
+      data[[col]] <- converted
     } else {
       shown <- unique(x[bad])
       rlang::warn(paste0(
@@ -558,6 +581,7 @@ sframe_convert_declared_columns <- function(data, instrument, response_items,
         class = "sframe_warning")
     }
   }
+  attr(data, "sframe_coerced") <- sframe_bind_problems(coerced)
   data
 }
 

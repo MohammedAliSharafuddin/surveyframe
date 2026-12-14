@@ -105,6 +105,12 @@
   with no folder now stops and names the argument. Add `dir = "."` or
   `output_dir = "."` to keep writing to the working directory, or use
   `tempdir()` for a temporary folder.
+* `read_responses()` now reads the column of a numeric, slider or rating
+  item as numbers when a word such as "ten" stands among them. The word
+  is read as missing and listed with its row in
+  `attr(responses, "sframe_problems")`, in the codebook warning and on the
+  Quality screen. In 0.4.3 the whole column stayed text. With
+  `values = "error"` the read stops and names the row, column and value.
 
 # surveyframe 0.4.3
 

@@ -15,6 +15,7 @@
   label       = "a label in place of its code",
   fraction    = "not a whole number on a scale of whole numbers",
   limits      = "outside the declared limits",
+  not_number  = "not a number in a numeric item, read as missing",
   spaces      = "leading or trailing spaces, trimmed",
   duplicate   = "a respondent id given more than once",
   time        = "a time that could not be read",
