@@ -169,11 +169,21 @@ sframe_figure_plot <- function(p) {
   p + ggplot2::labs(title = NULL)
 }
 
+# A chart's labels. ggplot2 3.5.2 added get_labs(), which also fills in the
+# labels that come from the aesthetics. Before it, those labels sit in
+# p$labels, so older ggplot2 versions read them from there.
+sframe_plot_labs <- function(p) {
+  get_labs <- if (utils::packageVersion("ggplot2") >= "3.5.2")
+    getExportedValue("ggplot2", "get_labs")
+  labs <- if (is.function(get_labs)) tryCatch(get_labs(p), error = function(e) NULL)
+  labs %||% p$labels %||% list()
+}
+
 # The title a chart carries, or "" (a diagnostic panel's title moves into its
 # figure caption, where the caption alone could not tell the 4 panels apart).
 sframe_plot_title <- function(p) {
   if (!inherits(p, "ggplot") || !requireNamespace("ggplot2", quietly = TRUE)) return("")
-  t <- tryCatch(ggplot2::get_labs(p)$title, error = function(e) NULL) %||% p$labels$title
+  t <- sframe_plot_labs(p)$title %||% p$labels$title
   if (is.null(t) || !is.character(t) || !length(t) || is.na(t[1])) "" else t[1]
 }
 
@@ -197,7 +207,7 @@ sframe_fit_plot <- function(p, width = NULL) {
   chars_for <- function(pt, bold = FALSE) {
     floor(usable * 72 / (pt * if (bold) 0.62 else 0.55))
   }
-  labs <- ggplot2::get_labs(p)
+  labs <- sframe_plot_labs(p)
   size <- c(title = 14, subtitle = 12, caption = 9, x = 12, y = 12)
   new <- list()
   for (nm in intersect(names(size), names(labs))) {
@@ -276,6 +286,9 @@ sframe_fit_plot <- function(p, width = NULL) {
 
 # TRUE where the plot turns off the legend for `aes` with guides(aes = "none").
 sframe_guide_hidden <- function(p, aes) {
+  # ggplot2 3.5.0 keeps the guides in a Guides object. Before it, they sat
+  # in a plain list on the plot.
   g <- tryCatch(p$guides$guides[[aes]], error = function(e) NULL)
+  if (is.null(g) && is.list(p$guides) && !inherits(p$guides, "ggproto")) g <- p$guides[[aes]]
   identical(g, "none") || inherits(g, "GuideNone")
 }

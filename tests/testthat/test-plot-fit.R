@@ -41,7 +41,7 @@ test_that("a long title, subtitle and caption wrap to the export width", {
                          subtitle = paste(long_title, long_title),
                          caption = paste(long_title, long_title))
   p <- sframe_fit_plot(p)
-  labs <- ggplot2::get_labs(p)
+  labs <- sframe_plot_labs(p)
   expect_match(labs$title, "\n", fixed = TRUE)
   expect_match(labs$subtitle, "\n", fixed = TRUE)
   expect_match(labs$caption, "\n", fixed = TRUE)
@@ -57,13 +57,15 @@ test_that("the default builder output already fits at 6.5 by 4 inches", {
               table = data.frame(Value = long_choices, Frequency = c(3, 5, 9, 12, 7)))
   p <- sframe_plot_for_result(res, NULL)
   # No title since 0.4.3: the report's figure caption names the chart.
-  expect_null(ggplot2::get_labs(p)$title)
+  expect_null(sframe_plot_labs(p)$title)
   e <- fit_extents(p)
   expect_lte(e$fixed, e$width)
 })
 
 test_that("a long legend wraps its keys onto rows within the width", {
-  skip_if_not_installed("ggplot2")
+  # The legend measured here is laid out by the guide system of ggplot2
+  # 3.5.0, which differs in older versions.
+  skip_if_not_installed("ggplot2", "3.5.0")
   d <- data.frame(x = rep(1:2, each = 5), y = 1:10,
                   g = factor(rep(long_choices, 2), levels = long_choices))
   p <- ggplot2::ggplot(d, ggplot2::aes(x, y, fill = g)) + ggplot2::geom_col() +
@@ -78,12 +80,12 @@ test_that("fitting honours a narrower or wider figure width and short text is un
   skip_if_not_installed("ggplot2")
   p <- ggplot2::ggplot(data.frame(x = 1, y = 1), ggplot2::aes(x, y)) +
     ggplot2::geom_point() + ggplot2::labs(title = "Short")
-  expect_identical(ggplot2::get_labs(sframe_fit_plot(p))$title, "Short")
+  expect_identical(sframe_plot_labs(sframe_fit_plot(p))$title, "Short")
   q <- p + ggplot2::labs(title = long_title)
-  n_narrow <- lengths(regmatches(ggplot2::get_labs(sframe_fit_plot(q, width = 4))$title,
-                                 gregexpr("\n", ggplot2::get_labs(sframe_fit_plot(q, width = 4))$title)))
-  n_wide <- lengths(regmatches(ggplot2::get_labs(sframe_fit_plot(q, width = 12))$title,
-                               gregexpr("\n", ggplot2::get_labs(sframe_fit_plot(q, width = 12))$title)))
+  n_narrow <- lengths(regmatches(sframe_plot_labs(sframe_fit_plot(q, width = 4))$title,
+                                 gregexpr("\n", sframe_plot_labs(sframe_fit_plot(q, width = 4))$title)))
+  n_wide <- lengths(regmatches(sframe_plot_labs(sframe_fit_plot(q, width = 12))$title,
+                               gregexpr("\n", sframe_plot_labs(sframe_fit_plot(q, width = 12))$title)))
   expect_gt(n_narrow, n_wide)
 })
 
@@ -117,7 +119,7 @@ test_that("the regression diagnostic panels name the outcome and fit at 6.5 by 4
                                      sframe_plot_regression_diagnostics(r))
   expect_length(panels, 4)
   for (p in panels) {
-    sub <- ggplot2::get_labs(p)$subtitle
+    sub <- sframe_plot_labs(p)$subtitle
     expect_match(sub, "Overall satisfaction", fixed = TRUE)
     expect_match(sub, "\n", fixed = TRUE)
     e <- fit_extents(p)
@@ -126,6 +128,6 @@ test_that("the regression diagnostic panels name the outcome and fit at 6.5 by 4
     expect_lte(e$fixed, e$width)
   }
   # The plan's own panels name the outcome by its label in the instrument.
-  sub <- ggplot2::get_labs(r$diagnostic_plots$qq)$subtitle
+  sub <- sframe_plot_labs(r$diagnostic_plots$qq)$subtitle
   expect_match(sub, "^Outcome: .+")
 })

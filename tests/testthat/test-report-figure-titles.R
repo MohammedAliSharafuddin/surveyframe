@@ -11,10 +11,10 @@ test_that("sframe_figure_plot drops the title and keeps the subtitle", {
     ggplot2::geom_point() +
     ggplot2::labs(title = "A title", subtitle = "Dashed line: guideline")
   q <- sframe_figure_plot(p)
-  expect_null(ggplot2::get_labs(q)$title)
-  expect_identical(ggplot2::get_labs(q)$subtitle, "Dashed line: guideline")
+  expect_null(sframe_plot_labs(q)$title)
+  expect_identical(sframe_plot_labs(q)$subtitle, "Dashed line: guideline")
   # the caller's chart keeps its title
-  expect_identical(ggplot2::get_labs(p)$title, "A title")
+  expect_identical(sframe_plot_labs(p)$title, "A title")
   expect_identical(sframe_figure_plot("not a plot"), "not a plot")
 })
 

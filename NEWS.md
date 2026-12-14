@@ -160,6 +160,9 @@
   surveyframe gives where it holds one, such as "# RQ1: Independent t test,
   because normality and n >= 30 are met". The code and its numbers are
   otherwise unchanged.
+* Charts fit to the export width with ggplot2 versions before 3.5.2, which
+  lack `get_labs()`. surveyframe reads the chart labels from the plot there,
+  and a legend hidden with `guides()` stays hidden.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

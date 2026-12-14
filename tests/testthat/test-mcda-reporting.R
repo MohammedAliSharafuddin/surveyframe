@@ -151,8 +151,8 @@ test_that("ranking charts are dot plots of the table's values, with no title", {
   }
   expect_equal(sort(xs(res$vikor$plot)), sort(unname(res$vikor$Q)), tolerance = 1e-9)
   expect_equal(sort(xs(res$topsis$plot)), sort(res$topsis$table[["Closeness coefficient"]]), tolerance = 1e-9)
-  expect_identical(ggplot2::get_labs(res$vikor$plot)$x, "Q (lower is better)")
-  expect_identical(ggplot2::get_labs(res$ahp$plot)$y, "Criterion")
+  expect_identical(sframe_plot_labs(res$vikor$plot)$x, "Q (lower is better)")
+  expect_identical(sframe_plot_labs(res$ahp$plot)$y, "Criterion")
 })
 
 test_that("ELECTRE draws an outranking graph and DEMATEL a map with arrows", {

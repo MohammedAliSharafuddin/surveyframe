@@ -11,7 +11,19 @@
 
 skip_on_cran()
 
-test_that("Every shipped demo result matches what the package computes now", {
+# The shipped results come from R 4.6. Before R 4.6.0, wilcox.test() gives
+# no exact p value when the data hold ties, so the Mann-Whitney and Wilcoxon
+# signed-rank p values and the intervals that rest on them differ there
+# (two_group RQ2 p .008 and .009, small_sample RQ1 p .028 and .031, paired
+# RQ2 pseudomedian -7.50 and -8.50).
+demo_parity_exact_rows <- function(method, quantity) {
+  method %in% c("mann_whitney", "wilcoxon_pair") &
+    grepl("^(apa|p|p_method|pseudomedian|hl_shift|hl_conf_int|conf_int)( |$)", quantity)
+}
+
+# The shipped rows that differ from what the package computes now, among
+# the rows `keep` selects from each demo's method and quantity.
+demo_parity_mismatches <- function(keep) {
   dir <- sframe_demo_dir()
   idx <- sframe_demo_index()
   mismatches <- character(0)
@@ -31,6 +43,10 @@ test_that("Every shipped demo result matches what the package computes now", {
     key <- function(d) paste(d$block, d$quantity, sep = " | ")
     s <- shipped[!shipped$block %in% skip_blocks, ]
     n <- now[!now$block %in% skip_blocks, ]
+    s_method <- if ("method" %in% names(s)) s$method else rep(NA_character_, nrow(s))
+    n_method <- s_method[match(n$block, s$block)]
+    s <- s[keep(s_method, s$quantity), , drop = FALSE]
+    n <- n[keep(n_method, n$quantity), , drop = FALSE]
     diff_keys <- union(setdiff(key(s), key(n)), setdiff(key(n), key(s)))
     both <- intersect(key(s), key(n))
     shipped_value <- s$value[match(both, key(s))]
@@ -67,7 +83,19 @@ test_that("Every shipped demo result matches what the package computes now", {
         s$value[match(k, key(s))], n$value[match(k, key(n))]))
     }
   }
-  expect_identical(mismatches, character(0))
+  mismatches
+}
+
+test_that("Every shipped demo result matches what the package computes now", {
+  exact <- if (getRversion() < "4.6.0") demo_parity_exact_rows else function(m, q) FALSE
+  keep <- function(method, quantity) !exact(method, quantity)
+  expect_identical(demo_parity_mismatches(keep), character(0))
+})
+
+test_that("The shipped Wilcoxon exact p values match on R 4.6.0 and later", {
+  skip_if(getRversion() < "4.6.0",
+          "Before R 4.6.0, wilcox.test() gives no exact p value with ties, and the shipped results come from R 4.6.")
+  expect_identical(demo_parity_mismatches(demo_parity_exact_rows), character(0))
 })
 
 test_that("Demo snapshots omit platform-dependent network coordinates", {
