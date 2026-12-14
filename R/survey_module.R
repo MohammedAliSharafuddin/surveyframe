@@ -22,7 +22,7 @@
 #'   [export_survey()]
 #'
 #' @examples
-#' \dontrun{
+#' if (interactive()) {
 #' library(shiny)
 #' library(surveyframe)
 #'

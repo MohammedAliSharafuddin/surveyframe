@@ -28,7 +28,7 @@ a response collected through the module has the same columns as one
 collected there. \code{\link[=sframe_survey_server]{sframe_survey_server()}} describes what is returned.
 }
 \examples{
-\dontrun{
+if (interactive()) {
 library(shiny)
 library(surveyframe)
 

@@ -42,7 +42,8 @@ endpoint and returns a validated data frame ready for the surveyframe
 analysis pipeline.
 }
 \examples{
-\dontrun{
+if (interactive()) {
+instr <- sframe_demo("two_group")$instrument
 responses <- read_sheet_responses(
   sheet_id   = "your-sheet-id",
   instrument = instr

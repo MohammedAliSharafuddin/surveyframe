@@ -79,6 +79,9 @@
   The chart pages now link to 3 smaller families, item and scale charts,
   model and decision charts, and text charts, so their link lists fit the
   page of the PDF manual.
+* The examples of `launch_studio()`, `sframe_survey_ui()` and
+  `read_sheet_responses()` now run inside `if (interactive())`, so
+  `example()` shows them and an R CMD check parses them.
 
 ## Upgrading from 0.4.3
 * `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`

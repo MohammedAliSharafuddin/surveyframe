@@ -85,7 +85,7 @@ the questionnaire Studio has open and writes it to \code{path} as
 \verb{<title>.sframe}. \code{\link[=launch_builder]{launch_builder()}} opens the builder on its own.
 }
 \examples{
-\dontrun{
+if (interactive()) {
 launch_studio()
 
 # A demo, opened on its Design screen

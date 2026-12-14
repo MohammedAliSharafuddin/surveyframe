@@ -84,7 +84,7 @@ sframe_studio_screen <- function(screen) {
 #'   [read_responses()]
 #'
 #' @examples
-#' \dontrun{
+#' if (interactive()) {
 #' launch_studio()
 #'
 #' # A demo, opened on its Design screen

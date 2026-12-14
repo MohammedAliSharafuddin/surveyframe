@@ -156,7 +156,8 @@ export_google_sheet <- function(instrument, sheet_url, output_dir) {
 #' @seealso [export_google_sheet()], [read_responses()], [sframe_quality_results()]
 #'
 #' @examples
-#' \dontrun{
+#' if (interactive()) {
+#' instr <- sframe_demo("two_group")$instrument
 #' responses <- read_sheet_responses(
 #'   sheet_id   = "your-sheet-id",
 #'   instrument = instr
