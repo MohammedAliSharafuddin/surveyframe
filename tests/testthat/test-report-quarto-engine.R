@@ -24,6 +24,22 @@ test_that("the built-in report carries the Install Quarto banner", {
   expect_lt(regexpr("sf-banner", doc, fixed = TRUE), regexpr("<section>", doc, fixed = TRUE))
 })
 
+test_that("in the browser the built-in report says Quarto cannot run there", {
+  d <- demo_with_data()
+  f <- tempfile(fileext = ".html")
+  op <- options(surveyframe.webr = TRUE)
+  on.exit(options(op), add = TRUE)
+  surveyframe:::.render_report_html(d$instrument, d$data, output_path = f,
+                                    include_analysis = FALSE)
+  doc <- paste(readLines(f, warn = FALSE), collapse = "\n")
+  expect_match(doc, "surveyframe writes in the browser, where Quarto cannot run", fixed = TRUE)
+  expect_match(doc, "render the reproducible source in RStudio or Positron", fixed = TRUE)
+  expect_false(grepl("Install Quarto", doc, fixed = TRUE))
+  plan <- surveyframe:::sframe_builtin_banner(plan = TRUE)
+  expect_match(plan, "in the browser, where Quarto cannot run", fixed = TRUE)
+  expect_false(grepl("Install Quarto", plan, fixed = TRUE))
+})
+
 test_that("the Quarto template carries the sections only the built-in engine had", {
   qmd <- report_template_text()
   expect_match(qmd, "caption = \"Quality summary\"", fixed = TRUE)

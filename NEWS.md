@@ -197,6 +197,12 @@ after these changes.
   so `format = "qmd"` writes into an empty folder and stops on one that
   already holds files, as in 0.4.3.
 
+* A report or plan written in the browser, where Quarto cannot run, now
+  says so at its top and names the way to the full document: render the
+  reproducible source in RStudio or Positron. The Export report note on
+  SurveyStudio's Report screen says the same. Before, both asked the
+  reader to install Quarto, which the browser version cannot use.
+
 ## Charts
 
 * Charts fit to the export width with ggplot2 versions before 3.5.2, which

@@ -15,6 +15,13 @@ sframe_studio_quarto_note <- function(found = sframe_quarto_find(),
     "Install Quarto from quarto.org, or open Studio from RStudio or Positron,",
     "which bring their own copy, for the other reference styles and the",
     "Word, ODT and Quarto source formats.")
+  if (sframe_in_webr()) {
+    return(list(ok = FALSE, text = paste(
+      "In the browser Quarto cannot run, so the built-in engine writes the report,",
+      "with references in APA 7 only. For the other reference styles and the Word",
+      "and ODT formats, use Download source (.zip) under Reproduce and register",
+      "and render report.qmd in RStudio or Positron.")))
+  }
   if (!use_quarto) {
     return(list(ok = FALSE, text = paste0(
       "Quarto is turned off by options(surveyframe.use_quarto = FALSE), so ", builtin)))

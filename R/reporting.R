@@ -1079,6 +1079,15 @@ sframe_scale_sources_html <- function(instrument, scale_ids) {
 # report engine, and the built-in engine writes a short plain results page
 # with no parity promise, so the page says so and where to get Quarto.
 sframe_builtin_banner <- function(plan = FALSE) {
+  # In the browser no Quarto can run, so the banner names the way to the
+  # full document that works from there.
+  if (sframe_in_webr()) {
+    what <- if (isTRUE(plan)) "the plain version of the plan" else "the short results page"
+    full <- if (isTRUE(plan)) "the PDF and Word versions" else "the full formatted report"
+    return(paste0("<div class=\"sf-banner\" role=\"note\">This is ", what,
+                  " surveyframe writes in the browser, where Quarto cannot run. For ", full,
+                  ", render the reproducible source in RStudio or Positron.</div>"))
+  }
   if (isTRUE(plan)) {
     return(paste0("<div class=\"sf-banner\" role=\"note\">This is the plain version of the plan, ",
                   "written without Quarto. ",

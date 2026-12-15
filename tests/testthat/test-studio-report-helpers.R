@@ -29,6 +29,17 @@ test_that("without Quarto the line names the remedy", {
   expect_match(off$text, "options(surveyframe.use_quarto = FALSE)", fixed = TRUE)
 })
 
+test_that("in the browser the line says Quarto cannot run there", {
+  none <- list(path = NA_character_, version = NA_character_, source = NA_character_)
+  op <- options(surveyframe.webr = TRUE)
+  on.exit(options(op), add = TRUE)
+  note <- surveyframe:::sframe_studio_quarto_note(none, use_quarto = TRUE)
+  expect_false(note$ok)
+  expect_match(note$text, "^In the browser Quarto cannot run")
+  expect_match(note$text, "Download source (.zip)", fixed = TRUE)
+  expect_false(grepl("Install Quarto", note$text, fixed = TRUE))
+})
+
 test_that("Studio asks sframe_quarto_find(), never Sys.which()", {
   src <- readLines(system.file("shiny", "app.R", package = "surveyframe"))
   expect_false(any(grepl('Sys.which("quarto")', src, fixed = TRUE)))
