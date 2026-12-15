@@ -1809,8 +1809,8 @@ ui <- fluidPage(
         .screen .screen-title { display: none; }
         .screen-head:has(> .screen-title:only-child) { display: none; }
         #start_open .input-group { display: block; width: 100%; }
-        #start_open .input-group-btn { display: block; width: 100%; }
-        #start_open .input-group-btn .btn { width: 100%; border-radius: 6px; }
+        #start_open .input-group-btn { display: block; width: 100%; overflow: visible; border-radius: 6px !important; }
+        #start_open .input-group-btn .btn { width: 100%; border-radius: 6px !important; }
         #start_open .input-group .form-control { display: none; }
         /* A button stays inside its card, and a long label wraps. */
         .studio-main .card .btn { max-width: 100%; white-space: normal; }

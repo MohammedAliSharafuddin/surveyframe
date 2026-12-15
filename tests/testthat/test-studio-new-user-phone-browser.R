@@ -82,6 +82,9 @@ test_that("a first-time user gets from the start screen to Report on a slow phon
   expect_lt(first_screen, 90)
   expect_true(s$js(paste0("$('#studio_start .start-choice').toArray().every(function(e){",
                           "var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth;})")))
+  # The file button is a whole rounded button, with no corner cut off.
+  expect_false(s$js(paste0("(function(){var c=getComputedStyle($('#start_open .btn')[0]);",
+                           "return c.borderTopRightRadius==='0px'||c.borderBottomRightRadius==='0px';})()")))
   stop_ok("start")
 
   # A demo opens with its responses.
