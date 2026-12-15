@@ -1842,7 +1842,7 @@ ui <- fluidPage(
            of a thumb, and the content scrolls clear of it. */
         .studio-main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
         .screen.active .sf-dock {
-          position: fixed; left: 12px; right: 12px; width: calc(100% - 24px); max-width: none; z-index: 40;
+          position: fixed; left: 12px; right: 12px; width: calc(100% - 24px) !important; max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
           display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
