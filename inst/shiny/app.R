@@ -3125,7 +3125,7 @@ ui <- fluidPage(
               # Word where Quarto can write it, since most readers edit it.
               selected = if (sframe_studio_quarto_note()$ok) "docx" else "html"),
             tags$p(class = "hint",
-              "The survey file and the Google Sheets collector are on the Collect screen.")
+              "The Google Sheets collector is on the Host stage and the survey file on the Collect screen.")
           )),
         studio_report_pane("reproduce", FALSE,
           tags$div(class = "card",

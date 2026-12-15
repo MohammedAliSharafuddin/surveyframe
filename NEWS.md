@@ -99,6 +99,12 @@ after these changes.
   foot of the window, above the bar of stages and in reach of a thumb. A
   table of 5 columns or fewer reads as a stack of cards, each value under
   its column's name, and a wider table scrolls inside its own box.
+* The Google Sheets collector takes a test answer. Sent with the survey's
+  columns, it writes the header while the Sheet holds no responses, files
+  the answer on a Test tab and replies with the columns the header lacks
+  and whether answers are stored literally. A copy of a template Sheet can
+  therefore carry the collector with an empty column list, and a response
+  that reaches such a Sheet before its test is refused with a reason.
 * Host is a stage of its own, between Plan and Collect. It holds the 6
   steps that connect a Google Sheet through its Apps Script collector, and
   Collect keeps the survey file and the link to share. Until a web app

@@ -53,7 +53,7 @@
 #'
 #' ## Collect
 #'
-#' In SurveyStudio, the Collect screen. In SurveyBuilder, Export survey. In
+#' In SurveyStudio, the Host and Collect stages. In SurveyBuilder, Export survey. In
 #' code, [export_survey()] writes a standalone page, optionally saving
 #' answers to a Google Sheet through [export_google_sheet()].
 #' [sframe_survey_ui()] and [sframe_survey_server()] put the survey inside
