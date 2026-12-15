@@ -1829,7 +1829,7 @@ ui <- fluidPage(
         #screen-export .screen-head { flex-direction: column; align-items: stretch; }
         #screen-export .screen-head-actions, #screen-export .screen-head-actions > .shiny-html-output {
           display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
-        #screen-export .screen-head-actions .btn { width: 100%; justify-content: center; margin: 0; }
+        #screen-export .screen-head-actions .btn { width: 100%; max-width: none; align-self: stretch; justify-content: center; margin: 0; }
         /* A short table reads as stacked cards, each cell under its
            column's name. */
         .studio-main table.sf-stack, .studio-main table.sf-stack tbody,
