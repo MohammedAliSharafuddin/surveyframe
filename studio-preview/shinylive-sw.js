@@ -1,4 +1,4 @@
-// Shinylive 0.11.0
+// Shinylive 0.11.1
 // Copyright 2026 Posit, PBC
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -1838,7 +1838,7 @@ function asgiToRes(res, body) {
 // src/shinylive-sw.ts
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
-var version = "v10-sf-0.4.3-20261215131807";
+var version = "v10-sf-0.4.3-20261215142410";
 // surveyframe: files the page loads before this worker starts.
 var sfPrecache = ["./","app.json","manifest.webmanifest","favicon.png","icon-192.png","icon-512.png","./shinylive/load-shinylive-sw.js","./shinylive/style-resets.css","./shinylive/shinylive.css","./shinylive/shinylive.js"];
 self.addEventListener("install", (event) => {
@@ -1919,7 +1919,12 @@ self.addEventListener("fetch", function(event) {
   if (m_appPath) {
     event.respondWith(
       (async () => {
-        let pollCount = 5;
+        // surveyframe: a restarted worker asks the page for the app again.
+        if (!apps[m_appPath[1]]) {
+          const sfPages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+          sfPages.forEach((c) => c.postMessage({ type: "sfRegisterAgain" }));
+        }
+        let pollCount = 60;
         while (!apps[m_appPath[1]]) {
           if (pollCount == 0) {
             return new Response(
