@@ -1838,7 +1838,7 @@ function asgiToRes(res, body) {
 // src/shinylive-sw.ts
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
-var version = "v10-sf-0.4.3-20261215170257";
+var version = "v10-sf-0.4.3-20261215171809";
 // surveyframe: files the page loads before this worker starts.
 var sfPrecache = ["./","app.json","manifest.webmanifest","favicon.png","icon-192.png","icon-512.png","./shinylive/load-shinylive-sw.js","./shinylive/style-resets.css","./shinylive/shinylive.css","./shinylive/shinylive.js"];
 self.addEventListener("install", (event) => {
