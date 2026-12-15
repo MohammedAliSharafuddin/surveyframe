@@ -2281,7 +2281,11 @@ ui <- fluidPage(
           if (!f) return;
           try { f.contentWindow.postMessage({type: 'size', size: size}, location.origin); } catch (e) {}
           if (!$('#screen-design').hasClass('active')) return;
-          var top = f.getBoundingClientRect().top + window.scrollY;
+          // A frame with no box has not been laid out yet, and its top
+          // would read as 0.
+          var fr = f.getBoundingClientRect();
+          if (!fr.width) return;
+          var top = fr.top + window.scrollY;
           var bar = $('#studio_tabbar').is(':visible') ? $('#studio_tabbar').outerHeight() : 0;
           // The space the page keeps under the builder, its card's padding
           // and the main column's, so the page ends at the window's foot.
@@ -2300,6 +2304,21 @@ ui <- fluidPage(
         $(function() {
           studioSizeFrame();
           $('#design_frame').on('load', studioSizeFrame);
+          // The head above the builder grows when its outputs draw, which
+          // can come after Design opens from the start screen, so the
+          // builder is sized again whenever the head or the frame's width
+          // changes. The height it sets does not depend on its own, so a
+          // second pass sets the same value and the loop ends.
+          if (window.ResizeObserver) {
+            var ro = new ResizeObserver(function() {
+              clearTimeout(studioSizeTimer);
+              studioSizeTimer = setTimeout(studioSizeFrame, 50);
+            });
+            ['#studio_headrow', '#screen-design > .screen-head', '#design_frame'].forEach(function(q) {
+              var e = document.querySelector(q);
+              if (e) ro.observe(e);
+            });
+          }
         });
         $(document).on('shiny:connected', function() {
           Shiny.addCustomMessageHandler('studio-title', function(m) {
