@@ -65,10 +65,13 @@ test_that("the sidebar's groups, labels and screens follow the study's order", {
   expect_true(wait("$('#screen-open').hasClass('active')"))
 
   # Headings and entries, top to bottom. A heading has no link to click.
+  # An entry holds an icon before its label, so the text is read with its
+  # runs of space folded.
   shown <- unlist(js(paste0(
     "$('.studio-nav > li').map(function() {",
     "  var a = $(this).children('a');",
-    "  return (a.length ? 'entry:' + a.text() : 'heading:' + $(this).text()).trim();",
+    "  var t = (a.length ? a : $(this)).text().replace(/\\s+/g, ' ').trim();",
+    "  return (a.length ? 'entry:' : 'heading:') + t;",
     "}).get()")))
   expected <- unlist(lapply(studio_sidebar, function(g) {
     c(if (!is.null(g$heading)) paste0("heading:", g$heading),
