@@ -1,6 +1,6 @@
 # preview/studio_screens.R
 #
-# Screenshots of SurveyStudio from the installed build at 7 window sizes:
+# Screenshots of SurveyStudio from the installed build at 3 window sizes:
 # the first screen, then the two_group demo on Dashboard, Design, Quality
 # and Export.
 
@@ -24,13 +24,9 @@ start_app <- function(demo) {
 }
 
 sizes <- list(
-  list(name = "1920x1080", w = 1920, h = 1080, dpr = 1, touch = FALSE),
   list(name = "1366x768", w = 1366, h = 768, dpr = 1, touch = FALSE),
-  list(name = "1280x720-dpr2", w = 1280, h = 720, dpr = 2, touch = FALSE),
-  list(name = "1024x768-touch", w = 1024, h = 768, dpr = 1, touch = TRUE),
-  list(name = "820x1180-touch", w = 820, h = 1180, dpr = 1, touch = TRUE),
-  list(name = "768x1024-touch", w = 768, h = 1024, dpr = 1, touch = TRUE),
-  list(name = "390x844-touch", w = 390, h = 844, dpr = 1, touch = TRUE)
+  list(name = "390x844-touch", w = 390, h = 844, dpr = 1, touch = TRUE),
+  list(name = "360x740-touch", w = 360, h = 740, dpr = 2, touch = TRUE)
 )
 
 shoot <- function(b, file) {
@@ -74,11 +70,11 @@ run <- function(demo, screens) {
 }
 
 run(NULL, "start")
-run("two_group", c("dashboard", "design", "collect", "quality", "analysis", "export"))
+run("two_group", c("design", "plan", "host", "collect", "responses", "quality", "dashboard", "export"))
 
 # The images as base64 text in the log, phone and tablet sizes first.
 files <- list.files(out, pattern = "[.]png$", full.names = TRUE)
-files <- files[order(!grepl("^(390|768|820)", basename(files)))]
+files <- files[order(!grepl("^(360|390)", basename(files)))]
 for (f in files) {
   cat("SHOT-BEGIN", basename(f), "\n")
   b64 <- jsonlite::base64_enc(readBin(f, "raw", file.info(f)$size))
