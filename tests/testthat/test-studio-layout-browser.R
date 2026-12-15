@@ -122,18 +122,23 @@ test_that("the Design head is 1 row at 960 px", {
   expect_lte(max(tops) - min(tops), 8)
 })
 
-test_that("on a laptop window 600 px tall the builder fits below the Design head", {
+test_that("on a laptop window 573 px tall the builder opened from the start screen fits below the Design head", {
   skip_without_layout_browser()
   s <- layout_session(function(port) {
     library(surveyframe)
-    launch_studio(screen = "design", path = tempdir(), port = port, launch.browser = FALSE)
+    launch_studio(path = tempdir(), port = port, launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
-  expect_true(s$wait("$('#screen-design').hasClass('active')"))
-  s$size(1366, 600)
+  # The window is set first and Design opened from the start screen, as a
+  # new user reaches it, since a builder sized while hidden kept a height
+  # taller than the window.
+  s$size(1352, 573)
+  expect_true(s$wait("$('#start_new_btn').is(':visible')", n = 60))
+  s$js("$('#start_new_btn').click(); true")
+  expect_true(s$wait("$('#screen-design').hasClass('active')", n = 30))
   expect_true(s$wait("!!document.getElementById('design_frame').contentWindow.S", n = 60))
-  Sys.sleep(0.6)
+  Sys.sleep(1)
   # The builder ends inside the window, so the page itself does not scroll.
   expect_identical(s$js(paste0(
     "(function(){var f=document.getElementById('design_frame').getBoundingClientRect(),",
