@@ -1,2 +1,2 @@
-0.4.4 (fc2cd8816ad6f4f961c35a96917d90469e4cec40)
-Preview of fix/studio-phone-0.4.4 through fc2cd88
+0.4.4 (4b389b2960198d7149a2801b17e937b90238fdf4)
+Preview of fix/studio-phone-0.4.4 through 4b389b2
