@@ -244,6 +244,7 @@ studio-design-host-browser
 studio-design-responses
 studio-design-system-browser
 studio-export-browser
+studio-host-test
 studio-hypotheses
 studio-hypotheses-browser
 studio-internal-helpers
