@@ -50,9 +50,27 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
       - uses: r-lib/actions/check-r-package@v2
+        timeout-minutes: 75
         with:
           upload-snapshots: true
           build_args: 'c("--compact-vignettes=gs+qpdf")'
+
+      # When the check stops or fails on the browser job, run each test
+      # file that drives Chrome on its own with a 5 minute limit, so the
+      # log names a file that stalls.
+      - name: Time each browser test file
+        if: (failure() || cancelled()) && matrix.config.browser == 'true'
+        shell: bash
+        run: |
+          set +e
+          R CMD INSTALL --no-test-load .
+          for f in $(grep -l "chromote" tests/testthat/test-*.R); do
+            start=$(date +%s)
+            timeout 300 Rscript -e "testthat::test_file('$f', package = 'surveyframe', load_package = 'installed', reporter = 'summary')" > out.txt 2>&1
+            code=$?
+            echo "$(basename "$f") exit $code, $(( $(date +%s) - start )) s"
+            if [ "$code" -ne 0 ]; then tail -n 20 out.txt; fi
+          done
 
       - name: Draw the method chooser charts
         if: matrix.config.browser == 'true'
