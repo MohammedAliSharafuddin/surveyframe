@@ -75,3 +75,13 @@ run <- function(demo, screens) {
 
 run(NULL, "start")
 run("two_group", c("dashboard", "design", "quality", "analysis", "export"))
+
+# The images as base64 text in the log, phone and tablet sizes first.
+files <- list.files(out, pattern = "[.]png$", full.names = TRUE)
+files <- files[order(!grepl("^(390|768|820)", basename(files)))]
+for (f in files) {
+  cat("SHOT-BEGIN", basename(f), "\n")
+  b64 <- jsonlite::base64_enc(readBin(f, "raw", file.info(f)$size))
+  for (i in seq(1, nchar(b64), by = 8000)) cat(substr(b64, i, i + 7999), "\n", sep = "")
+  cat("SHOT-END", basename(f), "\n")
+}
