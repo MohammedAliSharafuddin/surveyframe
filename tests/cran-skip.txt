@@ -252,6 +252,7 @@ studio-interp-store
 studio-interpret-cards-browser
 studio-item-flags
 studio-layout-browser
+studio-new-user-phone-browser
 studio-next-stage-browser
 studio-open-status-browser
 studio-plan-size-browser

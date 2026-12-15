@@ -197,6 +197,8 @@ test_that("on a phone, Design keeps its actions in 1 row and the builder near th
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  # The demo loads after the first screen shows, so wait for its banner.
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(390, 844, touch = TRUE)
   Sys.sleep(0.6)
   expect_true(s$js("$('#design_save').is(':visible')"))
@@ -223,6 +225,7 @@ test_that("on a phone, 1 head row sits above the content", {
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-open').hasClass('active')"))
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(390, 844, touch = TRUE)
   Sys.sleep(0.6)
   # The Design stage needs no tabs on a phone: Design is in the bottom bar
@@ -255,6 +258,7 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(390, 844, touch = TRUE)
   Sys.sleep(0.6)
   # A save state cut to 1 letter reads as nothing, so on a phone it is
@@ -343,7 +347,23 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(360, 740, touch = TRUE)
+  # The 6 stages fit the bar at 360 px, side by side, each at least 44 px
+  # wide.
+  expect_true(s$js(paste0(
+    "var r = $('#studio_tabbar .studio-tab:visible').toArray().map(function(e) { return e.getBoundingClientRect(); });",
+    " r.length === 6 && r.every(function(x, i) { return x.left >= 0 && x.right <= window.innerWidth + 0.5 &&",
+    " x.width >= 44 && (i === 0 || x.left >= r[i - 1].right - 0.5); })")))
+  # Each stage's name reads in full, the active one included.
+  for (stage in c("design", "responses", "export")) {
+    s$js(sprintf("$('.studio-tab[data-stage=\"%s\"]').first().click(); true", stage))
+    expect_true(s$wait(sprintf("$('.studio-tab.active').attr('data-stage') === '%s'", stage), n = 30))
+    Sys.sleep(0.4)
+    expect_true(s$js(paste0(
+      "$('#studio_tabbar .studio-tab-label:visible').toArray().every(function(e) {",
+      " return e.scrollWidth <= e.clientWidth + 0.5; })")), label = paste("stage names with", stage, "active"))
+  }
   screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
                "analysis", "export", "amendments")
   for (tab in screens) {

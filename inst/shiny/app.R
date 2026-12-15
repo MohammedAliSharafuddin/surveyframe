@@ -1687,6 +1687,12 @@ ui <- fluidPage(
       .studio-tab:hover, .studio-tab:focus { color: var(--sf-nav-text); text-decoration: none; }
       .studio-tab.active { color: var(--sf-white); font-weight: 700; box-shadow: inset 0 3px 0 var(--sf-primary-on-dark); }
       .studio-tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      /* On a narrow phone, 6 stages share the bar, so the names drop to
+         10 px and the active one keeps its width to read in full. */
+      @media (max-width: 420px) {
+        .studio-tab { font-size: 0.714rem; letter-spacing: -0.01em; }
+        .studio-tab.active { font-weight: 500; }
+      }
       .report-tabs, .studio-subtabs { flex-wrap: nowrap; overflow-x: auto; }
       /* A tab keeps its label's width, so a row of tabs scrolls and none
          squeezes under the next when touch sets a 44 px minimum. */
