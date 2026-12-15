@@ -122,6 +122,27 @@ test_that("the Design head is 1 row at 960 px", {
   expect_lte(max(tops) - min(tops), 8)
 })
 
+test_that("on a laptop window 600 px tall the builder fits below the Design head", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(screen = "design", path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  s$size(1366, 600)
+  expect_true(s$wait("!!document.getElementById('design_frame').contentWindow.S", n = 60))
+  Sys.sleep(0.6)
+  # The builder ends inside the window, so the page itself does not scroll.
+  expect_identical(s$js(paste0(
+    "(function(){var f=document.getElementById('design_frame').getBoundingClientRect(),",
+    "h=document.documentElement.scrollHeight;",
+    "return f.bottom<=window.innerHeight+1&&h<=window.innerHeight+1?'fits':",
+    "'frame top '+Math.round(f.top)+' bottom '+Math.round(f.bottom)+' page '+h+' window '+window.innerHeight;})()")),
+    "fits")
+})
+
 test_that("a tall dialog keeps its footer in view at 1366 x 768", {
   skip_without_layout_browser()
   s <- layout_session(function(port) {
