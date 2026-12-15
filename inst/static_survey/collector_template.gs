@@ -14,7 +14,7 @@
 // 6. Set "Who has access" to "Anyone", click Deploy and authorise access.
 //    Google warns that the app is not verified, since you wrote it: choose
 //    Advanced, then Go to the project, then Allow.
-// 7. Copy the Web App URL and paste it into SurveyStudio's Collect screen
+// 7. Copy the Web App URL and paste it into SurveyStudio's Host stage
 //    (Web app address that receives the responses), the SurveyBuilder's
 //    Google Sheets settings (Apps Script Web App URL), or in R into
 //    study$render$google_sheets_endpoint
@@ -24,6 +24,12 @@ const UNMAPPED_SHEET_NAME = "Unmapped submissions";
 const TARGET_SHEET_URL = {{TARGET_SHEET_URL}};
 const EXPECTED_COLUMNS = {{EXPECTED_COLUMNS}};
 const MAX_BODY_CHARS = 200000;
+// A copied template Sheet carries this script with an empty column list.
+// SurveyStudio's Host stage then sends 1 test answer with the survey's
+// columns under this key, and the collector replies with what it found.
+const ACTION_KEY = "__surveyframe_action";
+const TEST_SHEET_NAME = "Test";
+const MAX_COLUMNS = 5000;
 
 function doPost(e) {
   // Header work and the append run inside a script lock, so 2 submissions
@@ -47,6 +53,9 @@ function doPost(e) {
     if (!data || Array.isArray(data) || typeof data !== "object") {
       throw new Error("POST body must be a JSON object.");
     }
+    if (data[ACTION_KEY] === "test") {
+      return jsonReply_(hostTest_(ss, sheet, data));
+    }
 
     // Rows are mapped to the sheet's own header by name, never positionally
     // against EXPECTED_COLUMNS. Writing the header once at creation and then
@@ -55,7 +64,16 @@ function doPost(e) {
     // deployed while rows arrived in the new order, so every column from the
     // insertion point onward was off by one. Nothing errored, the sheet stayed
     // well-formed, and read_responses() read it happily.
-    const header = readHeader_(sheet);
+    const header = readHeader_(sheet, EXPECTED_COLUMNS);
+    // A copied template Sheet has no columns until the Host test sends
+    // them. A response that arrives first has nowhere to go, so it is
+    // refused and the survey page keeps its copy.
+    if (header.length === 0) {
+      throw new Error(
+        "This Sheet has no header yet, so the response was NOT saved. Run " +
+        "the test in SurveyStudio's Host stage, then ask the participant " +
+        "to send again.");
+    }
     // A duplicate or blank heading makes the mapping ambiguous: an answer
     // could land in the wrong column, or in 2. The raw submission is kept on
     // a separate sheet with the reason, so nothing is mis-filed or lost.
@@ -86,6 +104,33 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// The Host test: writes the survey's columns as the header while the
+// Sheet holds no responses, files the test answer on the Test tab and
+// reports the columns the header lacks and whether answers are stored
+// literally.
+function hostTest_(ss, sheet, data) {
+  const columns = data.columns;
+  if (!Array.isArray(columns) || columns.length === 0 || columns.length > MAX_COLUMNS ||
+      columns.some(c => typeof c !== "string" || c === "")) {
+    throw new Error("The test needs the survey's columns as a list of names.");
+  }
+  const hasResponses = sheet.getLastRow() > 1;
+  const header = readHeader_(sheet, hasResponses ? [] : columns);
+  const missing = columns.filter(col => header.indexOf(col) === -1);
+  let test = ss.getSheetByName(TEST_SHEET_NAME);
+  if (!test) test = ss.insertSheet(TEST_SHEET_NAME);
+  appendDiagnosticRow_(test, [new Date().toISOString(), JSON.stringify(data.answer || {})]);
+  return { status: "ok", test: true, columns: header.length, missing: missing,
+           responses: Math.max(0, sheet.getLastRow() - 1),
+           literal: !!sheetsApiAvailable_() };
+}
+
+function jsonReply_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 // A heading that is blank before the last filled column, or that appears more
@@ -173,7 +218,7 @@ function appendDiagnosticRow_(sheet, row) {
 // column the instrument has gained since the last deployment is appended at
 // the right-hand end, which is why a redeploy after an instrument change is
 // safe.
-function readHeader_(sheet) {
+function readHeader_(sheet, expected) {
   let header = [];
   if (sheet.getLastRow() > 0 && sheet.getLastColumn() > 0) {
     // Headings are read exactly as written. Trimming could merge a heading
@@ -186,13 +231,14 @@ function readHeader_(sheet) {
   }
 
   if (header.length === 0) {
-    header = EXPECTED_COLUMNS.slice();
+    header = expected.slice();
+    if (header.length === 0) return header;
     sheet.getRange(1, 1, 1, header.length).setValues([header]);
     styleHeader_(sheet, 1, header.length);
     return header;
   }
 
-  const missing = EXPECTED_COLUMNS.filter(col => header.indexOf(col) === -1);
+  const missing = expected.filter(col => header.indexOf(col) === -1);
   if (missing.length) {
     sheet.getRange(1, header.length + 1, 1, missing.length).setValues([missing]);
     styleHeader_(sheet, header.length + 1, missing.length);

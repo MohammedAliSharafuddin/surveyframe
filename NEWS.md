@@ -99,11 +99,22 @@ after these changes.
   foot of the window, above the bar of stages and in reach of a thumb. A
   table of 5 columns or fewer reads as a stack of cards, each value under
   its column's name, and a wider table scrolls inside its own box.
-* Host is a stage of its own, between Plan and Collect. It holds the 6
+* The Google Sheets collector takes a test answer. Sent with the survey's
+  columns, it writes the header while the Sheet holds no responses, files
+  the answer on a Test tab and replies with the columns the header lacks
+  and whether answers are stored literally. A copy of a template Sheet can
+  therefore carry the collector with an empty column list, and a response
+  that reaches such a Sheet before its test is refused with a reason.
+* Host is a stage of its own, between Plan and Collect. It holds the 7
   steps that connect a Google Sheet through its Apps Script collector, and
   Collect keeps the survey file and the link to share. Until a web app
   address is in, Collect points to Host. `launch_studio(screen = "host")`
   opens it.
+* The last Host step sends 1 test answer to the web app and says in plain
+  words what came back: a pass, an unreachable address, a missing Google
+  Sheets API service or columns the header lacks. Collect shows the link
+  to share once a test has passed for the address in Host. The pass holds
+  for the session and never enters the .sframe file.
 * The head row of every screen names the stage, the open questionnaire and
   its save state in words: "No questionnaire open", "Not yet saved to
   Studio", "Saved in this session" or "Saved to file". The browser tab

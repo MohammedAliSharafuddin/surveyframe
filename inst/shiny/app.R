@@ -1234,6 +1234,41 @@ studio_collect_step <- function(n, text, ...) {
     tags$div(class = "sf-step-body", tags$p(text), ...))
 }
 
+# What a Host test reply means, in plain words. `res` is the page's report:
+# ok is FALSE when the web app could not be reached, and reply is the
+# collector's own answer.
+studio_host_verdict <- function(res) {
+  if (!isTRUE(res$ok)) {
+    return(list(pass = FALSE, text = paste(
+      "Studio could not reach the web app. Check that the address ends in /exec",
+      "and that Who has access is set to Anyone, then send the test again.")))
+  }
+  reply <- res$reply %||% list()
+  if (!identical(as.character(reply$status %||% "")[1], "ok") || !isTRUE(reply$test)) {
+    msg <- as.character(reply$message %||% "")[1]
+    return(list(pass = FALSE, text = paste0(
+      "The web app replied, but not as the surveyframe collector does",
+      if (nzchar(msg)) paste0(": ", msg) else ".",
+      " Deploy the collector from step 2 again and send the test again.")))
+  }
+  if (!isTRUE(reply$literal)) {
+    return(list(pass = FALSE, text = paste(
+      "The test reached the Sheet, but the Google Sheets API service is missing,",
+      "so answers would change as they are stored. Add it as in step 3, deploy",
+      "again and send the test again.")))
+  }
+  missing <- as.character(unlist(reply$missing %||% list()))
+  if (length(missing)) {
+    return(list(pass = FALSE, text = paste0(
+      "The Sheet already holds responses, and its header has no column for ",
+      paste(missing, collapse = ", "),
+      ". Use a new Sheet for this version of the survey, or add these columns at the right of the header.")))
+  }
+  list(pass = TRUE, text = paste(
+    "The test passed. The answer is on the Sheet's Test tab, and the link to",
+    "share is on the Collect screen."))
+}
+
 # A Copy button. It copies the value of a text field, or the text of the
 # file a download link serves.
 studio_copy_button <- function(label, input = NULL, href = NULL) {
@@ -1994,6 +2029,7 @@ ui <- fluidPage(
         color: var(--sf-text-2); background: var(--sf-surface-2);
       }
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
+      .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
     "))
   ),
@@ -2244,6 +2280,21 @@ ui <- fluidPage(
           Shiny.addCustomMessageHandler('studio-loaded', function(m) {
             $('#demo_loading, #open_loading').text('');
           });
+          // The Host test goes from the page to the web app, as a
+          // respondent's answer does, and the reply comes back to Studio.
+          Shiny.addCustomMessageHandler('sf_host_test', function(m) {
+            var done = function(v) { v.url = m.url; Shiny.setInputValue('host_test_result', v, { priority: 'event' }); };
+            fetch(m.url, { method: 'POST', redirect: 'follow',
+                           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                           body: JSON.stringify(m.body) })
+              .then(function(r) { return r.text(); })
+              .then(function(t) {
+                var reply;
+                try { reply = JSON.parse(t); } catch (e) { reply = { status: 'error', message: 'The web app did not reply as the surveyframe collector does.' }; }
+                done({ ok: true, reply: reply });
+              })
+              .catch(function(e) { done({ ok: false, error: String(e) }); });
+          });
         });
         $(document).on('click', '#start_demo_btn', function() { $('#demo_loading').text('Loading the demo'); });
         $(document).on('change', '#instr_file', function() { $('#open_loading').text('Opening your file'); });
@@ -2319,10 +2370,12 @@ ui <- fluidPage(
         function studioDock() {
           $('.sf-dock').removeClass('sf-dock');
           if (!window.matchMedia('(max-width: 599px)').matches) return;
-          var pick = $('.screen.active .sf-primary').filter(function() {
+          var all = $('.screen.active .sf-primary').filter(function() {
             return this.id !== 'design_save' && !this.disabled &&
               this.getClientRects().length > 0 && !$(this).closest('.modal').length;
-          }).first();
+          });
+          var pick = all.filter('[data-dock=first]').first();
+          if (!pick.length) pick = all.first();
           pick.addClass('sf-dock');
         }
         function studioPhoneTidy() { studioStackTables(); studioDock(); }
@@ -2862,7 +2915,13 @@ ui <- fluidPage(
               tags$div(class = "sf-copy-row",
                 textInput("collect_endpoint", "Web app address that receives the responses", width = "100%",
                           placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
-                studio_copy_button("Copy the web app address", input = "collect_endpoint")))
+                studio_copy_button("Copy the web app address", input = "collect_endpoint"))),
+            studio_collect_step(7,
+              "Send a test answer. The collector writes the survey's columns as the header, files the answer on a Test tab and replies. Collect shows the link to share once the test passes.",
+              shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== ''",
+                actionButton("host_test_btn", "Send a test answer", class = "btn-primary sf-primary",
+                             `data-dock` = "first")),
+              uiOutput("host_test_status"))
           )
         )
       ),
@@ -2878,6 +2937,14 @@ ui <- fluidPage(
             tags$p(class = "hint",
               "Host connects a Google Sheet that receives the answers. Without it, the survey runs but stores nothing."),
             tags$a(href = "#host", `data-tab` = "host", class = "btn btn-outline sf-secondary", "Open Host"))),
+        # With an address in, the link to share waits for a Host test that
+        # has passed for that address.
+        shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== '' && !output.host_passed",
+          tags$div(class = "card sf-test-first",
+            tags$div(class = "card-title", "Send a test answer on Host"),
+            tags$p(class = "hint",
+              "The link to share shows here once a test answer reaches the Sheet through this web app address."),
+            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-outline sf-secondary", "Open Host"))),
         tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
         tags$div(class = "card",
@@ -2888,7 +2955,7 @@ ui <- fluidPage(
           # The web app address receives responses. Respondents open the
           # page where the survey file is hosted, so that address is the
           # link to share, shown once the web app address is in.
-          shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== ''",
+          shiny::conditionalPanel("output.host_passed",
             tags$div(class = "sf-share-link",
               tags$p(class = "hint",
                 "The web app address receives the responses. Respondents open the page where you put the survey file, so paste that page's address here and share it."),
@@ -3125,7 +3192,7 @@ ui <- fluidPage(
               # Word where Quarto can write it, since most readers edit it.
               selected = if (sframe_studio_quarto_note()$ok) "docx" else "html"),
             tags$p(class = "hint",
-              "The survey file and the Google Sheets collector are on the Collect screen.")
+              "The Google Sheets collector is on the Host stage and the survey file on the Collect screen.")
           )),
         studio_report_pane("reproduce", FALSE,
           tags$div(class = "card",
@@ -3966,6 +4033,43 @@ server <- function(input, output, session) {
     if (is.null(rv$instrument)) {
       no_instrument_next("collect responses for it")
     }
+  })
+
+  # The Host test. The page posts 1 test answer to the web app and hands
+  # the reply back. A pass counts for the address it was sent to, so a new
+  # address needs a new test. The state lives in this session only, never
+  # in the .sframe file.
+  host_endpoint <- reactive(trimws(input$collect_endpoint %||% ""))
+  host_passed_for <- reactiveVal(NULL)
+  host_last <- reactiveVal(NULL)
+  observeEvent(input$host_test_btn, {
+    req(rv$instrument)
+    url <- host_endpoint()
+    req(nzchar(url))
+    cols <- sframe_response_template_columns(rv$instrument)
+    host_last(list(url = url, pass = FALSE, text = "Sending the test answer."))
+    session$sendCustomMessage("sf_host_test", list(url = url, columns = as.list(cols),
+      body = list(`__surveyframe_action` = "test", columns = as.list(cols),
+                  answer = list(source = "SurveyStudio test",
+                                sent_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")))))
+  })
+  observeEvent(input$host_test_result, {
+    res <- input$host_test_result
+    url <- as.character(res$url %||% "")[1]
+    verdict <- studio_host_verdict(res)
+    host_last(c(verdict, list(url = url)))
+    if (identical(url, host_endpoint())) host_passed_for(if (isTRUE(verdict$pass)) url else NULL)
+  })
+  host_passed_state <- reactive({
+    nzchar(host_endpoint()) && identical(host_passed_for(), host_endpoint())
+  })
+  output$host_passed <- host_passed_state
+  outputOptions(output, "host_passed", suspendWhenHidden = FALSE)
+  output$host_test_status <- renderUI({
+    last <- host_last()
+    if (is.null(last) || !identical(last$url, host_endpoint())) return(NULL)
+    tags$p(class = if (isTRUE(last$pass)) "sf-test-pass" else "plan-msg",
+           role = "status", last$text)
   })
 
   # The collector URL an instrument already carries fills step 2.

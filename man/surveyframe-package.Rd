@@ -59,7 +59,7 @@ under Record. In code, \code{\link[=sframe_reference]{sframe_reference()}} and \
 
 \subsection{Collect}{
 
-In SurveyStudio, the Collect screen. In SurveyBuilder, Export survey. In
+In SurveyStudio, the Host and Collect stages. In SurveyBuilder, Export survey. In
 code, \code{\link[=export_survey]{export_survey()}} writes a standalone page, optionally saving
 answers to a Google Sheet through \code{\link[=export_google_sheet]{export_google_sheet()}}.
 \code{\link[=sframe_survey_ui]{sframe_survey_ui()}} and \code{\link[=sframe_survey_server]{sframe_survey_server()}} put the survey inside
