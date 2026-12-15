@@ -1781,6 +1781,22 @@ ui <- fluidPage(
         #screen-export .screen-head-actions, #screen-export .screen-head-actions > .shiny-html-output {
           display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
         #screen-export .screen-head-actions .btn { width: 100%; justify-content: center; margin: 0; }
+        /* A short table reads as stacked cards, each cell under its
+           column's name. */
+        .studio-main table.sf-stack, .studio-main table.sf-stack tbody,
+        .studio-main table.sf-stack tr, .studio-main table.sf-stack td { display: block !important; width: 100% !important; }
+        .studio-main table.sf-stack thead { display: none !important; }
+        .studio-main table.sf-stack tr { border: 1px solid var(--sf-border); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+        .studio-main table.sf-stack td { border: 0; padding: 4px 0; text-align: left; }
+        .studio-main table.sf-stack td[data-label]:not([data-label=''])::before {
+          content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--sf-text-2); }
+        /* The screen's 1 primary action sits above the bottom bar, in reach
+           of a thumb, and the content scrolls clear of it. */
+        .studio-main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+        .screen.active .sf-dock {
+          position: fixed; left: 12px; right: 12px; width: auto; max-width: none; z-index: 40;
+          bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
+          display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
         .modal-content { max-height: 100dvh; height: 100dvh; border-radius: 0; }
         .studio-head-status { display: none; }
@@ -2282,6 +2298,38 @@ ui <- fluidPage(
         $(document).on('shiny:value', function(e) {
           if (/_gate$/.test(e.name)) setTimeout(function() { studioGate(document.getElementById(e.name)); }, 0);
         });
+        // On a phone a table of 5 columns or fewer reads as stacked cards,
+        // each cell under its column's name. A wider table keeps its rows
+        // and scrolls sideways.
+        function studioStackTables() {
+          $('.studio-main table').each(function() {
+            var t = $(this);
+            var heads = t.find('thead th').map(function() { return $(this).text().trim(); }).get();
+            if (!heads.length || heads.length > 5) return;
+            t.addClass('sf-stack');
+            t.find('tbody tr').each(function() {
+              $(this).children('td').each(function(i) {
+                if (!this.hasAttribute('data-label')) this.setAttribute('data-label', heads[i] || '');
+              });
+            });
+          });
+        }
+        // The first primary action that shows on the open screen moves to
+        // the bottom of a phone screen, so each screen has 1 such button.
+        function studioDock() {
+          $('.sf-dock').removeClass('sf-dock');
+          if (!window.matchMedia('(max-width: 599px)').matches) return;
+          var pick = $('.screen.active .sf-primary').filter(function() {
+            return this.id !== 'design_save' && !this.disabled &&
+              this.getClientRects().length > 0 && !$(this).closest('.modal').length;
+          }).first();
+          pick.addClass('sf-dock');
+        }
+        function studioPhoneTidy() { studioStackTables(); studioDock(); }
+        $(document).on('shiny:value shiny:conditional', function() { setTimeout(studioPhoneTidy, 0); });
+        $(document).on('click', '[data-tab]', function() { setTimeout(studioPhoneTidy, 50); });
+        $(window).on('resize', function() { setTimeout(studioDock, 0); });
+        $(function() { setTimeout(studioPhoneTidy, 0); });
 
         // The shared format toolbar and citation picker
         // on Studio's long text fields, shown on focus and hidden on blur. Each
@@ -4709,12 +4757,13 @@ server <- function(input, output, session) {
               tags$p(paste(
                 "Spaces around a code were trimmed when the responses were read.",
                 "Every other value below is treated as missing in every analysis.")),
-              tags$table(class = "table table-sm",
+              studio_scroll(tags$table(class = "table table-sm",
                 tags$thead(tags$tr(tags$th("Column"), tags$th("Value"), tags$th("Problem"),
                                    tags$th("n"), tags$th("Rows"))),
                 tags$tbody(lapply(seq_len(min(nrow(pr), 50)), function(k) tags$tr(
                   tags$td(pr$column[k]), tags$td(pr$value[k]), tags$td(pr$description[k]),
                   tags$td(pr$count[k]), tags$td(pr$rows[k]))))),
+                "Values the instrument does not accept"),
               if (nrow(pr) > 50) tags$p(class = "hint", sprintf("And %d more.", nrow(pr) - 50))
             )
           }
