@@ -25,35 +25,17 @@ env:
   PREVIEW_URL: https://surveyframe.org/studio-preview/
 
 jobs:
-  wasm:
-    name: webR binary of this branch
-    runs-on: ubuntu-latest
-    env:
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      # pak does not resolve a checked out folder here, so the build takes
-      # the pushed commit by its GitHub ref.
-      - uses: r-wasm/actions/build-rwasm@v2
-        with:
-          packages: ${{ github.repository }}@${{ github.sha }}
-          repo-path: _wasm
-      - name: List the built repository
-        run: find _wasm -type f | head -20
-      - uses: actions/upload-artifact@v4
-        with:
-          name: surveyframe-wasm
-          path: _wasm
-          retention-days: 3
-
   build:
     name: Build the preview site
-    needs: wasm
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           repository: ${{ env.WEB_REPO }}
           ref: ${{ env.WEB_REF }}
+      - uses: actions/checkout@v5
+        with:
+          path: surveyframe-src
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
@@ -73,10 +55,18 @@ jobs:
             any::surveyframe
             any::chromote
             any::processx
-      - uses: actions/download-artifact@v4
-        with:
-          name: surveyframe-wasm
-          path: _wasm
+      # surveyframe has no compiled code, so its webR binary is the package
+      # as R installs it. pak's resolution step in r-wasm's build action
+      # stops with an error for this package, so R builds it here. Byte
+      # compiling is left off, since webR may run another R version than the runner.
+      - name: webR binary of this branch
+        run: |
+          mkdir -p _lib _wasm/bin/emscripten/contrib/preview
+          R CMD INSTALL --build --no-byte-compile --no-test-load -l _lib surveyframe-src
+          ver=$(grep '^Version:' surveyframe-src/DESCRIPTION | cut -d' ' -f2)
+          mv surveyframe_"$ver"_R_*.tar.gz _wasm/bin/emscripten/contrib/preview/surveyframe_"$ver".tgz
+          tar -tzf _wasm/bin/emscripten/contrib/preview/surveyframe_"$ver".tgz | head -5
+          rm -rf _lib
       - name: Build
         run: |
           Rscript build/build_studio_web.R site --surveyframe-ref="$GITHUB_SHA" --wasm-repo=_wasm
