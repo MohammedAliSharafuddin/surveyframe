@@ -57,6 +57,7 @@ test_that("a rendered LaTeX PDF uses a Times face and single-spaced code", {
   skip_if_not_slow()
   skip_if(!nzchar(Sys.which("quarto")) && is.na(sframe_quarto_find()$path), "Quarto is not installed")
   skip_if(!nzchar(sframe_latex_engine()), "no LaTeX engine")
+  skip_if_latex_broken()
   skip_if(!nzchar(Sys.which("pdffonts")) || !nzchar(Sys.which("pdftotext")), "poppler-utils missing")
   fonts <- system2("fc-list", c(":", "family"), stdout = TRUE)
   skip_if(!any(grepl("TeX Gyre Termes|Times New Roman", fonts)), "no Times face installed")

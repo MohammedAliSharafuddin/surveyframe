@@ -153,6 +153,7 @@ test_that("OpenDocument prints the regression table's APA columns in order", {
 
 test_that("PDF prints the regression table's APA columns in order", {
   apa7_skip_slow()
+  skip_if_latex_broken()
   skip_if(!nzchar(Sys.which("pdftotext")), "pdftotext is not installed")
   out <- apa7_render_format("pdf")
   txt <- paste(suppressWarnings(system2("pdftotext", c("-enc", "UTF-8", shQuote(out), "-"), stdout = TRUE)), collapse = " ")

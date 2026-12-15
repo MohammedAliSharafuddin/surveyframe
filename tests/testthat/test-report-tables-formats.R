@@ -189,6 +189,7 @@ p1_quarto_file <- function(to) {
   skip_if(!nzchar(Sys.which("quarto")), "Quarto is not installed")
   if (to %in% c("typst", "latex")) p1_skip_unless_poppler()
   if (to == "latex") skip_if(!surveyframe:::sframe_latex_available(), "LaTeX is not installed")
+  if (to == "latex") skip_if_latex_broken()
   if (!is.null(p1_files[[to]])) return(p1_files[[to]])
   old <- options(surveyframe.use_quarto = TRUE,
                  surveyframe.latex = if (to == "typst") FALSE)
