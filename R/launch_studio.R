@@ -4,7 +4,7 @@
 # inst/shiny/app.R. "preview" is no screen of its own. It is accepted and
 # opens Design in Try it.
 sframe_studio_screens <- function() {
-  c("open", "design", "collect", "responses", "quality", "dashboard",
+  c("open", "design", "host", "collect", "responses", "quality", "dashboard",
     "reliability", "analysis", "export", "references", "amendments")
 }
 
@@ -32,8 +32,8 @@ sframe_studio_screen <- function(screen) {
 #'
 #' Opens the SurveyStudio Shiny application, the visual interface for working
 #' with an instrument. Its sidebar follows the study: open an instrument,
-#' then Build (design it, plan its analysis and preview it), Collect (set up
-#' collection and load the responses), Analyse (check their quality, explore
+#' then Build (design it, plan its analysis and preview it), Collect (host
+#' the Google Sheet, share the survey and load the responses), Analyse (check their quality, explore
 #' them, check reliability and validity and run the plan), Report and Record (its
 #' references and amendments).
 #'
@@ -55,7 +55,7 @@ sframe_studio_screen <- function(screen) {
 #'   you supply, or a screen name, given here with its sidebar label:
 #'   `"open"` (Open Questionnaire), `"design"` (Design), `"preview"` (Design
 #'   with its canvas in Try it, the whole survey working),
-#'   `"collect"` (Collect), `"responses"` (Responses), `"quality"` (Quality),
+#'   `"host"` (Host), `"collect"` (Collect), `"responses"` (Responses), `"quality"` (Quality),
 #'   `"dashboard"` (Explore), `"reliability"` (Reliability and validity), `"analysis"`
 #'   (Analyse), `"export"` (Report), `"references"` (References) or
 #'   `"amendments"` (Amendments). `"data"` is accepted for `"responses"`.

@@ -57,7 +57,7 @@ test_that("the Collect screen downloads the survey and its collector", {
 
   endpoint <- "https://script.google.com/macros/s/TESTDEPLOYMENT/exec"
   sheet <- "https://docs.google.com/spreadsheets/d/TESTSHEET"
-  expect_identical(js("$('#screen-collect .sf-stepper > li').length"), 6L)
+  expect_identical(js("$('#screen-host .sf-stepper > li').length"), 6L)
   js(paste0("$('#collect_endpoint').val('", endpoint, "').trigger('change'); true"))
   # The survey link to share shows once the web app address is in.
   expect_true(wait("$('#collect_survey_link').is(':visible')"))
@@ -73,6 +73,10 @@ test_that("the Collect screen downloads the survey and its collector", {
   survey_disposition <- js("fetch($('#collect_survey_dl').attr('href')).then(function(r) { return r.headers.get('content-disposition'); })")
   expect_match(survey_disposition, "filename=.+[.]html", perl = TRUE)
 
+  # The sheet route sits on Host.
+  js("$('.studio-nav-item a[data-tab=\"host\"], .studio-tab[data-stage=\"host\"]').filter(':visible').first().click(); true")
+  expect_true(wait("$('#screen-host').hasClass('active')"))
+  expect_true(wait("!!$('#collect_gs_dl').attr('href') && $('#collect_gs_dl').attr('href') !== '#'"))
   script <- fetch("collect_gs_dl")
   expect_match(script, "doPost", fixed = TRUE)
   expect_match(script, sheet, fixed = TRUE)
@@ -80,8 +84,10 @@ test_that("the Collect screen downloads the survey and its collector", {
   expect_match(script_disposition, "filename=.+_collector[.]gs", perl = TRUE)
 
   # The steps end on the screen that reads the sheet, with the sheet given.
-  steps <- js("$('#screen-collect').text()")
+  steps <- js("$('#screen-host').text()")
   expect_match(steps, "Who has access", fixed = TRUE)
+  js("$('.studio-nav-item a[data-tab=\"collect\"], .studio-tab[data-stage=\"collect\"]').filter(':visible').first().click(); true")
+  expect_true(wait("$('#screen-collect').hasClass('active')"))
   js("$('#screen-collect [data-tab=\"responses\"]').first().click(); true")
   expect_true(wait("$('#screen-responses').hasClass('active')"))
   expect_true(wait(paste0("$('#sheet_url').val() === '", sheet, "'")))

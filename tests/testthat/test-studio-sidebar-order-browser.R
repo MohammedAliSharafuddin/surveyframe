@@ -11,7 +11,7 @@ studio_sidebar <- list(
   # Preview is Design's Try it. The screen id
   # stays for launch_studio(screen = "preview").
   list(heading = "Build",   entries = c(Design = "design", Plan = "design")),
-  list(heading = "Collect", entries = c(Collect = "collect", Responses = "responses")),
+  list(heading = "Collect", entries = c(Host = "host", Collect = "collect", Responses = "responses")),
   list(heading = "Analyse", entries = c(Quality = "quality", Explore = "dashboard",
                                         "Reliability and validity" = "reliability",
                                         Analyse = "analysis")),
@@ -21,7 +21,7 @@ studio_sidebar <- list(
 
 test_that("sframe_studio_screens() lists the screens in sidebar order", {
   expect_identical(sframe_studio_screens(),
-                   c("open", "design", "collect", "responses", "quality",
+                   c("open", "design", "host", "collect", "responses", "quality",
                      "dashboard", "reliability", "analysis", "export", "references",
                      "amendments"))
 })

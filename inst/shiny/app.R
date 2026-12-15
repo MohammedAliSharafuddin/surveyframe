@@ -1396,6 +1396,7 @@ STUDIO_ICON_PATHS <- c(
   open = "M3 6h6l2 2h10v11H3z",
   design = "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3",
   plan = "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1",
+  host = "M4 4h16v16H4zM4 9h16M4 14h16M10 9v11",
   collect = "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5",
   responses = "M3 5h18v14H3zM3 10h18M9 5v14",
   quality = "M12 3l8 3v6c0 5-4 8-8 9c-4-1-8-4-8-9V6zM8 12l3 3l5-6",
@@ -1668,10 +1669,10 @@ ui <- fluidPage(
         padding: 8px 14px; margin: 0 0 12px; border-radius: 6px; background: var(--sf-canvas);
         border: 1px solid var(--sf-border-strong); color: var(--sf-ink); font-weight: 600; }
       .sf-demo-banner a, .sf-demo-banner a:hover, .sf-demo-banner a:focus { color: var(--sf-ink); text-decoration: underline; }
-      /* From 1200 px the collector steps fill the left column and the survey
-         file and the read-back sit on the right, in view from the top. */
+      /* From 1200 px the survey file and the read-back sit side by side,
+         in view from the top. */
       @media (min-width: 1200px) {
-        .collect-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        .collect-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
           gap: 16px; align-items: start; }
       }
       .dl-long { display: none; }
@@ -1994,6 +1995,7 @@ ui <- fluidPage(
           tags$a(href = "#plan", `data-nav` = "plan", title = "Plan",
                  studio_icon("plan"), tags$span(class = "nav-label", "Plan"))),
         studio_nav_heading("Collect"),
+        studio_nav_entry("host", "Host"),
         studio_nav_entry("collect", "Collect"),
         studio_nav_entry("responses", "Responses"),
         studio_nav_heading("Analyse"),
@@ -2047,6 +2049,7 @@ ui <- fluidPage(
       tags$nav(class = "studio-tabbar", id = "studio_tabbar", `aria-label` = "Stages",
         studio_tabbar_entry("design", "Design"),
         studio_tabbar_entry("plan", "Plan"),
+        studio_tabbar_entry("host", "Host"),
         studio_tabbar_entry("collect", "Collect"),
         studio_tabbar_entry("responses", "Responses"),
         studio_tabbar_entry("export", "Report")),
@@ -2126,7 +2129,7 @@ ui <- fluidPage(
         // Each stage and the screens it holds, for the tab bar, the
         // sub-tabs under the head row and the stage name in the head row.
         var studioStages = {
-          design: ['open', 'design'], plan: ['plan'], collect: ['collect'],
+          design: ['open', 'design'], plan: ['plan'], host: ['host'], collect: ['collect'],
           responses: ['responses', 'quality', 'dashboard', 'reliability', 'analysis'],
           export: ['export', 'references', 'amendments']
         };
@@ -2773,13 +2776,11 @@ ui <- fluidPage(
 
       # Collect (0.4.3): the Google Sheets collector, the survey file to
       # deploy, and the way on to reading the responses.
-      tags$div(id = "screen-collect", class = screen_class("collect"),
-        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Collect")),
-        uiOutput("collect_gate"),
-        tags$div(class = "collect-grid",
-        tags$div(class = "collect-main",
+      tags$div(id = "screen-host", class = screen_class("host"),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Host")),
+        uiOutput("host_gate"),
         tags$div(class = "card",
-          tags$div(class = "card-title", "1. The Google Sheet and its collector"),
+          tags$div(class = "card-title", "The Google Sheet that receives the answers"),
           tags$p(class = "hint",
             "Responses go to a Google Sheet you own, through an Apps Script collector bound to it. Keep the sheet private. The collector writes with your access, so the sheet needs no sharing."),
           tags$p(class = "hint", id = "collect-text-limit",
@@ -2793,7 +2794,7 @@ ui <- fluidPage(
                 textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
                           placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
                 studio_copy_button("Copy the sheet address", input = "collect_sheet_url")),
-              downloadButton("collect_gs_dl", "Download Apps Script (.gs)", class = "btn-outline sf-secondary")),
+              downloadButton("collect_gs_dl", "Download Apps Script (.gs)", class = "btn-primary sf-primary")),
             studio_collect_step(2,
               "In the sheet, open Extensions, then Apps Script. Paste the whole file, replacing any code there.",
               studio_copy_button("Copy the Apps Script", href = "collect_gs_dl")),
@@ -2810,12 +2811,26 @@ ui <- fluidPage(
                           placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
                 studio_copy_button("Copy the web app address", input = "collect_endpoint")))
           )
-        )),
+        )
+      ),
+
+      tags$div(id = "screen-collect", class = screen_class("collect"),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Collect")),
+        uiOutput("collect_gate"),
+        # Responses need somewhere to go, so Collect points to Host until a
+        # web app address is in.
+        shiny::conditionalPanel("(input.collect_endpoint || '').trim() === ''",
+          tags$div(class = "card sf-host-first",
+            tags$div(class = "card-title", "Set up Host first"),
+            tags$p(class = "hint",
+              "Host connects a Google Sheet that receives the answers. Without it, the survey runs but stores nothing."),
+            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-outline sf-secondary", "Open Host"))),
+        tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
         tags$div(class = "card",
-          tags$div(class = "card-title", "2. The survey file"),
+          tags$div(class = "card-title", "1. The survey file"),
           tags$p(class = "hint",
-            "One HTML file holds the whole survey. Put it on any web host, such as GitHub Pages or Netlify, or send the file itself. With a web app address from step 6, each response goes to your sheet. Without one, the survey runs but stores nothing."),
+            "One HTML file holds the whole survey. Put it on any web host, such as GitHub Pages or Netlify, or send the file itself. With the web app address from Host, each response goes to your sheet. Without one, the survey runs but stores nothing."),
           downloadButton("collect_survey_dl", "Download survey (.html)", class = "btn-primary sf-primary"),
           # The web app address receives responses. Respondents open the
           # page where the survey file is hosted, so that address is the
@@ -2830,13 +2845,13 @@ ui <- fluidPage(
                 studio_copy_button("Copy the survey link", input = "collect_survey_link"))))
         ),
         tags$div(class = "card",
-          tags$div(class = "card-title", "3. Read the responses"),
+          tags$div(class = "card-title", "2. Read the responses"),
           if (sframe_in_webr())
             tags$p(class = "hint",
               "As responses arrive, download the sheet as a CSV file and load it on the Responses screen.")
           else
             tags$p(class = "hint",
-              "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from step 1."),
+              "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from Host."),
           tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
                  if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet")
         )))
@@ -3889,6 +3904,11 @@ server <- function(input, output, session) {
   })
 
   # -- Collect ----------------------------------------------------------------
+  output$host_gate <- renderUI({
+    if (is.null(rv$instrument)) {
+      no_instrument_next("set up the Google Sheet for it")
+    }
+  })
   output$collect_gate <- renderUI({
     if (is.null(rv$instrument)) {
       no_instrument_next("collect responses for it")

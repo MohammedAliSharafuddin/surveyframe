@@ -40,7 +40,7 @@ CSV path.}
 you supply, or a screen name, given here with its sidebar label:
 \code{"open"} (Open Questionnaire), \code{"design"} (Design), \code{"preview"} (Design
 with its canvas in Try it, the whole survey working),
-\code{"collect"} (Collect), \code{"responses"} (Responses), \code{"quality"} (Quality),
+\code{"host"} (Host), \code{"collect"} (Collect), \code{"responses"} (Responses), \code{"quality"} (Quality),
 \code{"dashboard"} (Explore), \code{"reliability"} (Reliability and validity), \code{"analysis"}
 (Analyse), \code{"export"} (Report), \code{"references"} (References) or
 \code{"amendments"} (Amendments). \code{"data"} is accepted for \code{"responses"}.}
@@ -74,8 +74,8 @@ closes, the value \code{\link[shiny:runApp]{shiny::runApp()}} returns, invisibly
 \description{
 Opens the SurveyStudio Shiny application, the visual interface for working
 with an instrument. Its sidebar follows the study: open an instrument,
-then Build (design it, plan its analysis and preview it), Collect (set up
-collection and load the responses), Analyse (check their quality, explore
+then Build (design it, plan its analysis and preview it), Collect (host
+the Google Sheet, share the survey and load the responses), Analyse (check their quality, explore
 them, check reliability and validity and run the plan), Report and Record (its
 references and amendments).
 }

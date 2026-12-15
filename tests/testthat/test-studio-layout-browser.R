@@ -262,9 +262,9 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   expect_true(s$js(paste0(
     "$('#screen-design .design-save-state:visible').toArray().every(function(e) {",
     " return e.getBoundingClientRect().width >= 60; })")))
-  # Collect: the Apps Script download stays inside its card.
-  s$js("$('.studio-tab[data-stage=\"collect\"]').first().click(); true")
-  expect_true(s$wait("$('#screen-collect').hasClass('active') && $('#collect_gs_dl').is(':visible')", n = 20))
+  # Host: the Apps Script download stays inside its card.
+  s$js("$('.studio-tab[data-stage=\"host\"]').first().click(); true")
+  expect_true(s$wait("$('#screen-host').hasClass('active') && $('#collect_gs_dl').is(':visible')", n = 20))
   expect_true(s$js(paste0(
     "var b = $('#collect_gs_dl')[0].getBoundingClientRect(),",
     " c = $('#collect_gs_dl').closest('.card')[0].getBoundingClientRect();",

@@ -83,14 +83,19 @@ after these changes.
   link of the web version still opens a demo. While a demo or a file
   loads, the screen reads "Loading the demo" or "Opening your file".
 * SurveyStudio fits phones, tablets and large screens. Below 900 px the
-  5 stages Design, Plan, Collect, Responses and Report sit in a bar at the
-  bottom of the window, and the screens of a stage show as tabs under the
+  6 stages Design, Plan, Host, Collect, Responses and Report sit in a bar
+  at the bottom of the window, and the screens of a stage show as tabs under the
   head row. From 900 to 1279 px, and on Design and Plan at any width from
   900 px, the side menu is a strip of icons with a label on hover and
   focus. From 1280 px it shows its labels. Text scales with the window,
   dialogs keep their buttons in view, and on a touch screen every button
   is at least 44 px. SurveyBuilder follows the size of the SurveyStudio
   window, and its left panel is wider, so its contents fit at 1366 px.
+* Host is a stage of its own, between Plan and Collect. It holds the 6
+  steps that connect a Google Sheet through its Apps Script collector, and
+  Collect keeps the survey file and the link to share. Until a web app
+  address is in, Collect points to Host. `launch_studio(screen = "host")`
+  opens it.
 * The head row of every screen names the stage, the open questionnaire and
   its save state in words: "No questionnaire open", "Not yet saved to
   Studio", "Saved in this session" or "Saved to file". The browser tab
