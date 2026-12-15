@@ -81,7 +81,13 @@ jobs:
         run: |
           hits=$(grep -rIlE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}' site || true)
           if [ -n "$hits" ]; then echo "Possible key or token in:"; echo "$hits"; exit 1; fi
-          find site -name '.env' -o -name '*.pem' -o -name 'id_rsa*' | grep . && exit 1 || true
+          # webR ships a public certificate bundle (cert.pem). Any other .pem
+          # file, or a .pem file holding more than certificates, fails the build.
+          find site -name '.env' -o -name 'id_rsa*' | grep . && exit 1 || true
+          for f in $(find site -name '*.pem'); do
+            case "$f" in site/shinylive/webr/vfs/etc/ssl/cert.pem) ;; *) echo "Unexpected $f"; exit 1;; esac
+            grep -- '-----BEGIN' "$f" | grep -v 'BEGIN CERTIFICATE' && exit 1 || true
+          done
           echo "No keys or tokens found in $(find site -type f | wc -l) files ($(du -sh site | cut -f1))."
       - name: First load at 360 x 740 and an offline second open
         continue-on-error: true
