@@ -59,11 +59,19 @@ run <- function(demo, screens) {
     Sys.sleep(4)
     for (sc in screens) {
       if (!identical(sc, "start")) {
-        js(b, sprintf("$('[data-tab=\"%s\"]').first().click(); true", sc))
+        js(b, sprintf(paste0("var t = $('.studio-tab[data-stage=\"%s\"]:visible').first();",
+                             " if (!t.length) t = $('[data-tab=\"%s\"]').first(); t.click(); true"), sc, sc))
         wait(b, sprintf("$('#screen-%s').hasClass('active')", sc), n = 40)
         Sys.sleep(if (sc == "design") 6 else 3)
       }
       try(shoot(b, sprintf("%s_%s.png", s$name, sc)))
+      if (sc == "export" && s$w < 600) {
+        cat("EXPORT-LAYOUT", s$name, js(b, paste0(
+          "JSON.stringify($('#screen-export .screen-head, #screen-export .screen-head-actions,",
+          " #screen-export .screen-head-actions > *, #screen-export .screen-head-actions .btn').toArray().map(function(e) {",
+          " var c = getComputedStyle(e), r = e.getBoundingClientRect();",
+          " return [e.tagName, e.id, e.className, c.display, c.width, c.maxWidth, c.alignSelf, Math.round(r.left), Math.round(r.width)]; }))")), "\n")
+      }
     }
     b$close()
   }
