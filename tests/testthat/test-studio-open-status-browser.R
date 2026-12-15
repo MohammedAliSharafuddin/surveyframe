@@ -1,12 +1,13 @@
 # tests/testthat/test-studio-open-status-browser.R
 #
-# The Open Questionnaire screen says where the open instrument came from
-# "Loaded from R" for one launch_studio()
-# was given, "File checked: hash verified" for an opened file, "Saved from
-# Design: hash verified" for a Design save, and the failure wording when a
-# check fails. A Design save showed "Not verified", though its hash was
-# checked. The screen no longer sends the researcher to the SurveyBuilder,
-# and the plan's count is labelled "Research questions". Driven in a real
+# The Open Questionnaire screen says where the open instrument came from:
+# "Demo: likert_scale" for a demo launch_studio() opened, "Loaded from R"
+# for an instrument launch_studio() was given, "File checked: hash
+# verified" for an opened file, "Saved from Design: hash verified" for a
+# Design save, and the failure wording when a check fails. A Design save
+# showed "Not verified", though its hash was checked. The screen no longer
+# sends the researcher to the SurveyBuilder, and the plan's count is
+# labelled "Research questions". Driven in a real
 # Chrome against the build under test.
 
 test_that("the Open Questionnaire screen says where the instrument came from", {
@@ -52,9 +53,9 @@ test_that("the Open Questionnaire screen says where the instrument came from", {
     wait("$('#screen-open').hasClass('active')")
   }
 
-  # From R.
+  # A demo, named.
   expect_true(wait("$('#screen-open').hasClass('active')"))
-  expect_true(wait(paste0(status, ".indexOf('Loaded from R') >= 0")))
+  expect_true(wait(paste0(status, ".indexOf('Demo: likert_scale') >= 0")))
   expect_false(grepl("file-checked", js(status), fixed = TRUE))
   expect_false(grepl("no file was checked", js(status), fixed = TRUE))
   expect_false(grepl("Design questions, welcome screen", js(open_text), fixed = TRUE))

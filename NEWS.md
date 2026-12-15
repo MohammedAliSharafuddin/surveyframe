@@ -138,6 +138,11 @@ after these changes.
   comes first there, with a line on downloading the sheet as a CSV file.
   SurveyStudio on a computer keeps the Google Sheet card.
 
+* The Open Questionnaire screen names an open demo, as "Demo:" and its
+  name, where it said "Loaded from R". In the browser version, saved work
+  from an earlier visit is labelled as such, and a demo opened again from
+  that saved work keeps its demo line and its lock.
+
 ## SurveyBuilder
 
 * The scale dialog has a Source field that cites the work a scale was

@@ -190,3 +190,18 @@ test_that("Quit SurveyStudio stops the app, and asks first with unwritten change
     expect_length(sent("surveyframe-stopped"), 2L)
   })
 })
+
+test_that("the open badge names a demo and saved work from a last visit", {
+  lab <- surveyframe:::sframe_studio_open_label
+  expect_identical(lab("r", "two_group"), list(state = "wait", text = "Demo: two_group"))
+  expect_identical(lab("restored", NULL),
+                   list(state = "wait", text = "Saved work from your last visit"))
+  expect_identical(lab("r", NULL), list(state = "wait", text = "Loaded from R"))
+  expect_identical(lab("file", NULL), list(state = "ok", text = "File checked: hash verified"))
+  expect_identical(lab("design", NULL),
+                   list(state = "ok", text = "Saved from Design: hash verified"))
+  # A file opened after a demo is the file, so its check wins.
+  expect_identical(lab("file", "two_group")$text, "File checked: hash verified")
+  expect_null(lab(NULL, NULL))
+  expect_null(lab("The hash does not match.", NULL))
+})
