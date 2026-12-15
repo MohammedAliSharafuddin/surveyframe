@@ -159,6 +159,14 @@ after these changes.
   table of scales gains a Source column when a scale cites one, and the
   report already prints it with the scale.
 
+## Reading responses
+
+* `read_responses()` reads a Qualtrics CSV export as it comes, and so does
+  the Responses screen in SurveyStudio. The 2 rows Qualtrics puts under the
+  column names had been read as 2 respondents. They are now dropped with a
+  message, and Qualtrics's own columns, such as `StartDate` and
+  `ResponseId`, count as metadata in a strict read.
+
 ## Analysis
 
 * `sframe_reliability_results()` gives Cronbach's alpha and alpha with

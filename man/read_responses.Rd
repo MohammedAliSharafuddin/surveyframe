@@ -86,6 +86,13 @@ A choice set with \code{allow_other} ("Other, please specify") adds
 \verb{<id>__other_text} to a single choice item, whose own column then holds
 the code \code{"other"} when Other is chosen, and \verb{<id>__other} (1 or 0) and
 \verb{<id>__other_text} to a multiple choice item.
+
+A Qualtrics CSV export is read as it comes. Its 2 rows under the column
+names, the question text and the import codes, are dropped with a
+message, and Qualtrics's own columns, such as \code{StartDate} and
+\code{ResponseId}, are kept as metadata. Give each Qualtrics question the
+item's ID as its export tag and export numeric values, so the columns
+and codes match the instrument.
 }
 
 \section{Records}{

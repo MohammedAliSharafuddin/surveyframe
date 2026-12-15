@@ -20,6 +20,13 @@
 #' the code `"other"` when Other is chosen, and `<id>__other` (1 or 0) and
 #' `<id>__other_text` to a multiple choice item.
 #'
+#' A Qualtrics CSV export is read as it comes. Its 2 rows under the column
+#' names, the question text and the import codes, are dropped with a
+#' message, and Qualtrics's own columns, such as `StartDate` and
+#' `ResponseId`, are kept as metadata. Give each Qualtrics question the
+#' item's ID as its export tag and export numeric values, so the columns
+#' and codes match the instrument.
+#'
 #' # Records
 #'
 #' Every row of a file must have as many fields as its header. When every
@@ -209,6 +216,20 @@ read_responses <- function(
       "`x` must be a CSV file path, a data.frame, or a tibble.",
       class = c("sframe_import_error", "sframe_error")
     )
+  }
+
+  # A Qualtrics export holds 2 rows under the column names, the question text
+  # and an ImportId code per column. Both are dropped, and Qualtrics's own
+  # columns count as declared.
+  qualtrics <- sframe_qualtrics_header_rows(data)
+  if (qualtrics) {
+    data <- data[-(1:2), , drop = FALSE]
+    rownames(data) <- NULL
+    meta_cols <- c(meta_cols, sframe_qualtrics_columns(colnames(data)))
+    rlang::inform(paste0(
+      "The responses are a Qualtrics export, so the 2 rows under the column names ",
+      "(question text and import codes) are dropped and Qualtrics's own columns ",
+      "are kept as metadata."), class = "sframe_message")
   }
 
   # A respondent id given twice is usually a response submitted twice, and
@@ -685,4 +706,26 @@ sframe_prepare_csv_file <- function(path) {
   copy <- tempfile(fileext = ".csv")
   writeLines(enc2utf8(lines), copy, useBytes = TRUE)
   list(path = copy, sep = sep)
+}
+
+# TRUE when the first 2 rows of `data` are the header rows of a Qualtrics
+# export: most filled cells of the second row are an ImportId code.
+sframe_qualtrics_header_rows <- function(data) {
+  if (!is.data.frame(data) || nrow(data) < 2 || !ncol(data)) return(FALSE)
+  second <- vapply(data[2, , drop = FALSE], function(v) as.character(v)[1], character(1))
+  filled <- !is.na(second) & nzchar(trimws(second))
+  if (!any(filled)) return(FALSE)
+  coded <- grepl('^\\s*\\{\\s*"ImportId"\\s*:', second[filled])
+  sum(coded) >= max(1, ceiling(sum(filled) / 2))
+}
+
+# The columns Qualtrics adds to every export: its response metadata, the
+# recipient fields, and any column it names with a Q_ prefix.
+sframe_qualtrics_columns <- function(cols) {
+  known <- c("StartDate", "EndDate", "Status", "IPAddress", "Progress",
+             "Duration (in seconds)", "Finished", "RecordedDate", "ResponseId",
+             "RecipientLastName", "RecipientFirstName", "RecipientEmail",
+             "ExternalReference", "ExternalDataReference", "LocationLatitude",
+             "LocationLongitude", "DistributionChannel", "UserLanguage")
+  cols[cols %in% known | startsWith(cols, "Q_")]
 }
