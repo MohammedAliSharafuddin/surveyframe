@@ -355,6 +355,15 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
     "var r = $('#studio_tabbar .studio-tab:visible').toArray().map(function(e) { return e.getBoundingClientRect(); });",
     " r.length === 6 && r.every(function(x, i) { return x.left >= 0 && x.right <= window.innerWidth + 0.5 &&",
     " x.width >= 44 && (i === 0 || x.left >= r[i - 1].right - 0.5); })")))
+  # Each stage's name reads in full, the active one included.
+  for (stage in c("design", "responses", "export")) {
+    s$js(sprintf("$('.studio-tab[data-stage=\"%s\"]').first().click(); true", stage))
+    expect_true(s$wait(sprintf("$('.studio-tab.active').attr('data-stage') === '%s'", stage), n = 30))
+    Sys.sleep(0.4)
+    expect_true(s$js(paste0(
+      "$('#studio_tabbar .studio-tab-label:visible').toArray().every(function(e) {",
+      " return e.scrollWidth <= e.clientWidth + 0.5; })")), label = paste("stage names with", stage, "active"))
+  }
   screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
                "analysis", "export", "amendments")
   for (tab in screens) {
