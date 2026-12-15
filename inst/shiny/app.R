@@ -3360,7 +3360,7 @@ server <- function(input, output, session) {
     instrument = INITIAL_INSTRUMENT,
     responses = INITIAL_RESPONSES,
     active_screen = initial_tab,
-    # Where the open instrument came from: "r", "file", "design", or the
+    # Where the open instrument came from: "r", "restored", "file", "design", or the
     # message of a failed check.
     open_verification = if (is.null(INITIAL_INSTRUMENT)) NULL else "r",
     # The instruments from before and after each Drop from scale recorded
@@ -4668,15 +4668,12 @@ server <- function(input, output, session) {
   # The integrity badge, with the version and count beside it.
   studio_open_badge <- function() {
     message <- rv$open_verification
+    # A Design save is read and its hash checked as an opened file is.
+    label <- sframe_studio_open_label(message, rv$demo)
     if (is.null(message)) {
       status_badge(FALSE, "Integrity verified", "No file checked")
-    } else if (identical(message, "file")) {
-      tags$span(class = "badge badge-ok", "File checked: hash verified")
-    } else if (identical(message, "design")) {
-      # A Design save is read and its hash checked as an opened file is.
-      tags$span(class = "badge badge-ok", "Saved from Design: hash verified")
-    } else if (identical(message, "r")) {
-      tags$span(class = "badge badge-wait", "Loaded from R")
+    } else if (!is.null(label)) {
+      tags$span(class = paste0("badge badge-", label$state), id = "open_badge", label$text)
     } else {
       tags$div(
         tags$span(class = "badge badge-warn", "Not verified"),

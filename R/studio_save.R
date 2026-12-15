@@ -91,3 +91,23 @@ sframe_studio_written_hashes <- function(instrument) {
   tryCatch(sframe_content_hash_candidates(instrument),
            error = function(e) sframe_content_hash(instrument))
 }
+
+# The badge on the Open Questionnaire screen: where the open questionnaire
+# came from. `verification` is "r", "restored", "file", "design", NULL or
+# the message of a failed check, and `demo` names an open demo. A demo
+# opened from the start screen or from launch_studio(demo = ) is named,
+# since it did not come from the researcher's R session. "restored" is the
+# browser version's saved work from an earlier visit. Returns NULL where
+# Studio shows the no-file or failed-check wording instead.
+sframe_studio_open_label <- function(verification, demo = NULL) {
+  if (is.null(verification)) return(NULL)
+  if (identical(verification, "r") && length(demo) == 1L && nzchar(demo)) {
+    return(list(state = "wait", text = paste0("Demo: ", demo)))
+  }
+  switch(verification,
+    r = list(state = "wait", text = "Loaded from R"),
+    restored = list(state = "wait", text = "Saved work from your last visit"),
+    file = list(state = "ok", text = "File checked: hash verified"),
+    design = list(state = "ok", text = "Saved from Design: hash verified"),
+    NULL)
+}
