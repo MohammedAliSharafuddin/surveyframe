@@ -67,3 +67,23 @@ test_that("a changed response still turns the check FALSE", {
   expect_false(chk$responses_match)
   expect_false(chk$numbers_match)
 })
+
+test_that("a source with a design weight reads its responses back", {
+  # The weighted_survey demo's Download source stopped with "1 undeclared
+  # column found in response data: survey_weight", because the folder read
+  # its own responses.csv back without the weight column the plan names.
+  d <- suppressWarnings(sframe_demo("weighted_survey", preview = FALSE))
+  expect_identical(surveyframe:::sframe_plan_meta_columns(d$instrument), "survey_weight")
+  dir <- file.path(tempfile("wsrc-"), "report_source")
+  dir.create(dirname(dir))
+  on.exit(unlink(dirname(dir), recursive = TRUE), add = TRUE)
+  expect_no_error(suppressWarnings(suppressMessages(
+    render_report(d$instrument, d$responses, format = "qmd", output_file = dir))))
+  state <- surveyframe:::sframe_source_state(dir, include_analysis = FALSE)
+  expect_true("survey_weight" %in% names(state$data))
+  # The setup printed above the result code reads the weight column too.
+  setup <- surveyframe:::sframe_report_code_setup_for(d$instrument)
+  expect_match(paste(setup, collapse = "\n"), "meta_cols = \"survey_weight\"", fixed = TRUE)
+  expect_identical(surveyframe:::sframe_report_code_setup_for(
+    suppressWarnings(sframe_demo("two_group"))$instrument), surveyframe:::sframe_report_code_setup)
+})

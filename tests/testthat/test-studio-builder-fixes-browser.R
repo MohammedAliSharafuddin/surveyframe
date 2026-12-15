@@ -33,7 +33,7 @@ test_that("Quality never prints NA%, words no duplicates, and leads with its cha
   expect_false(grepl("^0 duplicate", q))
   expect_match(q, "No duplicate response rows\\.|[1-9][0-9]* duplicate response rows? detected")
   # the chart comes before the tables in the screen's order
-  expect_true(ui2_js(b, "(function(){ var c = document.getElementById('studio_quality_chart'), t = document.getElementById('quality_output'); return !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
+  expect_true(ui2_js(b, "(function(){ var c = document.getElementById('studio_quality_chart_box'), t = document.getElementById('quality_output'); return !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
 })
 
 test_that("Quality names scales by label, says which were not checked, and hides an empty chart", {
@@ -46,7 +46,7 @@ test_that("Quality names scales by label, says which were not checked, and hides
   expect_match(q, "Content quality", fixed = TRUE)
   expect_false(grepl("content_quality", q, fixed = TRUE))
   expect_match(q, "Not checked: 3 items, 4 needed", fixed = TRUE)
-  expect_true(ui2_wait(b, "document.getElementById('studio_quality_chart').offsetHeight <= 30", 20))
+  expect_true(ui2_wait(b, "(function(){ var c = document.getElementById('studio_quality_chart'); return !c || c.offsetHeight <= 30; })()", 20))
   # A chart with something to draw keeps its height
   b2 <- ui1_studio("two_group", width = 1280, height = 900)
   expect_true(ui1_screen(b2, "quality"))

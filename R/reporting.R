@@ -1857,7 +1857,7 @@ sframe_clean_interpretations <- function(interpretations) {
 
   setup <- if (isTRUE(show_code)) sprintf(
     "<details class=\"sf-code\"><summary>R setup for the code under each result</summary><pre><code>%s</code></pre></details>",
-    htmltools_escape(paste(sframe_report_code_setup, collapse = "\n")))
+    htmltools_escape(paste(sframe_report_code_setup_for(instrument), collapse = "\n")))
   paste(c("<h2>Results</h2>", setup, blocks), collapse = "\n")
 }
 
@@ -2134,6 +2134,29 @@ sframe_report_code_setup <- c(
   "excluded   <- attr(results, \"exclusions\")$respondent",
   "analysed   <- scored[!scored$respondent_id %in% excluded, ]")
 
+# Response columns the analysis plan names that are not questions, such as
+# a design weight. A read of the written responses has to declare them.
+sframe_plan_meta_columns <- function(instrument) {
+  cols <- unlist(lapply(instrument$analysis_plan %||% list(),
+                        function(b) b$roles$weights), use.names = FALSE)
+  cols <- unique(as.character(cols))
+  ids <- vapply(instrument$items %||% list(),
+                function(i) as.character(i$id %||% "")[1], character(1))
+  setdiff(cols[!is.na(cols) & nzchar(cols)], ids)
+}
+
+# The setup lines for one instrument. A plan with a design weight reads the
+# weight column with the responses.
+sframe_report_code_setup_for <- function(instrument) {
+  meta <- sframe_plan_meta_columns(instrument)
+  setup <- sframe_report_code_setup
+  if (length(meta)) {
+    setup[3] <- paste0("responses  <- read_responses(\"responses.csv\", instrument, meta_cols = ",
+                       paste(deparse(meta), collapse = ""), ")")
+  }
+  setup
+}
+
 # Each result's code stands on its own: where `results` comes from, the
 # result's table, the exported function that computes the block where there
 # is one, then code that checks the numbers without surveyframe.
@@ -2257,7 +2280,7 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
        labels = sframe_label_lookup(instrument),
        not_applicable_cell = sframe_not_applicable_cell,
        software_sentence = sframe_software_sentence,
-       code_setup = sframe_report_code_setup,
+       code_setup = sframe_report_code_setup_for(instrument),
        software_sentence_plain = sframe_resolve_citations(sframe_software_sentence, list()),
        software_refs = sframe_software_refs(),
        omega_dash_note = sframe_omega_dash_note,

@@ -141,7 +141,11 @@ after these changes.
 * The Open Questionnaire screen names an open demo, as "Demo:" and its
   name, where it said "Loaded from R". In the browser version, saved work
   from an earlier visit is labelled as such, and a demo opened again from
-  that saved work keeps its demo line and its lock.
+  that saved work keeps its demo line and its lock. Leave demo clears the
+  badge along with the demo.
+* Quality places a chart only when the chart has something to draw. At a
+  browser zoom under 100%, the empty chart had stopped the screen with
+  "invalid 'height' argument".
 
 ## SurveyBuilder
 
@@ -207,6 +211,12 @@ after these changes.
   reproducible source in RStudio or Positron. The Export report note on
   SurveyStudio's Report screen says the same. Before, both asked the
   reader to install Quarto, which the browser version cannot use.
+
+* The reproducible source of a plan with a design weight reads its
+  responses back with the weight column. The weighted_survey demo's
+  Download source stopped with "1 undeclared column found in response
+  data: survey_weight". The R setup printed above each result declares
+  the weight column too.
 
 ## Charts
 

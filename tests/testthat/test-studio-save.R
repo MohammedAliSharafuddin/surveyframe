@@ -205,3 +205,17 @@ test_that("the open badge names a demo and saved work from a last visit", {
   expect_null(lab(NULL, NULL))
   expect_null(lab("The hash does not match.", NULL))
 })
+
+test_that("leaving a demo clears its badge", {
+  skip_if_not_installed("shiny")
+  studio_save_server({
+    session$setInputs(start_demo_pick = "two_group", start_demo_btn = 1)
+    expect_identical(srv$rv$open_verification, "r")
+    session$setInputs(leave_demo = 1)
+    expect_null(srv$rv$demo)
+    expect_null(srv$rv$open_verification)
+    badge <- as.character(output$open_status$html)
+    expect_false(grepl("Loaded from R", badge, fixed = TRUE))
+    expect_true(grepl("No file checked", badge, fixed = TRUE))
+  }, screen = "open")
+})

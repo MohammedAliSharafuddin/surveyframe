@@ -3096,11 +3096,11 @@ ui <- fluidPage(
           studio_next_primary("reliability", "Check reliability")),
         uiOutput("quality_gate"),
         # The chart first, then the tables it summarises.
-        # Each chart takes its height only when it has something to draw
-        # (see the renderPlot heights), where it left an empty 260 pixels.
-        plotOutput("studio_quality_chart", height = "auto"),
+        # Each chart is placed only when it has something to draw, where it
+        # left an empty 260 pixels (see the chart boxes in the server).
+        uiOutput("studio_quality_chart_box"),
         uiOutput("quality_output"),
-        plotOutput("studio_missing_chart", height = "auto"),
+        uiOutput("studio_missing_chart_box"),
         uiOutput("quality_amend_card")
       ),
 
@@ -3590,6 +3590,7 @@ server <- function(input, output, session) {
     rv$written <- character(0)
     rv$session_only <- FALSE
     rv$demo <- NULL
+    rv$open_verification <- NULL
     sync_builder_inputs(rv$builder)
   }
   observeEvent(input$new_survey_btn, {
@@ -4985,15 +4986,26 @@ server <- function(input, output, session) {
     if (is.null(mr)) return(NULL)
     tryCatch(graphics::plot(mr), error = function(e) NULL)
   })
+  # A chart with nothing to draw is left out. A 1 pixel chart rounded to 0
+  # pixels at a browser zoom under 100%, and the device then stopped with
+  # "invalid 'height' argument".
+  output$studio_quality_chart_box <- renderUI({
+    if (!is.null(quality_plot())) plotOutput("studio_quality_chart", height = "260px")
+  })
+  output$studio_missing_chart_box <- renderUI({
+    if (!is.null(missing_plot())) plotOutput("studio_missing_chart", height = "260px")
+  })
   output$studio_quality_chart <- shiny::renderPlot({
     gg <- quality_plot()
-    if (!is.null(gg)) print(gg)
-  }, bg = dash_surface, height = function() if (is.null(quality_plot())) 1 else 260)
+    req(gg)
+    print(gg)
+  }, bg = dash_surface)
 
   output$studio_missing_chart <- shiny::renderPlot({
     gg <- missing_plot()
-    if (!is.null(gg)) print(gg)
-  }, bg = dash_surface, height = function() if (is.null(missing_plot())) 1 else 260)
+    req(gg)
+    print(gg)
+  }, bg = dash_surface)
 
   # Scale-score correlation heatmap for the Dashboard tab's Scales view.
   # Scores are local row means per scale, on the filtered rows.
