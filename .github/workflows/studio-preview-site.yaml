@@ -153,6 +153,7 @@ jobs:
         if: always()
         run: |
           find out -name findings.csv -exec cat {} \; || true
+          find out -name downloads.csv -exec cat {} \; || true
           for f in $(find out -name '*.png' | sort | head -8); do
             echo "SHOT-BEGIN $(basename "$f")"
             base64 -w 0 "$f"; echo
@@ -163,7 +164,7 @@ jobs:
     name: Every demo on every screen at 80 percent zoom
     needs: publish
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v5
         with:
@@ -194,6 +195,7 @@ jobs:
         if: always()
         run: |
           find out -name findings.csv -exec cat {} \; || true
+          find out -name downloads.csv -exec cat {} \; || true
           for f in $(find out -name '*.png' | sort | head -12); do
             echo "SHOT-BEGIN $(basename "$f")"
             base64 -w 0 "$f"; echo
