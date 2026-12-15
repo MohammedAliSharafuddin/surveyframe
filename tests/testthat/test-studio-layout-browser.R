@@ -262,9 +262,9 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   expect_true(s$js(paste0(
     "$('#screen-design .design-save-state:visible').toArray().every(function(e) {",
     " return e.getBoundingClientRect().width >= 60; })")))
-  # Collect: the Apps Script download stays inside its card.
-  s$js("$('.studio-tab[data-stage=\"collect\"]').first().click(); true")
-  expect_true(s$wait("$('#screen-collect').hasClass('active') && $('#collect_gs_dl').is(':visible')", n = 20))
+  # Host: the Apps Script download stays inside its card.
+  s$js("$('.studio-tab[data-stage=\"host\"]').first().click(); true")
+  expect_true(s$wait("$('#screen-host').hasClass('active') && $('#collect_gs_dl').is(':visible')", n = 20))
   expect_true(s$js(paste0(
     "var b = $('#collect_gs_dl')[0].getBoundingClientRect(),",
     " c = $('#collect_gs_dl').closest('.card')[0].getBoundingClientRect();",
@@ -295,4 +295,39 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
     " return e.getBoundingClientRect(); });",
     " r.length >= 3 && r.every(function(x, i) { return Math.abs(x.width - r[0].width) < 1 &&",
     " (i === 0 || x.top >= r[i - 1].bottom + 4); })")))
+})
+
+test_that("on a phone, Survey Settings fills the builder and nothing runs past its edge", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "first_survey", screen = "design", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  s$size(360, 740, touch = TRUE)
+  expect_true(s$wait(paste0("(function(){var f=document.getElementById('design_frame');",
+                            "var w=f&&f.contentWindow;return !!(w&&w.S&&w.S.items&&w.S.items.length);})()"), n = 60))
+  Sys.sleep(0.6)
+  # The builder runs the full width of the window.
+  expect_true(s$js("document.getElementById('design_frame').getBoundingClientRect().width >= window.innerWidth - 2"))
+  fr <- function(code) s$js(sprintf(
+    "(function(){var w=document.getElementById('design_frame').contentWindow;%s})()", code))
+  fr("w.openSettings('study');return true;")
+  Sys.sleep(0.6)
+  # The dialog fills the frame, its tabs keep to 1 row, and no control in
+  # it reaches past its right edge.
+  expect_true(fr(paste0(
+    "var m=w.document.querySelector('#m-settings .modal').getBoundingClientRect();",
+    "return m.left<=0.5&&m.right>=w.innerWidth-0.5&&m.top<=0.5;")))
+  expect_true(fr(paste0(
+    "var t=[].map.call(w.document.querySelectorAll('#m-settings .stab'),function(e){return Math.round(e.getBoundingClientRect().top);});",
+    "return t.length===5&&t.every(function(x){return x===t[0];});")))
+  expect_true(fr(paste0(
+    "var m=w.document.querySelector('#m-settings .modal').getBoundingClientRect();",
+    "var els=w.document.querySelectorAll('#m-settings .mfoot .btn, #m-settings #s-objs input, #m-settings #s-objs .obj-rqs');",
+    "return els.length>2&&[].every.call(els,function(e){var r=e.getBoundingClientRect();return r.width===0||r.right<=m.right+0.5;});")))
+  fr("w.closeModal('m-settings');return true;")
 })

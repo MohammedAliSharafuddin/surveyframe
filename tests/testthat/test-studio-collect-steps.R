@@ -13,23 +13,45 @@ studio_page <- function(webr) {
   xml2::read_html(as.character(htmltools::renderTags(env$ui)$html))
 }
 
-test_that("the Collect screen sets out the sheet route as 6 numbered steps", {
+test_that("Host is a stage of its own between Plan and Collect", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("htmltools")
   skip_if_not_installed("xml2")
   page <- studio_page(FALSE)
-  steps <- xml2::xml_find_all(page, "//div[@id='screen-collect']//ol[contains(@class,'sf-stepper')]/li")
+  stages <- xml2::xml_attr(xml2::xml_find_all(page, "//a[contains(@class,'studio-tab')]"), "data-stage")
+  expect_identical(stages, c("design", "plan", "host", "collect", "responses", "export"))
+  expect_false(inherits(xml2::xml_find_first(page, "//div[@id='screen-host']"), "xml_missing"))
+  screens <- sframe_studio_screens()
+  expect_lt(match("design", screens), match("host", screens))
+  expect_lt(match("host", screens), match("collect", screens))
+  expect_identical(sframe_studio_screen("host"), "host")
+  # Collect points to Host until a web app address is in.
+  first <- xml2::xml_find_first(page, "//div[@id='screen-collect']//div[contains(@class,'sf-host-first')]")
+  expect_false(inherits(first, "xml_missing"))
+  cond <- xml2::xml_find_first(first, "ancestor::div[@data-display-if]")
+  expect_match(xml2::xml_attr(cond, "data-display-if"), "collect_endpoint", fixed = TRUE)
+  expect_length(xml2::xml_find_all(first, ".//a[@data-tab='host']"), 1)
+})
+
+test_that("the Host screen sets out the sheet route as 6 numbered steps", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("htmltools")
+  skip_if_not_installed("xml2")
+  page <- studio_page(FALSE)
+  steps <- xml2::xml_find_all(page, "//div[@id='screen-host']//ol[contains(@class,'sf-stepper')]/li")
   expect_length(steps, 6)
   nums <- xml2::xml_text(xml2::xml_find_all(steps, ".//span[contains(@class,'sf-step-n')]"))
   expect_identical(nums, as.character(1:6))
 
-  copy <- xml2::xml_find_all(page, "//div[@id='screen-collect']//button[contains(@class,'sf-copy')]")
-  targets <- vapply(copy, function(b) {
-    a <- xml2::xml_attr(b, "data-copy-input")
-    if (is.na(a)) xml2::xml_attr(b, "data-copy-href") else a
-  }, character(1))
-  expect_setequal(targets, c("collect_sheet_url", "collect_gs_dl", "collect_endpoint",
-                             "collect_survey_link"))
+  copy_targets <- function(screen) {
+    copy <- xml2::xml_find_all(page, paste0("//div[@id='screen-", screen, "']//button[contains(@class,'sf-copy')]"))
+    vapply(copy, function(b) {
+      a <- xml2::xml_attr(b, "data-copy-input")
+      if (is.na(a)) xml2::xml_attr(b, "data-copy-href") else a
+    }, character(1))
+  }
+  expect_setequal(copy_targets("host"), c("collect_sheet_url", "collect_gs_dl", "collect_endpoint"))
+  expect_setequal(copy_targets("collect"), "collect_survey_link")
 
   # The survey link shows once the web app address is filled in.
   link <- xml2::xml_find_first(page, "//div[@id='screen-collect']//*[@id='collect_survey_link']")
