@@ -186,3 +186,29 @@ test_that("on a touch screen at 390 x 844 no 2 tabs in a row overlap", {
   }
   expect_identical(s$js(paste0(overlap, "('#screen-export .report-tab')")), 0L)
 })
+
+test_that("on a phone, Design keeps its actions in 1 row and the builder near the top", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", screen = "design", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  s$size(390, 844, touch = TRUE)
+  Sys.sleep(0.6)
+  expect_true(s$js("$('#design_save').is(':visible')"))
+  # undo, redo, Download and Save to Studio share 1 row.
+  mids <- unlist(s$js(paste0("$('#screen-design .design-actions').find('button:visible, a.btn:visible')",
+    ".map(function(){ var r = this.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }).get()")))
+  expect_gte(length(mids), 3L)
+  expect_lte(max(mids) - min(mids), 8)
+  # The builder starts in the top 40 % of the screen, under 1 slim demo line.
+  expect_true(s$js("document.getElementById('design_frame').getBoundingClientRect().top <= 0.4 * window.innerHeight"))
+  expect_lte(s$js("document.getElementById('studio_demo_banner').getBoundingClientRect().height"), 56)
+  expect_match(s$js("$('#studio_demo_banner').text()"), "You are in a demo")
+  # Share this survey moves into More actions on a phone.
+  expect_true(s$js("$('#studio_more_menu .studio-more-phone a[data-tab=\"collect\"]').length === 1"))
+})
