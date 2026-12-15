@@ -159,6 +159,18 @@ jobs:
             base64 -w 0 "$f"; echo
             echo "SHOT-END $(basename "$f")"
           done
+      - name: Keep the walk's screens and findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-phone
+          path: |
+            out/**/*.png
+            out/**/*.jpg
+            out/**/*.csv
+            out/**/*.json
+          retention-days: 14
+          if-no-files-found: warn
 
   every-demo:
     name: Every demo on every screen at 80 percent zoom
@@ -201,3 +213,15 @@ jobs:
             base64 -w 0 "$f"; echo
             echo "SHOT-END $(basename "$f")"
           done
+      - name: Keep the walk's screens and findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-every-demo
+          path: |
+            out/**/*.png
+            out/**/*.jpg
+            out/**/*.csv
+            out/**/*.json
+          retention-days: 14
+          if-no-files-found: warn
