@@ -315,7 +315,8 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
     " t.length === 4 && t.every(function(x) { return x === t[0]; })")))
   # Report: the download and export buttons stack at 1 width with a gap.
   s$js("$('.studio-tab[data-stage=\"export\"]').first().click(); true")
-  expect_true(s$wait("$('#screen-export').hasClass('active') && $('#download_plan_btn').is(':visible')", n = 30))
+  expect_true(s$wait(paste0("$('#screen-export').hasClass('active') && $('#download_plan_btn').is(':visible')",
+                            " && $('#download_sframe_btn').is(':visible')"), n = 60))
   # The check names each button with its box when it fails, so a failure
   # on the runner shows which button keeps its own width or overlaps.
   expect_identical(s$js(paste0(
