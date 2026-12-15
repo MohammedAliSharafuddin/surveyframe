@@ -3590,6 +3590,7 @@ server <- function(input, output, session) {
     rv$written <- character(0)
     rv$session_only <- FALSE
     rv$demo <- NULL
+    rv$open_verification <- NULL
     sync_builder_inputs(rv$builder)
   }
   observeEvent(input$new_survey_btn, {
