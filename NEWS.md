@@ -141,7 +141,11 @@ after these changes.
 * The Open Questionnaire screen names an open demo, as "Demo:" and its
   name, where it said "Loaded from R". In the browser version, saved work
   from an earlier visit is labelled as such, and a demo opened again from
-  that saved work keeps its demo line and its lock. Leave demo clears the badge along with the demo.
+  that saved work keeps its demo line and its lock. Leave demo clears the
+  badge along with the demo.
+* Quality places a chart only when the chart has something to draw. At a
+  browser zoom under 100%, the empty chart had stopped the screen with
+  "invalid 'height' argument".
 
 ## SurveyBuilder
 

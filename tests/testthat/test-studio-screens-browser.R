@@ -50,7 +50,7 @@ test_that("every Studio screen draws its content when opened", {
   # The output each screen must draw once it is opened.
   screens <- c(
     open = "instrument_summary_card",
-    responses = "responses_summary_card", quality = "studio_quality_chart",
+    responses = "responses_summary_card", quality = "quality_output",
     reliability = "reliability_output", analysis = "analysis_declared_plan",
     dashboard = "studio_dashboard_content", export = "export_sframe_ui")
   for (tab in names(screens)) {
