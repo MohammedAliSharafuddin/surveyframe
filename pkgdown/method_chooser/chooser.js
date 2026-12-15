@@ -162,6 +162,7 @@
     for (let i = 0; i < rowH.length; i++) rowH[i] = rowH[i] || 40;
     const rowY = [g.PAD + 4]; for (let i = 1; i < rowH.length; i++) rowY[i] = rowY[i - 1] + rowH[i - 1] + g.GAP;
     const top = n => rowY[n.depth] + (rowH[n.depth] - n._h) / 2;
+    const rowTop = []; walk(root, n => { const t = top(n) - (n.k === "ask" ? 6 : 0); rowTop[n.depth] = Math.min(rowTop[n.depth] ?? t, t); });
     // An arrow label sits right of its arrow; the card widens for one that
     // would run past the right edge.
     ctx.font = `600 ${g.size.el}px Arial, sans-serif`;
@@ -181,7 +182,10 @@
     walk(root, n => {
       if (!n.c.length) return;
       const y0 = top(n) + n._h + (n.k === "ask" ? 6 : 0);
-      const ct = Math.min(...n.c.map(ch => top(ch) - (ch.k === "ask" ? 6 : 0)));
+      // The arrow labels sit on a bus above the tallest box in the children's
+      // row, so a label cannot reach down into a taller box in the next
+      // column.
+      const ct = rowTop[n.c[0].depth];
       const bus = ct - 22;
       ge.append(S("path", { d: `M${n.cx},${y0} V${bus}` }));
       if (n.c.length > 1) ge.append(S("path", { d: `M${n.c[0].cx},${bus} H${n.c[n.c.length - 1].cx}` }));

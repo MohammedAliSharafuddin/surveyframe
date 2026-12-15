@@ -244,3 +244,55 @@ test_that("on a phone, 1 head row sits above the content", {
   s$js("$('#studio_more_btn').click(); $('#leave_demo_menu').click(); true")
   expect_true(s$wait("$('#screen-open').hasClass('active') && !$('#studio_demo_banner').length", n = 20))
 })
+
+test_that("on a phone, buttons fit their cards and the open tab is in view", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", screen = "design", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  s$size(390, 844, touch = TRUE)
+  Sys.sleep(0.6)
+  # A save state cut to 1 letter reads as nothing, so on a phone it is
+  # either hidden or wide enough to read.
+  expect_true(s$js(paste0(
+    "$('#screen-design .design-save-state:visible').toArray().every(function(e) {",
+    " return e.getBoundingClientRect().width >= 60; })")))
+  # Collect: the Apps Script download stays inside its card.
+  s$js("$('.studio-tab[data-stage=\"collect\"]').first().click(); true")
+  expect_true(s$wait("$('#screen-collect').hasClass('active') && $('#collect_gs_dl').is(':visible')", n = 20))
+  expect_true(s$js(paste0(
+    "var b = $('#collect_gs_dl')[0].getBoundingClientRect(),",
+    " c = $('#collect_gs_dl').closest('.card')[0].getBoundingClientRect();",
+    " b.right <= c.right + 0.5 && b.left >= c.left - 0.5")))
+  # Analyse: the open tab of the stage is scrolled into view.
+  s$js("$('.studio-tab[data-stage=\"responses\"]').first().click(); true")
+  expect_true(s$wait("$('#studio_subtabs a').length > 1", n = 20))
+  s$js("$('#studio_subtabs a[data-tab=\"analysis\"]').click(); true")
+  expect_true(s$wait("$('#screen-analysis').hasClass('active')", n = 20))
+  Sys.sleep(0.4)
+  expect_true(s$js(paste0(
+    "var a = $('#studio_subtabs a.active')[0].getBoundingClientRect(),",
+    " r = $('#studio_subtabs')[0].getBoundingClientRect();",
+    " a.left >= r.left - 0.5 && a.right <= r.right + 0.5")))
+  # Explore: the view tabs keep to 1 row.
+  s$js("$('#studio_subtabs a[data-tab=\"dashboard\"]').click(); true")
+  expect_true(s$wait("$('#screen-dashboard').hasClass('active')", n = 20))
+  Sys.sleep(0.4)
+  expect_true(s$js(paste0(
+    "var t = $('#screen-dashboard .studio-tabs .radio-inline').toArray().map(function(e) {",
+    " return Math.round(e.getBoundingClientRect().top); });",
+    " t.length === 4 && t.every(function(x) { return x === t[0]; })")))
+  # Report: the download and export buttons stack at 1 width with a gap.
+  s$js("$('.studio-tab[data-stage=\"export\"]').first().click(); true")
+  expect_true(s$wait("$('#screen-export').hasClass('active') && $('#download_plan_btn').is(':visible')", n = 30))
+  expect_true(s$js(paste0(
+    "var r = $('#screen-export .screen-head-actions .btn:visible').toArray().map(function(e) {",
+    " return e.getBoundingClientRect(); });",
+    " r.length >= 3 && r.every(function(x, i) { return Math.abs(x.width - r[0].width) < 1 &&",
+    " (i === 0 || x.top >= r[i - 1].bottom + 4); })")))
+})

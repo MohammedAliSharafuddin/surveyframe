@@ -1748,7 +1748,8 @@ ui <- fluidPage(
         .screen.active { padding: 12px; }
         #screen-design .screen-title, #design_status, #design_share, #screen-design .design-plan-cue { display: none; }
         #screen-design .screen-head { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
-        #screen-design .design-save-state { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #screen-design .design-save-state { display: none !important; }
+        #screen-design .design-actions { margin-left: auto; }
         #screen-design .design-actions { flex-wrap: nowrap; gap: 4px; }
         #design_sframe_dl .dl-long, #design_sframe_dl .dl-short { display: none; }
         .studio-more-phone { display: list-item; }
@@ -1764,6 +1765,16 @@ ui <- fluidPage(
         #start_open .input-group-btn { display: block; width: 100%; }
         #start_open .input-group-btn .btn { width: 100%; border-radius: 6px; }
         #start_open .input-group .form-control { display: none; }
+        /* A button stays inside its card, and a long label wraps. */
+        .studio-main .card .btn { max-width: 100%; white-space: normal; }
+        /* Explore's view tabs scroll in 1 row, like the other tabs. */
+        .studio-tabs .shiny-options-group { flex-wrap: nowrap; overflow-x: auto; }
+        .studio-tabs .radio-inline { flex: none; white-space: nowrap; }
+        /* Report: Download .sframe and the 2 exports stack at 1 width. */
+        #screen-export .screen-head { flex-direction: column; align-items: stretch; }
+        #screen-export .screen-head-actions, #screen-export .screen-head-actions > .shiny-html-output {
+          display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
+        #screen-export .screen-head-actions .btn { width: 100%; justify-content: center; margin: 0; }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
         .modal-content { max-height: 100dvh; height: 100dvh; border-radius: 0; }
         .studio-head-status { display: none; }
@@ -2142,6 +2153,13 @@ ui <- fluidPage(
               if (k === key) a.addClass('active').attr('aria-current', 'page');
               sub.append(a);
             });
+          }
+          // The open tab is scrolled into view when a row of tabs is wider
+          // than the screen.
+          var act = sub.find('a.active')[0];
+          if (act) {
+            var ar = act.getBoundingClientRect(), sr = sub[0].getBoundingClientRect();
+            if (ar.left < sr.left || ar.right > sr.right) sub[0].scrollLeft += (ar.left - sr.left) - (sr.width - ar.width) / 2;
           }
           $('#studio_head_stage').text(studioNavLabel(key));
           $('.studio-shell').toggleClass('studio-strip', tab === 'design');
