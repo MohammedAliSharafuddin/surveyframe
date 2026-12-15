@@ -53,7 +53,11 @@ sframe_source_state <- function(dir, include_analysis = TRUE, plot_palette = "we
   if (is.null(instrument)) {
     instrument <- suppressWarnings(read_sframe(path("instrument"), verify = FALSE))
   }
-  data <- if (file.exists(path("responses"))) suppressMessages(read_responses(path("responses"), instrument))
+  # A design weight the plan names is a column of the responses too.
+  data <- if (file.exists(path("responses"))) {
+    suppressMessages(read_responses(path("responses"), instrument,
+                                    meta_cols = sframe_plan_meta_columns(instrument)))
+  }
   results <- NULL
   if (!is.null(data) && isTRUE(include_analysis) && length(instrument$analysis_plan %||% list())) {
     results <- tryCatch(

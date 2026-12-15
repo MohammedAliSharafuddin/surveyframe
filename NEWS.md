@@ -212,6 +212,12 @@ after these changes.
   SurveyStudio's Report screen says the same. Before, both asked the
   reader to install Quarto, which the browser version cannot use.
 
+* The reproducible source of a plan with a design weight reads its
+  responses back with the weight column. The weighted_survey demo's
+  Download source stopped with "1 undeclared column found in response
+  data: survey_weight". The R setup printed above each result declares
+  the weight column too.
+
 ## Charts
 
 * Charts fit to the export width with ggplot2 versions before 3.5.2, which
