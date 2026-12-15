@@ -258,6 +258,7 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(390, 844, touch = TRUE)
   Sys.sleep(0.6)
   # A save state cut to 1 letter reads as nothing, so on a phone it is
@@ -346,6 +347,7 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(360, 740, touch = TRUE)
   # The 6 stages fit the bar at 360 px, side by side, each at least 44 px
   # wide.
