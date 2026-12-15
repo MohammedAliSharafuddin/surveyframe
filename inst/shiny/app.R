@@ -1808,6 +1808,9 @@ ui <- fluidPage(
         /* The builder runs the full width of the window, so its dialogs
            have the whole screen to fill. */
         #screen-design.screen.active { padding: 8px 0 0; margin: 0 -12px; border-radius: 0; box-shadow: none; }
+        /* The page's own 15 px side padding gives way, so the main column,
+           and with it the builder, spans the whole window. */
+        body > .container-fluid { padding-left: 0; padding-right: 0; }
         #screen-design .screen-head { padding: 0 12px; }
         #design_frame { border-left: 0 !important; border-right: 0 !important; border-radius: 0 !important; }
         .studio-more-phone { display: list-item; }
@@ -2289,12 +2292,21 @@ ui <- fluidPage(
           var bar = $('#studio_tabbar').is(':visible') ? $('#studio_tabbar').outerHeight() : 0;
           // The space the page keeps under the builder, its card's padding
           // and the main column's, so the page ends at the window's foot.
-          var pb = function(q) { var e = document.querySelector(q);
-            return e ? parseFloat(getComputedStyle(e).paddingBottom) || 0 : 0; };
-          var below = Math.max(pb('.studio-main') + pb('#screen-design') + 2, 16);
+          // Measured from the boxes around the builder, none of whose sizes
+          // depend on its own height.
+          var scr = document.getElementById('screen-design');
+          var main = document.querySelector('.studio-main');
+          var below = scr.getBoundingClientRect().bottom - fr.bottom +
+            parseFloat(getComputedStyle(scr).marginBottom || 0) +
+            (main ? parseFloat(getComputedStyle(main).paddingBottom || 0) : 0) + 2;
+          below = Math.max(below, 16);
           if (bar) below = 16;
           var h = Math.max(window.innerHeight - top - bar - below, 320);
           f.style.height = h + 'px';
+          // Anything else that still pushes the page past the window's foot
+          // comes off the builder too.
+          var over = document.documentElement.scrollHeight - window.innerHeight;
+          if (!bar && over > 0 && h > 320) f.style.height = Math.max(h - over, 320) + 'px';
         }
         var studioSizeTimer = null;
         window.addEventListener('resize', function() {
