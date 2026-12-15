@@ -39,7 +39,9 @@ ui3_levels <- function(b, root) {
 
 # The screens with secondary buttons once drawn, on the factor_structure demo
 # (probed 2026-11-15 with an 8 s wait per screen).
-ui3_secondary_screens <- c("collect", "responses", "quality", "analysis", "export")
+# The first screen offers Start a new questionnaire and Open the demo as
+# secondaries beside the file primary.
+ui3_secondary_screens <- c("open", "collect", "responses", "quality", "analysis", "export")
 
 # Polls a screen's buttons until its primary, and if asked a secondary, has
 # drawn, its download buttons are bound, and the reading holds still across

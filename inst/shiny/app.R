@@ -1652,16 +1652,28 @@ ui <- fluidPage(
       .studio-tab.active { color: var(--sf-white); font-weight: 700; box-shadow: inset 0 3px 0 var(--sf-primary-on-dark); }
       .studio-tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
       .report-tabs, .studio-subtabs { flex-wrap: nowrap; overflow-x: auto; }
+      /* A tab keeps its label's width, so a row of tabs scrolls and none
+         squeezes under the next when touch sets a 44 px minimum. */
+      .report-tab, .studio-subtabs a { flex: none; white-space: nowrap; }
       .studio-main .screen > p, .studio-main .hint, .studio-main .card p { max-width: 80ch; }
       .screen:not(#screen-design):not(#screen-export) { max-width: 1200px; margin-left: auto; margin-right: auto; }
       .studio-start { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
       .studio-start .card { margin-bottom: 0; }
-      @media (min-width: 600px) { .studio-start { grid-template-columns: repeat(2, 1fr); } }
-      @media (min-width: 900px) { .studio-start { grid-template-columns: repeat(3, 1fr); } }
+      .studio-start .start-choice { min-width: 0; }
+      .studio-start .start-choice select, .studio-start .start-choice .input-group { max-width: 100%; }
+      @media (min-width: 600px) { .studio-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1366px) { .studio-start { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .start-loading:empty { display: none; }
       .sf-demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px;
         padding: 8px 14px; margin: 0 0 12px; border-radius: 6px; background: var(--sf-canvas);
         border: 1px solid var(--sf-border-strong); color: var(--sf-ink); font-weight: 600; }
+      .sf-demo-banner a, .sf-demo-banner a:hover, .sf-demo-banner a:focus { color: var(--sf-ink); text-decoration: underline; }
+      /* From 1200 px the collector steps fill the left column and the survey
+         file and the read-back sit on the right, in view from the top. */
+      @media (min-width: 1200px) {
+        .collect-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+          gap: 16px; align-items: start; }
+      }
       .dl-long { display: none; }
       .dl-short { display: inline; }
       /* A dialog never runs past the window: its body scrolls and its
@@ -2714,6 +2726,8 @@ ui <- fluidPage(
       tags$div(id = "screen-collect", class = screen_class("collect"),
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Collect")),
         uiOutput("collect_gate"),
+        tags$div(class = "collect-grid",
+        tags$div(class = "collect-main",
         tags$div(class = "card",
           tags$div(class = "card-title", "1. The Google Sheet and its collector"),
           tags$p(class = "hint",
@@ -2746,7 +2760,8 @@ ui <- fluidPage(
                           placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
                 studio_copy_button("Copy the web app address", input = "collect_endpoint")))
           )
-        ),
+        )),
+        tags$div(class = "collect-side",
         tags$div(class = "card",
           tags$div(class = "card-title", "2. The survey file"),
           tags$p(class = "hint",
@@ -2774,7 +2789,7 @@ ui <- fluidPage(
               "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from step 1."),
           tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
                  if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet")
-        )
+        )))
       ),
 
       tags$div(id = "screen-responses", class = screen_class("responses"),
@@ -4220,6 +4235,10 @@ server <- function(input, output, session) {
       tags$div(id = "status_saved", studio_save_label())
     )
   })
+  # Design and the window sizes from 900 to 1279 px fold the side menu to
+  # icons and hide this status. It keeps up while hidden, so it is right
+  # the moment the menu opens again.
+  outputOptions(output, "sidebar_status", suspendWhenHidden = FALSE)
 
   output$builder_summary_card <- renderUI({
     draft <- draft_result()

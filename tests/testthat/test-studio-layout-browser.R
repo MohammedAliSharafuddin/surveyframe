@@ -161,3 +161,28 @@ test_that("on a touch screen at 390 x 844 every visible button is at least 44 px
     expect_length(unlist(s$js(small)), 0L)
   }
 })
+
+test_that("on a touch screen at 390 x 844 no 2 tabs in a row overlap", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-dashboard').hasClass('active')"))
+  s$size(390, 844, touch = TRUE)
+  # A 44 px minimum on a touch screen must not let a row of tabs squeeze
+  # each label under the next: the row scrolls sideways.
+  overlap <- paste0("(function(sel){ var r = $(sel).filter(':visible').map(function(){",
+    " return this.getBoundingClientRect(); }).get(); var bad = [];",
+    " for (var i = 1; i < r.length; i++) if (r[i].left < r[i - 1].right - 0.5) bad.push(i);",
+    " return bad.length; })")
+  for (screen in c("dashboard", "export")) {
+    s$js(sprintf("$('[data-tab=\"%s\"]').first().click(); true", screen))
+    expect_true(s$wait(sprintf("$('#screen-%s').hasClass('active')", screen), n = 20))
+    Sys.sleep(0.4)
+    expect_identical(s$js(paste0(overlap, "('#studio_subtabs a')")), 0L, info = screen)
+  }
+  expect_identical(s$js(paste0(overlap, "('#screen-export .report-tab')")), 0L)
+})
