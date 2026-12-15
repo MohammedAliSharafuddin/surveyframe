@@ -317,7 +317,17 @@ test_that("on a phone, Survey Settings fills the builder and nothing runs past i
                             "var w=f&&f.contentWindow;return !!(w&&w.S&&w.S.items&&w.S.items.length);})()"), n = 60))
   Sys.sleep(0.6)
   # The builder runs the full width of the window.
-  expect_true(s$js("document.getElementById('design_frame').getBoundingClientRect().width >= window.innerWidth - 2"))
+  # On a miss the check names the widths that set the frame's, so a
+  # failure on the runner shows which box is narrower than the window.
+  expect_identical(s$js(paste0(
+    "(function(){var f=document.getElementById('design_frame'),w=f.getBoundingClientRect().width;",
+    "if (w >= window.innerWidth - 2) return 'full';",
+    "var box=function(q){var e=document.querySelector(q);if(!e)return q+' none';",
+    "var r=e.getBoundingClientRect(),c=getComputedStyle(e);",
+    "return q+' w'+Math.round(r.width)+' l'+Math.round(r.left)+' pad '+c.paddingLeft+'/'+c.paddingRight+",
+    "' margin '+c.marginLeft+'/'+c.marginRight+' maxw '+c.maxWidth;};",
+    "return ['frame w'+Math.round(w)+' inner '+window.innerWidth+' client '+document.documentElement.clientWidth,",
+    "box('#screen-design'),box('.studio-main'),box('#design_frame')].join(' | ');})()")), "full")
   fr <- function(code) s$js(sprintf(
     "(function(){var w=document.getElementById('design_frame').contentWindow;%s})()", code))
   fr("w.openSettings('study');return true;")
