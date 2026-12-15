@@ -219,12 +219,12 @@ test_that("the sidebar is a labelled nav with aria-current, fragment links and b
   expect_true(ui1_screen(b, "open"))
 })
 
-test_that("at 390 x 844 the stages are a bar at the bottom and no screen is wider than the viewport", {
+test_that("at 390 x 844 the 6 stages are a bar at the bottom and no screen is wider than the viewport", {
   b <- ui1_studio("factor_structure", width = 390, height = 844)
   on.exit(ui1_studio("factor_structure", width = 1280, height = 900), add = TRUE)
   expect_true(ui2_wait(b, "window.innerWidth === 390 && $('#studio_tabbar').is(':visible')", 10))
   expect_false(ui2_js(b, "$('#studio_sidebar').is(':visible')"))
-  expect_identical(ui2_js(b, "$('#studio_tabbar a.studio-tab').length"), 5L)
+  expect_identical(ui2_js(b, "$('#studio_tabbar a.studio-tab').length"), 6L)
   ui2_js(b, "$('#studio_tabbar a[data-stage=\\'responses\\']').click(); true")
   expect_true(ui2_wait(b, "$('#screen-responses').hasClass('active') && $('#studio_subtabs a').length === 5", 10))
   ui2_js(b, "$('#studio_subtabs a[data-tab=\\'quality\\']').click(); true")
