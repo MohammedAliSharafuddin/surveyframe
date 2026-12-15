@@ -197,6 +197,8 @@ test_that("on a phone, Design keeps its actions in 1 row and the builder near th
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  # The demo loads after the first screen shows, so wait for its banner.
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(390, 844, touch = TRUE)
   Sys.sleep(0.6)
   expect_true(s$js("$('#design_save').is(':visible')"))
@@ -223,6 +225,7 @@ test_that("on a phone, 1 head row sits above the content", {
   skip_if(is.null(s), "Studio did not start")
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-open').hasClass('active')"))
+  expect_true(s$wait("$('#studio_demo_banner').length > 0"))
   s$size(390, 844, touch = TRUE)
   Sys.sleep(0.6)
   # The Design stage needs no tabs on a phone: Design is in the bottom bar
