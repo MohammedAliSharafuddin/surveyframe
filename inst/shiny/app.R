@@ -1737,7 +1737,9 @@ ui <- fluidPage(
         .card { padding: 14px; }
         .modal-dialog { width: auto; margin: 8px; }
       }
-      .studio-more-phone { display: none; }
+      .studio-more-phone, .studio-more-demo, .studio-head-demo { display: none; }
+      .studio-head-demo { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.786rem; font-weight: 700;
+        color: var(--sf-ink); background: var(--sf-canvas); border: 1px solid var(--sf-border-strong); white-space: nowrap; }
       @media (max-width: 599px) {
         /* On a phone Design keeps 1 row above the builder: the save state,
            undo, redo, Download as an icon and Save to Studio. The head row
@@ -1750,8 +1752,18 @@ ui <- fluidPage(
         #screen-design .design-actions { flex-wrap: nowrap; gap: 4px; }
         #design_sframe_dl .dl-long, #design_sframe_dl .dl-short { display: none; }
         .studio-more-phone { display: list-item; }
-        .sf-demo-banner { padding: 0 12px; margin-bottom: 8px; font-size: 0.857rem; }
-        .sf-demo-more { display: none; }
+        /* 1 head row above the content: the head row names the screen, a
+           demo is a tag in it, Leave demo and Open Questionnaire are in
+           More actions, and Design is in the bottom bar. */
+        #studio_demo_banner, .studio-subtabs.studio-subtabs-design { display: none !important; }
+        .studio-main:has(#studio_demo_banner) .studio-head-demo { display: inline-block; }
+        .studio-main:has(#studio_demo_banner) .studio-more-demo { display: list-item; }
+        .screen .screen-title { display: none; }
+        .screen-head:has(> .screen-title:only-child) { display: none; }
+        #start_open .input-group { display: block; width: 100%; }
+        #start_open .input-group-btn { display: block; width: 100%; }
+        #start_open .input-group-btn .btn { width: 100%; border-radius: 6px; }
+        #start_open .input-group .form-control { display: none; }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
         .modal-content { max-height: 100dvh; height: 100dvh; border-radius: 0; }
         .studio-head-status { display: none; }
@@ -1993,6 +2005,7 @@ ui <- fluidPage(
         tags$span(class = "studio-head-stage", id = "studio_head_stage", "Open Questionnaire"),
         tags$span(class = "studio-head-title", id = "studio_head_title",
                   textOutput("studio_head_title", inline = TRUE)),
+        tags$span(class = "studio-head-demo", "Demo"),
         tags$span(class = "studio-head-status", id = "studio_head_status",
                   textOutput("studio_save_state", inline = TRUE)),
         tags$div(class = "studio-more",
@@ -2003,6 +2016,9 @@ ui <- fluidPage(
           tags$ul(class = "studio-more-menu", id = "studio_more_menu", role = "menu", hidden = NA,
             tags$li(role = "none", class = "studio-more-phone",
                     tags$a(role = "menuitem", href = "#collect", `data-tab` = "collect", "Share this survey")),
+            tags$li(role = "none", class = "studio-more-demo",
+                    tags$button(type = "button", role = "menuitem", id = "leave_demo_menu",
+                                class = "action-button", "Leave demo")),
             tags$li(role = "none", tags$a(role = "menuitem", href = "#open", `data-tab` = "open",
                                           "Open Questionnaire")),
             tags$li(role = "none", tags$button(type = "button", role = "menuitem",
@@ -2118,7 +2134,7 @@ ui <- fluidPage(
           var stage = studioStageOf(key);
           $('.studio-tab').removeClass('active').removeAttr('aria-current');
           if (stage) $('.studio-tab[data-stage=\"' + stage + '\"]').addClass('active').attr('aria-current', 'page');
-          var sub = $('#studio_subtabs').empty();
+          var sub = $('#studio_subtabs').empty().toggleClass('studio-subtabs-design', stage === 'design');
           var keys = stage ? studioStages[stage] : [];
           if (keys.length > 1) {
             keys.forEach(function(k) {
@@ -3373,6 +3389,10 @@ server <- function(input, output, session) {
   observeEvent(input$start_new_btn, {
     studio_clear_open()
     switch_tab("design")
+  })
+  observeEvent(input$leave_demo_menu, {
+    studio_clear_open()
+    switch_tab("open")
   })
   observeEvent(input$leave_demo, {
     studio_clear_open()

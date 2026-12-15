@@ -212,3 +212,35 @@ test_that("on a phone, Design keeps its actions in 1 row and the builder near th
   # Share this survey moves into More actions on a phone.
   expect_true(s$js("$('#studio_more_menu .studio-more-phone a[data-tab=\"collect\"]').length === 1"))
 })
+
+test_that("on a phone, 1 head row sits above the content", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", screen = "open", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-open').hasClass('active')"))
+  s$size(390, 844, touch = TRUE)
+  Sys.sleep(0.6)
+  # The Design stage needs no tabs on a phone: Design is in the bottom bar
+  # and Open Questionnaire in More actions.
+  expect_false(s$js("$('#studio_subtabs').is(':visible')"))
+  # A demo shows as a tag in the head row, with Leave demo in More actions.
+  expect_false(s$js("$('#studio_demo_banner').is(':visible')"))
+  expect_true(s$js("$('#studio_headrow .studio-head-demo').is(':visible')"))
+  expect_true(s$js("$('#studio_more_menu #leave_demo_menu').closest('li').css('display') !== 'none'"))
+  # The head row names the screen, so the screen repeats no title.
+  expect_false(s$js("$('#screen-open .screen-title').is(':visible')"))
+  # The file picker is 1 button, with no empty box beside it.
+  expect_false(s$js("$('#start_open .input-group .form-control').is(':visible')"))
+  expect_true(s$js("$('#start_open .card-title').first()[0].getBoundingClientRect().top <= 0.25 * window.innerHeight"))
+  # The stages with more than 1 screen keep their tabs.
+  s$js("$('.studio-tab[data-stage=\"responses\"]').first().click(); true")
+  expect_true(s$wait("$('#studio_subtabs a').length > 1 && $('#studio_subtabs').is(':visible')", n = 20))
+  # Leave demo in More actions ends the demo.
+  s$js("$('#studio_more_btn').click(); $('#leave_demo_menu').click(); true")
+  expect_true(s$wait("$('#screen-open').hasClass('active') && !$('#studio_demo_banner').length", n = 20))
+})
