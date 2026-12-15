@@ -160,27 +160,6 @@ jobs:
             echo "SHOT-END $(basename "$f")"
           done
 
-  download-probe:
-    name: Probe how a pressed download is served
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          repository: ${{ env.WEB_REPO }}
-          ref: ${{ env.WEB_REF }}
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: release
-          use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          packages: |
-            any::chromote
-            any::jsonlite
-      - name: Press a download on the published preview and on the live site
-        run: Rscript build/walkthrough/download_probe.R "$PREVIEW_URL" https://studio.surveyframe.org/
-
   every-demo:
     name: Every demo on every screen at 80 percent zoom
     needs: publish
