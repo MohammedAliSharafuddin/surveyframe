@@ -158,3 +158,44 @@ jobs:
             base64 -w 0 "$f"; echo
             echo "SHOT-END $(basename "$f")"
           done
+
+  every-demo:
+    name: Every demo on every screen at 80 percent zoom
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.WEB_REPO }}
+          ref: ${{ env.WEB_REF }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::chromote
+            any::jsonlite
+      - name: Wait for the new build to be served
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in $(seq 1 60); do
+            got=$(curl -sf "${PREVIEW_URL}surveyframe-version.txt?t=$i" || true)
+            if echo "$got" | grep -q "$want"; then echo "$got"; exit 0; fi
+            sleep 10
+          done
+          echo "The preview did not show $want after 10 minutes."; exit 1
+      - name: Open every demo on every screen
+        continue-on-error: true
+        run: Rscript build/walkthrough/every_demo.R --size=1280x800 --dpr=0.8 --out=out "$PREVIEW_URL"
+      - name: Print the findings and their screens
+        if: always()
+        run: |
+          find out -name findings.csv -exec cat {} \; || true
+          for f in $(find out -name '*.png' | sort | head -12); do
+            echo "SHOT-BEGIN $(basename "$f")"
+            base64 -w 0 "$f"; echo
+            echo "SHOT-END $(basename "$f")"
+          done
