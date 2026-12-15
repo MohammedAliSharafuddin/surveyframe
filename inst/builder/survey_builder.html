@@ -674,10 +674,9 @@ input,textarea,select{font-family:inherit;font-size:13px}
 .an-tab:hover{color:var(--t1)}
 .an-tab.active{border-bottom-color:var(--t1);color:var(--t1)}
 .an-tab:focus-visible{outline:var(--sf-focus-ring);outline-offset:-3px}
-/* In Plan, + Add plan is the primary, so the item panel's Add question
-   steps down to an outlined button. */
-body[data-mode=analyse] .sb-footer .btn.sf-primary,body[data-mode=analyse] .sb-top .btn.sf-primary.sb-settings-cta{background:transparent;border-color:var(--sf-nav-text);color:var(--sf-nav-text);font-size:var(--sf-fs-md);min-height:44px}
-body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav-hover);color:var(--sf-white)}
+/* Plan lists the questions under Variables and model, so the question panel
+   is hidden at every width and the plans take its width. */
+body[data-mode="analyse"] .sidebar{display:none}
 /* Two panes: the left column carries variables, the output summary, and the
    Model Builder in one scroll; the plans pane takes the rest of the width
    so adding and reading plans is the dominant activity. */

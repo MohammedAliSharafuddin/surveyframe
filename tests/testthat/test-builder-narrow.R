@@ -30,3 +30,10 @@ test_that("the narrow layout is a media rule over those states", {
     expect_match(src, paste0(scope, ' body[data-mode="build"]:not(.editing) .main{display:none}'), fixed = TRUE)
   }
 })
+
+test_that("Plan hides the question panel at every width", {
+  # Plan lists the questions under Variables and model, so the question
+  # panel beside it only repeated them. A phone already hid it.
+  src <- sframe_installed_text("inst", "builder", "survey_builder.html")
+  expect_match(src, 'body[data-mode="analyse"] .sidebar{display:none}', fixed = TRUE)
+})

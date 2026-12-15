@@ -149,6 +149,9 @@ after these changes.
 
 ## SurveyBuilder
 
+* Plan hides the question panel at every width. Variables and model already
+  lists the questions, and survey settings open from the Preregistration
+  fields tab, so the plans take the panel's width.
 * The scale dialog has a Source field that cites the work a scale was
   adapted from, for example Davis (1989), from the questionnaire's
   references. The link is the reference's `scale:<id>` target, which the
