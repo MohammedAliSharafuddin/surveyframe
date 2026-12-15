@@ -2080,7 +2080,7 @@ ui <- fluidPage(
           return null;
         }
         function studioNavLabel(key) {
-          var a = key === 'plan' ? $('.studio-nav-item a[data-nav=\'plan\']') : $('.studio-nav-item a[data-tab=\'' + key + '\']');
+          var a = key === 'plan' ? $('.studio-nav-item a[data-nav=\"plan\"]') : $('.studio-nav-item a[data-tab=\"' + key + '\"]');
           var t = a.find('.nav-label').text();
           if (!t && key === 'open') t = 'Open Questionnaire';
           return t || key;
@@ -2089,7 +2089,7 @@ ui <- fluidPage(
           var key = nav === 'plan' ? 'plan' : tab;
           var stage = studioStageOf(key);
           $('.studio-tab').removeClass('active').removeAttr('aria-current');
-          if (stage) $('.studio-tab[data-stage=\'' + stage + '\']').addClass('active').attr('aria-current', 'page');
+          if (stage) $('.studio-tab[data-stage=\"' + stage + '\"]').addClass('active').attr('aria-current', 'page');
           var sub = $('#studio_subtabs').empty();
           var keys = stage ? studioStages[stage] : [];
           if (keys.length > 1) {
