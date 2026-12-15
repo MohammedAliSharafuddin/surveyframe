@@ -262,13 +262,14 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   expect_true(s$js(paste0(
     "$('#screen-design .design-save-state:visible').toArray().every(function(e) {",
     " return e.getBoundingClientRect().width >= 60; })")))
-  # Host: the Apps Script download stays inside its card.
+  # Host: the Apps Script download is the screen's 1 primary action, so
+  # it sits at the foot of the window, inside its edges.
   s$js("$('.studio-tab[data-stage=\"host\"]').first().click(); true")
   expect_true(s$wait("$('#screen-host').hasClass('active') && $('#collect_gs_dl').is(':visible')", n = 20))
+  expect_true(s$wait("$('#collect_gs_dl').hasClass('sf-dock')", n = 20))
   expect_true(s$js(paste0(
-    "var b = $('#collect_gs_dl')[0].getBoundingClientRect(),",
-    " c = $('#collect_gs_dl').closest('.card')[0].getBoundingClientRect();",
-    " b.right <= c.right + 0.5 && b.left >= c.left - 0.5")))
+    "var b = $('#collect_gs_dl')[0].getBoundingClientRect();",
+    " b.left >= 0 && b.right <= window.innerWidth")))
   # Analyse: the open tab of the stage is scrolled into view.
   s$js("$('.studio-tab[data-stage=\"responses\"]').first().click(); true")
   expect_true(s$wait("$('#studio_subtabs a').length > 1", n = 20))
@@ -291,9 +292,9 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   s$js("$('.studio-tab[data-stage=\"export\"]').first().click(); true")
   expect_true(s$wait("$('#screen-export').hasClass('active') && $('#download_plan_btn').is(':visible')", n = 30))
   expect_true(s$js(paste0(
-    "var r = $('#screen-export .screen-head-actions .btn:visible').toArray().map(function(e) {",
+    "var r = $('#screen-export .screen-head-actions .btn:visible').not('.sf-dock').toArray().map(function(e) {",
     " return e.getBoundingClientRect(); });",
-    " r.length >= 3 && r.every(function(x, i) { return Math.abs(x.width - r[0].width) < 1 &&",
+    " r.length >= 2 && r.every(function(x, i) { return Math.abs(x.width - r[0].width) < 1 &&",
     " (i === 0 || x.top >= r[i - 1].bottom + 4); })")))
 })
 
@@ -330,4 +331,45 @@ test_that("on a phone, Survey Settings fills the builder and nothing runs past i
     "var els=w.document.querySelectorAll('#m-settings .mfoot .btn, #m-settings #s-objs input, #m-settings #s-objs .obj-rqs');",
     "return els.length>2&&[].every.call(els,function(e){var r=e.getBoundingClientRect();return r.width===0||r.right<=m.right+0.5;});")))
   fr("w.closeModal('m-settings');return true;")
+})
+
+test_that("on a phone, each screen has 1 primary action above the bottom bar and tables of 5 columns or fewer read as cards", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", screen = "design", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-design').hasClass('active')"))
+  s$size(360, 740, touch = TRUE)
+  screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
+               "analysis", "export", "amendments")
+  for (tab in screens) {
+    s$js(sprintf("$('a[data-tab=\"%s\"]').first().click(); true", tab))
+    expect_true(s$wait(sprintf("$('#screen-%s').hasClass('active')", tab), n = 30), label = tab)
+    Sys.sleep(1.2)
+    # Nothing runs past the right edge of the window.
+    expect_true(s$js(widest), label = paste(tab, "fits the window"))
+    # At most 1 primary action is docked, and it sits inside the window,
+    # above the bar of stages.
+    expect_true(s$js(paste0(
+      "var d = $('.sf-dock:visible'), bar = $('#studio_tabbar')[0].getBoundingClientRect();",
+      " d.length <= 1 && d.toArray().every(function(e) { var r = e.getBoundingClientRect();",
+      " return r.left >= 0 && r.right <= window.innerWidth && r.bottom <= bar.top + 0.5 &&",
+      " r.height >= 44; })")), label = paste(tab, "docks 1 primary"))
+    # A table of 5 columns or fewer reads as cards, each cell under its
+    # column's name, and a wider one scrolls inside its own box.
+    expect_true(s$js(paste0(
+      "$('#screen-", tab, " table:visible').toArray().every(function(t) {",
+      " var h = $(t).find('thead th').length;",
+      " if (h === 0) return true;",
+      " if (h <= 5) return $(t).hasClass('sf-stack') &&",
+      "  $(t).find('tbody td').toArray().every(function(c) { return c.hasAttribute('data-label'); }) &&",
+      "  t.getBoundingClientRect().right <= window.innerWidth + 0.5;",
+      " var box = $(t).closest('.sf-scroll')[0];",
+      " return !!box && box.getBoundingClientRect().right <= window.innerWidth + 0.5; })")),
+      label = paste(tab, "tables"))
+  }
 })

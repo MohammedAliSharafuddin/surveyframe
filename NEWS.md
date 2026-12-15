@@ -95,6 +95,10 @@ after these changes.
   Settings and the other builder dialogs fill it. Their tabs scroll in 1
   row, an objective's id sits above its text, and the footer buttons wrap
   in place of running past the edge.
+* On a phone each SurveyStudio screen keeps its 1 primary action at the
+  foot of the window, above the bar of stages and in reach of a thumb. A
+  table of 5 columns or fewer reads as a stack of cards, each value under
+  its column's name, and a wider table scrolls inside its own box.
 * Host is a stage of its own, between Plan and Collect. It holds the 6
   steps that connect a Google Sheet through its Apps Script collector, and
   Collect keeps the survey file and the link to share. Until a web app
