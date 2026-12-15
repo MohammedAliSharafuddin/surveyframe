@@ -74,7 +74,7 @@ run <- function(demo, screens) {
 }
 
 run(NULL, "start")
-run("two_group", c("dashboard", "design", "quality", "analysis", "export"))
+run("two_group", c("dashboard", "design", "collect", "quality", "analysis", "export"))
 
 # The images as base64 text in the log, phone and tablet sizes first.
 files <- list.files(out, pattern = "[.]png$", full.names = TRUE)
