@@ -2809,6 +2809,67 @@ ui <- fluidPage(
           }
         };
       ")),
+      # The browser build answers every request from its service worker. A
+      # fetch of a download address returns the file, but Chrome cancelled
+      # the same address pressed as a link, so no file arrived. In the
+      # browser build, whose app runs under an app_ address, Studio fetches
+      # a pressed download itself and saves the file from memory.
+      tags$script(HTML("
+        function sfDownloadName(res, fallback) {
+          var cd = res.headers.get('content-disposition') || '';
+          var parts = cd.split(';');
+          var plain = '', coded = '';
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i].trim();
+            var eq = p.indexOf('=');
+            if (eq < 0) continue;
+            var key = p.slice(0, eq).trim().toLowerCase();
+            var val = p.slice(eq + 1).trim().replace(/^\"|\"$/g, '');
+            if (key === 'filename*') coded = val.slice(val.indexOf(\"''\") + 2);
+            if (key === 'filename') plain = val;
+          }
+          if (coded) { try { return decodeURIComponent(coded); } catch (e) {} }
+          return plain || fallback;
+        }
+        function sfSaveDownload(a) {
+          a.classList.add('sf-downloading');
+          a.setAttribute('aria-busy', 'true');
+          return fetch(a.href).then(function(res) {
+            if (!res.ok) throw new Error('the app answered ' + res.status);
+            var name = sfDownloadName(res, a.id || 'download');
+            return res.blob().then(function(blob) {
+              var url = URL.createObjectURL(blob);
+              var t = document.createElement('a');
+              t.href = url;
+              t.download = name;
+              t.style.display = 'none';
+              document.body.appendChild(t);
+              t.click();
+              setTimeout(function() { URL.revokeObjectURL(url); t.remove(); }, 60000);
+            });
+          }).catch(function(err) {
+            if (window.Shiny && Shiny.notifications) {
+              Shiny.notifications.show({type: 'error', duration: 8000,
+                html: 'The file did not download (' + err.message + '). Press the button again.'});
+            }
+          }).then(function() {
+            a.classList.remove('sf-downloading');
+            a.removeAttribute('aria-busy');
+          });
+        }
+        if (location.pathname.indexOf('/app_') >= 0) {
+          document.addEventListener('click', function(ev) {
+            var a = ev.target && ev.target.closest && ev.target.closest('a.shiny-download-link');
+            if (!a) return;
+            var href = a.getAttribute('href');
+            if (!href || href === '#' || a.classList.contains('disabled')) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (a.classList.contains('sf-downloading')) return;
+            sfSaveDownload(a);
+          }, true);
+        }
+      ")),
 
       # Design (0.4.3): the SurveyBuilder, served from this origin, in an
       # iframe. A save in it becomes the open instrument.
