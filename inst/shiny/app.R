@@ -1652,6 +1652,9 @@ ui <- fluidPage(
       .studio-tab.active { color: var(--sf-white); font-weight: 700; box-shadow: inset 0 3px 0 var(--sf-primary-on-dark); }
       .studio-tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
       .report-tabs, .studio-subtabs { flex-wrap: nowrap; overflow-x: auto; }
+      /* A tab keeps its label's width, so a row of tabs scrolls and none
+         squeezes under the next when touch sets a 44 px minimum. */
+      .report-tab, .studio-subtabs a { flex: none; white-space: nowrap; }
       .studio-main .screen > p, .studio-main .hint, .studio-main .card p { max-width: 80ch; }
       .screen:not(#screen-design):not(#screen-export) { max-width: 1200px; margin-left: auto; margin-right: auto; }
       .studio-start { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
