@@ -28,14 +28,17 @@ jobs:
   wasm:
     name: webR binary of this branch
     runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          path: surveyframe-src
+      # pak does not resolve a checked out folder here, so the build takes
+      # the pushed commit by its GitHub ref.
       - uses: r-wasm/actions/build-rwasm@v2
         with:
-          packages: local::./surveyframe-src
+          packages: ${{ github.repository }}@${{ github.sha }}
           repo-path: _wasm
+      - name: List the built repository
+        run: find _wasm -type f | head -20
       - uses: actions/upload-artifact@v4
         with:
           name: surveyframe-wasm
