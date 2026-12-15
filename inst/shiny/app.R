@@ -1737,7 +1737,21 @@ ui <- fluidPage(
         .card { padding: 14px; }
         .modal-dialog { width: auto; margin: 8px; }
       }
+      .studio-more-phone { display: none; }
       @media (max-width: 599px) {
+        /* On a phone Design keeps 1 row above the builder: the save state,
+           undo, redo, Download as an icon and Save to Studio. The head row
+           already names the screen and the questionnaire, and Share this
+           survey moves into More actions. */
+        .screen.active { padding: 12px; }
+        #screen-design .screen-title, #design_status, #design_share, #screen-design .design-plan-cue { display: none; }
+        #screen-design .screen-head { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
+        #screen-design .design-save-state { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #screen-design .design-actions { flex-wrap: nowrap; gap: 4px; }
+        #design_sframe_dl .dl-long, #design_sframe_dl .dl-short { display: none; }
+        .studio-more-phone { display: list-item; }
+        .sf-demo-banner { padding: 0 12px; margin-bottom: 8px; font-size: 0.857rem; }
+        .sf-demo-more { display: none; }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
         .modal-content { max-height: 100dvh; height: 100dvh; border-radius: 0; }
         .studio-head-status { display: none; }
@@ -1987,6 +2001,8 @@ ui <- fluidPage(
                       `aria-haspopup` = "true", `aria-expanded` = "false",
                       `aria-controls` = "studio_more_menu", HTML("&#8943;")),
           tags$ul(class = "studio-more-menu", id = "studio_more_menu", role = "menu", hidden = NA,
+            tags$li(role = "none", class = "studio-more-phone",
+                    tags$a(role = "menuitem", href = "#collect", `data-tab` = "collect", "Share this survey")),
             tags$li(role = "none", tags$a(role = "menuitem", href = "#open", `data-tab` = "open",
                                           "Open Questionnaire")),
             tags$li(role = "none", tags$button(type = "button", role = "menuitem",
@@ -3387,7 +3403,7 @@ server <- function(input, output, session) {
   output$demo_banner <- renderUI({
     req(rv$demo)
     tags$div(class = "sf-demo-banner", id = "studio_demo_banner", role = "status",
-      tags$span("You are in a demo. Changes are not saved."),
+      tags$span("You are in a demo.", tags$span(class = "sf-demo-more", "Changes are not saved.")),
       actionLink("leave_demo", "Leave demo"))
   })
 
