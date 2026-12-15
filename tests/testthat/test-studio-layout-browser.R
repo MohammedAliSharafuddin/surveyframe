@@ -364,6 +364,16 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
       "$('#studio_tabbar .studio-tab-label:visible').toArray().every(function(e) {",
       " return e.scrollWidth <= e.clientWidth + 0.5; })")), label = paste("stage names with", stage, "active"))
   }
+  # On Host, the address field takes the row's full width, Copy under it.
+  s$js("$('.studio-tab[data-stage=\"host\"]').first().click(); true")
+  expect_true(s$wait("$('#screen-host').hasClass('active')", n = 30))
+  Sys.sleep(0.6)
+  expect_true(s$js(paste0(
+    "var i = $('#collect_sheet_url'), row = i.closest('.sf-copy-row');",
+    " i.outerWidth() >= row.width() - 1 && row.find('.sf-copy')[0].getBoundingClientRect().top >=",
+    " i[0].getBoundingClientRect().bottom - 0.5")))
+  # The screen tabs of a stage scroll with no scroll bar over the active tab.
+  expect_identical(s$js("getComputedStyle(document.getElementById('studio_subtabs')).scrollbarWidth"), "none")
   screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
                "analysis", "export", "amendments")
   for (tab in screens) {
@@ -373,12 +383,12 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
     # Nothing runs past the right edge of the window.
     expect_true(s$js(widest), label = paste(tab, "fits the window"))
     # At most 1 primary action is docked, and it sits inside the window,
-    # above the bar of stages.
+    # above the bar of stages, across the width less 12 px each side.
     expect_true(s$js(paste0(
       "var d = $('.sf-dock:visible'), bar = $('#studio_tabbar')[0].getBoundingClientRect();",
       " d.length <= 1 && d.toArray().every(function(e) { var r = e.getBoundingClientRect();",
       " return r.left >= 0 && r.right <= window.innerWidth && r.bottom <= bar.top + 0.5 &&",
-      " r.height >= 44; })")), label = paste(tab, "docks 1 primary"))
+      " r.height >= 44 && r.width >= window.innerWidth - 25; })")), label = paste(tab, "docks 1 primary"))
     # A table of 5 columns or fewer reads as cards, each cell under its
     # column's name, and a wider one scrolls inside its own box.
     expect_true(s$js(paste0(

@@ -98,7 +98,9 @@ after these changes.
 * On a phone each SurveyStudio screen keeps its 1 primary action at the
   foot of the window, above the bar of stages and in reach of a thumb. A
   table of 5 columns or fewer reads as a stack of cards, each value under
-  its column's name, and a wider table scrolls inside its own box.
+  its column's name, and a wider table scrolls inside its own box. An
+  address field takes the full width with its Copy link under it, and a row
+  of screen tabs scrolls with no scroll bar.
 * The Google Sheets collector takes a test answer. Sent with the survey's
   columns, it writes the header while the Sheet holds no responses, files
   the answer on a Test tab and replies with the columns the header lacks

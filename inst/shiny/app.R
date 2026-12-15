@@ -1693,7 +1693,10 @@ ui <- fluidPage(
         .studio-tab { font-size: 0.714rem; letter-spacing: -0.01em; }
         .studio-tab.active { font-weight: 500; }
       }
-      .report-tabs, .studio-subtabs { flex-wrap: nowrap; overflow-x: auto; }
+      .report-tabs, .studio-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      /* The row scrolls by touch, and its cut-off last tab shows there is
+         more, so it draws no scroll bar over the active tab's line. */
+      .report-tabs::-webkit-scrollbar, .studio-subtabs::-webkit-scrollbar { display: none; }
       /* A tab keeps its label's width, so a row of tabs scrolls and none
          squeezes under the next when touch sets a 44 px minimum. */
       .report-tab, .studio-subtabs a { flex: none; white-space: nowrap; }
@@ -1808,6 +1811,10 @@ ui <- fluidPage(
         .studio-main:has(#studio_demo_banner) .studio-more-demo { display: list-item; }
         .screen .screen-title { display: none; }
         .screen-head:has(> .screen-title:only-child) { display: none; }
+        /* An address field takes the full width, with its Copy link under it. */
+        .sf-copy-row { flex-wrap: wrap; }
+        .sf-copy-row > .form-group { flex: 1 0 100%; }
+        .sf-copy-row > .sf-copy { margin: -8px 0 12px; }
         #start_open .input-group { display: block; width: 100%; }
         #start_open .input-group-btn { display: block; width: 100%; overflow: visible; border-radius: 6px !important; }
         #start_open .input-group-btn .btn { width: 100%; border-radius: 6px !important; }
@@ -1835,7 +1842,7 @@ ui <- fluidPage(
            of a thumb, and the content scrolls clear of it. */
         .studio-main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
         .screen.active .sf-dock {
-          position: fixed; left: 12px; right: 12px; width: auto; max-width: none; z-index: 40;
+          position: fixed; left: 12px; right: 12px; width: calc(100% - 24px); max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
           display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
