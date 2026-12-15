@@ -1658,12 +1658,13 @@ ui <- fluidPage(
       html { font-size: clamp(14px, 0.55rem + 0.35vw, 18px); }
       .studio-headrow { display: flex; align-items: center; gap: 12px; min-height: 48px;
         margin: -16px 0 16px; padding: 0 0 8px; border-bottom: 1px solid var(--sf-border); }
-      .studio-head-stage { font-weight: 700; color: var(--sf-ink); white-space: nowrap; }
+      .studio-head-stage { font-weight: 700; color: var(--sf-ink); white-space: nowrap;
+        min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .studio-head-title { flex: 1; min-width: 0; color: var(--sf-text-2);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .studio-head-status { color: var(--sf-text-2); font-size: 0.857rem; white-space: nowrap;
         overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
-      .studio-more { position: relative; }
+      .studio-more { position: relative; flex: none; }
       .studio-more-btn { min-width: 36px; min-height: 36px; font-size: 1.286rem; line-height: 1; }
       .studio-more-menu { position: absolute; right: 0; top: 100%; z-index: 300; margin: 4px 0 0; padding: 6px 0;
         list-style: none; min-width: 220px; background: var(--sf-surface); border: 1px solid var(--sf-border);

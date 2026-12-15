@@ -85,7 +85,8 @@ after these changes.
 * SurveyStudio fits phones, tablets and large screens. Below 900 px the
   6 stages Design, Plan, Host, Collect, Responses and Report sit in a bar
   at the bottom of the window, each name in full down to 360 px, and the
-  screens of a stage show as tabs under the head row. From 900 to 1279 px, and on Design and Plan at any width from
+  screens of a stage show as tabs under the head row, which shortens a long
+  stage name or title to fit the window. From 900 to 1279 px, and on Design and Plan at any width from
   900 px, the side menu is a strip of icons with a label on hover and
   focus. From 1280 px it shows its labels. Text scales with the window,
   dialogs keep their buttons in view, and on a touch screen every button

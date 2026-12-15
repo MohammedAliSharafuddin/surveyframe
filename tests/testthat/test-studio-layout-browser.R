@@ -376,12 +376,20 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
   expect_identical(s$js("getComputedStyle(document.getElementById('studio_subtabs')).scrollbarWidth"), "none")
   screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
                "analysis", "export", "amendments")
+  # A long questionnaire title, as a study's own title can be.
+  s$js("$('.studio-head-title .shiny-text-output').text('Using AI tools for study at a university in 2026'); true")
   for (tab in screens) {
     s$js(sprintf("$('a[data-tab=\"%s\"]').first().click(); true", tab))
     expect_true(s$wait(sprintf("$('#screen-%s').hasClass('active')", tab), n = 30), label = tab)
     Sys.sleep(1.2)
     # Nothing runs past the right edge of the window.
     expect_true(s$js(widest), label = paste(tab, "fits the window"))
+    # The head row keeps the stage name, the title and More inside the
+    # window, however long the stage name and the title are.
+    expect_true(s$js(paste0(
+      "var w = window.innerWidth; $('#studio_headrow').children(':visible').toArray().every(function(e) {",
+      " var r = e.getBoundingClientRect(); return r.width === 0 || (r.left >= -0.5 && r.right <= w + 0.5); })")),
+      label = paste(tab, "head row in the window"))
     # At most 1 primary action is docked, and it sits inside the window,
     # above the bar of stages, across the width less 12 px each side.
     expect_true(s$js(paste0(
