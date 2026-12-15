@@ -1,0 +1,159 @@
+name: SurveyStudio preview site
+
+# Builds browser SurveyStudio from the surveyframe in this branch and
+# publishes it at https://surveyframe.org/studio-preview/ for testing on a
+# phone. studio.surveyframe.org and the package site stay as they are. The
+# page builder comes from the fix/studio-web-0.4.4 branch of
+# MohammedAliSharafuddin/surveyframe-studio. Each push to this branch builds
+# and publishes again.
+
+on:
+  push:
+    branches: ['fix/studio-preview-0.4.4']
+  workflow_dispatch:
+
+concurrency:
+  group: studio-preview-site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  WEB_REPO: MohammedAliSharafuddin/surveyframe-studio
+  WEB_REF: fix/studio-web-0.4.4
+  PREVIEW_URL: https://surveyframe.org/studio-preview/
+
+jobs:
+  wasm:
+    name: webR binary of this branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: surveyframe-src
+      - uses: r-wasm/actions/build-rwasm@v2
+        with:
+          packages: local::./surveyframe-src
+          repo-path: _wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surveyframe-wasm
+          path: _wasm
+          retention-days: 3
+
+  build:
+    name: Build the preview site
+    needs: wasm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.WEB_REPO }}
+          ref: ${{ env.WEB_REF }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::shinylive
+            any::httpuv
+            any::jsonlite
+            any::shiny
+            any::zip
+            any::psych
+            any::MASS
+            any::nnet
+            any::shinyStorePlus
+            any::surveyframe
+            any::chromote
+            any::processx
+      - uses: actions/download-artifact@v4
+        with:
+          name: surveyframe-wasm
+          path: _wasm
+      - name: Build
+        run: |
+          Rscript build/build_studio_web.R site --surveyframe-ref="$GITHUB_SHA" --wasm-repo=_wasm
+          echo "Preview of fix/studio-phone-0.4.4 through ${GITHUB_SHA::7}" >> site/surveyframe-version.txt
+          cat site/surveyframe-version.txt
+      - name: Keep the preview out of search results
+        run: |
+          grep -q '<head>' site/index.html
+          sed -i 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' site/index.html
+          grep -c 'noindex' site/index.html
+      - name: Check the site holds no keys or tokens
+        run: |
+          hits=$(grep -rIlE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}' site || true)
+          if [ -n "$hits" ]; then echo "Possible key or token in:"; echo "$hits"; exit 1; fi
+          find site -name '.env' -o -name '*.pem' -o -name 'id_rsa*' | grep . && exit 1 || true
+          echo "No keys or tokens found in $(find site -type f | wc -l) files ($(du -sh site | cut -f1))."
+      - name: First load at 360 x 740 and an offline second open
+        continue-on-error: true
+        run: Rscript build/first_load.R site --out=first-load.json && cat first-load.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-site
+          path: site
+          retention-days: 3
+
+  publish:
+    name: Publish to surveyframe.org/studio-preview/
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: site
+      - uses: JamesIves/github-pages-deploy-action@v4.5.0
+        with:
+          branch: gh-pages
+          folder: site
+          target-folder: studio-preview
+          clean: true
+          commit-message: Publish the SurveyStudio preview
+
+  phone:
+    name: Open the published preview at 360 x 740
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.WEB_REPO }}
+          ref: ${{ env.WEB_REF }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::chromote
+            any::jsonlite
+      - name: Wait for the new build to be served
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in $(seq 1 60); do
+            got=$(curl -sf "${PREVIEW_URL}surveyframe-version.txt?t=$i" || true)
+            if echo "$got" | grep -q "$want"; then echo "$got"; exit 0; fi
+            sleep 10
+          done
+          echo "The preview did not show $want after 10 minutes."; exit 1
+      - name: Walk the preview as a phone
+        continue-on-error: true
+        run: Rscript build/walkthrough/pass1.R --size=360x740 --touch --dpr=2 --out=out "$PREVIEW_URL"
+      - name: Print the findings and the first screens
+        if: always()
+        run: |
+          find out -name findings.csv -exec cat {} \; || true
+          for f in $(find out -name '*.png' | sort | head -8); do
+            echo "SHOT-BEGIN $(basename "$f")"
+            base64 -w 0 "$f"; echo
+            echo "SHOT-END $(basename "$f")"
+          done
