@@ -122,6 +122,7 @@ mcda-reporting
 mcdm-fixture
 mcnemar-convention
 mediation-moderation-output
+method-tree
 model-type-guards
 n-used-excluded
 next-stage
@@ -155,6 +156,7 @@ references
 registration-answers
 regression-beta-ci
 render-empty-object
+render-report-folder
 render-result
 render-result-palette
 repeated-anova-sphericity
@@ -229,6 +231,7 @@ static-template-host-delivery
 static-template-js
 static-template-only
 static-template-other
+static-template-randomise
 statistics-runners
 studio-accessibility-browser
 studio-amend-browser
