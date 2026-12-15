@@ -879,9 +879,19 @@ body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav
   html:not([data-size]) .frow{grid-template-columns:minmax(0,1fr)}
   html:not([data-size]) .mov{padding:6px}
   html:not([data-size]) .modal,html:not([data-size]) .modal.wide{max-width:100%;width:100%}
-  html:not([data-size]) .stabs{flex-wrap:wrap}
-  html:not([data-size]) .stab{white-space:normal}
   html:not([data-size]) .cv-pv-w[aria-label="Preview width"]{display:none}
+  /* On a phone a dialog fills the frame, its tabs scroll in 1 row, an
+     objective's id sits above its text and the footer buttons wrap. */
+  html:not([data-size]) .mov{padding:0}
+  html:not([data-size]) .modal,html:not([data-size]) .modal.wide{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
+  html:not([data-size]) .stabs{flex-wrap:nowrap;overflow-x:auto}
+  html:not([data-size]) .stab{white-space:nowrap;flex:none}
+  html:not([data-size]) .mbody{overflow-x:hidden}
+  html:not([data-size]) .obj-row{grid-template-columns:minmax(0,1fr) auto}
+  html:not([data-size]) .obj-row>input:first-child{grid-column:1/-1}
+  html:not([data-size]) .obj-row .obj-rqs,html:not([data-size]) .obj-loose .obj-rqs{grid-column:1/-1;padding-left:18px;overflow-wrap:anywhere}
+  html:not([data-size]) .mfoot{flex-wrap:wrap}
+  html:not([data-size]) .mfoot .btn{flex:1 1 auto;min-width:0;white-space:normal}
 }
   html[data-size="phone"] .topbar{display:flex;flex-wrap:wrap;height:auto;padding:6px 10px;gap:6px}
   html[data-size="phone"] .tb-brand{display:none}
@@ -906,9 +916,17 @@ body[data-mode=analyse] .sb-footer .btn.sf-primary:hover{background:var(--sf-nav
   html[data-size="phone"] .frow{grid-template-columns:minmax(0,1fr)}
   html[data-size="phone"] .mov{padding:6px}
   html[data-size="phone"] .modal,html[data-size="phone"] .modal.wide{max-width:100%;width:100%}
-  html[data-size="phone"] .stabs{flex-wrap:wrap}
-  html[data-size="phone"] .stab{white-space:normal}
   html[data-size="phone"] .cv-pv-w[aria-label="Preview width"]{display:none}
+  html[data-size="phone"] .mov{padding:0}
+  html[data-size="phone"] .modal,html[data-size="phone"] .modal.wide{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
+  html[data-size="phone"] .stabs{flex-wrap:nowrap;overflow-x:auto}
+  html[data-size="phone"] .stab{white-space:nowrap;flex:none}
+  html[data-size="phone"] .mbody{overflow-x:hidden}
+  html[data-size="phone"] .obj-row{grid-template-columns:minmax(0,1fr) auto}
+  html[data-size="phone"] .obj-row>input:first-child{grid-column:1/-1}
+  html[data-size="phone"] .obj-row .obj-rqs,html[data-size="phone"] .obj-loose .obj-rqs{grid-column:1/-1;padding-left:18px;overflow-wrap:anywhere}
+  html[data-size="phone"] .mfoot{flex-wrap:wrap}
+  html[data-size="phone"] .mfoot .btn{flex:1 1 auto;min-width:0;white-space:normal}
 
 kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
   border-radius:3px;font-size:10px;font-family:monospace;color:var(--t2);

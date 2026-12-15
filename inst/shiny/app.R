@@ -1753,6 +1753,11 @@ ui <- fluidPage(
         #screen-design .design-actions { margin-left: auto; }
         #screen-design .design-actions { flex-wrap: nowrap; gap: 4px; }
         #design_sframe_dl .dl-long, #design_sframe_dl .dl-short { display: none; }
+        /* The builder runs the full width of the window, so its dialogs
+           have the whole screen to fill. */
+        #screen-design.screen.active { padding: 8px 0 0; margin: 0 -12px; border-radius: 0; box-shadow: none; }
+        #screen-design .screen-head { padding: 0 12px; }
+        #design_frame { border-left: 0 !important; border-right: 0 !important; border-radius: 0 !important; }
         .studio-more-phone { display: list-item; }
         /* 1 head row above the content: the head row names the screen, a
            demo is a tag in it, Leave demo and Open Questionnaire are in

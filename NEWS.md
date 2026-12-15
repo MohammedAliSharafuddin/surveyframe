@@ -91,6 +91,10 @@ after these changes.
   dialogs keep their buttons in view, and on a touch screen every button
   is at least 44 px. SurveyBuilder follows the size of the SurveyStudio
   window, and its left panel is wider, so its contents fit at 1366 px.
+* On a phone the builder runs the full width of the window, and Survey
+  Settings and the other builder dialogs fill it. Their tabs scroll in 1
+  row, an objective's id sits above its text, and the footer buttons wrap
+  in place of running past the edge.
 * Host is a stage of its own, between Plan and Collect. It holds the 6
   steps that connect a Google Sheet through its Apps Script collector, and
   Collect keeps the survey file and the link to share. Until a web app
