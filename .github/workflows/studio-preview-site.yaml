@@ -154,10 +154,14 @@ jobs:
         run: |
           find out -name findings.csv -exec cat {} \; || true
           find out -name downloads.csv -exec cat {} \; || true
-          for f in $(find out -name '*.png' | sort | head -8); do
-            echo "SHOT-BEGIN $(basename "$f")"
-            base64 -w 0 "$f"; echo
-            echo "SHOT-END $(basename "$f")"
+          # Every screen goes into the log as a small JPEG, so the walk can
+          # be looked through where run files cannot be fetched.
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick >/dev/null
+          for f in $(find out \( -name '*.png' -o -name '*.jpg' \) -not -path '*/pressed/*' -not -path '*/downloads/*' | sort); do
+            convert "$f" -resize '540x>' -quality 72 /tmp/shot.jpg
+            echo "SHOT-BEGIN ${f#out/}"
+            base64 -w 0 /tmp/shot.jpg; echo
+            echo "SHOT-END ${f#out/}"
           done
       - name: Keep the walk's screens and findings
         if: always()
@@ -208,10 +212,14 @@ jobs:
         run: |
           find out -name findings.csv -exec cat {} \; || true
           find out -name downloads.csv -exec cat {} \; || true
-          for f in $(find out -name '*.png' | sort | head -12); do
-            echo "SHOT-BEGIN $(basename "$f")"
-            base64 -w 0 "$f"; echo
-            echo "SHOT-END $(basename "$f")"
+          # Every screen goes into the log as a small JPEG, so the walk can
+          # be looked through where run files cannot be fetched.
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick >/dev/null
+          for f in $(find out \( -name '*.png' -o -name '*.jpg' \) -not -path '*/pressed/*' -not -path '*/downloads/*' | sort); do
+            convert "$f" -resize '820x>' -quality 72 /tmp/shot.jpg
+            echo "SHOT-BEGIN ${f#out/}"
+            base64 -w 0 /tmp/shot.jpg; echo
+            echo "SHOT-END ${f#out/}"
           done
       - name: Keep the walk's screens and findings
         if: always()
