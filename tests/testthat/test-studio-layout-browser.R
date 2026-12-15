@@ -344,6 +344,12 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
   on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
   expect_true(s$wait("$('#screen-design').hasClass('active')"))
   s$size(360, 740, touch = TRUE)
+  # The 6 stages fit the bar at 360 px, side by side, each at least 44 px
+  # wide.
+  expect_true(s$js(paste0(
+    "var r = $('#studio_tabbar .studio-tab:visible').toArray().map(function(e) { return e.getBoundingClientRect(); });",
+    " r.length === 6 && r.every(function(x, i) { return x.left >= 0 && x.right <= window.innerWidth + 0.5 &&",
+    " x.width >= 44 && (i === 0 || x.left >= r[i - 1].right - 0.5); })")))
   screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
                "analysis", "export", "amendments")
   for (tab in screens) {
