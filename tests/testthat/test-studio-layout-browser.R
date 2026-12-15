@@ -387,8 +387,13 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
     expect_true(s$js(paste0(
       "var d = $('.sf-dock:visible'), bar = $('#studio_tabbar')[0].getBoundingClientRect();",
       " d.length <= 1 && d.toArray().every(function(e) { var r = e.getBoundingClientRect();",
-      " return r.left >= 0 && r.right <= window.innerWidth && r.bottom <= bar.top + 0.5 &&",
+      " return r.left >= 11 && r.right <= window.innerWidth - 11 && r.bottom <= bar.top + 0.5 &&",
       " r.height >= 44 && r.width >= window.innerWidth - 25; })")), label = paste(tab, "docks 1 primary"))
+    # A row of view tabs keeps to 1 line and scrolls.
+    expect_true(s$js(paste0(
+      "$('#screen-", tab, " .studio-tabs:visible').toArray().every(function(g) {",
+      " var t = $(g).find('.radio-inline').toArray().map(function(e) { return Math.round(e.getBoundingClientRect().top); });",
+      " return t.every(function(x) { return x === t[0]; }); })")), label = paste(tab, "view tabs in 1 row"))
     # A table of 5 columns or fewer reads as cards, each cell under its
     # column's name, and a wider one scrolls inside its own box.
     expect_true(s$js(paste0(

@@ -1822,8 +1822,9 @@ ui <- fluidPage(
         /* A button stays inside its card, and a long label wraps. */
         .studio-main .card .btn { max-width: 100%; white-space: normal; }
         /* Explore's view tabs scroll in 1 row, like the other tabs. */
-        .studio-tabs .shiny-options-group { flex-wrap: nowrap; overflow-x: auto; }
-        .studio-tabs .radio-inline { flex: none; white-space: nowrap; }
+        .studio-main .studio-tabs .shiny-options-group { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+        .studio-main .studio-tabs .shiny-options-group::-webkit-scrollbar { display: none; }
+        .studio-main .studio-tabs .radio-inline { flex: none; white-space: nowrap; }
         /* Report: Download .sframe and the 2 exports stack at 1 width. */
         #screen-export .screen-head { flex-direction: column; align-items: stretch; }
         #screen-export .screen-head-actions, #screen-export .screen-head-actions > .shiny-html-output {
@@ -1842,7 +1843,7 @@ ui <- fluidPage(
            of a thumb, and the content scrolls clear of it. */
         .studio-main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
         .screen.active .sf-dock {
-          position: fixed; left: 12px; right: 12px; width: calc(100% - 24px); max-width: none; z-index: 40;
+          position: fixed; left: 12px; right: 12px; width: calc(100% - 24px) !important; max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
           display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
@@ -2385,7 +2386,7 @@ ui <- fluidPage(
           if (!window.matchMedia('(max-width: 599px)').matches) return;
           var all = $('.screen.active .sf-primary').filter(function() {
             return this.id !== 'design_save' && !this.disabled &&
-              this.getClientRects().length > 0 && !$(this).closest('.modal').length;
+              this.getClientRects().length > 0 && !$(this).closest('.modal, #studio_start').length;
           });
           var pick = all.filter('[data-dock=first]').first();
           if (!pick.length) pick = all.first();
