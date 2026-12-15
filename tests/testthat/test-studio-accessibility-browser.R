@@ -85,7 +85,9 @@ uf_buttons_js <- "(function(screen){
   document.body.appendChild(probe); var primary = getComputedStyle(probe).color; probe.remove();
   root.querySelectorAll('button, a.btn, .btn').forEach(function(el){
     var r = el.getBoundingClientRect();
-    if (!r.width || !r.height || el.offsetParent === null) return;
+    // A docked button is fixed above the bottom bar, which leaves it with
+    // no offsetParent, so it counts as shown when it has a box.
+    if (!r.width || !r.height || (el.offsetParent === null && getComputedStyle(el).position !== 'fixed')) return;
     out.push({text: (el.innerText || '').trim(), card: !!el.closest('.next-stage'),
       primary: el.classList.contains('sf-primary'), secondary: el.classList.contains('sf-secondary'),
       filled: getComputedStyle(el).backgroundColor === primary});
