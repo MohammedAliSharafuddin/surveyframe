@@ -295,11 +295,17 @@ test_that("on a phone, buttons fit their cards and the open tab is in view", {
   # Report: the download and export buttons stack at 1 width with a gap.
   s$js("$('.studio-tab[data-stage=\"export\"]').first().click(); true")
   expect_true(s$wait("$('#screen-export').hasClass('active') && $('#download_plan_btn').is(':visible')", n = 30))
-  expect_true(s$js(paste0(
-    "var r = $('#screen-export .screen-head-actions .btn:visible').not('.sf-dock').toArray().map(function(e) {",
-    " return e.getBoundingClientRect(); });",
-    " r.length >= 2 && r.every(function(x, i) { return Math.abs(x.width - r[0].width) < 1 &&",
-    " (i === 0 || x.top >= r[i - 1].bottom + 4); })")))
+  # The check names each button with its box when it fails, so a failure
+  # on the runner shows which button keeps its own width or overlaps.
+  expect_identical(s$js(paste0(
+    "var b = $('#screen-export .screen-head-actions .btn:visible').not('.sf-dock').toArray(),",
+    " r = b.map(function(e) { return e.getBoundingClientRect(); }),",
+    " ok = r.length >= 2 && r.every(function(x, i) { return Math.abs(x.width - r[0].width) < 1 &&",
+    " (i === 0 || x.top >= r[i - 1].bottom + 4); });",
+    " ok ? 'stacked' : b.map(function(e, i) { return (e.id || e.textContent.trim()) + ' w' +",
+    " Math.round(r[i].width) + ' top' + Math.round(r[i].top) + ' bottom' + Math.round(r[i].bottom) +",
+    " ' max ' + getComputedStyle(e).maxWidth + ' disp ' + getComputedStyle(e).display +",
+    " ' parent ' + getComputedStyle(e.parentNode).display; }).join(' | ')")), "stacked")
 })
 
 test_that("on a phone, Survey Settings fills the builder and nothing runs past its edge", {
