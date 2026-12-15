@@ -67,6 +67,9 @@ after these changes.
 * In the browser version of SurveyStudio, every download button now gives
   its file. The browser had cancelled each pressed download, so no file
   arrived. Studio now fetches the file itself and saves it from memory.
+* On a phone, notifications sit above the bottom bar and the screen's main
+  button. A notice had covered both for up to 10 seconds, so a press on
+  Download right after exporting the plan landed on the notice.
 * The first Report run is faster. The rank effect size interval of the
   Mann-Whitney test and the Cohen's d interval of the t test now compute
   their bootstrap resamples by column, from the same draws in the same

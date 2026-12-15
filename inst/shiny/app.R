@@ -1789,6 +1789,8 @@ ui <- fluidPage(
         .studio-main .form-group, .studio-main .shiny-input-container { width: 100% !important; max-width: 100%; }
         .card { padding: 14px; }
         .modal-dialog { width: auto; margin: 8px; }
+        /* A notification sits above the bottom bar, so the stages stay in reach. */
+        #shiny-notification-panel { bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
       }
       .studio-more-phone, .studio-more-demo, .studio-head-demo { display: none; }
       .studio-head-demo { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.786rem; font-weight: 700;
@@ -1857,6 +1859,8 @@ ui <- fluidPage(
           position: fixed; left: 12px; right: 12px; width: calc(100% - 24px) !important; max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
           display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
+        /* A notification also clears the docked action, so a press on it never lands on a notice. */
+        #shiny-notification-panel { bottom: calc(132px + env(safe-area-inset-bottom)) !important; }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
         .modal-content { max-height: 100dvh; height: 100dvh; border-radius: 0; }
         .studio-head-status { display: none; }
