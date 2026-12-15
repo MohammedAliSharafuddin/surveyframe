@@ -49,24 +49,36 @@ jobs:
         if: matrix.config.browser == 'true'
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
-      # Each test file that drives Chrome runs on its own with a 5 minute
-      # limit, so the log names a file that stalls.
+      # Each SurveyStudio test file that drives Chrome runs on its own with
+      # a 10 minute limit, and every failed expectation prints as it happens.
       - name: Time each browser test file
         if: matrix.config.browser == 'true'
-        timeout-minutes: 45
+        timeout-minutes: 80
         shell: bash
         env:
           SURVEYFRAME_SLOW_TESTS: "true"
         run: |
           set +e
           R CMD INSTALL --no-test-load .
+          cat > /tmp/live.R <<'RS'
+          Live <- R6::R6Class("Live", inherit = testthat::Reporter, public = list(
+            start_test = function(context, test) {
+              cat(format(Sys.time(), "%H:%M:%S"), "start:", test, "\n"); flush.console()
+            },
+            add_result = function(context, test, result) {
+              if (!inherits(result, "expectation_success") && !inherits(result, "expectation_skip")) {
+                cat("  ", class(result)[1], conditionMessage(result), "\n"); flush.console()
+              }
+            }))
+          f <- commandArgs(TRUE)[1]
+          testthat::test_file(f, package = "surveyframe", load_package = "installed", reporter = Live$new())
+          RS
           cd tests/testthat
-          for f in $(grep -l "chromote" test-*.R); do
+          for f in $(grep -l "chromote" test-studio-*.R); do
             start=$(date +%s)
-            timeout 300 Rscript -e "testthat::test_file('$f', package = 'surveyframe', load_package = 'installed', reporter = 'check')" > ../../out.txt 2>&1
-            code=$?
-            echo "$f exit $code, $(( $(date +%s) - start )) s"
-            if [ "$code" -ne 0 ]; then tail -n 15 ../../out.txt; fi
+            echo "== $f"
+            timeout 600 Rscript /tmp/live.R "$f" 2>&1 | cut -c1-400
+            echo "== $f done, $(( $(date +%s) - start )) s"
           done
 
       - uses: r-lib/actions/check-r-package@v2
