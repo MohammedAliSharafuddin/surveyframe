@@ -93,7 +93,9 @@ after these changes.
   is at least 44 px. SurveyBuilder follows the size of the SurveyStudio
   window, and its left panel is wider, so its contents fit at 1366 px. On
   a laptop window under 820 px tall the builder ends at the foot of the
-  window, and the note on exporting the plan gives its line to the builder.
+  window, also when Design opens from the start screen, and the note on
+  exporting the plan gives its line to the builder. On a phone the builder
+  spans the whole width of the window.
 * On a phone the builder runs the full width of the window, and Survey
   Settings and the other builder dialogs fill it. Their tabs scroll in 1
   row, an objective's id sits above its text, and the footer buttons wrap
