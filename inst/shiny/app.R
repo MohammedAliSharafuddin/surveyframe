@@ -2385,7 +2385,7 @@ ui <- fluidPage(
           if (!window.matchMedia('(max-width: 599px)').matches) return;
           var all = $('.screen.active .sf-primary').filter(function() {
             return this.id !== 'design_save' && !this.disabled &&
-              this.getClientRects().length > 0 && !$(this).closest('.modal').length;
+              this.getClientRects().length > 0 && !$(this).closest('.modal, #studio_start').length;
           });
           var pick = all.filter('[data-dock=first]').first();
           if (!pick.length) pick = all.first();

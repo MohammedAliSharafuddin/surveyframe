@@ -82,6 +82,12 @@ test_that("a first-time user gets from the start screen to Report on a slow phon
   expect_lt(first_screen, 90)
   expect_true(s$js(paste0("$('#studio_start .start-choice').toArray().every(function(e){",
                           "var r=e.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth;})")))
+  # The 3 ways to start are equal, so none docks at the foot, and the file
+  # button stays in its own card.
+  expect_identical(s$js("$('#studio_start .sf-dock').length"), 0L)
+  expect_true(s$js(paste0("(function(){var c=$('#start_open')[0].getBoundingClientRect(),",
+                          "r=$('#start_open .btn')[0].getBoundingClientRect();",
+                          "return r.top>=c.top&&r.bottom<=c.bottom&&r.left>=c.left&&r.right<=c.right;})()")))
   # The file button is a whole rounded button, with no corner cut off.
   expect_false(s$js(paste0("(function(){var c=getComputedStyle($('#start_open .btn')[0]);",
                            "return c.borderTopRightRadius==='0px'||c.borderBottomRightRadius==='0px';})()")))

@@ -95,8 +95,8 @@ after these changes.
   Settings and the other builder dialogs fill it. Their tabs scroll in 1
   row, an objective's id sits above its text, and the footer buttons wrap
   in place of running past the edge.
-* On a phone each SurveyStudio screen keeps its 1 primary action at the
-  foot of the window, above the bar of stages and in reach of a thumb. A
+* On a phone each SurveyStudio screen after the start screen keeps its 1
+  primary action at the foot of the window, above the bar of stages and in reach of a thumb. A
   table of 5 columns or fewer reads as a stack of cards, each value under
   its column's name, and a wider table scrolls inside its own box. An
   address field takes the full width with its Copy link under it, and a row
