@@ -1731,6 +1731,13 @@ ui <- fluidPage(
         .dl-long { display: inline; }
         .dl-short { display: none; }
       }
+      /* On a laptop window under 820 px tall the plan cue gives its line to
+         the builder, which then fits below the Design head. */
+      @media (min-width: 900px) and (max-height: 819px) {
+        #screen-design .design-plan-cue { display: none; }
+        #screen-design .screen-head { margin-bottom: 8px; }
+        .studio-headrow { margin-bottom: 12px; }
+      }
       @media (min-width: 900px) {
         #screen-design .screen-head { flex-wrap: nowrap; }
         #screen-design .screen-head .design-save-state, #design_status { white-space: nowrap; overflow: hidden;
@@ -2276,7 +2283,13 @@ ui <- fluidPage(
           if (!$('#screen-design').hasClass('active')) return;
           var top = f.getBoundingClientRect().top + window.scrollY;
           var bar = $('#studio_tabbar').is(':visible') ? $('#studio_tabbar').outerHeight() : 0;
-          var h = Math.max(window.innerHeight - top - bar - 16, 420);
+          // The space the page keeps under the builder, its card's padding
+          // and the main column's, so the page ends at the window's foot.
+          var pb = function(q) { var e = document.querySelector(q);
+            return e ? parseFloat(getComputedStyle(e).paddingBottom) || 0 : 0; };
+          var below = Math.max(pb('.studio-main') + pb('#screen-design') + 2, 16);
+          if (bar) below = 16;
+          var h = Math.max(window.innerHeight - top - bar - below, 320);
           f.style.height = h + 'px';
         }
         var studioSizeTimer = null;
@@ -2800,7 +2813,7 @@ ui <- fluidPage(
           " for OSF, Zenodo or your ethics committee."),
         tags$iframe(id = "design_frame", title = "SurveyBuilder",
           src = studio_asset_src("survey_builder.html", "host=studio"),
-          style = paste("width: 100%; height: calc(100vh - 150px); min-height: 420px;",
+          style = paste("width: 100%; height: calc(100vh - 150px); min-height: 320px;",
                         "border: 1px solid var(--sf-border); border-radius: 8px; background: var(--sf-surface);"))
       ),
 
