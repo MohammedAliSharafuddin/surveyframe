@@ -117,3 +117,138 @@ sframe_result_exploratory <- function(result) {
   sframe_result_has_p(result) && !declared
 }
 
+
+# What a result means for its planned decision rule, as plain sentences.
+# A rule that sets a p threshold ("Reject H0 if p < .05") is applied to the
+# test's p: "H0 rejected: p = .003 is below .05." A result with more than one
+# term (a regression's predictors, a factorial ANOVA's effects) gives one
+# sentence per term, after the whole model's where the result has one. A rule
+# with no p threshold, or a result with no p to set against it, gives one
+# sentence that leaves the judgement to the reader. A result with no rule, or
+# one that failed, gives character(0). Before 0.4.4 the report printed the
+# rule and the result and never said which way the rule went.
+sframe_result_decision <- function(result) {
+  if (!is.list(result) || !is.null(result$error)) return(character(0))
+  rule <- sframe_written_text(result$decision_rule)
+  if (!nzchar(rule)) return(character(0))
+  judge <- "The rule sets no p value threshold, so judge this result against the rule as written."
+  threshold <- sframe_rule_threshold(rule, result$options)
+  if (is.null(threshold)) return(judge)
+  ps <- sframe_result_decision_p(result)
+  if (length(ps) == 0) {
+    return("The result gives no p value to set against the rule, so judge it against the rule as written.")
+  }
+  vapply(seq_along(ps), function(i) {
+    sframe_decision_sentence(ps[[i]], threshold, names(ps)[i])
+  }, character(1))
+}
+
+# The p threshold a written rule sets, as list(value, op), or NULL. Reads
+# "p < .05", "p <= 0.01", "p ≤ .01", "p-value < .05" and "p < alpha",
+# where alpha is the block's own options$alpha, else .05.
+sframe_rule_threshold <- function(rule, options = list()) {
+  rule <- gsub("≤", "<=", rule, fixed = TRUE)
+  rule <- gsub("α", "alpha", rule, fixed = TRUE)
+  m <- regmatches(rule, regexec(
+    "(?i)(?<![A-Za-z])p(?:[ -]?values?)?\\s*(<=|<)\\s*(0?\\.[0-9]+|alpha)(?![0-9])",
+    rule, perl = TRUE))[[1]]
+  if (length(m) < 3) return(NULL)
+  value <- if (tolower(m[3]) == "alpha") sframe_alpha(if (is.list(options)) options else list())
+           else as.numeric(m[3])
+  if (!is.finite(value) || value <= 0 || value >= 1) return(NULL)
+  list(value = value, op = m[2])
+}
+
+# The p values a result's decision reads, named by the term each belongs to
+# ("" for a result with one p). A result whose table lists terms (a
+# Predictor, Term or effect column beside a p column) gives the whole
+# model's p first, where it has one, then each term's, leaving out the
+# intercept, an ordinal model's thresholds and the residual row.
+sframe_result_decision_p <- function(result) {
+  single <- function(x) {
+    x <- suppressWarnings(as.numeric(unname(x)))
+    if (length(x) == 1 && is.finite(x)) x else NULL
+  }
+  tbl <- result[["table"]]
+  term_col <- if (is.data.frame(tbl)) {
+    intersect(c("Predictor", "Term", "effect", "Effect"), names(tbl))[1]
+  } else NA
+  if (!is.na(term_col) && "p" %in% names(tbl)) {
+    p <- suppressWarnings(as.numeric(tbl[["p"]]))
+    terms <- as.character(tbl[[term_col]])
+    keep <- is.finite(p) & !terms %in% c("(Intercept)", "Residuals", "")
+    coef <- result$coefficients
+    if (is.data.frame(coef) && "threshold" %in% names(coef) && nrow(coef) == nrow(tbl)) {
+      keep <- keep & !as.logical(coef$threshold)
+    }
+    labels <- sframe_decision_term_label(terms)
+    if ("Outcome" %in% names(tbl)) {
+      labels <- paste0(labels, " (", as.character(tbl$Outcome), ")")
+    }
+    out <- as.list(p[keep])
+    names(out) <- labels[keep]
+    model <- single(result[["p"]]) %||% single(result$chi_p) %||% single(result$lr_p)
+    if (length(out) > 0) {
+      if (!is.null(model)) out <- c(list("the whole model" = model), out)
+      return(out)
+    }
+  }
+  p <- single(result[["p"]])
+  if (is.null(p) && is.data.frame(tbl) && "p" %in% names(tbl)) {
+    tp <- suppressWarnings(as.numeric(tbl[["p"]]))
+    tp <- tp[is.finite(tp)]
+    if (length(tp) == 1) p <- tp
+  }
+  if (is.null(p)) list() else list(p)
+}
+
+# A term's label in quotes, each side of an interaction quoted on its own.
+sframe_decision_term_label <- function(terms) {
+  vapply(strsplit(terms, " × ", fixed = TRUE), function(parts) {
+    paste0("\"", parts, "\"", collapse = " × ")
+  }, character(1))
+}
+
+# One decision sentence: "H0 rejected: p = .003 is below .05.", or with a
+# term, "H0 kept for \"Age\": p = .21 is not below .05.".
+sframe_decision_sentence <- function(p, threshold, term = "") {
+  a <- threshold$value
+  at_or_below <- identical(threshold$op, "<=")
+  rejected <- if (at_or_below) p <= a else p < a
+  a_text <- sub("^0\\.", ".", format(a, scientific = FALSE))
+  p_text <- if (a > .001 && p < .001) {
+    "< .001"
+  } else if (a <= .001) {
+    paste("=", sub("^0\\.", ".", format(signif(p, 2), scientific = FALSE)))
+  } else if (p > .999) {
+    "> .999"
+  } else {
+    paste("=", sframe_p_digits(p, a))
+  }
+  relation <- if (at_or_below) {
+    if (rejected) "is at or below" else "is above"
+  } else {
+    if (rejected) "is below" else "is not below"
+  }
+  sprintf("H0 %s%s: p %s %s %s.", if (rejected) "rejected" else "kept",
+          if (nzchar(term %||% "")) paste0(" for ", term) else "",
+          p_text, relation, a_text)
+}
+
+# The decision as HTML for the report and SurveyStudio: 1 paragraph, or a
+# list with one line per term. "" when there is none.
+sframe_decision_html <- function(result) {
+  lines <- sframe_result_decision(result)
+  if (length(lines) == 0) return("")
+  html <- sframe_apa_html(lines)
+  if (length(html) == 1) return(sprintf("<p class=\"sf-decision\">%s</p>", html))
+  paste0("<ul class=\"sf-decision\">", paste0("<li>", html, "</li>", collapse = ""), "</ul>")
+}
+
+# The same as Markdown for the Word, OpenDocument and PDF reports.
+sframe_decision_md <- function(result) {
+  lines <- sframe_result_decision(result)
+  if (length(lines) == 0) return("")
+  md <- sframe_apa_markdown(lines)
+  if (length(md) == 1) paste0(md, "\n\n") else paste0(paste0("- ", md, collapse = "\n"), "\n\n")
+}

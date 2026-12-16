@@ -1854,6 +1854,8 @@ sframe_clean_interpretations <- function(interpretations) {
           sprintf("<p class=\"apa\"><strong>Result:</strong> %s</p>",
                   if (!is.null(result$apa)) sframe_apa_html(result$apa)
                   else htmltools_escape(result$error %||% "")),
+          # What the result means for the planned decision rule.
+          sframe_decision_html(result),
           if (!is.null(result$advisory) && is.null(result$error))
             sprintf("<p class=\"sf-advisory\"><strong>Note:</strong> %s</p>",
                     sframe_apa_html(result$advisory)),
@@ -2265,6 +2267,7 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
       if (!is.null(r$apa)) r$apa_md <- sframe_apa_markdown(r$apa)
       if (!is.null(r$advisory)) r$advisory_md <- sframe_apa_markdown(r$advisory)
       r$exploratory <- sframe_result_exploratory(r)
+      r$decision_md <- sframe_decision_md(r)
       r$code_lines <- sframe_report_result_code(r)
       r$exploratory_label <- sframe_exploratory_label
       r$figure_open <- sframe_apa_figure_open(title, paste("Chart of the result for", title))

@@ -5641,7 +5641,10 @@ server <- function(input, output, session) {
         if (is.null(result)) return(studio_pending_result())
         if (!is.null(result$error)) return(tags$p(class = "hint", paste("Error:", result$error)))
         if (nzchar(result$apa %||% "")) {
-          tags$p(class = "sf-interp-result", tags$strong("Result: "), HTML(sframe_apa_html(result$apa)))
+          # The result, then what it means for the planned decision rule.
+          tagList(
+            tags$p(class = "sf-interp-result", tags$strong("Result: "), HTML(sframe_apa_html(result$apa))),
+            HTML(sframe_decision_html(result)))
         }
       })
       output[[paste0("sf_interp_more_", k)]] <- renderUI({

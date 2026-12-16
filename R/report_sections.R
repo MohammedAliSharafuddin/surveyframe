@@ -845,6 +845,8 @@ sframe_report_section_code <- list(
         if (isTRUE(r$exploratory)) cat(sprintf("**%s**\n\n", r$exploratory_label))
         if (!is.null(r$apa)) {
           cat(sprintf("**Result:** %s\n\n", r$apa_md %||% r$apa))
+          # What the result means for the planned decision rule.
+          if (nzchar(r$decision_md %||% "")) cat(r$decision_md)
         } else if (length(scale_entries) == 0) {
           cat("**Result:** see the matching section of this report above.\n\n")
         }
