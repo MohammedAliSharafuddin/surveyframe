@@ -236,7 +236,7 @@ sframe_codebook_items_display <- function(cb) {
     if (is.null(cs_id) || !nzchar(cs_id)) return("")
     rows <- cb$choices_table[cb$choices_table$choice_set_id == cs_id, , drop = FALSE]
     if (nrow(rows) == 0) return(cs_id)
-    paste(sprintf("%s = %s", rows$value, rows$label), collapse = "; ")
+    sframe_and_list(sprintf("%s = %s", rows$value, rows$label))
   }
   items_d$scale_id <- vapply(items_d$scale_id, scale_label_of, character(1))
   items_d$choice_set <- vapply(items_d$choice_set, options_of, character(1))
@@ -2060,7 +2060,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       f <- table(v)
       top <- names(f)[f == max(f)]
       shown <- ifelse(top %in% names(labels), unname(labels[top]), top)
-      c(paste(shown, collapse = "; "), round(100 * max(f) / length(v), 1))
+      c(sframe_and_list(shown), round(100 * max(f) / length(v), 1))
     }
     modes <- t(vapply(raw_ids[categorical], mode_of, character(2)))
     cat_df <- tab[categorical, counts, drop = FALSE]
@@ -2073,7 +2073,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       cat_tab[no_mode, c("mode", "mode_percent")] <- sframe_not_applicable_cell
     }
     cat_note <- paste(c(
-      "Mode % is the most frequent answer's share of valid answers; tied answers are listed together.",
+      "Mode % is the most frequent answer's share of valid answers. Tied answers are listed together.",
       if (any(no_mode)) "A dash marks an answer typed in words, which has no mode.",
       "Each item's full distribution is under Response distributions."), collapse = " ")
   }
