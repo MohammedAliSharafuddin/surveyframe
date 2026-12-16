@@ -7,7 +7,8 @@
 #'
 #' Alpha needs no optional package: with psych installed it comes from
 #' `psych::alpha()`, and without it from the same formulas in base R. Omega
-#' needs psych and is left out with a note when psych is absent.
+#' needs psych and GPArotation, and is left out with a note that names the
+#' missing package when either is absent.
 #'
 #' @param data A `tibble` or `data.frame` of responses. Item columns must be
 #'   present.
@@ -100,6 +101,12 @@ sframe_reliability_results <- function(
         # psych::omega needs at least 3 items; silently skip small scales
         # instead of flooding the console with psych internal warnings.
         result$omega_note <- "omega requires >= 3 items; skipped for this scale"
+      } else if (!sframe_has_package("GPArotation")) {
+        # psych::omega() stops without GPArotation, even for 1 factor, with
+        # a message of its own. Say which package and how to install it.
+        result$omega_note <- paste0(
+          "omega needs the GPArotation package, which is not installed. ",
+          "Install it with install.packages(\"GPArotation\")")
       } else {
         omega_err <- NULL
         tryCatch({
