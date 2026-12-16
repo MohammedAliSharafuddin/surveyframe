@@ -169,7 +169,8 @@ after these changes.
 * Host now has 8 steps. The new step 6 says what Google's warning that the
   app is not verified means and how to go on: Advanced, then Go to the
   project, then Allow. Host, the builder's Google Sheets tab and the .gs
-  file's header also say that a computer is easiest for these steps.
+  file's header also say that a computer is easiest for these steps. The
+  getting started vignette's collector steps now include the same warning.
 * The Interpret help no longer speaks of a right-hand column, which a phone
   does not have. It now reads "The box beside or below it shows how the
   report reads it."

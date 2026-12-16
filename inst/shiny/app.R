@@ -1870,7 +1870,7 @@ ui <- fluidPage(
         #screen-export .screen-head-actions .btn { width: 100%; max-width: none; align-self: stretch; justify-content: center; margin: 0; }
         /* A table and its note take the full width, so a note never runs
            1 word to a line beside a narrow table. */
-        .sf-table-block { width: auto; }
+        .studio-main .sf-table-block { width: auto; }
         /* A short table reads as stacked cards, each cell under its
            column's name. */
         .studio-main table.sf-stack, .studio-main table.sf-stack tbody,
@@ -1880,10 +1880,12 @@ ui <- fluidPage(
         .studio-main table.sf-stack td { border: 0; padding: 4px 0; text-align: left; }
         .studio-main table.sf-stack td[data-label]:not([data-label=''])::before {
           content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--sf-text-2); }
-        /* Tiles of figures sit 2 to a row. */
-        .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        .stat-box { min-width: 0; padding: 12px 8px; }
-        .stat-box .stat-val { font-size: 22px; }
+        /* Tiles of figures sit 2 to a row. The base rules for the tiles
+           come later in this sheet, so these name .studio-main to outweigh
+           them. */
+        .studio-main .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .studio-main .stat-box { min-width: 0; padding: 12px 8px; }
+        .studio-main .stat-box .stat-val { font-size: 22px; }
         /* Tabs keep 10 px at each side, so more of a row shows at once. */
         .report-tab, .studio-subtabs a, .studio-main .studio-tabs .radio-inline span { padding-left: 10px; padding-right: 10px; }
         /* The screen's 1 primary action sits above the bottom bar, in reach

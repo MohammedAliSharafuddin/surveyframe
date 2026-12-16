@@ -39,3 +39,12 @@ test_that("the .gs header and the builder's steps say the same, with no semicolo
   expect_match(builder, "Choose <strong>Advanced</strong>, then <strong>Go to the project</strong>, then <strong>Allow</strong>.",
                fixed = TRUE)
 })
+
+test_that("both vignettes that walk through the collector name Google's unverified app warning", {
+  for (f in c("surveyframe.Rmd", "deploying-and-collecting.Rmd")) {
+    p <- test_path("..", "..", "vignettes", f)
+    skip_if_not(file.exists(p), "vignettes are not in the installed package")
+    txt <- paste(readLines(p, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+    expect_match(txt, "Google\n   warns that the app has not been verified", fixed = TRUE, info = f)
+  }
+})
