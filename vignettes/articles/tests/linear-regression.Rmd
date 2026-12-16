@@ -45,7 +45,7 @@ Small sample (N = 20): the p value of this linear regression rests on large-samp
 
 From the `correlation_regression` demo, in APA 7 style:
 
-> *R*² = .467, *F*(2, 57) = 24.93, *p* \< .001 (demonstration data)
+> *R*² = .467, *F*(2, 57) = 24.93, *p* \< .001. For "How many times did you use the service in the last 12 months?", β = 0.52, 95% CI \[0.33, 0.71\], *t*(57) = 5.39, *p* \< .001. For "In the last 12 months, roughly how many minutes did you spend with our staff?", β = 0.43, 95% CI \[0.24, 0.62\], *t*(57) = 4.43, *p* \< .001. (demonstration data)
 
 | Predictor | B | SE | 95% CI LL | 95% CI UL | β | t | p |
 |---|---|---|---|---|---|---|---|
@@ -61,11 +61,11 @@ From the `correlation_regression` demo, in APA 7 style:
 
 <h3 data-toc-skip>How do I report the Linear regression?</h3>
 
-In APA 7 style, for example: *R*² = .467, *F*(2, 57) = 24.93, *p* \< .001.
+In APA 7 style, for example: *R*² = .467, *F*(2, 57) = 24.93, *p* \< .001. For "How many times did you use the service in the last 12 months?", β = 0.52, 95% CI \[0.33, 0.71\], *t*(57) = 5.39, *p* \< .001. For "In the last 12 months, roughly how many minutes did you spend with our staff?", β = 0.43, 95% CI \[0.24, 0.62\], *t*(57) = 4.43, *p* \< .001.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Linear regression?","acceptedAnswer":{"@type":"Answer","text":"Use the Linear regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Scale → Linear regression."}},{"@type":"Question","name":"How many respondents does the Linear regression need?","acceptedAnswer":{"@type":"Answer","text":"55 respondents. f2 = 0.15, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Linear regression?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: R² = .467, F(2, 57) = 24.93, p < .001."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Linear regression?","acceptedAnswer":{"@type":"Answer","text":"Use the Linear regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Scale → Linear regression."}},{"@type":"Question","name":"How many respondents does the Linear regression need?","acceptedAnswer":{"@type":"Answer","text":"55 respondents. f2 = 0.15, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Linear regression?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: R² = .467, F(2, 57) = 24.93, p < .001. For \"How many times did you use the service in the last 12 months?\", β = 0.52, 95% CI [0.33, 0.71], t(57) = 5.39, p < .001. For \"In the last 12 months, roughly how many minutes did you spend with our staff?\", β = 0.43, 95% CI [0.24, 0.62], t(57) = 4.43, p < .001."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"Linear regression","about":"Use the Linear regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Scale → Linear regression.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

@@ -404,6 +404,23 @@ after these changes.
   out of what was met.
 * The reason a plan switched to its declared alternative joins its parts
   with "and", where 0.4.3 used a semicolon.
+* A linear regression's APA line gives each predictor after R², F and p,
+  for example "For "How many times did you use the service in the last 12
+  months?", β = 0.52, 95% CI [0.33, 0.71], t(57) = 5.39, p < .001." A
+  categorical predictor gives B with its 95% CI for each indicator term.
+  β's 95% CI comes from the model refitted on the standardised outcome and
+  numeric predictors, which equals B's interval times SD(x) / SD(y), and
+  the result keeps it in the `beta_ci_low` and `beta_ci_high` columns of
+  `coefficients`. In 0.4.3 the line gave only R², F and p, and no result
+  gave an interval for β, though a decision rule asked for the effect size
+  with its CI.
+* A linear regression's assumption check adds VIF for each numeric
+  predictor, met under 10, and Cook's distance, met when no case is over 1,
+  beside residual normality. Its note gives the values, for example "VIF
+  is 1.00. The largest Cook's distance is 0.14, with 1 case of 60 above
+  4/n = .067." The method registry listed both checks, and 0.4.3 ran only
+  residual normality. SurveyStudio now shows each result's assumption
+  check under its table, as the report does.
 * A significant t test or Mann-Whitney result names each group as a group,
   "higher in the In person group (M = 6.80, SD = 2.14) than the Online
   group (M = 4.90, SD = 2.23)". In 0.4.3 it read "higher in In person",

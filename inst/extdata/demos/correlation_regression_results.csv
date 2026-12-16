@@ -25,7 +25,7 @@
 "RQ4","partial_correlation","p","9.31883e-06"
 "RQ4","partial_correlation","ci_low","0.331844"
 "RQ4","partial_correlation","ci_high","0.700724"
-"RQ5","regression_linear","apa","R² = .467, F(2, 57) = 24.93, p < .001 (demonstration data)"
+"RQ5","regression_linear","apa","R² = .467, F(2, 57) = 24.93, p < .001. For ""How many times did you use the service in the last 12 months?"", β = 0.52, 95% CI [0.33, 0.71], t(57) = 5.39, p < .001. For ""In the last 12 months, roughly how many minutes did you spend with our staff?"", β = 0.43, 95% CI [0.24, 0.62], t(57) = 4.43, p < .001. (demonstration data)"
 "RQ5","regression_linear","B [1]","6.82905"
 "RQ5","regression_linear","B [2]","3.2226"
 "RQ5","regression_linear","B [3]","0.161892"

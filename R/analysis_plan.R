@@ -1578,8 +1578,13 @@ sframe_run_regression <- function(data, vars) {
   ci <- stats::confint(fit, level = 0.95)
   co$ci_low <- unname(ci[rownames(co), 1])
   co$ci_high <- unname(ci[rownames(co), 2])
-  co$beta <- sframe_regression_beta(model_data, formula_str, vars[length(vars)],
-                                    predictors, rownames(co))
+  # beta's 95% CI comes from the same model fitted on the standardised
+  # variables, which is B's interval times SD(x) / SD(y).
+  bz <- sframe_regression_beta(model_data, formula_str, vars[length(vars)],
+                               predictors, rownames(co), with_ci = TRUE)
+  co$beta <- bz$beta
+  co$beta_ci_low <- bz$ci_low
+  co$beta_ci_high <- bz$ci_high
   factor_preds <- predictors[vapply(predictors, function(p) is.factor(model_data[[p]]),
                                     logical(1))]
   # Plain data frame, not the lm object itself: keeps the result
@@ -1610,10 +1615,10 @@ sframe_run_regression <- function(data, vars) {
              "categorical predictor has no agreed meaning."),
       paste(sframe_text_var(factor_preds), collapse = " and ")),
     diagnostics  = diagnostics,
-    apa      = sframe_with_coding(sprintf(
-      "R\u00b2 = %.3f, F(%d, %d) = %.2f, p %s",
+    apa      = sframe_with_coding(paste(c(sprintf(
+      "R\u00b2 = %.3f, F(%d, %d) = %.2f, p %s.",
       s$r.squared, f_stat[2], f_stat[3], f_stat[1], sframe_p_string(p_val)
-    ), coding),
+    ), sframe_regression_term_sentences(co, predictors, coding, f_stat[3])), collapse = " "), coding),
     prompt   = sprintf(
       "The regression model %s (R\u00b2 = %.3f, F(%d, %d) = %.2f, p %s). Interpret the direction and significance of each predictor and discuss the variance explained.",
       if (p_val < sframe_alpha()) "was statistically significant" else "was not statistically significant",
@@ -1626,20 +1631,65 @@ sframe_run_regression <- function(data, vars) {
 # to the outcome and the numeric predictors after scale(). A categorical
 # predictor keeps its indicator codes and gets no beta, nor does the
 # intercept. NA where a beta cannot be computed (a constant column).
-sframe_regression_beta <- function(model_data, formula_str, outcome, predictors, terms) {
+# With with_ci, list(beta, ci_low, ci_high): the 95% CI of each beta from
+# confint() on that standardised model, B's interval times SD(x) / SD(y).
+sframe_regression_beta <- function(model_data, formula_str, outcome, predictors, terms,
+                                   with_ci = FALSE) {
   beta <- stats::setNames(rep(NA_real_, length(terms)), terms)
+  lo <- hi <- beta
+  done <- function() {
+    if (with_ci) list(beta = unname(beta), ci_low = unname(lo), ci_high = unname(hi))
+    else unname(beta)
+  }
   numeric_preds <- predictors[vapply(predictors, function(p) is.numeric(model_data[[p]]),
                                      logical(1))]
-  if (!length(numeric_preds)) return(unname(beta))
+  if (!length(numeric_preds)) return(done())
   z <- model_data
   for (col in c(outcome, numeric_preds)) z[[col]] <- as.numeric(scale(z[[col]]))
   fit_z <- tryCatch(stats::lm(stats::as.formula(formula_str), data = z),
                     error = function(e) NULL)
-  if (is.null(fit_z)) return(unname(beta))
+  if (is.null(fit_z)) return(done())
   b <- stats::coef(fit_z)
   hit <- intersect(numeric_preds, intersect(names(b), terms))
   beta[hit] <- unname(b[hit])
-  unname(beta)
+  if (with_ci) {
+    ci <- tryCatch(stats::confint(fit_z, level = 0.95), error = function(e) NULL)
+    ok <- intersect(hit, rownames(ci))
+    if (length(ok)) {
+      lo[ok] <- unname(ci[ok, 1])
+      hi[ok] <- unname(ci[ok, 2])
+    }
+  }
+  done()
+}
+
+# 1 sentence per predictor for a linear regression's APA line. A numeric
+# predictor gives beta with its 95% CI, t and p. A categorical predictor's
+# indicator terms have no beta, so each gives B with its 95% CI, t and p,
+# against the reference category the coding sentence names.
+sframe_regression_term_sentences <- function(co, predictors, coding, df) {
+  stat_text <- function(term) {
+    sprintf("t(%d) = %.2f, p %s", as.integer(df), co[term, 3], sframe_p_string(co[term, 4]))
+  }
+  unlist(lapply(predictors, function(p) {
+    if (p %in% names(coding)) {
+      lev <- coding[[p]][-1]
+      terms <- paste0(p, lev)
+      keep <- terms %in% rownames(co)
+      vapply(which(keep), function(i) {
+        sprintf("For %s at %s, B = %.2f, 95%% CI [%.2f, %.2f], %s.",
+                sframe_text_var(p), sframe_text_value(p, lev[i]), co[terms[i], 1],
+                co[terms[i], "ci_low"], co[terms[i], "ci_high"], stat_text(terms[i]))
+      }, character(1))
+    } else if (p %in% rownames(co) && is.finite(co[p, "beta"] %||% NA_real_)) {
+      sprintf("For %s, \u03b2 = %.2f, 95%% CI [%.2f, %.2f], %s.",
+              sframe_text_var(p), co[p, "beta"], co[p, "beta_ci_low"], co[p, "beta_ci_high"],
+              stat_text(p))
+    } else if (p %in% rownames(co)) {
+      sprintf("For %s, B = %.2f, 95%% CI [%.2f, %.2f], %s.",
+              sframe_text_var(p), co[p, 1], co[p, "ci_low"], co[p, "ci_high"], stat_text(p))
+    }
+  }), use.names = FALSE)
 }
 
 sframe_run_logistic_binary <- function(data, vars, options = list()) {

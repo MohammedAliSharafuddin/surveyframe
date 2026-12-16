@@ -1255,7 +1255,8 @@ studio_assumption_block <- function(result) {
   checks <- chk$checks
   names_shown <- c(normality = "Normality (Shapiro-Wilk)", n30 = "n of 30 or more",
                    outliers = "No outliers", expected = "Expected counts of 5 or more",
-                   epv = "10 events per predictor")
+                   epv = "10 events per predictor",
+                   vif = "Variance inflation (VIF)", cooks = "Cook's distance")
   # Normality kept with Shapiro-Wilk's p under .05 is never called met.
   mild <- checks$check == "normality" & checks$where %in% (chk$mild %||% character(0))
   verdict <- ifelse(is.na(checks$met), "Not tested",
@@ -1289,6 +1290,8 @@ studio_assumption_block <- function(result) {
       tags$thead(tags$tr(tags$th("Check"), tags$th("Checked in"), tags$th("Statistic"),
                          tags$th(class = "num", tags$em("p")), tags$th("Verdict"))),
       tags$tbody(body)), "Assumption checks"),
+    # A linear regression's note gives the VIF and Cook's distance values.
+    if (identical(method, "regression_linear")) studio_assumption_note(result),
     if (is.null(result$assumption_switch) && is.character(alt) && length(alt) == 1 && nzchar(alt))
       tags$p(class = "hint", sprintf(
         "The pre-declared alternative, %s, was not needed because the checks are met.",
@@ -1348,6 +1351,15 @@ studio_run_result_body <- function(i, result) {
       )
     }
   )
+}
+
+# A result's assumption check, as the report prints it in its note: which
+# checks are met or failed, and for a linear regression its VIF and Cook's
+# distance. NULL for a result with no check.
+studio_assumption_note <- function(result) {
+  s <- as.character(result$assumptions$sentence %||% "")[1]
+  if (is.na(s) || !nzchar(s)) return(NULL)
+  tags$p(class = "hint sf-assumption-note", HTML(sframe_apa_html(s)))
 }
 
 # A table with its caption above and its note below, the note opening with
