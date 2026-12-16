@@ -813,3 +813,92 @@ sframe_report_amendments <- function(instrument) {
     check.names = FALSE, stringsAsFactors = FALSE
   )
 }
+
+# Each amendment as the main text of a report lists it, oldest first, or NULL
+# when nothing is recorded: a heading (its number, kind, date and the version
+# it left), its reason, what it changed and its deviation from the plan. A
+# preregistered study reports these in the main text. The log keeps no
+# version for each entry, so the version is named for the latest amendment,
+# whose result is the questionnaire the report describes, and an earlier one
+# that changed the version number says so.
+sframe_amendment_main_entries <- function(instrument) {
+  log <- sframe_get_amendments(instrument)
+  n <- nrow(log)
+  if (n == 0) return(NULL)
+  version <- trimws(instrument$meta$version %||% "")
+  day <- as.Date(substr(log$timestamp, 1, 10), format = "%Y-%m-%d")
+  date <- ifelse(is.na(day), substr(log$timestamp, 1, 10),
+                 paste(as.integer(format(day, "%d")), format(day, "%B %Y")))
+  lapply(seq_len(n), function(k) {
+    fields <- trimws(strsplit(log$changed_fields[k], ",", fixed = TRUE)[[1]])
+    to <- if (k == n && nzchar(version)) {
+      paste0(", to version ", version)
+    } else if ("version" %in% fields) {
+      ", with a new version number"
+    } else ""
+    code <- log$reason_code[k]
+    deviation <- log$deviation_report[k]
+    if (is.na(deviation) || !nzchar(trimws(deviation))) deviation <- NA_character_
+    list(
+      heading = sprintf("Amendment %d: %s, %s%s", k, sframe_amendment_tier_label(log$tier[k]),
+                        date[k], to),
+      reason_label = if (code %in% names(sframe_amendment_reason_labels) && code != "other") {
+        sprintf("Reason (%s)", tolower(sframe_amendment_reason_labels[[code]]))
+      } else "Reason",
+      reason = log$reason_text[k],
+      changed = sframe_amendment_changed_label(log$changed_fields[k]),
+      deviation = deviation,
+      no_deviation = if (identical(log$tier[k], "pipeline")) {
+        "None. A correction leaves the analysis plan as declared."
+      } else "None recorded."
+    )
+  })
+}
+
+# The lead sentence of the Amendments section.
+sframe_amendment_main_lead <- function(instrument, n) {
+  version <- trimws(instrument$meta$version %||% "")
+  noun <- if (n == 1L) "amendment" else "amendments"
+  if (nzchar(version)) {
+    sprintf("The questionnaire is now at version %s after %d %s, listed oldest first.", version, n, noun)
+  } else {
+    sprintf("The questionnaire has %d %s, listed oldest first.", n, noun)
+  }
+}
+
+# The Amendments section of the Quarto report, as Markdown, or "" when
+# nothing is recorded.
+sframe_amendments_main_md <- function(instrument, keys = sframe_md_keys(instrument)) {
+  entries <- sframe_amendment_main_entries(instrument)
+  if (is.null(entries)) return("")
+  blocks <- vapply(entries, function(e) {
+    dev <- if (is.na(e$deviation)) e$no_deviation else sframe_field_md(e$deviation, keys)
+    paste0(sprintf("**%s**\n\n", sframe_md_escape(e$heading)),
+           sframe_labelled_md(e$reason_label, sframe_md_escape(e$reason)),
+           sframe_labelled_md("What changed", sframe_md_escape(e$changed)),
+           sframe_labelled_md("Deviation from the plan", dev))
+  }, character(1))
+  paste0("## Amendments {#sec-amendments .unnumbered}\n\n",
+         sframe_md_escape(sframe_amendment_main_lead(instrument, length(entries))), "\n\n",
+         paste(blocks, collapse = ""))
+}
+
+# The same for the built-in HTML report, or "".
+sframe_amendments_main_html <- function(instrument, keys = sframe_md_keys(instrument)) {
+  entries <- sframe_amendment_main_entries(instrument)
+  if (is.null(entries)) return("")
+  plain <- function(label, text) {
+    if (!nzchar(text)) return("")
+    sprintf("<p><strong>%s:</strong> %s</p>", htmltools_escape(label), htmltools_escape(text))
+  }
+  blocks <- vapply(entries, function(e) {
+    dev <- if (is.na(e$deviation)) {
+      plain("Deviation from the plan", e$no_deviation)
+    } else sframe_labelled_html("Deviation from the plan", e$deviation, keys)
+    paste0(sprintf("<p><strong>%s</strong></p>", htmltools_escape(e$heading)),
+           plain(e$reason_label, e$reason), plain("What changed", e$changed), dev)
+  }, character(1))
+  paste0("<h2>Amendments</h2>",
+         sprintf("<p>%s</p>", htmltools_escape(sframe_amendment_main_lead(instrument, length(entries)))),
+         paste(blocks, collapse = "\n"))
+}

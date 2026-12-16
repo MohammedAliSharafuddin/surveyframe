@@ -133,4 +133,5 @@ plan is that document.
 
 Make every later change to the questionnaire or the plan as an amendment.
 surveyframe records it with its reason, the top of the report counts the
-amendments, and the full report lists them.
+amendments, and the report lists each one after the study with its reason
+and its deviation from the plan.

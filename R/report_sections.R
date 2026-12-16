@@ -530,13 +530,8 @@ sframe_report_section_code <- list(
         "from the questionnaire with hash `", sframe_short_hash(instrument), "`. ",
         "`render_report()` gives the same report from the same questionnaire file and responses.*",
         "\n\n---\n\n", sep = "")
-    amend <- sframe_report_amendment_sentence(
-      instrument, listed = isTRUE(params$include_reproducibility %||% TRUE))
-    if (!is.null(amend)) {
-      call <- 'render_report(sections = "full")'
-      cat(sub(sframe_md_escape(call), paste0("`", call, "`"), sframe_md_escape(amend), fixed = TRUE),
-          "\n\n", sep = "")
-    }
+    amend <- sframe_report_amendment_sentence(instrument)
+    if (!is.null(amend)) cat(sframe_md_escape(amend), "\n\n", sep = "")
     m <- instrument$meta
     cat(sprintf("**Questionnaire:** %s\n\n", m$title %||% "Untitled"))
     cat(sprintf("**Version:** %s\n\n", m$version %||% ""))
@@ -581,6 +576,11 @@ sframe_report_section_code <- list(
       if (length(s$unlinked))
         cat(sprintf("\n*Research questions that name no objective: %s.*\n\n", s$unlinked))
     }
+    # Each amendment's reason and deviation from the plan, in the main text
+    # after the study, where a preregistered study reports them. A report
+    # source folder written before content held them computes them here.
+    amend_md <- content$amendments_main_md %||% sframe_amendments_main_md(instrument)
+    if (nzchar(amend_md)) cat(amend_md)
   }),
 
   quality = quote({
@@ -642,7 +642,12 @@ sframe_report_section_code <- list(
         cat("Missing-data diagnostics could not be computed from the supplied data.\n\n")
       } else {
         print(apa_kable(sframe_apa_cells(sf_label_table(mr$item_missing)), caption = "Item-wise missingness"))
-        print(apa_kable(sframe_apa_cells(mr$respondent_missing), caption = "Respondent-wise missingness"))
+        # Respondents counted by the number of items they left unanswered, in
+        # place of a row for each respondent.
+        rs <- sframe_respondent_missing_summary(mr)
+        print(apa_kable(sframe_apa_cells(rs$table),
+                        caption = "Respondents by the number of items they left unanswered"))
+        cat(sframe_md_escape(rs$sentence), "\n\n", sep = "")
         patterns_display <- mr$patterns[, intersect(c("description", "n", "percent"), names(mr$patterns)),
                                         drop = FALSE]
         print(apa_kable(sframe_apa_cells(patterns_display), caption = "Missing-data patterns"))

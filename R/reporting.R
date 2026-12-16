@@ -336,7 +336,8 @@ print.sframe_codebook <- function(x, ...) {
 #'   [sframe_report_source()]. Writing the folder needs no Quarto.
 #' @param sections `"standard"` (default) or `"full"`: which sections a
 #'   report has when their `include_*` argument is left `NULL`. Standard is
-#'   the report a student writes: the study, descriptives, reliability and
+#'   the report a student writes: the study, each amendment with its reason
+#'   and deviation from the plan, descriptives, reliability and
 #'   validity, the results and the references. Full adds the quality and
 #'   missing-data reports, the response distributions, the codebook, the
 #'   saved models, and the provenance and reproducibility appendices. An
@@ -1173,18 +1174,14 @@ sframe_short_hash <- function(instrument) {
 }
 
 # The questionnaire's amendments in one sentence, under the short hash at the
-# top of a report, so the standard report, which leaves out Reproducibility,
-# still says the questionnaire changed after it was first saved. NULL when there are none. `listed` is TRUE when the
-# report's Reproducibility section lists them.
-sframe_report_amendment_sentence <- function(instrument, listed = FALSE) {
+# top of a report, so a reader learns at once that the questionnaire changed
+# after it was first saved. The Amendments section after the study lists
+# each one. NULL when there are none.
+sframe_report_amendment_sentence <- function(instrument) {
   n <- tryCatch(nrow(sframe_get_amendments(instrument)), error = function(e) 0L)
   if (!length(n) || is.na(n) || n < 1L) return(NULL)
   noun <- if (n == 1L) "amendment" else "amendments"
-  if (isTRUE(listed)) {
-    return(sprintf("The questionnaire has %d %s, listed under Reproducibility.", n, noun))
-  }
-  sprintf("The questionnaire has %d %s. The full report, from render_report(sections = \"full\"), lists them.",
-          n, noun)
+  sprintf("The questionnaire has %d %s, listed under Amendments.", n, noun)
 }
 
 # The sample in one sentence, as a student's report gives it: how many
@@ -1485,10 +1482,12 @@ sframe_clean_interpretations <- function(interpretations) {
         sprintf("<h2>Missing Data</h2><p>%s</p>", htmltools_escape(conditionMessage(mr)))
       } else {
         patterns_display <- mr$patterns[, intersect(c("description", "n", "percent"), names(mr$patterns)), drop = FALSE]
+        rs <- sframe_respondent_missing_summary(mr)
         paste(
           "<h2>Missing Data</h2>",
           .render_report_table(sframe_report_labels(mr$item_missing, instrument), "Item-wise missingness"),
-          .render_report_table(mr$respondent_missing, "Respondent-wise missingness"),
+          .render_report_table(rs$table, "Respondents by the number of items they left unanswered"),
+          sprintf("<p>%s</p>", htmltools_escape(rs$sentence)),
           .render_report_table(patterns_display, "Missing-data patterns"),
           .render_report_table(sframe_report_labels(mr$scale_missing_rules, instrument), "Scale missing rules"),
           collapse = "\n"
@@ -1590,6 +1589,10 @@ sframe_clean_interpretations <- function(interpretations) {
                           sec$analysis, fixed = TRUE)
     }
 
+    # Each amendment's reason and deviation from the plan, after the study.
+    amend_html <- sframe_amendments_main_html(instrument, sframe_md_keys(instrument, references))
+    if (nzchar(amend_html)) sec$amendments <- sprintf("<section>%s</section>", amend_html)
+
     if (isTRUE(include_models) && length(instrument$models %||% list()) > 0) {
       sec$models <- sprintf("<section>%s</section>", .render_report_model_section(instrument))
     }
@@ -1619,7 +1622,7 @@ sframe_clean_interpretations <- function(interpretations) {
     # The order: the study, the data checks and the results, then the
     # References, then the appendices. The built-in engine has no citation
     # processor, so [@key] is resolved here and the list is APA 7.
-    main_order <- c("study", "quality", "missing", "descriptives", "distributions",
+    main_order <- c("study", "amendments", "quality", "missing", "descriptives", "distributions",
                     "reliability", "analysis")
     appendix_order <- c("codebook", "models", "provenance", "repro")
     main <- paste(c(sprintf("<p class=\"sf-software\">%s</p>", htmltools_escape(sframe_software_sentence)),
@@ -1646,11 +1649,9 @@ sframe_clean_interpretations <- function(interpretations) {
     # shows with the Provenance appendix left out.
     sprintf("Questionnaire hash <code>%s</code>", sframe_short_hash(instrument))
   ), collapse = " &middot; ")
-  amend <- sframe_report_amendment_sentence(instrument, listed = isTRUE(include_reproducibility))
+  amend <- sframe_report_amendment_sentence(instrument)
   if (!is.null(amend)) {
-    call <- htmltools_escape('render_report(sections = "full")')
-    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">",
-                       sub(call, paste0("<code>", call, "</code>"), htmltools_escape(amend), fixed = TRUE))
+    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">", htmltools_escape(amend))
   }
 
   html <- sprintf(
@@ -2357,6 +2358,7 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
        research_questions_md = vapply(instrument$analysis_plan %||% list(), function(b)
          sframe_field_md_line(b$research_question, keys), character(1)),
        amendment_notes_md = sframe_amendment_notes_md(instrument, keys),
+       amendments_main_md = sframe_amendments_main_md(instrument, keys),
        amendments = sframe_report_amendments(instrument),
        quality_note = quality_note,
        plan_md = if (is.null(data)) sframe_plan_md(sframe_plan_blocks(instrument, references = references)),

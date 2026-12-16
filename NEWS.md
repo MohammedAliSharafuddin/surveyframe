@@ -537,6 +537,17 @@ after these changes.
   confidence interval or a reliability cut-off, says to judge the result
   against the rule as written. Before, the report printed the rule and the
   result and never said which way the rule went.
+* Every report lists each amendment in its main text, in an Amendments
+  section after the study: its kind, its date, its reason, what it changed
+  and its deviation from the plan, with the version the latest amendment
+  left. A preregistered study reports these in the main text. The standard
+  report gave only the number of amendments and sent the reader to the full
+  report. The top of the report still counts them.
+* The full report's missing-data section counts the respondents who left 0,
+  1, 2 or more items unanswered and says how many listwise deletion keeps.
+  It printed a row for every respondent, 3 pages of zeros for the two_group
+  demo. `sframe_missing_data_results()` still returns that row for each
+  respondent in `respondent_missing`.
 * The PDF report draws its charts 6.2 by 4.5 inches, the text width of an
   A4 page. Quarto's own 5.5 by 3.5 inches squeezed them, so the axis title
   was cut off and the line above the chart lost its start. A size given in
