@@ -6,8 +6,8 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 
 **When do I use the ANCOVA?** Use the ANCOVA when your research question
 and data follow this path on the method chooser: Difference → Scale →
-Yes, n ≥ 30 → Independent samples → Independent t test → k ≥ 3 → One-way
-ANOVA → covariate → ANCOVA.
+Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more
+groups → One-way ANOVA → covariate → ANCOVA.
 
 ## Is it the right test?
 

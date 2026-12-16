@@ -9,7 +9,7 @@ the same sheet can be read back with
 ## Usage
 
 ``` r
-export_google_sheet(instrument, sheet_url, output_dir = ".")
+export_google_sheet(instrument, sheet_url, output_dir)
 ```
 
 ## Arguments
@@ -28,8 +28,9 @@ export_google_sheet(instrument, sheet_url, output_dir = ".")
 
 - output_dir:
 
-  Character. Directory to write the Apps Script file. Defaults to the
-  current working directory.
+  Character. Directory to write the Apps Script file. Required: use
+  `output_dir = "."` for the working directory or
+  `output_dir = tempdir()` for a temporary folder.
 
 ## Value
 
@@ -80,7 +81,15 @@ sheet is readable with no sharing change.
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
 
 Other Collect functions:
+[`export_responses()`](https://surveyframe.org/reference/export_responses.md),
 [`export_survey()`](https://surveyframe.org/reference/export_survey.md),
+[`read_responses()`](https://surveyframe.org/reference/read_responses.md),
+[`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
+[`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
+[`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
+[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md),
 [`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md),
 [`sframe_survey_ui()`](https://surveyframe.org/reference/sframe_survey_ui.md)
 

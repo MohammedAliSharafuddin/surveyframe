@@ -81,6 +81,7 @@ Other Report functions:
 [`render_report()`](https://surveyframe.org/reference/render_report.md),
 [`render_results()`](https://surveyframe.org/reference/render_results.md),
 [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md),
+[`sframe_apa_cells()`](https://surveyframe.org/reference/sframe_apa_cells.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),
 [`sframe_report_data()`](https://surveyframe.org/reference/sframe_report_data.md),

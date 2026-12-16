@@ -30,7 +30,7 @@
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
-  "softwareVersion": "0.4.3",
+  "softwareVersion": "0.4.4",
   "downloadUrl": "https://CRAN.R-project.org/package=surveyframe",
   "author": {
     "@type": "Person",
@@ -51,7 +51,7 @@
 
     <a class="navbar-brand me-2" href="../../../index.html">surveyframe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,11 +142,13 @@ before collecting data, from what you expect, and surveyframe checks it
 when the responses arrive and names any check that fails. A plan can
 declare the alternative on the chart’s No arrow, which is then reported
 instead, with the planned result beside it.</p>
+<p>
+<img src="../../../docs/methods/choose-start.svg" alt="The first question: what the research question asks, which leads to 1 of the 8 charts." style="max-width:100%;height:auto"></p>
 <div class="section level2">
 <h2 id="which-test-compares-groups-or-conditions">Which test compares groups or conditions?<a class="anchor" aria-label="anchor" href="#which-test-compares-groups-or-conditions"></a>
 </h2>
 <p>
-<img src="../../../docs/methods/choose-difference.svg" alt="By the outcome's level of measurement, then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test." style="max-width:100%;height:auto"></p>
+<img src="../../../docs/methods/choose-difference.svg" alt="By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from several items leads to the Measurement chart first, to check its reliability." style="max-width:100%;height:auto"></p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -163,7 +165,7 @@ instead, with the planned result beside it.</p>
 test</a></td>
 </tr>
 <tr class="even">
-<td>Scale → Yes, n ≥ 30 → Related samples → k ≥ 3</td>
+<td>Scale → Yes, n ≥ 30 → Related samples → 3 or more conditions</td>
 <td><a href="../../tests/repeated-measures-anova.html">Repeated-measures
 ANOVA</a></td>
 </tr>
@@ -173,15 +175,17 @@ ANOVA</a></td>
 test</a></td>
 </tr>
 <tr class="even">
-<td>Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3</td>
+<td>Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups</td>
 <td><a href="../../tests/one-way-anova.html">One-way ANOVA</a></td>
 </tr>
 <tr class="odd">
-<td>Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 → 2 factors</td>
+<td>Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → 2
+factors</td>
 <td><a href="../../tests/two-way-anova.html">Two-way ANOVA</a></td>
 </tr>
 <tr class="even">
-<td>Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 → covariate</td>
+<td>Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups →
+covariate</td>
 <td><a href="../../tests/ancova.html">ANCOVA</a></td>
 </tr>
 <tr class="odd">
@@ -190,8 +194,8 @@ test</a></td>
 signed-rank</a></td>
 </tr>
 <tr class="even">
-<td>Ordinal, or Scale with No, or n &lt; 30 → Related samples → k ≥
-3</td>
+<td>Ordinal, or Scale with No, or n &lt; 30 → Related samples → 3 or
+more conditions</td>
 <td><a href="../../tests/friedman-test.html">Friedman</a></td>
 </tr>
 <tr class="odd">
@@ -200,8 +204,8 @@ signed-rank</a></td>
 U</a></td>
 </tr>
 <tr class="even">
-<td>Ordinal, or Scale with No, or n &lt; 30 → Independent samples → k ≥
-3</td>
+<td>Ordinal, or Scale with No, or n &lt; 30 → Independent samples → 3 or
+more groups</td>
 <td><a href="../../tests/kruskal-wallis-test.html">Kruskal-Wallis</a></td>
 </tr>
 <tr class="odd">
@@ -209,7 +213,7 @@ U</a></td>
 <td><a href="../../tests/mcnemar-test.html">McNemar</a></td>
 </tr>
 <tr class="even">
-<td>Nominal → Related samples → k ≥ 3</td>
+<td>Nominal → Related samples → 3 or more conditions</td>
 <td><a href="../../tests/cochrans-q-test.html">Cochran’s Q</a></td>
 </tr>
 <tr class="odd">
@@ -217,7 +221,8 @@ U</a></td>
 <td><a href="../../tests/chi-squared-test.html">Chi-squared</a></td>
 </tr>
 <tr class="even">
-<td>Nominal → Independent samples → expected &lt; 5</td>
+<td>Nominal → Independent samples → Any expected cell count below
+5?</td>
 <td><a href="../../tests/fishers-exact-test.html">Fisher’s
 exact</a></td>
 </tr>
@@ -228,7 +233,7 @@ exact</a></td>
 <h2 id="which-test-measures-a-relationship">Which test measures a relationship?<a class="anchor" aria-label="anchor" href="#which-test-measures-a-relationship"></a>
 </h2>
 <p>
-<img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test." style="max-width:100%;height:auto"></p>
+<img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart." style="max-width:100%;height:auto"></p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -263,7 +268,7 @@ correlation</a></td>
 <td><a href="../../tests/chi-squared-test.html">Chi-squared</a></td>
 </tr>
 <tr class="even">
-<td>Nominal → expected &lt; 5</td>
+<td>Nominal → Any expected cell count below 5?</td>
 <td><a href="../../tests/fishers-exact-test.html">Fisher’s
 exact</a></td>
 </tr>
@@ -274,7 +279,7 @@ exact</a></td>
 <h2 id="which-model-predicts-an-outcome">Which model predicts an outcome?<a class="anchor" aria-label="anchor" href="#which-model-predicts-an-outcome"></a>
 </h2>
 <p>
-<img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator." style="max-width:100%;height:auto"></p>
+<img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run." style="max-width:100%;height:auto"></p>
 <table class="table">
 <colgroup>
 <col width="50%">

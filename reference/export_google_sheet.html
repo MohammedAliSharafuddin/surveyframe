@@ -14,7 +14,7 @@ sheet can be read back with read_sheet_responses()."><meta property="og:image" c
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
-  "softwareVersion": "0.4.3",
+  "softwareVersion": "0.4.4",
   "downloadUrl": "https://CRAN.R-project.org/package=surveyframe",
   "author": {
     "@type": "Person",
@@ -33,7 +33,7 @@ sheet can be read back with read_sheet_responses()."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">surveyframe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,7 +99,7 @@ sheet can be read back with <code><a href="read_sheet_responses.html">read_sheet
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">export_google_sheet</span><span class="op">(</span><span class="va">instrument</span>, <span class="va">sheet_url</span>, output_dir <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">export_google_sheet</span><span class="op">(</span><span class="va">instrument</span>, <span class="va">sheet_url</span>, <span class="va">output_dir</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -120,7 +120,8 @@ its sharing settings.</p></dd>
 
 <dt id="arg-output-dir">output_dir<a class="anchor" aria-label="anchor" href="#arg-output-dir"></a></dt>
 <dd><p>Character. Directory to write the Apps Script file.
-Defaults to the current working directory.</p></dd>
+Required: use <code>output_dir = "."</code> for the working directory or
+<code>output_dir = tempdir()</code> for a temporary folder.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -165,7 +166,15 @@ change.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="read_sheet_responses.html">read_sheet_responses()</a></code>, <code><a href="read_responses.html">read_responses()</a></code>, <code><a href="write_sframe.html">write_sframe()</a></code></p>
 <p>Other Collect functions:
+<code><a href="export_responses.html">export_responses()</a></code>,
 <code><a href="export_survey.html">export_survey()</a></code>,
+<code><a href="read_responses.html">read_responses()</a></code>,
+<code><a href="read_sheet_responses.html">read_sheet_responses()</a></code>,
+<code><a href="sframe_missing_data_results.html">sframe_missing_data_results()</a></code>,
+<code><a href="sframe_outlier_results.html">sframe_outlier_results()</a></code>,
+<code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code>,
+<code><a href="sframe_quality_results.html">sframe_quality_results()</a></code>,
+<code><a href="sframe_response_problems.html">sframe_response_problems()</a></code>,
 <code><a href="sframe_survey_server.html">sframe_survey_server()</a></code>,
 <code><a href="sframe_survey_ui.html">sframe_survey_ui()</a></code></p></div>
     </div>

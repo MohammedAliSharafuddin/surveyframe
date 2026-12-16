@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** What worked, and what to change
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -67,10 +67,14 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  How did you attend? (Single choice, required). Options: In person,
-    Online.
-2.  What worked well? (Long text).
-3.  What should we change? (Long text).
+1.  How did you attend? (`format`, Single choice, required)
+
+    - In person
+    - Online
+
+2.  What worked well? (`what_worked`, Long text)
+
+3.  What should we change? (`what_to_improve`, Long text)
 
 ## Scales and scoring
 
@@ -162,5 +166,5 @@ None. This is the questionnaire as first planned.
 - Reference ‘hu_2004’ (type paper-conference) could not be formatted.
   Add its details, or cite it as written.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

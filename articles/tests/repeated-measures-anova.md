@@ -7,7 +7,7 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 **When do I use the Repeated-measures ANOVA?** Use the Repeated-measures
 ANOVA when your research question and data follow this path on the
 method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples →
-Paired t test → k ≥ 3 → Repeated-measures ANOVA.
+Paired t test → 3 or more conditions → Repeated-measures ANOVA.
 
 ## Is it the right test?
 

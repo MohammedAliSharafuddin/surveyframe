@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Event feedback
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -72,14 +72,25 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  Have you attended this event before? (Single choice, required).
-    Options: This is my first time, I have attended before.
-2.  How old are you? (Number). Accepted values 18 to 99.
+1.  Have you attended this event before? (`attendee_type`, Single
+    choice, required)
+
+    - This is my first time
+    - I have attended before
+
+2.  How old are you? (`age`, Number). Accepted values 18 to 99.
+
 3.  Which day did you attend? If you came on more than one day, choose
-    the first. (Date).
-4.  To show you are reading each question, please choose Agree. (Rating
-    scale). Options: Strongly disagree, Disagree, Neither agree nor
-    disagree, Agree, Strongly agree.
+    the first. (`attended_on`, Date)
+
+4.  To show you are reading each question, please choose Agree.
+    (`attention`, Rating scale)
+
+    - Strongly disagree
+    - Disagree
+    - Neither agree nor disagree
+    - Agree
+    - Strongly agree
 
 ### A few optional questions
 
@@ -87,7 +98,7 @@ These help us plan next year. Skip any you prefer to.
 
 We ask so we can improve the programme.
 
-5.  What should we do differently next year? (Short text).
+5.  What should we do differently next year? (`suggestion`, Short text)
 
 ## Scales and scoring
 
@@ -158,5 +169,5 @@ None. This is the questionnaire as first planned.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

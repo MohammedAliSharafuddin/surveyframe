@@ -3,9 +3,10 @@
 Opens the SurveyStudio Shiny application, the visual interface for
 working with an instrument. Its sidebar follows the study: open an
 instrument, then Build (design it, plan its analysis and preview it),
-Collect (set up collection and load the responses), Analyse (check their
-quality, explore them, check reliability and validity and run the plan),
-Report and Record (its references and amendments).
+Collect (host the Google Sheet, share the survey and load the
+responses), Analyse (check their quality, explore them, check
+reliability and validity and run the plan), Report and Record (its
+references and amendments).
 
 ## Usage
 
@@ -21,7 +22,8 @@ launch_studio(
   port = NULL,
   host = "127.0.0.1",
   launch.browser = interactive(),
-  demo = NULL
+  demo = NULL,
+  path = getwd()
 )
 ```
 
@@ -60,10 +62,10 @@ launch_studio(
   The screen to open on. One of `"auto"`, which picks by what you
   supply, or a screen name, given here with its sidebar label: `"open"`
   (Open Questionnaire), `"design"` (Design), `"preview"` (Design with
-  its canvas in Try it, the whole survey working), `"collect"`
-  (Collect), `"responses"` (Responses), `"quality"` (Quality),
-  `"dashboard"` (Explore), `"reliability"` (Reliability and validity),
-  `"analysis"` (Analyse), `"export"` (Report), `"references"`
+  its canvas in Try it, the whole survey working), `"host"` (Host),
+  `"collect"` (Collect), `"responses"` (Responses), `"quality"`
+  (Quality), `"dashboard"` (Explore), `"reliability"` (Reliability and
+  validity), `"analysis"` (Analyse), `"export"` (Report), `"references"`
   (References) or `"amendments"` (Amendments). `"data"` is accepted for
   `"responses"`.
 
@@ -87,7 +89,19 @@ launch_studio(
   [`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md).
   Studio then opens with that demo's instrument and responses loaded, in
   place of `instrument` and `responses`, which must be left out.
-  `"input_types"` uses every input type Studio supports.
+  `"input_types"` uses every input type Studio supports. A banner names
+  it as a demo, and Save to Studio keeps its changes in the session.
+  Download the `.sframe` to keep a copy.
+
+- path:
+
+  The folder Save to Studio writes the questionnaire to, as
+  `<title>.sframe`. Defaults to the working directory when SurveyStudio
+  starts. A save replaces the file it wrote earlier in the same session
+  for the same questionnaire. Any other file of that name keeps its
+  content, and the save takes the next numbered name, such as
+  `<title> (2).sframe`. When the folder takes no writes, or under webR,
+  the save stays in the session and Download .sframe writes the file.
 
 ## Value
 
@@ -97,8 +111,9 @@ returns, invisibly.
 
 ## Details
 
-The Design screen holds the SurveyBuilder, and a save there becomes the
-instrument Studio has open.
+The Design screen holds the SurveyBuilder. Save to Studio makes the
+survey the questionnaire Studio has open and writes it to `path` as
+`<title>.sframe`.
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md)
 opens the builder on its own.
 
@@ -114,7 +129,7 @@ Other Entry points:
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (interactive()) {
 launch_studio()
 
 # A demo, opened on its Design screen
@@ -129,5 +144,5 @@ launch_studio(
   respondent_id = "respondent_id",
   submitted_at  = "submitted_at"
 )
-} # }
+}
 ```

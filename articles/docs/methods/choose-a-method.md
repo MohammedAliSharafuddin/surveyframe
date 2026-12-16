@@ -20,35 +20,40 @@ arrive and names any check that fails. A plan can declare the
 alternative on the chart’s No arrow, which is then reported instead,
 with the planned result beside it.
 
+![The first question: what the research question asks, which leads to 1
+of the 8 charts.](../../../docs/methods/choose-start.svg)
+
 ## Which test compares groups or conditions?
 
-![By the outcome's level of measurement, then related or independent
-samples, then the test. A third group or condition leads to the test
-below each two-sample
-test.](../../../docs/methods/choose-difference.svg)
+![By the kind of answer the outcome gives (its level of measurement),
+then related or independent samples, then the test. A third group or
+condition leads to the test below each two-sample test. A score from
+several items leads to the Measurement chart first, to check its
+reliability.](../../../docs/methods/choose-difference.svg)
 
 | Your answers | Test |
 |----|----|
 | Scale → Yes, n ≥ 30 → Related samples | [Paired t test](https://surveyframe.org/articles/tests/paired-samples-t-test.md) |
-| Scale → Yes, n ≥ 30 → Related samples → k ≥ 3 | [Repeated-measures ANOVA](https://surveyframe.org/articles/tests/repeated-measures-anova.md) |
+| Scale → Yes, n ≥ 30 → Related samples → 3 or more conditions | [Repeated-measures ANOVA](https://surveyframe.org/articles/tests/repeated-measures-anova.md) |
 | Scale → Yes, n ≥ 30 → Independent samples | [Independent t test](https://surveyframe.org/articles/tests/independent-samples-t-test.md) |
-| Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 | [One-way ANOVA](https://surveyframe.org/articles/tests/one-way-anova.md) |
-| Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 → 2 factors | [Two-way ANOVA](https://surveyframe.org/articles/tests/two-way-anova.md) |
-| Scale → Yes, n ≥ 30 → Independent samples → k ≥ 3 → covariate | [ANCOVA](https://surveyframe.org/articles/tests/ancova.md) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups | [One-way ANOVA](https://surveyframe.org/articles/tests/one-way-anova.md) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → 2 factors | [Two-way ANOVA](https://surveyframe.org/articles/tests/two-way-anova.md) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → covariate | [ANCOVA](https://surveyframe.org/articles/tests/ancova.md) |
 | Ordinal, or Scale with No, or n \< 30 → Related samples | [Wilcoxon signed-rank](https://surveyframe.org/articles/tests/wilcoxon-signed-rank-test.md) |
-| Ordinal, or Scale with No, or n \< 30 → Related samples → k ≥ 3 | [Friedman](https://surveyframe.org/articles/tests/friedman-test.md) |
+| Ordinal, or Scale with No, or n \< 30 → Related samples → 3 or more conditions | [Friedman](https://surveyframe.org/articles/tests/friedman-test.md) |
 | Ordinal, or Scale with No, or n \< 30 → Independent samples | [Mann-Whitney U](https://surveyframe.org/articles/tests/mann-whitney-u-test.md) |
-| Ordinal, or Scale with No, or n \< 30 → Independent samples → k ≥ 3 | [Kruskal-Wallis](https://surveyframe.org/articles/tests/kruskal-wallis-test.md) |
+| Ordinal, or Scale with No, or n \< 30 → Independent samples → 3 or more groups | [Kruskal-Wallis](https://surveyframe.org/articles/tests/kruskal-wallis-test.md) |
 | Nominal → Related samples | [McNemar](https://surveyframe.org/articles/tests/mcnemar-test.md) |
-| Nominal → Related samples → k ≥ 3 | [Cochran’s Q](https://surveyframe.org/articles/tests/cochrans-q-test.md) |
+| Nominal → Related samples → 3 or more conditions | [Cochran’s Q](https://surveyframe.org/articles/tests/cochrans-q-test.md) |
 | Nominal → Independent samples | [Chi-squared](https://surveyframe.org/articles/tests/chi-squared-test.md) |
-| Nominal → Independent samples → expected \< 5 | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
+| Nominal → Independent samples → Any expected cell count below 5? | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
 
 ## Which test measures a relationship?
 
 ![By level of measurement: scale variables that are linear and normal go
 to Pearson correlation, otherwise to Spearman; nominal variables go to
-the chi-squared test.](../../../docs/methods/choose-relationship.svg)
+the chi-squared test. A grouping variable with a score leads to the
+Difference chart.](../../../docs/methods/choose-relationship.svg)
 
 | Your answers | Test |
 |----|----|
@@ -57,13 +62,15 @@ the chi-squared test.](../../../docs/methods/choose-relationship.svg)
 | Ordinal, or Scale with No, or n \< 30 | [Spearman correlation](https://surveyframe.org/articles/tests/spearman-correlation.md) |
 | Ordinal, or Scale with No, or n \< 30 → small n, ties | [Kendall’s tau](https://surveyframe.org/articles/tests/kendalls-tau.md) |
 | Nominal | [Chi-squared](https://surveyframe.org/articles/tests/chi-squared-test.md) |
-| Nominal → expected \< 5 | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
+| Nominal → Any expected cell count below 5? | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
 
 ## Which model predicts an outcome?
 
 ![One outcome: its level of measurement picks the regression model. A
 third variable that changes an effect is a moderator; one that carries
-it is a mediator.](../../../docs/methods/choose-prediction.svg)
+it is a mediator. Panel waves or nested respondents need a mixed-effects
+model, which surveyframe does not
+run.](../../../docs/methods/choose-prediction.svg)
 
 | Your answers | Test |
 |----|----|

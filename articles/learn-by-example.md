@@ -23,7 +23,7 @@ Try the shortest complete route first:
 
 demo <- sframe_demo("first_survey")
 results <- run_analysis_plan(demo$responses, demo$instrument)
-sframe_demo_qmd("first_survey") # write an editable Quarto notebook
+sframe_demo_qmd("first_survey", dir = ".") # write an editable Quarto notebook
 ```
 
 The package stores the compact instruments and datasets, and generates a
@@ -361,7 +361,7 @@ export_survey(demo$instrument, "survey.html")
 run_survey(demo$instrument, mode = "shiny")
 
 # 3. A Google Sheets collector, generated as an Apps Script
-export_google_sheet(demo$instrument, sheet_url = "https://...")
+export_google_sheet(demo$instrument, sheet_url = "https://...", output_dir = ".")
 ```
 
 Then the report:
@@ -465,7 +465,7 @@ run the plan, render a report, and export for checking elsewhere.
 
 ``` r
 
-sframe_demo_qmd("two_group")
+sframe_demo_qmd("two_group", dir = ".")
 ```
 
 Render it, then start replacing the demo with your own study.

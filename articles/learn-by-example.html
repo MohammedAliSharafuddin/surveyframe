@@ -26,7 +26,7 @@
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
-  "softwareVersion": "0.4.3",
+  "softwareVersion": "0.4.4",
   "downloadUrl": "https://CRAN.R-project.org/package=surveyframe",
   "author": {
     "@type": "Person",
@@ -47,7 +47,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">surveyframe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,7 +155,7 @@ data where appropriate.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"first_survey"</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">responses</span>, <span class="va">demo</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sframe_demo_qmd.html">sframe_demo_qmd</a></span><span class="op">(</span><span class="st">"first_survey"</span><span class="op">)</span> <span class="co"># write an editable Quarto notebook</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/sframe_demo_qmd.html">sframe_demo_qmd</a></span><span class="op">(</span><span class="st">"first_survey"</span>, dir <span class="op">=</span> <span class="st">"."</span><span class="op">)</span> <span class="co"># write an editable Quarto notebook</span></span></code></pre></div>
 <p>The package stores the compact instruments and datasets, and
 generates a notebook only when you ask: <code><a href="../reference/sframe_demo_qmd.html">sframe_demo_qmd()</a></code>
 creates one for whichever demo you choose.</p>
@@ -551,7 +551,7 @@ leaving the respondent on a blank card.</p>
 <span><span class="fu"><a href="../reference/run_survey.html">run_survey</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span>, mode <span class="op">=</span> <span class="st">"shiny"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. A Google Sheets collector, generated as an Apps Script</span></span>
-<span><span class="fu"><a href="../reference/export_google_sheet.html">export_google_sheet</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span>, sheet_url <span class="op">=</span> <span class="st">"https://..."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/export_google_sheet.html">export_google_sheet</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span>, sheet_url <span class="op">=</span> <span class="st">"https://..."</span>, output_dir <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
 <p>Then the report:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/render_report.html">render_report</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span>, <span class="va">demo</span><span class="op">$</span><span class="va">responses</span>, output_path <span class="op">=</span> <span class="st">"report.html"</span><span class="op">)</span></span></code></pre></div>
@@ -641,7 +641,7 @@ you.</p>
 read, run the plan, render a report, and export for checking
 elsewhere.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/sframe_demo_qmd.html">sframe_demo_qmd</a></span><span class="op">(</span><span class="st">"two_group"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sframe_demo_qmd.html">sframe_demo_qmd</a></span><span class="op">(</span><span class="st">"two_group"</span>, dir <span class="op">=</span> <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
 <p>Render it, then start replacing the demo with your own study.</p>
 </div>
 <div class="section level2">

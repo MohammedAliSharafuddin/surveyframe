@@ -6,7 +6,8 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 
 **When do I use the Friedman?** Use the Friedman when your research
 question and data follow this path on the method chooser: Difference →
-Ordinal → Related samples → Wilcoxon signed-rank → k ≥ 3 → Friedman.
+Ordinal → Related samples → Wilcoxon signed-rank → 3 or more conditions
+→ Friedman.
 
 ## Is it the right test?
 

@@ -11,7 +11,7 @@ and export the data for checking elsewhere.
 ## Usage
 
 ``` r
-sframe_demo_qmd(name, dir = ".", overwrite = FALSE)
+sframe_demo_qmd(name, dir, overwrite = FALSE)
 ```
 
 ## Arguments
@@ -23,7 +23,8 @@ sframe_demo_qmd(name, dir = ".", overwrite = FALSE)
 
 - dir:
 
-  Directory to write into. Defaults to the working directory.
+  Directory to write into. Required: use `dir = "."` for the working
+  directory or `dir = tempdir()` for a temporary folder.
 
 - overwrite:
 

@@ -49,6 +49,13 @@ reports alpha and `omega_t`. `omega_h` is kept for code that reads it:
 in a 1-factor model there are no group factors, so it carries no
 hierarchical meaning and can come out a rounding step above `omega_t`.
 
+## Details
+
+Alpha needs no optional package: with psych installed it comes from
+[`psych::alpha()`](https://rdrr.io/pkg/psych/man/alpha.html), and
+without it from the same formulas in base R. Omega needs psych and is
+left out with a note when psych is absent.
+
 ## See also
 
 [`sframe_scale()`](https://surveyframe.org/reference/sframe_scale.md),
@@ -69,10 +76,8 @@ Other Analyse functions:
 
 ``` r
 # \donttest{
-if (requireNamespace("psych", quietly = TRUE)) {
-  demo <- sframe_demo("likert_scale")
-  rr <- sframe_reliability_results(demo$responses, demo$instrument, omega = FALSE)
-  print(rr)
-}
+demo <- sframe_demo("likert_scale")
+rr <- sframe_reliability_results(demo$responses, demo$instrument, omega = FALSE)
+print(rr)
 # }
 ```

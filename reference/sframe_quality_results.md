@@ -151,14 +151,18 @@ the recognised defaults: `started_at`, `start_time`, `started` or
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
 [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
 
-Other Responses functions:
+Other Collect functions:
+[`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md),
 [`export_responses()`](https://surveyframe.org/reference/export_responses.md),
+[`export_survey()`](https://surveyframe.org/reference/export_survey.md),
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
 [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
 [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
-[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md),
+[`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md),
+[`sframe_survey_ui()`](https://surveyframe.org/reference/sframe_survey_ui.md)
 
 ## Examples
 

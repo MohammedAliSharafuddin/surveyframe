@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Will they come back?
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -71,14 +71,29 @@ answers to be used for this study.
 The questions in the order respondents see them.
 
 1.  How many times did you use the service in the last 12 months?
-    (Number, required). Accepted values 0 to 52.
-2.  Will you use the service again in the next 12 months? (Single
-    choice, required). Options: No, Yes.
-3.  I was satisfied with the service. (Rating scale, required). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
-4.  Which of our offers do you value most? (Single choice, required).
-    Options: Workshops, Keynotes, Panel discussions.
+    (`sessions_attended`, Number, required). Accepted values 0 to 52.
+
+2.  Will you use the service again in the next 12 months?
+    (`will_return`, Single choice, required)
+
+    - No
+    - Yes
+
+3.  I was satisfied with the service. (`satisfaction`, Rating scale,
+    required)
+
+    - Strongly disagree
+    - Disagree
+    - Neither agree nor disagree
+    - Agree
+    - Strongly agree
+
+4.  Which of our offers do you value most? (`preferred_session_type`,
+    Single choice, required)
+
+    - Workshops
+    - Keynotes
+    - Panel discussions
 
 ## Scales and scoring
 
@@ -156,5 +171,5 @@ None. This is the questionnaire as first planned.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

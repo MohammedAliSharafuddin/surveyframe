@@ -81,16 +81,23 @@ refuses it.
 [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
 
 Other Design functions:
+[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
 [`as_sframe()`](https://surveyframe.org/reference/as_sframe.md),
 [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md),
+[`preview_survey()`](https://surveyframe.org/reference/preview_survey.md),
+[`run_survey()`](https://surveyframe.org/reference/run_survey.md),
 [`sframe_attention_check()`](https://surveyframe.org/reference/sframe_attention_check.md),
 [`sframe_author()`](https://surveyframe.org/reference/sframe_author.md),
 [`sframe_branch()`](https://surveyframe.org/reference/sframe_branch.md),
 [`sframe_choice_set()`](https://surveyframe.org/reference/sframe_choice_set.md),
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md),
+[`sframe_drop_items()`](https://surveyframe.org/reference/sframe_drop_items.md),
+[`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md),
 [`sframe_get_study()`](https://surveyframe.org/reference/sframe_get_study.md),
 [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md),
 [`sframe_item()`](https://surveyframe.org/reference/sframe_item.md),
+[`sframe_item_flags()`](https://surveyframe.org/reference/sframe_item_flags.md),
+[`sframe_link_git_commit()`](https://surveyframe.org/reference/sframe_link_git_commit.md),
 [`sframe_sampling_methods()`](https://surveyframe.org/reference/sframe_sampling_methods.md),
 [`sframe_scale()`](https://surveyframe.org/reference/sframe_scale.md),
 [`sframe_validation`](https://surveyframe.org/reference/sframe_validation.md),

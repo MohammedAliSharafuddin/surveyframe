@@ -30,7 +30,12 @@ a codebook.
 sframe_plan\<-
 
 Other Plan functions:
+[`read_bibtex()`](https://surveyframe.org/reference/read_bibtex.md),
+[`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md),
+[`sframe_bibliography()`](https://surveyframe.org/reference/sframe_bibliography.md),
+[`sframe_get_references()`](https://surveyframe.org/reference/sframe_get_references.md),
 [`sframe_plan<-()`](https://surveyframe.org/reference/sframe_plan-set.md),
+[`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md),
 [`sframe_sample_size_plan()`](https://surveyframe.org/reference/sframe_sample_size_plan.md)
 
 ## Examples

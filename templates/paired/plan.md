@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Before and after the workshop
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -71,13 +71,22 @@ answers to be used for this study.
 The questions in the order respondents see them.
 
 1.  Before the training, how confident were you applying this skill? (0
-    to 100) (Slider). Accepted values 0 to 100.
+    to 100) (`confidence_before`, Slider). Accepted values 0 to 100.
+
 2.  After the training, how confident are you applying this skill? (0
-    to 100) (Slider). Accepted values 0 to 100.
+    to 100) (`confidence_after`, Slider). Accepted values 0 to 100.
+
 3.  Before the training, would you have recommended it to a colleague?
-    (Single choice). Options: No, Yes.
-4.  After the training, would you recommend it to a colleague? (Single
-    choice). Options: No, Yes.
+    (`recommend_before`, Single choice)
+
+    - No
+    - Yes
+
+4.  After the training, would you recommend it to a colleague?
+    (`recommend_after`, Single choice)
+
+    - No
+    - Yes
 
 ## Scales and scoring
 
@@ -164,5 +173,5 @@ None. This is the questionnaire as first planned.
 - Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for
   normality. *Biometrika*, *52*(3-4), 591–611.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

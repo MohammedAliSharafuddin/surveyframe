@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Employee engagement at work
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -69,29 +69,30 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  My work is planned well in advance. (Rating scale). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
-2.  I know where to find what I need to do my job. (Rating scale).
-    Options: Strongly disagree, Disagree, Neither agree nor disagree,
-    Agree, Strongly agree.
-3.  My tasks are shared out fairly in my team. (Rating scale). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
-4.  My workplace suits the work I do. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-5.  My work is relevant to my goals. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-6.  My work challenges me enough. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-7.  My work makes good use of my skills. (Rating scale). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
-8.  My work is interesting. (Rating scale). Options: Strongly disagree,
-    Disagree, Neither agree nor disagree, Agree, Strongly agree.
+Questions 1 to 8 share these answer options:
+
+- Strongly disagree
+- Disagree
+- Neither agree nor disagree
+- Agree
+- Strongly agree
+
+1.  My work is planned well in advance. (`org_1`, Rating scale)
+
+2.  I know where to find what I need to do my job. (`org_2`, Rating
+    scale)
+
+3.  My tasks are shared out fairly in my team. (`org_3`, Rating scale)
+
+4.  My workplace suits the work I do. (`org_4`, Rating scale)
+
+5.  My work is relevant to my goals. (`con_1`, Rating scale)
+
+6.  My work challenges me enough. (`con_2`, Rating scale)
+
+7.  My work makes good use of my skills. (`con_3`, Rating scale)
+
+8.  My work is interesting. (`con_4`, Rating scale)
 
 ## Scales and scoring
 
@@ -142,5 +143,5 @@ None. This is the questionnaire as first planned.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

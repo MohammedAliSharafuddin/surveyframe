@@ -81,7 +81,8 @@ render_report(d$instrument, output_file = "paired-plan.pdf", format = "pdf")
 
 export_survey(d$instrument, "paired-survey.html",
               endpoint_url = "https://script.google.com/macros/s/.../exec")
-export_google_sheet(d$instrument, sheet_url = "https://docs.google.com/spreadsheets/d/...")
+export_google_sheet(d$instrument, sheet_url = "https://docs.google.com/spreadsheets/d/...",
+                    output_dir = ".")
 ```
 
 ## 3. Analyse

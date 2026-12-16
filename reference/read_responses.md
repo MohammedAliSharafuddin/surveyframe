@@ -75,8 +75,9 @@ read_responses(
   `"warn"` (default) or `"error"`. What a value the codebook does not
   accept does (see Codebook check): an undeclared code, a value outside
   the limits, a fraction on a whole-number scale, a label typed as a
-  code, a repeated respondent id or a time that cannot be read. Under
-  `"warn"` the file loads with 1 warning, the problems are listed in
+  code, a word in a numeric item's column, a repeated respondent id or a
+  time that cannot be read. Under `"warn"` the file loads with 1
+  warning, the problems are listed in
   `attr(responses, "sframe_problems")`, and every analysis treats those
   values as missing and says how many it set aside. Under `"error"` the
   read stops, naming the first few. Trimmed spaces never stop a read.
@@ -102,6 +103,13 @@ A choice set with `allow_other` ("Other, please specify") adds
 the code `"other"` when Other is chosen, and `<id>__other` (1 or 0) and
 `<id>__other_text` to a multiple choice item.
 
+A Qualtrics CSV export is read as it comes. Its 2 rows under the column
+names, the question text and the import codes, are dropped with a
+message, and Qualtrics's own columns, such as `StartDate` and
+`ResponseId`, are kept as metadata. Give each Qualtrics question the
+item's ID as its export tag and export numeric values, so the columns
+and codes match the instrument.
+
 ## Records
 
 Every row of a file must have as many fields as its header. When every
@@ -120,30 +128,34 @@ answers arrive exactly as written, a literal `NA` included. Columns of
 items with numeric responses (numeric, slider and rating items, choice
 items whose codes are all numbers, and ranking, multiple-choice and
 decision expansion columns) are then converted to numbers, with an empty
-cell or `NA` read as missing. A column that does not convert cleanly is
-kept as text, with a warning naming the column and up to 3 of the
-values. In every column, a blank answer (an empty cell, or only spaces)
-is missing, and a factor column of a data frame becomes text. The column
-of a single choice item that allows Other, and every `<id>__other_text`
-column, stay text. Data frames go through the same conversion, so a CSV
-file and a data frame holding the same responses read the same.
+cell or `NA` read as missing. In the column of a numeric, slider or
+rating item, a value that is not a number (`"ten"`) is read as missing
+and listed as a problem with its row (see Codebook check). Any other
+column that does not convert cleanly is kept as text, with a warning
+naming the column and up to 3 of the values. In every column, a blank
+answer (an empty cell, or only spaces) is missing, and a factor column
+of a data frame becomes text. The column of a single choice item that
+allows Other, and every `<id>__other_text` column, stay text. Data
+frames go through the same conversion, so a CSV file and a data frame
+holding the same responses read the same.
 
 ## Codebook check
 
 Every coded value is then checked against the instrument
 ([`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)):
 a code the choice set does not declare, a label typed in place of its
-code, a fraction on a scale of whole numbers, and a value outside a
-numeric, slider or rating item's limits. A respondent id given more than
-once, a start or submission time that cannot be read, and a submission
-before its start are checked too. The problems are returned as a table
-(column, problem, value, count, rows) in
-`attr(responses, "sframe_problems")`, with 1 warning summarising them,
-and the file loads. With `values = "error"` any of these problems stops
-the read instead, naming the first few. Nothing is recoded but spaces
-around a code (`"online "` is read as `"online"`, and listed); text
-answers keep their spaces. Every analysis treats a value the check names
-as missing and says how many it set aside, as
+code, a fraction on a scale of whole numbers, a value outside a numeric,
+slider or rating item's limits, and a value in such an item's column
+that is not a number. A respondent id given more than once, a start or
+submission time that cannot be read, and a submission before its start
+are checked too. The problems are returned as a table (column, problem,
+value, count, rows) in `attr(responses, "sframe_problems")`, with 1
+warning summarising them, and the file loads. With `values = "error"`
+any of these problems stops the read instead, naming the first few.
+Nothing is recoded but spaces around a code (`"online "` is read as
+`"online"`, and listed); text answers keep their spaces. Every analysis
+treats a value the check names as missing and says how many it set
+aside, as
 [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
 does.
 
@@ -156,14 +168,18 @@ missing before scoring.
 [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
 [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
 
-Other Responses functions:
+Other Collect functions:
+[`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md),
 [`export_responses()`](https://surveyframe.org/reference/export_responses.md),
+[`export_survey()`](https://surveyframe.org/reference/export_survey.md),
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
 [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
 [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
 [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
-[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md)
+[`sframe_response_problems()`](https://surveyframe.org/reference/sframe_response_problems.md),
+[`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md),
+[`sframe_survey_ui()`](https://surveyframe.org/reference/sframe_survey_ui.md)
 
 ## Examples
 

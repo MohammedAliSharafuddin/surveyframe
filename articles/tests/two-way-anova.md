@@ -7,7 +7,7 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 **When do I use the Two-way ANOVA?** Use the Two-way ANOVA when your
 research question and data follow this path on the method chooser:
 Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t
-test → k ≥ 3 → One-way ANOVA → 2 factors → Two-way ANOVA.
+test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA.
 
 ## Is it the right test?
 

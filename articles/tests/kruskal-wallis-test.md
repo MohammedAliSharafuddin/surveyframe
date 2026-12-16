@@ -6,8 +6,8 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 
 **When do I use the Kruskal-Wallis?** Use the Kruskal-Wallis when your
 research question and data follow this path on the method chooser:
-Difference → Ordinal → Independent samples → Mann-Whitney U → k ≥ 3 →
-Kruskal-Wallis.
+Difference → Ordinal → Independent samples → Mann-Whitney U → 3 or more
+groups → Kruskal-Wallis.
 
 ## Is it the right test?
 

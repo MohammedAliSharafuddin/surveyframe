@@ -14,7 +14,7 @@ respondent_id, submitted_at or meta_cols."><meta property="og:image" content="ht
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
-  "softwareVersion": "0.4.3",
+  "softwareVersion": "0.4.4",
   "downloadUrl": "https://CRAN.R-project.org/package=surveyframe",
   "author": {
     "@type": "Person",
@@ -33,7 +33,7 @@ respondent_id, submitted_at or meta_cols."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">surveyframe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,8 @@ frames.</p></dd>
 <dd><p><code>"warn"</code> (default) or <code>"error"</code>. What a value the codebook
 does not accept does (see Codebook check): an undeclared code, a value
 outside the limits, a fraction on a whole-number scale, a label typed as
-a code, a repeated respondent id or a time that cannot be read. Under
+a code, a word in a numeric item's column, a repeated respondent id or a
+time that cannot be read. Under
 <code>"warn"</code> the file loads with 1 warning, the problems are listed in
 <code>attr(responses, "sframe_problems")</code>, and every analysis treats those
 values as missing and says how many it set aside. Under <code>"error"</code> the
@@ -195,6 +196,12 @@ refused, since one would otherwise be lost.</p>
 <code>&lt;id&gt;__other_text</code> to a single choice item, whose own column then holds
 the code <code>"other"</code> when Other is chosen, and <code>&lt;id&gt;__other</code> (1 or 0) and
 <code>&lt;id&gt;__other_text</code> to a multiple choice item.</p>
+<p>A Qualtrics CSV export is read as it comes. Its 2 rows under the column
+names, the question text and the import codes, are dropped with a
+message, and Qualtrics's own columns, such as <code>StartDate</code> and
+<code>ResponseId</code>, are kept as metadata. Give each Qualtrics question the
+item's ID as its export tag and export numeric values, so the columns
+and codes match the instrument.</p>
     </div>
     <div class="section level2">
     <h2 id="records">Records<a class="anchor" aria-label="anchor" href="#records"></a></h2>
@@ -213,8 +220,11 @@ answers arrive exactly as written, a literal <code>NA</code> included. Columns o
 with numeric responses (numeric, slider and rating items, choice items whose
 codes are all numbers, and ranking, multiple-choice and decision expansion
 columns) are then converted to numbers, with an empty cell or <code>NA</code> read as
-missing. A column that does not convert cleanly is kept as text, with a
-warning naming the column and up to 3 of the values. In every column, a
+missing. In the column of a numeric, slider or rating item, a value that
+is not a number (<code>"ten"</code>) is read as missing and listed as a problem with
+its row (see Codebook check). Any other column that does not convert
+cleanly is kept as text, with a warning naming the column and up to 3 of
+the values. In every column, a
 blank answer (an empty cell, or only spaces) is missing, and a factor
 column of a data frame becomes text. The column
 of a single choice item that allows Other, and every <code>&lt;id&gt;__other_text</code>
@@ -227,7 +237,8 @@ same responses read the same.</p>
     <p>Every coded value is then checked against the instrument
 (<code><a href="sframe_response_problems.html">sframe_response_problems()</a></code>): a code the choice set does not declare, a
 label typed in place of its code, a fraction on a scale of whole numbers,
-and a value outside a numeric, slider or rating item's limits. A
+a value outside a numeric, slider or rating item's limits, and a value in
+such an item's column that is not a number. A
 respondent id given more than once, a start or submission time that cannot
 be read, and a submission before its start are checked too. The problems
 are returned as a table (column, problem, value, count, rows) in
@@ -244,14 +255,18 @@ missing before scoring.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="sframe_quality_results.html">sframe_quality_results()</a></code>, <code><a href="score_scales.html">score_scales()</a></code></p>
-<p>Other Responses functions:
+<p>Other Collect functions:
+<code><a href="export_google_sheet.html">export_google_sheet()</a></code>,
 <code><a href="export_responses.html">export_responses()</a></code>,
+<code><a href="export_survey.html">export_survey()</a></code>,
 <code><a href="read_sheet_responses.html">read_sheet_responses()</a></code>,
 <code><a href="sframe_missing_data_results.html">sframe_missing_data_results()</a></code>,
 <code><a href="sframe_outlier_results.html">sframe_outlier_results()</a></code>,
 <code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code>,
 <code><a href="sframe_quality_results.html">sframe_quality_results()</a></code>,
-<code><a href="sframe_response_problems.html">sframe_response_problems()</a></code></p></div>
+<code><a href="sframe_response_problems.html">sframe_response_problems()</a></code>,
+<code><a href="sframe_survey_server.html">sframe_survey_server()</a></code>,
+<code><a href="sframe_survey_ui.html">sframe_survey_ui()</a></code></p></div>
     </div>
 
     <div class="section level2">

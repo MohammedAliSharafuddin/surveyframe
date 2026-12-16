@@ -8,7 +8,7 @@
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
-  "softwareVersion": "0.4.3",
+  "softwareVersion": "0.4.4",
   "downloadUrl": "https://CRAN.R-project.org/package=surveyframe",
   "author": {
     "@type": "Person",
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">surveyframe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@
     <div class="section level2">
       <h2 id="start-here">Start here<a class="anchor" aria-label="anchor" href="#start-here"></a></h2>
 
-      <div class="section-desc"><p>SurveyStudio takes a questionnaire through 5 stages by point and click: Build, Collect, Analyse, Report and Record. The groups below follow them. ?surveyframe is the map of the package, and sframe_demo(“first_survey”) is a whole survey to start from.</p></div>
+      <div class="section-desc"><p>SurveyStudio takes a questionnaire through 5 stages by point and click: Design, Plan, Collect, Analyse and Report. The groups below follow them. ?surveyframe is the map of the package, and sframe_demo(“first_survey”) is a whole survey to start from.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -108,7 +108,7 @@
       </dl></div><div class="section level2">
       <h2 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a></h2>
 
-      <div class="section-desc"><p>Make the instrument: its questions, choice sets, scales, branching and attention checks, saved as a portable .sframe file. In SurveyStudio: the Design screen, under Build. In SurveyBuilder: the Build mode. In code: <code><a href="../reference/sframe_instrument.html">sframe_instrument()</a></code> and the makers listed here, then <code><a href="../reference/write_sframe.html">write_sframe()</a></code>.</p></div>
+      <div class="section-desc"><p>Make the instrument: its questions, choice sets, scales, branching and attention checks, saved as a portable .sframe file. See it as a respondent meets it, and record each change made after collection starts as an amendment with its reason. In SurveyStudio: the Design screen and Try it, under Build, and the Amendments screen. In SurveyBuilder: the Build mode. In code: <code><a href="../reference/sframe_instrument.html">sframe_instrument()</a></code> and the makers listed here, then <code><a href="../reference/write_sframe.html">write_sframe()</a></code>, <code><a href="../reference/preview_survey.html">preview_survey()</a></code> and <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -226,10 +226,59 @@
 
         </dt>
         <dd>Coerce to an instrument</dd>
+
+        <dt>
+
+          <code><a href="preview_survey.html">preview_survey()</a></code>
+
+        </dt>
+        <dd>Preview a survey as a respondent sees it</dd>
+
+        <dt>
+
+          <code><a href="run_survey.html">run_survey()</a></code>
+
+        </dt>
+        <dd>Render a survey from an instrument object</dd>
+
+        <dt>
+
+          <code><a href="amend_sframe.html">amend_sframe()</a></code>
+
+        </dt>
+        <dd>Record an amendment to an instrument</dd>
+
+        <dt>
+
+          <code><a href="sframe_get_amendments.html">sframe_get_amendments()</a></code>
+
+        </dt>
+        <dd>Read an instrument's amendment log</dd>
+
+        <dt>
+
+          <code><a href="sframe_drop_items.html">sframe_drop_items()</a></code>
+
+        </dt>
+        <dd>Drop items from scales or models</dd>
+
+        <dt>
+
+          <code><a href="sframe_item_flags.html">sframe_item_flags()</a></code>
+
+        </dt>
+        <dd>Items past the usual cut-offs in a measurement result</dd>
+
+        <dt>
+
+          <code><a href="sframe_link_git_commit.html">sframe_link_git_commit()</a></code>
+
+        </dt>
+        <dd>Link an instrument to its current Git commit</dd>
       </dl></div><div class="section level2">
       <h2 id="plan">Plan<a class="anchor" aria-label="anchor" href="#plan"></a></h2>
 
-      <div class="section-desc"><p>Declare the analysis before the data arrive, so the report shows what was planned and what was run. In SurveyBuilder: the Plan mode. In SurveyStudio: Plan, or the Analyse screen. In code: <code>sframe_plan(x) &lt;- plan</code>.</p></div>
+      <div class="section-desc"><p>Declare the analysis before the data arrive, so the report shows what was planned and what was run, and cite the works the study draws on. The references travel in the .sframe file and the report lists each one once, at the end. In SurveyBuilder: the Plan mode. In SurveyStudio: Plan, and the References screen. In code: <code>sframe_plan(x) &lt;- plan</code> and <code><a href="../reference/sframe_add_references.html">sframe_add_references()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -256,33 +305,45 @@
 
         </dt>
         <dd>Plan the sample size for an analysis</dd>
-      </dl></div><div class="section level2">
-      <h2 id="preview">Preview<a class="anchor" aria-label="anchor" href="#preview"></a></h2>
-
-      <div class="section-desc"><p>See the survey as a respondent meets it, with nothing collected. In SurveyStudio: Try it on the Design screen. In code: <code><a href="../reference/preview_survey.html">preview_survey()</a></code>.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="preview_survey.html">preview_survey()</a></code>
-
-        </dt>
-        <dd>Preview a survey as a respondent sees it</dd>
 
         <dt>
 
-          <code><a href="run_survey.html">run_survey()</a></code>
+          <code><a href="sframe_reference.html">sframe_reference()</a></code>
 
         </dt>
-        <dd>Render a survey from an instrument object</dd>
+        <dd>Create a reference</dd>
+
+        <dt>
+
+          <code><a href="read_bibtex.html">read_bibtex()</a></code>
+
+        </dt>
+        <dd>Read references from BibTeX</dd>
+
+        <dt>
+
+          <code><a href="sframe_add_references.html">sframe_add_references()</a></code>
+
+        </dt>
+        <dd>Add references to an instrument</dd>
+
+        <dt>
+
+          <code><a href="sframe_get_references.html">sframe_get_references()</a></code>
+
+        </dt>
+        <dd>List an instrument's references</dd>
+
+        <dt>
+
+          <code><a href="sframe_bibliography.html">sframe_bibliography()</a></code>
+
+        </dt>
+        <dd>Write a bibliography as CSL-JSON</dd>
       </dl></div><div class="section level2">
       <h2 id="collect">Collect<a class="anchor" aria-label="anchor" href="#collect"></a></h2>
 
-      <div class="section-desc"><p>Send the survey out: a standalone HTML page, optionally saving answers to a Google Sheet, or a Shiny module inside your own app. In SurveyStudio: the Collect screen. In SurveyBuilder: Export survey, with the Google Sheets settings. In code: <code><a href="../reference/export_survey.html">export_survey()</a></code>.</p></div>
+      <div class="section-desc"><p>Send the survey out: a standalone HTML page, optionally saving answers to a Google Sheet, or a Shiny module inside your own app. Then read the answers back against the instrument, check their quality, and export them with labels for other software. In SurveyStudio: the Collect and Responses screens, and Quality under Analyse. In SurveyBuilder: Export survey, with the Google Sheets settings. In code: <code><a href="../reference/export_survey.html">export_survey()</a></code> and <code><a href="../reference/read_responses.html">read_responses()</a></code>.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -316,17 +377,8 @@
 
         </dt>
         <dd>Shiny module server for an embedded survey</dd>
-      </dl></div><div class="section level2">
-      <h2 id="responses">Responses<a class="anchor" aria-label="anchor" href="#responses"></a></h2>
 
-      <div class="section-desc"><p>Read the answers back against the instrument, check their quality, and export them with labels for other software. In SurveyStudio: the Responses and Quality screens. In code: <code><a href="../reference/read_responses.html">read_responses()</a></code>.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
+        <dt>
 
           <code><a href="read_responses.html">read_responses()</a></code>
 
@@ -528,6 +580,13 @@
 
         <dt>
 
+          <code><a href="sframe_apa_cells.html">sframe_apa_cells()</a></code> <code><a href="sframe_apa_cells.html">sframe_apa_col_labels()</a></code>
+
+        </dt>
+        <dd>Format a result table's cells as an APA 7 report prints them</dd>
+
+        <dt>
+
           <code><a href="sframe_codebook.html">sframe_codebook()</a></code>
 
         </dt>
@@ -553,94 +612,6 @@
 
         </dt>
         <dd>Show a file surveyframe wrote</dd>
-      </dl></div><div class="section level2">
-      <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-
-      <div class="section-desc"><p>Cite the works an instrument draws on. The references travel in the .sframe file and the report lists each one once, at the end. In SurveyStudio: the References screen. In code: <code><a href="../reference/sframe_add_references.html">sframe_add_references()</a></code>.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="sframe_reference.html">sframe_reference()</a></code>
-
-        </dt>
-        <dd>Create a reference</dd>
-
-        <dt>
-
-          <code><a href="read_bibtex.html">read_bibtex()</a></code>
-
-        </dt>
-        <dd>Read references from BibTeX</dd>
-
-        <dt>
-
-          <code><a href="sframe_add_references.html">sframe_add_references()</a></code>
-
-        </dt>
-        <dd>Add references to an instrument</dd>
-
-        <dt>
-
-          <code><a href="sframe_get_references.html">sframe_get_references()</a></code>
-
-        </dt>
-        <dd>List an instrument's references</dd>
-
-        <dt>
-
-          <code><a href="sframe_bibliography.html">sframe_bibliography()</a></code>
-
-        </dt>
-        <dd>Write a bibliography as CSL-JSON</dd>
-      </dl></div><div class="section level2">
-      <h2 id="amendments">Amendments<a class="anchor" aria-label="anchor" href="#amendments"></a></h2>
-
-      <div class="section-desc"><p>Change an instrument mid-study, on the record: each amendment is logged with its reason and the hash it replaced. In SurveyStudio: the Amendments screen. In code: <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="amend_sframe.html">amend_sframe()</a></code>
-
-        </dt>
-        <dd>Record an amendment to an instrument</dd>
-
-        <dt>
-
-          <code><a href="sframe_get_amendments.html">sframe_get_amendments()</a></code>
-
-        </dt>
-        <dd>Read an instrument's amendment log</dd>
-
-        <dt>
-
-          <code><a href="sframe_drop_items.html">sframe_drop_items()</a></code>
-
-        </dt>
-        <dd>Drop items from scales or models</dd>
-
-        <dt>
-
-          <code><a href="sframe_item_flags.html">sframe_item_flags()</a></code>
-
-        </dt>
-        <dd>Items past the usual cut-offs in a measurement result</dd>
-
-        <dt>
-
-          <code><a href="sframe_link_git_commit.html">sframe_link_git_commit()</a></code>
-
-        </dt>
-        <dd>Link an instrument to its current Git commit</dd>
       </dl></div><div class="section level2">
       <h2 id="inspect">Inspect<a class="anchor" aria-label="anchor" href="#inspect"></a></h2>
 
@@ -1033,7 +1004,7 @@
       </dl></div><div class="section level2">
       <h2 id="charts">Charts<a class="anchor" aria-label="anchor" href="#charts"></a></h2>
 
-      <div class="section-desc"><p>Opt-in ggplot2 charts for analysis results, and the package theme.</p></div>
+      <div class="section-desc"><p>Opt-in ggplot2 charts for analysis results, and the package theme. Each help page links to the charts of its own kind: item and scale charts, model and decision charts, and text charts.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -1546,22 +1517,6 @@
 
         </dt>
         <dd>Summarise an sf_model object</dd>
-      </dl></div><div class="section level2">
-      <h2 id="for-the-report-template">For the report template<a class="anchor" aria-label="anchor" href="#for-the-report-template"></a></h2>
-
-      <div class="section-desc"><p>The APA cell formatter the Quarto report template calls. Exported because Quarto renders against the installed package.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="sframe_apa_cells.html">sframe_apa_cells()</a></code> <code><a href="sframe_apa_cells.html">sframe_apa_col_labels()</a></code>
-
-        </dt>
-        <dd>Format a result table's cells as an APA 7 report prints them</dd>
       </dl></div><div class="section level2">
       <h2 id="old-names-superseded-">Old names (superseded)<a class="anchor" aria-label="anchor" href="#old-names-superseded-"></a></h2>
 

@@ -34,10 +34,10 @@ try, and in RStudio the Addins menu opens the same screens. In code,
 [`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md)
 lists 25 teaching demos.
 
-The functions fall into the 9 groups below, in the order of the stages.
-Build holds Design and Plan, Collect holds Preview and Collect, Analyse
-holds Responses and Analyse, Report is its own group, and Record holds
-References and Amendments. Each group names its SurveyStudio screen and
+The functions fall into the 5 stage groups below, in the order of the
+stages: Design, Plan, Collect, Analyse and Report. Design covers
+previews and amendments, Plan covers references, and Collect covers
+reading the responses back. Each group names its SurveyStudio screen and
 the functions that do it in code.
 
 ### Design
@@ -62,6 +62,18 @@ returns an `sframe_validation` diagnostic, and
 [`as_sframe()`](https://surveyframe.org/reference/as_sframe.md) recovers
 the validated instrument.
 
+Try it on the Design screen shows the survey as a respondent meets it.
+In code,
+[`preview_survey()`](https://surveyframe.org/reference/preview_survey.md)
+does the same and collects nothing, and
+[`run_survey()`](https://surveyframe.org/reference/run_survey.md) runs a
+local Shiny survey. A change made after collection starts is an
+amendment, logged with its reason and the hash it replaced. In
+SurveyStudio, the Amendments screen, under Record. In code,
+[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
+read back with
+[`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md).
+
 ### Plan
 
 In SurveyStudio, Plan, under Build. In SurveyBuilder, the Plan mode. In
@@ -70,18 +82,17 @@ code, `sframe_plan(x) <- plan`, read back with
 [`sframe_sample_size_plan()`](https://surveyframe.org/reference/sframe_sample_size_plan.md)
 says how many responses the plan needs.
 
-### Preview
-
-In SurveyStudio, Try it on the Design screen. In code,
-[`preview_survey()`](https://surveyframe.org/reference/preview_survey.md),
-which collects nothing, or
-[`run_survey()`](https://surveyframe.org/reference/run_survey.md) for a
-local Shiny survey.
+The works a study draws on travel in the `.sframe` file, and the report
+lists each one once, at the end. In SurveyStudio, the References screen,
+under Record. In code,
+[`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md)
+and
+[`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md).
 
 ### Collect
 
-In SurveyStudio, the Collect screen. In SurveyBuilder, Export survey. In
-code,
+In SurveyStudio, the Host and Collect stages. In SurveyBuilder, Export
+survey. In code,
 [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
 writes a standalone page, optionally saving answers to a Google Sheet
 through
@@ -91,10 +102,8 @@ and
 [`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md)
 put the survey inside your own Shiny app.
 
-### Responses
-
-In SurveyStudio, the Responses and Quality screens, under Analyse. In
-code,
+The answers come back on the Responses screen, under Collect, and the
+Quality screen, under Analyse. In code,
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
 or
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
@@ -122,21 +131,6 @@ In SurveyStudio, the Report screen. In code,
 [`render_results()`](https://surveyframe.org/reference/render_results.md)
 and
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md).
-
-### References
-
-In SurveyStudio, the References screen, under Record. In code,
-[`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md)
-and
-[`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md).
-The report lists each work once, at the end.
-
-### Amendments
-
-In SurveyStudio, the Amendments screen, under Record. In code,
-[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
-read back with
-[`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md).
 
 ### The instrument object
 

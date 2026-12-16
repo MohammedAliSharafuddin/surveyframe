@@ -57,14 +57,18 @@ does, and says how many it set aside in its table note.
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
 [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
 
-Other Responses functions:
+Other Collect functions:
+[`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md),
 [`export_responses()`](https://surveyframe.org/reference/export_responses.md),
+[`export_survey()`](https://surveyframe.org/reference/export_survey.md),
 [`read_responses()`](https://surveyframe.org/reference/read_responses.md),
 [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md),
 [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md),
 [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md),
 [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
-[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+[`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md),
+[`sframe_survey_ui()`](https://surveyframe.org/reference/sframe_survey_ui.md)
 
 ## Examples
 

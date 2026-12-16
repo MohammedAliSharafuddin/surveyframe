@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Was the event well organised?
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -70,20 +70,24 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  The event ran to time. (Rating scale). Options: Strongly disagree,
-    Disagree, Neither agree nor disagree, Agree, Strongly agree.
-2.  It was easy to find my way around. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
+Questions 1 to 5 share these answer options:
+
+- Strongly disagree
+- Disagree
+- Neither agree nor disagree
+- Agree
+- Strongly agree
+
+1.  The event ran to time. (`org_1`, Rating scale)
+
+2.  It was easy to find my way around. (`org_2`, Rating scale)
+
 3.  To show you are reading each statement, please choose Disagree.
-    (Rating scale). Options: Strongly disagree, Disagree, Neither agree
-    nor disagree, Agree, Strongly agree.
-4.  Staff were helpful when I had a question. (Rating scale). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
-5.  I struggled to work out where to go. (Rating scale). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
+    (`attention`, Rating scale)
+
+4.  Staff were helpful when I had a question. (`org_3`, Rating scale)
+
+5.  I struggled to work out where to go. (`org_4`, Rating scale)
 
 ## Scales and scoring
 
@@ -158,5 +162,5 @@ None. This is the questionnaire as first planned.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

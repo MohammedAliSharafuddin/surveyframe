@@ -1,6 +1,392 @@
 # Changelog
 
+## surveyframe 0.4.4
+
+This release fixes saving in SurveyStudio, makes the first Report run
+faster, and fits SurveyStudio to phones, tablets and large screens. It
+also prints the plan on A4, writes a decision line above each block of
+generated R code, and draws its charts with ggplot2 versions before
+3.5.2.
+
+### Upgrading from 0.4.3
+
+Code written for 0.4.3 may stop running, or read a column differently,
+after these changes.
+
+- [`sframe_demo_qmd()`](https://surveyframe.org/reference/sframe_demo_qmd.md),
+  [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md)
+  and
+  [`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md)
+  now need their folder argument, `dir` or `output_dir`. In 0.4.3 each
+  wrote to the working directory when the folder was left out. A call
+  with no folder now stops and names the argument. Add `dir = "."` or
+  `output_dir = "."` to keep writing to the working directory, or use
+  [`tempdir()`](https://rdrr.io/r/base/tempfile.html) for a temporary
+  folder.
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  now reads the column of a numeric, slider or rating item as numbers
+  when a word such as “ten” stands among them. The word is read as
+  missing and listed with its row in
+  `attr(responses, "sframe_problems")`, in the codebook warning and on
+  the Quality screen. In 0.4.3 the whole column stayed text. A column
+  where no value reads as a number stays text with a warning, as before.
+  With `values = "error"` the read stops and names the row, column and
+  value.
+- The RStudio add-in “Build a new questionnaire” now calls
+  `addin_build_questionnaire()`, and `addin_launch_builder()` stays as
+  an alias.
+
+### Saving in SurveyStudio
+
+- Save to Studio now writes the questionnaire to disk. In 0.4.3 it
+  handed the survey to the running SurveyStudio only, so closing
+  SurveyStudio lost a survey built in Design. The save writes
+  `<title>.sframe` into the folder given by the new `path` argument of
+  [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md),
+  which defaults to the working directory, reads the file back and shows
+  its full path on the Design screen. A save replaces the file it wrote
+  earlier in the same session, and a file of the same name from
+  elsewhere keeps its content while the save takes the name
+  `<title> (2).sframe`. Under webR, or when the folder takes no writes,
+  the Design screen reads “Saved in this session” and its Download
+  .sframe button writes the file.
+- A questionnaire built from a blank start in Design saves again. In
+  0.4.3 the second save failed, because the builder leaves the creation
+  time empty and SurveyStudio stamped a new one on every rebuild, so the
+  content moved away from the hash it was read with. SurveyStudio now
+  stamps the creation time once, on the first save.
+- A draft saves freely until its plan is exported or responses are
+  loaded. Before that point, Save to Studio writes each change directly
+  to the file. The first Export pre-analysis plan or the first load of
+  responses locks the questionnaire, and each later change goes through
+  the amendment dialog as in 0.4.3. A file opened with an amendment log,
+  or opened together with responses, is locked from the start.
+- Download .sframe names the file after the questionnaire’s title, as in
+  `Visit study.sframe`, and replaces only the characters that file
+  systems refuse. In 0.4.3 an unrecorded change made the download fail,
+  and Chrome saved an error page as `download_sframe_btn.html`. The
+  button now shows only when the file can be written, and the Design
+  screen has the same button beside Save to Studio.
+- SurveyStudio asks before the page closes or reloads while changes are
+  still unwritten. Quit SurveyStudio, under More actions in the head
+  row, stops R serving the app, and SurveyStudio also stops 5 seconds
+  after its last browser tab closes. Option `surveyframe.studio_grace`
+  sets that period in seconds.
+
+### SurveyStudio
+
+- In the browser version of SurveyStudio, every download button now
+  gives its file. The browser had cancelled each pressed download, so no
+  file arrived. Studio now fetches the file itself and saves it from
+  memory.
+
+- On a phone, notifications sit above the bottom bar and the screen’s
+  main button. A notice had covered both for up to 10 seconds, so a
+  press on Download right after exporting the plan landed on the notice.
+
+- A blank start in SurveyStudio now says “No questionnaire open” and
+  points to Survey settings with a short outline cue. The cue plays 3
+  times and ends for good after the first tap on Survey settings. It is
+  a still outline for people who turn off motion.
+
+- The first Report run is faster. The rank effect size interval of the
+  Mann-Whitney test and the Cohen’s d interval of the t test now compute
+  their bootstrap resamples by column, from the same draws in the same
+  order, so every number stays as it was. The `two_group` demo’s plan
+  runs in 0.14 s, down from 0.78 s, on the same computer.
+
+- SurveyStudio shows each result as its research question finishes. The
+  Run and Report screens show “Running research question 2 of 5” while
+  the plan runs, and each result card fills in on its own. A chart is
+  drawn when its card is opened or scrolled into view, with a Show chart
+  button in its place until then. The HTML and document reports still
+  include every chart.
+
+- SurveyStudio opens on a first screen with 3 ways to start: open a
+  saved file, start a new questionnaire or try a demo. The demo list is
+  filled from
+  [`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md),
+  with `two_group` first. A demo shows the line “You are in a demo.
+  Changes are not saved.” with a Leave demo link back to the first
+  screen, and its saves stay in the session. The `?demo=` link of the
+  web version still opens a demo. While a demo or a file loads, the
+  screen reads “Loading the demo” or “Opening your file”.
+
+- SurveyStudio fits phones, tablets and large screens. Below 900 px the
+  6 stages Design, Plan, Host, Collect, Responses and Report sit in a
+  bar at the bottom of the window, each name in full down to 360 px, and
+  the screens of a stage show as tabs under the head row, which shortens
+  a long stage name or title to fit the window. From 900 to 1279 px, and
+  on Design and Plan at any width from 900 px, the side menu is a strip
+  of icons with a label on hover and focus. From 1280 px it shows its
+  labels. Text scales with the window, dialogs keep their buttons in
+  view, and on a touch screen every button is at least 44 px.
+  SurveyBuilder follows the size of the SurveyStudio window, and its
+  left panel is wider, so its contents fit at 1366 px. On a laptop
+  window under 820 px tall the builder ends at the foot of the window,
+  also when Design opens from the start screen, and the note on
+  exporting the plan gives its line to the builder. On a phone the
+  builder spans the whole width of the window.
+
+- On a phone the builder runs the full width of the window, and Survey
+  Settings and the other builder dialogs fill it. Their tabs scroll in 1
+  row, an objective’s id sits above its text, and the footer buttons
+  wrap in place of running past the edge.
+
+- On a phone each SurveyStudio screen after the start screen keeps its 1
+  primary action at the foot of the window, above the bar of stages and
+  in reach of a thumb. A table of 5 columns or fewer reads as a stack of
+  cards, each value under its column’s name, and a wider table scrolls
+  inside its own box. An address field takes the full width with its
+  Copy link under it, and a row of screen tabs scrolls with no scroll
+  bar.
+
+- The Google Sheets collector takes a test answer. Sent with the
+  survey’s columns, it writes the header while the Sheet holds no
+  responses, files the answer on a Test tab and replies with the columns
+  the header lacks and whether answers are stored literally. A copy of a
+  template Sheet can therefore carry the collector with an empty column
+  list, and a response that reaches such a Sheet before its test is
+  refused with a reason.
+
+- Host is a stage of its own, between Plan and Collect. It holds the 7
+  steps that connect a Google Sheet through its Apps Script collector,
+  and Collect keeps the survey file and the link to share. Until a web
+  app address is in, Collect points to Host.
+  `launch_studio(screen = "host")` opens it.
+
+- The last Host step sends 1 test answer to the web app and says in
+  plain words what came back: a pass, an unreachable address, a missing
+  Google Sheets API service or columns the header lacks. Collect shows
+  the link to share once a test has passed for the address in Host. The
+  pass holds for the session and never enters the .sframe file.
+
+- The head row of every screen names the stage, the open questionnaire
+  and its save state in words: “No questionnaire open”, “Not yet saved
+  to Studio”, “Saved in this session” or “Saved to file”. The browser
+  tab shows the questionnaire’s title. More actions in the head row
+  holds Open Questionnaire, New questionnaire, References, Amendments
+  and Quit SurveyStudio.
+
+- The Collect screen sets out the Google Sheet route as 6 numbered
+  steps. The sheet address, the Apps Script file and the web app address
+  each have a Copy button. Once the web app address is filled in, a
+  field for the survey link to share appears with its own Copy button,
+  since respondents open the page where the survey file is hosted.
+
+- In SurveyStudio on the web (webR), the Responses screen leaves out the
+  Google Sheet card, which needs the googlesheets4 package. CSV upload
+  comes first there, with a line on downloading the sheet as a CSV file.
+  SurveyStudio on a computer keeps the Google Sheet card.
+
+- The Open Questionnaire screen names an open demo, as “Demo:” and its
+  name, where it said “Loaded from R”. In the browser version, saved
+  work from an earlier visit is labelled as such, and a demo opened
+  again from that saved work keeps its demo line and its lock. Leave
+  demo clears the badge along with the demo.
+
+- Quality places a chart only when the chart has something to draw. At a
+  browser zoom under 100%, the empty chart had stopped the screen with
+  “invalid ‘height’ argument”.
+
+### SurveyBuilder
+
+- Plan hides the question panel at every width. Variables and model
+  already lists the questions, and survey settings open from the
+  Preregistration fields tab, so the plans take the panel’s width.
+- The scale dialog has a Source field that cites the work a scale was
+  adapted from, for example Davis (1989), from the questionnaire’s
+  references. The link is the reference’s `scale:<id>` target, which the
+  .sframe format already holds, so files keep their schema. The plan’s
+  table of scales gains a Source column when a scale cites one, and the
+  report already prints it with the scale.
+- Each author row has a Fetch button beside the ORCID iD. It reads the
+  author’s public ORCID record and fills the name and the current
+  employer as the affiliation, keeping anything already typed. Pasting a
+  valid iD into a row with no name fetches on its own. A request goes to
+  ORCID only then. A wrong iD is named under its box as it is typed.
+- Each author can tick their CRediT roles (Contributor Roles Taxonomy,
+  ANSI/NISO Z39.104-2022), such as Conceptualization or Methodology.
+  [`sframe_author()`](https://surveyframe.org/reference/sframe_author.md)
+  takes them as `credit_roles`, the plan and the report print them, and
+  the .sframe file holds them as an optional `credit_roles` array in
+  each author entry. This is the one schema change in 0.4.4, made in
+  sframe-schema v0.4-draft. Files without roles are written and hashed
+  as before.
+- A survey page reads right to left when the questionnaire’s first
+  language is written that way: Arabic, Central Kurdish, Dhivehi,
+  Hebrew, Pashto, Persian, Sindhi, Uyghur, Urdu or Yiddish. The page
+  takes its `lang` and `dir` from `meta$languages` in
+  [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
+  and in SurveyBuilder’s Preview, and its borders, ticks and text
+  alignment follow the direction. The page’s own buttons and messages
+  stay in English.
+
+### Reading responses
+
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  reads a Qualtrics CSV export as it comes, and so does the Responses
+  screen in SurveyStudio. The 2 rows Qualtrics puts under the column
+  names had been read as 2 respondents. They are now dropped with a
+  message, and Qualtrics’s own columns, such as `StartDate` and
+  `ResponseId`, count as metadata in a strict read.
+
+### Analysis
+
+- [`sframe_reliability_results()`](https://surveyframe.org/reference/sframe_reliability_results.md)
+  gives Cronbach’s alpha and alpha with each item left out when psych is
+  not installed, from the same formulas in base R, so reliability runs
+  in the browser build, which installs psych only when the app names it.
+  The numbers match
+  [`psych::alpha()`](https://rdrr.io/pkg/psych/man/alpha.html) on the
+  bundled demos. Omega still needs psych, and without it the result
+  carries a note that says so.
+- An attention check on an item that branching hides from some
+  respondents now counts only the respondents who saw it. The rest are
+  counted as not shown in
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+  the report and the Quality screen, and the pass rate is taken over the
+  respondents who saw the item.
+- A group comparison with fewer than 2 respondents in a group now names
+  the group and its n, for example “Too few responses in group ‘Never’
+  (n = 1) for this test. Each group needs at least 2.” The 2-group
+  tests, one-way ANOVA and the Kruskal-Wallis test give this message.
+
+### Reports
+
+- A plan whose measurement checks serve no objective numbered its first
+  research question after them, so it printed as “RQ 4: RQ1: To what
+  extent” in the plan, the report and the registration answers. When the
+  study links blocks to objectives, a reliability, item diagnostics or
+  data quality block linked to none is now labelled “Check 1”, “Check
+  2”, and the research questions are counted among the other blocks. A
+  research question left unlinked stays an RQ, and the report still
+  names it as serving no objective. A number typed in front of a
+  question prints once. The registration answers list the checks under
+  the analyses and leave them out of the hypotheses. A plan with no
+  objective links keeps “RQ 1”, “RQ 2” by place.
+
+- [`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md)
+  sets the answers as a document. A cover table carries the study, the
+  authors, the version and the full hash. The questions the registry’s
+  form answers from its own lists (licence, subject, study type,
+  blinding) are gathered in one box, each with the option to pick. Each
+  question carries the registry’s number, such as Q21 on OSF, with the
+  registry’s prompt under it in place of an “Asks” line. The
+  questionnaire, the indices, the models and the inference criteria are
+  tables, with a rating scale’s labels named once in a note, and each
+  research question lists its hypotheses under it. A citation typed as
+  plain text, such as “(Davis, 1989)”, now reaches the reference list.
+  Word and PDF copies follow the same order.
+
+- The plan prints the questionnaire as a respondent meets it. Each
+  question is its own list item with its item id and type, and its
+  answer options follow 1 per line. Section breaks are headings, and a
+  run of Likert items that share 1 answer set prints the set once above
+  the run. A citation in a question’s wording or options resolves as it
+  does in the rest of the plan. The other bullet lists of the HTML plan
+  are escaped 1 entry at a time in the same way.
+
+- The plan and the registration answers now print on A4 with 20 mm and
+  18 mm margins. Each page carries the questionnaire title, its short
+  hash and the page number in the footer. “The questionnaire” and
+  “Pre-declared analysis plan” each start a new page, a heading stays
+  with the text that follows it, each research question keeps to 1 page
+  where it fits, and a table keeps its caption and header row with its
+  first rows. A “Print or save as PDF” link sits at the top of both
+  documents on screen, because the browser build has no Quarto and its
+  HTML is the copy people print. In the registration answers each
+  registry question prints as a small grey heading, and an entry the
+  registrant picks on the registry’s own form is marked with a rule at
+  its left.
+
+- Each block of R code that surveyframe writes for a result, in a report
+  and in SurveyStudio, opens with 1 comment line that names the decision
+  it carries out: the research question’s id, the method, and the reason
+  surveyframe gives where it holds one, such as “# RQ1: Independent t
+  test, because normality and n \>= 30 are met”. The code and its
+  numbers are otherwise unchanged.
+
+- [`render_report()`](https://surveyframe.org/reference/render_report.md)
+  now stops at once with a clear message when `output_file` names an
+  existing folder. The message shows the same call with a file name
+  inside that folder. The qmd source is itself a folder, so
+  `format = "qmd"` writes into an empty folder and stops on one that
+  already holds files, as in 0.4.3.
+
+- A report or plan written in the browser, where Quarto cannot run, now
+  says so at its top and names the way to the full document: render the
+  reproducible source in RStudio or Positron. The Export report note on
+  SurveyStudio’s Report screen says the same. Before, both asked the
+  reader to install Quarto, which the browser version cannot use.
+
+- The reproducible source of a plan with a design weight reads its
+  responses back with the weight column. The weighted_survey demo’s
+  Download source stopped with “1 undeclared column found in response
+  data: survey_weight”. The R setup printed above each result declares
+  the weight column too.
+
+### Charts
+
+- Charts fit to the export width with ggplot2 versions before 3.5.2,
+  which lack
+  [`get_labs()`](https://ggplot2.tidyverse.org/reference/labs.html).
+  surveyframe reads the chart labels from the plot there, and a legend
+  hidden with
+  [`guides()`](https://ggplot2.tidyverse.org/reference/guides.html)
+  stays hidden.
+
+### Validation
+
+- Messages call an analysis-plan entry a research question, as the help
+  and the vignettes do. A plan entry that names an undeclared objective
+  now reads “Research question P1 names objective ‘O1’, which the study
+  does not declare.” The validator, the amendment dialog,
+  [`sframe_drop_items()`](https://surveyframe.org/reference/sframe_drop_items.md)
+  and the reference checks use the same term.
+
+### Documentation
+
+- The help pages, the reference index and
+  [`?surveyframe`](https://surveyframe.org/reference/surveyframe-package.md)
+  now group the functions in the 5 stages SurveyStudio uses: Design,
+  Plan, Collect, Analyse and Report. Preview and amendment functions sit
+  under Design, the reference functions under Plan, and the response
+  functions under Collect. The chart pages now link to 3 smaller
+  families, item and scale charts, model and decision charts, and text
+  charts, so their link lists fit the page of the PDF manual.
+- The examples of
+  [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md),
+  [`sframe_survey_ui()`](https://surveyframe.org/reference/sframe_survey_ui.md)
+  and
+  [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md)
+  now run inside `if (interactive())`, so
+  [`example()`](https://rdrr.io/r/utils/example.html) shows them and an
+  R CMD check parses them.
+- [`sframe_apa_cells()`](https://surveyframe.org/reference/sframe_apa_cells.md)
+  and
+  [`sframe_apa_col_labels()`](https://surveyframe.org/reference/sframe_apa_cells.md)
+  have a public help page in the Report family, with an example of each,
+  for code that writes its own tables in the report’s APA 7 style. The
+  page says that a column bounded by 1 drops its leading zero, as the
+  function does.
+- The method chooser starts with a front chart, “What does your research
+  question ask?”, which leads to the 8 charts and opens the README and
+  the Choose a method page. The level boxes give examples, such as
+  “Scale (a score from several items, age)”. Decisions read as plain
+  questions: “What kind of answer is the outcome?”, “3 or more groups”
+  and “Any expected cell count below 5?”. A scale box points to the
+  Measurement chart to check the score’s reliability first, and the
+  Relationship chart sends 1 grouping variable and 1 score to the
+  Difference chart. The test boxes name what surveyframe runs, Welch’s t
+  test and one-way ANOVA with Tukey or Games-Howell, and a grey box
+  names the mixed-effects model for panel waves or nested respondents,
+  which surveyframe does not run. Help me choose in SurveyBuilder asks
+  the same questions.
+
 ## surveyframe 0.4.3
+
+CRAN release: 2026-12-07
 
 It fixes what a teaching session on 0.4.2 found and what a research
 platform built on surveyframe reported from its own use, and adds

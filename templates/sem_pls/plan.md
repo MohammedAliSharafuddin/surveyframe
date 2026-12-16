@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Does content quality bring people back?
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -72,32 +72,31 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  The sessions were relevant. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-2.  The material went deep enough. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-3.  The speakers knew their subject. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-4.  I was satisfied with the event. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-5.  The event met my expectations. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-6.  It was a good use of my time. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
-7.  I will attend next year. (Rating scale). Options: Strongly disagree,
-    Disagree, Neither agree nor disagree, Agree, Strongly agree.
-8.  I would recommend it to a colleague. (Rating scale). Options:
-    Strongly disagree, Disagree, Neither agree nor disagree, Agree,
-    Strongly agree.
-9.  I would pay to attend again. (Rating scale). Options: Strongly
-    disagree, Disagree, Neither agree nor disagree, Agree, Strongly
-    agree.
+Questions 1 to 9 share these answer options:
+
+- Strongly disagree
+- Disagree
+- Neither agree nor disagree
+- Agree
+- Strongly agree
+
+1.  The sessions were relevant. (`cq_1`, Rating scale)
+
+2.  The material went deep enough. (`cq_2`, Rating scale)
+
+3.  The speakers knew their subject. (`cq_3`, Rating scale)
+
+4.  I was satisfied with the event. (`sa_1`, Rating scale)
+
+5.  The event met my expectations. (`sa_2`, Rating scale)
+
+6.  It was a good use of my time. (`sa_3`, Rating scale)
+
+7.  I will attend next year. (`it_1`, Rating scale)
+
+8.  I would recommend it to a colleague. (`it_2`, Rating scale)
+
+9.  I would pay to attend again. (`it_3`, Rating scale)
 
 ## Scales and scoring
 
@@ -212,5 +211,5 @@ None. This is the questionnaire as first planned.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

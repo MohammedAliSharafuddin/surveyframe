@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Rate each part of the course
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -69,12 +69,28 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  How would you rate each part of the course? (Grid of rating scales).
-    Options: Poor, Fair, Good, Very good, Excellent.
-2.  To show you are reading each question, please choose Good. (Rating
-    scale). Options: Poor, Fair, Good, Very good, Excellent.
-3.  How did you take the course? (Single choice). Options: In person,
-    Online.
+1.  How would you rate each part of the course? (`session`, Grid of
+    rating scales)
+
+    - Poor
+    - Fair
+    - Good
+    - Very good
+    - Excellent
+
+2.  To show you are reading each question, please choose Good.
+    (`attention`, Rating scale)
+
+    - Poor
+    - Fair
+    - Good
+    - Very good
+    - Excellent
+
+3.  How did you take the course? (`format`, Single choice)
+
+    - In person
+    - Online
 
 ## Scales and scoring
 
@@ -144,5 +160,5 @@ None. This is the questionnaire as first planned.
 - R Core Team. (2026). *R: A language and environment for statistical
   computing*. R Foundation for Statistical Computing.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe

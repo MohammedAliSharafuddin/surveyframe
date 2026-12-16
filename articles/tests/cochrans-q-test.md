@@ -6,7 +6,8 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 
 **When do I use the Cochran’s Q?** Use the Cochran’s Q when your
 research question and data follow this path on the method chooser:
-Difference → Nominal → Related samples → McNemar → k ≥ 3 → Cochran’s Q.
+Difference → Nominal → Related samples → McNemar → 3 or more conditions
+→ Cochran’s Q.
 
 ## Is it the right test?
 

@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-7 December 2026
+16 December 2026
 
 **Questionnaire:** Choosing next year’s venue
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 7 December 2026
+**Date:** 16 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -67,11 +67,14 @@ answers to be used for this study.
 
 The questions in the order respondents see them.
 
-1.  Compare the importance of each pair of criteria (Pairwise
-    comparison, required).
-2.  Divide 100 points across the criteria (Criteria weights, required).
-3.  How strongly does each criterion influence the others? (Pairwise
-    comparison, required).
+1.  Compare the importance of each pair of criteria (`crit_pairs`,
+    Pairwise comparison, required)
+
+2.  Divide 100 points across the criteria (`crit_points`, Criteria
+    weights, required)
+
+3.  How strongly does each criterion influence the others?
+    (`crit_influence`, Pairwise comparison, required)
 
 ## Scales and scoring
 
@@ -216,7 +219,7 @@ None. This is the questionnaire as first planned.
 - Saaty, T. L. (1996). *Decision making with dependence and feedback:
   The analytic network process*. RWS Publications.
 - Sharafuddin, M. A. (2026). *surveyframe: Design, Plan, Seal and Report
-  Questionnaire Studies* (Version 0.4.3) \[Computer software\].
+  Questionnaire Studies* (Version 0.4.4) \[Computer software\].
   https://doi.org/10.32614/CRAN.package.surveyframe
 - Si, S.-L., You, X.-Y., Liu, H.-C., & Zhang, P. (2018). DEMATEL
   technique: A systematic review of the state-of-the-art literature on

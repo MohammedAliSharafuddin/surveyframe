@@ -6,8 +6,8 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 
 **When do I use the Fisher’s exact?** Use the Fisher’s exact when your
 research question and data follow this path on the method chooser:
-Difference → Nominal → Independent samples → Chi-squared → expected \< 5
-→ Fisher’s exact.
+Difference → Nominal → Independent samples → Chi-squared → Any expected
+cell count below 5? → Fisher’s exact.
 
 ## Is it the right test?
 

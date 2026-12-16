@@ -72,8 +72,8 @@ and adds structural paths. The `.sframe` stores that model
 specification, and surveyframe can generate lavaan or seminr syntax from
 it. The Google Sheet panel does not collect data on its own. It explains
 that, after saving the `.sframe` file, you run
-`export_google_sheet(instr, sheet_url = "...")` in R to generate the
-Apps Script collector.
+`export_google_sheet(instr, sheet_url = "...", output_dir = ".")` in R
+to generate the Apps Script collector.
 
 ## SurveyStudio: the screens
 

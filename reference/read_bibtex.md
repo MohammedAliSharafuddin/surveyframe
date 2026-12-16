@@ -40,11 +40,14 @@ written `@article{key, ...}` or `@article(key, ...)`.
 
 ## See also
 
-Other References functions:
+Other Plan functions:
 [`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md),
 [`sframe_bibliography()`](https://surveyframe.org/reference/sframe_bibliography.md),
 [`sframe_get_references()`](https://surveyframe.org/reference/sframe_get_references.md),
-[`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md)
+[`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md),
+[`sframe_plan<-()`](https://surveyframe.org/reference/sframe_plan-set.md),
+[`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md),
+[`sframe_sample_size_plan()`](https://surveyframe.org/reference/sframe_sample_size_plan.md)
 
 ## Examples
 

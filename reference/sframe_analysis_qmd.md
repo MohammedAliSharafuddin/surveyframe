@@ -20,7 +20,7 @@ References citing surveyframe and R.
 sframe_analysis_qmd(
   instrument,
   data,
-  dir = ".",
+  dir,
   basename = NULL,
   overwrite = FALSE
 )
@@ -40,7 +40,8 @@ sframe_analysis_qmd(
 
 - dir:
 
-  Directory to write into. Defaults to the working directory.
+  Directory to write into. Required: use `dir = "."` for the working
+  directory or `dir = tempdir()` for a temporary folder.
 
 - basename:
 
@@ -66,6 +67,7 @@ A list with `qmd`, `sframe`, `csv` and `references` paths, invisibly.
 Other Report functions:
 [`render_report()`](https://surveyframe.org/reference/render_report.md),
 [`render_results()`](https://surveyframe.org/reference/render_results.md),
+[`sframe_apa_cells()`](https://surveyframe.org/reference/sframe_apa_cells.md),
 [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md),
 [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md),
 [`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md),

@@ -3,9 +3,9 @@
 ## Start here
 
 SurveyStudio takes a questionnaire through 5 stages by point and click:
-Build, Collect, Analyse, Report and Record. The groups below follow
-them. ?surveyframe is the map of the package, and
-sframe_demo(“first_survey”) is a whole survey to start from.
+Design, Plan, Collect, Analyse and Report. The groups below follow them.
+?surveyframe is the map of the package, and sframe_demo(“first_survey”)
+is a whole survey to start from.
 
 - [`surveyframe`](https://surveyframe.org/reference/surveyframe-package.md)
   [`surveyframe-package`](https://surveyframe.org/reference/surveyframe-package.md)
@@ -16,11 +16,17 @@ sframe_demo(“first_survey”) is a whole survey to start from.
 ## Design
 
 Make the instrument: its questions, choice sets, scales, branching and
-attention checks, saved as a portable .sframe file. In SurveyStudio: the
-Design screen, under Build. In SurveyBuilder: the Build mode. In code:
+attention checks, saved as a portable .sframe file. See it as a
+respondent meets it, and record each change made after collection starts
+as an amendment with its reason. In SurveyStudio: the Design screen and
+Try it, under Build, and the Amendments screen. In SurveyBuilder: the
+Build mode. In code:
 [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md)
 and the makers listed here, then
-[`write_sframe()`](https://surveyframe.org/reference/write_sframe.md).
+[`write_sframe()`](https://surveyframe.org/reference/write_sframe.md),
+[`preview_survey()`](https://surveyframe.org/reference/preview_survey.md)
+and
+[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md).
 
 - [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md)
   : Launch the surveyframe visual survey builder
@@ -54,13 +60,29 @@ and the makers listed here, then
   : Report on a validation result
 - [`as_sframe()`](https://surveyframe.org/reference/as_sframe.md) :
   Coerce to an instrument
+- [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md)
+  : Preview a survey as a respondent sees it
+- [`run_survey()`](https://surveyframe.org/reference/run_survey.md) :
+  Render a survey from an instrument object
+- [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
+  : Record an amendment to an instrument
+- [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md)
+  : Read an instrument's amendment log
+- [`sframe_drop_items()`](https://surveyframe.org/reference/sframe_drop_items.md)
+  : Drop items from scales or models
+- [`sframe_item_flags()`](https://surveyframe.org/reference/sframe_item_flags.md)
+  : Items past the usual cut-offs in a measurement result
+- [`sframe_link_git_commit()`](https://surveyframe.org/reference/sframe_link_git_commit.md)
+  : Link an instrument to its current Git commit
 
 ## Plan
 
 Declare the analysis before the data arrive, so the report shows what
-was planned and what was run. In SurveyBuilder: the Plan mode. In
-SurveyStudio: Plan, or the Analyse screen. In code:
-`sframe_plan(x) <- plan`.
+was planned and what was run, and cite the works the study draws on. The
+references travel in the .sframe file and the report lists each one
+once, at the end. In SurveyBuilder: the Plan mode. In SurveyStudio:
+Plan, and the References screen. In code: `sframe_plan(x) <- plan` and
+[`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md).
 
 - [`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md) :
   Get the pre-declared analysis plan
@@ -68,25 +90,28 @@ SurveyStudio: Plan, or the Analyse screen. In code:
   : Set the pre-declared analysis plan
 - [`sframe_sample_size_plan()`](https://surveyframe.org/reference/sframe_sample_size_plan.md)
   : Plan the sample size for an analysis
-
-## Preview
-
-See the survey as a respondent meets it, with nothing collected. In
-SurveyStudio: Try it on the Design screen. In code:
-[`preview_survey()`](https://surveyframe.org/reference/preview_survey.md).
-
-- [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md)
-  : Preview a survey as a respondent sees it
-- [`run_survey()`](https://surveyframe.org/reference/run_survey.md) :
-  Render a survey from an instrument object
+- [`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md)
+  : Create a reference
+- [`read_bibtex()`](https://surveyframe.org/reference/read_bibtex.md) :
+  Read references from BibTeX
+- [`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md)
+  : Add references to an instrument
+- [`sframe_get_references()`](https://surveyframe.org/reference/sframe_get_references.md)
+  : List an instrument's references
+- [`sframe_bibliography()`](https://surveyframe.org/reference/sframe_bibliography.md)
+  : Write a bibliography as CSL-JSON
 
 ## Collect
 
 Send the survey out: a standalone HTML page, optionally saving answers
-to a Google Sheet, or a Shiny module inside your own app. In
-SurveyStudio: the Collect screen. In SurveyBuilder: Export survey, with
-the Google Sheets settings. In code:
-[`export_survey()`](https://surveyframe.org/reference/export_survey.md).
+to a Google Sheet, or a Shiny module inside your own app. Then read the
+answers back against the instrument, check their quality, and export
+them with labels for other software. In SurveyStudio: the Collect and
+Responses screens, and Quality under Analyse. In SurveyBuilder: Export
+survey, with the Google Sheets settings. In code:
+[`export_survey()`](https://surveyframe.org/reference/export_survey.md)
+and
+[`read_responses()`](https://surveyframe.org/reference/read_responses.md).
 
 - [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
   : Export a self-contained static HTML survey
@@ -96,14 +121,6 @@ the Google Sheets settings. In code:
   : Shiny module UI for an embedded survey
 - [`sframe_survey_server()`](https://surveyframe.org/reference/sframe_survey_server.md)
   : Shiny module server for an embedded survey
-
-## Responses
-
-Read the answers back against the instrument, check their quality, and
-export them with labels for other software. In SurveyStudio: the
-Responses and Quality screens. In code:
-[`read_responses()`](https://surveyframe.org/reference/read_responses.md).
-
 - [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
   : Read and validate survey responses
 - [`read_sheet_responses()`](https://surveyframe.org/reference/read_sheet_responses.md)
@@ -174,6 +191,9 @@ open a written file. In SurveyStudio: the Report screen. In code:
   : Choosing a report
 - [`sframe_format_result()`](https://surveyframe.org/reference/sframe_format_result.md)
   : Render one analysis result as the report does
+- [`sframe_apa_cells()`](https://surveyframe.org/reference/sframe_apa_cells.md)
+  [`sframe_apa_col_labels()`](https://surveyframe.org/reference/sframe_apa_cells.md)
+  : Format a result table's cells as an APA 7 report prints them
 - [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md)
   : Generate a survey codebook from an instrument object
 - [`sframe_save_figures()`](https://surveyframe.org/reference/sframe_save_figures.md)
@@ -182,42 +202,6 @@ open a written file. In SurveyStudio: the Report screen. In code:
   : Write a Quarto analysis notebook for any instrument
 - [`sframe_show()`](https://surveyframe.org/reference/sframe_show.md) :
   Show a file surveyframe wrote
-
-## References
-
-Cite the works an instrument draws on. The references travel in the
-.sframe file and the report lists each one once, at the end. In
-SurveyStudio: the References screen. In code:
-[`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md).
-
-- [`sframe_reference()`](https://surveyframe.org/reference/sframe_reference.md)
-  : Create a reference
-- [`read_bibtex()`](https://surveyframe.org/reference/read_bibtex.md) :
-  Read references from BibTeX
-- [`sframe_add_references()`](https://surveyframe.org/reference/sframe_add_references.md)
-  : Add references to an instrument
-- [`sframe_get_references()`](https://surveyframe.org/reference/sframe_get_references.md)
-  : List an instrument's references
-- [`sframe_bibliography()`](https://surveyframe.org/reference/sframe_bibliography.md)
-  : Write a bibliography as CSL-JSON
-
-## Amendments
-
-Change an instrument mid-study, on the record: each amendment is logged
-with its reason and the hash it replaced. In SurveyStudio: the
-Amendments screen. In code:
-[`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md).
-
-- [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md)
-  : Record an amendment to an instrument
-- [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md)
-  : Read an instrument's amendment log
-- [`sframe_drop_items()`](https://surveyframe.org/reference/sframe_drop_items.md)
-  : Drop items from scales or models
-- [`sframe_item_flags()`](https://surveyframe.org/reference/sframe_item_flags.md)
-  : Items past the usual cut-offs in a measurement result
-- [`sframe_link_git_commit()`](https://surveyframe.org/reference/sframe_link_git_commit.md)
-  : Link an instrument to its current Git commit
 
 ## Inspect
 
@@ -340,7 +324,9 @@ and psych syntax from the instrument.
 
 ## Charts
 
-Opt-in ggplot2 charts for analysis results, and the package theme.
+Opt-in ggplot2 charts for analysis results, and the package theme. Each
+help page links to the charts of its own kind: item and scale charts,
+model and decision charts, and text charts.
 
 - [`sframe_plots`](https://surveyframe.org/reference/sframe_plots.md) :
   Choosing a plot
@@ -508,15 +494,6 @@ summarises cleanly at the console and inside reports.
   : Format an sf_model object as a string
 - [`summary(`*`<sf_model>`*`)`](https://surveyframe.org/reference/summary.sf_model.md)
   : Summarise an sf_model object
-
-## For the report template
-
-The APA cell formatter the Quarto report template calls. Exported
-because Quarto renders against the installed package.
-
-- [`sframe_apa_cells()`](https://surveyframe.org/reference/sframe_apa_cells.md)
-  [`sframe_apa_col_labels()`](https://surveyframe.org/reference/sframe_apa_cells.md)
-  : Format a result table's cells as an APA 7 report prints them
 
 ## Old names (superseded)
 
