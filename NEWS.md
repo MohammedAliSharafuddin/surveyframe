@@ -164,6 +164,10 @@ after these changes.
 * A demo reads "Demo, not saved" in the head row, as its banner says that
   changes are not saved. On a phone the demo tag reads the same. Design no
   longer shows "Saved" beside it in a demo.
+* Open the demo, and Or load the bundled demo on Responses, now ask first
+  when the open questionnaire has changes in no file yet or a saved study
+  is open. Keep working leaves it open. With a blank start, or a demo with
+  no changes, the demo still opens straight away.
 * Role pickers list a variable by its label, with its id in brackets, such
   as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
   Usefulness".

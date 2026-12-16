@@ -2762,6 +2762,7 @@ ui <- fluidPage(
             Shiny.setInputValue('builder_sframe', d.text, {priority: 'event'});
           } else if (d.type === 'dirty') {
             studioBuilderDirty = d.dirty === true;
+            Shiny.setInputValue('design_dirty', d.dirty === true);
             $('#design_unsaved').toggle(d.dirty === true);
             $('#design_saved').toggle(d.dirty !== true);
           } else if (d.type === 'state') {
@@ -3803,8 +3804,46 @@ server <- function(input, output, session) {
     studio_clear_open()
     switch_tab("open")
   })
-  observeEvent(input$start_demo_btn, {
-    name <- input$start_demo_pick %||% "two_group"
+  # Opening a demo replaces the open questionnaire. With unsaved edits, or
+  # a saved study open, Studio asks first. A blank start, or a demo with no
+  # edits, gives way to the demo straight away.
+  studio_demo_has_edits <- function() {
+    isTRUE(input$design_dirty) || !isTRUE(studio_written()) ||
+      (is.null(rv$instrument) && isTRUE(input$design_has_draft))
+  }
+  studio_pending_demo <- reactiveVal(NULL)
+  studio_ask_before_demo <- function(open) {
+    edits <- studio_demo_has_edits()
+    if (!edits && (is.null(rv$instrument) || !is.null(rv$demo))) {
+      open()
+      return(invisible())
+    }
+    studio_pending_demo(open)
+    showModal(modalDialog(
+      title = "Open the demo?",
+      tags$p(if (edits) {
+        paste("The demo takes the place of the open questionnaire, and some",
+              "changes are in no file yet. Save to Studio or download the",
+              ".sframe first to keep them.")
+      } else {
+        paste("The demo takes the place of the open questionnaire. Its saved",
+              "copy stays as it is, and Open Questionnaire opens it again.")
+      }),
+      footer = tagList(
+        modalButton("Keep working"),
+        actionButton("open_demo_confirm",
+                     if (edits) "Open the demo and lose the changes" else "Open the demo",
+                     class = if (edits) "btn-danger" else "btn-primary sf-primary"))))
+    session$sendCustomMessage("studio-loaded", list())
+    invisible()
+  }
+  observeEvent(input$open_demo_confirm, {
+    removeModal()
+    open <- studio_pending_demo()
+    studio_pending_demo(NULL)
+    if (is.function(open)) open()
+  })
+  studio_open_start_demo <- function(name) {
     tryCatch({
       if (!name %in% STUDIO_DEMO_CHOICES) stop("There is no demo called ", name, ".")
       demo <- sframe_demo(name, preview = FALSE)
@@ -3823,6 +3862,10 @@ server <- function(input, output, session) {
       showNotification(paste("Could not open the demo:", conditionMessage(e)), type = "error")
     })
     session$sendCustomMessage("studio-loaded", list())
+  }
+  observeEvent(input$start_demo_btn, {
+    name <- input$start_demo_pick %||% "two_group"
+    studio_ask_before_demo(function() studio_open_start_demo(name))
   })
 
   output$demo_banner <- renderUI({
@@ -4662,7 +4705,7 @@ server <- function(input, output, session) {
     })
   })
 
-  observeEvent(input$load_sample_btn, {
+  studio_open_sample_demo <- function() {
     tryCatch({
       demo <- sframe_demo("input_types", preview = FALSE)
       rv$builder <- builder_state_from_instrument(demo$instrument)
@@ -4683,6 +4726,9 @@ server <- function(input, output, session) {
     }, error = function(e) {
       showNotification(paste("Could not load sample:", conditionMessage(e)), type = "error")
     })
+  }
+  observeEvent(input$load_sample_btn, {
+    studio_ask_before_demo(studio_open_sample_demo)
   })
 
   # The blank response file for the open instrument: its header row holds
