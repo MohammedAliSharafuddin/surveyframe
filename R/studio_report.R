@@ -47,6 +47,12 @@ sframe_studio_declared_plan <- function(instrument, labels = character(0)) {
   shown <- ifelse(!nzchar(method), "No method declared",
            ifelse(method %in% names(labels), unname(labels[method]),
                   paste0(method, " (not a method Studio knows)")))
+  # The independent samples t test runs as Welch's unless the block sets
+  # var_equal, so the table names it as the Plan cards and the result do.
+  for (i in which(method == "t_test_ind")) {
+    shown[i] <- if (isTRUE(plan[[i]]$options$var_equal))
+      "Student's t test (equal variances)" else "Welch's t test"
+  }
   pct <- vapply(plan, function(b) {
     m <- as.character(b$method %||% b$test %||% "")[1]
     if (!isTRUE(m %in% c("crosstab", "chi_square"))) return("")

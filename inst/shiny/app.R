@@ -1812,6 +1812,9 @@ ui <- fluidPage(
       .studio-more-phone, .studio-more-demo, .studio-head-demo { display: none; }
       .studio-head-demo { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.786rem; font-weight: 700;
         color: var(--sf-ink); background: var(--sf-canvas); border: 1px solid var(--sf-border-strong); white-space: nowrap; }
+      /* A demo is never saved, so Design shows no Saved beside the demo
+         badge or banner. Unsaved changes still shows after an edit. */
+      .studio-main:has(#studio_demo_banner) #design_saved { display: none !important; }
       @media (max-width: 599px) {
         /* On a phone Design keeps 1 row above the builder: the save state,
            undo, redo, Download as an icon and Save to Studio. The head row
