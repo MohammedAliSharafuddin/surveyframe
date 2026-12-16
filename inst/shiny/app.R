@@ -2109,7 +2109,7 @@ ui <- fluidPage(
         tags$span(class = "studio-head-stage", id = "studio_head_stage", "Open Questionnaire"),
         tags$span(class = "studio-head-title", id = "studio_head_title",
                   textOutput("studio_head_title", inline = TRUE)),
-        tags$span(class = "studio-head-demo", "Demo"),
+        tags$span(class = "studio-head-demo", "Demo, not saved"),
         tags$span(class = "studio-head-status", id = "studio_head_status",
                   textOutput("studio_save_state", inline = TRUE)),
         tags$div(class = "studio-more",
@@ -3486,7 +3486,7 @@ server <- function(input, output, session) {
   studio_write_open <- function(instrument) {
     if (!is.null(isolate(rv$demo))) {
       rv$session_only <- TRUE
-      return(list(instrument = instrument, ok = TRUE, label = "Saved in this session",
+      return(list(instrument = instrument, ok = TRUE, label = "Demo, not saved",
                   message = "This is a demo, so the save stays in this session. Download the .sframe to keep it."))
     }
     out <- sframe_studio_write(instrument, STUDIO_PATH, rv$saved_path,
@@ -3506,7 +3506,8 @@ server <- function(input, output, session) {
       } else {
         paste0("The file could not be written: ", out$reason)
       }
-      list(instrument = out$instrument, ok = TRUE, label = "Saved in this session",
+      # Design's own state reads Saved, and the head row says where.
+      list(instrument = out$instrument, ok = TRUE, label = "Saved",
            message = paste(why, "Saved in this session. Download the .sframe to keep it."))
     }
   }
@@ -3710,11 +3711,14 @@ server <- function(input, output, session) {
       actionLink("leave_demo", "Leave demo"))
   })
 
-  # The save state in words, for the head row, the sidebar and Design.
+  # The save state in words, for the head row. The sidebar and Design do
+  # not repeat it. A demo says what its banner says: nothing is saved.
   studio_save_label <- reactive({
     if (is.null(rv$instrument)) {
       if (isTRUE(input$design_has_draft)) "Not yet saved to Studio" else "No questionnaire open"
-    } else if (!is.null(rv$demo) || isTRUE(rv$session_only)) {
+    } else if (!is.null(rv$demo)) {
+      "Demo, not saved"
+    } else if (isTRUE(rv$session_only)) {
       "Saved in this session"
     } else if (!is.null(rv$saved_path) ||
                (identical(rv$open_verification, "file") && isTRUE(studio_written()))) {
@@ -4135,12 +4139,12 @@ server <- function(input, output, session) {
       if (isTRUE(input$design_has_draft)) {
         tags$p(class = "hint", "Not yet saved to Studio.")
       } else {
-        tags$p(class = "hint", "No questionnaire open. Build one here or open a file.")
+        tags$p(class = "hint", "Build a questionnaire here or open a file.")
       }
     } else {
       warn <- tryCatch(sframe_ahp_limit_notes(ins), error = function(e) character(0))
       where <- if (isTRUE(rv$session_only)) {
-        "Saved in this session only. Download the .sframe to keep it."
+        "Download the .sframe to keep it."
       } else if (!is.null(rv$saved_path)) {
         paste0("Saved to ", rv$saved_path, ".")
       }
@@ -4588,12 +4592,12 @@ server <- function(input, output, session) {
       if (!empty) tags$div(id = "status_validity",
         if (draft$valid) (if (!is.null(rv$instrument)) "Valid" else "Draft valid")
         else if (!is.null(rv$instrument)) "Needs fixes" else "Draft needs fixes"),
-      tags$div(id = "status_instrument", if (!is.null(rv$instrument))
+      # With nothing open the head row says No questionnaire open, and it
+      # always shows the save state, so the sidebar repeats neither.
+      if (!empty) tags$div(id = "status_instrument", if (!is.null(rv$instrument))
         paste0("Questionnaire ", sframe_studio_version_label(rv$instrument))
-        else if (empty) "No questionnaire open"
         else "No valid questionnaire"),
-      tags$div(if (!is.null(rv$responses)) "Responses loaded" else "No responses"),
-      tags$div(id = "status_saved", studio_save_label())
+      tags$div(if (!is.null(rv$responses)) "Responses loaded" else "No responses")
     )
   })
   # Design and the window sizes from 900 to 1279 px fold the side menu to
