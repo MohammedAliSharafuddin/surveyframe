@@ -318,6 +318,16 @@ after these changes.
   when the researcher types one, so an Arabic survey shows Arabic
   buttons. `export_survey()` writes the page as UTF-8 whatever the R
   session's locale.
+* SurveyBuilder leaves the boxes for the submit label, the start label,
+  the welcome page's wording and the thank-you message empty when nothing
+  is set. Each shows as its placeholder the wording respondents will see,
+  in the survey's language, and the placeholders change with the Language
+  setting. The boxes had shown "Submit", "Start Survey" and "Thank you for
+  participating." in English. A new survey stores none of this wording
+  until the researcher types it, so it opens at its first question until
+  an introduction or a consent statement is added. It had started with an
+  English welcome title, introduction and consent statement. Wording a
+  saved survey holds is kept.
 * Plan cards show a plan's status in words, such as "Valid plan". In 0.4.3
   a card read "Valid_plan".
 * The Survey settings row now reads "Title, authors, study, header and
