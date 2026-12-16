@@ -344,6 +344,16 @@ after these changes.
   preview and exported survey. The description is no longer written into
   the survey page at all. SurveyBuilder's settings now say which title
   respondents see and that they never see the description.
+* The welcome page shows 1 consent statement. When the study sets its own
+  statement and consent is required, that statement labels the checkbox.
+  The page had shown the statement in a box and a fixed checkbox "I have
+  read and consent to participate." under it. With no statement the
+  checkbox carries that default wording, in the page's language in the
+  exported survey. A survey that requires consent with no introduction
+  and no statement now shows the welcome page with its checkbox. The
+  exported survey had opened on an empty page, and `run_survey()` had
+  skipped consent. This holds for `run_survey()`, the survey module,
+  `export_survey()` and SurveyBuilder's preview and exported survey.
 
 ## Reading responses
 

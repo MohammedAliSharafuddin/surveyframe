@@ -1076,7 +1076,8 @@ run_survey <- function(
   welcome_consent  <- wlc$consent_text %||% ""
   need_consent     <- isTRUE(wlc$consent_required)
   start_label      <- wlc$start_label  %||% "Start Survey"
-  has_welcome      <- nzchar(trimws(welcome_intro)) || nzchar(trimws(welcome_consent))
+  has_welcome      <- nzchar(trimws(welcome_intro)) ||
+    nzchar(trimws(welcome_consent)) || need_consent
 
   # Thank-you page settings
   tku <- rnd$thankyou %||% list()
@@ -1354,10 +1355,13 @@ run_survey <- function(
               # from the .sframe, so it is never read as HTML.
               tags$div(class = "sf-welcome-intro", style = "white-space:pre-wrap",
                 welcome_intro),
-            if (nzchar(welcome_consent))
+            # 1 consent wording: the study's own statement labels the
+            # checkbox, or the default wording when none is set.
+            if (nzchar(trimws(welcome_consent)) || need_consent)
               tags$div(class = "sf-consent-box",
                 if (need_consent)
-                  shiny::checkboxInput("consent_check", welcome_consent, value = FALSE)
+                  shiny::checkboxInput("consent_check",
+                                       sframe_consent_label(wlc), value = FALSE)
                 else
                   tags$p(welcome_consent)
               ),

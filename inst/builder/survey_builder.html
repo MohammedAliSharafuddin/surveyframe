@@ -3167,10 +3167,14 @@ function updateProgress(){
   // header carries the survey title instead of repeating the page counter.
   if(title)title.textContent=MODE==='conversational'?respTitle():label;
 }
+// 1 consent wording on the welcome page. The study's own statement, when set,
+// labels the checkbox. With no statement the checkbox carries the language
+// set's default wording.
+function consentHtml(){if(!WL.consent_required)return WL.consent_text?'<div class="consent-box">'+esc(WL.consent_text)+'</div>':'';return '<label class="consent-chk'+(WL.consent_text?' consent-box':'')+'"><input type="checkbox" id="consent-chk" style="accent-color:var(--cp)"><span>'+(WL.consent_text?esc(WL.consent_text):t('consent_chk'))+'</span></label>';}
 function renderWelcome(){
   var el=document.getElementById('app');
   var draft=loadDraft();
-  if(!WL.intro_text&&!WL.consent_text){
+  if(!WL.intro_text&&!WL.consent_text&&!WL.consent_required){
     if(draft&&resumeDraft())return;
     startSurvey();return;
   }
@@ -3183,8 +3187,7 @@ function renderWelcome(){
   el.innerHTML='<div class="card"><div class="card-body">'
     +'<h1 class="wl-title">'+esc(respTitle())+'</h1>'
     +(WL.intro_text?'<div class="wl-intro">'+esc(WL.intro_text)+'</div>':'')
-    +(WL.consent_text?'<div class="consent-box">'+esc(WL.consent_text)+'</div>':'')
-    +(WL.consent_required?'<label class="consent-chk"><input type="checkbox" id="consent-chk" style="accent-color:var(--cp)"><span>'+t('consent_chk')+'</span></label>':'')
+    +consentHtml()
     +'<div class="item-err" id="consent-err" style="margin-bottom:12px"></div>'
     +resume
     +'<button type="button" class="btn '+(draft?'btn-s':'btn-p')+' btn-lg" onclick="startSurvey()">'+esc(WL.start_label||t('start'))+'</button>'
@@ -3318,7 +3321,7 @@ const ONLY_ID=PREVIEW?((document.body.dataset&&document.body.dataset.only)||''):
 function renderOnly(){
   var el=document.getElementById('app');
   if(ONLY_ID==='__welcome'){
-    if(!WL.intro_text&&!WL.consent_text)
+    if(!WL.intro_text&&!WL.consent_text&&!WL.consent_required)
       el.innerHTML='<div class="card"><div class="card-body"><p class="wl-intro">No welcome page: the survey opens at its first question. Add an introduction or a consent statement to show one.</p></div></div>';
     else renderWelcome();
   }else if(ONLY_ID==='__thankyou'){
