@@ -5057,7 +5057,7 @@ shows the user what it found.
   in `as_sframe()`. Passing a validation result where an instrument is
   expected now raises a directed error naming `as_sframe()` immediately.
 
-Raised by a Journal of Statistical Software editor reviewing the code:
+Raised in an external code review:
 "we would at least expect that the object is not silently returned and
 that the print method is adapted to allow the user to read directly the
 diagnostic".
