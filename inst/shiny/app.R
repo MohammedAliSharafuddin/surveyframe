@@ -3027,11 +3027,11 @@ ui <- fluidPage(
           # meets with no other guidance.
           tags$ol(class = "sf-stepper",
             studio_collect_step(1,
-              "Create a Google Sheet, paste its address here, and download the Apps Script.",
-              tags$div(class = "sf-copy-row",
-                textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
-                          placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
-                studio_copy_button("Copy the sheet address", input = "collect_sheet_url")),
+              "Create a Google Sheet, paste its address here and download the Apps Script.",
+              # No Copy button: the address was just pasted from Google,
+              # so copying it back would do nothing useful.
+              textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
+                        placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
               downloadButton("collect_gs_dl", "Download Apps Script (.gs)", class = "btn-primary sf-primary")),
             studio_collect_step(2,
               "In the sheet, open Extensions, then Apps Script. Paste the whole file, replacing any code there.",
@@ -5663,11 +5663,12 @@ server <- function(input, output, session) {
         ),
         tags$div(class = "card",
           tags$div(class = "card-title", "Questionnaire summary"),
-          tags$p(class = "hint", paste0(
-            "Title: ", instr$meta$title %||% "Untitled",
-            "  |  Version: ", instr$meta$version %||% "Not available",
-            "  |  Layout: ", if (identical(instr$render$mode, "conversational"))
-              "one question at a time" else "pages of questions"))
+          # One fact to a line, so the summary needs no separators.
+          tags$div(class = "hint", id = "dash_summary_facts",
+            tags$div(paste0("Title: ", instr$meta$title %||% "Untitled")),
+            tags$div(paste0("Version: ", instr$meta$version %||% "Not available")),
+            tags$div(paste0("Layout: ", if (identical(instr$render$mode, "conversational"))
+              "one question at a time" else "pages of questions")))
         )
       ))
     }

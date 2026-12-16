@@ -412,7 +412,7 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
   expect_true(s$wait("$('#screen-host').hasClass('active')", n = 30))
   Sys.sleep(0.6)
   expect_true(s$js(paste0(
-    "var i = $('#collect_sheet_url'), row = i.closest('.sf-copy-row');",
+    "var i = $('#collect_endpoint'), row = i.closest('.sf-copy-row');",
     " i.outerWidth() >= row.width() - 1 && row.find('.sf-copy')[0].getBoundingClientRect().top >=",
     " i[0].getBoundingClientRect().bottom - 0.5")))
   # The screen tabs of a stage scroll with no scroll bar over the active tab.

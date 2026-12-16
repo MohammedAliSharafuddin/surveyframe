@@ -1373,7 +1373,7 @@ run_survey <- function(
         return(tags$div(class = "sf-wrap",
           tags$div(class = "sf-card sf-thankyou",
             tags$div(class = "sf-thankyou-icon", "\u2705"),
-            tags$div(class = "sf-thankyou-title", "Thank You"),
+            tags$div(class = "sf-thankyou-title", "Thank you"),
             tags$div(class = "sf-thankyou-msg sf-thankyou-status", role = "status",
                      sframe_delivery_status(delivery_outcome())),
             tags$div(class = "sf-thankyou-msg", thankyou_msg),

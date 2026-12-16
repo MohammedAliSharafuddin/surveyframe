@@ -466,7 +466,7 @@ sf_mod_survey <- function(instr, page, values, ns, prefix) {
 sf_mod_thankyou <- function(ty, outcome = "none") {
   shiny::div(class = "card",
     shiny::div(class = "ty-ic", "\u2714"),
-    shiny::div(class = "ty-t", "Thank You"),
+    shiny::div(class = "ty-t", "Thank you"),
     shiny::div(class = "ty-m ty-status", role = "status",
                sframe_delivery_status(outcome)),
     shiny::div(class = "ty-m",

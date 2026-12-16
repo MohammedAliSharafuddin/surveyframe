@@ -272,7 +272,7 @@ test_that("A7: the embedded module collects advanced items in a real browser", {
   expect_identical(c(row$rk__1, row$rk__2, row$rk__3), c("1", "3", "2"))
   expect_identical(row$pw__price__vs__quality, "5")
   expect_false(is.na(row$sl))
-  expect_match(page_js(s, "document.body.innerText"), "Thank You")
+  expect_match(page_js(s, "document.body.innerText"), "Thank you")
 })
 
 test_that("Other, please specify in the Shiny survey reaches the row", {
