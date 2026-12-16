@@ -13,7 +13,24 @@ sframe_strip_component_class <- function(component) {
 # hash. The restore functions are idempotent on content, checked against both
 # fresh and shipped components, so this leaves settled files byte-identical.
 sframe_normalise_component <- function(component, restore) {
-  sframe_strip_component_class(restore(sframe_strip_component_class(component)))
+  component <- sframe_empty_fields_as_read(sframe_strip_component_class(component))
+  sframe_strip_component_class(restore(component))
+}
+
+# A field held as an empty vector, such as `variables = character(0)`, is
+# written as [] and read back as an empty list, which the restore functions
+# drop or reset. Taken as written, the fingerprint covered a field the file
+# read back without, so an amendment log ended at content no file held. Each
+# empty vector is put in the form the reader sees before the restore runs, so
+# the payload is the one a read gives back. The JSON for that field does not
+# change, since an empty vector and an empty list both write as [].
+sframe_empty_fields_as_read <- function(component) {
+  if (!is.list(component) || !length(component)) return(component)
+  for (f in names(component)) {
+    v <- component[[f]]
+    if (!is.null(v) && is.atomic(v) && length(v) == 0L) component[f] <- list(list())
+  }
+  component
 }
 
 # Fields that are always collections, per the published instrument profile and
@@ -114,7 +131,7 @@ sframe_serialization_payload <- function(instrument, hash_value = "", box = TRUE
     # untouched and only pulls fresh ones up to the same form.
     analysis_plan = unname(lapply(
       instrument$analysis_plan %||% list(),
-      sframe_restore_analysis_block
+      function(block) sframe_restore_analysis_block(sframe_empty_fields_as_read(block))
     )),
     models = unname(lapply(instrument$models %||% list(), sframe_model_plain)),
     # Written in the shape it holds. sframe_instrument() makes an empty render
