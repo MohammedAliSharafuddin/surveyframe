@@ -6,6 +6,11 @@
 # first set beside English. English output is unchanged, and wording the
 # researcher wrote in the instrument wins over the set.
 
+# The Unicode isolates the page wraps around each value, written as escapes
+# because R refuses bidi controls typed literally in its source.
+fsi <- "\u2068"
+pdi <- "\u2069"
+
 # 3 pages, so Back, Next and Submit all show.
 ui_instrument <- function(languages, render = NULL) {
   inst <- sframe_instrument("Language", components = list(
@@ -85,7 +90,7 @@ test_that("under lang ar the page speaks Arabic, with English for a missing key"
   expect_identical(ctx$eval("t('thanks')"), ar_thanks)
   # Values are isolated, so a number or a Latin label keeps its own order.
   expect_identical(ctx$eval("t('answered',{done:2,total:5})"),
-                   "تمت الإجابة عن ⁨2⁩ من ⁨5⁩")
+                   paste0("تمت الإجابة عن ", fsi, "2", pdi, " من ", fsi, "5", pdi))
   expect_identical(ctx$eval("t('no_such_key')"), "no_such_key")
   ctx$eval("SF_UI.ar.submit=undefined;delete SF_UI.ar.submit;")
   expect_identical(ctx$eval("t('submit')"), "Submit")
@@ -158,4 +163,11 @@ test_that("the builder leaves an emptied label out, not filled with English", {
   expect_false(grepl("(v||'Start Survey'):v", b, fixed = TRUE))
   expect_false(grepl("submit_label:'Submit'", b, fixed = TRUE))
   expect_match(b, "else delete R.submit_label;", fixed = TRUE)
+})
+
+test_that("an Arabic form numbers its choices with Arabic numerals", {
+  tpl <- paste(readLines(system.file("static_survey", "template.html", package = "surveyframe"),
+                         warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  expect_match(tpl, ":lang(ar) .choice-opt::before{content:counter(opt,arabic-indic)}", fixed = TRUE)
+  expect_match(tpl, ".choice-opt::before{content:counter(opt,upper-alpha)", fixed = TRUE)
 })
