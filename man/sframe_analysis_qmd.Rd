@@ -4,13 +4,7 @@
 \alias{sframe_analysis_qmd}
 \title{Write a Quarto analysis notebook for any instrument}
 \usage{
-sframe_analysis_qmd(
-  instrument,
-  data,
-  dir,
-  basename = NULL,
-  overwrite = FALSE
-)
+sframe_analysis_qmd(instrument, data, dir, basename = NULL, overwrite = FALSE)
 }
 \arguments{
 \item{instrument}{An \code{sframe} object.}
