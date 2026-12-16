@@ -188,8 +188,10 @@ sframe_registration_concepts <- function(instrument) {
                             paste0(v, " (", labels[v], ")"), v), collapse = ", "))
       }, character(1))
       # Each role is its own sentence, so the line needs no semicolons.
-      paste0(plan_labels[i], ": ", sframe_method_words(sframe_analysis_method(b)),
-             if (length(rl)) paste0(". ", paste(rl, collapse = ". ")), ".")
+      fallback <- sframe_block_fallback_words(b)
+      paste0(plan_labels[i], ": ", sframe_block_method_words(b),
+             if (length(rl)) paste0(". ", paste(rl, collapse = ". ")), ".",
+             if (nzchar(fallback)) paste0(" ", fallback))
     }, character(1)),
     vapply(models, function(md) paste0("Model ", sframe_model_words(md)), character(1)))
   out$inference <- unlist(lapply(seq_along(plan), function(i) {

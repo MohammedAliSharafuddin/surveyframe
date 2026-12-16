@@ -104,7 +104,7 @@ sframe_registration_doc <- function(instrument, ans, prof) {
       if (length(plan)) {
         df <- data.frame(
           ` ` = plan_lab,
-          Test = vapply(plan, function(b) sframe_method_words(sframe_analysis_method(b)), character(1)),
+          Test = vapply(plan, sframe_block_method_words, character(1)),
           Variables = vapply(plan, function(b) {
             r <- Filter(length, sframe_analysis_roles(b))
             paste(vapply(names(r), function(n) paste0(gsub("_", " ", n), ": ",
@@ -113,6 +113,11 @@ sframe_registration_doc <- function(instrument, ans, prof) {
           }, character(1)),
           check.names = FALSE, stringsAsFactors = FALSE)
         out <- list(list(type = "table", class = "models", df = df))
+        # A declared alternative and the rule that switches to it.
+        for (i in seq_along(plan)) {
+          fallback <- sframe_block_fallback_words(plan[[i]])
+          if (nzchar(fallback)) out[[length(out) + 1L]] <- sframe_rd_p(fallback, lead = plan_lab[i])
+        }
       }
       for (md in instrument$models %||% list()) {
         out[[length(out) + 1L]] <- sframe_rd_p(sframe_model_words(md), lead = "Model")

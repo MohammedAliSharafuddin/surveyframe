@@ -24,7 +24,7 @@ test_that("the title page carries the hash and how to verify it", {
 
 test_that("methods are in words with their reference, and alpha only for tests", {
   md <- plan_md("two_group")
-  expect_match(md, "**Method:** Independent samples t-test", fixed = TRUE)
+  expect_match(md, "**Method:** Welch's t test (independent samples)", fixed = TRUE)
   expect_match(md, "**Method:** Mann-Whitney U test", fixed = TRUE)
   expect_match(md, "**Method references:** (Cohen, 1988; Field, 2018)", fixed = TRUE)
   expect_match(md, "alpha = .05, the package default", fixed = TRUE)
@@ -160,7 +160,7 @@ plan_formats_check <- function(fmts) {
     txt <- gsub("\\s+", " ", txt)
     expect_match(txt, "Pre-analysis plan", fixed = TRUE, info = fmt)
     expect_false(grepl("To complete", txt, fixed = TRUE), info = fmt)
-    expect_match(txt, "Independent samples t-test", fixed = TRUE, info = fmt)
+    expect_match(txt, "t test (independent samples)", fixed = TRUE, info = fmt)
     expect_match(gsub("\\s+", "", txt), hash, fixed = TRUE, info = fmt)
   }
 }

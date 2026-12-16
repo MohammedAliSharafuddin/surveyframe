@@ -6376,7 +6376,9 @@ server <- function(input, output, session) {
     req(rv$instrument)
     todo <- sframe_plan_todo(rv$instrument)
     if (!length(todo)) {
-      return(tags$p(class = "hint", "The plan states everything a preregistration asks for."))
+      return(tags$p(class = "hint", id = "plan_todo_none", paste(
+        "The plan fills every preregistration field surveyframe tracks.",
+        "A registry may ask for more, so read the registration answers below before you submit.")))
     }
     tagList(
       tags$p(class = "hint", paste0(

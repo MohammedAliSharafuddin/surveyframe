@@ -6684,7 +6684,7 @@ function validatePlanRoles(){
   rqAltLabels();
   var msg=document.getElementById('rqValidMsg');if(msg){msg.className='plan-msg '+(complete?'ok':'');msg.textContent=!chosen?'Choose a method first: from the list, or with Help me choose.':complete?'Required roles are complete. '+guidance:msgs.join(' ');}
   var btn=document.getElementById('rqSaveBtn');if(btn)btn.disabled=!complete;
-  var prev=document.getElementById('rqPreview');if(prev){prev.hidden=!chosen;prev.innerHTML=chosen?'<strong>Planned output</strong><br>'+esc(reg.output||'Structured result')+(reg.assumptions&&reg.assumptions.length?'<br><strong>Assumptions</strong>: '+esc(reg.assumptions.join(', ')):''):'';}
+  var prev=document.getElementById('rqPreview');if(prev){prev.hidden=!chosen;prev.innerHTML=chosen?'<strong>Planned output</strong><br>'+esc(reg.output||'Structured result')+(planAssumptions(method,rqOptState.opts).length?'<br><strong>Assumptions</strong>: '+esc(planAssumptions(method,rqOptState.opts).join(', ')):''):'';}
 }
 // The decision rule is declared at the Plan stage. An older file may carry
 // only the legacy name, interpretation, which R reads as the rule. The
@@ -6692,6 +6692,18 @@ function validatePlanRoles(){
 // the rule is the same text saved twice by older builders, so it counts as
 // unwritten.
 function ruleOf(rq){return(rq&&(rq.decision_rule||rq.interpretation))||'';}
+// The independent samples t test runs as Welch's unless the plan sets
+// var_equal, so the card names Welch's and drops equal variances from the
+// assumptions it lists.
+function welchRuns(method,opts){return method==='t_test_ind'&&!(opts&&opts.var_equal===true);}
+function planMethodLabel(rq){var m=rq.method||rq.test,o=rq.options||{};
+  if(m==='t_test_ind')return o.var_equal===true?"Student's t test (equal variances)":"Welch's t test";
+  return TLBLS[m]||m;}
+function planAssumptions(method,opts){var a=((ANALYSIS_REGISTRY[method]||{}).assumptions||[]).slice();
+  return welchRuns(method,opts)?a.filter(function(x){return x!=='Equal variance';}):a;}
+// The declared alternative for a failed assumption check, in words.
+function planFallbackLine(rq){var o=rq.options||{},alt=o.if_assumptions_fail;if(!alt)return'';
+  return'If an assumption check fails: '+((ANALYSIS_REGISTRY[alt]||{}).label||alt)+' is reported, with the planned test beside it.';}
 function interpOf(rq){var i=(rq&&rq.interpretation)||'';return i===ruleOf(rq)?'':i;}
 function hypLines(rq){var h=rq.hypotheses||{},a=writtenHyp(h.null),b=writtenHyp(h.alternative);return(a?'<div><strong>H0:</strong> '+esc(a)+'</div>':'')+(b?'<div><strong>H1:</strong> '+esc(b)+'</div>':'');}
 function onTestChg(renderRoles){
@@ -7082,7 +7094,7 @@ function renderAnalyse(){
   // execution queue: the same cards, minus syntax-only methods, reorderable
   // in place (drag order writes back to S.analysis_plan by id).
   var draggable=anTab==='plan'||anTab==='run';
-  var cardHtml=function(plans){return plans.map(function(rq,i){var method=rq.method||rq.test,reg=ANALYSIS_REGISTRY[method]||{},alpha=(rq.options&&rq.options.alpha)||rq.alpha,vars=asArr(rq.variables);if(!vars.length)vars=flattenRoles(rq.roles||{});var refs=asArr(rq.reporting_references);if(!refs.length)refs=asArr(rq.citations);var drg=draggable?' draggable="true" ondragstart="pStart(event,\''+rq.id+'\')" ondragover="pOver(event,\''+rq.id+'\')" ondrop="pDrop(event,\''+rq.id+'\')" ondragend="pEnd(event)" ondragleave="this.classList.remove(\'drag-t\',\'drag-b\')"':'';return'<div class="rq-card'+(draggable?' rq-drag':'')+'"'+drg+' onclick="openRQModal(\''+rq.id+'\')"><div style="display:flex;align-items:flex-start;gap:8px"><span class="rq-num"'+(draggable?' title="Drag to reorder"':'')+'>'+(i+1)+'</span><div style="flex:1"><div class="rq-q">'+esc(rq.research_question)+'</div><div class="rq-meta"><span class="tc">'+esc(TLBLS[method]||method)+'</span>'+(reg.showAlpha?'<span class="ac">'+esc(alphaText(alpha||0.05))+'</span>':'')+(rq.status?'<span class="ac">'+esc(planStatusLabel(rq.status))+'</span>':'')+refs.map(function(k){return'<span class="cc">'+esc(CSHORT[k]||k)+'</span>';}).join('')+'</div>'+(vars.length?'<div style="margin-top:6px;display:flex;gap:3px;flex-wrap:wrap">'+vars.map(function(v){return'<span class="vchip">'+esc(modelLabelById(v))+'</span>';}).join('')+'</div>':'')+(hypLines(rq)?'<div class="rq-interp">'+hypLines(rq)+'</div>':'')+(ruleOf(rq)?'<div class="rq-interp">'+esc(ruleOf(rq))+'</div>':(SYNTAX_GIVES[method]?'<div class="rq-interp">'+SYNTAX_GIVES[method]+'</div>':'<div class="rq-no-int">Decision rule pending.</div>'))+'</div></div></div>';}).join('');};
+  var cardHtml=function(plans){return plans.map(function(rq,i){var method=rq.method||rq.test,reg=ANALYSIS_REGISTRY[method]||{},alpha=(rq.options&&rq.options.alpha)||rq.alpha,vars=asArr(rq.variables);if(!vars.length)vars=flattenRoles(rq.roles||{});var refs=asArr(rq.reporting_references);if(!refs.length)refs=asArr(rq.citations);var drg=draggable?' draggable="true" ondragstart="pStart(event,\''+rq.id+'\')" ondragover="pOver(event,\''+rq.id+'\')" ondrop="pDrop(event,\''+rq.id+'\')" ondragend="pEnd(event)" ondragleave="this.classList.remove(\'drag-t\',\'drag-b\')"':'';return'<div class="rq-card'+(draggable?' rq-drag':'')+'"'+drg+' onclick="openRQModal(\''+rq.id+'\')"><div style="display:flex;align-items:flex-start;gap:8px"><span class="rq-num"'+(draggable?' title="Drag to reorder"':'')+'>'+(i+1)+'</span><div style="flex:1"><div class="rq-q">'+esc(rq.research_question)+'</div><div class="rq-meta"><span class="tc">'+esc(planMethodLabel(rq))+'</span>'+(reg.showAlpha?'<span class="ac">'+esc(alphaText(alpha||0.05))+'</span>':'')+(rq.status?'<span class="ac">'+esc(planStatusLabel(rq.status))+'</span>':'')+refs.map(function(k){return'<span class="cc">'+esc(CSHORT[k]||k)+'</span>';}).join('')+'</div>'+(vars.length?'<div style="margin-top:6px;display:flex;gap:3px;flex-wrap:wrap">'+vars.map(function(v){return'<span class="vchip">'+esc(modelLabelById(v))+'</span>';}).join('')+'</div>':'')+(hypLines(rq)?'<div class="rq-interp">'+hypLines(rq)+'</div>':'')+(planFallbackLine(rq)?'<div class="rq-interp">'+esc(planFallbackLine(rq))+'</div>':'')+(ruleOf(rq)?'<div class="rq-interp">'+esc(ruleOf(rq))+'</div>':(SYNTAX_GIVES[method]?'<div class="rq-interp">'+SYNTAX_GIVES[method]+'</div>':'<div class="rq-no-int">Decision rule pending.</div>'))+'</div></div></div>';}).join('');};
   if(anTab==='run'){
     rb.innerHTML=cardHtml(runPlans);
     if(syntaxOnly.length)rb.innerHTML+='<div style="padding:8px 12px;font-size:11px;color:var(--t3);border-top:1px solid var(--bdr);margin-top:4px">'+countNoun(syntaxOnly.length,'syntax-only method')+' excluded. These generate lavaan or seminr strings without requiring response data.</div>';
