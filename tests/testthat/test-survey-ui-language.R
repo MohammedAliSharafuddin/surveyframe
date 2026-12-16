@@ -117,7 +117,7 @@ test_that("English renders as before, arrows included", {
   expect_match(ctx$get("document.getElementById('app').innerHTML"), ">Submit</button>", fixed = TRUE)
   ctx$eval("doSubmit();")
   ty <- ctx$get("document.getElementById('app').innerHTML")
-  expect_match(ty, "Thank You", fixed = TRUE)
+  expect_match(ty, ">Thank you</div>", fixed = TRUE)
   expect_match(ty, "Thank you for participating.", fixed = TRUE)
   expect_match(ty, "Your response has not been sent.", fixed = TRUE)
 })
