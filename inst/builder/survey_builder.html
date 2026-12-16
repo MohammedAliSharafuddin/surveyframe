@@ -988,7 +988,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
          and thank-you pages are tabs inside the settings dialog. -->
     <div class="sb-title" id="sbTitle">Untitled Survey</div>
     <button type="button" class="sb-settings-cta btn sf-primary" id="settingsBtn" onclick="openSettings('meta')">
-      <span class="sb-row-l"><span class="sb-row-t"><span aria-hidden="true">&#9881;</span> Survey settings</span><span class="sb-row-sub">Title, authors, study, pages and references</span></span><span class="sb-row-go" aria-hidden="true">&#8250;</span>
+      <span class="sb-row-l"><span class="sb-row-t"><span aria-hidden="true">&#9881;</span> Survey settings</span><span class="sb-row-sub"><span class="studio-not">Title, authors, study, header and references</span><span class="studio-only" hidden>Title, authors, study and header</span></span></span><span class="sb-row-go" aria-hidden="true">&#8250;</span>
     </button>
     <div class="sb-search">
       <span class="sb-si">&#128269;</span>
@@ -1234,7 +1234,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       </div>
     </div>
     <div class="stp" id="sp-refs" role="tabpanel" aria-labelledby="st-refs">
-      <div class="alert-i studio-only" hidden>In SurveyStudio, references are managed on its References screen. <button type="button" class="btn sf-tertiary" onclick="studioGoto('references')">Open References</button></div>
+      <div class="alert-i studio-only" hidden>In SurveyStudio, you add and edit references on the References screen. <button type="button" class="btn sf-tertiary" onclick="studioGoto('references')">Open References</button></div>
       <div class="studio-not">
       <div class="alert-i">The works this questionnaire draws on: where a scale or a question comes from, and what supports a planned analysis. Each change applies at once. They are saved in the questionnaire file, and the report cites them in text and lists them once, in its References section at the end.</div>
       <div id="refList" aria-live="polite"></div>
@@ -4302,7 +4302,7 @@ function promptSteps(){
   var studio=typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST,save=studio?'Save to Studio':'Save .sframe';
   var qs=S.items.filter(function(i){return i.type!=='section_break'&&i.type!=='text_block';});
   return [
-    {t:'Survey settings',b:'Give the survey its title, welcome page and thank-you page.',done:settingsSaved,btn:'Open survey settings',go:"openSettings('meta')"},
+    {t:'Survey settings',b:'Give the survey its title and authors, and describe the study.',done:settingsSaved,btn:'Open survey settings',go:"openSettings('meta')"},
     {t:'Add your first question',b:'Pick a question type from the list.',done:qs.length>0,btn:'Add a question',go:"event.stopPropagation();closeCfgMenu();openMenu('fabMenu','fabMoreBtn')"},
     {t:save,b:studio?'Make this survey the questionnaire Studio has open.':'Download the survey as a .sframe file.',done:!dirty&&(!!lastSaved||!!openedAt||(studio&&qs.length>0)),btn:save,go:'saveSframe()'}];
 }
