@@ -2082,6 +2082,19 @@ ui <- fluidPage(
         .studio-main table.sf-stack td { border: 0; padding: 4px 0; text-align: left; }
         .studio-main table.sf-stack td[data-label]:not([data-label=''])::before {
           content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--sf-text-2); }
+        /* A result table breaks only between words, so its first column
+           never reads 1 or 2 letters to a line. The table scrolls sideways
+           in its own box. */
+        .studio-main table.sf-result-table th, .studio-main table.sf-result-table td { word-break: normal; overflow-wrap: normal; }
+        /* The Declared plan table keeps its columns and scrolls sideways in
+           its card, with room for a long list of variables. */
+        .studio-main #declared_plan_card .sf-scroll { overflow-x: auto; }
+        .studio-main #declared_plan_card table { width: auto; max-width: none; }
+        .studio-main #declared_plan_card th { white-space: nowrap; }
+        .studio-main #declared_plan_card td { min-width: 8em; }
+        .studio-main #declared_plan_card td:nth-child(3) { min-width: 14em; }
+        /* Browse CSV file on Responses stays on 1 line. */
+        .studio-main #screen-responses .btn-file { white-space: nowrap; }
         /* Tiles of figures sit 2 to a row. The base rules for the tiles
            come later in this sheet, so these name .studio-main to outweigh
            them. */
@@ -2098,6 +2111,12 @@ ui <- fluidPage(
           position: fixed; left: 12px; right: 12px; width: calc(100% - 24px) !important; max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
           display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
+        /* A greyed button in the bottom bar stays greyed and opaque, so the
+           page never shows through it. */
+        .studio-main .screen.active .sf-dock.disabled, .studio-main .screen.active .sf-dock[disabled], .studio-main .screen.active .sf-dock:disabled {
+          opacity: 1; background: var(--sf-text-3); border-color: var(--sf-text-3);
+          background: color-mix(in srgb, var(--sf-text-3) 65%, var(--sf-surface));
+          border-color: color-mix(in srgb, var(--sf-text-3) 65%, var(--sf-surface)); }
         /* A notification also clears the docked action, so a press on it never lands on a notice. */
         #shiny-notification-panel { bottom: calc(132px + env(safe-area-inset-bottom)) !important; }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
@@ -3506,14 +3525,16 @@ ui <- fluidPage(
         tags$div(class = "card",
           tags$div(class = "card-title", "Loading responses collected elsewhere"),
           tags$p(class = "hint",
-            "Responses can come from the exported surveyframe survey or from another tool (Microsoft Forms, Qualtrics, Google Forms, and similar). Export them to CSV, then:"),
+            "Responses can come from the exported surveyframe survey or from another tool (Microsoft Forms, Qualtrics, Google Forms and similar). Export them to CSV, then:"),
           tags$ol(class = "hint", style = "margin: 0 0 12px; padding-left: 18px; line-height: 1.7",
-            tags$li("Open the matching questionnaire on the Open Questionnaire screen. Its file carries the analysis plan, so it is still required."),
+            tags$li("Open the matching questionnaire with Open Questionnaire in the \u22ef More actions menu. Its file carries the analysis plan, so it is still required."),
             tags$li("Make sure the CSV column names match the question IDs in that questionnaire. The blank CSV below has a header row with every column it expects."),
             tags$li("Browse the CSV above, set the respondent ID and time columns if present, then click Load responses.")
           ),
           downloadButton("download_sample_csv", "Download a blank CSV for this questionnaire", class = "btn-outline sf-secondary"),
-          actionButton("load_sample_btn", "Or load the bundled demo", class = "btn-outline sf-secondary")
+          actionButton("load_sample_btn", "Or load the bundled demo", class = "btn-outline sf-secondary"),
+          tags$p(class = "hint",
+            "This opens the Visitor experience survey demo with its responses, in place of the open questionnaire.")
         ),
         uiOutput("responses_error"),
         uiOutput("responses_summary_card"),

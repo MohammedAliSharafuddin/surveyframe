@@ -287,6 +287,15 @@ after these changes.
   it. On a phone a result table keeps its rows and scrolls, with its note
   at the full width, where it had shrunk to a column about 90 px wide with
   the note 1 word to a line.
+* On a phone, a result table such as the moderation table breaks only
+  between words, where its first column had read "Beha viour al inten
+  tion". The Declared plan table on Analyse scrolls sideways in its card
+  with room for a long list of variables, where its fourth column had
+  been cut at "Perce". A greyed button in the bottom bar is opaque, so the
+  page no longer shows through it, and Browse CSV file on Responses stays
+  on 1 line. The Responses help names Open Questionnaire as an entry in
+  the More actions menu, and a line under Or load the bundled demo says it
+  opens the Visitor experience survey demo with its responses.
 * Each card under Run results in SurveyStudio now lists the assumption
   checks the plan ran, with the check, where it was run, its statistic,
   p and verdict, and how equal variances were handled. When a check fails
