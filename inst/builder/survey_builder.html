@@ -1401,9 +1401,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div id="rqOptFields"></div>
       <!-- How many respondents? SurveyStudio computes it in R
            (sframe_sample_size_for_method()); the builder alone cannot. -->
-      <div class="field" id="rq-size-field" hidden><label class="fl" for="rq-size-effect">How many respondents?</label>
-        <div class="frow"><div class="fc"><input type="number" id="rq-size-effect" step="0.05" min="0" aria-describedby="rq-size-hint"></div>
-        <div class="fc"><select id="rq-size-power" aria-label="Power"><option value="0.8">Power .80</option><option value="0.9">Power .90</option></select></div>
+      <div class="field" id="rq-size-field" hidden><div class="fl" id="rq-size-head">How many respondents?</div><label class="fl" for="rq-size-effect">Expected effect size</label>
+        <div class="frow"><div class="fc"><input type="number" id="rq-size-effect" step="0.05" min="0" aria-describedby="rq-size-hint" oninput="rqSizeStale()"></div>
+        <div class="fc"><select id="rq-size-power" aria-label="Power" onchange="rqSizeStale()"><option value="0.8">Power .80</option><option value="0.9">Power .90</option></select></div>
         <div class="fc"><button type="button" class="btn sf-secondary" onclick="rqSizeAsk()">Calculate</button></div></div>
         <span class="fhint" id="rq-size-hint"></span><div id="rq-size-out" class="ch-res" hidden></div></div>
       <div id="rq-hyp-field" style="display:none">
@@ -6582,9 +6582,13 @@ var SIZE_HINT={d:"Cohen's d: small .2, medium .5, large .8",dz:"Cohen's dz for t
 function planStatusLabel(s){s=String(s||'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
 function rqSizeRender(){
   var f=document.getElementById('rq-size-field');if(!f)return;var m=document.getElementById('rq-test').value,e=SIZE_EFFECT[m];
-  f.hidden=!e;document.getElementById('rq-size-out').hidden=true;if(!e)return;
+  // Each plan and each method starts with an empty effect: a value left from
+  // another plan would be read on the wrong scale (d as f2, say).
+  f.hidden=!e;document.getElementById('rq-size-effect').value='';rqSizeStale();if(!e)return;
   document.getElementById('rq-size-effect').placeholder='Expected '+(e==='f2'?'f\u00b2':e);document.getElementById('rq-size-hint').textContent=SIZE_HINT[e]+'. Enter the effect you expect from a pilot or prior studies.';
 }
+// A result belongs to the values it was calculated from, so it goes once one changes.
+function rqSizeStale(){var o=document.getElementById('rq-size-out');if(o){o.hidden=true;o.textContent='';}}
 function rqSizeAsk(){
   var m=document.getElementById('rq-test').value,out=document.getElementById('rq-size-out');out.hidden=false;
   if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST){out.textContent='Open the study in SurveyStudio to calculate this: it runs in R.';return;}
@@ -6594,7 +6598,8 @@ function rqSizeAsk(){
     alpha:parseFloat(gv('rq-alpha'))||0.05,groups:grp||2,predictors:pred||1},location.origin);
 }
 function rqSizeShow(r){
-  var out=document.getElementById('rq-size-out');if(!out)return;out.hidden=false;
+  // A result that comes back after the values changed answers an old question.
+  var out=document.getElementById('rq-size-out');if(!out||out.hidden)return;
   out.innerHTML='<div>'+esc(r.message||'')+'</div>'+(r.n?'<div><button type="button" class="btn sf-secondary" onclick="rqSizeUse('+Number(r.n_rank_any||r.n)+')">Use as planned sample size</button></div>':'');
 }
 // The study's planned sample size keeps the largest any research question needs.
