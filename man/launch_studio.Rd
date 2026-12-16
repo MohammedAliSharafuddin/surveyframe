@@ -40,7 +40,8 @@ CSV path.}
 you supply, or a screen name, given here with its sidebar label:
 \code{"open"} (Open Questionnaire), \code{"design"} (Design), \code{"preview"} (Design
 with its canvas in Try it, the whole survey working),
-\code{"host"} (Host), \code{"collect"} (Collect), \code{"responses"} (Responses), \code{"quality"} (Quality),
+\code{"host"} (Host), \code{"collect"} (Collect), \code{"responses"} (Responses), \code{"codebook"}
+(Codebook), \code{"quality"} (Quality), \code{"missing"} (Missing data),
 \code{"dashboard"} (Explore), \code{"reliability"} (Reliability and validity), \code{"analysis"}
 (Analyse), \code{"export"} (Report), \code{"references"} (References) or
 \code{"amendments"} (Amendments). \code{"data"} is accepted for \code{"responses"}.}

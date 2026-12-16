@@ -1456,6 +1456,32 @@ studio_copy_button <- function(label, input = NULL, href = NULL) {
               title = label, `aria-label` = label, "Copy")
 }
 
+# A table whose cells print as they are, under the headings given, as the
+# report prints the codebook. A column of numbers sits to the right. It is
+# no result table, so on a phone one of 5 columns or fewer reads as cards
+# and a wider one scrolls sideways.
+studio_plain_table <- function(df, headings, label) {
+  if (!is.data.frame(df) || nrow(df) == 0) return(NULL)
+  num <- vapply(df, is.numeric, logical(1))
+  cell <- function(x) if (is.na(x)) "" else as.character(x)
+  studio_scroll(tags$table(class = "sf-table sf-table-wide",
+    tags$thead(tags$tr(lapply(seq_along(df), function(j)
+      tags$th(class = if (num[j]) "num", headings[j])))),
+    tags$tbody(lapply(seq_len(nrow(df)), function(r) tags$tr(lapply(seq_along(df), function(j)
+      tags$td(class = if (num[j]) "num", cell(df[[j]][r]))))))), label)
+}
+
+# Little's MCAR test as a sentence, from sframe_mcar_test(): the statistic
+# and its reading, or why it was not run.
+studio_mcar_sentence <- function(mcar) {
+  if (!isTRUE(mcar$available)) {
+    return(mcar$warning %||% "Little's MCAR test was not run.")
+  }
+  sprintf("Little's MCAR test gave \u03c7\u00b2(%s) = %.2f, p %s. %s",
+          format(round(as.numeric(mcar$df))), as.numeric(mcar$statistic),
+          sframe_p_string(as.numeric(mcar$p_value)), mcar$interpretation %||% "")
+}
+
 studio_table_block <- function(table, caption = NULL, note = NULL) {
   has <- function(x) length(x) && !is.na(x[1]) && nzchar(x[1])
   tags$div(class = "sf-table-block",
@@ -1613,7 +1639,9 @@ STUDIO_ICON_PATHS <- c(
   host = "M4 4h16v16H4zM4 9h16M4 14h16M10 9v11",
   collect = "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5",
   responses = "M3 5h18v14H3zM3 10h18M9 5v14",
+  codebook = "M5 4h14v16H5zM9 4v16M12 9h4M12 13h4",
   quality = "M12 3l8 3v6c0 5-4 8-8 9c-4-1-8-4-8-9V6zM8 12l3 3l5-6",
+  missing = "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM14 14l5 5M19 14l-5 5",
   dashboard = "M5 20V11M12 20V4M19 20v-7",
   reliability = "M12 3a9 9 0 1 0 0.01 0zM12 8a4 4 0 1 0 0.01 0z",
   analysis = "M3 20h18M4 16l5-5l4 3l6-8",
@@ -2316,8 +2344,10 @@ ui <- fluidPage(
         studio_nav_entry("host", "Host"),
         studio_nav_entry("collect", "Collect"),
         studio_nav_entry("responses", "Responses"),
+        studio_nav_entry("codebook", "Codebook"),
         studio_nav_heading("Analyse"),
         studio_nav_entry("quality", "Quality"),
+        studio_nav_entry("missing", "Missing data"),
         studio_nav_entry("dashboard", "Explore"),
         studio_nav_entry("reliability", "Reliability and validity"),
         studio_nav_entry("analysis", "Analyse"),
@@ -2448,7 +2478,7 @@ ui <- fluidPage(
         // sub-tabs under the head row and the stage name in the head row.
         var studioStages = {
           design: ['open', 'design'], plan: ['plan'], host: ['host'], collect: ['collect'],
-          responses: ['responses', 'quality', 'dashboard', 'reliability', 'analysis'],
+          responses: ['responses', 'codebook', 'quality', 'missing', 'dashboard', 'reliability', 'analysis'],
           export: ['export', 'references', 'amendments']
         };
         function studioStageOf(key) {
@@ -3477,6 +3507,13 @@ ui <- fluidPage(
         uiOutput("responses_amend_card")
       ),
 
+      # The codebook the report prints: the items, the scales and the plan.
+      tags$div(id = "screen-codebook", class = screen_class("codebook"),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Codebook")),
+        uiOutput("codebook_gate"),
+        uiOutput("codebook_output")
+      ),
+
       tags$div(id = "screen-quality", class = screen_class("quality"),
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Quality"),
           studio_next_primary("reliability", "Check reliability")),
@@ -3488,6 +3525,16 @@ ui <- fluidPage(
         uiOutput("quality_output"),
         uiOutput("studio_missing_chart_box"),
         uiOutput("quality_amend_card")
+      ),
+
+      # The report's Missing Data section on a screen of its own: each item's
+      # missingness, the respondents by how many items they left, the
+      # patterns, the listwise n and Little's MCAR test.
+      tags$div(id = "screen-missing", class = screen_class("missing"),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Missing data"),
+          studio_next_primary("reliability", "Check reliability")),
+        uiOutput("missing_gate"),
+        uiOutput("missing_output")
       ),
 
       tags$div(id = "screen-reliability", class = screen_class("reliability"),
@@ -5438,6 +5485,94 @@ server <- function(input, output, session) {
     input$apply_exclusions
     studio_excl(tryCatch(sframe_screen_data(rv$responses, rv$instrument),
                          error = function(e) rv$responses))
+  })
+
+  # Missing data: the report's Missing Data section, on the respondents
+  # Analyse and Report use.
+  output$missing_gate <- renderUI({
+    if (is.null(rv$instrument)) {
+      no_instrument_next("see the missing data")
+    } else if (is.null(rv$responses)) {
+      no_responses_next("see the missing data")
+    }
+  })
+
+  output$missing_output <- renderUI({
+    req(rv$instrument, rv$responses)
+    data <- screened_responses()
+    mr <- tryCatch(sframe_missing_data_results(data, rv$instrument), error = function(e) e)
+    if (inherits(mr, "error")) {
+      return(tags$div(class = "card", tags$div(class = "card-title", "Missing data"),
+        tags$p(paste("Missing-data diagnostics could not be computed:", conditionMessage(mr)))))
+    }
+    rs <- sframe_respondent_missing_summary(mr)
+    patterns <- mr$patterns[, intersect(c("description", "n", "percent"), names(mr$patterns)),
+                            drop = FALSE]
+    n_all <- nrow(rv$responses)
+    n_used <- nrow(data)
+    rules <- mr$scale_missing_rules
+    tagList(
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Missing data"),
+        if (n_used < n_all) tags$p(class = "hint", sprintf(
+          "Uses the %s the plan keeps, as Analyse and Report do. The plan excludes %s.",
+          sframe_count_noun(n_used, "respondent"), sframe_count_noun(n_all - n_used, "respondent"))),
+        tags$p(rs$sentence),
+        tags$p(id = "missing-mcar", HTML(sframe_apa_html(studio_mcar_sentence(mr$mcar)))),
+        tags$p(class = "hint",
+          "In R, sframe_missing_data_results() gives the numbers on this screen.")),
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Item-wise missingness"),
+        studio_result_table_tag(sframe_report_labels(mr$item_missing, rv$instrument),
+                                "Item-wise missingness")),
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Respondents by the number of items they left unanswered"),
+        studio_result_table_tag(rs$table,
+                                "Respondents by the number of items they left unanswered")),
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Missing-data patterns"),
+        studio_result_table_tag(patterns, "Missing-data patterns")),
+      if (is.data.frame(rules) && nrow(rules) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Scale missing rules"),
+        studio_result_table_tag(sframe_report_labels(rules, rv$instrument), "Scale missing rules"))
+    )
+  })
+
+  # Codebook: the tables the report's Codebook section prints. It needs the
+  # questionnaire alone.
+  output$codebook_gate <- renderUI({
+    if (is.null(rv$instrument)) no_instrument_next("see its codebook")
+  })
+
+  output$codebook_output <- renderUI({
+    req(rv$instrument)
+    cb <- tryCatch(sframe_codebook(rv$instrument), error = function(e) e)
+    if (inherits(cb, "error")) {
+      return(tags$div(class = "card", tags$div(class = "card-title", "Codebook"),
+        tags$p(paste("The codebook could not be built:", conditionMessage(cb)))))
+    }
+    plan <- cb$plan_table
+    models <- cb$models_table
+    tagList(
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Survey items"),
+        studio_plain_table(sframe_codebook_items_display(cb),
+          c("ID", "Label", "Type", "Response options", "Scale", "Reverse", "Required", "Help text"),
+          "Survey items"),
+        tags$p(class = "hint", "In R, sframe_codebook() gives the tables on this screen.")),
+      if (nrow(cb$scales_table) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Scale definitions"),
+        studio_plain_table(cb$scales_table, c("ID", "Label", "Method", "Items (n)", "Item IDs"),
+                           "Scale definitions")),
+      if (is.data.frame(plan) && nrow(plan) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Pre-declared analysis plan"),
+        studio_plain_table(plan, c("ID", "Research question", "Method", "Variables", "Decision rule"),
+                           "Pre-declared analysis plan")),
+      if (is.data.frame(models) && nrow(models) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Measurement and structural models"),
+        studio_plain_table(models, c("ID", "Label", "Type", "Engine", "Constructs", "Paths"),
+                           "Measurement and structural models"))
+    )
   })
 
   reliability_result <- reactive({

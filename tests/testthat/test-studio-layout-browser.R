@@ -417,8 +417,8 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
     " i[0].getBoundingClientRect().bottom - 0.5")))
   # The screen tabs of a stage scroll with no scroll bar over the active tab.
   expect_identical(s$js("getComputedStyle(document.getElementById('studio_subtabs')).scrollbarWidth"), "none")
-  screens <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
-               "analysis", "export", "amendments")
+  screens <- c("host", "collect", "responses", "codebook", "quality", "missing", "dashboard",
+               "reliability", "analysis", "export", "amendments")
   # A long questionnaire title, as a study's own title can be.
   s$js("$('.studio-head-title .shiny-text-output').text('Using AI tools for study at a university in 2026'); true")
   for (tab in screens) {

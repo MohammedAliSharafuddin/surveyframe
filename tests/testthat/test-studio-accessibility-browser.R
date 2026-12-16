@@ -97,9 +97,9 @@ uf_buttons_js <- "(function(screen){
   return JSON.stringify(out);
 })('%s')"
 
-test_that("with no instrument, the 10 empty screens offer Open Questionnaire filled and Design secondary", {
-  empty <- c("host", "collect", "responses", "quality", "dashboard", "reliability",
-             "analysis", "export", "references", "amendments")
+test_that("with no instrument, the 12 empty screens offer Open Questionnaire filled and Design secondary", {
+  empty <- c("host", "collect", "responses", "codebook", "quality", "missing", "dashboard",
+             "reliability", "analysis", "export", "references", "amendments")
   for (w in uf_widths) {
     b <- ui1_studio("none", width = w, height = 900)
     for (screen in empty) {

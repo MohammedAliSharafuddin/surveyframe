@@ -67,6 +67,16 @@ after these changes.
 
 ## SurveyStudio
 
+* SurveyStudio has a Missing data screen and a Codebook screen in the
+  Responses stage. Missing data shows each item's missingness, the
+  respondents by how many items they left unanswered, the missing-data
+  patterns, how many respondents listwise deletion keeps and Little's MCAR
+  test, or a note that the test needs the naniar package. It uses the
+  respondents Analyse and Report use. Codebook shows the items, the scales,
+  the plan and the models as the report's Codebook section prints them.
+  Quality had given 1 line on missingness, and the rest was only in R or
+  the report. `launch_studio(screen = "missing")` and
+  `launch_studio(screen = "codebook")` open them.
 * In the browser version of SurveyStudio, every download button now gives
   its file. The browser had cancelled each pressed download, so no file
   arrived. Studio now fetches the file itself and saves it from memory.
