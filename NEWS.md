@@ -484,6 +484,25 @@ after these changes.
   names the package and how to install it. In 0.4.3 it said only that "an
   optional package" was needed, and gave the same words when the items had
   nothing missing to test.
+* The plan's data quality question can state a preregistration's
+  exclusions in full. `straightline_scope = "survey"` flags a respondent who
+  gave the same answer to every rating question in the survey, and
+  `"both"` runs that check beside the check within each scale and grid.
+  `exclude_answers` names a question and the answers that exclude, such as
+  `list(student = "no")`, and a respondent who gave one is excluded whatever
+  else they answered. Both are options of the quality question and
+  arguments of `sframe_quality_results()`, and `validate_sframe()` checks
+  the question ids and codes. SurveyBuilder's Plan dialog sets the
+  straight-lining scope.
+* The plan and the registration answers state the quality question's
+  rules as the Quality screen runs them, with which exclude and which only
+  flag: the speed cut-off, missing answers, straight-lining, duplicate
+  submissions and the screening answers. In 0.4.3 they named the method
+  only.
+* Drop from scale says beside the flagged items, and in the amendment
+  dialog, that the items were flagged after the data were collected, so a
+  drop departs from the plan and is recorded as a design amendment with a
+  deviation report.
 
 ## Reports
 

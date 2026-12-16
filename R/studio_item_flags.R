@@ -69,6 +69,13 @@ sframe_studio_drop_targets <- function(instrument, flag) {
   scales
 }
 
+# A flag under a result comes after the data, so a drop departs from the
+# plan as written before them. Said beside the flags and in the dialog.
+sframe_studio_drop_note <- paste(
+  "These items were flagged after the data were collected, so dropping one",
+  "departs from the plan as written before the data. It is recorded as a",
+  "design amendment with a deviation report, and the amendment log keeps it.")
+
 # What the dialog needs to record a drop: the instrument after it, the
 # targets, the reason from the flag and the dialog's lead line. NULL when the
 # item is in no scale or model.
@@ -84,12 +91,13 @@ sframe_studio_drop_proposal <- function(instrument, flag) {
   reason <- sframe_studio_flag_reason(instrument, flag[1, , drop = FALSE])
   list(
     item = item, from = from, block = flag$block[1], after = after,
-    start_label = sprintf("Drop %s from %s, flagged in %s.", name, where, flag$block[1]),
+    start_label = sprintf("Drop %s from %s, flagged in %s. %s", name, where, flag$block[1],
+                          sframe_studio_drop_note),
     defaults = list(
       reason_code = "model_respecification",
       reason_text = reason,
       deviation_report = sprintf(
-        "%s (%s) dropped from %s after the item analysis flagged it. %s",
+        "%s (%s) dropped from %s after the responses were collected, because the item analysis flagged it. %s",
         name, item, where, reason))
   )
 }

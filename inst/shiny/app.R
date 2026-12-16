@@ -5710,6 +5710,7 @@ server <- function(input, output, session) {
     tags$div(class = "flag-list", `data-block` = block,
       if (nrow(flags)) tagList(
         tags$div(class = "flag-head", "Items past the usual cut-offs"),
+        tags$p(class = "hint", sframe_studio_drop_note),
         lapply(seq_len(nrow(flags)), function(k) tags$div(class = "flag-row",
           tags$span(sframe_studio_flag_reason(rv$instrument, flags[k, , drop = FALSE])),
           if (length(sframe_studio_drop_targets(rv$instrument, flags[k, ])))

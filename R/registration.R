@@ -29,7 +29,8 @@
 #' research questions, the measured variables from the items, the indices from the
 #' scales, the statistical models from the plan and the models, the
 #' inference criteria from each research question's significance level and decision
-#' rule, and exclusions from the attention checks. A question the file
+#' rule, and exclusions from the data quality question's rules and the
+#' attention checks. A question the file
 #' cannot answer reads "Not specified", with where to add it. The
 #' instrument's SHA-256 hash is at the top, and surveyframe and R are cited
 #' with a reference list at the end.
@@ -207,7 +208,13 @@ sframe_registration_concepts <- function(instrument) {
            if (!grepl("[.!?]$", rule) || !nzchar(rule)) "." else "")
   }))
   checks <- instrument$checks %||% list()
-  out$exclusion <- c(out$exclusion_rules[nzchar(out$exclusion_rules)], vapply(checks, function(ch) {
+  # The rules the data quality question applies, as the Quality screen runs
+  # them, after the rules written in words.
+  quality_rules <- unlist(lapply(plan, function(b) {
+    r <- sframe_quality_rule_words(b, instrument)
+    if (length(r)) paste(r, collapse = " ")
+  }))
+  out$exclusion <- c(out$exclusion_rules[nzchar(out$exclusion_rules)], quality_rules, vapply(checks, function(ch) {
     paste0("Attention check ", ch$id, " on ", ch$item_id, ": a respondent who fails it is ",
            if (identical(ch$fail_action, "exclude")) "excluded." else "flagged, and kept.")
   }, character(1)))

@@ -941,6 +941,22 @@ validate_sframe <- function(instrument, strict = TRUE) {
         )
       )
     }
+    # A data quality question's straight-lining scope and screening answers
+    # name a check and the questionnaire's own questions and codes.
+    if (identical(block_method[1], "quality") && is.list(block$options)) {
+      scope <- block$options[["straightline_scope"]]
+      if (!is.null(scope) && !(length(unlist(scope)) == 1 &&
+                               as.character(unlist(scope)) %in% sframe_straightline_scopes)) {
+        add("analysis_plan_blocks", paste0(
+          "Analysis plan '", block_id, "''s options$straightline_scope is ",
+          paste(format(unlist(scope)), collapse = ", "),
+          ". Use \"scale\", \"survey\" or \"both\"."))
+      }
+      for (p in sframe_exclude_answers_problems(block$options[["exclude_answers"]], instrument)) {
+        add("analysis_plan_variables", paste0(
+          "Analysis plan '", block_id, "''s options$exclude_answers: ", p))
+      }
+    }
     # Decision-family scale compatibility, checked at design time rather than
     # left to the runner. The 2 comparison scales are not interchangeable:
     # AHP and ANP read reciprocal relative importance on the Saaty ratio
