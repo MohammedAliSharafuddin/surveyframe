@@ -49,7 +49,10 @@ after these changes.
   file. The first Export pre-analysis plan or the first load of responses
   locks the questionnaire, and each later change goes through the
   amendment dialog as in 0.4.3. A file opened with an amendment log, or
-  opened together with responses, is locked from the start.
+  opened together with responses, is locked from the start. The first
+  plan export asks first, in a dialog that says the export fixes the
+  questionnaire, with Export and Not yet. Later exports go straight
+  through.
 * Download .sframe names the file after the questionnaire's title, as in
   `Visit study.sframe`, and replaces only the characters that file systems
   refuse. In 0.4.3 an unrecorded change made the download fail, and Chrome
