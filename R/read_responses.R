@@ -204,11 +204,18 @@ read_responses <- function(
         "."))
     }
     if (identical(sep, ";")) dec <- ","
-    data <- sframe_read_csv_records(x, sep)
+    # The encoding comes from the file's bytes, whatever the session's locale. In a
+    # session that is not UTF-8 (LC_ALL=C, or a Windows-1252 locale) an Arabic
+    # answer came back as bytes of unknown encoding, so it no longer matched
+    # its label in the instrument and was listed as a code the choice set does
+    # not declare. Bytes that are valid UTF-8 are read as UTF-8 in every
+    # session. Any other file, such as a Windows-1252 export, is read as before.
+    encoding <- if (sframe_file_is_utf8(x)) "UTF-8" else "unknown"
+    data <- sframe_read_csv_records(x, sep, encoding)
     # A byte order mark stays out of the first name. Re-encoding the file to
     # drop it would stop at the first byte that is not UTF-8, which cut a
     # Windows-1252 export short.
-    if (ncol(data)) names(data)[1] <- sub("^\ufeff", "", names(data)[1])
+    if (ncol(data)) names(data)[1] <- sframe_strip_bom(names(data)[1])
   } else if (is.data.frame(x)) {
     data <- sframe_as_data_frame(x)
   } else {
@@ -518,10 +525,13 @@ sframe_resolve_delim <- function(path, delim = NULL) {
   }
   header <- readLines(path, n = 1L, warn = FALSE, encoding = "UTF-8")
   if (length(header) == 0L) return(",")
-  header <- sub("^\ufeff", "", header)
-  header <- gsub("\"[^\"]*\"", "", header)
+  # Byte-wise, so a header that is not valid UTF-8 (a Windows-1252 export)
+  # is still searched for its separator without an error.
+  header <- sframe_strip_bom(header)
+  header <- gsub("\"[^\"]*\"", "", header, useBytes = TRUE)
   counts <- vapply(c(",", ";", "\t"),
-                   function(ch) lengths(regmatches(header, gregexpr(ch, header, fixed = TRUE))),
+                   function(ch) lengths(regmatches(header, gregexpr(ch, header, fixed = TRUE,
+                                                                    useBytes = TRUE))),
                    integer(1))
   if (max(counts) == 0L) return(",")
   names(counts)[which.max(counts)]
@@ -606,6 +616,18 @@ sframe_convert_declared_columns <- function(data, instrument, response_items,
   data
 }
 
+# A file whose last line has no line break, as the survey page's own
+# "Download my response (CSV)" file and many spreadsheet exports are, reads in
+# full. Base R's "incomplete final line" warning about it is dropped, and any
+# other warning passes through.
+sframe_quiet_final_line <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+
 # Reads a delimited response file as text, every record checked against the
 # header's width first. read.csv() took a file whose data rows had 1
 # field more than the header (a trailing separator, as spreadsheets write) and
@@ -614,7 +636,9 @@ sframe_convert_declared_columns <- function(data, instrument, response_items,
 # naming the first 3 lines and both counts. The 1 exception is a file where
 # every data row has exactly 1 extra field and it is empty in all of them:
 # that field is dropped with a message.
-sframe_read_csv_records <- function(x, sep) {
+# `encoding` marks the text read: "UTF-8" for a file whose bytes are UTF-8
+# (sframe_file_is_utf8()), "unknown" for any other.
+sframe_read_csv_records <- function(x, sep, encoding = "unknown") {
   widths <- utils::count.fields(x, sep = sep, quote = "\"", comment.char = "",
                                 blank.lines.skip = FALSE)
   header <- widths[1]
@@ -623,8 +647,10 @@ sframe_read_csv_records <- function(x, sep) {
   rows <- !is.na(widths) & widths > 0 & line > 1
   wrong <- rows & widths != header
   read_text <- function(...) {
-    utils::read.csv(x, sep = sep, stringsAsFactors = FALSE, check.names = FALSE,
-                    colClasses = "character", na.strings = character(0), ...)
+    sframe_quiet_final_line(
+      utils::read.csv(x, sep = sep, stringsAsFactors = FALSE, check.names = FALSE,
+                      colClasses = "character", na.strings = character(0),
+                      encoding = encoding, ...))
   }
   if (!any(wrong)) {
     if (!identical(header, 1L)) return(read_text())
@@ -639,11 +665,12 @@ sframe_read_csv_records <- function(x, sep) {
     return(data)
   }
   if (all(widths[rows] == header + 1L)) {
-    raw <- utils::read.table(x, sep = sep, quote = "\"", header = FALSE,
-                             comment.char = "", colClasses = "character",
-                             na.strings = character(0), fill = TRUE,
-                             col.names = paste0("V", seq_len(header + 1L)),
-                             strip.white = FALSE)
+    raw <- sframe_quiet_final_line(
+      utils::read.table(x, sep = sep, quote = "\"", header = FALSE,
+                        comment.char = "", colClasses = "character",
+                        na.strings = character(0), fill = TRUE,
+                        col.names = paste0("V", seq_len(header + 1L)),
+                        strip.white = FALSE, encoding = encoding))
     if (all(raw[-1, header + 1L] == "")) {
       data <- stats::setNames(raw[-1, seq_len(header), drop = FALSE],
                               as.character(unlist(raw[1, seq_len(header)])))
@@ -690,8 +717,8 @@ sframe_prepare_csv_file <- function(path) {
                          "It is read as UTF-8."), class = "sframe_message")
   }
   first <- if (is.null(lines)) readLines(path, n = 1L, warn = FALSE, encoding = "UTF-8") else lines[1]
-  first <- sub("^\ufeff", "", first %||% "")
-  hint <- regmatches(first, regexec("^\"?sep=(.)\"?,*\\s*$", first))[[1]]
+  first <- sframe_strip_bom(first %||% "")
+  hint <- regmatches(first, regexec("^\"?sep=(.)\"?,*\\s*$", first, useBytes = TRUE))[[1]]
   sep <- NULL
   if (length(hint) == 2L) {
     sep <- hint[2]
@@ -706,6 +733,33 @@ sframe_prepare_csv_file <- function(path) {
   copy <- tempfile(fileext = ".csv")
   writeLines(enc2utf8(lines), copy, useBytes = TRUE)
   list(path = copy, sep = sep)
+}
+
+# TRUE when every byte of the file at `path` is valid UTF-8, with or without
+# a byte order mark. A file of plain ASCII is UTF-8 too. A nul byte, or any
+# byte sequence UTF-8 does not allow (a Windows-1252 "caf\xe9"), gives FALSE.
+sframe_file_is_utf8 <- function(path) {
+  size <- file.info(path)$size
+  if (is.na(size) || size == 0) return(TRUE)
+  bytes <- readBin(path, "raw", n = size)
+  if (any(bytes == as.raw(0L))) return(FALSE)
+  validUTF8(rawToChar(bytes))
+}
+
+# A UTF-8 byte order mark taken off the front of each string, compared as
+# bytes so a string that is not valid UTF-8, or a session that is not UTF-8,
+# is handled without an error. The encoding mark of each string is kept.
+sframe_strip_bom <- function(x) {
+  if (!length(x)) return(x)
+  bom <- as.raw(c(0xef, 0xbb, 0xbf))
+  vapply(x, function(s) {
+    if (is.na(s)) return(s)
+    bytes <- charToRaw(s)
+    if (length(bytes) < 3L || !identical(bytes[1:3], bom)) return(s)
+    out <- rawToChar(bytes[-(1:3)])
+    Encoding(out) <- if (identical(Encoding(s), "UTF-8")) "UTF-8" else "unknown"
+    out
+  }, character(1), USE.NAMES = FALSE)
 }
 
 # TRUE when the first 2 rows of `data` are the header rows of a Qualtrics
