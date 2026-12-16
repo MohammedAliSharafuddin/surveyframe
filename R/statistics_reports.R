@@ -138,7 +138,9 @@ sframe_run_quality <- function(data, instrument, roles, options) {
                 "speed_ratio", "duplicate_window", "exclude")) {
     if (!is.null(options[[key]])) args[[key]] <- options[[key]]
   }
-  do.call(sframe_quality_results, args)
+  qr <- do.call(sframe_quality_results, args)
+  attr(qr, "sframe_plan_settings") <- NULL
+  qr
 }
 
 #' The quality screen the plan declares
@@ -148,7 +150,10 @@ sframe_run_quality <- function(data, instrument, roles, options) {
 #' and the flags that exclude. Without such a question it runs the defaults.
 #' The respondent id and timestamp columns are found by their standard names.
 #' SurveyStudio's Quality screen, the report and [run_analysis_plan()] read
-#' the same screen, so they agree on who is excluded.
+#' the same screen, so they agree on who is excluded. This is the function
+#' that gives the numbers on SurveyStudio's Quality screen.
+#' [sframe_quality_results()] called on its own ignores the plan and uses its
+#' defaults, which flag no one as too fast and exclude no one.
 #'
 #' @param data A data frame of responses.
 #' @param instrument An `sframe` instrument.

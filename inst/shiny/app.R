@@ -4901,7 +4901,11 @@ server <- function(input, output, session) {
           stat_box(sprintf("%d (%s)", n_flag, pct(qr$summary$flag_rate)), "Flagged")
         ),
         tags$p(class = "hint",
-          "A respondent is flagged if caught by any check below: a failed attention check, straight-lining a scale, completing too fast, missing more than the threshold, or a duplicate submission.")
+          "A respondent is flagged if caught by any check below: a failed attention check, straight-lining a scale, completing too fast, missing more than the threshold, or a duplicate submission."),
+        # sframe_quality_results() alone ignores the plan, so an R user who
+        # called it got other numbers from this screen.
+        tags$p(class = "hint", id = "quality-r-function",
+          "In R, sframe_plan_quality() gives the numbers on this screen. It applies the cut-offs and exclusions your plan declares. sframe_quality_results() on its own uses its defaults, which flag no one as too fast and exclude no one.")
       ),
 
       studio_exclusion_card(qr, rv$instrument, input$apply_exclusions),

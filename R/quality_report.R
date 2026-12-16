@@ -170,6 +170,16 @@ sframe_timing_report <- function(
 #' column and either an explicit `started_at` column or one of the recognised
 #' defaults: `started_at`, `start_time`, `started` or `.started_at`.
 #'
+#' This function uses its own arguments and ignores the instrument's analysis
+#' plan. SurveyStudio's Quality screen runs [sframe_plan_quality()], which
+#' passes the settings of the plan's data quality question to this function:
+#' its speed cut-off, missing threshold, duplicate window and the flags that
+#' exclude. Call [sframe_plan_quality()] to get the numbers SurveyStudio shows.
+#' Called with its defaults, this function flags no one as too fast and
+#' excludes no one, so on a plan that sets a speed cut-off and exclusions it
+#' flags fewer respondents and excludes none. The printed report says so when
+#' the plan declares settings this call did not apply.
+#'
 #' @param data A `tibble` or `data.frame` of responses, typically produced by
 #'   [read_responses()].
 #' @param instrument An `sframe` object created by [sframe_instrument()].
@@ -548,8 +558,25 @@ sframe_quality_results <- function(
     ),
     class = "sframe_quality_report"
   )
+  # The plan's quality question declares its own settings. Marked here so the
+  # printed report can point to sframe_plan_quality(), which applies them,
+  # and cleared there.
+  if (sframe_plan_declares_quality(instrument)) {
+    attr(report, "sframe_plan_settings") <- "not_applied"
+  }
 
   report
+}
+
+# Whether the plan has a data quality question that sets any of the screen's
+# cut-offs or exclusions.
+sframe_plan_declares_quality <- function(instrument) {
+  keys <- c("time_min", "missing_threshold", "straightline_min_items",
+            "speed_ratio", "duplicate_window", "exclude")
+  any(vapply(instrument$analysis_plan %||% list(), function(b) {
+    identical(tryCatch(sframe_analysis_method(b), error = function(e) ""), "quality") &&
+      any(keys %in% names(b$options %||% list()))
+  }, logical(1)))
 }
 
 #' @exportS3Method print sframe_quality_report
@@ -646,6 +673,13 @@ print.sframe_quality_report <- function(x, ...) {
     for (k in seq_len(nrow(ex))) {
       cat(sprintf("  %-12s %s\n", ex$respondent[k], ex$reasons[k]))
     }
+  }
+  if (identical(attr(x, "sframe_plan_settings"), "not_applied")) {
+    cat(paste0("\n", paste(strwrap(paste(
+      "The analysis plan sets its own quality cut-offs and exclusions, which",
+      "this report does not apply. sframe_plan_quality() applies them and",
+      "gives the numbers SurveyStudio's Quality screen shows."), width = 76),
+      collapse = "\n"), "\n"))
   }
   invisible(x)
 }
