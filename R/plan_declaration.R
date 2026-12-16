@@ -144,11 +144,12 @@ sframe_result_decision <- function(result) {
 }
 
 # The p threshold a written rule sets, as list(value, op), or NULL. Reads
-# "p < .05", "p <= 0.01", "p ≤ .01", "p-value < .05" and "p < alpha",
+# "p < .05", "p <= 0.01", "p <= .01" written with the less-or-equal sign,
+# "p-value < .05" and "p < alpha",
 # where alpha is the block's own options$alpha, else .05.
 sframe_rule_threshold <- function(rule, options = list()) {
-  rule <- gsub("≤", "<=", rule, fixed = TRUE)
-  rule <- gsub("α", "alpha", rule, fixed = TRUE)
+  rule <- gsub("\u2264", "<=", rule, fixed = TRUE)
+  rule <- gsub("\u03b1", "alpha", rule, fixed = TRUE)
   m <- regmatches(rule, regexec(
     "(?i)(?<![A-Za-z])p(?:[ -]?values?)?\\s*(<=|<)\\s*(0?\\.[0-9]+|alpha)(?![0-9])",
     rule, perl = TRUE))[[1]]
@@ -204,8 +205,8 @@ sframe_result_decision_p <- function(result) {
 
 # A term's label in quotes, each side of an interaction quoted on its own.
 sframe_decision_term_label <- function(terms) {
-  vapply(strsplit(terms, " × ", fixed = TRUE), function(parts) {
-    paste0("\"", parts, "\"", collapse = " × ")
+  vapply(strsplit(terms, " \u00d7 ", fixed = TRUE), function(parts) {
+    paste0("\"", parts, "\"", collapse = " \u00d7 ")
   }, character(1))
 }
 

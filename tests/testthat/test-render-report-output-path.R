@@ -8,7 +8,8 @@ test_that("a file name in output_file and a folder in output_path write the file
   d <- sframe_demo("two_group", preview = FALSE)
   dir <- tempfile("report-out-")
   dir.create(dir)
-  withr::local_options(surveyframe.use_quarto = FALSE)
+  old <- options(surveyframe.use_quarto = FALSE)
+  on.exit(options(old), add = TRUE)
   out <- suppressMessages(render_report(d$instrument, d$responses,
     output_file = "study.html", output_path = dir, open = FALSE))
   expect_true(file.exists(file.path(dir, "study.html")))
