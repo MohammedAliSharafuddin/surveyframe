@@ -1232,6 +1232,124 @@ studio_result_tables <- function(result, label) {
   )
 }
 
+# The method a result was planned with, in the words of the Plan cards. A
+# result that switched to its pre-declared alternative keeps the planned
+# result in `planned`.
+studio_planned_method_words <- function(result) {
+  planned <- result$planned %||% result
+  method <- result$assumption_switch$planned %||% result$test %||% result$method %||% ""
+  sframe_block_method_words(list(method = method,
+                                 options = list(var_equal = isTRUE(planned$var_equal))))
+}
+
+# The assumption checks a result ran, 1 row each: what was checked, where,
+# its statistic, p and verdict. The rows come from `result$assumptions`
+# (R/assumption_checks.R), with equal variances as the planned test treats
+# them: Welch's t test does not assume them, and a one-way ANOVA tests them
+# with Brown-Forsythe's test. NULL for a result without checks.
+studio_assumption_block <- function(result) {
+  chk <- result$assumptions
+  if (!is.list(chk) || !is.data.frame(chk$checks) || nrow(chk$checks) == 0) return(NULL)
+  planned <- result$planned %||% result
+  method <- result$assumption_switch$planned %||% result$test %||% ""
+  checks <- chk$checks
+  names_shown <- c(normality = "Normality (Shapiro-Wilk)", n30 = "n of 30 or more",
+                   outliers = "No outliers", expected = "Expected counts of 5 or more",
+                   epv = "10 events per predictor")
+  # Normality kept with Shapiro-Wilk's p under .05 is never called met.
+  mild <- checks$check == "normality" & checks$where %in% (chk$mild %||% character(0))
+  verdict <- ifelse(is.na(checks$met), "Not tested",
+             ifelse(mild, "Mild departure", ifelse(checks$met, "Met", "Not met")))
+  rows <- data.frame(
+    check = unname(ifelse(checks$check %in% names(names_shown), names_shown[checks$check], checks$check)),
+    where = checks$where,
+    statistic = ifelse(is.na(checks$statistic), "", checks$statistic),
+    p = ifelse(is.na(checks$p), "", sub("^= ", "", checks$p)),
+    verdict = verdict, stringsAsFactors = FALSE)
+  if (identical(method, "t_test_ind")) {
+    rows <- rbind(rows, data.frame(check = "Equal variances", where = "the groups", statistic = "",
+      p = "", verdict = if (isTRUE(planned$var_equal)) "Assumed, as the plan declares"
+                        else "Not needed for Welch's t test", stringsAsFactors = FALSE))
+  }
+  bf <- planned$brown_forsythe
+  if (identical(method, "anova_one") && is.list(bf) && length(bf$p) && !is.na(bf$p)) {
+    rows <- rbind(rows, data.frame(check = "Equal variances (Brown-Forsythe)", where = "the groups",
+      statistic = sprintf("F(%d, %d) = %.2f", as.integer(bf$df1), as.integer(bf$df2), bf$F),
+      p = sub("^= ", "", sframe_p_string(bf$p)),
+      verdict = if (bf$p < 0.05) "Not met" else "Met", stringsAsFactors = FALSE))
+  }
+  body <- lapply(seq_len(nrow(rows)), function(k) tags$tr(
+    tags$td(rows$check[k]), tags$td(rows$where[k]),
+    tags$td(HTML(sframe_apa_html(rows$statistic[k]))),
+    tags$td(class = "num", rows$p[k]), tags$td(rows$verdict[k])))
+  alt <- result$options[["if_assumptions_fail"]]
+  tags$div(class = "sf-checks",
+    tags$div(class = "sf-checks-title", "Assumption checks"),
+    studio_scroll(tags$table(class = "sf-table sf-result-table",
+      tags$thead(tags$tr(tags$th("Check"), tags$th("Checked in"), tags$th("Statistic"),
+                         tags$th(class = "num", tags$em("p")), tags$th("Verdict"))),
+      tags$tbody(body)), "Assumption checks"),
+    if (is.null(result$assumption_switch) && is.character(alt) && length(alt) == 1 && nzchar(alt))
+      tags$p(class = "hint", sprintf(
+        "The pre-declared alternative, %s, was not needed because the checks are met.",
+        sframe_method_label(alt))))
+}
+
+# A result that switched to its pre-declared alternative: why, then the
+# reported and the planned results side by side. NULL without a switch.
+studio_switch_block <- function(result) {
+  sw <- result$assumption_switch
+  if (!is.list(sw) || is.null(sw$reported)) return(NULL)
+  planned_words <- studio_planned_method_words(result)
+  side <- function(label, apa) tags$div(class = "sf-switch-side",
+    tags$div(class = "sf-switch-label", label),
+    tags$p(if (nzchar(apa %||% "")) HTML(sframe_apa_html(apa)) else "No result."))
+  tags$div(class = "sf-switch",
+    tags$div(class = "sf-checks-title", "Pre-declared fallback"),
+    tags$p(sprintf("The plan's test was %s. Its pre-declared alternative, %s, is reported in its place because %s.",
+                   planned_words, sframe_method_label(sw$reported),
+                   sw$reason %||% "an assumption check failed")),
+    tags$div(class = "sf-switch-pair",
+      side(paste("Reported:", sframe_method_words(sw$reported)), result$apa),
+      side(paste("Planned:", planned_words), result$planned$apa)))
+}
+
+# A Run result card's badges, result, tables, syntax and assumption checks.
+# A result that switched to its pre-declared alternative shows the reported
+# and the planned results side by side in place of the single result line.
+studio_run_result_body <- function(i, result) {
+  switched <- studio_switch_block(result)
+  tagList(
+    tags$div(
+      tags$span(class = "vbadge", sframe_method_words(result$test %||% result$method %||% "")),
+      if (!is.null(switched)) {
+        tags$span(class = "vbadge", paste("Fallback for", studio_planned_method_words(result)))
+      },
+      if (!is.null(result$effect_label)) {
+        tags$span(class = "vbadge", paste(result$effect_label, "effect"))
+      }
+    ),
+    if (!is.null(result$error)) {
+      tags$p(class = "hint", paste("Error:", result$error))
+    } else {
+      tagList(
+        # The APA line set as the HTML report sets it: italic symbols,
+        # d and r with their subscripts, where the card printed d_z.
+        switched %||%
+          tags$p(tags$strong("Result: "),
+                 if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
+                 else "See the matching section of the report."),
+        studio_result_tables(result,
+                             paste(studio_rq_heading(i, result$block_id), "result table")),
+        # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
+        # whole output is the generated syntax text.
+        if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
+        studio_assumption_block(result)
+      )
+    }
+  )
+}
+
 # A table with its caption above and its note below, the note opening with
 # an italic "Note." as both report engines print it.
 # A numbered step on the Collect screen. The number shows in a round badge,
@@ -2100,6 +2218,15 @@ ui <- fluidPage(
         padding: 2px 7px; margin: 2px 3px 2px 0; font-size: 11px;
         color: var(--sf-text-2); background: var(--sf-surface-2);
       }
+      .sf-checks, .sf-switch { margin-top: 12px; }
+      .sf-checks-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+      .sf-switch-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+      .sf-switch-side {
+        border: 1px solid var(--sf-border); border-radius: var(--sf-radius);
+        padding: 10px; background: var(--sf-surface-2);
+      }
+      .sf-switch-side p { margin: 0; }
+      .sf-switch-label { font-size: 12px; font-weight: 600; color: var(--sf-text-2); margin-bottom: 4px; }
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
@@ -5667,29 +5794,8 @@ server <- function(input, output, session) {
   })
   studio_run_result <- function(i, result) {
     tagList(
-      tags$div(
-        tags$span(class = "vbadge", sframe_method_words(result$test %||% result$method %||% "")),
-        if (!is.null(result$effect_label)) {
-          tags$span(class = "vbadge", paste(result$effect_label, "effect"))
-        }
-      ),
-      if (!is.null(result$error)) {
-        tags$p(class = "hint", paste("Error:", result$error))
-      } else {
-        tagList(
-          # The APA line set as the HTML report sets it: italic symbols,
-          # d and r with their subscripts, where the card printed d_z.
-          tags$p(tags$strong("Result: "),
-                 if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
-                 else "See the matching section of the report."),
-          studio_result_tables(result,
-                               paste(studio_rq_heading(i, result$block_id), "result table")),
-          # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
-          # whole output is the generated syntax text.
-          if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
-          studio_flag_section(result)
-        )
-      },
+      studio_run_result_body(i, result),
+      if (is.null(result$error)) studio_flag_section(result),
       # The chart sits inside its result card, under the result, matching
       # the report's table-plus-plot pairing. Regression adds its four
       # diagnostic panels beneath the main chart.

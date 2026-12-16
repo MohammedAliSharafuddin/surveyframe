@@ -251,6 +251,13 @@ after these changes.
   it. On a phone a result table keeps its rows and scrolls, with its note
   at the full width, where it had shrunk to a column about 90 px wide with
   the note 1 word to a line.
+* Each card under Run results in SurveyStudio now lists the assumption
+  checks the plan ran, with the check, where it was run, its statistic,
+  p and verdict, and how equal variances were handled. When a check fails
+  and the plan declares an alternative, the card gives the reason and
+  sets the reported and the planned results side by side. Before, a card
+  showed no checks, and a t test that switched to the Mann-Whitney test
+  carried a Mann-Whitney badge with no reason and no t test result.
 * In the browser build of SurveyStudio, choosing PDF on the Finished report
   now shows 1 message that PDF is not available in the browser, with a
   button for the HTML report, and Export report writes HTML. Before, the
