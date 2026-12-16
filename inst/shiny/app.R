@@ -1811,7 +1811,15 @@ ui <- fluidPage(
         .screen.active { padding: 12px; }
         #screen-design .screen-title, #design_status, #design_share, #screen-design .design-plan-cue { display: none; }
         #screen-design .screen-head { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
-        #screen-design .design-save-state { display: none !important; }
+        /* The save state shows as a dot and 1 word, so a save gives a sign
+           on a phone too. The full text stays for screen readers. */
+        #screen-design .design-save-state { display: inline-flex; align-items: center; gap: 5px; flex: none;
+          min-width: 60px; font-size: 0; white-space: nowrap; color: var(--sf-text-2); }
+        #screen-design .design-save-state::before { content: ''; flex: none; width: 8px; height: 8px;
+          border-radius: 50%; background: var(--sf-success-ink); }
+        #design_unsaved.design-save-state::before { background: var(--sf-warning-ink); }
+        #screen-design .design-save-state::after { content: attr(data-short); content: attr(data-short) / '';
+          font-size: 12px; }
         #screen-design .design-actions { margin-left: auto; }
         #screen-design .design-actions { flex-wrap: nowrap; gap: 4px; }
         #design_sframe_dl .dl-long, #design_sframe_dl .dl-short { display: none; }
@@ -2892,9 +2900,12 @@ ui <- fluidPage(
           uiOutput("design_status", inline = TRUE),
           # The builder reports its save state, undo and redo,
           # and this row holds them, with Save to Studio at the far right.
-          tags$span(id = "design_saved", class = "hint design-save-state", "Saved"),
-          tags$span(id = "design_unsaved", class = "hint design-save-state", style = "display: none;",
-                 "Unsaved changes"),
+          # data-short is the word a phone shows beside a dot, in place of
+          # the full text, which screen readers still read.
+          tags$span(id = "design_saved", class = "hint design-save-state", `data-short` = "Saved",
+                    "Saved"),
+          tags$span(id = "design_unsaved", class = "hint design-save-state", `data-short` = "Unsaved",
+                    style = "display: none;", "Unsaved changes"),
           tags$div(class = "design-actions",
             # Preview is Design's Try it now,
             # so the step to Collect it offered sits here, before undo, and
