@@ -2,12 +2,13 @@
   <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/wordmark.svg" width="520" alt="surveyframe: From research design to reporting" />
 </p>
 
-<h1 align="center">surveyframe: plan, run and report survey research in R</h1>
+<h1 align="center">Your analysis starts before the data arrive</h1>
 
 <p align="center">
-An R package for questionnaire design, a pre-declared analysis plan, statistical tests chosen before the data, and APA 7 reports.<br/>
-Design, collect and analyse in SurveyStudio, where you point and click through every step, or script every step in R.<br/>
-Both routes write the same study to the same verifiable file.
+<strong>One study. One connected plan.</strong><br/>
+surveyframe is an R package for questionnaire design, a pre-declared analysis plan, statistical tests chosen before the data, and APA 7 reports.<br/>
+Your supervisor can review what was planned, see what changed and reproduce how the results were produced, all from the study's files.<br/>
+Design, collect and analyse in SurveyStudio, where you point and click through every step, or script every step in R.
 </p>
 
 <p align="center">
@@ -28,8 +29,19 @@ Both routes write the same study to the same verifiable file.
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/studio.png" width="900" alt="SurveyStudio's Design screen with a question open: the question list on the left, the live survey preview in the centre at phone width and the question settings on the right" />
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/workflow.png" width="900" alt="Two workflows compared. A disconnected workflow copies, renames and rebuilds work across a document, a form, a spreadsheet, statistics software, sources and a report. The connected surveyframe workflow runs build, plan, seal, run and report around one .sframe file that keeps the sources with it." />
 </p>
+
+<table>
+<tr>
+<td width="72%"><img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/studio.png" alt="SurveyStudio's Design screen on a laptop with a rating question open: the question list on the left, the survey as respondents see it in the centre and the question's settings on the right" /></td>
+<td width="28%"><img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/studio-phone.png" alt="The same Design screen on a phone: undo, redo, download and Save to Studio above the question list, and the stages in a bar at the bottom" /></td>
+</tr>
+<tr>
+<td>SurveyStudio on a laptop, with a question open.</td>
+<td>The same study on a phone.</td>
+</tr>
+</table>
 
 ## What you get
 
@@ -117,6 +129,12 @@ Every test has its own page with the plan in SurveyStudio and in R, the sample s
 <td>The plan document, with the file's hash, is ready to upload to OSF before data collection.</td>
 </tr>
 </table>
+
+Report, Reproduce and register writes the answers each registry asks for, from the same file: the OSF Preregistration, AsPredicted or a generic form. Each question carries the registry's number, the questionnaire, the indices and the tests are set as tables, and the questions the registry answers from its own lists are gathered in one box.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/registration-answers.png" width="700" alt="The first page of the OSF Preregistration answers: a cover table with the study, the author with ORCID and CRediT roles, the questionnaire version, its SHA-256 hash, the registry and the date, then a box listing the questions to choose on the OSF form" />
+</p>
 
 ## Is it the right tool?
 
