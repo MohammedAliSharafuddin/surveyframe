@@ -4490,7 +4490,7 @@ var RQ_SAMPLES=[
 ];
 var DR_SAMPLES=[
   'If p < .05, conclude the groups differ and report the effect size with its direction.',
-  'A positive correlation with p < .05 supports the association; report r and its magnitude.',
+  'A positive correlation with p < .05 supports the association. Report r and its magnitude.',
   'If the coefficient is significant, service quality is retained as a predictor in the model.',
   'Report the three most frequent categories and their percentages.',
   'CFI at or above .95 and RMSEA at or below .06 support the hypothesised structure.'
@@ -6581,7 +6581,7 @@ function planStatusLabel(s){s=String(s||'').replace(/[_-]+/g,' ').replace(/\s+/g
 function rqSizeRender(){
   var f=document.getElementById('rq-size-field');if(!f)return;var m=document.getElementById('rq-test').value,e=SIZE_EFFECT[m];
   f.hidden=!e;document.getElementById('rq-size-out').hidden=true;if(!e)return;
-  document.getElementById('rq-size-effect').placeholder='Expected '+(e==='f2'?'f²':e);document.getElementById('rq-size-hint').textContent=SIZE_HINT[e]+'. Enter the effect you expect from a pilot or prior studies.';
+  document.getElementById('rq-size-effect').placeholder='Expected '+(e==='f2'?'f\u00b2':e);document.getElementById('rq-size-hint').textContent=SIZE_HINT[e]+'. Enter the effect you expect from a pilot or prior studies.';
 }
 function rqSizeAsk(){
   var m=document.getElementById('rq-test').value,out=document.getElementById('rq-size-out');out.hidden=false;
@@ -6667,7 +6667,7 @@ function validatePlanRoles(){
     correlation_kendall:'Spearman or Kendall is safer for ordinal or Likert variables.',
     regression_linear:'Regression requires one dependent variable and at least one predictor.',
     reliability_alpha:'Reliability requires at least two items in a scale.',
-    cfa_lavaan_syntax:'CFA requires at least one construct with two or more indicators; fewer than three indicators should be justified.',
+    cfa_lavaan_syntax:'CFA requires at least one construct with two or more indicators. Justify any construct with fewer than three.',
     seminr_syntax:'PLS-SEM requires at least one construct and one structural path.'
   }[method]||'Review compatibility before saving.';
   var complete=(reg.roles||[]).every(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);return n>=role.min;})&&dupVars.length===0;

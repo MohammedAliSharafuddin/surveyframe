@@ -31,7 +31,7 @@ test_that("answers come from the file, and a missing one says where to add it", 
   hyp <- a$answer[a$question == "2) Hypothesis"]
   expect_match(hyp, "RQ 3: Do first-time and returning attendees differ in age?", fixed = TRUE)
   expect_match(hyp, "Null hypothesis (H0):", fixed = TRUE)
-  expect_match(a$answer[a$question == "5) Analyses"], "outcome: age (How old are you?)", fixed = TRUE)
+  expect_match(a$answer[a$question == "5) Analyses"], "Outcome: age (How old are you?)", fixed = TRUE)
   expect_identical(a$answer[a$question == "4) Conditions"], "Not specified.")
   expect_match(a$answer[a$question == "8) Other"], surveyframe:::sframe_hash_value(ins), fixed = TRUE)
   expect_false(any(grepl("list(", a$answer, fixed = TRUE)))

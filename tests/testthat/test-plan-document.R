@@ -229,7 +229,7 @@ test_that("a skip rule on a list of answers prints their labels", {
 
 test_that("a model prints its label, constructs and paths", {
   md <- gsub("\\", "", plan_md("sem_pls"), fixed = TRUE)
-  expect_match(md, "- Content quality to intention (covariance-based SEM). Constructs: content_quality: cq_1, cq_2, cq_3",
+  expect_match(md, "- Content quality to intention (covariance-based SEM). Constructs: content_quality (cq_1, cq_2 and cq_3), satisfaction",
                fixed = TRUE)
   expect_match(md, "Paths: content_quality -> satisfaction", fixed = TRUE)
   expect_false(grepl("- m1 (cb sem)", md, fixed = TRUE))

@@ -1116,7 +1116,7 @@ studio_validate_plan_roles <- function(method, roles) {
     reliability_alpha = "Reliability requires at least two items in a scale.",
     efa_readiness = "EFA readiness usually requires at least three indicators.",
     efa_solution = "EFA solution usually requires at least three indicators.",
-    cfa_lavaan_syntax = "CFA requires a saved model or construct plan; constructs with fewer than three indicators should be justified.",
+    cfa_lavaan_syntax = "CFA requires a saved model or construct plan. Justify any construct with fewer than three indicators.",
     sem_lavaan_syntax = "CB-SEM requires a saved model with measurement and structural paths.",
     seminr_syntax = "PLS-SEM requires at least one construct and one structural path.",
     topsis = ,
