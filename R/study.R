@@ -335,8 +335,10 @@ sframe_study_problems <- function(instrument) {
 # The Quality screen applies only the rules a data quality question in the
 # plan declares, so rules in words alone exclude no one.
 sframe_exclusions_unplanned <- function(instrument) {
-  rule <- as.character(instrument$study$preregistration$exclusion_rules %||% "")[1]
-  if (is.na(rule) || !grepl("\\S", rule)) return(FALSE)
+  pr <- if (is.list(instrument$study)) instrument$study$preregistration
+  if (!is.list(pr)) return(FALSE)
+  rule <- pr$exclusion_rules
+  if (!is.character(rule) || length(rule) != 1 || is.na(rule) || !grepl("\\S", rule)) return(FALSE)
   !any(vapply(instrument$analysis_plan %||% list(), function(b) {
     identical(tryCatch(sframe_analysis_method(b), error = function(e) ""), "quality") ||
       identical(as.character(b$family %||% "")[1], "data_quality")
