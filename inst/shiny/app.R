@@ -5023,10 +5023,20 @@ server <- function(input, output, session) {
     }
   })
 
+  # The responses Analyse and Report use: the plan's exclusions applied
+  # while the Quality switch is on. Reliability and validity read these too,
+  # so alpha and omega match the Analyse screen.
+  screened_responses <- reactive({
+    req(rv$instrument, rv$responses)
+    input$apply_exclusions
+    studio_excl(tryCatch(sframe_screen_data(rv$responses, rv$instrument),
+                         error = function(e) rv$responses))
+  })
+
   reliability_result <- reactive({
     req(rv$instrument, rv$responses)
     tryCatch(
-      sframe_reliability_results(rv$responses, rv$instrument),
+      sframe_reliability_results(screened_responses(), rv$instrument),
       error = function(e) NULL
     )
   })
@@ -5124,12 +5134,17 @@ server <- function(input, output, session) {
       `Cronbach's alpha` = vapply(rr, function(sc) apa2(sc$alpha), character(1)),
       `McDonald's omega` = vapply(rr, function(sc) apa2(sc$omega_t), character(1)),
       check.names = FALSE, stringsAsFactors = FALSE)
+    n_all <- nrow(rv$responses)
+    n_used <- nrow(screened_responses())
     cards <- list(tags$div(class = "card",
       tags$div(class = "card-title", "Reliability"),
+      if (n_used < n_all) tags$p(class = "hint", sprintf(
+        "Uses the %s the plan keeps, as Analyse and Report do. The plan excludes %s.",
+        sframe_count_noun(n_used, "respondent"), sframe_count_noun(n_all - n_used, "respondent"))),
       studio_result_table_tag(rel_tbl, "Reliability of each scale")))
 
     # CR, AVE and HTMT beside alpha and omega, as the report prints them.
-    v <- tryCatch(sframe_scale_validity(rv$responses, rv$instrument), error = function(e) NULL)
+    v <- tryCatch(sframe_scale_validity(screened_responses(), rv$instrument), error = function(e) NULL)
     if (!is.null(v)) {
       # The note's citations resolve to text that is already escaped, so it
       # goes in as HTML; escaping it again printed "Fornell &amp; Larcker".

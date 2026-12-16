@@ -2,13 +2,17 @@
   <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/wordmark.svg" width="520" alt="surveyframe: From research design to reporting" />
 </p>
 
-<h1 align="center">surveyframe: plan, run and report survey research in R</h1>
+<h1 align="center">Your analysis starts before the data arrive</h1>
 
 <p align="center">
-An R package for questionnaire design, a pre-declared analysis plan, statistical tests chosen before the data, and APA 7 reports.<br/>
-Design, collect and analyse in SurveyStudio, where you point and click through every step, or script every step in R.<br/>
-Both routes write the same study to the same verifiable file.
+<strong>One study. One connected plan.</strong><br/>
+surveyframe is an R package for questionnaire design, a pre-declared analysis plan, statistical tests chosen before the data, and APA 7 reports.<br/>
+Your supervisor can review what was planned, see what changed and reproduce how the results were produced, all from the study's files.<br/>
+Design, collect and analyse in SurveyStudio, where you point and click through every step, or script every step in R.
 </p>
+
+<h3 align="center"><a href="https://studio.surveyframe.org/">Open SurveyStudio in your browser at studio.surveyframe.org</a></h3>
+<p align="center">No install and no account.</p>
 
 <p align="center">
   <a href="https://CRAN.R-project.org/package=surveyframe"><img src="https://www.r-pkg.org/badges/version/surveyframe" alt="CRAN version" /></a>
@@ -28,14 +32,25 @@ Both routes write the same study to the same verifiable file.
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/studio.png" width="900" alt="SurveyStudio's Design screen with a question open: the question list on the left, the live survey preview in the centre at phone width and the question settings on the right" />
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/workflow.png" width="900" alt="Two workflows compared. A disconnected workflow copies, renames and rebuilds work across a document, a form, a spreadsheet, statistics software, sources and a report. The connected surveyframe workflow runs build, plan, seal, run and report around one .sframe file that keeps the sources with it." />
 </p>
+
+<table>
+<tr>
+<td width="72%"><img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/studio.png" alt="SurveyStudio's Design screen on a laptop with a rating question open: the question list on the left, the survey as respondents see it in the centre and the question's settings on the right" /></td>
+<td width="28%"><img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/studio-phone.png" alt="The same Design screen on a phone: undo, redo, download and Save to Studio above the question list, and the stages in a bar at the bottom" /></td>
+</tr>
+<tr>
+<td>SurveyStudio on a laptop, with a question open.</td>
+<td>The same study on a phone.</td>
+</tr>
+</table>
 
 ## What you get
 
 You write your analysis plan with your questions. When the answers arrive, surveyframe runs that plan and writes the report.
 
-- SurveyStudio lets you build, preview and run a whole study by point and click. It opens from 1 line of R or the RStudio Addins menu.
+- SurveyStudio lets you build, preview and run a whole study by point and click. Open it in any browser at [studio.surveyframe.org](https://studio.surveyframe.org/), or from 1 line of R or the RStudio Addins menu.
 - Each research question is tied to its test and its variables at design time, so the plan is ready to preregister before the data arrive.
 - Reports follow APA 7, with tables, figures, effect sizes and references in HTML, Word, PDF or Quarto.
 - Psychometric tools run reliability, item analysis and EFA, and 1 model writes CFA, SEM and PLS-SEM syntax.
@@ -58,6 +73,10 @@ The analysis runs on your computer, and you choose where responses are collected
 [Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html) shows each stage by point and click, and [Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html) shows the same stages in code.
 
 ## Get started
+
+In your browser, open [studio.surveyframe.org](https://studio.surveyframe.org/). Nothing to install.
+
+In R:
 
 ```r
 install.packages("surveyframe")
@@ -90,19 +109,6 @@ Already have data from Google Forms, Qualtrics or REDCap? Describe the questions
 
 Start from what your research question asks: a difference, a relationship, a prediction or a measurement. Then follow the level of measurement of your answers (scale, ordinal or nominal) and the design. In SurveyStudio, **Help me choose** in the Plan dialog asks these questions and sets the test.
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/method-chooser-start.svg" width="880" alt="Flowchart that starts from what the research question asks and leads to 1 of 8 charts: a difference between groups or conditions, a relationship between variables, predicting an outcome, measuring a construct, descriptive statistics, weighting criteria, ranking alternatives or text analysis." />
-</p>
-
-<details>
-<summary>Show the chart for differences between groups or conditions</summary>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/method-chooser-difference.svg" width="880" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from several items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5." />
-</p>
-
-</details>
-
 Every test has its own page with the plan in SurveyStudio and in R, the sample size, the assumption check and an APA report: see [Which statistical test should I use?](https://surveyframe.org/articles/docs/methods/choose-a-method.html), with charts for relationships, predictions, measurement, descriptive statistics, decision analysis and text analysis.
 
 ## From plan to preregistration
@@ -117,6 +123,12 @@ Every test has its own page with the plan in SurveyStudio and in R, the sample s
 <td>The plan document, with the file's hash, is ready to upload to OSF before data collection.</td>
 </tr>
 </table>
+
+Report, Reproduce and register writes the answers each registry asks for, from the same file: the OSF Preregistration, AsPredicted or a generic form. Each question carries the registry's number, the questionnaire, the indices and the tests are set as tables, and the questions the registry answers from its own lists are gathered in one box.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/registration-answers.png" width="700" alt="The first page of the OSF Preregistration answers: a cover table with the study, the author with ORCID and CRediT roles, the questionnaire version, its SHA-256 hash, the registry and the date, then a box listing the questions to choose on the OSF form" />
+</p>
 
 ## Is it the right tool?
 

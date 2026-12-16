@@ -2276,12 +2276,12 @@ function renderNumeric(item){
 function renderText(item){
   var saved=responses[item.id]||'';
   return'<input type="text" class="inp-std" id="inp_'+esc(item.id)+'" value="'+esc(saved)+'"'+ariaFor(item)
-    +' maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
+    +' dir="auto" maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
     +' oninput="setResp(\''+esc(item.id)+'\',this.value)">';
 }
 function renderTextarea(item){
   var saved=responses[item.id]||'';
-  return'<textarea class="inp-std" id="inp_'+esc(item.id)+'"'+ariaFor(item)+' maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
+  return'<textarea class="inp-std" id="inp_'+esc(item.id)+'"'+ariaFor(item)+' dir="auto" maxlength="'+TEXT_MAX+'" placeholder="'+esc(item.placeholder||'')+'"'
     +' oninput="setResp(\''+esc(item.id)+'\',this.value)">'+esc(saved)+'</textarea>';
 }
 function renderDate(item){
@@ -2368,7 +2368,7 @@ function otherOption(item,cs,multi){
     +(on?' checked':'')+(item.required?' aria-required="true"':'')
     +' onchange="'+(multi?'toggleMulti(\''+id+'\',this)':'setResp(\''+id+'\',this.value)')+'">'
     +'<span class="opt-txt">Other, please specify</span></label>'
-    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify" maxlength="'+TEXT_MAX+'"'
+    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify" dir="auto" maxlength="'+TEXT_MAX+'"'
     +' value="'+esc(responses[item.id+'__other_text']||'')+'" oninput="setOther(\''+id+'\',this.value,'+(multi?'true':'false')+')">';
 }
 function setOther(id,val,multi){
@@ -2783,8 +2783,10 @@ function csvCell(v){
   return s;
 }
 function downloadCsv(csv,name){
+  // A byte order mark first, so Excel reads the file as UTF-8 and shows
+  // Arabic and other non-Latin answers as typed. read_responses() drops it.
   var a=document.createElement('a');
-  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv);
   a.download=name;a.click();
 }
 
