@@ -28,7 +28,8 @@ test_that("(e) the amendment table lists every entry, oldest first", {
   expect_identical(tab$Kind, c("Correction", "Design amendment"))
   expect_match(tab$Reason[1], "Other: Clarified the wording of org_1.", fixed = TRUE)
   expect_match(tab$Reason[2], "Questionnaire change: Dropped org_4.", fixed = TRUE)
-  expect_identical(tab$`What changed`, sframe_get_amendments(amended_instr())$changed_fields)
+  expect_identical(tab$`What changed`,
+                   sframe_amendment_changed_labels(sframe_get_amendments(amended_instr())$changed_fields))
   expect_identical(tab$`Deviation report`, c("", "org_4 loaded below .40."))
   expect_null(sframe_report_amendments(sframe_demo("likert_scale")$instrument))
 })

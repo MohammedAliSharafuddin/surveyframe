@@ -285,6 +285,17 @@ sframe_has_package <- function(package) {
   requireNamespace(package, quietly = TRUE)
 }
 
+# The type of a check in words, as "Instructional" for "instructional", so
+# no screen shows the stored id.
+sframe_check_type_label <- function(type) {
+  type <- as.character(type %||% "")
+  words <- c(attention = "Attention", instructional = "Instructional", trap = "Trap")
+  out <- unname(words[type])
+  other <- is.na(out)
+  out[other] <- sub("^(.)", "\\U\\1", gsub("_", " ", type[other]), perl = TRUE)
+  out
+}
+
 # Labels in one line, separated by "; ", where a label that ends a sentence
 # ("Was this your first visit?", "The visit was easy to plan.") is followed
 # by a space alone, so the line never reads "visit?; Overall" or "plan.; The".

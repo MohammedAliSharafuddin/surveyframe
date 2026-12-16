@@ -37,6 +37,31 @@ sframe_amendment_reason_labels <- c(
   model_respecification = "Model respecification",
   instrument_revision = "Questionnaire change", other = "Other")
 sframe_amendment_tier_labels <- c(pipeline = "Correction", design = "Design amendment")
+# The parts of a questionnaire an amendment changed, in words, as "Version
+# number and questionnaire details" for the recorded "version, meta". The
+# file keeps the field names, so every screen and report reads them through
+# this. `fields` is a vector of names or 1 comma-joined string per entry.
+sframe_amendment_field_words <- c(
+  sframe_format = "file format", version = "version number",
+  meta = "questionnaire details", items = "questions", choices = "answer options",
+  scales = "scales", branching = "branching rules", checks = "attention checks",
+  analysis_plan = "analysis plan", models = "models", render = "page layout",
+  study = "study record", designs = "designs")
+sframe_amendment_changed_label <- function(fields, capital = TRUE) {
+  f <- trimws(unlist(strsplit(as.character(unlist(fields)), ",", fixed = TRUE)))
+  f <- f[!is.na(f) & nzchar(f)]
+  if (!length(f)) return("")
+  w <- ifelse(f %in% names(sframe_amendment_field_words),
+              unname(sframe_amendment_field_words[f]), gsub("_", " ", f))
+  out <- sframe_and_list(unique(w))
+  if (capital) sub("^(.)", "\\U\\1", out, perl = TRUE) else out
+}
+# The same for each entry of a log, whose changed_fields are comma-joined.
+sframe_amendment_changed_labels <- function(changed_fields) {
+  vapply(as.character(changed_fields), sframe_amendment_changed_label, character(1),
+         USE.NAMES = FALSE)
+}
+
 sframe_amendment_tier_label <- function(tier) {
   tier <- as.character(tier)
   ifelse(tier %in% names(sframe_amendment_tier_labels),
@@ -781,7 +806,7 @@ sframe_report_amendments <- function(instrument) {
     Date = substr(log$timestamp, 1, 10),
     Kind = sframe_amendment_tier_label(log$tier),
     Reason = paste0(code, ": ", log$reason_text),
-    `What changed` = log$changed_fields,
+    `What changed` = sframe_amendment_changed_labels(log$changed_fields),
     `Deviation report` = blank(log$deviation_report),
     Author = blank(log$author),
     `Sign-off` = log$signoff,

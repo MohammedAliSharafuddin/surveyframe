@@ -2065,6 +2065,7 @@ ui <- fluidPage(
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
+      .plan-msg.neutral { background: var(--sf-surface-2); color: var(--sf-ink); }
     "))
   ),
   tags$div(class = "studio-shell",
@@ -4730,7 +4731,7 @@ server <- function(input, output, session) {
       tags$tr(
         tags$td(check$id),
         tags$td(check$item_id),
-        tags$td(check$type),
+        tags$td(sframe_check_type_label(check$type)),
         tags$td(format_value(check$pass_values)),
         tags$td(check$fail_action)
       )
@@ -4895,7 +4896,7 @@ server <- function(input, output, session) {
         rows <- lapply(qr$attention, function(chk) {
           tags$tr(
             tags$td(chk$label %||% chk$check_id),
-            tags$td(chk$type),
+            tags$td(sframe_check_type_label(chk$type)),
             tags$td(chk$n_pass %||% NA),
             tags$td(chk$n_fail),
             tags$td(chk$n_not_shown %||% 0L),
@@ -4958,8 +4959,11 @@ server <- function(input, output, session) {
         tags$div(class = "card-title", "Duplicates and missingness"),
         if (isTRUE(qr$duplicates$checked)) {
           n_dup <- qr$duplicates$n_duplicates %||% 0L
-          tags$p(if (isTRUE(n_dup == 0)) "No duplicate response rows."
-                 else paste0(sframe_count_noun(n_dup, "duplicate response row"), " detected."))
+          # Repeated IDs, so this line and the repeated answers below it
+          # each say what they compared.
+          tags$p(if (isTRUE(n_dup == 0)) "No respondent ID appears on more than one row."
+                 else sprintf("%s the respondent ID of an earlier row.",
+                              if (n_dup == 1) "1 row repeats" else paste(n_dup, "rows repeat")))
         } else {
           tags$p(class = "hint",
             "Repeated respondent IDs were not checked. Name the respondent ID column to check them.")
