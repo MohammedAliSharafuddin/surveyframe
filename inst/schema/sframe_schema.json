@@ -46,7 +46,7 @@
         "title": { "type": "string" },
         "version": { "type": ["string", "null"] },
         "description": { "type": ["string", "null"] },
-        "authors": { "type": ["array", "string", "null"], "description": "Author names, as 1 text or a list. From surveyframe 0.4.3 an entry may instead be an object with the name, an optional ORCID iD (16 digits in 4 groups, the last may be X) and an optional affiliation.", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "\\S" }, "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }, "affiliation": { "type": "string", "pattern": "\\S" } } } ] } },
+        "authors": { "type": ["array", "string", "null"], "description": "Author names, as 1 text or a list. From surveyframe 0.4.3 an entry may instead be an object with the name, an optional ORCID iD (16 digits in 4 groups, the last may be X) and an optional affiliation. From surveyframe 0.4.4 an entry may also list the author's CRediT roles (Contributor Roles Taxonomy, ANSI/NISO Z39.104-2022).", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "\\S" }, "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }, "affiliation": { "type": "string", "pattern": "\\S" }, "credit_roles": { "type": "array", "uniqueItems": true, "description": "What the author did, as CRediT role ids.", "items": { "enum": ["conceptualization", "data_curation", "formal_analysis", "funding_acquisition", "investigation", "methodology", "project_administration", "resources", "software", "supervision", "validation", "visualization", "writing_original_draft", "writing_review_editing"] } } } } ] } },
         "languages": { "type": ["array", "string", "null"], "items": { "type": "string" } },
         "validated": { "type": ["boolean", "null"] },
         "created_at": { "type": ["string", "null"] }
@@ -111,7 +111,7 @@
     "checks": { "type": "array" },
     "analysis_plan": {
       "type": "array",
-      "description": "Pre-declared analyses. Present here is what makes the file a pre-registration rather than a description.",
+      "description": "Pre-declared analyses. Present here is what makes the file a declared analysis plan rather than a description of an instrument.",
       "items": {
         "type": "object",
         "properties": {

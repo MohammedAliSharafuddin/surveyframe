@@ -1,7 +1,7 @@
 # R/authors.R
 #
 # An instrument's authors: names, as before, or entries with a name, an
-# optional ORCID iD and an optional affiliation. A plain name stays a plain
+# optional ORCID iD, an optional affiliation and optional CRediT roles. A plain name stays a plain
 # text, so a file written before ORCID iDs existed reads and hashes as it
 # did. The iD is checked by its pattern and its check digit (ISO 7064 MOD
 # 11-2, as ORCID describes it), never by looking it up.
@@ -17,17 +17,25 @@
 #' @param orcid Character or `NULL`. The ORCID iD, as `0000-0002-1825-0097`
 #'   or as its `https://orcid.org/` link. It is checked by its check digit.
 #' @param affiliation Character or `NULL`. The author's institution.
-#' @return A named list with `name` and, when given, `orcid` and
-#'   `affiliation`.
+#' @param credit_roles Character or `NULL`. What the author did, as roles
+#'   from CRediT, the Contributor Roles Taxonomy (ANSI/NISO Z39.104-2022):
+#'   any of `conceptualization`, `data_curation`, `formal_analysis`,
+#'   `funding_acquisition`, `investigation`, `methodology`,
+#'   `project_administration`, `resources`, `software`, `supervision`,
+#'   `validation`, `visualization`, `writing_original_draft` and
+#'   `writing_review_editing`. Kept in that order, each once.
+#' @return A named list with `name` and, when given, `orcid`, `affiliation`
+#'   and `credit_roles`.
 #' @export
 #' @family Design functions
 #' @examples
 #' sframe_author("Josiah Carberry", orcid = "0000-0002-1825-0097",
-#'               affiliation = "Brown University")
+#'               affiliation = "Brown University",
+#'               credit_roles = c("conceptualization", "methodology"))
 #' ins <- sframe_instrument("Demo", authors = list(
 #'   sframe_author("Josiah Carberry", orcid = "0000-0002-1825-0097"),
 #'   "Second Author"))
-sframe_author <- function(name, orcid = NULL, affiliation = NULL) {
+sframe_author <- function(name, orcid = NULL, affiliation = NULL, credit_roles = NULL) {
   if (!is.character(name) || length(name) != 1 || is.na(name) || !nzchar(trimws(name))) {
     rlang::abort("`name` must be 1 text, the author's name.")
   }
@@ -47,7 +55,44 @@ sframe_author <- function(name, orcid = NULL, affiliation = NULL) {
     }
     out$affiliation <- trimws(affiliation)
   }
+  if (!is.null(credit_roles)) {
+    bad <- sframe_credit_unknown(credit_roles)
+    if (length(bad)) {
+      rlang::abort(sprintf("`credit_roles` holds %s that CRediT does not name: %s. Use the ids listed in ?sframe_author.",
+                           sframe_plural(length(bad), "value"), paste(bad, collapse = ", ")))
+    }
+    out$credit_roles <- sframe_credit_order(credit_roles)
+  }
   out
+}
+
+# The 14 CRediT roles: the id written in the file, and the standard's label.
+SFRAME_CREDIT_ROLES <- c(
+  conceptualization = "Conceptualization", data_curation = "Data curation",
+  formal_analysis = "Formal analysis", funding_acquisition = "Funding acquisition",
+  investigation = "Investigation", methodology = "Methodology",
+  project_administration = "Project administration", resources = "Resources",
+  software = "Software", supervision = "Supervision", validation = "Validation",
+  visualization = "Visualization", writing_original_draft = "Writing - original draft",
+  writing_review_editing = "Writing - review & editing")
+
+# Values that are not CRediT ids, in the order given.
+sframe_credit_unknown <- function(x) {
+  x <- as.character(unlist(x))
+  unique(x[is.na(x) | !x %in% names(SFRAME_CREDIT_ROLES)])
+}
+
+# CRediT ids in the standard's order, each once.
+sframe_credit_order <- function(x) {
+  x <- as.character(unlist(x))
+  names(SFRAME_CREDIT_ROLES)[names(SFRAME_CREDIT_ROLES) %in% x]
+}
+
+# "Conceptualization, Methodology and Investigation", or "".
+sframe_credit_text <- function(x) {
+  lab <- unname(SFRAME_CREDIT_ROLES[sframe_credit_order(x)])
+  if (length(lab) < 2) return(paste(lab, collapse = ""))
+  paste(paste(lab[-length(lab)], collapse = ", "), "and", lab[length(lab)])
 }
 
 # The 16-character iD from an iD or its link, or NA when it is not one.
@@ -63,18 +108,19 @@ sframe_orcid_id <- function(x) {
   if (identical(d[16], want)) x else NA_character_
 }
 
-# Each author as list(name, orcid, affiliation), from a text, a character
+# Each author as list(name, orcid, affiliation, credit_roles), from a text, a character
 # vector or a list mixing names and entries. Blank names are dropped.
 sframe_author_list <- function(authors) {
   if (is.null(authors) || !length(authors)) return(list())
   if (is.character(authors)) authors <- as.list(authors)
   if (is.list(authors) && "name" %in% names(authors)) authors <- list(authors)
   out <- lapply(authors, function(a) {
-    if (is.character(a) && length(a) == 1) return(list(name = a, orcid = NULL, affiliation = NULL))
+    if (is.character(a) && length(a) == 1) return(list(name = a, orcid = NULL, affiliation = NULL, credit_roles = NULL))
     if (is.list(a)) {
       return(list(name = as.character(a$name %||% "")[1],
                   orcid = if (!is.null(a$orcid)) as.character(a$orcid)[1],
-                  affiliation = if (!is.null(a$affiliation)) as.character(a$affiliation)[1]))
+                  affiliation = if (!is.null(a$affiliation)) as.character(a$affiliation)[1],
+                  credit_roles = if (length(a$credit_roles)) sframe_credit_order(a$credit_roles)))
     }
     list(name = paste(as.character(unlist(a)), collapse = " "), orcid = NULL, affiliation = NULL)
   })
@@ -92,7 +138,8 @@ sframe_author_lines <- function(authors) {
   vapply(sframe_author_list(authors), function(a) {
     paste0(a$name,
            if (!is.null(a$affiliation)) paste0(", ", a$affiliation),
-           if (!is.null(a$orcid)) paste0(" (ORCID: https://orcid.org/", a$orcid, ")"))
+           if (!is.null(a$orcid)) paste0(" (ORCID: https://orcid.org/", a$orcid, ")"),
+           if (length(a$credit_roles)) paste0(". CRediT roles: ", sframe_credit_text(a$credit_roles)))
   }, character(1))
 }
 
@@ -105,7 +152,10 @@ sframe_restore_authors <- function(authors) {
   }
   lapply(authors, function(a) {
     if (!is.list(a)) return(as.character(a))
-    lapply(a, function(v) as.character(unlist(v))[1])
+    out <- lapply(a, function(v) as.character(unlist(v))[1])
+    # The roles are a list, kept whole and written back as an array.
+    if (!is.null(a$credit_roles)) out$credit_roles <- I(as.character(unlist(a$credit_roles)))
+    out
   })
 }
 
@@ -120,9 +170,9 @@ sframe_author_problems <- function(authors) {
     if (!is.list(a) || is.null(names(a))) {
       problems <- c(problems, sprintf("Author %d must be a name or an sframe_author() entry.", k)); next
     }
-    extra <- setdiff(names(a), c("name", "orcid", "affiliation"))
+    extra <- setdiff(names(a), c("name", "orcid", "affiliation", "credit_roles"))
     if (length(extra)) {
-      problems <- c(problems, sprintf("Author %d has unknown %s: %s. An entry holds name, orcid and affiliation.",
+      problems <- c(problems, sprintf("Author %d has unknown %s: %s. An entry holds name, orcid, affiliation and credit_roles.",
                                       k, sframe_plural(length(extra), "field"), paste(extra, collapse = ", ")))
     }
     nm <- a$name
@@ -138,6 +188,15 @@ sframe_author_problems <- function(authors) {
     if (!is.null(a$affiliation) && (!is.character(a$affiliation) || length(a$affiliation) != 1 ||
                                     !nzchar(trimws(a$affiliation)))) {
       problems <- c(problems, sprintf("Author %d's affiliation must be 1 text.", k))
+    }
+    if (!is.null(a$credit_roles)) {
+      bad <- sframe_credit_unknown(a$credit_roles)
+      if (length(bad)) {
+        problems <- c(problems, sprintf("Author %d has %s that CRediT does not name: %s.",
+                                        k, sframe_plural(length(bad), "role"), paste(bad, collapse = ", ")))
+      } else if (anyDuplicated(as.character(unlist(a$credit_roles)))) {
+        problems <- c(problems, sprintf("Author %d lists a CRediT role twice.", k))
+      }
     }
   }
   problems

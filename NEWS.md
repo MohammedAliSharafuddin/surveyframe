@@ -168,6 +168,18 @@ after these changes.
   .sframe format already holds, so files keep their schema. The plan's
   table of scales gains a Source column when a scale cites one, and the
   report already prints it with the scale.
+* Each author row has a Fetch button beside the ORCID iD. It reads the
+  author's public ORCID record and fills the name and the current
+  employer as the affiliation, keeping anything already typed. Pasting a
+  valid iD into a row with no name fetches on its own. A request goes to
+  ORCID only then. A wrong iD is named under its box as it is typed.
+* Each author can tick their CRediT roles (Contributor Roles Taxonomy,
+  ANSI/NISO Z39.104-2022), such as Conceptualization or Methodology.
+  `sframe_author()` takes them as `credit_roles`, the plan and the
+  report print them, and the .sframe file holds them as an optional
+  `credit_roles` array in each author entry. This is the one schema
+  change in 0.4.4, made in sframe-schema v0.4-draft. Files without roles
+  are written and hashed as before.
 
 ## Reading responses
 

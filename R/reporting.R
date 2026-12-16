@@ -1181,7 +1181,10 @@ sframe_report_front <- function(title, authors, use_citations, csl_file = "style
     if (length(authors)) c("author:", unlist(lapply(sframe_author_list(authors), function(a) {
       c(paste0("  - name: ", yaml_str(a$name)),
         if (!is.null(a$orcid)) paste0("    orcid: ", yaml_str(a$orcid)),
-        if (!is.null(a$affiliation)) paste0("    affiliations: [", yaml_str(a$affiliation), "]"))
+        if (!is.null(a$affiliation)) paste0("    affiliations: [", yaml_str(a$affiliation), "]"),
+        # Quarto reads CRediT roles by their labels.
+        if (length(a$credit_roles)) paste0("    roles: [", paste(vapply(unname(SFRAME_CREDIT_ROLES[a$credit_roles]),
+                                                                    yaml_str, character(1)), collapse = ", "), "]"))
     }))),
     "language:", "  title-block-published: \"Rendered\"",
     if (isTRUE(use_citations)) c("bibliography: references.json", paste0("csl: ", yaml_str(csl_file)),
