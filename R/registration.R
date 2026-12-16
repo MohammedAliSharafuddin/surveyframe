@@ -173,7 +173,8 @@ sframe_registration_concepts <- function(instrument) {
     paste0(s$label %||% s$id, " (", s$id, "): the ", if (identical(s$method, "sum")) "sum" else "mean",
            " of ", paste(its, collapse = ", "),
            if (length(rev)) paste0(", with ", paste(rev, collapse = ", "), " reverse-scored") else "",
-           if (k >= length(its)) "; all items must be answered." else paste0("; at least ", k, " of ", length(its), " items must be answered."))
+           if (k >= length(its)) paste0(". ", sframe_capitalise(sframe_all_items_words(length(its))), " must be answered.")
+           else paste0(". At least ", k, " of ", length(its), " items must be answered."))
   }, character(1)) else character(0)
   models <- instrument$models %||% list()
   out$models <- c(

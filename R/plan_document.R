@@ -240,7 +240,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       Score = vapply(scales, function(s) if (identical(s$method, "sum")) "sum" else "mean", character(1)),
       `Missing answers` = vapply(scales, function(s) {
         k <- s$min_valid %||% length(s$items)
-        if (k >= length(s$items)) paste("all", length(s$items), "items needed")
+        if (k >= length(s$items)) paste(sframe_all_items_words(length(s$items)), "needed")
         else paste("at least", k, "of", length(s$items), "items")
       }, character(1)),
       check.names = FALSE, stringsAsFactors = FALSE)

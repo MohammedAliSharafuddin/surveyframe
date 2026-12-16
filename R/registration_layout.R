@@ -73,7 +73,7 @@ sframe_registration_doc <- function(instrument, ans, prof) {
         Score = vapply(scales, function(s) if (identical(s$method, "sum")) "sum" else "mean", character(1)),
         `Missing answers` = vapply(scales, function(s) {
           k <- s$min_valid %||% length(s$items); n <- length(s$items)
-          if (k >= n) paste("all", n, "items") else paste("at least", k, "of", n)
+          if (k >= n) sframe_all_items_words(n) else paste("at least", k, "of", n)
         }, character(1)),
         check.names = FALSE, stringsAsFactors = FALSE)
       if (all(df$Reversed == "none")) df$Reversed <- NULL
