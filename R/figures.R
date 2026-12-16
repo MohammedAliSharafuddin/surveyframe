@@ -84,6 +84,12 @@ sframe_check_svg <- function() {
 # HTML engine's chart helpers.
 .sframe_figure_env <- new.env(parent = emptyenv())
 
+# The size of a chart in the PDF report, in inches, where the call names
+# none. Quarto's own 5.5 by 3.5 inch default squeezed a chart fitted for 6.5
+# by 4, so the upright axis title ran past the panel and over the subtitle.
+# 6.2 inches is the text width of an A4 page with 1 inch margins.
+sframe_pdf_figure_size <- c(width = 6.2, height = 4.5)
+
 #' Save the charts from an analysis plan as files
 #'
 #' Writes each chart [run_analysis_plan()] drew with `plots = TRUE` to its own
@@ -191,29 +197,37 @@ sframe_plot_title <- function(p) {
 # figure no longer clips titles, subtitles, captions, axis text or legends
 # at its edges. Wraps the plot labels and long discrete labels,
 # lays a long legend out over as many rows as it needs, and keeps a margin
-# round the plot. `width` is in inches and defaults to the figure settings
-# in force, then 6.5. Anything that is not a ggplot is returned unchanged.
-sframe_fit_plot <- function(p, width = NULL) {
+# round the plot. `width` and `height` are in inches and default to the
+# figure settings in force, then 6.5 by 4. The title of the upright axis
+# wraps to about half the height, since the subtitle, the other axis and a
+# legend take the rest: a 33 character title on 1 line ran past the panel
+# and over the subtitle of a 4 inch figure. Anything that is not a ggplot is
+# returned unchanged.
+sframe_fit_plot <- function(p, width = NULL, height = NULL) {
   # Forced first, so a chart that fails to build fails here once and is not
   # built again by the handler below.
   force(p)
-  tryCatch(.sframe_fit_plot(p, width), error = function(e) p)
+  tryCatch(.sframe_fit_plot(p, width, height), error = function(e) p)
 }
 
-.sframe_fit_plot <- function(p, width = NULL) {
+.sframe_fit_plot <- function(p, width = NULL, height = NULL) {
   if (!inherits(p, "ggplot") || !requireNamespace("ggplot2", quietly = TRUE)) return(p)
   width <- width %||% .sframe_figure_env$settings$width %||% 6.5
+  height <- height %||% .sframe_figure_env$settings$height %||% 4
   usable <- max(2, width - 0.5)
-  chars_for <- function(pt, bold = FALSE) {
-    floor(usable * 72 / (pt * if (bold) 0.62 else 0.55))
+  chars_for <- function(pt, bold = FALSE, inches = usable) {
+    floor(inches * 72 / (pt * if (bold) 0.62 else 0.55))
   }
+  upright <- if (inherits(p$coordinates, "CoordFlip")) "x" else "y"
   labs <- sframe_plot_labs(p)
   size <- c(title = 14, subtitle = 12, caption = 9, x = 12, y = 12)
   new <- list()
   for (nm in intersect(names(size), names(labs))) {
     v <- labs[[nm]]
     if (is.character(v) && length(v) == 1L && !is.na(v)) {
-      new[[nm]] <- sframe_wrap_text(v, chars_for(size[[nm]], nm == "title"))
+      chars <- if (nm == upright) chars_for(size[[nm]], inches = max(1.5, height * 0.5))
+               else chars_for(size[[nm]], nm == "title")
+      new[[nm]] <- sframe_wrap_text(v, chars)
     }
   }
   # A legend title is a question's full wording as often as not. It sits on
@@ -284,8 +298,15 @@ sframe_fit_plot <- function(p, width = NULL) {
   p
 }
 
-# TRUE where the plot turns off the legend for `aes` with guides(aes = "none").
+# TRUE where the plot turns off the legend for `aes`, with guides(aes =
+# "none") or with guide = "none" on its own scale. Only the first was read,
+# so a group comparison's boxplot, whose fill scale says guide = "none",
+# gained a legend titled "group" that repeated the x axis.
 sframe_guide_hidden <- function(p, aes) {
+  own <- tryCatch(p$scales$get_scales(aes), error = function(e) NULL)
+  if (!is.null(own) && (identical(own$guide, "none") || inherits(own$guide, "GuideNone"))) {
+    return(TRUE)
+  }
   # ggplot2 3.5.0 keeps the guides in a Guides object. Before it, they sat
   # in a plain list on the plot.
   g <- tryCatch(p$guides$guides[[aes]], error = function(e) NULL)
