@@ -67,14 +67,16 @@ sframe_author <- function(name, orcid = NULL, affiliation = NULL, credit_roles =
 }
 
 # The 14 CRediT roles: the id written in the file, and the standard's label.
+# The 2 writing roles take their qualifier in brackets, where the standard
+# uses a dash, so a list of roles still reads with commas.
 SFRAME_CREDIT_ROLES <- c(
   conceptualization = "Conceptualization", data_curation = "Data curation",
   formal_analysis = "Formal analysis", funding_acquisition = "Funding acquisition",
   investigation = "Investigation", methodology = "Methodology",
   project_administration = "Project administration", resources = "Resources",
   software = "Software", supervision = "Supervision", validation = "Validation",
-  visualization = "Visualization", writing_original_draft = "Writing - original draft",
-  writing_review_editing = "Writing - review & editing")
+  visualization = "Visualization", writing_original_draft = "Writing (original draft)",
+  writing_review_editing = "Writing (review and editing)")
 
 # Values that are not CRediT ids, in the order given.
 sframe_credit_unknown <- function(x) {

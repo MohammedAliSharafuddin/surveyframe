@@ -21,7 +21,7 @@ This is the questionnaire as respondents see it. It is a preview to try, and it 
 
 Before any data is collected, surveyframe writes the pre-analysis plan: the study, the questionnaire, each research question with its hypotheses, method and decision rule, and the fields a preregistration still asks you to complete. [Read the Preparing a survey study for preregistration plan](../../templates/verification/plan.html), or [download the Preparing a survey study for preregistration questionnaire (.sframe)](../../templates/verification/verification.sframe) to adapt it.
 
-Methods it declares: Frequencies and percentages, Descriptive statistics, Independent samples t-test, Response quality checks.
+Methods it declares: Frequencies and percentages, Descriptive statistics, Welch's t test (independent samples), Response quality checks.
 
 ## What you get
 

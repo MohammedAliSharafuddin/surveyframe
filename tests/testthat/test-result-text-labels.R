@@ -6,9 +6,9 @@
 test_that("result text names variables and groups by their labels", {
   d <- sframe_demo("two_group")
   res <- suppressWarnings(run_analysis_plan(d$responses, d$instrument))
-  expect_match(res$RQ1$apa, "higher in In person", fixed = TRUE)
+  expect_match(res$RQ1$apa, "higher in the In person group", fixed = TRUE)
   expect_false(grepl("in_person", res$RQ1$apa, fixed = TRUE))
-  expect_match(res$RQ2$apa, "higher in In person", fixed = TRUE)
+  expect_match(res$RQ2$apa, "higher in the In person group", fixed = TRUE)
 
   p <- sframe_demo("paired")
   res <- suppressWarnings(run_analysis_plan(p$responses, p$instrument))
@@ -98,7 +98,7 @@ test_that("a runner called outside a plan run names variables by their ids", {
   expect_match(r$prompt, "between confidence_before", fixed = TRUE)
   g <- sframe_demo("two_group")
   r <- sframe_run_t_test(g$responses, c("format", "sessions_attended"))
-  expect_match(r$apa, "higher in in_person", fixed = TRUE)
+  expect_match(r$apa, "higher in the in_person group", fixed = TRUE)
   r <- sframe_run_frequency(g$responses, "format")
   expect_match(r$apa, "Frequency distribution for format", fixed = TRUE)
 })

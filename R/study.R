@@ -103,7 +103,7 @@ sframe_sampling_methods <- function(type = c("all", "probability", "non_probabil
 #' [validate_sframe()] refuses a malformed study, an objective id used twice
 #' and a research question naming an objective that does not exist. It notes, without
 #' failing, an objective no research question serves, a research question
-#' that names no objective, and a problem statement over 150 words.
+#' that names no objective and a problem statement over 150 words.
 #'
 #' @param x An `sframe` object.
 #' @param ... Ignored.
@@ -314,22 +314,48 @@ sframe_study_problems <- function(instrument) {
     }
   }
   problems <- c(problems, trace(ids))
+  if (sframe_exclusions_unplanned(instrument)) {
+    notes <- c(notes, sframe_exclusions_unplanned_note)
+  }
   if (length(ids)) {
     for (id in setdiff(ids, named)) {
       notes <- c(notes, sprintf("Objective '%s' is served by no research question.", id))
     }
-    for (b in block_ids[!nzchar(named)]) {
+    # A measurement check (reliability, item diagnostics, data quality)
+    # serves no objective by design, so it gets no note.
+    is_check <- vapply(plan, sframe_plan_is_check, logical(1))
+    for (b in block_ids[!nzchar(named) & !is_check]) {
       notes <- c(notes, sprintf("Research question '%s' names no objective.", b))
     }
   }
   list(problems = problems, notes = notes)
 }
 
+# Exclusion rules written in the preregistration are words a reader sees.
+# The Quality screen applies only the rules a data quality question in the
+# plan declares, so rules in words alone exclude no one.
+sframe_exclusions_unplanned <- function(instrument) {
+  pr <- if (is.list(instrument$study)) instrument$study$preregistration
+  if (!is.list(pr)) return(FALSE)
+  rule <- pr$exclusion_rules
+  if (!is.character(rule) || length(rule) != 1 || is.na(rule) || !grepl("\\S", rule)) return(FALSE)
+  !any(vapply(instrument$analysis_plan %||% list(), function(b) {
+    identical(tryCatch(sframe_analysis_method(b), error = function(e) ""), "quality") ||
+      identical(as.character(b$family %||% "")[1], "data_quality")
+  }, logical(1)))
+}
+sframe_exclusions_unplanned_note <- paste0(
+  "The preregistration states exclusion rules in words only. The plan has no data quality ",
+  "question, so the Quality screen sets no time cut-off and excludes no one. Add a data ",
+  "quality question to the plan that declares the same rules.")
+
 #' Notes from a validation
 #'
 #' The notes [validate_sframe()] makes without failing the instrument: an
 #' objective no research question serves, a research question that names no
-#' objective, and a problem statement over 150 words.
+#' objective, a problem statement over 150 words and exclusion rules written
+#' in the preregistration with no data quality question in the plan to apply
+#' them.
 #'
 #' @param x An [sframe_validation] object.
 #' @return A character vector, empty when there is nothing to note.

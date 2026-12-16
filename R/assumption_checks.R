@@ -42,9 +42,11 @@ sframe_normality_check <- function(x) {
 
 # A check row: what was checked, where, its statistic and whether it is met.
 sframe_check_row <- function(check, where, statistic, p, met) {
-  data.frame(check = check, where = where, statistic = statistic,
-             p = if (is.na(p)) NA_character_ else sframe_p_string(p),
-             met = met, stringsAsFactors = FALSE)
+  row <- data.frame(check = check, where = where, statistic = statistic,
+                    p = if (is.na(p)) NA_character_ else sframe_p_string(p),
+                    met = met, stringsAsFactors = FALSE)
+  attr(row, "p_value") <- p
+  row
 }
 
 # The checks for 1 block: list(checks, violated, reason, sentence), or NULL
@@ -119,14 +121,34 @@ sframe_block_assumptions <- function(test, data, vars) {
     outliers = sprintf("%s has outliers (%s)", r$where, r$statistic),
     expected = sprintf("%s has small expected counts (%s)", r$where, r$statistic),
     epv = sprintf("the outcome has too few events (%s)", r$statistic))
-  reason <- if (nrow(failed)) paste(vapply(seq_len(nrow(failed)), function(i) fail_words(failed[i, ]), ""), collapse = "; ")
-  and_list <- function(x) if (length(x) < 2) x else paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
-  sentence <- if (nrow(failed)) {
-    paste0("Assumption check: ", reason, ".")
-  } else {
-    paste0("Assumption check: ", and_list(unname(met_words[unique(checks$check)])), " ", if (length(unique(checks$check)) > 1) "are" else "is", " met.")
+  and_list <- sframe_and_list
+  reason <- if (nrow(failed)) and_list(vapply(seq_len(nrow(failed)), function(i) fail_words(failed[i, ]), ""))
+  # Normality kept by the rule above though Shapiro-Wilk's p is under .05:
+  # the words say it is not met there, and why the planned test stands, so
+  # "normality is met" never sits beside p = .040.
+  p_num <- vapply(rows, function(r) attr(r, "p_value") %||% NA_real_, numeric(1))
+  mild <- checks$check == "normality" & !is.na(checks$met) & checks$met &
+    !is.na(p_num) & p_num < 0.05
+  mild_words <- if (any(mild)) {
+    m <- checks[mild, , drop = FALSE]
+    paste0("Normality is not met in ", and_list(sprintf("%s (%s, p %s)", m$where, m$statistic, m$p)),
+           if (nrow(failed)) ", with a skewness under 1."
+           else ", but with a skewness under 1 the departure is mild, so the planned test stands.")
   }
-  list(checks = checks, violated = nrow(failed) > 0, reason = reason, sentence = sentence)
+  met_checks <- unique(checks$check[!is.na(checks$met) & checks$met])
+  met_checks <- setdiff(met_checks, if (any(mild)) "normality")
+  met_words_now <- if (length(met_checks)) {
+    paste0(and_list(unname(met_words[met_checks])), " ", if (length(met_checks) > 1) "are" else "is", " met.")
+  }
+  sentence <- if (nrow(failed)) {
+    paste(c(paste0("Assumption check: ", reason, "."), mild_words), collapse = " ")
+  } else if (length(met_words_now)) {
+    paste(c(paste0("Assumption check: ", met_words_now), mild_words), collapse = " ")
+  } else {
+    paste("Assumption check:", mild_words)
+  }
+  list(checks = checks, violated = nrow(failed) > 0, reason = reason, sentence = sentence,
+       mild = checks$where[mild])
 }
 
 # Runs a block, then its pre-declared alternative when an assumption check

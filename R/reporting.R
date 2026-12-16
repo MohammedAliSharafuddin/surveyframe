@@ -236,7 +236,7 @@ sframe_codebook_items_display <- function(cb) {
     if (is.null(cs_id) || !nzchar(cs_id)) return("")
     rows <- cb$choices_table[cb$choices_table$choice_set_id == cs_id, , drop = FALSE]
     if (nrow(rows) == 0) return(cs_id)
-    paste(sprintf("%s = %s", rows$value, rows$label), collapse = "; ")
+    sframe_and_list(sprintf("%s = %s", rows$value, rows$label))
   }
   items_d$scale_id <- vapply(items_d$scale_id, scale_label_of, character(1))
   items_d$choice_set <- vapply(items_d$choice_set, options_of, character(1))
@@ -307,8 +307,10 @@ print.sframe_codebook <- function(x, ...) {
 #'   in every format, and the built-in engine writes a plain HTML version.
 #' @param output_file Character or NULL. The output file path. When NULL, a
 #'   temporary file is written and its path returned.
-#' @param output_path Character or NULL. Alias for `output_file`. If both are
-#'   supplied, `output_file` takes precedence.
+#' @param output_path Character or NULL. Alias for `output_file`. When
+#'   `output_file` is a bare file name and `output_path` a folder, the report
+#'   is written as that file in that folder. Otherwise, if both are supplied,
+#'   `output_file` takes precedence.
 #' @param format Character. Output format: `"html"` (default), `"pdf"`,
 #'   `"docx"` (Word), `"odt"` (OpenDocument) or `"qmd"` (the Quarto source). Word and OpenDocument go
 #'   through Quarto, styled by bundled APA 7 reference documents (Times New
@@ -530,6 +532,16 @@ render_report <- function(
   # writer, so it stops here and shows a file name inside it. The qmd
   # source is itself a folder, and its writer checks the folder is empty.
   is_source <- is.character(format) && identical(format[1], "qmd")
+  one_path <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+  # A file name with a folder, as the documentation of output_path reads:
+  # report.html in output_path. A file name with a folder of its own wins
+  # over output_path, which is then not used.
+  if (!is_source && one_path(output_file) && one_path(output_path)) {
+    if (dir.exists(path.expand(output_path)) && identical(dirname(output_file), ".")) {
+      output_file <- file.path(output_path, output_file)
+    }
+    output_path <- NULL
+  }
   for (arg in if (is_source) character(0) else c("output_file", "output_path")) {
     target <- get(arg)
     if (is.character(target) && length(target) == 1L && !is.na(target) &&
@@ -1842,6 +1854,8 @@ sframe_clean_interpretations <- function(interpretations) {
           sprintf("<p class=\"apa\"><strong>Result:</strong> %s</p>",
                   if (!is.null(result$apa)) sframe_apa_html(result$apa)
                   else htmltools_escape(result$error %||% "")),
+          # What the result means for the planned decision rule.
+          sframe_decision_html(result),
           if (!is.null(result$advisory) && is.null(result$error))
             sprintf("<p class=\"sf-advisory\"><strong>Note:</strong> %s</p>",
                     sframe_apa_html(result$advisory)),
@@ -2048,7 +2062,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       f <- table(v)
       top <- names(f)[f == max(f)]
       shown <- ifelse(top %in% names(labels), unname(labels[top]), top)
-      c(paste(shown, collapse = "; "), round(100 * max(f) / length(v), 1))
+      c(sframe_and_list(shown), round(100 * max(f) / length(v), 1))
     }
     modes <- t(vapply(raw_ids[categorical], mode_of, character(2)))
     cat_df <- tab[categorical, counts, drop = FALSE]
@@ -2061,7 +2075,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       cat_tab[no_mode, c("mode", "mode_percent")] <- sframe_not_applicable_cell
     }
     cat_note <- paste(c(
-      "Mode % is the most frequent answer's share of valid answers; tied answers are listed together.",
+      "Mode % is the most frequent answer's share of valid answers. Tied answers are listed together.",
       if (any(no_mode)) "A dash marks an answer typed in words, which has no mode.",
       "Each item's full distribution is under Response distributions."), collapse = " ")
   }
@@ -2253,6 +2267,7 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
       if (!is.null(r$apa)) r$apa_md <- sframe_apa_markdown(r$apa)
       if (!is.null(r$advisory)) r$advisory_md <- sframe_apa_markdown(r$advisory)
       r$exploratory <- sframe_result_exploratory(r)
+      r$decision_md <- sframe_decision_md(r)
       r$code_lines <- sframe_report_result_code(r)
       r$exploratory_label <- sframe_exploratory_label
       r$figure_open <- sframe_apa_figure_open(title, paste("Chart of the result for", title))

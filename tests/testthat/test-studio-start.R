@@ -30,7 +30,7 @@ test_that("Try a demo opens the demo with its responses and a banner", {
     expect_identical(tail(switches(sent), 1), "dashboard")
     expect_true(length(sent("studio-loaded")) >= 1L)
     expect_match(as.character(output$demo_banner$html), "You are in a demo")
-    expect_identical(srv$studio_save_label(), "Saved in this session")
+    expect_identical(srv$studio_save_label(), "Demo, not saved")
   }, screen = "auto")
 })
 

@@ -80,7 +80,7 @@ test_that("inside Studio the builder is a Design screen, not a second app", {
   expect_true(wait(paste0(status, ".indexOf('Editing: Saved in Design') >= 0")))
   expect_true(wait(paste0("!", unsaved)))
   # The study is a demo, so Studio keeps the save in this session.
-  expect_true(wait(paste0(save_st, " === 'Saved in this session'")))
+  expect_true(wait(paste0(save_st, " === 'Demo, not saved'")))
 })
 
 test_that("the builder on its own keeps its brand, Preview and Export survey", {

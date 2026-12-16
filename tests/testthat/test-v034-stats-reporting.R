@@ -57,10 +57,11 @@ test_that("missing_data_report runs Little's MCAR test when naniar is present", 
 test_that("missing_data_report keeps the unavailable MCAR result when the test cannot run", {
   # Complete data has no missingness pattern to test, so the guarded path
   # returns the pre-0.3.4 result even with naniar installed.
+  local_mocked_bindings(sframe_has_package = function(package) TRUE)
   d <- as.data.frame(replicate(3, rnorm(40)))
   mr <- sframe_missing_data_results(d)
   expect_false(mr$mcar$available)
-  expect_match(mr$mcar$warning, "optional package")
+  expect_match(mr$mcar$warning, "some answers missing", fixed = TRUE)
 })
 
 test_that("reliability_report notes scales whose omega is unavailable and the plot names them", {

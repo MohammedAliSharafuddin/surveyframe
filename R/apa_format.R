@@ -77,7 +77,9 @@ sframe_apa_bounded_number <- function(x, digits = 2) {
   "partial_eta2", "omega2", "alpha", "alpha (std.)", "omega", "cronbach_alpha",
   # Kendall's W, the KMO measure and partial eta squared as the ANOVA
   # tables name it
-  "w", "kmo", "partial_eta_sq"
+  "w", "kmo", "partial_eta_sq",
+  # Item-rest and corrected item-total correlations, as item analysis names them
+  "item_rest_r", "corrected_item_total_r", "item_total_r", "r_drop"
 )
 
 # floor_pct, ceiling_pct and missing_pct hold percentages beside the _prop

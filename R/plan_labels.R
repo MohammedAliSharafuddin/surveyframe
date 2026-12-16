@@ -50,3 +50,24 @@ sframe_plan_heading <- function(label, q) {
   q <- sframe_plan_question(q, label)
   if (nzchar(q)) paste0(label, ": ", q) else label
 }
+
+# "both items" for a pair, "the one item" for one, "all 5 items" for more,
+# so a scale's missing-answer rule reads as a sentence.
+sframe_all_items_words <- function(n) {
+  n <- as.integer(n)
+  if (n == 1L) "the one item" else if (n == 2L) "both items" else paste("all", n, "items")
+}
+
+# The first letter in upper case, the rest left as written.
+sframe_capitalise <- function(x) {
+  paste0(toupper(substr(x, 1, 1)), substr(x, 2, nchar(x)))
+}
+
+# How many blocks of the plan are research questions and how many are checks,
+# counted from the same labels the plan prints, so a summary and the plan
+# never disagree.
+sframe_plan_counts <- function(plan) {
+  lab <- sframe_plan_labels(plan %||% list())
+  c(research_questions = sum(startsWith(lab, "RQ")),
+    checks = sum(startsWith(lab, "Check")))
+}

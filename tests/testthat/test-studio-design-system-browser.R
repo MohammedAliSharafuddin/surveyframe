@@ -154,7 +154,7 @@ test_that("the builder panel has 1 filled button, Survey settings until saved on
   lv <- ui3_levels(s, "document.querySelector('.sidebar')")
   expect_identical(lv$id[lv$level == "primary"], "settingsBtn")
   expect_identical(ui2_js(s, "document.querySelector('.sb-top').children[1].id"), "settingsBtn")
-  expect_identical(ui2_js(s, "document.querySelector('#settingsBtn .sb-row-sub').textContent"), "Title, authors, study, pages and references")
+  expect_identical(ui2_js(s, "document.querySelector('#settingsBtn .sb-row-sub').innerText"), "Title, authors, study, header and references")
   expect_identical(ui2_js(s, "getComputedStyle(document.getElementById('fabMoreBtn')).backgroundColor"), "rgba(0, 0, 0, 0)")
   expect_match(ui2_js(s, "document.querySelector('.sb-empty-b').textContent"), "^Start with Survey settings above")
   filled <- function() ui2_js(s, paste0("(function(){ var p = getComputedStyle(document.getElementById('saveBtn')).backgroundColor, n = 0;",

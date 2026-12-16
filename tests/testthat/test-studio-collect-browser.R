@@ -53,11 +53,13 @@ test_that("the Collect screen downloads the survey and its collector", {
   }
 
   expect_true(wait("$('#screen-collect').hasClass('active')"))
-  expect_true(wait("!!$('#collect_survey_dl').attr('href') && $('#collect_survey_dl').attr('href') !== '#'"))
+  # The survey file is locked until the Host test passes.
+  expect_true(wait("$('#collect_survey_dl_locked').is(':visible')"))
+  expect_false(js("$('#collect_survey_dl').is(':visible')"))
 
   endpoint <- "https://script.google.com/macros/s/TESTDEPLOYMENT/exec"
   sheet <- "https://docs.google.com/spreadsheets/d/TESTSHEET"
-  expect_identical(js("$('#screen-host .sf-stepper > li').length"), 7L)
+  expect_identical(js("$('#screen-host .sf-stepper > li').length"), 8L)
   js(paste0("$('#collect_endpoint').val('", endpoint, "').trigger('change'); true"))
   # With the web app address in, Collect points to the Host test, and the
   # survey link to share shows once a test reply for that address passes.
@@ -68,6 +70,8 @@ test_that("the Collect screen downloads the survey and its collector", {
             " { priority: 'event' }); true"))
   expect_true(wait("$('#collect_survey_link').is(':visible')"))
   expect_false(js("$('#screen-collect .sf-test-first').is(':visible')"))
+  expect_true(wait("!!$('#collect_survey_dl').attr('href') && $('#collect_survey_dl').attr('href') !== '#'"))
+  expect_false(js("$('#collect_survey_dl_locked').is(':visible')"))
   js(paste0("$('#collect_sheet_url').val('", sheet, "').trigger('change'); true"))
   Sys.sleep(1.5)
 

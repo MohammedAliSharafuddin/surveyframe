@@ -71,10 +71,12 @@ test_that("Open Questionnaire says Schema valid for the two_group demo, from a v
   }
 })
 
-test_that("with no instrument the sidebar says No questionnaire open, not a draft needing fixes", {
+test_that("with no instrument the head row says No questionnaire open, and the sidebar no draft needing fixes", {
   b <- ui1_studio("none", width = 1280, height = 900)
-  expect_true(ui2_wait(b, "$('.studio-status').text().indexOf('No questionnaire open') >= 0", 20))
-  expect_false(grepl("Draft needs fixes|No valid questionnaire", ui2_js(b, "$('.studio-status').text()")))
+  expect_true(ui2_wait(b, "$('#studio_head_status').text().indexOf('No questionnaire open') >= 0", 20))
+  expect_true(ui2_wait(b, "$('.studio-status').text().indexOf('No responses') >= 0", 20))
+  expect_false(grepl("Draft needs fixes|No valid questionnaire|No questionnaire open",
+                     ui2_js(b, "$('.studio-status').text()")))
 })
 
 # Each visible button-styled control on a screen: its text, its level by

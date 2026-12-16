@@ -4,8 +4,23 @@
 # reads (inst/static_survey/template.html). A shared survey carries these
 # and nothing else of them. surveyHtml() in inst/builder/survey_builder.html
 # keeps the same 4 lists. A check's pass values would give away its answer,
-# and an item's scale and reverse keying the construct structure.
-sframe_survey_meta_fields <- c("title", "description")
+# and an item's scale and reverse keying the construct structure. The
+# description is the study's research description, often with citations,
+# and is no text for respondents, so it stays out too.
+sframe_survey_meta_fields <- "title"
+
+# The title respondents see: the welcome page's title, else the survey title.
+# meta$title is often the study's working title, and showing it above the
+# questions gave the survey 2 titles. respTitle() in
+# inst/static_survey/template.html and the builder's surveyHtml() use the
+# same rule.
+sframe_respondent_title <- function(instrument) {
+  nonblank <- function(x) {
+    x <- as.character(unlist(x %||% ""))[1]
+    if (is.na(x) || !nzchar(trimws(x))) NULL else trimws(x)
+  }
+  nonblank(instrument$render$welcome$title) %||% nonblank(instrument$meta$title) %||% "Survey"
+}
 sframe_survey_item_fields <- c("id", "type", "label", "required", "choice_set", "help",
                                "placeholder", "matrix_items", "comparison_items",
                                "comparison_scale", "slider_min", "slider_max",
@@ -259,7 +274,7 @@ export_survey <- function(
   html <- replace_placeholder(
     html,
     "{{SURVEY_TITLE}}",
-    html_escape(instrument$meta$title %||% "Survey")
+    html_escape(sframe_respondent_title(instrument))
   )
   html <- replace_placeholder(html, "{{THEME_COLOR}}", theme)
   html <- replace_placeholder(html, "{{ENDPOINT_URL}}", html_escape(endpoint_url))

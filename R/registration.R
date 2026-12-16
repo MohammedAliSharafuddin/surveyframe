@@ -173,7 +173,8 @@ sframe_registration_concepts <- function(instrument) {
     paste0(s$label %||% s$id, " (", s$id, "): the ", if (identical(s$method, "sum")) "sum" else "mean",
            " of ", paste(its, collapse = ", "),
            if (length(rev)) paste0(", with ", paste(rev, collapse = ", "), " reverse-scored") else "",
-           if (k >= length(its)) "; all items must be answered." else paste0("; at least ", k, " of ", length(its), " items must be answered."))
+           if (k >= length(its)) paste0(". ", sframe_capitalise(sframe_all_items_words(length(its))), " must be answered.")
+           else paste0(". At least ", k, " of ", length(its), " items must be answered."))
   }, character(1)) else character(0)
   models <- instrument$models %||% list()
   out$models <- c(
@@ -182,11 +183,15 @@ sframe_registration_concepts <- function(instrument) {
       roles <- Filter(length, sframe_analysis_roles(b))
       rl <- vapply(names(roles), function(r) {
         v <- as.character(unlist(roles[[r]]))
-        paste0(gsub("_", " ", r), ": ", paste(ifelse(v %in% names(labels) & labels[v] != v,
-                                                    paste0(v, " (", labels[v], ")"), v), collapse = ", "))
+        paste0(sframe_capitalise(gsub("_", " ", r)), ": ",
+               paste(ifelse(v %in% names(labels) & labels[v] != v,
+                            paste0(v, " (", labels[v], ")"), v), collapse = ", "))
       }, character(1))
-      paste0(plan_labels[i], ": ", sframe_method_words(sframe_analysis_method(b)),
-             if (length(rl)) paste0("; ", paste(rl, collapse = "; ")), ".")
+      # Each role is its own sentence, so the line needs no semicolons.
+      fallback <- sframe_block_fallback_words(b)
+      paste0(plan_labels[i], ": ", sframe_block_method_words(b),
+             if (length(rl)) paste0(". ", paste(rl, collapse = ". ")), ".",
+             if (nzchar(fallback)) paste0(" ", fallback))
     }, character(1)),
     vapply(models, function(md) paste0("Model ", sframe_model_words(md)), character(1)))
   out$inference <- unlist(lapply(seq_along(plan), function(i) {
@@ -219,15 +224,18 @@ sframe_registration_concepts <- function(instrument) {
 sframe_model_words <- function(md) {
   cons <- md$measurement$constructs %||% list()
   paths <- md$structural$paths %||% list()
+  # Each construct carries its items in brackets, so the list of constructs
+  # needs no semicolons: "intention (it_1, it_2 and it_3)".
   cl <- vapply(cons, function(cn) {
-    nm <- if (!is.null(cn$label) && !identical(cn$label, cn$id)) paste0(cn$label, " (", cn$id, ")") else cn$id
-    paste0(nm, ": ", paste(unlist(cn$items), collapse = ", "))
+    its <- sframe_and_list(unlist(cn$items))
+    if (!is.null(cn$label) && !identical(cn$label, cn$id)) paste0(cn$label, " (", cn$id, ": ", its, ")")
+    else paste0(cn$id, " (", its, ")")
   }, character(1))
   pl <- vapply(paths, function(p) paste(p$from, "->", p$to), character(1))
   type <- c(cb_sem = "covariance-based SEM", pls_sem = "PLS-SEM", cfa = "confirmatory factor analysis")
   tw <- type[md$type %||% ""] %|NA|% gsub("_", " ", md$type %||% "model")
   paste0(md$label %||% md$id, " (", tw, ")",
-         if (length(cl)) paste0(". Constructs: ", paste(cl, collapse = "; ")),
+         if (length(cl)) paste0(". Constructs: ", sframe_and_list(cl)),
          if (length(pl)) paste0(". Paths: ", paste(pl, collapse = ", ")), ".")
 }
 

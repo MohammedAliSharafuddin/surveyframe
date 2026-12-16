@@ -156,6 +156,97 @@ after these changes.
 * Quality places a chart only when the chart has something to draw. At a
   browser zoom under 100%, the empty chart had stopped the screen with
   "invalid 'height' argument".
+* The save state shows once, in the head row. The sidebar no longer
+  repeats it, and Design's hint now says only "Download the .sframe to
+  keep it." With nothing open, "No questionnaire open" shows in the head
+  row alone. After a save, Design's own state reads "Saved", and the head
+  row says where.
+* A demo reads "Demo, not saved" in the head row, as its banner says that
+  changes are not saved. On a phone the demo tag reads the same.
+* Role pickers list a variable by its label, with its id in brackets, such
+  as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
+  Usefulness".
+* Host now has 8 steps. The new step 6 says what Google's warning that the
+  app is not verified means and how to go on: Advanced, then Go to the
+  project, then Allow. Host, the builder's Google Sheets tab and the .gs
+  file's header also say that a computer is easiest for these steps.
+* The Interpret help no longer speaks of a right-hand column, which a phone
+  does not have. It now reads "The box beside or below it shows how the
+  report reads it."
+* The Questionnaire summary on Explore puts the title, the version and the
+  layout each on its own line. In 0.4.3 they were joined with pipes.
+* The Google Sheet URL on Host has no Copy button, since it only copied
+  back the address just pasted.
+* The sample size message reads "f² = 0.15, power .80, alpha .05", as the
+  Plan dialog shows them. In 0.4.3 it read "f2 = 0.15, power 0.8, alpha
+  0.05".
+* The Quality screen gives an attention check's type in words, such as
+  "Instructional", and so does Design's table of checks. In 0.4.3 it
+  showed the stored id, "instructional".
+* The Quality screen's 2 duplicate lines now say what each compared. "No
+  respondent ID appears on more than one row." sits beside "1 submission
+  repeats the answers of an earlier one", where 0.4.3 read "No duplicate
+  response rows." beside it.
+* Record a change to the data opens with a plain note that the
+  questionnaire stays as it is and that the log records the change to the
+  data. In 0.4.3 it opened with a yellow warning, "Nothing recorded in the
+  questionnaire has changed", which read as an error.
+* The amendment dialog suggests the next version in a sentence, as in
+  "Suggested version 1.1.0, for a design amendment." In 0.4.3 it read
+  "Suggested, Design amendment: 1.1.0."
+* The amendment log on the Amendments screen and in the report names what
+  changed in words, such as "Version number and questionnaire details". In
+  0.4.3 it printed the field names, "version, meta". The file keeps the
+  field names, so `sframe_get_amendments()` returns them as before.
+* A flagged item under a result is named by its label, and so is its
+  scale, in the flag line, in Drop from scale, in Put back and in the
+  amendment text they fill in. In 0.4.3 they read "org_4" and
+  "organisation". The deviation report keeps the item's id in brackets.
+* A reliability result table shows each scale's label once. In 0.4.3 the
+  label also stood in a first column with a blank heading.
+* Open Questionnaire's summary counts research questions and checks apart,
+  as the plan labels them. A study with 2 research questions and 3
+  reliability checks read "Research questions 5".
+* Studio's amendment log labels its columns "Content fingerprint before" and
+  "Content fingerprint after", and says why a fingerprint never equals the
+  file hash. The verifier page no longer calls them the file's hash.
+* The Quality screen now says that `sframe_plan_quality()` gives its
+  numbers in R. `sframe_quality_results()` on its own ignores the plan, so
+  on the `likert_scale` demo it flagged 5 respondents and excluded none,
+  where the screen, with the plan's speed cut-off of a third of the median
+  time and its exclusions, flagged 6 and excluded 6. The help for both
+  functions says so, and a printed `sframe_quality_results()` report notes
+  when the plan sets cut-offs or exclusions it did not apply.
+* Collect no longer offers the survey file as its main button before Host
+  is set up and tested, and no longer suggests sending the file itself. A
+  survey file from before the test had no web app address and stored
+  nothing, so the Host test could be walked round. The download is now a
+  secondary button, locked until a test answer passes on Host, as the link
+  to share is, and the server refuses it until then. Collect says the file
+  is for hosting the survey yourself or for an offline preview. Open Host
+  is the screen's main button until the test passes, and Read from Google
+  Sheet after it.
+* On a phone, Design's head row shows the save state as a dot and 1 word,
+  Saved or Unsaved, so Save to Studio gives a sign it worked. It was
+  hidden. Screen readers and wider screens keep the full text.
+* On a phone, a row of tabs brings its open tab into view and fades at an
+  edge where more tabs lie. The Report tab "Reproduce and register" had
+  opened off screen, and the stage tab "Analyse" sat cut at the edge.
+* On a phone, the docked button of a screen, such as Export or Download
+  CSV, no longer covers the end of the content. The page keeps space below
+  its content as tall as the button reaches. Explore's figure tiles sit 2 to a row in
+  place of 1.
+* SurveyStudio's result tables never break a number inside itself. At
+  1440 px the descriptives and regression tables had set "3.2" over "2"
+  and "<.00" over "1". A table too wide for its box scrolls sideways in
+  it. On a phone a result table keeps its rows and scrolls, with its note
+  at the full width, where it had shrunk to a column about 90 px wide with
+  the note 1 word to a line.
+* In the browser build of SurveyStudio, choosing PDF on the Finished report
+  now shows 1 message that PDF is not available in the browser, with a
+  button for the HTML report, and Export report writes HTML. Before, the
+  PDF choice failed every time with an R error naming pagedown and a
+  second message to press the button again.
 
 ## SurveyBuilder
 
@@ -195,6 +286,50 @@ after these changes.
   when the researcher types one, so an Arabic survey shows Arabic
   buttons. `export_survey()` writes the page as UTF-8 whatever the R
   session's locale.
+* Plan cards show a plan's status in words, such as "Valid plan". In 0.4.3
+  a card read "Valid_plan".
+* The Survey settings row now reads "Title, authors, study, header and
+  references", and "Title, authors, study and header" inside SurveyStudio.
+  In 0.4.3 it named pages, which are not set there. Its first step no
+  longer offers a welcome page or a thank-you page, and inside SurveyStudio
+  the References tab says that references are added and edited on the
+  References screen.
+* The effect box in the Plan dialog shows f² for a regression.
+* The sample size calculator in the Plan dialog starts with an empty effect
+  size each time a plan opens or its method changes. It kept the value from
+  the last plan, so a d of 0.5 from a t test plan was read as f squared in a
+  regression plan. A result now goes as soon as the effect or the power
+  changes, and a result that arrives after a change is not shown. The effect
+  field is labelled "Expected effect size" under the heading "How many
+  respondents?".
+* On a phone, the Survey settings dialog's tabs show in 1 row that scrolls
+  sideways, each tab full height, and the open tab scrolls into view. The
+  row had shrunk to a bar about 6 px high, so Study and the other tabs
+  could not be reached.
+* On Survey settings each author is a card of labelled fields, Name,
+  ORCID iD with Fetch, and Affiliation, styled like the dialog's other
+  fields, with the CRediT roles under them. An objective's id and text sit
+  in the same field boxes, and the text wraps in its box. On a phone the
+  author fields and roles stack, where the objective text had sat on 1
+  cut-off line.
+* On a phone the question list has its own Try it, so the whole survey can
+  be tried without opening a question. Try it now takes the full height of
+  the pane, with the survey's own page as the 1 scroll, and Questions
+  returns to the list. It had sat in a short box under a question's editor.
+
+## Survey pages
+
+* The thank-you page heading reads "Thank you" in sentence case, in the
+  static survey, `run_survey()` and the Shiny module.
+* Respondents now see the survey's respondent title only: the welcome
+  page title, or the survey title when no welcome title is set. The pages
+  showed the survey title, often the study's working title, above the
+  questions under another title from the welcome page, with the study's
+  research description and its citations below it. This holds for
+  `run_survey()`, the survey module, `export_survey()` and SurveyBuilder's
+  preview and exported survey. The description is no longer written into
+  the survey page at all. SurveyBuilder's settings now say which title
+  respondents see and that they never see the description.
 
 ## Reading responses
 
@@ -229,6 +364,33 @@ after these changes.
   the group and its n, for example "Too few responses in group 'Never'
   (n = 1) for this test. Each group needs at least 2." The 2-group tests,
   one-way ANOVA and the Kruskal-Wallis test give this message.
+* An assumption check no longer calls normality "met" beside a
+  Shapiro-Wilk p under .05. Where the skewness is under 1 the check still
+  keeps the planned test, and the sentence now says so: "Normality is not
+  met in In person (W = .93, skewness = 0.54, p = .040) and Online (W =
+  .92, skewness = -0.61, p = .023), but with a skewness under 1 the
+  departure is mild, so the planned test stands." The decision line above the generated R code leaves normality
+  out of what was met.
+* The reason a plan switched to its declared alternative joins its parts
+  with "and", where 0.4.3 used a semicolon.
+* A significant t test or Mann-Whitney result names each group as a group,
+  "higher in the In person group (M = 6.80, SD = 2.14) than the Online
+  group (M = 4.90, SD = 2.23)". In 0.4.3 it read "higher in In person",
+  with the label's capital in the middle of the sentence. A paired result
+  names its measures as before. The shipped results of `two_group` and
+  `small_sample` and the 2 method pages carry the new wording.
+* The item-rest r and the corrected item-total r drop their leading zero
+  in result tables, as APA 7 sets a correlation. In 0.4.3 they printed
+  "0.62" beside floor and ceiling proportions printed ".34".
+* `sframe_reliability_results()` checks for GPArotation before it runs
+  omega. Without it, omega is left out with a note that names the package
+  and how to install it, and the APA line no longer carries psych's own
+  message, "I am sorry, you need to have the GPArotation package
+  installed". GPArotation is now in Suggests.
+* Little's MCAR test says why it did not run. Without naniar the message
+  names the package and how to install it. In 0.4.3 it said only that "an
+  optional package" was needed, and gave the same words when the items had
+  nothing missing to test.
 
 ## Reports
 
@@ -295,12 +457,47 @@ after these changes.
   Download source stopped with "1 undeclared column found in response
   data: survey_weight". The R setup printed above each result declares
   the weight column too.
+* `render_report()` writes the file named in `output_file` into the folder
+  given in `output_path`, as its documentation describes `output_path`. In
+  0.4.3 that pair stopped with "`output_path` names a folder". A folder
+  named alone still stops with that message.
+* Tied modes in the descriptives table are joined with "and", as in "In
+  person and Online", and the codebook lists a question's options with
+  commas and "and", as in "in_person = In person and online = Online". In
+  0.4.3 both used semicolons, and so did the table's note.
+* The 2 CRediT writing roles read "Writing (original draft)" and "Writing
+  (review and editing)", in reports and in the builder's author list. In
+  0.4.3 they read "Writing - original draft" and "Writing - review &
+  editing". The ids in the file are unchanged.
+* The report's provenance says "verified by read_sframe()" only while the
+  instrument still hashes to the content `read_sframe()` verified. An
+  instrument changed in memory after it was read now reads "changed since
+  it was read, so this content is not verified".
+* Every research question with a planned decision rule now says what its
+  result means for that rule, in the HTML report, the Word, OpenDocument
+  and PDF reports and the Interpret card in SurveyStudio: "H0 rejected:
+  p = .001 is below .05." or "H0 kept: p = .210 is not below .05." A
+  regression, a factorial ANOVA or an ANCOVA says it for the whole model
+  and for each predictor or effect. A rule with no p threshold, such as a
+  confidence interval or a reliability cut-off, says to judge the result
+  against the rule as written. Before, the report printed the rule and the
+  result and never said which way the rule went.
+* The PDF report draws its charts 6.2 by 4.5 inches, the text width of an
+  A4 page. Quarto's own 5.5 by 3.5 inches squeezed them, so the axis title
+  was cut off and the line above the chart lost its start. A size given in
+  `render_report(figures = )` still wins.
 
 ## Charts
 
 * Charts fit to the export width with ggplot2 versions before 3.5.2, which
   lack `get_labs()`. surveyframe reads the chart labels from the plot
   there, and a legend hidden with `guides()` stays hidden.
+* The chart of a group comparison (t test, Mann-Whitney, one-way ANOVA,
+  Kruskal-Wallis, ANCOVA) and of a paired comparison no longer shows a
+  legend titled "group" or "condition" that repeated the x axis. Where a
+  legend shows, its title is the question's wording.
+* The title of a chart's upright axis now wraps to the figure's height, so
+  a long question no longer runs past the plot and over the subtitle.
 
 ## Validation
 
@@ -309,6 +506,39 @@ after these changes.
   reads "Research question P1 names objective 'O1', which the study does
   not declare." The validator, the amendment dialog, `sframe_drop_items()`
   and the reference checks use the same term.
+* A scale of 2 items reads "both items needed" in the plan and "both items"
+  in the registration answers. In 0.4.3 they read "all 2 items needed" and
+  "all 2 items".
+* The registration answers write each scale's missing-answer rule, each
+  analysis role and each model's constructs without semicolons. A model now
+  lists each construct with its items in brackets, such as "intention
+  (it_1, it_2 and it_3)".
+* `validate_sframe()` no longer notes a reliability, item diagnostic or data
+  quality check as a research question that names no objective. A check
+  serves no objective by design.
+* The error for an edited .sframe file now names "Hash of the content now"
+  and "Hash stored in the file". In 0.4.3 it read "Expected hash" and
+  "Stored hash".
+* The plan, SurveyBuilder's plan cards and the registration answers name
+  Welch's t test for an independent samples t test, as it runs unless the
+  plan sets `var_equal`. The Plan dialog no longer lists equal variances as
+  an assumption of Welch's t test. A declared fallback, such as the
+  Mann-Whitney U test, prints with the rule that switches to it in the plan,
+  on the plan cards and in the registration answers.
+* Before you register no longer says the plan states everything a
+  preregistration asks for. With every field filled it says a registry may
+  ask for more.
+* `validate_sframe()` notes exclusion rules written in the preregistration
+  when the plan has no data quality question to apply them, since the
+  Quality screen then excludes no one. Before you register lists the missing
+  question too.
+* An amendment that leaves a field empty, such as `variables =
+  character(0)` on a plan question, no longer breaks the saved file. The
+  amendment log recorded the empty field, while the file read back
+  without it, so the file warned that its log "does not end at the
+  content the file holds" and the next `write_sframe()` refused. An empty
+  field now counts as the file reads it back, so the file reads without
+  the warning and writes again.
 
 ## Documentation
 

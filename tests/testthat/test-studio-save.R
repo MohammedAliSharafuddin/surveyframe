@@ -99,7 +99,7 @@ test_that("under webR the save stays in the session until the download", {
     session$setInputs(builder_sframe = text)
     saved <- sent("surveyframe-design-saved")
     expect_true(saved[[1]]$message$ok)
-    expect_identical(saved[[1]]$message$label, "Saved in this session")
+    expect_identical(saved[[1]]$message$label, "Saved")
     expect_false(srv$studio_written())
     expect_false(sent("surveyframe-written")[[length(sent("surveyframe-written"))]]$message$written)
     file <- output$download_sframe_btn
@@ -118,7 +118,7 @@ test_that("a folder that takes no writes keeps the save in the session", {
     session$setInputs(builder_sframe = text)
     saved <- sent("surveyframe-design-saved")
     expect_true(saved[[1]]$message$ok)
-    expect_identical(saved[[1]]$message$label, "Saved in this session")
+    expect_identical(saved[[1]]$message$label, "Saved")
     expect_match(saved[[1]]$message$message, "takes no writes", fixed = TRUE)
   }, path = missing, create = FALSE)
   expect_false(dir.exists(missing))

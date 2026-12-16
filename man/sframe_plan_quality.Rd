@@ -24,7 +24,10 @@ quality question: its speed cut-off, missing threshold, duplicate window
 and the flags that exclude. Without such a question it runs the defaults.
 The respondent id and timestamp columns are found by their standard names.
 SurveyStudio's Quality screen, the report and \code{\link[=run_analysis_plan]{run_analysis_plan()}} read
-the same screen, so they agree on who is excluded.
+the same screen, so they agree on who is excluded. This is the function
+that gives the numbers on SurveyStudio's Quality screen.
+\code{\link[=sframe_quality_results]{sframe_quality_results()}} called on its own ignores the plan and uses its
+defaults, which flag no one as too fast and exclude no one.
 }
 \examples{
 d <- sframe_demo("first_survey")

@@ -377,6 +377,13 @@ sframe_report_setup_code <- quote({
     # knitr's retina doubling.
     fig_opts$dpi <- 150
   }
+  # A PDF chart at the text width of the page and tall enough for its
+  # subtitle, axes and legend, close to the 6.5 by 4 inches each chart is
+  # fitted for, where Quarto's 5.5 by 3.5 inch default squeezed it.
+  if (out_to %in% c("latex", "typst")) {
+    fig_opts$fig.width <- fig_opts$fig.width %||% sframe_pdf_figure_size[["width"]]
+    fig_opts$fig.height <- fig_opts$fig.height %||% sframe_pdf_figure_size[["height"]]
+  }
   # svglite writes SVG anywhere. R's own svg() needs Cairo, which on a Mac
   # comes with XQuartz: without it capabilities("cairo") still says TRUE, but
   # svg() opens nothing and no figure is written. Typst draws SVG by default.
@@ -845,6 +852,8 @@ sframe_report_section_code <- list(
         if (isTRUE(r$exploratory)) cat(sprintf("**%s**\n\n", r$exploratory_label))
         if (!is.null(r$apa)) {
           cat(sprintf("**Result:** %s\n\n", r$apa_md %||% r$apa))
+          # What the result means for the planned decision rule.
+          if (nzchar(r$decision_md %||% "")) cat(r$decision_md)
         } else if (length(scale_entries) == 0) {
           cat("**Result:** see the matching section of this report above.\n\n")
         }

@@ -138,7 +138,9 @@ sframe_run_quality <- function(data, instrument, roles, options) {
                 "speed_ratio", "duplicate_window", "exclude")) {
     if (!is.null(options[[key]])) args[[key]] <- options[[key]]
   }
-  do.call(sframe_quality_results, args)
+  qr <- do.call(sframe_quality_results, args)
+  attr(qr, "sframe_plan_settings") <- NULL
+  qr
 }
 
 #' The quality screen the plan declares
@@ -148,7 +150,10 @@ sframe_run_quality <- function(data, instrument, roles, options) {
 #' and the flags that exclude. Without such a question it runs the defaults.
 #' The respondent id and timestamp columns are found by their standard names.
 #' SurveyStudio's Quality screen, the report and [run_analysis_plan()] read
-#' the same screen, so they agree on who is excluded.
+#' the same screen, so they agree on who is excluded. This is the function
+#' that gives the numbers on SurveyStudio's Quality screen.
+#' [sframe_quality_results()] called on its own ignores the plan and uses its
+#' defaults, which flag no one as too fast and exclude no one.
 #'
 #' @param data A data frame of responses.
 #' @param instrument An `sframe` instrument.
@@ -2855,18 +2860,15 @@ sframe_validity_results <- function(loadings, construct_scores = NULL,
   )
 }
 
-# Little's MCAR test when naniar is installed; the pre-0.3.4
-# available = FALSE result verbatim when it is not, so behaviour without
-# the optional package is unchanged. The test needs numeric columns with
-# some missingness and can fail on degenerate patterns, so any error also
-# falls back to the unavailable result.
+# Little's MCAR test when naniar is installed, and available = FALSE with a
+# warning that says why when it is not run: the package is missing, the
+# items leave nothing to test, or the test failed on a degenerate pattern.
 sframe_mcar_test <- function(item_data) {
-  unavailable <- list(
-    available = FALSE,
-    warning = "Little's MCAR test requires an optional package and was not run."
-  )
-  if (!requireNamespace("naniar", quietly = TRUE)) {
-    return(unavailable)
+  unavailable <- function(why) list(available = FALSE, warning = why)
+  if (!sframe_has_package("naniar")) {
+    return(unavailable(paste0(
+      "Little's MCAR test needs the naniar package, which is not installed, ",
+      "so it was not run. Install it with install.packages(\"naniar\").")))
   }
   num <- as.data.frame(lapply(item_data, function(x) {
     suppressWarnings(as.numeric(x))
@@ -2874,11 +2876,13 @@ sframe_mcar_test <- function(item_data) {
   num <- num[, vapply(num, function(x) any(is.finite(x)), logical(1)),
              drop = FALSE]
   if (ncol(num) < 2 || !anyNA(num)) {
-    return(unavailable)
+    return(unavailable(paste0(
+      "Little's MCAR test was not run, because it needs at least 2 numeric ",
+      "items with some answers missing.")))
   }
   mt <- tryCatch(naniar::mcar_test(num), error = function(e) NULL)
   if (is.null(mt)) {
-    return(unavailable)
+    return(unavailable("Little's MCAR test could not be computed for these answers."))
   }
   list(
     available = TRUE,

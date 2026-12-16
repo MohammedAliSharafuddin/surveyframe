@@ -29,7 +29,7 @@ sframe_method_words <- function(method) {
     reliability_alpha = "Cronbach's alpha (internal consistency)",
     reliability_omega = "McDonald's omega (internal consistency)",
     item_diagnostics = "Item diagnostics", crosstab = "Cross-tabulation",
-    t_test_ind = "Independent samples t-test", mann_whitney = "Mann-Whitney U test",
+    t_test_ind = "Welch's t test (independent samples)", mann_whitney = "Mann-Whitney U test",
     t_test_pair = "Paired samples t-test", wilcoxon_pair = "Wilcoxon signed-rank test",
     mcnemar = "McNemar test", anova_one = "One-way ANOVA",
     kruskal_wallis = "Kruskal-Wallis test", anova_two = "Two-way ANOVA",
@@ -56,6 +56,59 @@ sframe_method_words <- function(method) {
     dematel = "DEMATEL", topsis = "TOPSIS", vikor = "VIKOR", moora = "MOORA",
     smart = "SMART", waspas = "WASPAS", promethee = "PROMETHEE", electre = "ELECTRE")
   if (method %in% names(words)) words[[method]] else sframe_method_label(method)
+}
+
+# A plan block's method in words, as it runs. The independent samples t test
+# runs as Welch's unless the block sets options$var_equal to TRUE.
+sframe_block_method_words <- function(block) {
+  m <- sframe_analysis_method(block)
+  if (identical(m, "t_test_ind") && isTRUE(block$options$var_equal)) {
+    return("Student's t test (independent samples, equal variances)")
+  }
+  sframe_method_words(m)
+}
+
+# When an assumption check fails, by the rules sframe_block_assumptions()
+# applies, for each method that may declare an alternative.
+sframe_assumption_fail_words <- function(method) {
+  normal <- "Shapiro-Wilk p under .001, or under .05 with an absolute skewness of 1 or more"
+  switch(method,
+    t_test_ind = , anova_one = paste0(
+      "a group's scores are clearly not normal (", normal, "), or a group has fewer than 30 respondents"),
+    t_test_pair = paste0(
+      "the paired differences are clearly not normal (", normal, "), or there are fewer than 30 pairs"),
+    repeated_anova = paste0(
+      "a measure is clearly not normal (", normal, "), or fewer than 30 respondents answer it"),
+    correlation_pearson = paste0(
+      "either variable is clearly not normal (", normal, "), has fewer than 30 respondents ",
+      "or has a value more than 3 standard deviations from its mean"),
+    chi_square = , crosstab = paste0(
+      "more than 20% of the expected counts are under 5, or any expected count is under 1"),
+    regression_logistic_binary = "the rarer outcome has fewer than 10 cases per predictor",
+    "")
+}
+
+# The alternative a block declares for a failed assumption check, and the
+# rule that switches to it, in 1 or 2 sentences, or "" when it declares none.
+sframe_block_fallback_words <- function(block) {
+  alt <- if (is.list(block$options)) block$options[["if_assumptions_fail"]]
+  alt <- as.character(unlist(alt %||% character(0)))[1]
+  if (is.na(alt) || !nzchar(alt)) return("")
+  m <- sframe_analysis_method(block)
+  rule <- sframe_assumption_fail_words(m)
+  paste0("If an assumption check fails, ", sframe_method_in_sentence(sframe_method_words(alt)),
+         " is reported in place of ", sframe_method_in_sentence(sframe_block_method_words(block)),
+         ", with the planned result beside it.",
+         if (nzchar(rule)) paste0(" A check fails when ", rule, "."))
+}
+
+# A method's words inside a sentence: "the" in front, and a lower case first
+# letter, except for a name such as Pearson or a possessive such as Welch's.
+sframe_method_in_sentence <- function(words) {
+  if (grepl("^[A-Z][A-Za-z]+'s ", words)) return(words)
+  named <- "^(Pearson|Spearman|Kendall|Mann|Wilcoxon|Kruskal|Friedman|Firth|McNemar)"
+  if (!grepl(named, words)) words <- paste0(tolower(substr(words, 1, 1)), substring(words, 2))
+  paste("the", words)
 }
 
 # --- blocks -----------------------------------------------------------------
@@ -240,7 +293,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       Score = vapply(scales, function(s) if (identical(s$method, "sum")) "sum" else "mean", character(1)),
       `Missing answers` = vapply(scales, function(s) {
         k <- s$min_valid %||% length(s$items)
-        if (k >= length(s$items)) paste("all", length(s$items), "items needed")
+        if (k >= length(s$items)) paste(sframe_all_items_words(length(s$items)), "needed")
         else paste("at least", k, "of", length(s$items), "items")
       }, character(1)),
       check.names = FALSE, stringsAsFactors = FALSE)
@@ -265,7 +318,9 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     add("h3", text = sframe_plan_heading(plan_labels[i], b$research_question))
     d <- sframe_plan_declaration(b)
     for (l in names(d)) add("kv", label = l, text = d[[l]])
-    add("kv", label = "Method", text = sframe_method_words(m))
+    add("kv", label = "Method", text = sframe_block_method_words(b))
+    fallback <- sframe_block_fallback_words(b)
+    if (nzchar(fallback)) add("kv", label = "If assumptions fail", text = fallback)
     vars <- sframe_analysis_vars(b)
     model_ids <- vapply(instrument$models %||% list(), function(md) md$id %||% "", character(1))
     for (v in intersect(vars, model_ids)) {
@@ -368,7 +423,8 @@ sframe_written_by <- function(authors, what, verb = "was") {
 
 # What a preregistration also asks for that the instrument does not yet
 # say: each empty preregistration field, the significance level when no
-# block sets one, and the decision rule of a block with hypotheses and none.
+# block sets one, the decision rule of a block with hypotheses and none, and
+# a data quality question when exclusion rules are written in words only.
 # SurveyStudio lists them beside its plan buttons and render_report() names
 # them in a message, so the plan itself states only what was planned.
 sframe_plan_todo <- function(instrument) {
@@ -386,6 +442,8 @@ sframe_plan_todo <- function(instrument) {
   }, integer(1))
   over <- which(!is.na(n_crit) & n_crit > sframe_comparison_max)
   c(todo, if (length(no_rule)) paste0("Decision rule, RQ ", no_rule),
+    if (sframe_exclusions_unplanned(instrument))
+      "A data quality question for the exclusion rules, which are in words only, so the Quality screen excludes no one",
     if (length(over)) paste0("Criteria, RQ ", over, ": ", n_crit[over],
                              " is more than AHP's limit of ", sframe_comparison_max))
 }

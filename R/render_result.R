@@ -123,6 +123,7 @@ sframe_format_result <- function(result, data, instrument = NULL,
         # What the block declared before the data, above the result.
         sframe_declaration_html(result),
         if (nzchar(out$apa)) sprintf("<p class=\"sf-apa\">%s</p>", sframe_apa_html(out$apa)),
+        sframe_decision_html(result),
         if (is.data.frame(table)) .render_report_table(table, caption = caption, note = out$note),
         if (is.list(out$supplement) && is.data.frame(out$supplement$table)) {
           .render_report_table(out$supplement$table, caption = out$supplement$caption,

@@ -32,7 +32,7 @@ render_report(d$instrument, d$responses, output_file = "report.html")
 |---|---|---|
 | What share of attendees came for the first time? | Frequencies and percentages | The APA 7 sentence and a table, with a chart where the method has one |
 | How old are attendees? | Descriptive statistics | The APA 7 sentence and a table, with a chart where the method has one |
-| Do first-time and returning attendees differ in age? | Independent samples t-test | The APA 7 sentence and a table, with a chart where the method has one |
+| Do first-time and returning attendees differ in age? | Welch's t test (independent samples) | The APA 7 sentence and a table, with a chart where the method has one |
 | Which respondents does the plan exclude, and why? | Response quality checks | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as demonstration data.

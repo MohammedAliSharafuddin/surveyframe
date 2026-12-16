@@ -43,7 +43,7 @@ test_that("the comment names the method and the reason where there is one", {
   x <- decision_results("two_group")
   expect_identical(sframe_syntax_result(x$results$RQ2)[1], "# RQ2: Mann-Whitney U test")
   expect_identical(sframe_syntax_result(x$results$RQ1)[1],
-                   "# RQ1: Independent t test, because normality and n >= 30 are met")
+                   "# RQ1: Independent t test, because n >= 30 is met")
 })
 
 test_that("the code with its comment gives the same numbers", {

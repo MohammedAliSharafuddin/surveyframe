@@ -349,6 +349,11 @@ const MODE     = R.mode||'standard';
 // is cut here, where the respondent sees it, not later in the Sheet.
 const TEXT_MAX = 50000;
 const WL       = R.welcome||{};
+// The title respondents see: the welcome page's title, else the survey
+// title, the rule sframe_respondent_title() keeps in R. The survey title is
+// often the study's working title, so it is shown only when no welcome title
+// is set, and the study's description never is.
+function respTitle(){return String(WL.title||'').trim()||String(SF.meta.title||'').trim()||'Survey';}
 const TY       = R.thankyou||{};
 // The thank-you redirect is followed only to an http or https address, after
 // dropping control characters and spaces as a browser does, so a javascript:
@@ -417,7 +422,7 @@ en:{
   retry:'Try sending again',
   again:'Submit another response',
   almost:'Almost done',
-  thanks:'Thank You',
+  thanks:'Thank you',
   st_preview:'Preview only. Nothing was sent, and no response was recorded.',
   st_failed:'Your answers could not be sent.',
   st_unconfirmed:'Your answers were sent, but this page cannot tell whether the researcher received them.',
@@ -1613,12 +1618,12 @@ function updateProgress(){
   if(pct)pct.textContent=p+'%';
   // Conversational mode already shows a per-question eyebrow, so the sticky
   // header carries the survey title instead of repeating the page counter.
-  if(title)title.textContent=MODE==='conversational'?(SF.meta.title||''):label;
+  if(title)title.textContent=MODE==='conversational'?respTitle():label;
 }
 function renderWelcome(){
   var el=document.getElementById('app');
   var draft=loadDraft();
-  if(!WL.intro_text&&!WL.consent_text&&!SF.meta.description){
+  if(!WL.intro_text&&!WL.consent_text){
     if(draft&&resumeDraft())return;
     startSurvey();return;
   }
@@ -1629,7 +1634,7 @@ function renderWelcome(){
      +'<button type="button" class="btn btn-p btn-lg" onclick="resumeDraft()" style="margin-bottom:10px">'+t('resume')+'</button> '
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
-    +'<h1 class="wl-title">'+esc(WL.title||SF.meta.title)+'</h1>'
+    +'<h1 class="wl-title">'+esc(respTitle())+'</h1>'
     +(WL.intro_text?'<div class="wl-intro">'+esc(WL.intro_text)+'</div>':'')
     +(WL.consent_text?'<div class="consent-box">'+esc(WL.consent_text)+'</div>':'')
     +(WL.consent_required?'<label class="consent-chk"><input type="checkbox" id="consent-chk" style="accent-color:var(--cp)"><span>'+t('consent_chk')+'</span></label>':'')
@@ -1654,9 +1659,9 @@ function renderSurvey(){
     ?'<div class="q-eyebrow">'+t('question_of',{n:currentPage,total:maxPage})+'</div>'
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
-    +'<h2 id="page-heading" class="sr-only">'+esc(SF.meta.title)
+    +'<h2 id="page-heading" class="sr-only">'+esc(respTitle())
     +(maxPage>1?t('page_sr',{n:currentPage,total:maxPage}):'')+'</h2>'
-    +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(SF.meta.title)+'</h1>'+(SF.meta.description?'<div style="color:var(--t2);font-size:14px;line-height:1.55;margin-bottom:22px">'+esc(SF.meta.description)+'</div>':''):'')
+    +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(respTitle())+'</h1>':'')
     +paginationInfo
     +'<div id="survey-err" class="err-banner">'+t('banner')+'</div>'
     +items.map(renderItem).join('')
@@ -1766,7 +1771,7 @@ const ONLY_ID=PREVIEW?((document.body.dataset&&document.body.dataset.only)||''):
 function renderOnly(){
   var el=document.getElementById('app');
   if(ONLY_ID==='__welcome'){
-    if(!WL.intro_text&&!WL.consent_text&&!SF.meta.description)
+    if(!WL.intro_text&&!WL.consent_text)
       el.innerHTML='<div class="card"><div class="card-body"><p class="wl-intro">No welcome page: the survey opens at its first question. Add an introduction or a consent statement to show one.</p></div></div>';
     else renderWelcome();
   }else if(ONLY_ID==='__thankyou'){

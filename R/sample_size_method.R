@@ -40,7 +40,11 @@ sframe_sample_size_for_method <- function(method, effect = NULL, power = 0.80, a
               assumed = assumed, power = power, alpha = alpha, n = as.integer(n),
               per_group = if (!is.null(per_group)) as.integer(per_group))
   unit <- if (base == "paired") "pairs" else "respondents"
-  basis <- sprintf("%s = %s, power %s, alpha %s", effect_name, format(effect), format(power), format(alpha))
+  # Power and alpha read as the Plan dialog shows them (.80, .05), and f2
+  # as f squared.
+  shown_name <- if (effect_name == "f2") "f\u00b2" else effect_name
+  basis <- sprintf("%s = %s, power %s, alpha %s", shown_name, format(effect),
+                   sframe_no_lead_zero(power), sframe_no_lead_zero(alpha))
   out$message <- if (rank) {
     normal <- ceiling(n / 0.955); worst <- ceiling(n / 0.864)
     out$n_rank_normal <- as.integer(normal); out$n_rank_any <- as.integer(worst)
@@ -53,4 +57,9 @@ sframe_sample_size_for_method <- function(method, effect = NULL, power = 0.80, a
   }
   if (assumed) out$message <- paste0(out$message, " The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies.")
   out
+}
+
+# A probability with no leading zero and at least two decimals: .80, .05, .005.
+sframe_no_lead_zero <- function(x) {
+  vapply(x, function(v) sub("^(-?)0[.]", "\\1.", format(v, nsmall = 2)), character(1))
 }

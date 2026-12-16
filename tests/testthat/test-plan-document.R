@@ -24,7 +24,7 @@ test_that("the title page carries the hash and how to verify it", {
 
 test_that("methods are in words with their reference, and alpha only for tests", {
   md <- plan_md("two_group")
-  expect_match(md, "**Method:** Independent samples t-test", fixed = TRUE)
+  expect_match(md, "**Method:** Welch's t test (independent samples)", fixed = TRUE)
   expect_match(md, "**Method:** Mann-Whitney U test", fixed = TRUE)
   expect_match(md, "**Method references:** (Cohen, 1988; Field, 2018)", fixed = TRUE)
   expect_match(md, "alpha = .05, the package default", fixed = TRUE)
@@ -90,6 +90,11 @@ test_that("declared preregistration fields print in their own section and leave 
   ins$study <- list(preregistration = as.list(stats::setNames(rep("Declared.", length(surveyframe:::sframe_preregistration_fields)),
                                                               surveyframe:::sframe_preregistration_fields)))
   ins$analysis_plan[[1]]$options$alpha <- 0.05
+  # Exclusion rules in words alone also ask for a data quality question.
+  expect_match(surveyframe:::sframe_plan_todo(ins), "^A data quality question")
+  ins$analysis_plan <- c(ins$analysis_plan, list(list(
+    id = "RQ3", family = "data_quality", method = "quality", test = "quality",
+    research_question = "Who is screened out?", options = list())))
   expect_identical(surveyframe:::sframe_plan_todo(ins), character(0))
 })
 
@@ -155,7 +160,7 @@ plan_formats_check <- function(fmts) {
     txt <- gsub("\\s+", " ", txt)
     expect_match(txt, "Pre-analysis plan", fixed = TRUE, info = fmt)
     expect_false(grepl("To complete", txt, fixed = TRUE), info = fmt)
-    expect_match(txt, "Independent samples t-test", fixed = TRUE, info = fmt)
+    expect_match(txt, "t test (independent samples)", fixed = TRUE, info = fmt)
     expect_match(gsub("\\s+", "", txt), hash, fixed = TRUE, info = fmt)
   }
 }
@@ -229,7 +234,7 @@ test_that("a skip rule on a list of answers prints their labels", {
 
 test_that("a model prints its label, constructs and paths", {
   md <- gsub("\\", "", plan_md("sem_pls"), fixed = TRUE)
-  expect_match(md, "- Content quality to intention (covariance-based SEM). Constructs: content_quality: cq_1, cq_2, cq_3",
+  expect_match(md, "- Content quality to intention (covariance-based SEM). Constructs: content_quality (cq_1, cq_2 and cq_3), satisfaction",
                fixed = TRUE)
   expect_match(md, "Paths: content_quality -> satisfaction", fixed = TRUE)
   expect_false(grepl("- m1 (cb sem)", md, fixed = TRUE))

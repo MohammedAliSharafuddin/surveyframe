@@ -173,7 +173,7 @@ test_that("F7: a failed save does not mark the survey complete", {
     session$setInputs(sf_next = 1)
 
     expect_null(session$returned())
-    expect_false(grepl("Thank You", as.character(output$survey_ui$html), fixed = TRUE))
+    expect_false(grepl("Thank you", as.character(output$survey_ui$html), fixed = TRUE))
   })
 })
 

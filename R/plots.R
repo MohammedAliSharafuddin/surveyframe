@@ -2373,7 +2373,9 @@ sframe_plot_group_comparison <- function(result, data, palette = c("web", "print
                                   .sframe_title_case_names(group_col)),
                  subtitle = sframe_apa_plain(result$apa),
                  x = .sframe_title_case_names(group_col),
-                 y = sframe_wrap_label(.sframe_title_case_names(outcome_col), 36)) +
+                 y = sframe_wrap_label(.sframe_title_case_names(outcome_col), 36),
+                 # The groups' question, where a legend would say "group".
+                 fill = .sframe_title_case_names(group_col)) +
     theme_surveyframe(palette = palette)
 }
 
@@ -2510,7 +2512,8 @@ sframe_plot_paired_comparison <- function(result, data, palette = c("web", "prin
     ggplot2::geom_point(ggplot2::aes(colour = .data$condition), size = 2) +
     ggplot2::scale_colour_manual(values = sframe_series_colours(2, palette), guide = "none") +
     ggplot2::labs(title = sprintf("%s vs %s (paired)", labels[1], labels[2]),
-                 subtitle = sframe_apa_plain(result$apa), x = "Condition", y = "Value") +
+                 subtitle = sframe_apa_plain(result$apa), x = "Condition", y = "Value",
+                 colour = "Condition") +
     theme_surveyframe(palette = palette)
 }
 

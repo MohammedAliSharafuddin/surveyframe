@@ -29,9 +29,13 @@ sframe_studio_amend_button <- function(ns, what, label, class) {
 sframe_studio_amend_summary <- function(preview) {
   lines <- character(0)
   if (!isTRUE(preview$changed)) {
-    return("Nothing recorded in the questionnaire has changed.")
+    # A change to the data, from Quality or Responses: a note, not a warning.
+    return(paste("The questionnaire itself stays as it is.",
+                 "Recording this adds an entry to the amendment log and sets the new version,",
+                 "which is how a change to the data is recorded."))
   }
-  lines <- c(lines, paste0("Changed: ", paste(preview$changed_fields, collapse = ", "), "."))
+  lines <- c(lines, paste0("Changed: ",
+                           sframe_amendment_changed_label(preview$changed_fields, capital = FALSE), "."))
   if (length(preview$scales)) {
     lines <- c(lines, paste0("Scales whose scoring changes: ",
                              paste(preview$scales, collapse = ", "), "."))
@@ -70,14 +74,16 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
   sug <- preview$suggest[[tier]]
   why <- vapply(c("design", "pipeline"), function(t) {
     s <- preview$suggest[[t]]
-    if (is.null(s$version)) s$reason else sprintf("%s: %s. %s", sframe_amendment_tier_label(t), s$version, s$reason)
+    if (is.null(s$version)) s$reason else sprintf("Suggested version %s, for %s. %s", s$version,
+      if (t == "design") "a design amendment" else "a correction", s$reason)
   }, character(1))
   shiny::modalDialog(
     title = "Record an amendment",
     size = "l",
     easyClose = FALSE,
     shiny::tags$p(class = "hint", start_label),
-    shiny::tags$div(class = "plan-msg", id = ns("summary"),
+    shiny::tags$div(class = if (isTRUE(preview$changed)) "plan-msg" else "plan-msg neutral",
+                    id = ns("summary"),
                     lapply(sframe_studio_amend_summary(preview), shiny::tags$div)),
     shiny::selectInput(ns("reason_code"), "Why was this change made?", choices = sframe_studio_reason_choices,
                        selected = code),
@@ -98,7 +104,7 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
     shiny::textInput(ns("version"), "Version after the amendment",
                      value = sug$version %||% (preview$version %||% "")),
     shiny::tags$p(class = "hint", id = ns("version_why"),
-                  paste0("Currently ", preview$version %||% "", ". Suggested, ",
+                  paste0("Currently ", preview$version %||% "", ". ",
                          paste(why, collapse = " "))),
     footer = shiny::tagList(
       sframe_studio_amend_button(ns, "cancel", "Cancel", "btn-default"),
@@ -201,7 +207,7 @@ sframe_studio_version_label <- function(instrument) {
 }
 
 # The full amendment history for the Amendments screen, oldest first: date,
-# tier, reason, what changed, and the content hashes before and after. An
+# tier, reason, what changed, and the content fingerprints before and after. An
 # entry records no version, so the screen gives the current version in its
 # heading instead.
 sframe_studio_amendment_history <- function(instrument) {
@@ -216,10 +222,12 @@ sframe_studio_amendment_history <- function(instrument) {
     Date = substr(log$timestamp, 1, 10),
     Kind = sframe_amendment_tier_label(log$tier),
     Reason = paste0(reason, ": ", log$reason_text),
-    `What changed` = log$changed_fields,
+    `What changed` = sframe_amendment_changed_labels(log$changed_fields),
     `Deviation report` = ifelse(is.na(log$deviation_report), "", log$deviation_report),
-    `Hash before` = short(log$previous_hash),
-    `Hash after` = short(log$new_hash),
+    # Content fingerprints, which leave out the hash, the amendments and the
+    # references, so they never equal the file's hash.
+    `Content fingerprint before` = short(log$previous_hash),
+    `Content fingerprint after` = short(log$new_hash),
     check.names = FALSE, stringsAsFactors = FALSE
   )
 }

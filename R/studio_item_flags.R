@@ -21,6 +21,35 @@ sframe_studio_result_flags <- function(result) {
   f[!duplicated(f$item), , drop = FALSE]
 }
 
+# An item, scale or model as a reader meets it: its label, in quotes when
+# the label is a sentence or a question, or the id where there is none.
+sframe_studio_name <- function(instrument, id) {
+  lookup <- sframe_label_lookup(instrument)
+  for (m in instrument$models %||% list()) {
+    if (!is.null(m$id) && !m$id %in% names(lookup) && nzchar(m$label %||% "")) lookup[[m$id]] <- m$label
+  }
+  id <- as.character(id)
+  hit <- unname(lookup[id])
+  ifelse(is.na(hit), id, sframe_quote_long_label(hit))
+}
+
+# The names joined as a sentence lists them, "A", "A and B".
+sframe_studio_names <- function(instrument, ids) {
+  sframe_and_list(sframe_studio_name(instrument, ids))
+}
+
+# A flag's reason with the item named by its label, where sframe_item_flags()
+# opens it with the id ("org_4: alpha if deleted ...").
+sframe_studio_flag_reason <- function(instrument, flag) {
+  reason <- as.character(flag$reason)
+  item <- as.character(flag$item)
+  lead <- paste0(item, ": ")
+  starts <- !is.na(item) & startsWith(reason, lead)
+  reason[starts] <- paste0(sframe_studio_name(instrument, item[starts]), ": ",
+                           substring(reason[starts], nchar(lead[starts]) + 1L))
+  reason
+}
+
 # The scales or models a flagged item is dropped from. Reliability and item
 # analysis name the scale. A CFA or PLS flag names a construct, so the item
 # leaves the models that measure it. An EFA flag names a factor, so the item
@@ -48,16 +77,20 @@ sframe_studio_drop_proposal <- function(instrument, flag) {
   if (!length(from)) return(NULL)
   item <- flag$item[1]
   after <- suppressMessages(sframe_drop_items(instrument, item, from))
+  # Labels in the words, with the item's id once in the deviation report so
+  # the log still ties the drop to its column.
+  name <- sframe_studio_name(instrument, item)
+  where <- sframe_studio_names(instrument, from)
+  reason <- sframe_studio_flag_reason(instrument, flag[1, , drop = FALSE])
   list(
     item = item, from = from, block = flag$block[1], after = after,
-    start_label = sprintf("Drop %s from %s, flagged in %s.", item,
-                          paste(from, collapse = ", "), flag$block[1]),
+    start_label = sprintf("Drop %s from %s, flagged in %s.", name, where, flag$block[1]),
     defaults = list(
       reason_code = "model_respecification",
-      reason_text = flag$reason[1],
+      reason_text = reason,
       deviation_report = sprintf(
-        "%s dropped from %s after the item analysis flagged it: %s",
-        item, paste(from, collapse = ", "), flag$reason[1]))
+        "%s (%s) dropped from %s after the item analysis flagged it. %s",
+        name, item, where, reason))
   )
 }
 

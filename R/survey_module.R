@@ -383,7 +383,7 @@ sf_mod_css <- function(instr) {
 sf_mod_welcome <- function(instr, ns, prefix) {
   wl <- instr$render$welcome %||% list()
   shiny::div(class = "card",
-    shiny::tags$h2(style = "margin-bottom:8px", wl$title %||% instr$meta$title),
+    shiny::tags$h2(style = "margin-bottom:8px", sframe_respondent_title(instr)),
     if (!is.null(wl$intro_text)) shiny::p(style = "white-space:pre-wrap", wl$intro_text),
     if (!is.null(wl$consent_text))
       shiny::div(style = "background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:8px;padding:14px;font-size:13px;color:#1e40af;margin-bottom:14px;white-space:pre-wrap",
@@ -448,10 +448,9 @@ sf_mod_survey <- function(instr, page, values, ns, prefix) {
   shiny::div(class = "card",
     if (page == 1L) {
       shiny::tagList(
-        shiny::tags$h2(style = "margin-bottom:6px", instr$meta$title),
-        if (!is.null(instr$meta$description))
-          shiny::p(style = "color:#475569;font-size:13px;margin-bottom:18px",
-                   instr$meta$description)
+        # The respondent title only, without the study's research
+        # description and its citations.
+        shiny::tags$h2(style = "margin-bottom:6px", sframe_respondent_title(instr))
       )
     },
     if (max_page > 1L)
@@ -466,7 +465,7 @@ sf_mod_survey <- function(instr, page, values, ns, prefix) {
 sf_mod_thankyou <- function(ty, outcome = "none") {
   shiny::div(class = "card",
     shiny::div(class = "ty-ic", "\u2714"),
-    shiny::div(class = "ty-t", "Thank You"),
+    shiny::div(class = "ty-t", "Thank you"),
     shiny::div(class = "ty-m ty-status", role = "status",
                sframe_delivery_status(outcome)),
     shiny::div(class = "ty-m",
