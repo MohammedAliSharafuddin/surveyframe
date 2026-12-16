@@ -174,6 +174,15 @@ sframe_quality_rule_words <- function(block, instrument) {
                            "\u201d is excluded, whatever else they answer."))
     }
   }
+  removed <- as.character(unlist(o$exclude_respondents %||% character(0), use.names = FALSE))
+  if (length(removed)) {
+    out <- c(out, paste0(if (length(removed) == 1) "The response of respondent " else
+                           "The responses of respondents ",
+                         sframe_and_list(removed),
+                         if (length(removed) == 1) " was" else " were",
+                         " removed from the analysis by an amendment and ",
+                         if (length(removed) == 1) "is" else "are", " excluded."))
+  }
   out
 }
 

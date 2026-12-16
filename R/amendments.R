@@ -393,6 +393,23 @@ sframe_scoring_inputs <- function(payload) {
     "the attention checks' pass values" = sorted(checks))
 }
 
+# An analysis plan with the responses removed by an amendment left out: the
+# data quality question's options$exclude_respondents, and a quality question
+# that carries nothing else. Removing or putting back a response is a
+# correction to the data, so it alone does not make a plan change.
+sframe_plan_without_removals <- function(plan) {
+  plan <- Filter(function(b) !sframe_removal_carrier(b), plan %||% list())
+  lapply(plan, function(b) {
+    if (!is.list(b) || !is.list(b$options) || is.null(b$options$exclude_respondents) ||
+        !identical(tryCatch(sframe_analysis_method(b), error = function(e) ""), "quality")) {
+      return(b)
+    }
+    b$options$exclude_respondents <- NULL
+    if (length(b$options) == 0) b$options <- list()
+    b
+  })
+}
+
 # The change between 2 serialisation payloads as amend_sframe() records it:
 # the fields that differ, and those of them that make it design tier.
 sframe_amendment_diff <- function(prev_payload, new_payload) {
@@ -400,6 +417,17 @@ sframe_amendment_diff <- function(prev_payload, new_payload) {
   changed <- as.character(Filter(
     function(k) !identical(prev_payload[[k]], new_payload[[k]]), keys))
   design <- intersect(changed, c("analysis_plan", "models", "designs", "study"))
+  if ("analysis_plan" %in% design) {
+    was <- sframe_plan_without_removals(prev_payload$analysis_plan)
+    now <- sframe_plan_without_removals(new_payload$analysis_plan)
+    # The same normalisation on both sides, so an empty options list compares
+    # equal however it was written.
+    empty <- function(p) lapply(p, function(b) {
+      if (is.list(b) && is.list(b$options) && length(b$options) == 0) b$options <- list()
+      b
+    })
+    if (identical(empty(was), empty(now))) design <- setdiff(design, "analysis_plan")
+  }
   before <- sframe_scoring_inputs(prev_payload)
   after <- sframe_scoring_inputs(new_payload)
   inputs <- names(before)[!vapply(names(before), function(k) identical(before[[k]], after[[k]]), logical(1))]

@@ -961,6 +961,10 @@ validate_sframe <- function(instrument, strict = TRUE) {
         add("analysis_plan_variables", paste0(
           "Analysis plan '", block_id, "''s options$exclude_answers: ", p))
       }
+      for (p in sframe_exclude_respondents_problems(block$options[["exclude_respondents"]])) {
+        add("analysis_plan_blocks", paste0(
+          "Analysis plan '", block_id, "''s options$exclude_respondents: ", p))
+      }
     }
     # Decision-family scale compatibility, checked at design time rather than
     # left to the runner. The 2 comparison scales are not interchangeable:

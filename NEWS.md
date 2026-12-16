@@ -230,6 +230,15 @@ after these changes.
   changed in words, such as "Version number and questionnaire details". In
   0.4.3 it printed the field names, "version, meta". The file keeps the
   field names, so `sframe_get_amendments()` returns them as before.
+* The Quality screen has a Remove a response card. Removing a response
+  leaves that respondent out of Quality, Reliability, Analyse and Report,
+  and records a correction that names the respondent and the reason. Put
+  back undoes it with its own amendment. The response file is not changed.
+  The removal is held on the plan's data quality question as
+  `options = list(exclude_respondents = "DEMO-051")`, which
+  `sframe_quality_results()` also takes as `exclude_respondents`, so it
+  needs no deviation report. In 0.4.3 Record a change to the
+  data recorded words only, so the respondent stayed in every analysis.
 * A flagged item under a result is named by its label, and so is its
   scale, in the flag line, in Drop from scale, in Put back and in the
   amendment text they fill in. In 0.4.3 they read "org_4" and

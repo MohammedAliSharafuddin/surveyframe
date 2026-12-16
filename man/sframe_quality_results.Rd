@@ -18,7 +18,8 @@ sframe_quality_results(
   duplicate_window = 60,
   exclude = NULL,
   straightline_scope = "scale",
-  exclude_answers = NULL
+  exclude_answers = NULL,
+  exclude_respondents = NULL
 )
 }
 \arguments{
@@ -100,6 +101,13 @@ name is a question's id and each value the codes that exclude, as in
 \code{list(student = "no")}. A respondent who gave any of them is excluded.
 In an analysis plan, set it on the quality check's research question as
 \code{options = list(exclude_answers = list(student = "no"))}.}
+
+\item{exclude_respondents}{Character or NULL. Respondent ids whose
+responses were removed from the analysis, matched against the
+\code{respondent_id} column. Each is excluded whatever they answered. The
+response data are not changed. In an analysis plan this is the quality
+check's \code{options = list(exclude_respondents = "DEMO-051")}, which
+SurveyStudio's Remove a response sets and records as an amendment.}
 }
 \value{
 An object of class \code{sframe_quality_report}, a named list with
@@ -113,6 +121,8 @@ such as "Don't know", with whether \code{\link[=score_scales]{score_scales()}} s
 that function's help for the labels),
 \code{screening} (1 entry per question named in \code{exclude_answers}, with the
 rows that gave an excluding answer),
+\code{removed} (the ids in \code{exclude_respondents}, the rows they match and
+the ids the data do not hold),
 \code{flags} (1 row per respondent and reason, with the
 respondent, the check, the reason and whether it excludes) and
 \code{exclusions} (the rows excluded, with their reasons). Use \code{print()} for

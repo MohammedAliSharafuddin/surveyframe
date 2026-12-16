@@ -3524,6 +3524,7 @@ ui <- fluidPage(
         uiOutput("studio_quality_chart_box"),
         uiOutput("quality_output"),
         uiOutput("studio_missing_chart_box"),
+        uiOutput("remove_response_card"),
         uiOutput("quality_amend_card")
       ),
 
@@ -4866,7 +4867,7 @@ server <- function(input, output, session) {
       actionButton(button, "Record as amendment", class = "btn-outline sf-secondary"))
   }
   output$quality_amend_card <- renderUI(studio_data_amend_card("quality_amend_btn",
-    "Removed bot or fraudulent responses after this check? Record what was removed and why, so the report discloses it."))
+    "Removed bot or fraudulent responses from the response file outside Studio? Record what was removed and why, so the report discloses it. To leave a response out of the analysis here, use Remove a response."))
   output$responses_amend_card <- renderUI(studio_data_amend_card("responses_amend_btn",
     "Corrected or removed responses before loading them? Record what changed and why, so the report discloses it."))
   studio_open_data_amend <- function(code, label) {
@@ -4875,6 +4876,62 @@ server <- function(input, output, session) {
       defaults = list(reason_code = code),
       on_apply = function(new, how) studio_apply_amended(new, how))
   }
+  # Remove a response: the respondent is left out of every analysis through
+  # the plan's data quality question, recorded as a correction that names
+  # the respondent, and Put back undoes it the same way. The responses
+  # themselves, and the file they came from, are never changed.
+  output$remove_response_card <- renderUI({
+    if (is.null(rv$instrument) || is.null(rv$responses)) return(NULL)
+    col <- sframe_plan_respondent_column(rv$responses, rv$instrument)
+    removed <- sframe_removed_respondents(rv$instrument)
+    ids <- if (!is.null(col)) unique(as.character(rv$responses[[col]])) else character(0)
+    ids <- setdiff(ids[!is.na(ids) & nzchar(ids)], removed)
+    tags$div(class = "card", id = "remove-response-card",
+      tags$div(class = "card-title", "Remove a response"),
+      tags$p(class = "hint",
+        "Leaves 1 response out of every analysis: Quality, Reliability, Analyse and Report. The response file is not changed. The removal is recorded as an amendment that names the respondent and the reason, and Put back undoes it the same way."),
+      if (is.null(col)) {
+        tags$p(class = "hint",
+          "These responses have no respondent ID column that the plan reads, so a single response cannot be named. Load responses with a respondent_id column.")
+      } else tagList(
+        selectInput("remove_response_id", "Response to remove", choices = ids),
+        actionButton("remove_response_btn", "Remove from analysis", class = "btn-outline sf-secondary")),
+      if (length(removed)) tagList(
+        selectInput("restore_response_id", "Removed responses", choices = removed),
+        actionButton("restore_response_btn", "Put back", class = "btn-outline sf-secondary")))
+  })
+  studio_open_removal <- function(id, restore) {
+    removed <- sframe_removed_respondents(rv$instrument)
+    after <- sframe_set_removed_respondents(rv$instrument,
+      if (restore) setdiff(removed, id) else c(removed, id))
+    prefill <- if (restore) paste0("Respondent ", id, " put back into every analysis because ")
+               else paste0("Respondent ", id, " removed from every analysis because ")
+    amend_dlg$open(rv$instrument, after,
+      start_label = if (restore) paste0("Put the response of respondent ", id, " back into the analysis.")
+                    else paste0("Remove the response of respondent ", id, " from the analysis."),
+      defaults = list(reason_code = if (restore) "data_correction" else "bot_removal",
+                      reason_text = prefill, must_name = id,
+                      summary = sframe_studio_removal_summary(id, restore = restore)),
+      on_apply = function(new, how) studio_apply_amended(new, how))
+  }
+  observeEvent(input$remove_response_btn, {
+    req(rv$instrument, rv$responses)
+    id <- input$remove_response_id %||% ""
+    if (!nzchar(id)) {
+      showNotification("Choose the response to remove first.", type = "warning")
+      return()
+    }
+    studio_open_removal(id, restore = FALSE)
+  })
+  observeEvent(input$restore_response_btn, {
+    req(rv$instrument)
+    id <- input$restore_response_id %||% ""
+    if (!nzchar(id) || !id %in% sframe_removed_respondents(rv$instrument)) {
+      showNotification("Choose the removed response to put back first.", type = "warning")
+      return()
+    }
+    studio_open_removal(id, restore = TRUE)
+  })
   observeEvent(input$quality_amend_btn, studio_open_data_amend("bot_removal",
     "The responses change and the questionnaire does not. Say which responses were removed and why."))
   observeEvent(input$responses_amend_btn, studio_open_data_amend("data_correction",
