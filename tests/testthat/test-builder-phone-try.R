@@ -74,3 +74,15 @@ test_that("on a phone Try it takes the full height of the pane", {
   wide <- sub("(?s)@media \\(max-width:760px\\)\\{.*$", "", src, perl = TRUE)
   expect_false(grepl("body.trying", wide, fixed = TRUE))
 })
+
+test_that("+ Add question shrinks so Try it stays on screen beside it", {
+  # The shared button rule sets flex: 0 0 auto, and + Add question asks for
+  # the full width, so on a 500 px screen Try it sat past the right edge.
+  src <- sframe_installed_text("inst", "builder", "survey_builder.html")
+  # It is sf-secondary until Survey settings is saved and sf-primary after,
+  # so the rule names neither.
+  expect_match(src, ".sb-footer .fab-row .btn.fab{flex:1 1 0;min-width:0;width:auto}", fixed = TRUE)
+  rule_at <- regexpr(".sb-footer .fab-row .btn.fab{", src, fixed = TRUE)
+  wide_at <- regexpr(".sb-footer .btn.sf-secondary.fab{width:100%", src, fixed = TRUE)
+  expect_gt(rule_at, wide_at)
+})

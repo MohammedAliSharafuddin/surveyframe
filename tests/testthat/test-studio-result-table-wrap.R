@@ -58,7 +58,11 @@ test_that("on a phone a result table keeps its rows and scrolls, with its note a
   src <- studio_src()
   expect_match(src, "            var t = $(this);\n            if (t.hasClass('sf-result-table')) return;", fixed = TRUE)
   phone <- studio_css_media_block(src, "@media (max-width: 599px) {")
-  expect_match(phone, ".sf-table-block { width: auto; }", fixed = TRUE)
+  expect_match(phone, ".studio-main .sf-table-block { width: auto; }", fixed = TRUE)
+  # The base rule comes later in the sheet, so the phone rule names
+  # .studio-main to outweigh it.
+  expect_gt(regexpr("      .sf-table-block { width: fit-content;", src, fixed = TRUE),
+            regexpr(".studio-main .sf-table-block { width: auto; }", src, fixed = TRUE))
   # The table scrolls inside its own box.
   expect_match(src, ".sf-scroll { max-width: 100%; overflow-x: auto; }", fixed = TRUE)
   expect_match(src, 'studio_scroll <- function(table, label) {\n  tags$div(class = "sf-scroll", tabindex = "0", role = "region",',

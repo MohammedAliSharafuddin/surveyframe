@@ -386,6 +386,10 @@ input,textarea,select{font-family:inherit;font-size:13px}
 /* -- Add-item footer ------------------------------------------------------ */
 .sb-footer{padding:10px;border-top:1px solid color-mix(in srgb,var(--sf-white) 7%,transparent)}
 .fab-row{display:flex;gap:6px}
+/* The shared button rule keeps a button at its own width, so + Add question
+   at full width would push Try it off a phone's screen. It takes the room
+   Try it leaves. */
+.sb-footer .fab-row .btn.fab{flex:1 1 0;min-width:0;width:auto}
 /* "+ Add question" is the panel's 1 primary, a menu button
    whose menu holds the question types, a section break and a branching
    rule. The configuration menu opens from a text link below it. */

@@ -37,10 +37,16 @@ test_that("the docked button keeps the content clear of it", {
 test_that("figure tiles sit 2 to a row on a phone and keep their row at every other width", {
   src <- studio_src()
   phone <- studio_css_media_block(src, "@media (max-width: 599px) {")
-  expect_match(phone, ".stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }",
+  expect_match(phone, ".studio-main .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }",
                fixed = TRUE)
-  expect_match(phone, ".stat-box { min-width: 0; padding: 12px 8px; }", fixed = TRUE)
+  expect_match(phone, ".studio-main .stat-box { min-width: 0; padding: 12px 8px; }", fixed = TRUE)
   expect_match(src, "      .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }", fixed = TRUE)
+  # The base rule comes after the phone block, so a phone rule with the same
+  # weight loses to it, and the tiles stacked 1 to a row on the preview site.
+  # The phone rules name .studio-main to outweigh it.
+  phone_at <- regexpr(".studio-main .stat-row { display: grid;", src, fixed = TRUE)
+  base_at <- regexpr("      .stat-row { display: flex;", src, fixed = TRUE)
+  expect_gt(base_at, phone_at)
 })
 
 test_that("each row of tabs brings its open tab into view", {
