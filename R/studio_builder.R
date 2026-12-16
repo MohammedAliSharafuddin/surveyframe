@@ -420,6 +420,10 @@ sframe_builder_validate_draft <- function(
   }
 
   problems <- unique(problems)
+  # The validated stamp is part of the hashed content, so a valid draft
+  # carries it as write_sframe() would. Without it the report, plan and
+  # registration answers print a hash that matches no saved file.
+  instrument$meta$validated <- length(problems) == 0
 
   list(
     valid = length(problems) == 0,
