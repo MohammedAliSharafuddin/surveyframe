@@ -156,7 +156,14 @@ sframe_record_paths <- function(dest) {
 # How the instrument's hash was checked, in words.
 sframe_instrument_verification <- function(instrument) {
   v <- attr(instrument, "sframe_verified")
-  if (isTRUE(v)) return("verified by read_sframe()")
+  if (isTRUE(v)) {
+    # The mark is kept on the object through later edits, so it holds only
+    # while the content still hashes to what was read.
+    read_hash <- attr(instrument, "sframe_read_hash")
+    now <- tryCatch(sframe_hash_value(instrument), error = function(e) NA_character_)
+    if (is.null(read_hash) || identical(now, read_hash)) return("verified by read_sframe()")
+    return("changed since it was read, so this content is not verified")
+  }
   if (identical(v, FALSE)) return("not verified: read with verify = FALSE")
   "not read from a .sframe file in this session"
 }

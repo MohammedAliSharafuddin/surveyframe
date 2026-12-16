@@ -1212,6 +1212,10 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
   # What the instrument was when read, kept on the object and never written,
   # so write_sframe() can tell a disclosed revision from an undisclosed one.
   attr(instrument, "sframe_verified") <- hash_ok
+  # The hash of the content as read, so a report can tell whether the object
+  # in memory is still what read_sframe() verified.
+  attr(instrument, "sframe_read_hash") <- tryCatch(sframe_hash_value(instrument),
+                                                   error = function(e) NA_character_)
   attr(instrument, "sframe_origin") <- list(
     path = path,
     verified = hash_ok,
