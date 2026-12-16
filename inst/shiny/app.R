@@ -1075,7 +1075,12 @@ studio_role_choices <- function(role, catalog, models) {
   }, logical(1))
   vars <- catalog[keep]
   ids <- vapply(vars, function(v) v$id, character(1))
-  labels <- vapply(vars, function(v) paste0(v$id, " - ", substr(v$label, 1, 48)), character(1))
+  # A variable reads by its label, with its id in brackets, as the
+  # registration and the plan print it.
+  labels <- vapply(vars, function(v) {
+    lab <- trimws(substr(v$label %||% "", 1, 48))
+    if (nzchar(lab) && !identical(lab, v$id)) paste0(lab, " (", v$id, ")") else v$id
+  }, character(1))
   stats::setNames(ids, labels)
 }
 
