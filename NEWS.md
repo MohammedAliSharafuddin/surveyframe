@@ -412,7 +412,13 @@ after these changes.
   session with a C or Windows-1252 locale, such as `LC_ALL=C` on Linux or an
   older Windows R. The encoding now comes from the file's bytes. Those
   answers had come back silently as raw bytes, and an Arabic choice answer
-  was listed as an undeclared code. A Windows-1252 file reads as before.
+  was listed as an undeclared code.
+* `read_responses()` reads a Windows-1252 file, as Excel saves "CSV" on
+  Windows, and converts it to UTF-8 with a message naming the encoding. A
+  file with an accented letter in a column name had stopped with "invalid
+  multibyte string", and accented answers came back as raw bytes. A file
+  whose bytes Windows-1252 cannot decode is read as Latin-1. A UTF-8 file
+  reads as before, with no message.
 * A response file whose last line ends at its last character, as the survey
   page's own "Download my response (CSV)" file does, now reads quietly. Base
   R's "incomplete final line" warning about it is dropped.

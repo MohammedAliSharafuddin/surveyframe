@@ -209,7 +209,8 @@ read_responses <- function(
     # answer came back as bytes of unknown encoding, so it no longer matched
     # its label in the instrument and was listed as a code the choice set does
     # not declare. Bytes that are valid UTF-8 are read as UTF-8 in every
-    # session. Any other file, such as a Windows-1252 export, is read as before.
+    # session. A Windows-1252 export arrives here as a UTF-8 copy
+    # (sframe_prepare_csv_file()).
     encoding <- if (sframe_file_is_utf8(x)) "UTF-8" else "unknown"
     data <- sframe_read_csv_records(x, sep, encoding)
     # A byte order mark stays out of the first name. Re-encoding the file to
@@ -694,7 +695,9 @@ sframe_read_csv_records <- function(x, sep, encoding = "unknown") {
 
 
 # A CSV path as Excel writes it, made readable. Excel's "Unicode text" is
-# UTF-16 with a byte order mark: it is re-encoded to a UTF-8 copy. A first
+# UTF-16 with a byte order mark: it is re-encoded to a UTF-8 copy. A file
+# whose bytes are not UTF-8 is read as Windows-1252 (Latin-1 where that
+# fails) and re-encoded to a UTF-8 copy too. A first
 # line "sep=;" (Excel's separator hint) gives the separator and is dropped
 # from the copy. Returns the path to read and the separator, if declared.
 sframe_prepare_csv_file <- function(path) {
@@ -715,6 +718,29 @@ sframe_prepare_csv_file <- function(path) {
     lines <- strsplit(gsub("\r\n?", "\n", text), "\n", fixed = TRUE)[[1]]
     rlang::inform(paste0("'", basename(path), "' is saved as UTF-16 (Excel's Unicode text). ",
                          "It is read as UTF-8."), class = "sframe_message")
+  } else if (!sframe_file_is_utf8(path)) {
+    # Bytes that are not UTF-8, such as Excel's "CSV" on Windows, are read as
+    # Windows-1252, or as Latin-1 where Windows-1252 leaves a byte undefined,
+    # and converted to UTF-8 before any name is checked. An accented column
+    # name stopped the read with "invalid multibyte string" in a UTF-8
+    # session. A file holding a nul byte is left to read as before.
+    size <- file.info(path)$size
+    raw <- readBin(path, "raw", n = size)
+    if (!any(raw == as.raw(0L))) {
+      enc <- "Windows-1252"
+      text <- iconv(list(raw), from = "CP1252", to = "UTF-8")
+      if (is.na(text)) {
+        enc <- "Latin-1"
+        text <- iconv(list(raw), from = "latin1", to = "UTF-8")
+      }
+      if (!is.na(text)) {
+        lines <- strsplit(gsub("\r\n?", "\n", text), "\n", fixed = TRUE)[[1]]
+        rlang::inform(paste0("'", basename(path), "' is not UTF-8, so it is read as ", enc,
+                             if (identical(enc, "Windows-1252")) ", the encoding of Excel's CSV on Windows,",
+                             " and converted to UTF-8. Save it as 'CSV UTF-8' to read it as written."),
+                      class = "sframe_message")
+      }
+    }
   }
   first <- if (is.null(lines)) readLines(path, n = 1L, warn = FALSE, encoding = "UTF-8") else lines[1]
   first <- sframe_strip_bom(first %||% "")

@@ -25,15 +25,16 @@ test_that("a declared numeric column that stays text warns, naming column and va
   expect_equal(ok$n, c(NA, 2, 1))
 })
 
-test_that("a Windows-1252 file is still read, its bytes as written", {
+test_that("a Windows-1252 file is still read, its text converted to UTF-8", {
   # The blank rule tests text byte-wise: trimws() refused text that is not
-  # valid UTF-8 (probe_roundtrip.R windows1252).
+  # valid UTF-8 (probe_roundtrip.R windows1252). The file is now read as
+  # Windows-1252 and converted to UTF-8, with a message.
   i <- sframe_instrument("P3", components = list(sframe_item("note", "Note", "text")))
   p <- tempfile(fileext = ".csv")
   con <- file(p, "wb")
   writeBin(c(charToRaw("respondent_id,note\n001,caf"), as.raw(0xe9), charToRaw("\n002,\n")), con)
   close(con)
-  out <- read_responses(p, i)
-  expect_identical(charToRaw(out$note[1]), as.raw(c(0x63, 0x61, 0x66, 0xe9)))
+  expect_message(out <- read_responses(p, i), "read as Windows-1252")
+  expect_identical(out$note[1], "caf\u00e9")
   expect_true(is.na(out$note[2]))
 })
