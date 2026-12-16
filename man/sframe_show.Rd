@@ -9,7 +9,7 @@ sframe_show(path, quiet = FALSE, option = NULL)
 \arguments{
 \item{path}{Character. The file to show.}
 
-\item{quiet}{Logical. When \code{TRUE}, nothing is printed when the file is not
+\item{quiet}{Logical. When \code{TRUE}, no message is given when the file is not
 opened. Defaults to \code{FALSE}.}
 
 \item{option}{Character or \code{NULL}. The name of an option that, set to
