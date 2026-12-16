@@ -847,11 +847,25 @@ body[data-mode="analyse"] .sidebar{display:none}
 .rec-ban[hidden]{display:none}
 /* Study tab: objective rows in fixed columns, their research questions under
    them. */
-.obj-row{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;margin:0 0 8px}
+.obj-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:start;margin:0 0 8px}
+.obj-row .fc textarea{min-height:0;overflow-wrap:anywhere}
+.obj-row>.btn{align-self:center}
 .obj-row .obj-rqs{grid-column:2/4;margin:0;padding-left:18px;font-size:12px;color:var(--t2)}
 .obj-rqs li{margin:2px 0}
 .obj-rq-edit{padding:0 6px;font-size:12px}
 .obj-loose{margin:10px 0 6px}
+/* Authors: 1 card each, the name and the ORCID iD side by side, the
+   affiliation under them, then the CRediT roles. */
+.auth-row{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;padding:10px 12px;
+  border:1px solid var(--cb);border-radius:var(--r);background:var(--cf)}
+.auth-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.auth-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.auth-grid .auth-aff{grid-column:1/-1}
+.auth-orcid{display:flex;gap:6px;align-items:center}
+.auth-orcid input{flex:1;min-width:0}
+.auth-orcid .btn{flex:none}
+.auth-roles summary{font-size:12px;font-weight:600;color:var(--t2);cursor:pointer}
+.auth-roles .chk-grid{margin-top:6px}
 .obj-loose .obj-rqs{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--t2)}
 .rec-msg{flex:1}
 
@@ -898,7 +912,10 @@ body[data-mode="analyse"] .sidebar{display:none}
   html:not([data-size]) .stab{white-space:nowrap;flex:none;min-height:40px;padding:8px 12px;font-size:12px}
   html:not([data-size]) .mbody{overflow-x:hidden}
   html:not([data-size]) .obj-row{grid-template-columns:minmax(0,1fr) auto}
-  html:not([data-size]) .obj-row>input:first-child{grid-column:1/-1}
+  html:not([data-size]) .obj-row>.obj-id{grid-column:1/-1}
+  html:not([data-size]) .auth-grid{grid-template-columns:minmax(0,1fr)}
+  html:not([data-size]) .auth-roles .chk-grid{grid-template-columns:minmax(0,1fr)}
+  html:not([data-size]) .auth-roles .chk-grid .chk{white-space:normal}
   html:not([data-size]) .obj-row .obj-rqs,html:not([data-size]) .obj-loose .obj-rqs{grid-column:1/-1;padding-left:18px;overflow-wrap:anywhere}
   html:not([data-size]) .mfoot{flex-wrap:wrap}
   html:not([data-size]) .mfoot .btn{flex:1 1 auto;min-width:0;white-space:normal}
@@ -934,7 +951,10 @@ body[data-mode="analyse"] .sidebar{display:none}
   html[data-size="phone"] .stab{white-space:nowrap;flex:none;min-height:40px;padding:8px 12px;font-size:12px}
   html[data-size="phone"] .mbody{overflow-x:hidden}
   html[data-size="phone"] .obj-row{grid-template-columns:minmax(0,1fr) auto}
-  html[data-size="phone"] .obj-row>input:first-child{grid-column:1/-1}
+  html[data-size="phone"] .obj-row>.obj-id{grid-column:1/-1}
+  html[data-size="phone"] .auth-grid{grid-template-columns:minmax(0,1fr)}
+  html[data-size="phone"] .auth-roles .chk-grid{grid-template-columns:minmax(0,1fr)}
+  html[data-size="phone"] .auth-roles .chk-grid .chk{white-space:normal}
   html[data-size="phone"] .obj-row .obj-rqs,html[data-size="phone"] .obj-loose .obj-rqs{grid-column:1/-1;padding-left:18px;overflow-wrap:anywhere}
   html[data-size="phone"] .mfoot{flex-wrap:wrap}
   html[data-size="phone"] .mfoot .btn{flex:1 1 auto;min-width:0;white-space:normal}
@@ -4689,13 +4709,18 @@ function renderAuths(){
   var box=document.getElementById('s-auths');if(!box)return;
   box.innerHTML=authRows.length?authRows.map(function(r,i){var n=i+1,roles=r.roles||[];
     var picked=CREDIT_ROLES.filter(function(c){return roles.indexOf(c[0])>=0;}).map(function(c){return c[1];});
-    return '<div class="auth-row" style="margin:0 0 10px"><div class="frow" style="align-items:center;margin:0 0 4px">'
-      +'<input type="text" aria-label="Author '+n+' name" placeholder="Name" value="'+esc(r.name)+'" oninput="authRows['+i+'].name=this.value">'
-      +'<input type="text" style="max-width:190px" id="auth-orcid-'+i+'" aria-label="Author '+n+' ORCID iD, optional" aria-describedby="auth-msg-'+i+'" placeholder="ORCID iD (optional)" value="'+esc(r.orcid)+'" oninput="authOrcidInput('+i+',this.value)">'
-      +'<button type="button" class="btn sf-secondary" id="auth-fetch-'+i+'" aria-label="Fetch author '+n+' name from ORCID" onclick="orcidFetch('+i+')">Fetch</button>'
-      +'<input type="text" aria-label="Author '+n+' affiliation, optional" placeholder="Affiliation (optional)" value="'+esc(r.affiliation)+'" oninput="authRows['+i+'].affiliation=this.value">'
+    // Each author is 1 card of labelled fields, styled as the dialog's
+    // other fields are, with its CRediT roles folded under them.
+    return '<div class="auth-row"><div class="auth-head"><span class="fl">Author '+n+'</span>'
       +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove author '+n+'" onclick="authRemove('+i+')">Remove</button></div>'
-      +'<span class="fhint" id="auth-msg-'+i+'" role="status">'+esc(authOrcidMsg(r.orcid))+'</span>'
+      +'<div class="auth-grid">'
+      +'<div class="field"><label class="fl" for="auth-name-'+i+'">Name</label><div class="fc"><input type="text" id="auth-name-'+i+'" aria-label="Author '+n+' name" value="'+esc(r.name)+'" oninput="authRows['+i+'].name=this.value"></div></div>'
+      +'<div class="field"><label class="fl" for="auth-orcid-'+i+'">ORCID iD <span class="fopt">optional</span></label><div class="fc auth-orcid">'
+      +'<input type="text" id="auth-orcid-'+i+'" aria-label="Author '+n+' ORCID iD, optional" aria-describedby="auth-msg-'+i+'" placeholder="0000-0002-1825-0097" value="'+esc(r.orcid)+'" oninput="authOrcidInput('+i+',this.value)">'
+      +'<button type="button" class="btn sf-secondary" id="auth-fetch-'+i+'" aria-label="Fetch author '+n+' name from ORCID" onclick="orcidFetch('+i+')">Fetch</button></div>'
+      +'<span class="fhint" id="auth-msg-'+i+'" role="status">'+esc(authOrcidMsg(r.orcid))+'</span></div>'
+      +'<div class="field auth-aff"><label class="fl" for="auth-aff-'+i+'">Affiliation <span class="fopt">optional</span></label><div class="fc"><input type="text" id="auth-aff-'+i+'" aria-label="Author '+n+' affiliation, optional" value="'+esc(r.affiliation)+'" oninput="authRows['+i+'].affiliation=this.value"></div></div>'
+      +'</div>'
       +'<details class="auth-roles" id="auth-roles-'+i+'"><summary>Roles (CRediT)'+(picked.length?': '+esc(picked.join(', ')):'')+'</summary>'
       +'<div class="chk-grid" role="group" aria-label="Author '+n+' CRediT roles">'
       +CREDIT_ROLES.map(function(c){return '<label class="chk"><input type="checkbox" value="'+c[0]+'"'+(roles.indexOf(c[0])>=0?' checked':'')
@@ -4815,8 +4840,10 @@ function renderStudyObjs(){
   studyObjs.forEach(function(o){ids[o.id]=true;});
   var rows=studyObjs.length?studyObjs.map(function(o,i){var n=i+1;
     var rqs=plan.map(function(rq,k){return rq.objective===o.id&&o.id?studyRqLine(rq,k):'';}).join('');
-    return '<div class="obj-row"><input type="text" aria-label="Objective '+n+' id" value="'+esc(o.id)+'" oninput="studyObjs['+i+'].id=this.value">'
-      +'<input type="text" aria-label="Objective '+n+' text" value="'+esc(o.text)+'" oninput="studyObjs['+i+'].text=this.value">'
+    // The id and the text are styled as the dialog's other fields. The
+    // text is a box that wraps, kept to 1 line of text: Enter adds no line.
+    return '<div class="obj-row"><div class="fc obj-id"><input type="text" aria-label="Objective '+n+' id" value="'+esc(o.id)+'" oninput="studyObjs['+i+'].id=this.value"></div>'
+      +'<div class="fc obj-text"><textarea rows="2" aria-label="Objective '+n+' text" onkeydown="if(event.key===\'Enter\')event.preventDefault()" oninput="studyObjs['+i+'].text=this.value.replace(/\\s*\\n\\s*/g,\' \')">'+esc(o.text)+'</textarea></div>'
       +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove objective '+n+'" onclick="studyRemoveObjective('+i+')">Remove</button>'
       +(rqs?'<ul class="obj-rqs">'+rqs+'</ul>':'<p class="fhint obj-rqs">No research question serves it yet.</p>')+'</div>';
   }).join(''):'<p class="fhint" style="margin:0 0 6px">No objectives yet.</p>';
@@ -4833,8 +4860,8 @@ function studyEditPlan(id){
 function studyAddObjective(){
   var used={},k=1;studyObjs.forEach(function(o){used[o.id]=true;});while(used['O'+k])k++;
   studyObjs.push({id:'O'+k,text:''});renderStudyObjs();
-  var box=document.getElementById('s-objs'),ins=box?box.querySelectorAll('input'):[];
-  if(ins.length>1)ins[ins.length-2].focus();
+  var box=document.getElementById('s-objs'),ins=box?box.querySelectorAll('.obj-id input'):[];
+  if(ins.length)ins[ins.length-1].focus();
 }
 function studyRemoveObjective(i){studyObjs.splice(i,1);renderStudyObjs();}
 function studyMethodSync(){var f=document.getElementById('s-other-f');if(f)f.hidden=gv('s-method')!=='other';}
