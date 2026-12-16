@@ -359,6 +359,13 @@ input,textarea,select{font-family:inherit;font-size:13px}
   min-height:44px;padding:6px 10px;font-size:13px;white-space:normal}
 .sb-top .btn.sf-primary.sb-settings-cta .sb-row-sub,.sb-top .btn.sf-primary.sb-settings-cta .sb-row-go{color:var(--sf-white)}
 .sb-top .btn.sf-primary.sb-settings-cta:focus-visible{outline-color:var(--sf-white)}
+/* A blank start: a short cue on Survey settings shows the first tap. It
+   plays 3 times and ends for good after the first tap (cueDone()). Under
+   reduced motion it is a still outline. Only the outline colour changes, so
+   nothing on the panel moves. */
+#settingsBtn.sf-cue{outline:3px solid transparent;outline-offset:3px;animation:sf-cue 1.4s ease-in-out 3}
+@keyframes sf-cue{0%,100%{outline-color:transparent}50%{outline-color:var(--sf-white)}}
+@media (prefers-reduced-motion: reduce){#settingsBtn.sf-cue{animation:none;outline-color:var(--sf-white)}}
 /* + Add question while Settings leads: an outline on the dark panel. */
 .sb-footer .btn.sf-secondary.fab{width:100%;max-width:none;justify-content:center;background:transparent;
   border-color:var(--sf-nav-text);color:var(--sf-nav-text)}
@@ -4105,6 +4112,14 @@ function updPanelLead(){
   a.classList.toggle('sf-primary',settingsSaved);a.classList.toggle('sf-secondary',!settingsSaved);
 }
 function settingsDone(){settingsSaved=true;updPanelLead();renderItemList();renderPrompt();}
+// A blank start cues Survey settings until the first tap on it. The cue is
+// added once, so a fresh render of the list never restarts it.
+function cueDone(){try{localStorage.setItem('sf_cue_done','1');}catch(e){}var s=document.getElementById('settingsBtn');if(s)s.classList.remove('sf-cue');}
+function updCue(blank){
+  var s=document.getElementById('settingsBtn'),done=false;if(!s)return;
+  try{done=localStorage.getItem('sf_cue_done')==='1';}catch(e){}
+  if(blank&&!done&&!settingsSaved){if(!s.classList.contains('sf-cue'))s.classList.add('sf-cue');}else{s.classList.remove('sf-cue');}
+}
 function promptSteps(){
   var studio=typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST,save=studio?'Save to Studio':'Save .sframe';
   var qs=S.items.filter(function(i){return i.type!=='section_break'&&i.type!=='text_block';});
@@ -4334,6 +4349,7 @@ document.addEventListener('keydown',function(e){
 
 // -- Settings ---------------------------------------------------------------
 function openSettings(tab){
+  cueDone();
   var r=S.render||{},w=r.welcome||{},ty=r.thankyou||{},h=r.header||{};
   var theme=normHex(r.theme||'#2563eb');
   sv('s-title',S.meta.title);sv('s-ver',S.meta.version||'1.0.0');
@@ -5284,7 +5300,8 @@ function renderItemList(){
   // showing and restored once there are items. Without this, an empty survey
   // fails WCAG's aria-required-children, which axe rates critical.
   if(!items.length){el.removeAttribute('role');}else{el.setAttribute('role','list');}
-  if(!items.length){el.innerHTML='<div class="sb-empty"><div class="sb-empty-ic" aria-hidden="true">&#128196;</div><div class="sb-empty-t">No questions yet</div><div class="sb-empty-b">'+(settingsSaved?'Use "+ Add question" below to choose a question type.':'Start with Survey settings above, then add your first question.')+'</div></div>';return;}
+  var blank=!S.items.length&&!settingsSaved;updCue(blank);
+  if(!items.length){el.innerHTML='<div class="sb-empty"><div class="sb-empty-ic" aria-hidden="true">&#128196;</div><div class="sb-empty-t">'+(blank?'No questionnaire open':'No questions yet')+'</div><div class="sb-empty-b">'+(settingsSaved?'Use "+ Add question" below to choose a question type.':'Start with Survey settings above, then add your first question.')+'</div></div>';return;}
   var cp=null;
   el.innerHTML=screenRow('__welcome')+items.map(function(item){
     var ri=S.items.indexOf(item);

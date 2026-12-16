@@ -70,6 +70,10 @@ after these changes.
 * On a phone, notifications sit above the bottom bar and the screen's main
   button. A notice had covered both for up to 10 seconds, so a press on
   Download right after exporting the plan landed on the notice.
+* A blank start in SurveyStudio now says "No questionnaire open" and
+  points to Survey settings with a short outline cue. The cue plays 3
+  times and ends for good after the first tap on Survey settings. It is a
+  still outline for people who turn off motion.
 * The first Report run is faster. The rank effect size interval of the
   Mann-Whitney test and the Cohen's d interval of the t test now compute
   their bootstrap resamples by column, from the same draws in the same
