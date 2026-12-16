@@ -317,6 +317,7 @@ sframe_study_problems <- function(instrument) {
   if (sframe_exclusions_unplanned(instrument)) {
     notes <- c(notes, sframe_exclusions_unplanned_note)
   }
+  notes <- c(notes, sframe_missing_rule_notes(instrument))
   if (length(ids)) {
     for (id in setdiff(ids, named)) {
       notes <- c(notes, sprintf("Objective '%s' is served by no research question.", id))
@@ -349,13 +350,117 @@ sframe_exclusions_unplanned_note <- paste0(
   "question, so the Quality screen sets no time cut-off and excludes no one. Add a data ",
   "quality question to the plan that declares the same rules.")
 
+# The rule the preregistration's missing data answer states for scale
+# scores, read only where the text states it plainly: "at least 2 answered
+# items", "a minimum of two valid items", "3 or more items", "2 of 3 items",
+# "all items needed" or "answered all items". Returns list(k, of), with k
+# the number of items a score needs (NA for every item) and `of` the number
+# of items the text speaks of (NA when it names none). NULL when the text
+# states no rule, 2 different rules or a second count such as "or at least 3
+# for the long scales", so an unclear text gives no note.
+sframe_missing_text_rule <- function(text) {
+  if (!is.character(text) || length(text) != 1 || is.na(text)) return(NULL)
+  x <- tolower(gsub("\\s+", " ", text))
+  words <- c(one = 1, two = 2, three = 3, four = 4, five = 5, six = 6, seven = 7,
+             eight = 8, nine = 9, ten = 10)
+  num <- paste0("(\\d+|", paste(names(words), collapse = "|"), ")")
+  as_n <- function(s) {
+    s <- trimws(s %||% "")
+    if (is.na(s) || !nzchar(s)) return(NA_real_)
+    if (s %in% names(words)) unname(words[s]) else suppressWarnings(as.numeric(s))
+  }
+  adj <- "(?:(?:answered|valid|completed|complete|non-missing|nonmissing|scale) )?"
+  # "2 items missing" counts the missing items, the other way round.
+  items <- "items?\\b(?! (?:are |is |were |was )?(?:missing|unanswered|skipped|blank|left blank))"
+  found <- character(0)
+  grab <- function(pattern, make) {
+    for (hit in regmatches(x, gregexpr(pattern, x, perl = TRUE))[[1]]) {
+      g <- regmatches(hit, regexec(pattern, hit, perl = TRUE))[[1]]
+      found <<- c(found, make(g))
+    }
+  }
+  key <- function(k, of = NA_real_) paste(k, of)
+  # "at least 2 items", "a minimum of 2 items", "no fewer than 2 items"
+  grab(paste0("\\b(?:at least|a minimum of|minimum of|no fewer than|no less than) ", num, " ", adj, items),
+       function(g) key(as_n(g[2])))
+  # "2 or more items"
+  grab(paste0("(?<![\\d.])\\b", num, " or more ", adj, items), function(g) key(as_n(g[2])))
+  # "2 of 3 items", "2 of the items", "2 out of 3 items"
+  grab(paste0("(?<![\\d.])\\b", num, " (?:out )?of (?:the |its |their )?(?:", num, " )?", adj, items),
+       function(g) key(as_n(g[2]), as_n(g[3])))
+  # "all items needed", "all 3 items are required", "answered all items"
+  all_items <- paste0("(?<!not )\\ball (?:of )?(?:the |its |their |each scale's |the scale's )?(?:",
+                      num, " )?", adj, "items")
+  grab(paste0(all_items, " (?:are |is |must be |to be )?(?:needed|required|answered|valid|complete|completed)\\b"),
+       function(g) key(NA))
+  grab(paste0("\\b(?:answer|answers|answered|answering|complete|completes|completed|respond to|",
+              "responded to|need|needs|require|requires) (?:on |to )?", all_items, "\\b"),
+       function(g) key(NA))
+  found <- unique(found)
+  if (length(found) != 1) return(NULL)
+  parts <- strsplit(found, " ", fixed = TRUE)[[1]]
+  k <- suppressWarnings(as.numeric(parts[1]))
+  of <- suppressWarnings(as.numeric(parts[2]))
+  if (!is.na(k) && (k < 1 || k != round(k))) return(NULL)
+  # A second count elsewhere in the text, such as "or at least 3 for the
+  # long scales", makes the rule unclear.
+  counts <- regmatches(x, gregexpr(paste0("\\b(?:at least|at most|a minimum of|minimum of|a maximum of|",
+                                          "no fewer than|no less than|fewer than|less than|up to) ", num,
+                                          "|(?<![\\d.])\\b", num, " or (?:more|fewer)"), x, perl = TRUE))[[1]]
+  n_said <- vapply(counts, function(s) as_n(sub(".*?\\b(\\d+|[a-z]+)(?: or (?:more|fewer))?$", "\\1", s, perl = TRUE)),
+                   numeric(1))
+  if (length(setdiff(n_said, c(k, of)))) return(NULL)
+  list(k = k, of = of)
+}
+
+# The text's rule as the note words it.
+sframe_missing_text_words <- function(rule) {
+  if (is.na(rule$k)) return("all items")
+  if (!is.na(rule$of)) return(paste(rule$k, "of", rule$of, "items"))
+  paste("at least", rule$k, if (rule$k == 1) "answered item" else "answered items")
+}
+
+# Each scale whose own rule (min_valid, or every item without it) disagrees
+# with the rule the preregistration's missing data answer states plainly:
+# a list of list(scale, scale_rule, text_rule), empty when the text states
+# no clear rule. A text on "2 of 3 items" speaks only of 3-item scales.
+sframe_missing_rule_conflicts <- function(instrument) {
+  pr <- if (is.list(instrument$study)) instrument$study$preregistration
+  if (!is.list(pr)) return(list())
+  rule <- sframe_missing_text_rule(pr$missing_data)
+  if (is.null(rule)) return(list())
+  out <- list()
+  for (s in instrument$scales %||% list()) {
+    n <- length(unique(unlist(s$items)))
+    mv <- s$min_valid
+    if (!n || (!is.null(mv) && !(is.numeric(mv) && length(mv) == 1 && !is.na(mv) &&
+                                   mv == round(mv) && mv >= 1 && mv <= n))) next
+    k_scale <- if (is.null(mv)) n else as.integer(mv)
+    if (!is.na(rule$of) && rule$of != n) next
+    k_text <- if (is.na(rule$k)) n else rule$k
+    if (k_text == k_scale) next
+    out[[length(out) + 1L]] <- list(
+      scale = as.character(s$id)[1],
+      scale_rule = if (k_scale >= n) sframe_all_items_words(n) else paste("at least", k_scale, "of", n, "items"),
+      text_rule = sframe_missing_text_words(rule))
+  }
+  out
+}
+sframe_missing_rule_notes <- function(instrument) {
+  vapply(sframe_missing_rule_conflicts(instrument), function(cf) paste0(
+    "Scale '", cf$scale, "' needs ", cf$scale_rule, " for a score, and the preregistration's ",
+    "missing data answer says ", cf$text_rule, ". score_scales() follows the scale, so make ",
+    "the 2 agree: set the scale's min_valid, or rewrite the missing data answer."), character(1))
+}
+
 #' Notes from a validation
 #'
 #' The notes [validate_sframe()] makes without failing the instrument: an
 #' objective no research question serves, a research question that names no
-#' objective, a problem statement over 150 words and exclusion rules written
+#' objective, a problem statement over 150 words, exclusion rules written
 #' in the preregistration with no data quality question in the plan to apply
-#' them.
+#' them and a missing data answer in the preregistration that states a
+#' different number of answered items from a scale's own rule.
 #'
 #' @param x An [sframe_validation] object.
 #' @return A character vector, empty when there is nothing to note.

@@ -649,6 +649,11 @@ after these changes.
   screening question, one whose answer a branching rule reads. SurveyStudio's
   Design screen shows the same notes under its head row once the survey is
   saved to Studio. In 0.4.3 nothing said so.
+* `validate_sframe()` notes a scale whose own rule for missing answers
+  disagrees with the preregistration's missing data answer, such as "all 3
+  items needed" for the scale and "at least 2 answered items" in the text.
+  The note names the scale and both rules, and Before you register lists
+  it. A text that states no clear number of items gives no note.
 * An amendment that leaves a field empty, such as `variables =
   character(0)` on a plan question, no longer breaks the saved file. The
   amendment log recorded the empty field, while the file read back
