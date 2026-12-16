@@ -226,6 +226,10 @@ after these changes.
 * Studio's amendment log labels its columns "Content fingerprint before" and
   "Content fingerprint after", and says why a fingerprint never equals the
   file hash. The verifier page no longer calls them the file's hash.
+* Studio's amendment log shows each amendment's author and, under "Signed
+  off by", the second reviewer's sign-off typed in the amendment dialog, as
+  the verifier page does. In 0.4.3 Studio recorded both but showed
+  neither. An amendment with no sign-off reads "none".
 * The Quality screen now says that `sframe_plan_quality()` gives its
   numbers in R. `sframe_quality_results()` on its own ignores the plan, so
   on the `likert_scale` demo it flagged 5 respondents and excluded none,

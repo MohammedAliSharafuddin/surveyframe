@@ -207,7 +207,8 @@ sframe_studio_version_label <- function(instrument) {
 }
 
 # The full amendment history for the Amendments screen, oldest first: date,
-# tier, reason, what changed, and the content fingerprints before and after. An
+# tier, reason, what changed, the deviation report, the author, who signed
+# off, and the content fingerprints before and after. An
 # entry records no version, so the screen gives the current version in its
 # heading instead.
 sframe_studio_amendment_history <- function(instrument) {
@@ -224,6 +225,9 @@ sframe_studio_amendment_history <- function(instrument) {
     Reason = paste0(reason, ": ", log$reason_text),
     `What changed` = sframe_amendment_changed_labels(log$changed_fields),
     `Deviation report` = ifelse(is.na(log$deviation_report), "", log$deviation_report),
+    # As the web verifier shows them. An older entry may lack either field.
+    Author = ifelse(is.na(log$author), "", log$author),
+    `Signed off by` = ifelse(is.na(log$signoff) | !nzchar(log$signoff), "none", log$signoff),
     # Content fingerprints, which leave out the hash, the amendments and the
     # references, so they never equal the file's hash.
     `Content fingerprint before` = short(log$previous_hash),
