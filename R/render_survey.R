@@ -477,8 +477,10 @@ sframe_other_label <- "Other, please specify"
 # static survey's template.html uses the same limit (TEXT_MAX).
 sframe_text_max <- 50000L
 
+# dir = "auto" lets an answer typed in Arabic or Hebrew run right to left
+# without reordering digits or Latin text inside it.
 sframe_cap_text <- function(tag, selector = "input") {
-  shiny::tagAppendAttributes(tag, maxlength = sframe_text_max,
+  shiny::tagAppendAttributes(tag, maxlength = sframe_text_max, dir = "auto",
                              .cssSelector = selector)
 }
 
@@ -496,6 +498,7 @@ sframe_with_other <- function(item, values, allow_other, control) {
     shiny::tags$input(id = text_id, type = "text",
       class = "form-control sf-other-txt",
       `aria-label` = sframe_other_label,
+      dir = "auto",
       maxlength = sframe_text_max,
       value = if (sframe_has_answer(typed)) as.character(typed)[1] else "",
       oninput = sprintf("sfOtherTyped(this, %s)", sframe_js_string(item$id))))
