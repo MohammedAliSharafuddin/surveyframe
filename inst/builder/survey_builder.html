@@ -6581,7 +6581,7 @@ function planStatusLabel(s){s=String(s||'').replace(/[_-]+/g,' ').replace(/\s+/g
 function rqSizeRender(){
   var f=document.getElementById('rq-size-field');if(!f)return;var m=document.getElementById('rq-test').value,e=SIZE_EFFECT[m];
   f.hidden=!e;document.getElementById('rq-size-out').hidden=true;if(!e)return;
-  document.getElementById('rq-size-effect').placeholder='Expected '+e;document.getElementById('rq-size-hint').textContent=SIZE_HINT[e]+'. Enter the effect you expect from a pilot or prior studies.';
+  document.getElementById('rq-size-effect').placeholder='Expected '+(e==='f2'?'f²':e);document.getElementById('rq-size-hint').textContent=SIZE_HINT[e]+'. Enter the effect you expect from a pilot or prior studies.';
 }
 function rqSizeAsk(){
   var m=document.getElementById('rq-test').value,out=document.getElementById('rq-size-out');out.hidden=false;
