@@ -4,7 +4,7 @@
 \alias{sframe_author}
 \title{An author with an optional ORCID iD}
 \usage{
-sframe_author(name, orcid = NULL, affiliation = NULL)
+sframe_author(name, orcid = NULL, affiliation = NULL, credit_roles = NULL)
 }
 \arguments{
 \item{name}{Character. The author's name as it should be printed.}
@@ -13,10 +13,18 @@ sframe_author(name, orcid = NULL, affiliation = NULL)
 or as its \verb{https://orcid.org/} link. It is checked by its check digit.}
 
 \item{affiliation}{Character or \code{NULL}. The author's institution.}
+
+\item{credit_roles}{Character or \code{NULL}. What the author did, as roles
+from CRediT, the Contributor Roles Taxonomy (ANSI/NISO Z39.104-2022):
+any of \code{conceptualization}, \code{data_curation}, \code{formal_analysis},
+\code{funding_acquisition}, \code{investigation}, \code{methodology},
+\code{project_administration}, \code{resources}, \code{software}, \code{supervision},
+\code{validation}, \code{visualization}, \code{writing_original_draft} and
+\code{writing_review_editing}. Kept in that order, each once.}
 }
 \value{
-A named list with \code{name} and, when given, \code{orcid} and
-\code{affiliation}.
+A named list with \code{name} and, when given, \code{orcid}, \code{affiliation}
+and \code{credit_roles}.
 }
 \description{
 An entry for \code{sframe_instrument(authors = )} or \code{instrument$meta$authors}
@@ -26,7 +34,8 @@ as a link. Plain names still work: a list may mix the 2.
 }
 \examples{
 sframe_author("Josiah Carberry", orcid = "0000-0002-1825-0097",
-              affiliation = "Brown University")
+              affiliation = "Brown University",
+              credit_roles = c("conceptualization", "methodology"))
 ins <- sframe_instrument("Demo", authors = list(
   sframe_author("Josiah Carberry", orcid = "0000-0002-1825-0097"),
   "Second Author"))

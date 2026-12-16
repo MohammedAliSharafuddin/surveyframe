@@ -36,6 +36,19 @@ sframe_box_collections <- function(component, fields) {
   component
 }
 
+# An author's CRediT roles are always a JSON array, as the builder writes
+# them, so 1 role does not become a plain text and change the hash.
+sframe_box_author_roles <- function(meta) {
+  a <- meta$authors
+  if (!is.list(a) || !length(a)) return(meta)
+  box <- function(e) {
+    if (is.list(e) && !is.null(e$credit_roles)) e$credit_roles <- I(unname(as.character(unlist(e$credit_roles))))
+    e
+  }
+  meta$authors <- if (!is.null(names(a)) && "name" %in% names(a)) box(a) else lapply(a, box)
+  meta
+}
+
 #' The .sframe format version
 #'
 #' The version written into every file as `sframe_format`. It tracks the shape of the serialised object. The package version and the
@@ -68,7 +81,7 @@ sframe_serialization_payload <- function(instrument, hash_value = "", box = TRUE
     sframe_format = SFRAME_FORMAT_VERSION,
     hash = sframe_hash_object(hash_value),
     version = instrument$meta$version,
-    meta = instrument$meta,
+    meta = sframe_box_author_roles(instrument$meta),
     items    = unname(boxer(lapply(instrument$items,
                                    sframe_normalise_component, sframe_restore_item),
                             sframe_collection_fields$items)),

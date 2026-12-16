@@ -4462,28 +4462,93 @@ function saveSettings(){
 // neither is written as a plain name, and 1 plain name as a text, as R
 // writes them, so a list the user left alone keeps its form and hash.
 var authRows=[],authShown='[]';
+// The 14 CRediT roles (Contributor Roles Taxonomy, ANSI/NISO Z39.104-2022):
+// the id stored in the file, and the standard's own label.
+var CREDIT_ROLES=[['conceptualization','Conceptualization'],['data_curation','Data curation'],
+  ['formal_analysis','Formal analysis'],['funding_acquisition','Funding acquisition'],
+  ['investigation','Investigation'],['methodology','Methodology'],
+  ['project_administration','Project administration'],['resources','Resources'],
+  ['software','Software'],['supervision','Supervision'],['validation','Validation'],
+  ['visualization','Visualization'],['writing_original_draft','Writing - original draft'],
+  ['writing_review_editing','Writing - review & editing']];
 function authFill(a){
   var list=a==null?[]:(Array.isArray(a)?a:[a]);
   authRows=list.map(function(x){
-    if(x&&typeof x==='object')return {name:String(x.name||''),orcid:String(x.orcid||''),affiliation:String(x.affiliation||'')};
-    return {name:String(x==null?'':x),orcid:'',affiliation:''};
+    if(x&&typeof x==='object'){
+      var cr=x.credit_roles==null?[]:(Array.isArray(x.credit_roles)?x.credit_roles:[x.credit_roles]);
+      return {name:String(x.name||''),orcid:String(x.orcid||''),affiliation:String(x.affiliation||''),roles:cr.map(String)};
+    }
+    return {name:String(x==null?'':x),orcid:'',affiliation:'',roles:[]};
   });
   authShown=JSON.stringify(authRows);renderAuths();
 }
 function renderAuths(){
   var box=document.getElementById('s-auths');if(!box)return;
-  box.innerHTML=authRows.length?authRows.map(function(r,i){var n=i+1;
-    return '<div class="frow" style="align-items:center;margin:0 0 6px">'
+  box.innerHTML=authRows.length?authRows.map(function(r,i){var n=i+1,roles=r.roles||[];
+    var picked=CREDIT_ROLES.filter(function(c){return roles.indexOf(c[0])>=0;}).map(function(c){return c[1];});
+    return '<div class="auth-row" style="margin:0 0 10px"><div class="frow" style="align-items:center;margin:0 0 4px">'
       +'<input type="text" aria-label="Author '+n+' name" placeholder="Name" value="'+esc(r.name)+'" oninput="authRows['+i+'].name=this.value">'
-      +'<input type="text" style="max-width:190px" aria-label="Author '+n+' ORCID iD, optional" placeholder="ORCID iD (optional)" value="'+esc(r.orcid)+'" oninput="authRows['+i+'].orcid=this.value">'
+      +'<input type="text" style="max-width:190px" id="auth-orcid-'+i+'" aria-label="Author '+n+' ORCID iD, optional" aria-describedby="auth-msg-'+i+'" placeholder="ORCID iD (optional)" value="'+esc(r.orcid)+'" oninput="authOrcidInput('+i+',this.value)">'
+      +'<button type="button" class="btn sf-secondary" id="auth-fetch-'+i+'" aria-label="Fetch author '+n+' name from ORCID" onclick="orcidFetch('+i+')">Fetch</button>'
       +'<input type="text" aria-label="Author '+n+' affiliation, optional" placeholder="Affiliation (optional)" value="'+esc(r.affiliation)+'" oninput="authRows['+i+'].affiliation=this.value">'
-      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove author '+n+'" onclick="authRemove('+i+')">Remove</button></div>';
+      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove author '+n+'" onclick="authRemove('+i+')">Remove</button></div>'
+      +'<span class="fhint" id="auth-msg-'+i+'" role="status">'+esc(authOrcidMsg(r.orcid))+'</span>'
+      +'<details class="auth-roles" id="auth-roles-'+i+'"><summary>Roles (CRediT)'+(picked.length?': '+esc(picked.join(', ')):'')+'</summary>'
+      +'<div class="chk-grid" role="group" aria-label="Author '+n+' CRediT roles">'
+      +CREDIT_ROLES.map(function(c){return '<label class="chk"><input type="checkbox" value="'+c[0]+'"'+(roles.indexOf(c[0])>=0?' checked':'')
+        +' onchange="authRole('+i+',\''+c[0]+'\',this.checked)"> '+esc(c[1])+'</label>';}).join('')
+      +'</div></details></div>';
   }).join(''):'<p class="fhint" style="margin:0 0 6px">No authors yet.</p>';
 }
+function authRole(i,id,on){
+  var r=authRows[i];if(!r)return;r.roles=(r.roles||[]).filter(function(x){return x!==id;});
+  if(on)r.roles.push(id);
+  r.roles=CREDIT_ROLES.map(function(c){return c[0];}).filter(function(x){return r.roles.indexOf(x)>=0;});
+}
+// The note under an ORCID box: nothing while it is empty or still being
+// typed, and the reason when a full iD is wrong.
+function authOrcidMsg(v){
+  v=String(v||'').trim();
+  if(!v||v.replace(/^https?:\/\/(www\.)?orcid\.org\//,'').length<19)return '';
+  return orcidId(v)?'':"This ORCID iD is not valid. It is 16 digits in 4 groups, such as 0000-0002-1825-0097, and the last is a check digit.";
+}
+var orcidTried={};
+function authOrcidInput(i,v){
+  var r=authRows[i];if(!r)return;r.orcid=v;
+  var m=document.getElementById('auth-msg-'+i);if(m)m.textContent=authOrcidMsg(v);
+  var id=orcidId(v);
+  if(id&&!r.name.trim()&&!orcidTried[i+':'+id]){orcidTried[i+':'+id]=1;orcidFetch(i);}
+}
+// Reads the public ORCID record of a valid iD and fills the name, and the
+// current employer as the affiliation. Fields already typed are kept. A
+// request goes to ORCID only here, on a press of Fetch or a pasted iD.
+function orcidFetch(i){
+  var r=authRows[i];if(!r)return Promise.resolve(false);
+  var id=orcidId(r.orcid);
+  if(!id){toast(r.orcid.trim()?authOrcidMsg(r.orcid)||'Type the full ORCID iD first.':'Type an ORCID iD first.','err');return Promise.resolve(false);}
+  if(typeof fetch!=='function'){toast('This browser cannot reach ORCID. Type the name instead.','err');return Promise.resolve(false);}
+  var api='https://pub.orcid.org/v3.0/'+id,opt={headers:{'Accept':'application/json'}};
+  function val(x){return x&&x.value?String(x.value).trim():'';}
+  var person=fetch(api+'/person',opt).then(function(res){if(!res.ok)throw new Error(String(res.status));return res.json();});
+  var jobs=fetch(api+'/employments',opt).then(function(res){return res.ok?res.json():null;}).catch(function(){return null;});
+  return Promise.all([person,jobs]).then(function(v){
+    var nm=(v[0]&&v[0].name)||{},full=[val(nm['given-names']),val(nm['family-name'])].filter(Boolean).join(' ')||val(nm['credit-name']);
+    var aff='';
+    ((v[1]&&v[1]['affiliation-group'])||[]).some(function(g){
+      return (g.summaries||[]).some(function(s){var e=s['employment-summary']||{};
+        if(!e['end-date']&&e.organization&&e.organization.name){aff=String(e.organization.name).trim();return true;}return false;});
+    });
+    var row=authRows[i];if(!row||orcidId(row.orcid)!==id)return false;
+    if(!full){toast('ORCID shows no public name for this iD. Type the name instead.','err');return false;}
+    if(!row.name.trim())row.name=full;
+    if(aff&&!row.affiliation.trim())row.affiliation=aff;
+    renderAuths();toast('Filled from ORCID: '+row.name+(aff?', '+aff:''),'ok');return true;
+  }).catch(function(){toast('Could not reach ORCID for this iD. Check it, or type the name instead.','err');return false;});
+}
 function authAdd(){
-  authRows.push({name:'',orcid:'',affiliation:''});renderAuths();
-  var box=document.getElementById('s-auths'),ins=box?box.querySelectorAll('input'):[];
-  if(ins.length>2)ins[ins.length-3].focus();
+  authRows.push({name:'',orcid:'',affiliation:'',roles:[]});renderAuths();
+  var box=document.getElementById('s-auths'),nm=box?box.querySelector('input[aria-label="Author '+authRows.length+' name"]'):null;
+  if(nm)nm.focus();
 }
 function authRemove(i){authRows.splice(i,1);renderAuths();}
 // The 16-character iD from an iD or its orcid.org link, or '' when the
@@ -4505,9 +4570,9 @@ function authProblems(){
 }
 function authRead(){
   var out=authRows.filter(function(r){return r.name.trim();}).map(function(r){
-    var o={name:r.name.trim()},id=orcidId(r.orcid),af=r.affiliation.trim();
-    if(id)o.orcid=id;if(af)o.affiliation=af;
-    return (id||af)?o:o.name;
+    var o={name:r.name.trim()},id=orcidId(r.orcid),af=r.affiliation.trim(),cr=(r.roles||[]).slice();
+    if(id)o.orcid=id;if(af)o.affiliation=af;if(cr.length)o.credit_roles=cr;
+    return (id||af||cr.length)?o:o.name;
   });
   if(!out.length)return null;
   return (out.length===1&&typeof out[0]==='string')?out[0]:out;
