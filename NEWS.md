@@ -294,11 +294,16 @@ after these changes.
   sets the reported and the planned results side by side. Before, a card
   showed no checks, and a t test that switched to the Mann-Whitney test
   carried a Mann-Whitney badge with no reason and no t test result.
-* In the browser build of SurveyStudio, choosing PDF on the Finished report
-  now shows 1 message that PDF is not available in the browser, with a
-  button for the HTML report, and Export report writes HTML. Before, the
-  PDF choice failed every time with an R error naming pagedown and a
-  second message to press the button again.
+* In the browser build of SurveyStudio, the Finished report now offers
+  Word (.docx) beside HTML and PDF. surveyframe writes the Word file
+  itself from the built-in report, with its headings, APA tables and
+  charts, since Quarto cannot run in the browser. A PDF choice builds a
+  print view of the report on A4, with each section on a new page and no
+  buttons or folded code, and a dialog opens it in a new tab with the
+  browser's print dialog, where Save as PDF writes the file. The pane
+  lists the steps. Before, the PDF choice failed every time with an R
+  error naming pagedown, and a student on a phone could export HTML only.
+  `render_report(format = "docx")` writes the same Word file under webR.
 
 ## SurveyBuilder
 

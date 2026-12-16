@@ -2697,6 +2697,19 @@ ui <- fluidPage(
           var next = tabs.eq((k + tabs.length) % tabs.length);
           studioReportTab(next.data('rtab')); next.focus(); e.preventDefault();
         });
+        // A PDF in the browser build: the server sends the report as a print
+        // view, kept here as a page of its own, and the Open print view link
+        // in the dialog opens it in a new tab, where it calls the browser's
+        // print dialog. The link is pressed by the person, so no pop-up
+        // blocker stops the tab.
+        Shiny.addCustomMessageHandler('sf-print-view', function(m) {
+          if (window.sfPrintUrl) URL.revokeObjectURL(window.sfPrintUrl);
+          window.sfPrintUrl = URL.createObjectURL(new Blob([m.html], {type: 'text/html'}));
+        });
+        $(document).on('click', 'a.sf-print-open', function(e) {
+          if (!window.sfPrintUrl) { e.preventDefault(); return; }
+          this.href = window.sfPrintUrl;
+        });
 
         // A gate that names the next stage replaces the screen's body, so no
         // editor sits live under it. A gate that only warns, such as
@@ -3681,8 +3694,7 @@ ui <- fluidPage(
               choices = sframe_studio_report_formats(sframe_studio_quarto_note()$ok),
               # Word where Quarto can write it, since most readers edit it.
               selected = if (sframe_studio_quarto_note()$ok) "docx" else "html"),
-            # In the browser a PDF choice says why there is none, with the
-            # HTML report a click away.
+            # In the browser a PDF choice says how the browser saves it.
             uiOutput("rpt_pdf_note"),
             tags$p(class = "hint",
               "The Google Sheets collector is on the Host stage and the survey file on the Collect screen.")
@@ -6517,15 +6529,26 @@ server <- function(input, output, session) {
   })
 
   output$export_report_ui <- renderUI({
+    # A PDF in the browser is printed by the browser from a print view, so
+    # there the buttons build that view and a dialog opens it.
+    print_view <- studio_print_view_on()
     if (!is.null(rv$instrument) && is.null(rv$responses)) {
       # With no responses, render_report() writes the pre-analysis plan, the
       # document a student submits to OSF, Zenodo or an ethics committee, so
       # the button says so.
       tagList(
-        studio_plan_export_button("download_report_btn", "plan_export_ask",
-                                  "Export pre-analysis plan", class = "btn-primary sf-primary"),
+        if (print_view)
+          studio_plan_print_button("Export pre-analysis plan", class = "btn-primary sf-primary")
+        else
+          studio_plan_export_button("download_report_btn", "plan_export_ask",
+                                    "Export pre-analysis plan", class = "btn-primary sf-primary"),
         tags$p(class = "hint",
           "No responses are loaded, so this writes your pre-analysis plan, ready to submit to OSF, Zenodo or an ethics committee."))
+    } else if (!is.null(rv$instrument) && print_view) {
+      tagList(
+        actionButton("rpt_print_report", "Export report", icon = shiny::icon("print"),
+                     class = "btn-primary sf-primary"),
+        studio_plan_print_button("Export pre-analysis plan", class = "btn-outline sf-secondary"))
     } else if (!is.null(rv$instrument)) {
       # The plan stays 1 click away once responses are loaded: a study that
       # has collected data may still need it, for a registration or an
@@ -6815,39 +6838,61 @@ server <- function(input, output, session) {
   }
 
   # The format the report is written in: a PDF choice writes HTML in the
-  # browser, where PDF cannot be made.
+  # browser, where PDF cannot be made, and the Export buttons build a print
+  # view the browser saves as PDF.
   studio_report_format <- function() sframe_studio_report_format(input$rpt_format)
+  studio_print_view_on <- function() sframe_in_webr() && identical(input$rpt_format, "pdf")
   output$rpt_pdf_note <- renderUI({
     note <- sframe_studio_pdf_note(input$rpt_format)
     if (is.null(note)) return(NULL)
-    if (is.null(rv$instrument)) return(tags$p(class = "plan-msg", note))
-    tags$div(class = "sf-pdf-note",
-      tags$p(class = "plan-msg", note),
-      if (is.null(rv$responses))
-        studio_plan_export_button("download_report_btn_html", "plan_export_ask_html",
-                                  "Export pre-analysis plan as HTML", class = "btn-primary sf-primary")
-      else
-        downloadButton("download_report_btn_html", "Export report as HTML",
-                       class = "btn-primary sf-primary"))
+    tags$div(class = "sf-pdf-note plan-msg",
+      tags$p(note[1]),
+      tags$ol(lapply(note[-1], tags$li)))
   })
-  # The same render as Export report, always as HTML, for the button under
-  # the browser's PDF note.
-  output$download_report_btn_html <- downloadHandler(
-    filename = function() {
-      paste0(gsub("[^a-zA-Z0-9]", "_", (rv$instrument$meta$title %||% "survey")),
-             if (is.null(rv$responses)) "_pre_analysis_plan.html" else "_report.html")
-    },
-    content = function(file) {
-      plan_only <- is.null(rv$responses)
-      tryCatch({
-        studio_excl(do.call(render_report, c(studio_report_args(), list(format = "html", output_file = file))))
-        if (plan_only) studio_lock_on_export()
-      }, error = function(e) {
-        showNotification(paste("Report error:", conditionMessage(e)), type = "error")
-      })
-    }
-  )
-  outputOptions(output, "download_report_btn_html", suspendWhenHidden = FALSE)
+  # A plan print view button. The first plan export fixes the questionnaire,
+  # so until then it asks first, as studio_plan_export_button() does.
+  studio_plan_print_button <- function(label, class) {
+    id <- if (isTRUE(studio_locked())) "rpt_print_plan" else "plan_print_ask"
+    actionButton(id, label, icon = shiny::icon("print"), class = class)
+  }
+  # Builds the report or the plan as a print view, sends it to the page and
+  # opens the dialog whose link opens it in a new tab. TRUE when it was sent.
+  studio_send_print_view <- function(plan_only) {
+    tmp <- tempfile(fileext = ".html")
+    on.exit(unlink(c(tmp, unlist(sframe_record_paths(tmp))), force = TRUE), add = TRUE)
+    args <- studio_report_args()
+    if (plan_only) args$data <- NULL
+    made <- tryCatch({
+      studio_excl(do.call(render_report, c(args, list(format = "html", output_file = tmp))))
+      TRUE
+    }, error = function(e) {
+      showNotification(paste(if (plan_only) "Plan error:" else "Report error:", conditionMessage(e)),
+                       type = "error")
+      FALSE
+    })
+    if (!isTRUE(made)) return(FALSE)
+    session$sendCustomMessage("sf-print-view", list(
+      html = sframe_report_print_view(readLines(tmp, warn = FALSE, encoding = "UTF-8"))))
+    showModal(modalDialog(
+      title = "The print view is ready",
+      tags$p(sframe_studio_print_ready()),
+      footer = tagList(
+        modalButton("Close"),
+        tags$a(class = "btn btn-primary sf-primary sf-print-open", href = "#", target = "_blank",
+               rel = "noopener", "Open print view"))))
+    TRUE
+  }
+  observeEvent(input$rpt_print_report, studio_send_print_view(is.null(rv$responses)))
+  observeEvent(input$rpt_print_plan, {
+    if (studio_send_print_view(TRUE)) studio_lock_on_export()
+  })
+  observeEvent(input$plan_print_ask, {
+    studio_plan_export_modal(actionButton("plan_print_confirm", "Export", class = "btn-primary sf-primary"))
+  })
+  observeEvent(input$plan_print_confirm, {
+    removeModal()
+    if (studio_send_print_view(TRUE)) studio_lock_on_export()
+  })
 
   # Which engine will write the report, and what the built-in one cannot do.
   output$export_engine_note <- renderUI({
@@ -6962,26 +7007,22 @@ server <- function(input, output, session) {
     figures = studio_report_figures() %||% getOption("surveyframe.figures")
   )
 
-  # The format the plan export in the dialog writes: the Configure choice,
-  # or HTML from the button under the browser's PDF note.
+  # The format the plan export in the dialog writes: the Configure choice.
   plan_export_format <- reactiveVal("html")
-  studio_plan_export_modal <- function() {
+  # The dialog before the first plan export. Its Export button is the
+  # download, or in the browser's print view the button that builds it.
+  studio_plan_export_modal <- function(confirm = downloadButton("plan_export_confirm", "Export",
+                                                                class = "btn-primary sf-primary")) {
     showModal(modalDialog(
       title = "Export the pre-analysis plan?",
       tags$p(paste(
         "Exporting the plan fixes this questionnaire. From then on, each change you save",
         "is recorded as an amendment, with what changed and why.")),
       tags$p("Until then the draft saves freely. Choose Not yet to keep editing."),
-      footer = tagList(
-        modalButton("Not yet"),
-        downloadButton("plan_export_confirm", "Export", class = "btn-primary sf-primary"))))
+      footer = tagList(modalButton("Not yet"), confirm)))
   }
   observeEvent(input$plan_export_ask, {
     plan_export_format(studio_report_format())
-    studio_plan_export_modal()
-  })
-  observeEvent(input$plan_export_ask_html, {
-    plan_export_format("html")
     studio_plan_export_modal()
   })
   output$plan_export_confirm <- downloadHandler(

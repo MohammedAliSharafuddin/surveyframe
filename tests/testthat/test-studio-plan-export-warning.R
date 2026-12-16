@@ -64,24 +64,26 @@ test_that("the first plan export asks first, and says the questionnaire is then 
   })
 })
 
-test_that("the HTML button under the browser's PDF note asks first too", {
+test_that("the plan's print view in the browser asks first too", {
   skip_if_not_installed("shiny")
   old <- options(surveyframe.webr = TRUE)
   on.exit(options(old), add = TRUE)
   studio_plan_warn_server({
     session$setInputs(rpt_format = "pdf")
-    note <- output$rpt_pdf_note$html
-    expect_match(note, "id=\"plan_export_ask_html\"", fixed = TRUE)
-    expect_false(grepl("id=\"download_report_btn_html\"", note, fixed = TRUE))
-    session$setInputs(plan_export_ask_html = 1)
+    ui <- output$export_report_ui$html
+    expect_match(ui, "id=\"plan_print_ask\"", fixed = TRUE)
+    expect_false(grepl("id=\"rpt_print_plan\"", ui, fixed = TRUE))
+    session$setInputs(plan_print_ask = 1)
     expect_length(modals(), 1L)
     expect_match(modals()[[1]], "fixes this questionnaire", fixed = TRUE)
-    path <- output$plan_export_confirm
-    expect_match(basename(path), "_pre_analysis_plan\\.html$")
+    expect_match(modals()[[1]], "plan_print_confirm", fixed = TRUE)
+    expect_false(srv$studio_locked())
+    session$setInputs(plan_print_confirm = 1)
     expect_true(srv$studio_locked())
-    session$flushReact()
-    note <- output$rpt_pdf_note$html
-    expect_match(note, "id=\"download_report_btn_html\"", fixed = TRUE)
+    expect_length(modals(), 2L)
+    expect_match(modals()[[2]], "Open print view", fixed = TRUE)
+    ui <- output$export_report_ui$html
+    expect_match(ui, "id=\"rpt_print_plan\"", fixed = TRUE)
   })
 })
 
