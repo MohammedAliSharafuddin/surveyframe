@@ -138,10 +138,14 @@ sframe_registration_concepts <- function(instrument) {
   out$title <- txt(meta$title)
   out$description <- Filter(nzchar, c(txt(meta$description), txt(st$problem)))
   out$authors <- sframe_author_lines(meta$authors)
-  out$hypotheses <- unlist(lapply(seq_along(plan), function(i) {
+  plan_labels <- sframe_plan_labels(plan)
+  # Measurement checks are no research questions: they are listed under
+  # the analyses, by their check label, and left out of the hypotheses.
+  rq_i <- which(!startsWith(plan_labels, "Check"))
+  out$hypotheses <- unlist(lapply(rq_i, function(i) {
     b <- plan[[i]]
     d <- sframe_plan_declaration(b)
-    c(paste0("RQ ", i, ": ", b$research_question %||% paste("Research question", i)),
+    c(sframe_plan_heading(plan_labels[i], b$research_question),
       if (length(d)) paste0(names(d)[names(d) != "Planned decision rule"], ": ",
                             d[names(d) != "Planned decision rule"]))
   }))
@@ -181,7 +185,7 @@ sframe_registration_concepts <- function(instrument) {
         paste0(gsub("_", " ", r), ": ", paste(ifelse(v %in% names(labels) & labels[v] != v,
                                                     paste0(v, " (", labels[v], ")"), v), collapse = ", "))
       }, character(1))
-      paste0("RQ ", i, ": ", sframe_method_words(sframe_analysis_method(b)),
+      paste0(plan_labels[i], ": ", sframe_method_words(sframe_analysis_method(b)),
              if (length(rl)) paste0("; ", paste(rl, collapse = "; ")), ".")
     }, character(1)),
     vapply(models, function(md) paste0("Model ", sframe_model_words(md)), character(1)))
@@ -194,7 +198,7 @@ sframe_registration_concepts <- function(instrument) {
       paste0("alpha = ", if (is.numeric(alpha) && length(alpha) == 1) alpha else ".05")
     } else ""
     if (!nzchar(rule) && !nzchar(a)) return(character(0))
-    paste0("RQ ", i, ": ", paste(Filter(nzchar, c(a, rule)), collapse = ". "),
+    paste0(plan_labels[i], ": ", paste(Filter(nzchar, c(a, rule)), collapse = ". "),
            if (!grepl("[.!?]$", rule) || !nzchar(rule)) "." else "")
   }))
   checks <- instrument$checks %||% list()
@@ -227,65 +231,17 @@ sframe_model_words <- function(md) {
          if (length(pl)) paste0(". Paths: ", paste(pl, collapse = ", ")), ".")
 }
 
-# The answers as a document: the hash first, the questions in the
-# registry's order, and the references.
+# The answers as a document, laid out by R/registration_layout.R: a cover
+# table with the hash, the questions in the registry's order, and the references.
 sframe_write_registration <- function(instrument, ans, prof, output_file, format) {
-  refs <- sframe_reference_index(instrument, NULL)
-  for (k in c("r_core", "surveyframe")) refs[[k]] <- refs[[k]] %||% sframe_builtin_reference(k)
-  cite <- function(x) sframe_html_unescape(sframe_resolve_citations(x, refs))
-  title <- paste0("Registration answers: ", instrument$meta$title %||% "Untitled")
-  blocks <- Filter(Negate(is.null), list(
-    sframe_pb("kv", label = "Registry", text = paste0(prof$name, " (", prof$url, ")")),
-    if (!is.null(prof$template_doi) || !identical(prof$url, "https://surveyframe.org")) {
-      sframe_pb("kv", label = "Questions checked against the live form", text = paste0(
-        prof$checked, if (nzchar(prof$version %||% "")) paste0(", ", prof$version)))
-    },
-    sframe_pb("kv", label = "Questionnaire hash (SHA-256)", text = ""),
-    sframe_pb("p", text = paste0("`", sframe_hash_value(instrument), "`"), md = TRUE),
-    sframe_pb("p", text = cite(paste0(
-      sframe_written_by(instrument$meta$authors, "These answers", "were"),
-      " using surveyframe [@surveyframe] in R [@r_core] from the questionnaire ",
-      "file, version ", instrument$meta$version %||% "", ", whose hash is given above.")))))
-  sec <- ""
-  for (i in seq_len(nrow(ans))) {
-    if (nzchar(ans$section[i]) && !identical(ans$section[i], sec)) {
-      sec <- ans$section[i]
-      blocks[[length(blocks) + 1L]] <- sframe_pb("h2", text = sec)
-    }
-    blocks[[length(blocks) + 1L]] <- sframe_pb("h3", text = ans$question[i])
-    if (nzchar(ans$asks[i])) blocks[[length(blocks) + 1L]] <- sframe_pb("p", text = paste0("Asks: ", ans$asks[i]))
-    for (para in strsplit(ans$answer[i], "\n\n", fixed = TRUE)[[1]]) {
-      # An entry the registrant picks on the registry's own form is marked,
-      # so it stands apart from the answers the file supplies.
-      chosen <- grepl("Chosen on the form", para, fixed = TRUE)
-      blocks[[length(blocks) + 1L]] <- sframe_pb("p", text = cite(para),
-                                                 class = if (chosen) "sf-chosen")
-    }
-  }
-  used <- unique(c("surveyframe", "r_core", unlist(regmatches(
-    ans$answer, gregexpr("(?<=@)[A-Za-z0-9_][A-Za-z0-9_:.#$%&+?<>~/-]*[A-Za-z0-9_]|(?<=@)[A-Za-z0-9_]", ans$answer, perl = TRUE)))))
-  used <- intersect(used, names(refs))
-  ref_html <- vapply(refs[used], function(r) sframe_format_reference_html(r) %||% "", character(1))
-  ref_md <- vapply(ref_html, sframe_html_to_md, character(1))
-  keep <- nzchar(ref_md) & !duplicated(ref_md)
-  ord <- order(tolower(ref_md[keep]))
-  blocks[[length(blocks) + 1L]] <- sframe_pb("h2", text = "References")
-  blocks[[length(blocks) + 1L]] <- sframe_pb("refs", md = TRUE, items = unname(ref_md[keep][ord]),
-                                             html = unname(ref_html[keep][ord]))
+  doc <- sframe_registration_doc(instrument, ans, prof)
+  title <- paste0(doc$title, ": ", doc$study)
+  md <- sframe_registration_md(doc)
   output_file <- normalizePath(output_file, mustWork = FALSE)
-  md <- c(paste0("# ", sframe_md_escape(title)), "", sframe_plan_md(blocks))
   if (format == "md") {
     writeLines(md, output_file, useBytes = TRUE)
   } else if (format == "html") {
-    writeLines(c("<!doctype html>", "<html lang=\"en\"><head><meta charset=\"utf-8\">",
-                 sprintf("<title>%s</title>", htmltools_escape(title)),
-                 "<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}code{word-break:break-all}",
-                 "h3 { font-size: 0.95rem; color: #52606d; font-weight: 600; margin: 1.4rem 0 0.2rem; }",
-                 "h3 + p { margin-top: 0; }",
-                 ".sf-chosen { border-left: 3px solid #0e7c7a; padding-left: 0.6rem; font-style: italic; }",
-                 sframe_print_css(title, sframe_short_hash(instrument)), "</style>",
-                 "</head><body>", sprintf("<h1>%s</h1>", htmltools_escape(title)), sframe_print_link,
-                 sframe_plan_html(blocks), "</body></html>"), output_file, useBytes = TRUE)
+    writeLines(sframe_registration_html(doc, instrument), output_file, useBytes = TRUE)
   } else {
     quarto <- sframe_quarto_find()$path
     if (is.na(quarto)) {
@@ -307,7 +263,7 @@ sframe_write_registration <- function(instrument, ans, prof, output_file, format
     # No words broken at line ends in Typst, as in the report and the plan:
     # its line-end hyphen shares a glyph with a typed one, so a break made
     # every hyphen in that face copy as a space.
-    typst_nohyph <- if (format == "pdf") c("```{=typst}", "#set text(hyphenate: false)", "```", "")
+    typst_nohyph <- if (format == "pdf") c("```{=typst}", "#set text(hyphenate: false)", "#set par(justify: false)", "```", "")
     writeLines(c(fm, typst_nohyph, md[-1]), qmd, useBytes = TRUE)
     res <- suppressWarnings(system2(quarto, c("render", shQuote(qmd), "--quiet"), stdout = TRUE, stderr = TRUE))
     built <- file.path(dir, paste0("answers.", if (format == "docx") "docx" else "pdf"))

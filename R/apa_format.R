@@ -451,11 +451,13 @@ sframe_apa_figure_open <- function(title, alt) {
 }
 
 # A result's table and figure title: its block id and research question.
-sframe_result_float_title <- function(result, i = NULL) {
-  # Numbered by the block's place in the plan when it is known, as the
-  # headings are; the block id is an internal name.
-  block_id <- if (!is.null(i)) paste0("RQ ", i) else as.character(result$block_id %||% "")[1]
-  rq <- as.character(result$research_question %||% "")[1]
+sframe_result_float_title <- function(result, i = NULL, label = NULL) {
+  # Labelled as the headings are, by sframe_plan_labels() when the plan is
+  # known, else numbered by the block's place. The block id is an internal name.
+  block_id <- if (!is.null(label) && !is.na(label)) label
+              else if (!is.null(i)) paste0("RQ ", i)
+              else as.character(result$block_id %||% "")[1]
+  rq <- sframe_plan_question(result$research_question, block_id)
   title <- paste(c(if (nzchar(block_id)) block_id, if (nzchar(rq)) rq), collapse = ": ")
   if (nzchar(title)) title else paste("Research question", i %||% "")
 }

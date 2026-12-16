@@ -785,6 +785,7 @@ sframe_report_section_code <- list(
       if (is.character(sf_rq)) match(sf_rq, plan_ids) else as.integer(sf_rq)
     }
     rq_index <- rq_index[!is.na(rq_index) & rq_index >= 1L & rq_index <= plan_n]
+    plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
     # What each block declared before the data prints above its result, and
     # the interpretation below it, as a plain paragraph.
     decl_for <- function(b) {
@@ -818,7 +819,7 @@ sframe_report_section_code <- list(
       for (i in rq_index) {
         rq <- instrument$analysis_plan[[i]]
         rq_md <- content$research_questions_md[i] %||% ""
-        cat(sprintf("### RQ %d: %s {.sf-rq}\n\n", i, if (!is.na(rq_md) && nzchar(rq_md)) rq_md else "(untitled)"))
+        cat(sprintf("### %s: %s {.sf-rq}\n\n", plan_labels[i], if (!is.na(rq_md) && nzchar(rq_md)) sframe_plan_question(rq_md, plan_labels[i]) else "(untitled)"))
         cat(sprintf("**Planned test:** %s\n\n", rq$test %||% ""))
         if (length(rq$variables %||% character(0)) > 0)
           cat(sprintf("**Variables:** %s\n\n", paste(rq$variables, collapse = ", ")))
@@ -833,7 +834,7 @@ sframe_report_section_code <- list(
       results <- content$results
       for (i in rq_index[rq_index <= length(results)]) {
         r <- results[[i]]
-        cat(sprintf("### RQ %d: %s {.sf-rq}\n\n", i, if (nzchar(r$research_question_md %||% "")) r$research_question_md else "(untitled)"))
+        cat(sprintf("### %s: %s {.sf-rq}\n\n", plan_labels[i], if (nzchar(r$research_question_md %||% "")) sframe_plan_question(r$research_question_md, plan_labels[i]) else "(untitled)"))
         if (!is.null(r$error)) {
           cat(sprintf("> **Error:** %s\n\n", r$error))
           next

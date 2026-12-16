@@ -50,13 +50,14 @@ test_that("a title with quotes or markup stays inside the footer string", {
   expect_match(css, "A \\\"quoted\\\" \\3c /style> title", fixed = TRUE)
 })
 
-test_that("the registration answers print each question as a small grey heading", {
+test_that("the registration answers number each question and gather the form's own choices", {
   a <- answers_page()
   expect_a4_print(a)
-  expect_match(a$html, "h3 { font-size: 0.95rem; color: #52606d;", fixed = TRUE)
-  expect_match(a$html, "<p class=\"sf-chosen\">Chosen on the form.", fixed = TRUE)
-  expect_match(a$html, ".sf-chosen { border-left: 3px solid #0e7c7a; padding-left: 0.6rem; font-style: italic; }",
-               fixed = TRUE)
+  expect_match(a$html, "<h3><span class=\"sf-qn\">Q7</span>Research questions or hypotheses</h3>", fixed = TRUE)
+  expect_match(a$html, "<aside class=\"sf-form\"><h2>Choose these on the registry's form</h2>", fixed = TRUE)
+  expect_match(a$html, "<dt><span class=\"sf-qn\">Q4</span>License</dt>", fixed = TRUE)
+  expect_false(grepl("Asks:", a$html, fixed = TRUE))
+  expect_false(grepl("sf-chosen", a$html, fixed = TRUE))
 })
 
 # The A4 PDFs themselves, printed by Chrome. Runs on the Ubuntu release CI

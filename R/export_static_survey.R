@@ -15,6 +15,22 @@ sframe_survey_check_fields <- "item_id"
 sframe_survey_render_fields <- c("header", "mode", "save_draft", "submit_label",
                                  "thankyou", "theme", "welcome")
 
+# Right-to-left scripts: Arabic, Central Kurdish, Dhivehi, Hebrew, Pashto,
+# Persian, Sindhi, Uyghur, Urdu and Yiddish. The survey page takes its lang
+# and dir attributes from the first code in meta$languages. surveyLangDir()
+# in inst/builder/survey_builder.html keeps the same list.
+sframe_rtl_languages <- c("ar", "ckb", "dv", "fa", "he", "ps", "sd", "ug", "ur", "yi")
+
+sframe_survey_lang_dir <- function(languages) {
+  code <- trimws(strsplit(paste(as.character(unlist(languages)), collapse = ","),
+                          "[,; ]+")[[1]])
+  code <- code[nzchar(code)][1]
+  if (is.na(code) || !grepl("^[A-Za-z]{2,3}([_-][A-Za-z0-9]{1,8})*$", code)) code <- "en"
+  code <- gsub("_", "-", code, fixed = TRUE)
+  primary <- tolower(sub("-.*$", "", code))
+  list(lang = code, dir = if (primary %in% sframe_rtl_languages) "rtl" else "ltr")
+}
+
 #' Export a self-contained static HTML survey
 #'
 #' Generates a single HTML file that presents the survey instrument in a
@@ -239,6 +255,9 @@ export_survey <- function(
   html <- replace_placeholder(html, "{{ENDPOINT_URL}}", html_escape(endpoint_url))
   html <- replace_placeholder(html, "{{PREVIEW}}",
                               if (isTRUE(preview)) "true" else "false")
+  lang_dir <- sframe_survey_lang_dir(instrument$meta$languages)
+  html <- replace_placeholder(html, "{{LANG}}", lang_dir$lang)
+  html <- replace_placeholder(html, "{{DIR}}", lang_dir$dir)
 
   # Write output
   dir.create(dirname(output_path), showWarnings = FALSE, recursive = TRUE)

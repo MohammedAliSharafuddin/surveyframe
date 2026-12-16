@@ -180,6 +180,13 @@ after these changes.
   `credit_roles` array in each author entry. This is the one schema
   change in 0.4.4, made in sframe-schema v0.4-draft. Files without roles
   are written and hashed as before.
+* A survey page reads right to left when the questionnaire's first
+  language is written that way: Arabic, Central Kurdish, Dhivehi, Hebrew,
+  Pashto, Persian, Sindhi, Uyghur, Urdu or Yiddish. The page takes its
+  `lang` and `dir` from `meta$languages` in `export_survey()` and in
+  SurveyBuilder's Preview, and its borders, ticks and text alignment
+  follow the direction. The page's own buttons and messages stay in
+  English.
 
 ## Reading responses
 
@@ -208,6 +215,28 @@ after these changes.
   one-way ANOVA and the Kruskal-Wallis test give this message.
 
 ## Reports
+
+* A plan whose measurement checks serve no objective numbered its first
+  research question after them, so it printed as "RQ 4: RQ1: To what extent" in the
+  plan, the report and the registration answers. When the study links
+  blocks to objectives, a reliability, item diagnostics or data quality
+  block linked to none is now labelled "Check 1", "Check 2", and the
+  research questions are counted among the other blocks. A research
+  question left unlinked stays an RQ, and the report still names it as
+  serving no objective. A number typed in front of a question prints once. The registration answers list
+  the checks under the analyses and leave them out of the hypotheses. A plan
+  with no objective links keeps "RQ 1", "RQ 2" by place.
+* `sframe_registration_answers()` sets the answers as a document. A cover
+  table carries the study, the authors, the version and the full hash. The
+  questions the registry's form answers from its own lists (licence,
+  subject, study type, blinding) are gathered in one box, each with the
+  option to pick. Each question carries the registry's number, such as Q21
+  on OSF, with the registry's prompt under it in place of an "Asks" line.
+  The questionnaire, the indices, the models and the inference criteria
+  are tables, with a rating scale's labels named once in a note, and each
+  research question lists its hypotheses under it. A citation typed as
+  plain text, such as "(Davis, 1989)", now reaches the reference list.
+  Word and PDF copies follow the same order.
 
 * The plan prints the questionnaire as a respondent meets it. Each
   question is its own list item with its item id and type, and its answer

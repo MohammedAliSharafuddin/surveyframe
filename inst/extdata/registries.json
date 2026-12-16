@@ -2,6 +2,7 @@
  "_about": "surveyframe's registry profiles: each registry's questions in its order, each mapped onto neutral concepts (the study.preregistration fields and concepts derived from the .sframe file). checked is the date the questions were compared with the live form. Read by sframe_registration_answers().",
  "generic": {
   "name": "Generic preregistration",
+  "number_questions": true,
   "url": "https://surveyframe.org",
   "checked": "2026-12-02",
   "version": "surveyframe 0.4.3",
@@ -234,6 +235,7 @@
  },
  "osf": {
   "name": "OSF Preregistration",
+  "number_questions": true,
   "url": "https://osf.io/registries",
   "template_doi": "10.17605/OSF.IO/WEKMB",
   "checked": "2026-12-02",
@@ -268,21 +270,24 @@
     "title": "License",
     "asks": "The licence for the registration.",
     "answer": [],
-    "hint": "Chosen on the form. surveyframe does not set it."
+    "hint": "Chosen on the form. surveyframe does not set it.",
+    "pick": "Choose a licence on the form, for example CC-BY 4.0."
    },
    {
     "section": "Metadata",
     "title": "Subject",
     "asks": "Subjects from the bepress taxonomy.",
     "answer": [],
-    "hint": "Chosen on the form."
+    "hint": "Chosen on the form.",
+    "pick": "Pick subjects from the bepress list on the form, for example Social and Behavioral Sciences."
    },
    {
     "section": "Metadata",
     "title": "Tags",
     "asks": "Optional keywords.",
     "answer": [],
-    "hint": "Optional. Chosen on the form."
+    "hint": "Optional. Chosen on the form.",
+    "pick": "Optional keywords, added on the form."
    },
    {
     "section": "Overview",
@@ -299,7 +304,8 @@
     "answer": [
      "existing_data"
     ],
-    "choose": true
+    "choose": true,
+    "pick": "Choose the level that matches what the questionnaire says about existing data."
    },
    {
     "section": "Overview",
@@ -315,7 +321,8 @@
     "answer": [
      "design"
     ],
-    "choose": true
+    "choose": true,
+    "pick": "Choose the type that fits the design. A survey with no assigned conditions is an observational, non-experimental study."
    },
    {
     "section": "Research Design",
@@ -324,7 +331,8 @@
     "answer": [
      "causal_aim"
     ],
-    "choose": true
+    "choose": true,
+    "pick": "Choose the option that matches the questionnaire's causal aim."
    },
    {
     "section": "Research Design",
@@ -333,7 +341,8 @@
     "answer": [
      "blinding"
     ],
-    "choose": true
+    "choose": true,
+    "pick": "Choose the option that matches. A study with no conditions involves no blinding."
    },
    {
     "section": "Research Design",

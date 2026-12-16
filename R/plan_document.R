@@ -256,13 +256,13 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
   add("h2", text = "Pre-declared analysis plan", new_page = TRUE)
   plan <- instrument$analysis_plan %||% list()
   if (!length(plan)) add("p", text = "The questionnaire plans no analyses yet.")
+  plan_labels <- sframe_plan_labels(plan)
   for (i in seq_along(plan)) {
     b <- plan[[i]]
     m <- sframe_analysis_method(b)
     # Each research question kept on 1 printed page where it fits.
     add("group", open = TRUE)
-    add("h3", text = paste0("RQ ", i, ": ",
-                            b$research_question %||% paste("Research question", i)))
+    add("h3", text = sframe_plan_heading(plan_labels[i], b$research_question))
     d <- sframe_plan_declaration(b)
     for (l in names(d)) add("kv", label = l, text = d[[l]])
     add("kv", label = "Method", text = sframe_method_words(m))

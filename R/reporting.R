@@ -1707,9 +1707,10 @@ sframe_clean_interpretations <- function(interpretations) {
   interp_html <- function(block) {
     sframe_field_html(sframe_written_interpretation(block, interpretations), keys)
   }
+  plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
   rq_html <- function(q, i) {
-    sframe_field_html(gsub("\\s*\n\\s*", " ", q %||% paste("Research Question", i)), keys,
-                      inline = TRUE)
+    q <- sframe_plan_question(q %||% paste("Research Question", i), plan_labels[i] %||% "")
+    sframe_field_html(gsub("\\s*\n\\s*", " ", q), keys, inline = TRUE)
   }
 
   blocks <- if (is.null(data)) {
@@ -1720,7 +1721,7 @@ sframe_clean_interpretations <- function(interpretations) {
       paste(
         c(
           "<div class=\"rq-block\">",
-          sprintf("<h3>RQ %d: %s</h3>", i,
+          sprintf("<h3>%s: %s</h3>", plan_labels[i] %||% paste("RQ", i),
                   rq_html(rq$research_question, i)),
           sprintf("<p><strong>Planned test:</strong> %s</p>",
                   htmltools_escape(sframe_analysis_method(rq))),
@@ -1754,7 +1755,7 @@ sframe_clean_interpretations <- function(interpretations) {
       result <- results[[i]]
       # The table and chart are titled by the block and its question, as
       # sframe_format_result() titles them, not by a generic "Results table".
-      rq_label <- sframe_result_float_title(result, i)
+      rq_label <- sframe_result_float_title(result, i, plan_labels[i])
       table_html <- ""
       if (is.data.frame(result[["table"]])) {
         table_html <- .render_report_table(sframe_report_result_table(result[["table"]]), rq_label,
@@ -1833,7 +1834,7 @@ sframe_clean_interpretations <- function(interpretations) {
       paste(
         c(
           "<div class=\"rq-block\">",
-          sprintf("<h3>RQ %d: %s</h3>", i,
+          sprintf("<h3>%s: %s</h3>", plan_labels[i] %||% paste("RQ", i),
                   rq_html(result$research_question, i)),
           if (nzchar(declared)) declared,
           if (sframe_result_exploratory(result))
@@ -2238,11 +2239,12 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
   if (is.list(results)) {
     # The table and chart titles, escaped for the template's HTML, as
     # the built-in engine titles them.
+    plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
     results <- Map(function(r, i) {
       sup <- sframe_result_supplement(r)
       if (!is.null(sup)) sup$caption_html <- htmltools_escape(sup$caption)
       r["supplement"] <- list(sup)
-      title <- sframe_result_float_title(r, i)
+      title <- sframe_result_float_title(r, i, plan_labels[i])
       r$caption_html <- htmltools_escape(title)
       r$caption_text <- title
       r$research_question_md <- sframe_field_md_line(r$research_question, keys)
