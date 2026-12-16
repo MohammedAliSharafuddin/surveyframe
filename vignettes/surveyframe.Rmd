@@ -656,8 +656,13 @@ file.exists(script_path)
    than risk storing an altered value.
 5. Click Deploy, then New deployment. Set type to Web app.
 6. Set "Who has access" to Anyone.
-7. Copy the Web App URL.
-8. Paste the URL into `study$render$google_sheets_endpoint` above and
+7. Click Deploy and authorise the script when Google prompts you. Google
+   warns that the app has not been verified, because you wrote it yourself
+   and did not submit it for Google's review. Choose **Advanced**, then **Go
+   to** your project, check that it asks for your spreadsheets and for
+   connecting to an external service, and click **Allow**.
+8. Copy the Web App URL.
+9. Paste the URL into `study$render$google_sheets_endpoint` above and
    re-export the survey.
 
 ### Pull live responses
