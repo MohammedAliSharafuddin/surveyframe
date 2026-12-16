@@ -162,7 +162,8 @@ after these changes.
   row alone. After a save, Design's own state reads "Saved", and the head
   row says where.
 * A demo reads "Demo, not saved" in the head row, as its banner says that
-  changes are not saved. On a phone the demo tag reads the same.
+  changes are not saved. On a phone the demo tag reads the same. Design no
+  longer shows "Saved" beside it in a demo.
 * Role pickers list a variable by its label, with its id in brackets, such
   as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
   Usefulness".
@@ -520,12 +521,13 @@ after these changes.
 * The error for an edited .sframe file now names "Hash of the content now"
   and "Hash stored in the file". In 0.4.3 it read "Expected hash" and
   "Stored hash".
-* The plan, SurveyBuilder's plan cards and the registration answers name
-  Welch's t test for an independent samples t test, as it runs unless the
-  plan sets `var_equal`. The Plan dialog no longer lists equal variances as
-  an assumption of Welch's t test. A declared fallback, such as the
-  Mann-Whitney U test, prints with the rule that switches to it in the plan,
-  on the plan cards and in the registration answers.
+* The plan, SurveyBuilder's plan cards, Analyse's Declared plan table and
+  the registration answers name Welch's t test for an independent samples
+  t test, as it runs unless the plan sets `var_equal`. The Plan dialog no
+  longer lists equal variances as an assumption of Welch's t test. A
+  declared fallback, such as the Mann-Whitney U test, prints with the rule
+  that switches to it in the plan, on the plan cards and in the
+  registration answers.
 * Before you register no longer says the plan states everything a
   preregistration asks for. With every field filled it says a registry may
   ask for more.
