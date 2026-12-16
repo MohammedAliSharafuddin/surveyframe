@@ -11,6 +11,9 @@ Your supervisor can review what was planned, see what changed and reproduce how 
 Design, collect and analyse in SurveyStudio, where you point and click through every step, or script every step in R.
 </p>
 
+<h3 align="center"><a href="https://studio.surveyframe.org/">Open SurveyStudio in your browser at studio.surveyframe.org</a></h3>
+<p align="center">No install and no account.</p>
+
 <p align="center">
   <a href="https://CRAN.R-project.org/package=surveyframe"><img src="https://www.r-pkg.org/badges/version/surveyframe" alt="CRAN version" /></a>
   <a href="https://cran.r-project.org/package=surveyframe"><img src="https://cranlogs.r-pkg.org/badges/grand-total/surveyframe" alt="CRAN downloads" /></a>
@@ -47,7 +50,7 @@ Design, collect and analyse in SurveyStudio, where you point and click through e
 
 You write your analysis plan with your questions. When the answers arrive, surveyframe runs that plan and writes the report.
 
-- SurveyStudio lets you build, preview and run a whole study by point and click. It opens from 1 line of R or the RStudio Addins menu.
+- SurveyStudio lets you build, preview and run a whole study by point and click. Open it in any browser at [studio.surveyframe.org](https://studio.surveyframe.org/), or from 1 line of R or the RStudio Addins menu.
 - Each research question is tied to its test and its variables at design time, so the plan is ready to preregister before the data arrive.
 - Reports follow APA 7, with tables, figures, effect sizes and references in HTML, Word, PDF or Quarto.
 - Psychometric tools run reliability, item analysis and EFA, and 1 model writes CFA, SEM and PLS-SEM syntax.
@@ -70,6 +73,10 @@ The analysis runs on your computer, and you choose where responses are collected
 [Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html) shows each stage by point and click, and [Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html) shows the same stages in code.
 
 ## Get started
+
+In your browser, open [studio.surveyframe.org](https://studio.surveyframe.org/). Nothing to install.
+
+In R:
 
 ```r
 install.packages("surveyframe")
