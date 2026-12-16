@@ -355,10 +355,8 @@ sframe_report_study <- function(instrument, keys = sframe_md_keys(instrument)) {
   plan <- instrument$analysis_plan %||% list()
   # "RQ 3: question", numbered by the block's place in the plan as the
   # result headings are, never by its id, which is an internal name.
-  rq_label <- function(b, i) {
-    q <- as.character(b$research_question %||% "")[1]
-    if (length(q) && !is.na(q) && nzchar(q)) paste0("RQ ", i, ": ", q) else paste0("RQ ", i)
-  }
+  plan_labels <- sframe_plan_labels(plan)
+  rq_label <- function(b, i) sframe_plan_heading(plan_labels[i], b$research_question)
   serves <- vapply(plan, function(b) as.character(b$objective %||% "")[1], character(1))
   objectives <- s$objectives %||% list()
   obj_tab <- NULL
@@ -375,7 +373,8 @@ sframe_report_study <- function(instrument, keys = sframe_md_keys(instrument)) {
     trace <- data.frame(Objective = paste0(ids, ": ", texts), `Research questions` = unname(rqs),
                         stringsAsFactors = FALSE, check.names = FALSE)
   }
-  unlinked <- which(!nzchar(serves) | is.na(serves))
+  # Measurement checks serve no objective by design and are not listed.
+  unlinked <- which((!nzchar(serves) | is.na(serves)) & !startsWith(plan_labels, "Check"))
   list(
     problem = s$problem %||% NULL,
     problem_md = if (length(s$problem)) sframe_field_md(s$problem, keys),

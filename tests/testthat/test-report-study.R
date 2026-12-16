@@ -18,6 +18,9 @@ study_instrument <- function() {
   ins$analysis_plan[[match("RQ1", ids)]]$objective <- "O1"
   ins$analysis_plan[[match("RQ2", ids)]]$objective <- "O2"
   ins$analysis_plan[[match("RQ3", ids)]]$objective <- "O2"
+  # RQ4 stands as a research question left unlinked, and RQ5, a data
+  # quality report, as a measurement check, which serves no objective.
+  ins$analysis_plan[[match("RQ4", ids)]]$family <- "descriptive"
   ins
 }
 
@@ -30,6 +33,7 @@ test_that("the trace table maps each objective to the questions that serve it", 
   expect_identical(s$trace$`Research questions`[3], "none yet")
   expect_match(s$unlinked, "RQ 4", fixed = TRUE)
   expect_false(grepl("rq_|RQ4 \\(", s$unlinked))
+  expect_false(grepl("Check", s$unlinked, fixed = TRUE))
   # The demos declare a study, so 1 without it is made here.
   plain <- sframe_demo("likert_scale")$instrument
   plain$study <- NULL

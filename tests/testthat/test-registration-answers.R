@@ -62,9 +62,9 @@ test_that("the written answers carry the hash, cite surveyframe and R, and list 
   expect_match(refs, "surveyframe: Design, Plan, Seal and Report", fixed = TRUE)
   expect_match(refs, "R Core Team.", fixed = TRUE)
   expect_match(md, "## Analysis Plan", fixed = TRUE)
-  expect_match(md, "### Inference criteria", fixed = TRUE)
+  expect_match(md, "### Q25 Inference criteria", fixed = TRUE)
   html <- sframe_registration_answers(ins, "generic", output_file = tempfile(fileext = ".html"), format = "html")
-  expect_match(paste(readLines(html), collapse = "\n"), "<h3>Research questions and hypotheses</h3>", fixed = TRUE)
+  expect_match(paste(readLines(html), collapse = "\n"), "<span class=\"sf-qn\">Q4</span>Research questions and hypotheses</h3>", fixed = TRUE)
 })
 
 test_that("Word and PDF answers are written when Quarto is found", {
