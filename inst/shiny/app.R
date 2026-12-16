@@ -1709,6 +1709,15 @@ ui <- fluidPage(
       /* A tab keeps its label's width, so a row of tabs scrolls and none
          squeezes under the next when touch sets a 44 px minimum. */
       .report-tab, .studio-subtabs a { flex: none; white-space: nowrap; }
+      /* A row of tabs that scrolls fades at the edge where more tabs lie, so
+         a tab cut at the edge reads as more to scroll to. A row that fits
+         draws no fade. */
+      .sf-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+      .sf-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+      .sf-more-l.sf-more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
       .studio-main .screen > p, .studio-main .hint, .studio-main .card p { max-width: 80ch; }
       .screen:not(#screen-design):not(#screen-export) { max-width: 1200px; margin-left: auto; margin-right: auto; }
       .studio-start { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
@@ -1868,9 +1877,16 @@ ui <- fluidPage(
         .studio-main table.sf-stack td { border: 0; padding: 4px 0; text-align: left; }
         .studio-main table.sf-stack td[data-label]:not([data-label=''])::before {
           content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--sf-text-2); }
+        /* Tiles of figures sit 2 to a row. */
+        .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .stat-box { min-width: 0; padding: 12px 8px; }
+        .stat-box .stat-val { font-size: 22px; }
+        /* Tabs keep 10 px at each side, so more of a row shows at once. */
+        .report-tab, .studio-subtabs a, .studio-main .studio-tabs .radio-inline span { padding-left: 10px; padding-right: 10px; }
         /* The screen's 1 primary action sits above the bottom bar, in reach
            of a thumb, and the content scrolls clear of it. */
-        .studio-main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+        .studio-main { padding-bottom: var(--sf-dock-space, calc(144px + env(safe-area-inset-bottom))); }
+        html { scroll-padding-bottom: var(--sf-dock-space, calc(144px + env(safe-area-inset-bottom))); }
         .screen.active .sf-dock {
           position: fixed; left: 12px; right: 12px; width: calc(100% - 24px) !important; max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
@@ -2246,6 +2262,37 @@ ui <- fluidPage(
           if (!t && key === 'open') t = 'Open Questionnaire';
           return t || key;
         }
+        // A row of tabs wider than the screen scrolls sideways. The open
+        // tab is brought into view, centred, and a fade at an edge shows
+        // that more tabs lie past it.
+        function studioTabIntoView(strip, tab) {
+          if (!strip) return;
+          if (tab) {
+            var ar = tab.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+            if (ar.left < sr.left || ar.right > sr.right) strip.scrollLeft += (ar.left - sr.left) - (sr.width - ar.width) / 2;
+          }
+          studioTabEdges(strip);
+        }
+        function studioTabEdges(strip) {
+          var more = strip.scrollWidth - strip.clientWidth;
+          $(strip).toggleClass('sf-more-l', more > 1 && strip.scrollLeft > 1)
+            .toggleClass('sf-more-r', more > 1 && strip.scrollLeft < more - 1);
+        }
+        var studioTabStrips = '.studio-subtabs, .report-tabs, .studio-tabs .shiny-options-group';
+        // The Report screen's tabs and Explore's view tabs on the open screen.
+        function studioScreenTabsIntoView() {
+          $('.screen.active .report-tabs').each(function() {
+            studioTabIntoView(this, $(this).find('.report-tab.active')[0]); });
+          $('.screen.active .studio-tabs .shiny-options-group').each(function() {
+            studioTabIntoView(this, $(this).find('input:checked').closest('.radio-inline')[0]); });
+        }
+        document.addEventListener('scroll', function(e) {
+          if (e.target && e.target.nodeType === 1 && $(e.target).is(studioTabStrips)) studioTabEdges(e.target);
+        }, true);
+        $(document).on('change', '.studio-tabs input[type=radio]', function() {
+          var g = $(this).closest('.shiny-options-group')[0];
+          setTimeout(function() { studioTabIntoView(g, $(g).find('input:checked').closest('.radio-inline')[0]); }, 0);
+        });
         function studioLayoutFor(tab, nav) {
           var key = nav === 'plan' ? 'plan' : tab;
           var stage = studioStageOf(key);
@@ -2261,12 +2308,10 @@ ui <- fluidPage(
             });
           }
           // The open tab is scrolled into view when a row of tabs is wider
-          // than the screen.
-          var act = sub.find('a.active')[0];
-          if (act) {
-            var ar = act.getBoundingClientRect(), sr = sub[0].getBoundingClientRect();
-            if (ar.left < sr.left || ar.right > sr.right) sub[0].scrollLeft += (ar.left - sr.left) - (sr.width - ar.width) / 2;
-          }
+          // than the screen, and so is the open tab of each row of tabs on
+          // the screen.
+          studioTabIntoView(sub[0], sub.find('a.active')[0]);
+          studioScreenTabsIntoView();
           $('#studio_head_stage').text(studioNavLabel(key));
           $('.studio-shell').toggleClass('studio-strip', tab === 'design');
           studioSizeFrame();
@@ -2408,6 +2453,7 @@ ui <- fluidPage(
               .attr('tabindex', on ? '0' : '-1');
           });
           $('.report-pane').each(function() { $(this).toggleClass('active', this.id === 'rpane-' + id); });
+          studioTabIntoView($('.report-tabs')[0], $('.report-tab.active')[0]);
           $(window).trigger('resize');
         }
         $(document).on('click', '[data-rtab]', function() { studioReportTab($(this).data('rtab')); });
@@ -2449,6 +2495,7 @@ ui <- fluidPage(
         // the bottom of a phone screen, so each screen has 1 such button.
         function studioDock() {
           $('.sf-dock').removeClass('sf-dock');
+          document.documentElement.style.removeProperty('--sf-dock-space');
           if (!window.matchMedia('(max-width: 599px)').matches) return;
           var all = $('.screen.active .sf-primary').filter(function() {
             return this.id !== 'design_save' && !this.disabled &&
@@ -2457,11 +2504,22 @@ ui <- fluidPage(
           var pick = all.filter('[data-dock=first]').first();
           if (!pick.length) pick = all.first();
           pick.addClass('sf-dock');
+          // The content below ends clear of the docked button, however
+          // tall its label wraps: the space it keeps runs from the
+          // button's top edge to the foot of the window, and 16 px more.
+          if (pick.length) {
+            var top = pick[0].getBoundingClientRect().top;
+            document.documentElement.style.setProperty('--sf-dock-space',
+              Math.ceil(window.innerHeight - top + 16) + 'px');
+          }
         }
-        function studioPhoneTidy() { studioStackTables(); studioDock(); }
+        function studioPhoneTidy() {
+          studioStackTables(); studioDock();
+          $(studioTabStrips).each(function() { studioTabEdges(this); });
+        }
         $(document).on('shiny:value shiny:conditional', function() { setTimeout(studioPhoneTidy, 0); });
         $(document).on('click', '[data-tab]', function() { setTimeout(studioPhoneTidy, 50); });
-        $(window).on('resize', function() { setTimeout(studioDock, 0); });
+        $(window).on('resize', function() { setTimeout(function() { studioDock(); studioScreenTabsIntoView(); }, 0); });
         $(function() { setTimeout(studioPhoneTidy, 0); });
 
         // The shared format toolbar and citation picker
