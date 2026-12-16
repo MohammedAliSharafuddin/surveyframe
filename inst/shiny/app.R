@@ -2975,6 +2975,8 @@ ui <- fluidPage(
           uiOutput("amendment_version_line"),
           tags$p(class = "hint",
             "Every amendment to this questionnaire, oldest first. It is saved in the questionnaire file (.sframe) when you export it."),
+          tags$p(class = "hint", id = "amend_fingerprint_note",
+            "A content fingerprint leaves out the file hash, the amendments and the references, so it never equals the file hash of the questionnaire."),
           tags$p(class = "hint", id = "amend_put_back_note",
             "An item dropped under a result can be put back there while this session lasts. After the file is opened again, put the item back in Design, which records it as an amendment."),
           studio_scroll(shiny::tableOutput("amendment_log_table"), "Amendment log")

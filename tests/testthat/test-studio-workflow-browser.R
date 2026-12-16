@@ -45,11 +45,11 @@ test_that("Drop from scale and Put back go through the 1 amendment dialog", {
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
   expect_true(ui2_wait(b, "document.getElementById('status_instrument').innerText.indexOf('2 amendments') >= 0", 20))
 
-  # The Amendments screen holds the whole history, with the hashes.
+  # The Amendments screen holds the whole history, with the content fingerprints.
   expect_true(ui1_screen(b, "amendments"))
   expect_true(ui2_wait(b, "(document.getElementById('amendment_log_table')||{innerText:''}).innerText.indexOf('Put org_4 back') >= 0", 20))
   log <- ui1_text(b, "amendment_log_table")
-  expect_match(log, "Hash before", fixed = TRUE)
+  expect_match(log, "Content fingerprint before", fixed = TRUE)
   expect_match(log, "Model respecification: org_4: alpha if deleted", fixed = TRUE)
   expect_match(ui1_text(b, "amend_version_line"), "2 amendments", fixed = TRUE)
   expect_match(ui1_text(b, "amend_put_back_note"), "put the item back in Design", fixed = TRUE)

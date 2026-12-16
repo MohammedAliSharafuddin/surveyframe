@@ -502,9 +502,10 @@ async function verify(text){
       '</tr>';
     });
     html+='</tbody></table>';
-    html+='<p style="font-size:.85rem;color:var(--sub)">Each amendment records the file\u2019s hash '+
-      'just before and just after that change. They are not checked again here: they '+
-      'document the questionnaire as it was at each change.</p>';
+    html+='<p style="font-size:.85rem;color:var(--sub)">Each amendment records a content fingerprint '+
+      'of the questionnaire just before and just after that change. A fingerprint leaves out the hash, '+
+      'the amendments and the references, so it never equals the file hash above. The fingerprints are '+
+      'not checked again here. They document the questionnaire as it was at each change.</p>';
   }else{
     html+='<p style="font-size:.9rem;color:var(--sub)">No amendments are recorded in this file.</p>';
   }

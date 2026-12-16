@@ -72,11 +72,12 @@ test_that("Put back is a second amendment that restores the scale and the item",
 
   hist <- surveyframe:::sframe_studio_amendment_history(back)
   expect_identical(names(hist), c("Date", "Kind", "Reason", "What changed",
-                                  "Deviation report", "Hash before", "Hash after"))
+                                  "Deviation report", "Content fingerprint before",
+                                  "Content fingerprint after"))
   expect_identical(hist$Kind, c("Design amendment", "Design amendment"))
   expect_match(hist$Reason[2], "^Model respecification: Put org_4 back")
-  expect_identical(hist$`Hash before`[2], hist$`Hash after`[1])
-  expect_identical(nchar(hist$`Hash after`), c(12L, 12L))
+  expect_identical(hist$`Content fingerprint before`[2], hist$`Content fingerprint after`[1])
+  expect_identical(nchar(hist$`Content fingerprint after`), c(12L, 12L))
 })
 
 test_that("Put back refuses a scale changed again since the drop", {
