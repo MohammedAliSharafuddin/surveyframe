@@ -494,6 +494,12 @@ input,textarea,select{font-family:inherit;font-size:13px}
 .cv-pv-frame.mobile iframe{width:390px}
 .cv-pv.noitem .cv-pv-frame{display:none}
 .cv-pv.try{max-width:none}
+/* The phone's own Try it entry in the question list, and its way back.
+   .btn.sf-secondary sets inline-flex, so the hiding rule names both. */
+.btn.sf-secondary.sb-try,.btn.sf-secondary.cv-try-back{display:none}
+.sb-footer .btn.sf-secondary.sb-try{flex:none;background:transparent;border-color:var(--sf-nav-text);color:var(--sf-nav-text)}
+.sb-footer .btn.sf-secondary.sb-try:hover{background:var(--sf-nav-hover);color:var(--sf-white)}
+.sb-footer .btn.sf-secondary.sb-try:focus-visible{outline-color:var(--sf-white)}
 .c-prompt-t{font-size:14px;font-weight:600;color:var(--t2)}
 .c-prompt-b{font-size:13px;line-height:1.6}
 .c-steps-t{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:12px}
@@ -903,6 +909,16 @@ body[data-mode="analyse"] .sidebar{display:none}
   html:not([data-size]) .mov{padding:6px}
   html:not([data-size]) .modal,html:not([data-size]) .modal.wide{max-width:100%;width:100%}
   html:not([data-size]) .cv-pv-w[aria-label="Preview width"]{display:none}
+  /* Try it fills the pane, the survey's own page the 1 scroll, and Back
+     returns to the question list. */
+  html:not([data-size]) .btn.sf-secondary.sb-try:not([hidden]){display:inline-flex}
+  html:not([data-size]) body.trying .inspector{display:none}
+  html:not([data-size]) body.trying .build-shell{overflow:hidden}
+  html:not([data-size]) body.trying .canvas{flex:1;min-height:0;overflow:hidden;padding:8px 0 0}
+  html:not([data-size]) body.trying .cv-pv-bar{padding:0 8px}
+  html:not([data-size]) body.trying .cv-pv-frame,html:not([data-size]) body.trying .cv-pv-frame iframe{min-height:0}
+  html:not([data-size]) body.trying .cv-pv-frame iframe{border-width:1px 0 0;border-radius:0}
+  html:not([data-size]) body.trying .btn.sf-secondary.cv-try-back{display:inline-flex}
   /* On a phone a dialog fills the frame, its tabs scroll in 1 row, an
      objective's id sits above its text and the footer buttons wrap. */
   html:not([data-size]) .mov{padding:0}
@@ -944,6 +960,16 @@ body[data-mode="analyse"] .sidebar{display:none}
   html[data-size="phone"] .mov{padding:6px}
   html[data-size="phone"] .modal,html[data-size="phone"] .modal.wide{max-width:100%;width:100%}
   html[data-size="phone"] .cv-pv-w[aria-label="Preview width"]{display:none}
+  /* Try it fills the pane, the survey's own page the 1 scroll, and Back
+     returns to the question list. */
+  html[data-size="phone"] .btn.sf-secondary.sb-try:not([hidden]){display:inline-flex}
+  html[data-size="phone"] body.trying .inspector{display:none}
+  html[data-size="phone"] body.trying .build-shell{overflow:hidden}
+  html[data-size="phone"] body.trying .canvas{flex:1;min-height:0;overflow:hidden;padding:8px 0 0}
+  html[data-size="phone"] body.trying .cv-pv-bar{padding:0 8px}
+  html[data-size="phone"] body.trying .cv-pv-frame,html[data-size="phone"] body.trying .cv-pv-frame iframe{min-height:0}
+  html[data-size="phone"] body.trying .cv-pv-frame iframe{border-width:1px 0 0;border-radius:0}
+  html[data-size="phone"] body.trying .btn.sf-secondary.cv-try-back{display:inline-flex}
   html[data-size="phone"] .mov{padding:0}
   html[data-size="phone"] .modal,html[data-size="phone"] .modal.wide{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
   html[data-size="phone"] .stabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -1067,6 +1093,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     <div class="fab-row">
       <button type="button" class="btn sf-secondary fab" id="fabMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu"
               title="Add a question, a section break or a branching rule" onclick="toggleFabMenu()">+ Add question <span aria-hidden="true">&#9662;</span></button>
+      <!-- On a phone the list and the editor take turns, so the list has its
+           own way to try the whole survey. -->
+      <button type="button" class="btn sf-secondary sb-try" id="sbTryBtn" hidden onclick="phoneTry()">Try it</button>
     </div>
     <button type="button" class="btn sf-tertiary sb-cfg-link" id="cfgMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cfgMenu"
             onclick="toggleCfgMenu()">Answer options, scales and checks</button>
@@ -1086,7 +1115,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
              settings, a question and a save, then the next useful step. -->
         <div class="c-prompt" id="cPrompt" aria-live="polite"></div>
         <div class="cv-pv" id="cvPv">
-          <div class="cv-pv-bar"><div role="group" class="cv-pv-w" aria-label="Canvas mode"><button type="button" class="btn sf-secondary" id="cvM-edit" aria-pressed="true" onclick="centreMode('edit')">Edit</button><button type="button" class="btn sf-secondary" id="cvM-try" aria-pressed="false" onclick="centreMode('try')">Try it</button></div><span id="cvPvT">As respondents see it. Edit it on the right.</span><div class="sp"></div>
+          <div class="cv-pv-bar"><button type="button" class="btn sf-secondary cv-try-back" onclick="tryBack()">&#8592; Questions</button><div role="group" class="cv-pv-w" aria-label="Canvas mode"><button type="button" class="btn sf-secondary" id="cvM-edit" aria-pressed="true" onclick="centreMode('edit')">Edit</button><button type="button" class="btn sf-secondary" id="cvM-try" aria-pressed="false" onclick="centreMode('try')">Try it</button></div><span id="cvPvT">As respondents see it. Edit it on the right.</span><div class="sp"></div>
             <div role="group" class="cv-pv-w" aria-label="Preview width"><button type="button" class="btn sf-secondary" id="cvW-desktop" aria-pressed="true" onclick="centreWidth('desktop')">Desktop</button><button type="button" class="btn sf-secondary" id="cvW-mobile" aria-pressed="false" onclick="centreWidth('mobile')">Mobile</button></div></div>
           <div class="cv-pv-frame" id="cvPvFrame"></div>
         </div>
@@ -5585,6 +5614,7 @@ function isSampleList(item){
 var TL={likert:'Likert',single_choice:'Single choice',multiple_choice:'Multiple choice',numeric:'Number',text:'Short text',textarea:'Long text',date:'Date',matrix:'Matrix',slider:'Slider',ranking:'Ranking',rating:'Rating',section_break:'Section break',text_block:'Text block',pairwise_comparison:'Pairwise comparison',criteria_weight:'Criteria weights'};
 var TB={likert:'b-li',single_choice:'b-si',multiple_choice:'b-mu',numeric:'b-nu',text:'b-te',textarea:'b-te',date:'b-nu',matrix:'b-ma',slider:'b-sl',ranking:'b-ra',rating:'b-ra',section_break:'b-se',text_block:'b-se'};
 function renderItemList(){
+  var tryBtn=document.getElementById('sbTryBtn');if(tryBtn)tryBtn.hidden=!(S.items||[]).length;
   var el=document.getElementById('itemList'),q=(gv('itemSearch')||'').toLowerCase();
   var items=S.items.filter(function(i){return!q||(i.label||'').toLowerCase().includes(q)||(i.id||'').toLowerCase().includes(q);});
   // A list of listitems. Each row holds its own Move, Duplicate and Delete
@@ -5825,10 +5855,20 @@ function renderCentre(){
 function centreMode(m){
   centreM=m==='try'?'try':'edit';
   ['edit','try'].forEach(function(k){var b=document.getElementById('cvM-'+k);if(b)b.setAttribute('aria-pressed',k===centreM?'true':'false');});
+  // body.trying lets a phone give Try it the whole pane. It shows the pane
+  // in place of the list, and Edit returns to the list unless a question
+  // is open. A wide screen draws nothing from either class.
+  var trying=centreM==='try'&&(S.items||[]).length>0,bd=document.body;
+  if(bd&&bd.classList){if(trying)bd.classList.add('trying');else bd.classList.remove('trying');}
+  if(trying)narrowEditing(true);else if(!selId)narrowEditing(false);
   renderCentre();
   if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST&&window.parent!==window)
     window.parent.postMessage({type:'centre-mode',mode:centreM},location.origin);
 }
+// The question list's Try it on a phone, and the way back from it to the
+// list.
+function phoneTry(){if((S.items||[]).length)centreMode('try');}
+function tryBack(){centreMode('edit');if(selId)closeInsp();else narrowEditing(false);}
 function centreLater(){
   if(typeof setTimeout!=='function'||typeof clearTimeout!=='function')return;
   clearTimeout(centreTimer);centreTimer=setTimeout(renderCentre,300);
