@@ -3078,22 +3078,22 @@ ui <- fluidPage(
             tags$div(class = "card-title", "Set up Host first"),
             tags$p(class = "hint",
               "Host connects a Google Sheet that receives the answers. Without it, the survey runs but stores nothing."),
-            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-outline sf-secondary", "Open Host"))),
+            # The screen's 1 primary action until Host passes its test.
+            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
         # With an address in, the link to share waits for a Host test that
         # has passed for that address.
         shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== '' && !output.host_passed",
           tags$div(class = "card sf-test-first",
             tags$div(class = "card-title", "Send a test answer on Host"),
             tags$p(class = "hint",
-              "The link to share shows here once a test answer reaches the Sheet through this web app address."),
-            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-outline sf-secondary", "Open Host"))),
+              "The link to share and the survey file show here once a test answer reaches the Sheet through this web app address."),
+            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
         tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
         tags$div(class = "card",
           tags$div(class = "card-title", "1. The survey file"),
           tags$p(class = "hint",
-            "One HTML file holds the whole survey. Put it on any web host, such as GitHub Pages or Netlify, or send the file itself. With the web app address from Host, each response goes to your sheet. Without one, the survey runs but stores nothing."),
-          downloadButton("collect_survey_dl", "Download survey (.html)", class = "btn-primary sf-primary"),
+            "One HTML file holds the whole survey. It is for hosting the survey yourself, on a web host such as GitHub Pages or Netlify. Respondents open the page where you put it, and each answer goes to your sheet through the web app from Host."),
           # The web app address receives responses. Respondents open the
           # page where the survey file is hosted, so that address is the
           # link to share, shown once the web app address is in.
@@ -3104,7 +3104,24 @@ ui <- fluidPage(
               tags$div(class = "sf-copy-row",
                 textInput("collect_survey_link", "Survey link to share", width = "100%",
                           placeholder = "https://YOUR_HOST/survey.html"),
-                studio_copy_button("Copy the survey link", input = "collect_survey_link"))))
+                studio_copy_button("Copy the survey link", input = "collect_survey_link")))),
+          # The file is locked until the Host test passes, as the link to
+          # share is. A file downloaded before then had no web app address,
+          # so a survey shared that way stored nothing and went round the
+          # test. The server refuses the download too.
+          shiny::conditionalPanel("!output.host_passed",
+            tags$div(class = "sf-survey-file-locked",
+              tags$button(type = "button", id = "collect_survey_dl_locked",
+                          class = "btn btn-outline sf-secondary", disabled = NA,
+                          `aria-describedby` = "collect_survey_dl_why",
+                          "Download survey (.html)"),
+              tags$p(class = "hint", id = "collect_survey_dl_why",
+                "The download opens once a test answer passes on Host. To look the survey over before then, use Try it on Design, which sends nothing."))),
+          shiny::conditionalPanel("output.host_passed",
+            downloadButton("collect_survey_dl", "Download survey (.html)",
+                           class = "btn-outline sf-secondary"),
+            tags$p(class = "hint",
+              "Opened on your own computer, the file is an offline preview. Answers sent from it reach your sheet too."))
         ),
         tags$div(class = "card",
           tags$div(class = "card-title", "2. Read the responses"),
@@ -3114,8 +3131,14 @@ ui <- fluidPage(
           else
             tags$p(class = "hint",
               "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from Host."),
-          tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
-                 if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet")
+          # The screen's 1 primary action once Host has passed its test, and
+          # secondary before then, when Open Host is.
+          shiny::conditionalPanel("output.host_passed",
+            tags$a(href = "#", `data-tab` = "responses", class = "btn btn-primary sf-primary",
+                   if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet")),
+          shiny::conditionalPanel("!output.host_passed",
+            tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
+                   if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet"))
         )))
       ),
 
@@ -4240,6 +4263,8 @@ server <- function(input, output, session) {
     filename = function() paste0(collect_file_stem(), ".html"),
     content = function(file) {
       req(rv$instrument)
+      # Locked until the Host test passes for this address, as on the page.
+      req(isTRUE(host_passed_state()))
       endpoint <- trimws(input$collect_endpoint %||% "")
       tmp <- tempfile(fileext = ".html")
       export_survey(rv$instrument, output_path = tmp, open = FALSE,
