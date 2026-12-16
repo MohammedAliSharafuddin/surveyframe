@@ -182,6 +182,13 @@ after these changes.
 * The Interpret help no longer speaks of a right-hand column, which a phone
   does not have. It now reads "The box beside or below it shows how the
   report reads it."
+* Before any responses are loaded, the Report screen opens on Reproduce
+  and register, and Interpret says it needs response data, with links to
+  Collect and Responses. Report had opened on Interpret and asked for an
+  interpretation of results that did not exist. Report moves to
+  Interpret when responses load. Each Interpret card is now headed by the
+  plan's own label, "RQ 1" or "Check 1", as the plan and the report name
+  it. It had shown the block's internal id, as in "RQ 1: mvws81x".
 * The Questionnaire summary on Explore puts the title, the version and the
   layout each on its own line. In 0.4.3 they were joined with pipes.
 * The Google Sheet URL on Host has no Copy button, since it only copied

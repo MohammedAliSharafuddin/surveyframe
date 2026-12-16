@@ -2608,6 +2608,11 @@ ui <- fluidPage(
           $(window).trigger('resize');
         }
         $(document).on('click', '[data-rtab]', function() { studioReportTab($(this).data('rtab')); });
+        // The server picks the tab that fits the data: Reproduce and register
+        // before any responses, Interpret once they load.
+        Shiny.addCustomMessageHandler('studio-report-tab', function(m) {
+          if (m && m.tab) studioReportTab(m.tab);
+        });
         $(document).on('keydown', '.report-tab', function(e) {
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
           var tabs = $('.report-tab'), k = tabs.index(this) + (e.key === 'ArrowRight' ? 1 : -1);
@@ -3486,11 +3491,8 @@ ui <- fluidPage(
         studio_report_pane("interpret", TRUE,
           tags$div(class = "card",
             tags$div(class = "card-title", "Interpretations"),
-            tags$p(class = "hint",
-              "Read each result and write what it means. The box beside or below it shows how the report reads it. Open Table and chart for the numbers behind it. The report prints your interpretation after the result. It goes into the report only, never into the questionnaire file."),
-            tags$p(class = "hint sf-interp-saved",
-              "Saved as you type, on this computer, and filled in again when this questionnaire opens. ",
-              actionLink("interp_clear", "Clear saved interpretations")),
+            # The help and the boxes show once responses are loaded, since
+            # before then there is no result to interpret.
             uiOutput("export_interpretations_ui")
           )),
         # The options render_report() takes from a host.
@@ -5843,7 +5845,8 @@ server <- function(input, output, session) {
       output[[paste0("sf_interp_more_", k)]] <- renderUI({
         result <- plan_slot_r(k)
         if (is.null(result) || !is.null(result$error)) return(NULL)
-        studio_interp_more(k, result)
+        label <- sframe_plan_labels(rv$instrument$analysis_plan %||% list())[k]
+        studio_interp_more(k, result, if (is.na(label)) sprintf("RQ %d", k) else label)
       })
     })
     result_outputs_made <<- n
@@ -6174,6 +6177,17 @@ server <- function(input, output, session) {
       no_instrument_next("export files")
     }
   })
+  # Report opens on the tab that fits the data: Reproduce and register
+  # before any responses, Interpret once they load. It moves only when that
+  # changes, so new responses over old ones leave the tab the user is on.
+  report_had_data <- NA
+  observe({
+    has <- !is.null(rv$responses)
+    if (identical(has, report_had_data)) return()
+    report_had_data <<- has
+    session$sendCustomMessage("studio-report-tab",
+                              list(tab = if (has) "interpret" else "reproduce"))
+  })
 
   # A non-clickable placeholder shown when an export is not yet possible, so the
   # user cannot trigger a download that would error.
@@ -6380,7 +6394,7 @@ server <- function(input, output, session) {
   }
   # A result's table and chart, folded under the interpretation box's
   # heading, so 36 research questions still read as a list.
-  studio_interp_more <- function(i, result) {
+  studio_interp_more <- function(i, result, label = sprintf("RQ %d", i)) {
     block_id <- result$block_id %||% ""
     tags$details(class = "result-canvas-block sf-interp-more", `data-rq` = block_id,
       tags$summary("Table and chart"),
@@ -6390,7 +6404,7 @@ server <- function(input, output, session) {
           tags$span(class = "vbadge", paste(result$effect_label, "effect"))
         }
       ),
-      studio_result_tables(result, paste(studio_rq_heading(i, block_id), "result table")),
+      studio_result_tables(result, paste(label, "result table")),
       if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
       studio_chart_slot(i, result),
       studio_copy_result_btn())
@@ -6403,13 +6417,23 @@ server <- function(input, output, session) {
       return(tags$p(class = "hint",
         "Declare the analyses in Plan to add interpretations."))
     }
+    if (is.null(rv$responses)) {
+      return(studio_next_stage(paste(
+        "Interpret needs response data. Each result shows here once responses",
+        "are loaded, with a box to write what it means. Collect them, or upload",
+        "a file of responses."), c("collect", "responses"), primary = "collect"))
+    }
     # The interpretations kept on this computer fill the boxes not typed in
     # yet this session.
     saved <- interp_saved_r()
     key <- interp_key_r()
+    # Each block is named as the plan, the registration answers and the
+    # report name it: RQ n or Check n, never its internal id.
+    labels <- sframe_plan_labels(plan)
     fields <- lapply(seq_along(plan), function(i) {
       block <- plan[[i]]
       block_id <- block$id %||% ""
+      label <- labels[[i]]
       fld <- studio_interp_input_id(i, block_id, key)
       # Each research question shows its result and, side by side, the
       # interpretation box and how the report reads it. The result fills in
@@ -6419,8 +6443,8 @@ server <- function(input, output, session) {
       tags$div(class = "card sf-interp-card", `data-rq` = block_id,
         tags$div(class = "sf-interp-head",
           tags$span(class = "sf-interp-q",
-            tags$span(class = "card-title", studio_rq_heading(i, block_id)),
-            tags$span(class = "sf-interp-text", block$research_question %||% "")),
+            tags$span(class = "card-title", label),
+            tags$span(class = "sf-interp-text", sframe_plan_question(block$research_question, label))),
           uiOutput(paste0("sf_interp_result_", i)),
           if (nzchar(block$decision_rule %||% "")) {
             tags$p(class = "hint", paste("Planned decision rule:", block$decision_rule))
@@ -6436,11 +6460,17 @@ server <- function(input, output, session) {
           htmltools::tagQuery(sframe_studio_cite_field(textAreaInput(fld, NULL,
             value = written,
             rows = 6, width = "100%",
-            placeholder = "State what this result means for the research question."), sprintf("Interpretation of %s", block_id)))$
+            placeholder = "State what this result means for the research question."), sprintf("Interpretation of %s", label)))$
             find("textarea")$addAttrs(`data-preview-label` = "How it reads in the report")$allTags())
       )
     })
-    tagList(uiOutput("sf_plan_progress_report"), do.call(tagList, fields))
+    tagList(
+      tags$p(class = "hint",
+        "Read each result and write what it means. The box beside or below it shows how the report reads it. Open Table and chart for the numbers behind it. The report prints your interpretation after the result. It goes into the report only, never into the questionnaire file."),
+      tags$p(class = "hint sf-interp-saved",
+        "Saved as you type, on this computer, and filled in again when this questionnaire opens. ",
+        actionLink("interp_clear", "Clear saved interpretations")),
+      uiOutput("sf_plan_progress_report"), do.call(tagList, fields))
   })
 
   # Collect the non-empty Export-screen interpretation fields as the named
