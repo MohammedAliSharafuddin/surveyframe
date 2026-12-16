@@ -7,7 +7,9 @@
 
 test_that("the static survey's thank-you heading reads Thank you", {
   tpl <- sframe_installed_text("inst", "static_survey", "template.html")
-  expect_match(tpl, "var title=failed?'Almost done':'Thank you';", fixed = TRUE)
+  # The heading comes from the page's wording table, so check its English entry.
+  expect_match(tpl, "var title=failed?t('almost'):t('thanks');", fixed = TRUE)
+  expect_match(tpl, "thanks:'Thank you'", fixed = TRUE)
   expect_false(grepl("'Thank You'", tpl, fixed = TRUE))
 })
 
