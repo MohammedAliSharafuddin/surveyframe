@@ -261,6 +261,11 @@ after these changes.
   .sframe format already holds, so files keep their schema. The plan's
   table of scales gains a Source column when a scale cites one, and the
   report already prints it with the scale.
+* The scale dialog lists the scales already defined, each with Edit. Edit
+  fills the dialog with the scale's label, items, reverse-coded items,
+  minimum valid items and source. Saving a new scale under an ID already
+  in use asks before replacing that scale. In 0.4.3 the dialog always
+  opened blank, and such a save replaced the scale without a word.
 * Each author row has a Fetch button beside the ORCID iD. It reads the
   author's public ORCID record and fills the name and the current
   employer as the affiliation, keeping anything already typed. Pasting a

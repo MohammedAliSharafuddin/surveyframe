@@ -619,6 +619,8 @@ input,textarea,select{font-family:inherit;font-size:13px}
 /* -- Variable checkboxes -------------------------------------------------- */
 .vcbs{max-height:150px;overflow-y:auto;border:1.5px solid var(--cb);
   border-radius:var(--r);padding:7px;display:flex;flex-direction:column;gap:4px}
+.sc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.sc-row span{min-width:0;overflow-wrap:anywhere}
 
 /* -- Modals --------------------------------------------------------------- */
 .mov{display:none;position:fixed;inset:0;background:color-mix(in srgb,var(--sf-ink) 45%,transparent);z-index:200;
@@ -1365,8 +1367,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sc-title">
   <div class="mhdr"><span class="mtitle" id="sc-title">Define Scale</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-scale')">&#215;</button></div>
   <div class="mbody">
+    <div class="field" id="scListF" hidden><span class="fl">Scales in this questionnaire</span><div class="vcbs" id="scList"></div><p class="fhint">Edit opens a scale with its items filled in. <button type="button" class="btn sf-secondary" id="sc-new" onclick="openScaleModal()" hidden>New scale</button></p></div>
     <div class="frow">
-      <div class="field"><label class="fl" for="sc-id">Scale ID <span class="fr">*</span></label><div class="fc"><input type="text" id="sc-id" placeholder="satisfaction"></div></div>
+      <div class="field"><label class="fl" for="sc-id">Scale ID <span class="fr">*</span></label><div class="fc"><input type="text" id="sc-id" placeholder="satisfaction"></div><p class="fhint" id="sc-id-h" hidden>The ID stays as it is while you edit. For another ID, choose New scale.</p></div>
       <div class="field"><label class="fl" for="sc-lbl">Label <span class="fr">*</span></label><div class="fc"><input type="text" id="sc-lbl" placeholder="Customer Satisfaction"></div></div>
     </div>
     <div class="frow">
@@ -6283,32 +6286,64 @@ function saveChoice(){
 }
 
 // -- Scales -----------------------------------------------------------------
-function openScaleModal(){
-  sv('sc-id','');sv('sc-lbl','');document.getElementById('sc-meth').value='mean';sv('sc-minv','');
+// The dialog lists the scales already defined, each with Edit. Edit fills
+// the dialog with that scale, and its ID stays fixed while it is edited.
+// Define Scale opened blank every time, so a scale could not be seen or
+// changed again.
+var scEditId=null;
+function openScaleModal(id){
+  var cur=id?S.scales.find(function(s){return s.id===id;}):null;
+  scEditId=cur?cur.id:null;
+  document.getElementById('sc-title').textContent=cur?'Edit Scale':'Define Scale';
+  var idEl=document.getElementById('sc-id');idEl.readOnly=!!cur;
+  document.getElementById('sc-id-h').hidden=!cur;
+  document.getElementById('sc-new').hidden=!cur;
+  sv('sc-id',cur?cur.id:'');sv('sc-lbl',cur?cur.label:'');document.getElementById('sc-meth').value=(cur&&cur.method)||'mean';
+  sv('sc-minv',cur&&cur.min_valid!=null?String(cur.min_valid):'');
   document.getElementById('sc-src').innerHTML='<option value="">None</option>'+refsList().map(function(r){return '<option value="'+esc(r.id)+'">'+esc(refShort(r))+'</option>';}).join('');
-  sv('sc-src','');
+  var src=cur?refsList().find(function(r){return(r.cited_by||[]).includes('scale:'+cur.id);}):null;
+  sv('sc-src',src?src.id:'');
+  var scs=S.scales||[];
+  document.getElementById('scListF').hidden=!scs.length;
+  document.getElementById('scList').innerHTML=scs.map(function(s){var n=asArr(s.items).length,on=scEditId===s.id;return'<div class="sc-row"><span>'+esc(s.id)+': '+esc(s.label||'')+', '+n+(n===1?' item':' items')+'</span><button type="button" class="btn sf-secondary" data-sc="'+esc(s.id)+'" onclick="openScaleModal(this.dataset.sc)"'+(on?' disabled':'')+'>'+(on?'Editing':'Edit')+'</button></div>';}).join('');
+  var its=cur?asArr(cur.items):[];
   var eli=S.items.filter(function(i){return SCALE_TYPES.includes(i.type);});
-  document.getElementById('scItemCBs').innerHTML=eli.length?eli.map(function(i){return'<label class="fcheck"><input type="checkbox" id="sci_'+i.id+'" value="'+esc(i.id)+'" onchange="updRevCBs()"><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join(''):'<span style="font-size:11px;color:var(--t3)">Add scale-compatible items first.</span>';
-  document.getElementById('scRevCBs').innerHTML='<span style="font-size:11px;color:var(--t3)">Select items above first.</span>';
+  document.getElementById('scItemCBs').innerHTML=eli.length?eli.map(function(i){return'<label class="fcheck"><input type="checkbox" id="sci_'+i.id+'" value="'+esc(i.id)+'"'+(its.includes(i.id)?' checked':'')+' onchange="updRevCBs()"><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join(''):'<span style="font-size:11px;color:var(--t3)">Add scale-compatible items first.</span>';
+  updRevCBs(its,cur?asArr(cur.reverse_items):[]);
   openModal('m-scale');
 }
-function updRevCBs(){
-  var sel=Array.from(document.querySelectorAll('#scItemCBs input:checked')).map(function(c){return c.value;});
+// The reverse-coded list follows the items ticked above, and keeps the
+// reverse ticks already made.
+function updRevCBs(sel,rev){
+  if(!sel){sel=Array.from(document.querySelectorAll('#scItemCBs input:checked')).map(function(c){return c.value;});
+    rev=Array.from(document.querySelectorAll('#scRevCBs input:checked')).map(function(c){return c.value;});}
+  rev=rev||[];
   var rv=document.getElementById('scRevCBs');
   if(!sel.length){rv.innerHTML='<span style="font-size:11px;color:var(--t3)">Select items above first.</span>';return;}
-  rv.innerHTML=S.items.filter(function(i){return sel.includes(i.id);}).map(function(i){return'<label class="fcheck"><input type="checkbox" id="rev_'+i.id+'" value="'+esc(i.id)+'"><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join('');
+  rv.innerHTML=S.items.filter(function(i){return sel.includes(i.id);}).map(function(i){return'<label class="fcheck"><input type="checkbox" id="rev_'+i.id+'" value="'+esc(i.id)+'"'+(rev.includes(i.id)?' checked':'')+'><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join('');
 }
 function saveScale(){
   var id=gv('sc-id').trim(),lbl=gv('sc-lbl').trim();if(!id||!lbl){toast('Scale ID and label required','err');return;}
   var items=Array.from(document.querySelectorAll('#scItemCBs input:checked')).map(function(c){return c.value;});
   var rev=Array.from(document.querySelectorAll('#scRevCBs input:checked')).map(function(c){return c.value;});
   if(!items.length){toast('Select at least one item','err');return;}
-  var mv=parseInt(gv('sc-minv'));snap();
-  var sc={id:id,label:lbl,items:items,method:document.getElementById('sc-meth').value,min_valid:isNaN(mv)?null:mv,reverse_items:rev.length?rev:null,weights:null};
-  var ex=S.scales.findIndex(function(s){return s.id===id;});if(ex>=0)S.scales[ex]=sc;else S.scales.push(sc);
-  S.items=S.items.map(function(item){return Object.assign({},item,{scale_id:items.includes(item.id)?id:(item.scale_id===id?null:item.scale_id),reverse:items.includes(item.id)?rev.includes(item.id):item.reverse});});
-  scaleSourceSet(id,gv('sc-src'));
-  closeModal('m-scale');renderItemList();toast('Scale saved','ok');if(selId)openInsp(selId);
+  var mv=parseInt(gv('sc-minv')),src=gv('sc-src'),meth=document.getElementById('sc-meth').value;
+  var ex=S.scales.findIndex(function(s){return s.id===id;});
+  // A scale edited keeps its weights. A new scale under an ID in use
+  // replaces that scale only once the user says so.
+  var commit=function(){
+    snap();
+    var sc={id:id,label:lbl,items:items,method:meth,min_valid:isNaN(mv)?null:mv,reverse_items:rev.length?rev:null,weights:(ex>=0&&scEditId===id)?(S.scales[ex].weights||null):null};
+    if(ex>=0)S.scales[ex]=sc;else S.scales.push(sc);
+    S.items=S.items.map(function(item){return Object.assign({},item,{scale_id:items.includes(item.id)?id:(item.scale_id===id?null:item.scale_id),reverse:items.includes(item.id)?rev.includes(item.id):item.reverse});});
+    scaleSourceSet(id,src);scEditId=null;
+    closeModal('m-scale');renderItemList();toast('Scale saved','ok');if(selId)openInsp(selId);
+  };
+  if(ex>=0&&scEditId!==id){
+    conf2('Replace scale','The scale "'+id+'" already exists. Saving replaces its label, items and minimum valid items. To change it, choose Edit beside it.','Replace').then(function(ok){if(ok)commit();});
+    return;
+  }
+  commit();
 }
 // The scale's source is the reference whose cited_by holds "scale:<id>",
 // a target the .sframe format already has. A chosen source takes the link
