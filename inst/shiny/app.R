@@ -4616,6 +4616,19 @@ server <- function(input, output, session) {
   # the moment the menu opens again.
   outputOptions(output, "sidebar_status", suspendWhenHidden = FALSE)
 
+  # Research questions and checks are counted apart, as the plan labels
+  # them, so 2 research questions and 3 reliability checks never read as 5.
+  studio_plan_count_boxes <- function(plan) {
+    n <- sframe_plan_counts(plan)
+    tagList(
+      tags$div(class = "stat-box",
+        tags$div(class = "stat-val", n[["research_questions"]]),
+        tags$div(class = "stat-lbl", "Research questions")),
+      if (n[["checks"]] > 0) tags$div(class = "stat-box",
+        tags$div(class = "stat-val", n[["checks"]]),
+        tags$div(class = "stat-lbl", "Checks")))
+  }
+
   output$builder_summary_card <- renderUI({
     draft <- draft_result()
     tags$div(class = "card",
@@ -4630,9 +4643,7 @@ server <- function(input, output, session) {
         tags$div(class = "stat-box",
           tags$div(class = "stat-val", length(rv$builder$scales)),
           tags$div(class = "stat-lbl", "Scales")),
-        tags$div(class = "stat-box",
-          tags$div(class = "stat-val", length(rv$builder$analysis_plan %||% list())),
-          tags$div(class = "stat-lbl", "Research questions")),
+        studio_plan_count_boxes(rv$builder$analysis_plan),
         tags$div(class = "stat-box",
           tags$div(class = "stat-val", length(rv$builder$models %||% list())),
           tags$div(class = "stat-lbl", "Models")),
@@ -4783,9 +4794,7 @@ server <- function(input, output, session) {
         tags$div(class = "stat-box",
           tags$div(class = "stat-val", length(instr$scales)),
           tags$div(class = "stat-lbl", "Scales")),
-        tags$div(class = "stat-box",
-          tags$div(class = "stat-val", length(instr$analysis_plan %||% list())),
-          tags$div(class = "stat-lbl", "Research questions")),
+        studio_plan_count_boxes(instr$analysis_plan),
         tags$div(class = "stat-box",
           tags$div(class = "stat-val", length(instr$models %||% list())),
           tags$div(class = "stat-lbl", "Models")),

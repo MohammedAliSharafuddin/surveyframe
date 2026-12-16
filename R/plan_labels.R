@@ -62,3 +62,12 @@ sframe_all_items_words <- function(n) {
 sframe_capitalise <- function(x) {
   paste0(toupper(substr(x, 1, 1)), substr(x, 2, nchar(x)))
 }
+
+# How many blocks of the plan are research questions and how many are checks,
+# counted from the same labels the plan prints, so a summary and the plan
+# never disagree.
+sframe_plan_counts <- function(plan) {
+  lab <- sframe_plan_labels(plan %||% list())
+  c(research_questions = sum(startsWith(lab, "RQ")),
+    checks = sum(startsWith(lab, "Check")))
+}
