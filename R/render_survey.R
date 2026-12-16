@@ -1064,13 +1064,14 @@ run_survey <- function(
   # Render settings
   rnd           <- instrument$render %||% list()
   colour        <- sframe_theme_colour(instrument, theme)
-  display_title <- title %||% instrument$meta$title
+  display_title <- title %||% sframe_respondent_title(instrument)
   conv_mode     <- identical(rnd$mode, "conversational")
   show_progress <- !isFALSE(rnd$header$show_progress)
 
   # Welcome page settings
   wlc <- rnd$welcome %||% list()
-  welcome_title    <- wlc$title        %||% display_title
+  welcome_title    <- sframe_respondent_title(list(render = list(welcome = wlc),
+                                                   meta = list(title = display_title)))
   welcome_intro    <- wlc$intro_text   %||% ""
   welcome_consent  <- wlc$consent_text %||% ""
   need_consent     <- isTRUE(wlc$consent_required)
@@ -1478,10 +1479,10 @@ run_survey <- function(
       tags$div(class = "sf-wrap",
         header_ui,
         tags$div(class = "sf-card",
+          # The respondent title only. The description is the study's
+          # research description, with its citations, and no text for
+          # respondents.
           tags$div(class = "sf-survey-title", display_title),
-          if (!is.null(instrument$meta$description) &&
-              nzchar(instrument$meta$description))
-            tags$div(class = "sf-survey-desc", instrument$meta$description),
           progress_ui,
           do.call(shiny::tagList, items_ui),
           do.call(shiny::tagList, rank_init),

@@ -1162,13 +1162,13 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <button type="button" role="tab" class="stab" id="st-refs" aria-controls="sp-refs" aria-selected="false" tabindex="-1" onclick="showST('refs')">References</button>
     </div>
     <div class="stp active" id="sp-meta" role="tabpanel" aria-labelledby="st-meta">
-      <div class="field"><label class="fl" for="s-title">Survey title <span class="fr">*</span></label><div class="fc"><input type="text" id="s-title"></div></div>
+      <div class="field"><label class="fl" for="s-title">Survey title <span class="fr">*</span></label><div class="fc"><input type="text" id="s-title" aria-describedby="s-title-h"></div><span class="fhint" id="s-title-h">Respondents see the welcome page title when one is set, and this title when it is not.</span></div>
       <div class="frow">
         <div class="field"><label class="fl" for="s-ver">Version</label><div class="fc"><input type="text" id="s-ver"></div></div>
         <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang"></div></div>
       </div>
       <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
-      <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3"></textarea></div></div>
+      <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3" aria-describedby="s-desc-h"></textarea></div><span class="fhint" id="s-desc-h">For the study record. Respondents do not see it.</span></div>
       <div class="field"><label class="fl" for="s-mode">Presentation mode</label>
         <div class="fc"><select id="s-mode"><option value="standard">Standard: all questions visible</option><option value="conversational">Conversational: one question at a time</option></select></div>
       </div>
@@ -1835,6 +1835,11 @@ const MODE     = R.mode||'standard';
 // is cut here, where the respondent sees it, not later in the Sheet.
 const TEXT_MAX = 50000;
 const WL       = R.welcome||{};
+// The title respondents see: the welcome page's title, else the survey
+// title, the rule sframe_respondent_title() keeps in R. The survey title is
+// often the study's working title, so it is shown only when no welcome title
+// is set, and the study's description never is.
+function respTitle(){return String(WL.title||'').trim()||String(SF.meta.title||'').trim()||'Survey';}
 const TY       = R.thankyou||{};
 // The thank-you redirect is followed only to an http or https address, after
 // dropping control characters and spaces as a browser does, so a javascript:
@@ -3099,12 +3104,12 @@ function updateProgress(){
   if(pct)pct.textContent=p+'%';
   // Conversational mode already shows a per-question eyebrow, so the sticky
   // header carries the survey title instead of repeating the page counter.
-  if(title)title.textContent=MODE==='conversational'?(SF.meta.title||''):label;
+  if(title)title.textContent=MODE==='conversational'?respTitle():label;
 }
 function renderWelcome(){
   var el=document.getElementById('app');
   var draft=loadDraft();
-  if(!WL.intro_text&&!WL.consent_text&&!SF.meta.description){
+  if(!WL.intro_text&&!WL.consent_text){
     if(draft&&resumeDraft())return;
     startSurvey();return;
   }
@@ -3115,7 +3120,7 @@ function renderWelcome(){
      +'<button type="button" class="btn btn-p btn-lg" onclick="resumeDraft()" style="margin-bottom:10px">'+t('resume')+'</button> '
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
-    +'<h1 class="wl-title">'+esc(WL.title||SF.meta.title)+'</h1>'
+    +'<h1 class="wl-title">'+esc(respTitle())+'</h1>'
     +(WL.intro_text?'<div class="wl-intro">'+esc(WL.intro_text)+'</div>':'')
     +(WL.consent_text?'<div class="consent-box">'+esc(WL.consent_text)+'</div>':'')
     +(WL.consent_required?'<label class="consent-chk"><input type="checkbox" id="consent-chk" style="accent-color:var(--cp)"><span>'+t('consent_chk')+'</span></label>':'')
@@ -3140,9 +3145,9 @@ function renderSurvey(){
     ?'<div class="q-eyebrow">'+t('question_of',{n:currentPage,total:maxPage})+'</div>'
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
-    +'<h2 id="page-heading" class="sr-only">'+esc(SF.meta.title)
+    +'<h2 id="page-heading" class="sr-only">'+esc(respTitle())
     +(maxPage>1?t('page_sr',{n:currentPage,total:maxPage}):'')+'</h2>'
-    +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(SF.meta.title)+'</h1>'+(SF.meta.description?'<div style="color:var(--t2);font-size:14px;line-height:1.55;margin-bottom:22px">'+esc(SF.meta.description)+'</div>':''):'')
+    +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(respTitle())+'</h1>':'')
     +paginationInfo
     +'<div id="survey-err" class="err-banner">'+t('banner')+'</div>'
     +items.map(renderItem).join('')
@@ -3252,7 +3257,7 @@ const ONLY_ID=PREVIEW?((document.body.dataset&&document.body.dataset.only)||''):
 function renderOnly(){
   var el=document.getElementById('app');
   if(ONLY_ID==='__welcome'){
-    if(!WL.intro_text&&!WL.consent_text&&!SF.meta.description)
+    if(!WL.intro_text&&!WL.consent_text)
       el.innerHTML='<div class="card"><div class="card-body"><p class="wl-intro">No welcome page: the survey opens at its first question. Add an introduction or a consent statement to show one.</p></div></div>';
     else renderWelcome();
   }else if(ONLY_ID==='__thankyou'){
@@ -5690,7 +5695,7 @@ function openScreenInsp(id){
   function area(fid,lbl,rows){return '<div class="field"><label class="fl" for="'+fid+'">'+lbl+'</label><div class="fc"><textarea id="'+fid+'" rows="'+rows+'" onblur="updScreen(\''+fid+'\')">'+esc(screenVal(fid))+'</textarea></div></div>';}
   function box(fid,lbl){return '<label class="fcheck"><input type="checkbox" id="'+fid+'"'+(screenVal(fid)?' checked':'')+' onchange="updScreen(\''+fid+'\')"><span>'+lbl+'</span></label>';}
   document.getElementById('inspBody').innerHTML=welcome
-    ?'<div class="alert-i">Shown before the first question. Introduce the study and ask for informed consent. With no introduction, consent or description, the survey opens at its first question.</div>'
+    ?'<div class="alert-i">Shown before the first question. Introduce the study and ask for informed consent. With no introduction or consent, the survey opens at its first question. The welcome title heads every page respondents see.</div>'
       +txt('s-wt','Welcome title','Welcome to our survey')+area('s-wi','Introduction text',5)
       +area('s-wc','Consent statement (leave blank to skip)',4)+box('s-wreq','Require consent checkbox before starting')
       +txt('s-wsl','Start button label')
@@ -6960,7 +6965,7 @@ function surveyHtml(preview){
   // and item scales stay out.
   var keep=function(o,fields){var r={};Object.keys(o||{}).forEach(function(k){if(fields.indexOf(k)>=0)r[k]=o[k];});return r;};
   var itemFields=['id','type','label','required','choice_set','help','placeholder','matrix_items','comparison_items','comparison_scale','slider_min','slider_max','slider_step','rating_max','rating_icon','date_min','date_max','section_intro','page'];
-  var instr={meta:keep(S.meta,['title','description']),
+  var instr={meta:keep(S.meta,['title']),
     items:(S.items||[]).map(function(it){return keep(it,itemFields);}),choices:S.choices,branching:S.branching,
     checks:(S.checks||[]).map(function(ck){return keep(ck,['item_id']);}),
     render:keep(render,['header','mode','save_draft','submit_label','thankyou','theme','welcome'])};
@@ -6969,7 +6974,9 @@ function surveyHtml(preview){
   var endpoint=render.google_sheets_endpoint||'';
   var html=tpl;
   html=sub(html,'{{INSTRUMENT_JSON}}',json);
-  html=sub(html,'{{SURVEY_TITLE}}',esc(S.meta.title||'Survey'));
+  // The respondent title, as sframe_respondent_title() in R gives it.
+  var wt=String((render.welcome&&render.welcome.title)||'').trim();
+  html=sub(html,'{{SURVEY_TITLE}}',esc(wt||String(S.meta.title||'').trim()||'Survey'));
   html=sub(html,'{{THEME_COLOR}}',theme);
   html=sub(html,'{{ENDPOINT_URL}}',esc(endpoint));
   html=sub(html,'{{PREVIEW}}',preview?'true':'false');
