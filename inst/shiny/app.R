@@ -367,6 +367,45 @@ studio_exclusion_card <- function(qr, instrument, apply) {
   )
 }
 
+# Explore's progress against the plan: the `n` responses received so far
+# against the study's planned sample size, with a bar, and the stopping rule
+# the preregistration declares. It reads study$sampling$planned_n and
+# study$preregistration$stopping_rule, and says where to set either when
+# it is missing. The count is every response, before exclusions and filters.
+studio_stopping_card <- function(n, instrument) {
+  study <- instrument$study %||% list()
+  planned <- suppressWarnings(as.numeric(study$sampling$planned_n %||% NA_real_))[1]
+  if (length(planned) == 0 || !is.finite(planned) || planned < 1) planned <- NA_real_
+  rule <- trimws(paste(as.character(study$preregistration$stopping_rule %||% ""), collapse = " "))
+  where <- "on the Design screen, in Survey settings under Study."
+
+  progress <- if (is.na(planned)) {
+    tagList(
+      tags$p(class = "dash-progress-count", sprintf("%s so far.", sframe_count_noun(n, "response"))),
+      tags$p(class = "hint", paste("No planned sample size is set. Set it", where)))
+  } else {
+    planned <- as.integer(round(planned))
+    pct <- round(100 * n / planned)
+    tagList(
+      tags$p(class = "dash-progress-count",
+        sprintf("%d of %d planned responses (%d%%)", n, planned, pct)),
+      tags$div(class = "dash-progress", role = "progressbar",
+        `aria-label` = "Responses against the planned sample size",
+        `aria-valuemin` = "0", `aria-valuemax` = planned, `aria-valuenow` = min(n, planned),
+        `aria-valuetext` = sprintf("%d of %d planned responses", n, planned),
+        tags$div(class = "dash-progress-fill", style = sprintf("width: %d%%", min(pct, 100L)))),
+      tags$p(class = "hint", paste0(
+        if (n >= planned) "The planned sample size is reached. " else "",
+        "The count holds every response received, before the plan's exclusions and the filters.")))
+  }
+
+  tags$div(class = "card", id = "dash_stopping",
+    tags$div(class = "card-title", "Sample size and stopping rule"),
+    progress,
+    if (nzchar(rule)) tags$p(class = "dash-stopping-rule", paste0("Stopping rule: ", rule))
+    else tags$p(class = "hint", paste("No stopping rule is declared. Declare it", where)))
+}
+
 analysis_role <- function(id, label, min = 1, max = 1, levels = "any") {
   list(id = id, label = label, min = min, max = max, levels = levels)
 }
@@ -2091,6 +2130,13 @@ ui <- fluidPage(
          takes a smaller size, so it stays inside its tile. */
       .stat-box .stat-val.stat-val-long { font-size: 17px; line-height: 1.3; padding-top: 6px; overflow-wrap: anywhere; }
       .stat-box .stat-lbl { font-size: 12px; color: var(--sf-text-3); margin-top: 4px; }
+      /* Explore's progress against the planned sample size: the count, a
+         bar that fills to the planned size, and the stopping rule. */
+      .dash-progress-count { font-size: 16px; font-weight: 600; color: var(--sf-ink); margin: 0 0 8px; }
+      .dash-progress { height: 10px; background: var(--sf-surface-2); border: 1px solid var(--sf-border);
+        border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+      .dash-progress-fill { height: 100%; background: var(--sf-primary); }
+      .dash-stopping-rule { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
       table.sf-table { width: auto; max-width: 100%; border-collapse: collapse; font-size: 14px;
         display: block; overflow-x: auto; max-width: 100%; }
       /* The scroll region round a table: it scrolls, so the
@@ -5994,6 +6040,7 @@ server <- function(input, output, session) {
           kpi(length(instr$checks %||% list()), "Checks"),
           kpi(date_range, "Date range")
         ),
+        studio_stopping_card(nrow(rv$responses), instr),
         tags$div(class = "card",
           tags$div(class = "card-title", "Questionnaire summary"),
           # One fact to a line, so the summary needs no separators.

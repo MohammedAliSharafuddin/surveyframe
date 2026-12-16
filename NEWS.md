@@ -191,6 +191,12 @@ after these changes.
   it. It had shown the block's internal id, as in "RQ 1: mvws81x".
 * The Questionnaire summary on Explore puts the title, the version and the
   layout each on its own line. In 0.4.3 they were joined with pipes.
+* Explore's Overview shows the responses so far against the study's
+  planned sample size, as a count, a percentage and a bar, and the
+  stopping rule the preregistration declares. The count holds every
+  response received, before the plan's exclusions and the filters. When
+  either is missing, it says to set it in Survey settings under Study.
+  In 0.4.3 the stopping rule lived only in the preregistration fields.
 * The Google Sheet URL on Host has no Copy button, since it only copied
   back the address just pasted.
 * The sample size message reads "f² = 0.15, power .80, alpha .05", as the
