@@ -382,6 +382,24 @@ after these changes.
   exported survey had opened on an empty page, and `run_survey()` had
   skipped consent. This holds for `run_survey()`, the survey module,
   `export_survey()` and SurveyBuilder's preview and exported survey.
+* `run_survey()` and the Shiny survey module show their own wording in the
+  questionnaire's first language, from the wording table the exported
+  page uses: the start button, the consent checkbox, the progress line,
+  Back, Next and Submit, the ranking, slider and comparison controls,
+  every message and the thank-you screen. An Arabic survey reads in
+  Arabic, right to left, with `lang` and `dir` set on the page. Any other
+  language reads English, and wording the researcher set is shown as
+  written. A few English lines now read as on the exported page, such as
+  "2 of 5 answered" for the progress line, "Thank you for participating."
+  as `run_survey()`'s default message and "9 (Price)" to "Equal" for the
+  steps of a pairwise comparison.
+* `run_survey(save_responses = "csv")` reads the response file's header
+  as UTF-8 from the file's bytes and writes each row as UTF-8, whatever
+  the R session's locale. In a session that is not UTF-8, such as
+  `LC_ALL=C` or an older Windows R, an Arabic column name failed its check
+  against the instrument and stopped the survey, and an Arabic answer
+  reached the file as `<U+0646>` codes. "Download my response (CSV)"
+  writes UTF-8 too.
 
 ## Reading responses
 

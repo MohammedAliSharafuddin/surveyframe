@@ -15,7 +15,10 @@ test_that("the static survey's thank-you heading reads Thank you", {
 
 test_that("run_survey()'s thank-you heading reads Thank you", {
   src <- sframe_source_text("R", "render_survey.R")
-  expect_match(src, 'tags$div(class = "sf-thankyou-title", "Thank you")', fixed = TRUE)
+  # The heading comes from the same wording table as the static survey's.
+  expect_match(src, 'tags$div(class = "sf-thankyou-title", sframe_ui_text(lang, "thanks"))',
+               fixed = TRUE)
+  expect_identical(sframe_ui_text("en", "thanks"), "Thank you")
   expect_false(grepl('"Thank You"', src, fixed = TRUE))
 })
 

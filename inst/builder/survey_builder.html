@@ -1914,6 +1914,9 @@ const TY_REDIRECT = /^https?:\/\//i.test(String(TY.redirect_url||"").replace(/[\
 // instrument (a start or submit label, a thank-you message) always wins.
 // Values put into an Arabic string are wrapped in Unicode isolates, so a
 // Latin label or a negative number keeps its own order in a right-to-left line.
+// R reads this table too (sframe_ui_strings() in R/render_survey.R), so a
+// survey run in R shows the same wording. Write each entry as key:'value',
+// with no single quote mark or backslash inside a value.
 var SF_UI={
 en:{
   consent_chk:'I have read and consent to participate.',
@@ -1980,6 +1983,17 @@ en:{
   unconf_note:'Download the file below to keep a copy you can send on if you are asked for one.',
   outbox:'Your earlier answers, which could not be sent before, have now been sent.',
   restart:'Starting a new response clears this one from the page. If you have not used Download my response, that copy is lost. Continue?',
+  // The keys from slider_hint on are read by the survey run inside R
+  // (run_survey() and the Shiny survey module, R/render_survey.R), which
+  // takes its wording from this table too.
+  slider_hint:'Move the slider to give your answer.',
+  slider_done:'Your answer is recorded.',
+  rank_moved:'{label} moved to position {n} of {total}.',
+  cw_help:'Divide 100 points across the criteria. The total must be 100.',
+  st_handed:'Your answers were submitted.',
+  st_none:'Your answers have not been saved.',
+  save_failed:'Your answers could not be saved. They are still on this page, so you can try again.',
+  step_failed:'Your answers are saved. A follow-up step failed. Trying again repeats that step alone, and will not record your answers twice.',
   built_with:'Built with {link}',
   logo_alt:'Logo'
 },
@@ -2048,6 +2062,14 @@ ar:{
   unconf_note:'يرجى تنزيل الملف أدناه للاحتفاظ بنسخة يمكن إرسالها عند طلبها.',
   outbox:'أُرسلت الآن إجاباتك السابقة التي تعذّر إرسالها من قبل.',
   restart:'سيؤدي بدء إجابة جديدة إلى حذف هذه الإجابة من الصفحة. إذا لم يُستخدم زر «تنزيل إجابتي» فستُفقد هذه النسخة. هل تريد المتابعة؟',
+  slider_hint:'يرجى تحريك المؤشر لتقديم إجابتك.',
+  slider_done:'تم تسجيل إجابتك.',
+  rank_moved:'نُقل {label} إلى الموضع {n} من {total}.',
+  cw_help:'يرجى توزيع 100 نقطة على المعايير. يجب أن يكون المجموع 100.',
+  st_handed:'أُرسلت إجاباتك.',
+  st_none:'لم تُحفَظ إجاباتك.',
+  save_failed:'تعذّر حفظ إجاباتك. لا تزال في هذه الصفحة، لذا يمكنك المحاولة مرة أخرى.',
+  step_failed:'حُفظت إجاباتك، لكن تعذّر إتمام خطوة لاحقة. إعادة المحاولة تكرر تلك الخطوة وحدها، ولن تُسجَّل إجاباتك مرتين.',
   built_with:'صُنع باستخدام {link}',
   logo_alt:'الشعار'
 }
