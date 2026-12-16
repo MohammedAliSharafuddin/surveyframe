@@ -29,9 +29,11 @@ test_that("a flagged reliability item is dropped from the scale holding it", {
   p <- surveyframe:::sframe_studio_drop_proposal(x$instrument, x$flags)
   org <- Filter(function(s) s$id == "organisation", p$after$scales)[[1]]
   expect_false("org_4" %in% org$items)
-  expect_match(p$defaults$reason_text, "org_4: alpha if deleted .76 in RQ2, above the scale's .72",
+  expect_match(p$defaults$reason_text,
+               "\u201cI struggled to work out where to go.\u201d: alpha if deleted .76 in RQ2, above the scale's .72",
                fixed = TRUE)
-  expect_match(p$start_label, "Drop org_4 from organisation", fixed = TRUE)
+  expect_match(p$start_label, "Drop \u201cI struggled to work out where to go.\u201d from Perceived organisation",
+               fixed = TRUE)
 })
 
 test_that("a reliability flag names its scale, a CFA flag its models", {

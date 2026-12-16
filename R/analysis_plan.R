@@ -345,10 +345,17 @@ sframe_result_small_sample_advisory <- function(result) {
 # ", higher in <group>" for a signed two-group effect, empty when the effect
 # is zero or missing, or when p is not below alpha: a difference that is not
 # significant has no direction to report.
-sframe_higher_group <- function(effect, groups, p = NA_real_, alpha = sframe_alpha()) {
+# With noun = "group", a group reads "the In person group", so a label that
+# opens with a capital never stands bare in the sentence ("higher in In
+# person"). A paired measure keeps its name alone.
+sframe_higher_group <- function(effect, groups, p = NA_real_, alpha = sframe_alpha(),
+                                noun = NULL) {
   if (is.na(effect) || effect == 0 || length(groups) < 2) return("")
   if (is.na(p) || p >= alpha) return("")
-  paste0(", higher in ", if (effect > 0) groups[1] else groups[2])
+  paste0(", higher in ", sframe_group_noun(if (effect > 0) groups[1] else groups[2], noun))
+}
+sframe_group_noun <- function(x, noun = NULL) {
+  if (is.null(noun)) x else paste("the", x, noun)
 }
 
 # The two groups' (or measures') central values for a two-group sentence, as
@@ -358,7 +365,8 @@ sframe_higher_group <- function(effect, groups, p = NA_real_, alpha = sframe_alp
 # direction, "; A (M = ...), B (M = ...)". symbol is "M" or "Mdn", and
 # sds, when given, adds each group's SD.
 sframe_group_values <- function(effect, groups, values, p = NA_real_,
-                                alpha = sframe_alpha(), symbol = "M", sds = NULL) {
+                                alpha = sframe_alpha(), symbol = "M", sds = NULL,
+                                noun = NULL) {
   if (length(groups) < 2 || length(values) < 2) return("")
   num <- function(v) sframe_apa_number(v, 2, count = FALSE)
   part <- vapply(1:2, function(k) {
@@ -372,7 +380,10 @@ sframe_group_values <- function(effect, groups, values, p = NA_real_,
   higher <- sframe_higher_group(effect, groups, p, alpha)
   if (nzchar(higher)) {
     first <- if (effect > 0) 1L else 2L
-    return(sprintf(", higher in %s than %s", part[first], part[3L - first]))
+    named <- vapply(1:2, function(k) {
+      if (is.null(noun)) part[k] else sub(groups[k], sframe_group_noun(groups[k], noun), part[k], fixed = TRUE)
+    }, character(1))
+    return(sprintf(", higher in %s than %s", named[first], named[3L - first]))
   }
   sprintf("; %s, %s", part[1], part[2])
 }
@@ -1050,7 +1061,7 @@ sframe_run_mann_whitney <- function(data, vars, instrument = NULL, options = lis
       wt$statistic, z, sframe_p_string(wt$p.value), if (identical(wt$p_method, "exact")) " (exact)" else "", r,
       sframe_ci_string(r_ci), hl_shift, sframe_ci_string(hl_ci_named),
       sframe_group_values(r, shown, c(stats::median(g1), stats::median(g2)),
-                          wt$p.value, alpha, symbol = "Mdn")
+                          wt$p.value, alpha, symbol = "Mdn", noun = "group")
     ),
     prompt   = sprintf(
       "The Mann-Whitney test %s a significant difference between %s (Mdn = %.2f) and %s (Mdn = %.2f), U = %.0f, p %s, r = %.2f%s (%s effect%s). Interpret the direction and practical significance.",
@@ -1059,7 +1070,7 @@ sframe_run_mann_whitney <- function(data, vars, instrument = NULL, options = lis
       shown[2], stats::median(g2),
       wt$statistic, sframe_p_string(wt$p.value),
       r, sframe_ci_string(r_ci), sframe_effect_label(r, "r"),
-      sframe_higher_group(r, shown, wt$p.value, alpha)
+      sframe_higher_group(r, shown, wt$p.value, alpha, noun = "group")
     )
   )
 }
@@ -1104,7 +1115,7 @@ sframe_run_t_test <- function(data, vars, options = list(), instrument = NULL) {
       tt$parameter, tt$statistic, sframe_p_string(tt$p.value), d,
       sframe_ci_string(d_ci),
       sframe_group_values(d, shown, c(mean(g1), mean(g2)), tt$p.value, alpha,
-                          sds = c(stats::sd(g1), stats::sd(g2)))
+                          sds = c(stats::sd(g1), stats::sd(g2)), noun = "group")
     ),
     prompt   = sprintf(
       "The independent-samples t-test %s a significant difference between %s (M = %.2f, SD = %.2f) and %s (M = %.2f, SD = %.2f), t(%.2f) = %.2f, p %s, d = %.2f%s (%s effect%s). Discuss the direction and magnitude.",
@@ -1113,7 +1124,7 @@ sframe_run_t_test <- function(data, vars, options = list(), instrument = NULL) {
       shown[2], mean(g2), stats::sd(g2),
       tt$parameter, tt$statistic,
       sframe_p_string(tt$p.value), d, sframe_ci_string(d_ci),
-      sframe_effect_label(d, "d"), sframe_higher_group(d, shown, tt$p.value, alpha)
+      sframe_effect_label(d, "d"), sframe_higher_group(d, shown, tt$p.value, alpha, noun = "group")
     )
   )
 }

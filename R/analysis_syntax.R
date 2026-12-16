@@ -469,7 +469,9 @@ sframe_syntax_decision <- function(result) {
   } else if (is.data.frame(checks) && nrow(checks) && isFALSE(result$assumptions$violated)) {
     words <- c(normality = "normality", n30 = "n >= 30", outliers = "no outliers",
                expected = "expected counts of 5 or more", epv = "10 events per predictor")
-    met <- unname(words[intersect(unique(checks$check), names(words))])
+    met <- unname(words[intersect(setdiff(unique(checks$check),
+                                          if (length(result$assumptions$mild)) "normality"),
+                                  names(words))])
     if (length(met)) {
       reason <- paste(if (length(met) < 2) met else
         paste(paste(met[-length(met)], collapse = ", "), "and", met[length(met)]),

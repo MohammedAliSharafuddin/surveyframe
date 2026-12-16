@@ -1187,8 +1187,11 @@ studio_result_table_tag <- function(tbl, label = "Result table") {
   # A table whose rows are named, as a cross-tab's are by its row levels,
   # shows the names as its first column. They were dropped, so a cross-tab's
   # counts stood without the channels they belong to.
+  # Row names that repeat a column, as a reliability table's scale labels
+  # repeat its Scale column, are not shown twice.
   rn <- rownames(tbl)
-  if (!is.null(rn) && !identical(rn, as.character(seq_len(nrow(tbl))))) {
+  repeats <- any(vapply(tbl, function(col) identical(as.character(col), rn), logical(1)))
+  if (!is.null(rn) && !identical(rn, as.character(seq_len(nrow(tbl)))) && !repeats) {
     tbl <- cbind(stats::setNames(data.frame(rn, stringsAsFactors = FALSE), " "),
                  tbl, stringsAsFactors = FALSE)
   }
@@ -5375,13 +5378,14 @@ server <- function(input, output, session) {
       if (nrow(flags)) tagList(
         tags$div(class = "flag-head", "Items past the usual cut-offs"),
         lapply(seq_len(nrow(flags)), function(k) tags$div(class = "flag-row",
-          tags$span(flags$reason[k]),
+          tags$span(sframe_studio_flag_reason(rv$instrument, flags[k, , drop = FALSE])),
           if (length(sframe_studio_drop_targets(rv$instrument, flags[k, ])))
             studio_event_button("flag_drop", "Drop from scale",
               list(block = block, item = flags$item[k]))))),
       lapply(dropped, function(d) tags$div(class = "flag-row",
-        tags$span(sprintf("%s was dropped from %s in this session.", d$item,
-                          paste(d$from, collapse = ", "))),
+        tags$span(sprintf("%s was dropped from %s in this session.",
+                          sframe_studio_name(rv$instrument, d$item),
+                          sframe_studio_names(rv$instrument, d$from))),
         studio_event_button("flag_put_back", "Put back", list(hash = d$hash)))))
   }
 
@@ -5426,11 +5430,14 @@ server <- function(input, output, session) {
     }
     amend_dlg$open(rv$instrument, restored,
       start_label = sprintf("Put %s back in %s, as it was before the drop.",
-                            d$item, paste(d$from, collapse = ", ")),
+                            sframe_studio_name(rv$instrument, d$item),
+                            sframe_studio_names(rv$instrument, d$from)),
       defaults = list(reason_code = "model_respecification",
-        reason_text = sprintf("Put %s back in %s.", d$item, paste(d$from, collapse = ", ")),
-        deviation_report = sprintf("%s returned to %s, undoing the drop recorded earlier.",
-                                   d$item, paste(d$from, collapse = ", "))),
+        reason_text = sprintf("Put %s back in %s.", sframe_studio_name(rv$instrument, d$item),
+                              sframe_studio_names(rv$instrument, d$from)),
+        deviation_report = sprintf("%s (%s) returned to %s, undoing the drop recorded earlier.",
+                                   sframe_studio_name(rv$instrument, d$item), d$item,
+                                   sframe_studio_names(rv$instrument, d$from))),
       on_apply = function(new, how) {
         rv$drops[[d$hash]] <- NULL
         studio_apply_amended(new, how)
