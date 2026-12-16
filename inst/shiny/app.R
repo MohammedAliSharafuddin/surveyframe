@@ -2104,6 +2104,7 @@ ui <- fluidPage(
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.neutral { background: var(--sf-surface-2); color: var(--sf-ink); }
+      .design-warnings .plan-msg { margin: 0 0 8px; }
     "))
   ),
   tags$div(class = "studio-shell",
@@ -2403,7 +2404,7 @@ ui <- fluidPage(
               clearTimeout(studioSizeTimer);
               studioSizeTimer = setTimeout(studioSizeFrame, 50);
             });
-            ['#studio_headrow', '#screen-design > .screen-head', '#design_frame'].forEach(function(q) {
+            ['#studio_headrow', '#screen-design > .screen-head', '#design_warnings', '#design_frame'].forEach(function(q) {
               var e = document.querySelector(q);
               if (e) ro.observe(e);
             });
@@ -2993,6 +2994,10 @@ ui <- fluidPage(
             uiOutput("design_dl_ui", inline = TRUE),
             tags$button(type = "button", id = "design_save", class = "btn btn-primary sf-primary",
               title = "Make this survey the questionnaire Studio has open (Ctrl+S)", "Save to Studio"))),
+        # What a respondent may skip, as validate_sframe() notes it: no
+        # required question, or an optional screening question. Below the
+        # head row, so the whole sentence shows on every window size.
+        uiOutput("design_warnings"),
         # The cue to the pre-analysis plan: the
         # plan is written here, and exported from the Report screen.
         tags$p(class = "hint design-plan-cue",
@@ -4319,6 +4324,17 @@ server <- function(input, output, session) {
         if (!is.null(where)) tags$p(class = "hint design-saved-path", id = "design_saved_path", where),
         if (length(warn)) tags$div(class = "plan-msg", id = "design_ahp_warning", warn[1]))
     }
+  })
+
+  # The notes validate_sframe() gives on what a respondent may skip, said
+  # on Design once the questionnaire is saved to Studio.
+  output$design_warnings <- renderUI({
+    ins <- rv$instrument
+    if (is.null(ins)) return(NULL)
+    notes <- tryCatch(sframe_required_notes(ins), error = function(e) character(0))
+    if (!length(notes)) return(NULL)
+    tags$div(class = "design-warnings", id = "design_required_warning",
+      lapply(notes, function(n) tags$p(class = "plan-msg", n)))
   })
 
   # -- Collect ----------------------------------------------------------------

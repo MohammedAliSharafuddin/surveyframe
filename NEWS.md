@@ -544,6 +544,11 @@ after these changes.
   when the plan has no data quality question to apply them, since the
   Quality screen then excludes no one. Before you register lists the missing
   question too.
+* `validate_sframe()` notes an instrument with no required question, since
+  a respondent could then submit a blank response, and an optional
+  screening question, one whose answer a branching rule reads. SurveyStudio's
+  Design screen shows the same notes under its head row once the survey is
+  saved to Studio. In 0.4.3 nothing said so.
 * An amendment that leaves a field empty, such as `variables =
   character(0)` on a plan question, no longer breaks the saved file. The
   amendment log recorded the empty field, while the file read back
