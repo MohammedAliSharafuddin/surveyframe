@@ -96,13 +96,34 @@ sframe_studio_plan_change_report <- function(before, after) {
 # through Quarto, so without it the choice is HTML and PDF, and the engine
 # line names the remedy. The reproducible source is the Reproduce tab's job,
 # so the .qmd folder is not a format here.
-sframe_studio_report_formats <- function(quarto_ok) {
+# In the browser (webR) PDF stays in the list, plainly named, and choosing
+# it shows sframe_studio_pdf_note() with a button for the HTML report.
+sframe_studio_report_formats <- function(quarto_ok, webr = sframe_in_webr()) {
+  if (isTRUE(webr)) return(c("HTML" = "html", "PDF" = "pdf"))
   if (isTRUE(quarto_ok)) {
     c("HTML" = "html", "PDF" = "pdf", "Word (.docx)" = "docx",
       "OpenDocument (.odt)" = "odt")
   } else {
     c("HTML" = "html", "PDF (needs the pagedown package and Chrome)" = "pdf")
   }
+}
+
+# The format the Finished report is written in. A PDF needs Quarto, or
+# pagedown and Chrome, and none of them runs in the browser, so there a
+# PDF choice writes HTML. Before 0.4.4 it failed every time with an R error
+# naming pagedown and a second message to press the button again.
+sframe_studio_report_format <- function(format, webr = sframe_in_webr()) {
+  format <- as.character(format %||% "html")[1]
+  if (is.na(format) || !nzchar(format)) return("html")
+  if (isTRUE(webr) && identical(format, "pdf")) "html" else format
+}
+
+# What the Finished report pane says under the PDF choice in the browser,
+# or NULL where PDF can be written.
+sframe_studio_pdf_note <- function(format, webr = sframe_in_webr()) {
+  if (!isTRUE(webr) || !identical(as.character(format %||% "")[1], "pdf")) return(NULL)
+  paste("PDF is not available in the browser.",
+        "Export the report as HTML, then print it to PDF from your browser if you need a PDF.")
 }
 
 # The Reference style select on Configure: APA 7 first,

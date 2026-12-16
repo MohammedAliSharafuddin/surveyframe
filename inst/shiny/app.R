@@ -3433,6 +3433,9 @@ ui <- fluidPage(
               choices = sframe_studio_report_formats(sframe_studio_quarto_note()$ok),
               # Word where Quarto can write it, since most readers edit it.
               selected = if (sframe_studio_quarto_note()$ok) "docx" else "html"),
+            # In the browser a PDF choice says why there is none, with the
+            # HTML report a click away.
+            uiOutput("rpt_pdf_note"),
             tags$p(class = "hint",
               "The Google Sheets collector is on the Host stage and the survey file on the Collect screen.")
           )),
@@ -6151,7 +6154,7 @@ server <- function(input, output, session) {
         studio_excl(do.call(render_report, c(studio_report_args(), list(format = "qmd", output_file = dir))))
         # The finished report beside the folder, in the format chosen on
         # Export report, so the zip holds what the source renders to.
-        fmt <- input$rpt_format %||% "html"
+        fmt <- studio_report_format()
         finished <- paste0(if (is.null(rv$responses)) "pre_analysis_plan." else "report.", fmt)
         made <- tryCatch({
           studio_excl(do.call(render_report, c(studio_report_args(),
@@ -6345,6 +6348,38 @@ server <- function(input, output, session) {
     if (length(f) > 0) f else NULL
   }
 
+  # The format the report is written in: a PDF choice writes HTML in the
+  # browser, where PDF cannot be made.
+  studio_report_format <- function() sframe_studio_report_format(input$rpt_format)
+  output$rpt_pdf_note <- renderUI({
+    note <- sframe_studio_pdf_note(input$rpt_format)
+    if (is.null(note)) return(NULL)
+    if (is.null(rv$instrument)) return(tags$p(class = "plan-msg", note))
+    tags$div(class = "sf-pdf-note",
+      tags$p(class = "plan-msg", note),
+      downloadButton("download_report_btn_html",
+        if (is.null(rv$responses)) "Export pre-analysis plan as HTML" else "Export report as HTML",
+        class = "btn-primary sf-primary"))
+  })
+  # The same render as Export report, always as HTML, for the button under
+  # the browser's PDF note.
+  output$download_report_btn_html <- downloadHandler(
+    filename = function() {
+      paste0(gsub("[^a-zA-Z0-9]", "_", (rv$instrument$meta$title %||% "survey")),
+             if (is.null(rv$responses)) "_pre_analysis_plan.html" else "_report.html")
+    },
+    content = function(file) {
+      plan_only <- is.null(rv$responses)
+      tryCatch({
+        studio_excl(do.call(render_report, c(studio_report_args(), list(format = "html", output_file = file))))
+        if (plan_only) studio_lock_on_export()
+      }, error = function(e) {
+        showNotification(paste("Report error:", conditionMessage(e)), type = "error")
+      })
+    }
+  )
+  outputOptions(output, "download_report_btn_html", suspendWhenHidden = FALSE)
+
   # Which engine will write the report, and what the built-in one cannot do.
   output$export_engine_note <- renderUI({
     note <- sframe_studio_quarto_note()
@@ -6463,13 +6498,13 @@ server <- function(input, output, session) {
       paste0(
         gsub("[^a-zA-Z0-9]", "_", (rv$instrument$meta$title %||% "survey")),
         if (is.null(rv$responses)) "_pre_analysis_plan." else "_report.",
-        input$rpt_format %||% "html"
+        studio_report_format()
       )
     },
     content = function(file) {
       plan_only <- is.null(rv$responses)
       tryCatch({
-        studio_excl(do.call(render_report, c(studio_report_args(), list(format = input$rpt_format %||% "html", output_file = file))))
+        studio_excl(do.call(render_report, c(studio_report_args(), list(format = studio_report_format(), output_file = file))))
         # The first plan export locks the questionnaire: later changes
         # are recorded as amendments.
         if (plan_only) studio_lock_on_export()
@@ -6499,12 +6534,12 @@ server <- function(input, output, session) {
 
   output$download_plan_btn <- downloadHandler(
     filename = function() paste0(gsub("[^a-zA-Z0-9]", "_", (rv$instrument$meta$title %||% "survey")),
-                                 "_pre_analysis_plan.", input$rpt_format %||% "html"),
+                                 "_pre_analysis_plan.", studio_report_format()),
     content = function(file) {
       tryCatch({
         args <- studio_report_args()
         args$data <- NULL
-        studio_excl(do.call(render_report, c(args, list(format = input$rpt_format %||% "html", output_file = file))))
+        studio_excl(do.call(render_report, c(args, list(format = studio_report_format(), output_file = file))))
         studio_lock_on_export()
       }, error = function(e) {
         showNotification(paste("Plan error:", conditionMessage(e)), type = "error")
