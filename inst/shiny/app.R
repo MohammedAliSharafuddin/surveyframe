@@ -1868,6 +1868,9 @@ ui <- fluidPage(
         #screen-export .screen-head-actions, #screen-export .screen-head-actions > .shiny-html-output {
           display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
         #screen-export .screen-head-actions .btn { width: 100%; max-width: none; align-self: stretch; justify-content: center; margin: 0; }
+        /* A table and its note take the full width, so a note never runs
+           1 word to a line beside a narrow table. */
+        .sf-table-block { width: auto; }
         /* A short table reads as stacked cards, each cell under its
            column's name. */
         .studio-main table.sf-stack, .studio-main table.sf-stack tbody,
@@ -2012,6 +2015,9 @@ ui <- fluidPage(
       .vmeta-lbl { font-size: 12px; color: var(--sf-text-2); margin: 2px 0 5px; display: block; }
       .result-canvas-block .sf-table { margin: 10px 0; }
       table.sf-table th.num, table.sf-table td.num { text-align: right; }
+      /* A number never breaks inside itself, such as 3.2 over 2: a table
+         too wide for its box scrolls sideways in it. */
+      table.sf-table td.num { white-space: nowrap; overflow-wrap: normal; }
       .studio-main img.sf-chart { display: block; margin: 8px 0; }
       .result-canvas-block img { margin: 8px 0; border: 1px solid var(--sf-border); border-radius: 6px; }
       .result-canvas-block textarea {
@@ -2477,10 +2483,12 @@ ui <- fluidPage(
         });
         // On a phone a table of 5 columns or fewer reads as stacked cards,
         // each cell under its column's name. A wider table keeps its rows
-        // and scrolls sideways.
+        // and scrolls sideways, and so does a result table, as an APA table
+        // does: as cards it shrank to its widest cell.
         function studioStackTables() {
           $('.studio-main table').each(function() {
             var t = $(this);
+            if (t.hasClass('sf-result-table')) return;
             var heads = t.find('thead th').map(function() { return $(this).text().trim(); }).get();
             if (!heads.length || heads.length > 5) return;
             t.addClass('sf-stack');

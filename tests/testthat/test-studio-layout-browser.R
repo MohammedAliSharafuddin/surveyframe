@@ -446,12 +446,13 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
       " var t = $(g).find('.radio-inline').toArray().map(function(e) { return Math.round(e.getBoundingClientRect().top); });",
       " return t.every(function(x) { return x === t[0]; }); })")), label = paste(tab, "view tabs in 1 row"))
     # A table of 5 columns or fewer reads as cards, each cell under its
-    # column's name, and a wider one scrolls inside its own box.
+    # column's name, and a wider one scrolls inside its own box. A result
+    # table keeps its rows and scrolls, as an APA table does.
     expect_true(s$js(paste0(
       "$('#screen-", tab, " table:visible').toArray().every(function(t) {",
       " var h = $(t).find('thead th').length;",
       " if (h === 0) return true;",
-      " if (h <= 5) return $(t).hasClass('sf-stack') &&",
+      " if (h <= 5 && !$(t).hasClass('sf-result-table')) return $(t).hasClass('sf-stack') &&",
       "  $(t).find('tbody td').toArray().every(function(c) { return c.hasAttribute('data-label'); }) &&",
       "  t.getBoundingClientRect().right <= window.innerWidth + 0.5;",
       " var box = $(t).closest('.sf-scroll')[0];",
