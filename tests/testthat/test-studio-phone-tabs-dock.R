@@ -51,7 +51,7 @@ test_that("each row of tabs brings its open tab into view", {
   expect_match(layout, "studioTabIntoView(sub[0], sub.find('a.active')[0]);", fixed = TRUE)
   expect_match(layout, "studioScreenTabsIntoView();", fixed = TRUE)
   expect_match(src, "$(document).on('change', '.studio-tabs input[type=radio]', function() {", fixed = TRUE)
-  expect_match(src, ".sf-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);",
+  expect_match(src, ".sf-more-r { -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);",
                fixed = TRUE)
 })
 

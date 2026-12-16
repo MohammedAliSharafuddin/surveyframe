@@ -1712,12 +1712,12 @@ ui <- fluidPage(
       /* A row of tabs that scrolls fades at the edge where more tabs lie, so
          a tab cut at the edge reads as more to scroll to. A row that fits
          draws no fade. */
-      .sf-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-        mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-      .sf-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
-        mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
-      .sf-more-l.sf-more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-        mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+      .sf-more-r { -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to right, black calc(100% - 40px), transparent); }
+      .sf-more-l { -webkit-mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to left, black calc(100% - 40px), transparent); }
+      .sf-more-l.sf-more-r { -webkit-mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent); }
       .studio-main .screen > p, .studio-main .hint, .studio-main .card p { max-width: 80ch; }
       .screen:not(#screen-design):not(#screen-export) { max-width: 1200px; margin-left: auto; margin-right: auto; }
       .studio-start { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
