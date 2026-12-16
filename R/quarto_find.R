@@ -217,3 +217,32 @@ sframe_utf8_locale_env <- function() {
   }
   character(0)
 }
+
+# The Rscript Quarto runs a report's R code with: QUARTO_R, an Rscript or the
+# folder that holds one, as Quarto reads it, else Rscript on the PATH, else
+# this R's own.
+sframe_quarto_rscript <- function() {
+  exe <- if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"
+  qr <- Sys.getenv("QUARTO_R", "")
+  if (nzchar(qr)) return(if (dir.exists(qr)) file.path(qr, exe) else qr)
+  on_path <- unname(Sys.which("Rscript"))
+  if (nzchar(on_path)) return(on_path)
+  file.path(R.home("bin"), exe)
+}
+
+# Whether the R session Quarto starts can load surveyframe. The report
+# template calls library(surveyframe), and Quarto's R loads an installed
+# copy: a session that has only run devtools::load_all() has none. TRUE or
+# FALSE from a fresh R process, NA when that process could not be run.
+sframe_quarto_r_loads_surveyframe <- function(rscript = sframe_quarto_rscript()) {
+  status <- tryCatch(
+    suppressWarnings(system2(
+      rscript,
+      c("-e",
+        shQuote("quit(status = if (requireNamespace('surveyframe', quietly = TRUE)) 0L else 1L)")),
+      stdout = FALSE, stderr = FALSE, timeout = 60)),
+    error = function(e) NA_integer_)
+  if (identical(as.integer(status), 0L)) TRUE
+  else if (identical(as.integer(status), 1L)) FALSE
+  else NA
+}

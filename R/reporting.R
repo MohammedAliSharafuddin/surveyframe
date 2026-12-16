@@ -276,6 +276,10 @@ print.sframe_codebook <- function(x, ...) {
 #' installed yet, surveyframe still writes a plain results page with the
 #' numbers, tables, charts and APA result lines, under a banner that links to
 #' the Quarto installation page; the full report needs Quarto.
+#' Quarto renders in a fresh R session, which loads the installed surveyframe.
+#' Where that session cannot load it, as after `devtools::load_all()` alone,
+#' the HTML page says so and Word, OpenDocument and PDF stop with a message
+#' that says so.
 #'
 #' @section Which Quarto:
 #' The first copy of Quarto that runs `quarto --version` is used, searched in
@@ -835,6 +839,9 @@ render_report <- function(
   provenance <- sframe_report_provenance(instrument, data,
                                          sframe_sha256_file(record_paths$results))
 
+  # Why the built-in page is written, for its banner: NULL when Quarto was
+  # not found, "no_package" when Quarto's R could not load surveyframe.
+  builtin_reason <- NULL
   if (has_quarto) {
     render_dir <- tempfile("surveyframe-report-")
     dir.create(render_dir, recursive = TRUE, showWarnings = FALSE)
@@ -1028,6 +1035,35 @@ render_report <- function(
         return(invisible(res))
       }
     }
+    # Quarto runs the template in a fresh R session, which loads the
+    # installed surveyframe. With none installed (a session that has only run
+    # devtools::load_all(), say) every render fails, and the report says so
+    # in place of Quarto's raw error or a page that asks for Quarto. The plan's
+    # template does not load the package, so only a report asks R itself.
+    no_package <- any(grepl("there is no package called .surveyframe.",
+                            as.character(quarto_log))) ||
+      (!is.null(data) && isFALSE(sframe_quarto_r_loads_surveyframe()))
+    if (no_package) {
+      why <- c(i = paste("Quarto renders in a fresh R session, which loads the installed copy of",
+                         "surveyframe. A session started with devtools::load_all() alone has none."),
+               i = paste("Install the package, with devtools::install() in its source folder or",
+                         "install.packages(\"surveyframe\"), and render again."))
+      if (!identical(format, "html")) {
+        rlang::abort(
+          c(paste0("Quarto is installed, but the R session it starts could not load the ",
+                   "surveyframe package, so the ",
+                   switch(format, docx = "Word", odt = "OpenDocument", pdf = "PDF", format),
+                   " report was not written."),
+            why),
+          class = c("sframe_quarto_no_package", "sframe_quarto_failed", "sframe_error"))
+      }
+      rlang::warn(
+        c(paste0("Quarto is installed, but the R session it starts could not load the ",
+                 "surveyframe package, so this is the short built-in results page."),
+          why),
+        class = "sframe_quarto_no_package")
+      builtin_reason <- "no_package"
+    }
     # The built-in engine writes HTML only, so a failed Word, OpenDocument or
     # PDF render stops with what Quarto said.
     if (!identical(format, "html")) {
@@ -1064,7 +1100,8 @@ render_report <- function(
     references          = references,
     csl                 = csl_style$path,
     plan_results        = plan_results,
-    provenance          = provenance
+    provenance          = provenance,
+    builtin_reason      = builtin_reason
   )
   sframe_write_manifest(dest, instrument, data, record_paths$results, extra = style_obj,
                         rendering = list(engine = "html", converter = NULL))
@@ -1090,7 +1127,7 @@ sframe_scale_sources_html <- function(instrument, scale_ids) {
 # The banner at the top of a built-in report. Quarto is the
 # report engine, and the built-in engine writes a short plain results page
 # with no parity promise, so the page says so and where to get Quarto.
-sframe_builtin_banner <- function(plan = FALSE) {
+sframe_builtin_banner <- function(plan = FALSE, reason = NULL) {
   # In the browser no Quarto can run, so the banner names the way to the
   # full document that works from there.
   if (sframe_in_webr()) {
@@ -1099,6 +1136,16 @@ sframe_builtin_banner <- function(plan = FALSE) {
     return(paste0("<div class=\"sf-banner\" role=\"note\">This is ", what,
                   " surveyframe writes in the browser, where Quarto cannot run. For ", full,
                   ", render the reproducible source in RStudio or Positron.</div>"))
+  }
+  # Quarto is installed, and the R session it starts could not load
+  # surveyframe: asking for Quarto would send the reader the wrong way.
+  if (identical(reason, "no_package")) {
+    what <- if (isTRUE(plan)) "the plain version of the plan" else "the short results page"
+    full <- if (isTRUE(plan)) "the formatted PDF and Word versions" else "the full formatted report"
+    return(paste0("<div class=\"sf-banner\" role=\"note\">This is ", what,
+                  " surveyframe writes when Quarto cannot render it. Quarto is installed, ",
+                  "but the R session it starts could not load the surveyframe package. ",
+                  "Install the package and render again for ", full, ".</div>"))
   }
   if (isTRUE(plan)) {
     return(paste0("<div class=\"sf-banner\" role=\"note\">This is the plain version of the plan, ",
@@ -1323,7 +1370,8 @@ sframe_clean_interpretations <- function(interpretations) {
     references = NULL,
     csl = NULL,
     plan_results = NULL,
-    provenance = NULL
+    provenance = NULL,
+    builtin_reason = NULL
 ) {
   meta <- instrument$meta %||% list()
   sections <- character(0)
@@ -1679,7 +1727,7 @@ sframe_clean_interpretations <- function(interpretations) {
     paste0(sframe_resolve_citations(
       sframe_sources_html(instrument, "instrument", "Draws on") |>
         sub(pattern = "^<p>", replacement = "<p class=\"meta\">"), ref_index),
-      sframe_builtin_banner(plan = is.null(data))),
+      sframe_builtin_banner(plan = is.null(data), reason = builtin_reason)),
     paste(c(demo_lead, sections), collapse = "\n")
   )
 

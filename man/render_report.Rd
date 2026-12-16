@@ -211,6 +211,10 @@ files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links to
 the Quarto installation page; the full report needs Quarto.
+Quarto renders in a fresh R session, which loads the installed surveyframe.
+Where that session cannot load it, as after \code{devtools::load_all()} alone,
+the HTML page says so and Word, OpenDocument and PDF stop with a message
+that says so.
 }
 \section{Which Quarto}{
 

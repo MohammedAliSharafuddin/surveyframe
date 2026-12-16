@@ -499,6 +499,13 @@ after these changes.
   reproducible source in RStudio or Positron. The Export report note on
   SurveyStudio's Report screen says the same. Before, both asked the
   reader to install Quarto, which the browser version cannot use.
+* With Quarto installed and no copy of surveyframe its R session could
+  load, as after `devtools::load_all()` alone, `render_report()` quietly
+  wrote the short built-in page, whose banner asked the reader to install
+  Quarto. Word and PDF stopped with Quarto's raw error. The HTML page and a
+  warning now say that Quarto is installed and could not load the
+  surveyframe package, and Word, OpenDocument and PDF stop with the same
+  message. Install the package and render again for the full report.
 
 * The reproducible source of a plan with a design weight reads its
   responses back with the weight column. The weighted_survey demo's
