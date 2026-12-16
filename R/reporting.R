@@ -307,8 +307,10 @@ print.sframe_codebook <- function(x, ...) {
 #'   in every format, and the built-in engine writes a plain HTML version.
 #' @param output_file Character or NULL. The output file path. When NULL, a
 #'   temporary file is written and its path returned.
-#' @param output_path Character or NULL. Alias for `output_file`. If both are
-#'   supplied, `output_file` takes precedence.
+#' @param output_path Character or NULL. Alias for `output_file`. When
+#'   `output_file` is a bare file name and `output_path` a folder, the report
+#'   is written as that file in that folder. Otherwise, if both are supplied,
+#'   `output_file` takes precedence.
 #' @param format Character. Output format: `"html"` (default), `"pdf"`,
 #'   `"docx"` (Word), `"odt"` (OpenDocument) or `"qmd"` (the Quarto source). Word and OpenDocument go
 #'   through Quarto, styled by bundled APA 7 reference documents (Times New
@@ -530,6 +532,16 @@ render_report <- function(
   # writer, so it stops here and shows a file name inside it. The qmd
   # source is itself a folder, and its writer checks the folder is empty.
   is_source <- is.character(format) && identical(format[1], "qmd")
+  one_path <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+  # A file name with a folder, as the documentation of output_path reads:
+  # report.html in output_path. A file name with a folder of its own wins
+  # over output_path, which is then not used.
+  if (!is_source && one_path(output_file) && one_path(output_path)) {
+    if (dir.exists(path.expand(output_path)) && identical(dirname(output_file), ".")) {
+      output_file <- file.path(output_path, output_file)
+    }
+    output_path <- NULL
+  }
   for (arg in if (is_source) character(0) else c("output_file", "output_path")) {
     target <- get(arg)
     if (is.character(target) && length(target) == 1L && !is.na(target) &&
