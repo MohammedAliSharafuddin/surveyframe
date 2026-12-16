@@ -1,6 +1,6 @@
 # tests/testthat/test-studio-collect-steps.R
 #
-# SurveyStudio's Host stage sets out the Google Sheet route as 7
+# SurveyStudio's Host stage sets out the Google Sheet route as 8
 # numbered steps, with a Copy button on the sheet address, the Apps Script
 # file, the web app address and the survey link. In webR the Responses screen leaves out the
 # Google Sheet card, which needs googlesheets4, and puts CSV upload first.
@@ -33,15 +33,15 @@ test_that("Host is a stage of its own between Plan and Collect", {
   expect_length(xml2::xml_find_all(first, ".//a[@data-tab='host']"), 1)
 })
 
-test_that("the Host screen sets out the sheet route as 7 numbered steps", {
+test_that("the Host screen sets out the sheet route as 8 numbered steps", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("htmltools")
   skip_if_not_installed("xml2")
   page <- studio_page(FALSE)
   steps <- xml2::xml_find_all(page, "//div[@id='screen-host']//ol[contains(@class,'sf-stepper')]/li")
-  expect_length(steps, 7)
+  expect_length(steps, 8)
   nums <- xml2::xml_text(xml2::xml_find_all(steps, ".//span[contains(@class,'sf-step-n')]"))
-  expect_identical(nums, as.character(1:7))
+  expect_identical(nums, as.character(1:8))
 
   copy_targets <- function(screen) {
     copy <- xml2::xml_find_all(page, paste0("//div[@id='screen-", screen, "']//button[contains(@class,'sf-copy')]"))

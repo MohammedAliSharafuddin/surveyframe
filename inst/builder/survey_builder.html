@@ -1227,7 +1227,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     <div class="stp" id="sp-gsheets" role="tabpanel" aria-labelledby="st-gsheets">
       <div class="alert-i studio-only" hidden>In SurveyStudio, responses are collected from its Collect screen. <button type="button" class="btn sf-tertiary" onclick="studioGoto('collect')">Open Collect</button></div>
       <div class="studio-not">
-      <div class="alert-i"><strong>Collect responses in a Google Sheet, free and with no server.</strong> Do these steps in order:<ol style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Create a blank Google Sheet and paste its link in the box below.</li><li>Click <strong>Generate collector (.gs)</strong> to download the script. In your Sheet, open <strong>Extensions &gt; Apps Script</strong>, delete any code there, and paste the downloaded file.</li><li>In Apps Script, click <strong>Deploy &gt; New deployment &gt; Web app</strong>, set <strong>Who has access</strong> to <strong>Anyone</strong>, and copy the Web App URL it gives you.</li><li>Paste that Web App URL in the last box, then click <strong>Export survey</strong>. Every response is now saved to your Sheet.</li></ol></div>
+      <div class="alert-i"><strong>Collect responses in a Google Sheet, free and with no server.</strong> Do these steps in order. A computer is easiest, since they run in Google's Apps Script editor.<ol style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Create a blank Google Sheet and paste its link in the box below.</li><li>Click <strong>Generate collector (.gs)</strong> to download the script. In your Sheet, open <strong>Extensions &gt; Apps Script</strong>, delete any code there, and paste the downloaded file.</li><li>In Apps Script, click <strong>Deploy &gt; New deployment &gt; Web app</strong>, set <strong>Who has access</strong> to <strong>Anyone</strong>, click <strong>Deploy</strong> and authorise access. Google warns that it has not verified the app, because you wrote it yourself. Choose <strong>Advanced</strong>, then <strong>Go to the project</strong>, then <strong>Allow</strong>. Copy the Web App URL it gives you.</li><li>Paste that Web App URL in the last box, then click <strong>Export survey</strong>. Every response is now saved to your Sheet.</li></ol></div>
       <div class="field"><label class="fl" for="s-gsu">Google Sheet URL</label><div class="fc"><input type="url" id="s-gsu" placeholder="https://docs.google.com/spreadsheets/d/your-sheet-id"></div></div>
       <div class="field"><label class="fl">Apps Script collector</label><div class="fc"><button type="button" class="btn sf-secondary" onclick="exportSheetsCollector()">Generate collector (.gs)</button></div><span class="fhint">Click to build and download the .gs file from your questions. No URL needed for this step.</span></div>
       <div class="field"><label class="fl" for="s-gsep">Apps Script Web App URL</label><div class="fc"><input type="url" id="s-gsep" placeholder="https://script.google.com/macros/s/your-script-id/exec"></div><span class="fhint">Paste the deployed Web App URL here, then re-export the survey.</span></div>
@@ -3295,10 +3295,12 @@ document.addEventListener('DOMContentLoaded',function(){
 // 1. Open the target Google Sheet
 // 2. Go to Extensions > Apps Script
 // 3. Paste this entire file, replacing any existing code
+// These steps run in Google's Apps Script editor, so a computer is easiest.
+//
 // 4. Add the Sheets advanced service: in the editor, Services > add
 //    "Google Sheets API", with the identifier "Sheets". This is what lets the
-//    collector store an answer literally; see appendResponseRow_() below for why
-//    it matters and what happens without it.
+//    collector store an answer literally. See appendResponseRow_() below for
+//    why it matters and what happens without it.
 // 5. Click Deploy > New deployment > Web app
 // 6. Set "Who has access" to "Anyone", click Deploy and authorise access.
 //    Google warns that the app is not verified, since you wrote it: choose

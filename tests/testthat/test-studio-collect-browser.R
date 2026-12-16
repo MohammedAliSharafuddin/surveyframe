@@ -57,7 +57,7 @@ test_that("the Collect screen downloads the survey and its collector", {
 
   endpoint <- "https://script.google.com/macros/s/TESTDEPLOYMENT/exec"
   sheet <- "https://docs.google.com/spreadsheets/d/TESTSHEET"
-  expect_identical(js("$('#screen-host .sf-stepper > li').length"), 7L)
+  expect_identical(js("$('#screen-host .sf-stepper > li').length"), 8L)
   js(paste0("$('#collect_endpoint').val('", endpoint, "').trigger('change'); true"))
   # With the web app address in, Collect points to the Host test, and the
   # survey link to share shows once a test reply for that address passes.

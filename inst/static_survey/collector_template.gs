@@ -6,10 +6,12 @@
 // 1. Open the target Google Sheet
 // 2. Go to Extensions > Apps Script
 // 3. Paste this entire file, replacing any existing code
+// These steps run in Google's Apps Script editor, so a computer is easiest.
+//
 // 4. Add the Sheets advanced service: in the editor, Services > add
 //    "Google Sheets API", with the identifier "Sheets". This is what lets the
-//    collector store an answer literally; see appendResponseRow_() below for why
-//    it matters and what happens without it.
+//    collector store an answer literally. See appendResponseRow_() below for
+//    why it matters and what happens without it.
 // 5. Click Deploy > New deployment > Web app
 // 6. Set "Who has access" to "Anyone", click Deploy and authorise access.
 //    Google warns that the app is not verified, since you wrote it: choose

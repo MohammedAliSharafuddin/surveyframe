@@ -3020,8 +3020,11 @@ ui <- fluidPage(
             "Responses go to a Google Sheet you own, through an Apps Script collector bound to it. Keep the sheet private. The collector writes with your access, so the sheet needs no sharing."),
           tags$p(class = "hint", id = "collect-text-limit",
             "A Google Sheets cell holds at most 50,000 characters, so the survey caps each open answer at 50,000. A longer paste is cut in the form, where the respondent sees it, not later in the Sheet."),
-          # The 6 steps of the sheet route, numbered, with the 3 things the
-          # user carries between Studio and Google each on a Copy button.
+          tags$p(class = "hint", id = "host-computer",
+            "A computer is easiest for these steps, since they run in Google's Apps Script editor."),
+          # The 8 steps of the sheet route, numbered. Step 6 is Google's
+          # warning that the app is not verified, which a first-time user
+          # meets with no other guidance.
           tags$ol(class = "sf-stepper",
             studio_collect_step(1,
               "Create a Google Sheet, paste its address here, and download the Apps Script.",
@@ -3040,12 +3043,16 @@ ui <- fluidPage(
             studio_collect_step(5,
               "Set Who has access to Anyone. This lets the survey submit to the web app. It gives no one access to the sheet."),
             studio_collect_step(6,
+              paste("Click Deploy, then Authorise access, and pick your Google account.",
+                    "Google warns that it has not verified the app, because you wrote it yourself.",
+                    "Choose Advanced, then Go to the project, then Allow.")),
+            studio_collect_step(7,
               "Copy the Web app URL and paste it here.",
               tags$div(class = "sf-copy-row",
                 textInput("collect_endpoint", "Web app address that receives the responses", width = "100%",
                           placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
                 studio_copy_button("Copy the web app address", input = "collect_endpoint"))),
-            studio_collect_step(7,
+            studio_collect_step(8,
               "Send a test answer. The collector writes the survey's columns as the header, files the answer on a Test tab and replies. Collect shows the link to share once the test passes.",
               shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== ''",
                 actionButton("host_test_btn", "Send a test answer", class = "btn-primary sf-primary",
