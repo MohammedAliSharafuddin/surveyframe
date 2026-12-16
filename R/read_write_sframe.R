@@ -1162,8 +1162,8 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
       paste0(
         sframe_path_line("Integrity check failed for", path), "\n",
         "The file may have been modified after it was written.\n",
-        "Expected hash: ", computed_hash, "\n",
-        "Stored hash:   ", stored_hash
+        "Hash of the content now:   ", computed_hash, "\n",
+        "Hash stored in the file:   ", stored_hash
       ),
       path = path
     )
