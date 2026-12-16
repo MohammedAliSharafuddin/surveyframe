@@ -90,6 +90,11 @@ test_that("declared preregistration fields print in their own section and leave 
   ins$study <- list(preregistration = as.list(stats::setNames(rep("Declared.", length(surveyframe:::sframe_preregistration_fields)),
                                                               surveyframe:::sframe_preregistration_fields)))
   ins$analysis_plan[[1]]$options$alpha <- 0.05
+  # Exclusion rules in words alone also ask for a data quality question.
+  expect_match(surveyframe:::sframe_plan_todo(ins), "^A data quality question")
+  ins$analysis_plan <- c(ins$analysis_plan, list(list(
+    id = "RQ3", family = "data_quality", method = "quality", test = "quality",
+    research_question = "Who is screened out?", options = list())))
   expect_identical(surveyframe:::sframe_plan_todo(ins), character(0))
 })
 

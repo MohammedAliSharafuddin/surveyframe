@@ -368,7 +368,8 @@ sframe_written_by <- function(authors, what, verb = "was") {
 
 # What a preregistration also asks for that the instrument does not yet
 # say: each empty preregistration field, the significance level when no
-# block sets one, and the decision rule of a block with hypotheses and none.
+# block sets one, the decision rule of a block with hypotheses and none, and
+# a data quality question when exclusion rules are written in words only.
 # SurveyStudio lists them beside its plan buttons and render_report() names
 # them in a message, so the plan itself states only what was planned.
 sframe_plan_todo <- function(instrument) {
@@ -386,6 +387,8 @@ sframe_plan_todo <- function(instrument) {
   }, integer(1))
   over <- which(!is.na(n_crit) & n_crit > sframe_comparison_max)
   c(todo, if (length(no_rule)) paste0("Decision rule, RQ ", no_rule),
+    if (sframe_exclusions_unplanned(instrument))
+      "A data quality question for the exclusion rules, which are in words only, so the Quality screen excludes no one",
     if (length(over)) paste0("Criteria, RQ ", over, ": ", n_crit[over],
                              " is more than AHP's limit of ", sframe_comparison_max))
 }
