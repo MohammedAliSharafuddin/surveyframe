@@ -425,6 +425,18 @@ after these changes.
 
 ## Analysis
 
+* A scale now scores the rows of a matrix question. Each row answers with
+  1 number in its own column, `<matrix id>__<row>`, so a scale lists the
+  rows it scores by those names, such as `"session__Lectures"`.
+  `score_scales()`, `sframe_reliability_results()` and
+  `sframe_item_results()` read each row on the matrix's choice set, and
+  `reverse_items` reverses a row on it. In 0.4.3 a scale could not list a
+  matrix at all. A scale that lists the matrix's own ID is still refused,
+  and the message now names the rows to list. SurveyBuilder's scale dialog
+  and SurveyStudio's scale editor offer each row of a matrix in place of
+  the matrix, and a row taken off the matrix, or the matrix deleted,
+  leaves the scale. The .sframe format already held these names, so files
+  keep their schema.
 * `sframe_reliability_results()` gives Cronbach's alpha and alpha with
   each item left out when psych is not installed, from the same formulas
   in base R, so reliability runs in the browser build, which installs

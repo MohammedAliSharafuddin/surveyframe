@@ -62,10 +62,10 @@ sframe_item_choice_set <- function(instrument, item) {
 
 # The declared response bounds for an item, or NULL when it declares none:
 # the range of its choice set's scoring codes (sframe_score_codes()), its
-# slider limits, or 1 to rating_max.
+# slider limits, or 1 to rating_max. A matrix row's column takes its
+# matrix's choice set.
 sframe_item_bounds <- function(instrument, item_id) {
-  item <- NULL
-  for (i in instrument$items) if (identical(i$id, item_id)) item <- i
+  item <- sframe_scale_entry_item(instrument$items, item_id)
   if (is.null(item)) return(NULL)
   cs <- sframe_item_choice_set(instrument, item)
   if (!is.null(cs)) {
@@ -143,8 +143,7 @@ sframe_drop_nonscore_codes <- function(out, instrument, scale) {
   undeclared <- numeric(0)
   n_undeclared <- 0L
   for (col in names(out)) {
-    item <- NULL
-    for (i in instrument$items) if (identical(i$id, col)) item <- i
+    item <- sframe_scale_entry_item(instrument$items, col)
     cs <- sframe_item_choice_set(instrument, item)
     if (is.null(cs)) next
     declared <- suppressWarnings(as.numeric(as.character(cs$values)))
@@ -444,7 +443,7 @@ sframe_scale_nonsubstantive_choices <- function(instrument) {
   for (scale in instrument$scales %||% list()) {
     seen <- character(0)
     for (item in instrument$items %||% list()) {
-      if (!item$id %in% scale$items) next
+      if (!sframe_scale_lists_item(scale, item)) next
       cs <- sframe_item_choice_set(instrument, item)
       if (is.null(cs) || cs$id %in% seen) next
       seen <- c(seen, cs$id)

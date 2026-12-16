@@ -5664,7 +5664,7 @@ function renderItemList(){
   var cp=null;
   el.innerHTML=screenRow('__welcome')+items.map(function(item){
     var ri=S.items.indexOf(item);
-    var sc=S.scales.find(function(s){return s.items&&s.items.includes(item.id);});
+    var sc=S.scales.find(function(s){return scaleListsItem(s,item);});
     var ck=S.checks.find(function(c){return c.item_id===item.id;});
     var isSec=item.type==='section_break',isTxt=item.type==='text_block';
     var pd='';if(item.page&&item.page!==cp){pd='<div class="pg-div">Page '+item.page+'</div>';cp=item.page;}
@@ -6109,6 +6109,33 @@ var FMAP={'fi-lbl':'label','fi-intro':'section_intro','fi-type':'type','fi-cs':'
 // The item types a scale can score, as SurveyBuilder offers them. R also
 // accepts single_choice (sframe_scale_item_types).
 var SCALE_TYPES=['likert','numeric','slider','rating'];
+// A matrix answers with 1 number per row, each in its own column
+// <matrix id>__<row>, so a scale lists the rows it scores, as R's
+// sframe_scale_entry_ids() offers them.
+function matrixRowCols(item){return item&&item.type==='matrix'?asArr(item.matrix_items).map(function(r){return item.id+'__'+r;}):[];}
+function scaleEntries(){
+  var out=[];
+  S.items.forEach(function(i){
+    if(SCALE_TYPES.includes(i.type))out.push({id:i.id,label:(i.label||'').slice(0,40)});
+    else if(i.type==='matrix')asArr(i.matrix_items).forEach(function(r){out.push({id:i.id+'__'+r,label:String(r).slice(0,40)});});
+  });
+  return out;
+}
+function scaleListsItem(s,item){var its=asArr(s.items);return its.includes(item.id)||matrixRowCols(item).some(function(c){return its.includes(c);});}
+// Takes out of every scale the row columns of `item` that it no longer has:
+// a row taken off the matrix, or every row once it is no longer a matrix.
+// Returns the scales it changed.
+function pruneScaleRows(item,oldId){
+  var base=(oldId||item.id)+'__',keep=matrixRowCols(item),changed=[];
+  var gone=function(x){return typeof x==='string'&&x.indexOf(base)===0&&!keep.includes(x)&&!S.items.some(function(i){return i.id===x;});};
+  S.scales.forEach(function(s){
+    var its=asArr(s.items);if(!its.some(gone))return;
+    s.items=its.filter(function(x){return!gone(x);});
+    if(s.reverse_items)s.reverse_items=asArr(s.reverse_items).filter(function(x){return!gone(x);});
+    changed.push(s.id);
+  });
+  return changed;
+}
 function updF(id){
   if(!selId)return;var idx=S.items.findIndex(function(i){return i.id===selId;});if(idx<0)return;
   var el=document.getElementById(id);if(!el)return;
@@ -6158,6 +6185,10 @@ function updF(id){
   else if(f==='help'||f==='placeholder')v=v||null;
   var prevType=S.items[idx].type;
   S.items[idx][f]=v;
+  if(f==='matrix_items'||(f==='type'&&prevType==='matrix'&&v!=='matrix')){
+    var rowScales=pruneScaleRows(S.items[idx]);
+    if(rowScales.length)toast('Removed from scale '+rowScales.join(', ')+': the scale listed a matrix row this question no longer has.','inf');
+  }
   if(f==='type'){
     // Slider settings belong to the type, as in sframe_builder_update_item()
     // in R: a new type starts without the old one's. A slider starts at 0 to
@@ -6212,9 +6243,11 @@ function nextItemId(type,excludeId){
 function renameItemRefs(oldId,newId){
   var item=S.items.find(function(i){return i.id===oldId;});if(!item)return;
   item.id=newId;
+  // A scale lists a matrix by its row columns, <id>__<row>.
+  var renCol=function(x){if(x===oldId)return newId;if(item.type==='matrix'&&matrixRowCols(Object.assign({},item,{id:oldId})).includes(x))return newId+x.slice(oldId.length);return x;};
   S.scales.forEach(function(s){
-    s.items=(s.items||[]).map(function(x){return x===oldId?newId:x;});
-    s.reverse_items=(s.reverse_items||[]).map(function(x){return x===oldId?newId:x;});
+    s.items=(s.items||[]).map(renCol);
+    s.reverse_items=(s.reverse_items||[]).map(renCol);
   });
   S.branching.forEach(function(b){
     if(b.item_id===oldId)b.item_id=newId;
@@ -6321,8 +6354,10 @@ function dupSelItem(){if(selId)dupItem(selId);}
 function delItem(id){conf2('Delete item','This removes the item from all scales, branches, and checks.').then(function(ok){if(!ok)return;snap();rmItem(id);if(selId===id){selId=null;closeInsp();}renderItemList();toast('Deleted','inf');});}
 function delSelItem(){if(selId)delItem(selId);}
 function rmItem(id){
+  // A scale lists a matrix by its row columns, so those leave with it.
+  var gone=[id].concat(matrixRowCols(S.items.find(function(i){return i.id===id;})));
   S.items=S.items.filter(function(i){return i.id!==id;});
-  S.scales=S.scales.map(function(s){return Object.assign({},s,{items:(s.items||[]).filter(function(x){return x!==id;}),reverse_items:(s.reverse_items||[]).filter(function(x){return x!==id;})});});
+  S.scales=S.scales.map(function(s){return Object.assign({},s,{items:(s.items||[]).filter(function(x){return!gone.includes(x);}),reverse_items:(s.reverse_items||[]).filter(function(x){return!gone.includes(x);})});});
   S.branching=S.branching.filter(function(b){return b.item_id!==id&&b.depends_on!==id;});
   S.checks=S.checks.filter(function(c){return c.item_id!==id;});
 }
@@ -6381,8 +6416,8 @@ function openScaleModal(id){
   document.getElementById('scListF').hidden=!scs.length;
   document.getElementById('scList').innerHTML=scs.map(function(s){var n=asArr(s.items).length,on=scEditId===s.id;return'<div class="sc-row"><span>'+esc(s.id)+': '+esc(s.label||'')+', '+n+(n===1?' item':' items')+'</span><button type="button" class="btn sf-secondary" data-sc="'+esc(s.id)+'" onclick="openScaleModal(this.dataset.sc)"'+(on?' disabled':'')+'>'+(on?'Editing':'Edit')+'</button></div>';}).join('');
   var its=cur?asArr(cur.items):[];
-  var eli=S.items.filter(function(i){return SCALE_TYPES.includes(i.type);});
-  document.getElementById('scItemCBs').innerHTML=eli.length?eli.map(function(i){return'<label class="fcheck"><input type="checkbox" id="sci_'+i.id+'" value="'+esc(i.id)+'"'+(its.includes(i.id)?' checked':'')+' onchange="updRevCBs()"><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join(''):'<span style="font-size:11px;color:var(--t3)">Add scale-compatible items first.</span>';
+  var eli=scaleEntries();
+  document.getElementById('scItemCBs').innerHTML=eli.length?eli.map(function(e){return'<label class="fcheck"><input type="checkbox" id="'+esc('sci_'+e.id)+'" value="'+esc(e.id)+'"'+(its.includes(e.id)?' checked':'')+' onchange="updRevCBs()"><span>'+esc(e.id)+': '+esc(e.label)+'</span></label>';}).join(''):'<span style="font-size:11px;color:var(--t3)">Add scale-compatible items first.</span>';
   updRevCBs(its,cur?asArr(cur.reverse_items):[]);
   openModal('m-scale');
 }
@@ -6394,7 +6429,7 @@ function updRevCBs(sel,rev){
   rev=rev||[];
   var rv=document.getElementById('scRevCBs');
   if(!sel.length){rv.innerHTML='<span style="font-size:11px;color:var(--t3)">Select items above first.</span>';return;}
-  rv.innerHTML=S.items.filter(function(i){return sel.includes(i.id);}).map(function(i){return'<label class="fcheck"><input type="checkbox" id="rev_'+i.id+'" value="'+esc(i.id)+'"'+(rev.includes(i.id)?' checked':'')+'><span>'+esc(i.id)+': '+esc((i.label||'').slice(0,40))+'</span></label>';}).join('');
+  rv.innerHTML=scaleEntries().filter(function(e){return sel.includes(e.id);}).map(function(e){return'<label class="fcheck"><input type="checkbox" id="'+esc('rev_'+e.id)+'" value="'+esc(e.id)+'"'+(rev.includes(e.id)?' checked':'')+'><span>'+esc(e.id)+': '+esc(e.label)+'</span></label>';}).join('');
 }
 function saveScale(){
   var id=gv('sc-id').trim(),lbl=gv('sc-lbl').trim();if(!id||!lbl){toast('Scale ID and label required','err');return;}

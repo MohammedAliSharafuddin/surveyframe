@@ -269,14 +269,16 @@ remove_component <- function(components, id) {
 }
 
 drop_item_from_builder <- function(builder, item_id) {
+  # A scale lists a matrix by the columns of its rows, so those go too.
+  gone <- c(item_id, sframe_matrix_row_columns(sframe_scale_entry_item(builder$items, item_id)))
   builder$items <- remove_component(builder$items, item_id)
 
   if (length(builder$scales) > 0) {
-    builder$scales <- Filter(function(scale) {
-      scale$items <- setdiff(scale$items %||% character(0), item_id)
+    builder$scales <- Filter(function(scale) length(scale$items) > 0, lapply(builder$scales, function(scale) {
+      scale$items <- setdiff(scale$items %||% character(0), gone)
       scale$reverse_items <- intersect(scale$reverse_items %||% character(0), scale$items)
-      length(scale$items) > 0
-    }, builder$scales)
+      scale
+    }))
   }
 
   if (length(builder$branching) > 0) {
@@ -3879,13 +3881,16 @@ server <- function(input, output, session) {
   observe({
     item_ids <- vapply(rv$builder$items, function(item) item$id, character(1))
     updateSelectInput(session, "remove_item_id", choices = optional_choices(item_ids, "(Select one)"))
+    # A scale scores items answered with 1 number, and a matrix through its
+    # rows, so a matrix is offered as the columns of its rows.
+    scale_ids <- sframe_scale_entry_ids(rv$builder$items)
     updateCheckboxGroupInput(
       session,
       "scale_items",
-      choices = stats::setNames(item_ids, item_ids),
-      selected = intersect(input$scale_items %||% character(0), item_ids)
+      choices = stats::setNames(scale_ids, scale_ids),
+      selected = intersect(input$scale_items %||% character(0), scale_ids)
     )
-    current_scale_items <- intersect(input$scale_items %||% character(0), item_ids)
+    current_scale_items <- intersect(input$scale_items %||% character(0), scale_ids)
     updateCheckboxGroupInput(
       session,
       "scale_reverse_items",
