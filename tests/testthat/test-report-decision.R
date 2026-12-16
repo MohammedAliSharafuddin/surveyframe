@@ -17,7 +17,12 @@ two_group_results <- function() {
 test_that("a p threshold rule is applied to the test's p", {
   r <- two_group_results()$results
   expect_identical(decision(r[[1]]), "H0 rejected: p = .001 is below .05.")
-  expect_identical(decision(r[[2]]), "H0 rejected: p = .009 is below .05.")
+  # The Mann-Whitney p is exact with ties from R 4.6.0 (.008) and the normal
+  # approximation before it (.009), so the decision must quote the p that the
+  # result's own APA line prints.
+  p_apa <- regmatches(r[[2]]$apa, regexpr("p = \\.[0-9]{3}", r[[2]]$apa))
+  expect_match(p_apa, "^p = \\.00[89]$")
+  expect_identical(decision(r[[2]]), paste0("H0 rejected: ", p_apa, " is below .05."))
   kept <- r[[1]]
   kept$p <- 0.21
   expect_identical(decision(kept), "H0 kept: p = .210 is not below .05.")
