@@ -185,8 +185,16 @@ after these changes.
   Pashto, Persian, Sindhi, Uyghur, Urdu or Yiddish. The page takes its
   `lang` and `dir` from `meta$languages` in `export_survey()` and in
   SurveyBuilder's Preview, and its borders, ticks and text alignment
-  follow the direction. The page's own buttons and messages stay in
-  English.
+  follow the direction.
+* A survey page's own wording follows the questionnaire's first language
+  too, with Arabic as the first set beside English: the consent box, the
+  buttons, the progress line, every error message and the thank-you
+  screen. Any other language reads English, as before. Wording the
+  researcher set, such as a submit label or a thank-you message, is shown
+  as written. A new survey in SurveyBuilder stores a button label only
+  when the researcher types one, so an Arabic survey shows Arabic
+  buttons. `export_survey()` writes the page as UTF-8 whatever the R
+  session's locale.
 
 ## Reading responses
 
@@ -195,6 +203,14 @@ after these changes.
   column names had been read as 2 respondents. They are now dropped with a
   message, and Qualtrics's own columns, such as `StartDate` and
   `ResponseId`, count as metadata in a strict read.
+* `read_responses()` reads Arabic and any other UTF-8 text correctly in an R
+  session with a C or Windows-1252 locale, such as `LC_ALL=C` on Linux or an
+  older Windows R. The encoding now comes from the file's bytes. Those
+  answers had come back silently as raw bytes, and an Arabic choice answer
+  was listed as an undeclared code. A Windows-1252 file reads as before.
+* A response file whose last line ends at its last character, as the survey
+  page's own "Download my response (CSV)" file does, now reads quietly. Base
+  R's "incomplete final line" warning about it is dropped.
 
 ## Analysis
 

@@ -255,6 +255,8 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 .sf-footer{text-align:center;font-size:12px;color:var(--t2);padding:8px 16px 36px}
 .sf-footer a{color:var(--t2);font-weight:600;text-decoration:underline}
 .sf-footer a:hover{text-decoration:underline}
+/* Letter spacing breaks the joins of Arabic script. */
+:lang(ar) .sf-hdr-inst,:lang(ar) .pw-group-tag{letter-spacing:normal}
 
 /* Mobile */
 @media (max-width:600px){
@@ -351,6 +353,172 @@ const TY       = R.thankyou||{};
 // or data: address in a .sframe never runs.
 const TY_REDIRECT = /^https?:\/\//i.test(String(TY.redirect_url||"").replace(/[\x00-\x20]/g,"")) ? String(TY.redirect_url) : "";
 
+// The page's own wording, in the survey's language. The set is picked by the
+// primary subtag of <html lang>, which export_survey() and the builder fill
+// from meta$languages. An unknown language reads English, and a key missing
+// from a set reads its English string. Wording the researcher wrote in the
+// instrument (a start or submit label, a thank-you message) always wins.
+// Values put into an Arabic string are wrapped in Unicode isolates, so a
+// Latin label or a negative number keeps its own order in a right-to-left line.
+var SF_UI={
+en:{
+  consent_chk:'I have read and consent to participate.',
+  consent_err:'Please confirm your consent before continuing.',
+  start:'Start Survey',
+  draft_saved:'You have answers saved from an earlier visit.',
+  resume:'Resume where you left off',
+  required_sr:'(required)',
+  required:'This question is required.',
+  banner:'Please answer all required questions before continuing.',
+  unsupported:'This question cannot be shown here (its type, {type}, is not supported).',
+  back:'Back',
+  next:'Next',
+  submit:'Submit',
+  continue_btn:'Continue',
+  page_of:'Page {n} of {total}',
+  answered:'{done} of {total} answered',
+  question_of:'Question {n} of {total}',
+  page_sr:' (page {n} of {total})',
+  other:'Other, please specify',
+  other_err:'Please say what "Other" is.',
+  date_after:'Please pick a date on or after {date}.',
+  date_before:'Please pick a date on or before {date}.',
+  num_nan:'Please enter a number.',
+  num_range:'Please enter a number from {min} to {max}.',
+  num_min:'Please enter a number of {min} or more.',
+  num_max:'Please enter a number of {max} or less.',
+  cw_points:'Points for {label}',
+  cw_whole:'Use whole numbers from 0 to 100',
+  cw_total:'Total: {total} / 100',
+  cw_each:'Enter a whole number from 0 to 100 for each option.',
+  cw_sum:'The points must add up to exactly 100 (currently {total}).',
+  rank_req:'Please order the options, or choose Keep this order.',
+  rank_done:'Your order is recorded.',
+  rank_keep:'Keep this order',
+  rank_hint:'Drag the options or use the arrows, or keep the order shown.',
+  rank_up:'Move {label} up',
+  rank_down:'Move {label} down',
+  rating:'{n} of {max}',
+  pw_equal:'Equal',
+  pw_side:'{n} ({side})',
+  pw_vs:'{a} vs {b}',
+  pw_choose:'Choose an answer&hellip;',
+  pw_influence:'Does {a} influence {b}?',
+  pw_comparing:'Comparing: {label}',
+  pw_group:'Group {n} of {total}',
+  inf_0:'None',inf_1:'Low',inf_2:'Medium',inf_3:'High',inf_4:'Very high',
+  sending:'Sending your answers',
+  sending_msg:'Keep this page open until it confirms they have gone.',
+  offline:'This survey cannot send answers online. Download your copy below and give the file to the researcher.',
+  fail_note:'Your answers are still held in this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.',
+  download:'Download my response (CSV)',
+  retry:'Try sending again',
+  again:'Submit another response',
+  almost:'Almost done',
+  thanks:'Thank You',
+  st_preview:'Preview only. Nothing was sent, and no response was recorded.',
+  st_failed:'Your answers could not be sent.',
+  st_unconfirmed:'Your answers were sent, but this page cannot tell whether the researcher received them.',
+  st_local:'Your response has not been sent.',
+  st_saved:'Your answers were received and saved.',
+  st_saved_ref:'Your answers were received and saved, with the reference {ref}.',
+  ty_msg:'Thank you for participating.',
+  unconf_note:'Download the file below to keep a copy you can send on if you are asked for one.',
+  outbox:'Your earlier answers, which could not be sent before, have now been sent.',
+  restart:'Starting a new response clears this one from the page. If you have not used Download my response, that copy is lost. Continue?',
+  built_with:'Built with {link}',
+  logo_alt:'Logo'
+},
+ar:{
+  consent_chk:'قرأتُ المعلومات أعلاه وأوافق على المشاركة.',
+  consent_err:'يرجى تأكيد موافقتك قبل المتابعة.',
+  start:'بدء الاستبيان',
+  draft_saved:'لديك إجابات محفوظة من زيارة سابقة.',
+  resume:'المتابعة من حيث توقفت',
+  required_sr:'(إلزامي)',
+  required:'هذا السؤال إلزامي.',
+  banner:'يرجى الإجابة عن جميع الأسئلة الإلزامية قبل المتابعة.',
+  unsupported:'لا يمكن عرض هذا السؤال هنا (نوعه {type} غير مدعوم).',
+  back:'السابق',
+  next:'التالي',
+  submit:'إرسال',
+  continue_btn:'متابعة',
+  page_of:'الصفحة {n} من {total}',
+  answered:'تمت الإجابة عن {done} من {total}',
+  question_of:'السؤال {n} من {total}',
+  page_sr:' (الصفحة {n} من {total})',
+  other:'أخرى (يرجى التحديد)',
+  other_err:'يرجى توضيح المقصود بخيار «أخرى».',
+  date_after:'يرجى اختيار تاريخ في {date} أو بعده.',
+  date_before:'يرجى اختيار تاريخ في {date} أو قبله.',
+  num_nan:'يرجى إدخال رقم.',
+  num_range:'يرجى إدخال رقم من {min} إلى {max}.',
+  num_min:'يرجى إدخال رقم يساوي {min} أو أكثر.',
+  num_max:'يرجى إدخال رقم يساوي {max} أو أقل.',
+  cw_points:'النقاط المخصصة لـ {label}',
+  cw_whole:'يرجى استخدام أعداد صحيحة من 0 إلى 100',
+  cw_total:'المجموع: {total} من 100',
+  cw_each:'يرجى إدخال عدد صحيح من 0 إلى 100 لكل خيار.',
+  cw_sum:'يجب أن يكون مجموع النقاط 100 تمامًا (المجموع الحالي {total}).',
+  rank_req:'يرجى ترتيب الخيارات، أو اختيار «الإبقاء على هذا الترتيب».',
+  rank_done:'تم تسجيل ترتيبك.',
+  rank_keep:'الإبقاء على هذا الترتيب',
+  rank_hint:'يرجى سحب الخيارات أو استخدام الأسهم، أو الإبقاء على الترتيب المعروض.',
+  rank_up:'تحريك {label} إلى الأعلى',
+  rank_down:'تحريك {label} إلى الأسفل',
+  rating:'{n} من {max}',
+  pw_equal:'متساويان',
+  pw_side:'{n} ({side})',
+  pw_vs:'{a} مقابل {b}',
+  pw_choose:'يرجى اختيار إجابة',
+  pw_influence:'هل يؤثر {a} في {b}؟',
+  pw_comparing:'المقارنة: {label}',
+  pw_group:'المجموعة {n} من {total}',
+  inf_0:'لا تأثير',inf_1:'منخفض',inf_2:'متوسط',inf_3:'مرتفع',inf_4:'مرتفع جدًا',
+  sending:'جارٍ إرسال إجاباتك',
+  sending_msg:'يرجى إبقاء هذه الصفحة مفتوحة إلى أن تؤكد إرسال إجاباتك.',
+  offline:'لا يمكن لهذا الاستبيان إرسال الإجابات عبر الإنترنت. يرجى تنزيل نسختك أدناه وتسليم الملف إلى الباحث.',
+  fail_note:'لا تزال إجاباتك محفوظة في هذه الصفحة. يرجى محاولة إرسالها مرة أخرى، أو تنزيل الملف أدناه وإعادته إلى الباحث. مغادرة هذه الصفحة أو إعادة تحميلها تؤدي إلى فقدان الإجابات.',
+  download:'تنزيل إجابتي (CSV)',
+  retry:'إعادة محاولة الإرسال',
+  again:'إرسال إجابة أخرى',
+  almost:'لم يكتمل الإرسال بعد',
+  thanks:'شكرًا لك',
+  st_preview:'معاينة فقط. لم يُرسَل أي شيء، ولم تُسجَّل أي إجابة.',
+  st_failed:'تعذّر إرسال إجاباتك.',
+  st_unconfirmed:'أُرسلت إجاباتك، لكن لا يمكن لهذه الصفحة التأكد من وصولها إلى الباحث.',
+  st_local:'لم تُرسَل إجابتك.',
+  st_saved:'وصلت إجاباتك وحُفظت.',
+  st_saved_ref:'وصلت إجاباتك وحُفظت، ورقمها المرجعي {ref}.',
+  ty_msg:'شكرًا لمشاركتك.',
+  unconf_note:'يرجى تنزيل الملف أدناه للاحتفاظ بنسخة يمكن إرسالها عند طلبها.',
+  outbox:'أُرسلت الآن إجاباتك السابقة التي تعذّر إرسالها من قبل.',
+  restart:'سيؤدي بدء إجابة جديدة إلى حذف هذه الإجابة من الصفحة. إذا لم يُستخدم زر «تنزيل إجابتي» فستُفقد هذه النسخة. هل تريد المتابعة؟',
+  built_with:'صُنع باستخدام {link}',
+  logo_alt:'الشعار'
+}
+};
+const UI_LANG=(function(){
+  var de=document.documentElement||{};
+  var code=String(de.lang||(de.getAttribute&&de.getAttribute('lang'))||'en');
+  code=code.split(/[-_]/)[0].toLowerCase();
+  return Object.prototype.hasOwnProperty.call(SF_UI,code)?code:'en';
+})();
+// Arrows on Back and Next point the way the page reads.
+const UI_RTL=(document.documentElement&&document.documentElement.dir)==='rtl';
+function t(key,vars){
+  var set=SF_UI[UI_LANG],has=Object.prototype.hasOwnProperty;
+  var s=has.call(set,key)?set[key]:(has.call(SF_UI.en,key)?SF_UI.en[key]:key);
+  if(!vars)return s;
+  return s.replace(/\{(\w+)\}/g,function(m,k){
+    if(!has.call(vars,k))return m;
+    var v=String(vars[k]);
+    return UI_LANG==='en'?v:'\u2068'+v+'\u2069';
+  });
+}
+// The same, for the few functions whose own variable t shadows it.
+const tr=t;
+
 // Apply theme color
 document.documentElement.style.setProperty('--cp', THEME);
 // A light theme cannot carry white text, nor serve as text on white, at
@@ -381,10 +549,18 @@ document.body.classList.add('mode-'+MODE);
   var el=document.getElementById('sf-hdr');
   if(!el)return;
   var html='';
-  if(b64)html+='<img class="sf-hdr-logo" src="data:'+mtype+';base64,'+b64+'" alt="Logo">';
+  if(b64)html+='<img class="sf-hdr-logo" src="data:'+mtype+';base64,'+b64+'" alt="'+esc(t('logo_alt'))+'">';
   if(inst)html+='<span class="sf-hdr-inst">'+inst.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</span>';
   el.innerHTML=html;
   el.style.display='flex';
+})();
+// The footer is written in English in the page itself, and reworded here for
+// any other language. The link keeps its Latin name.
+(function(){
+  if(UI_LANG==='en'||!document.querySelector)return;
+  var f=document.querySelector('.sf-footer'),a=f&&f.querySelector?f.querySelector('a'):null;
+  if(!a||!a.outerHTML)return;
+  f.innerHTML=t('built_with',{link:a.outerHTML});
 })();
 
 // ── Lookups ────────────────────────────────────────────────────────────────
@@ -500,10 +676,10 @@ function h(tag,attrs,inner){return'<'+tag+' '+(attrs||'')+'>'+inner+'</'+tag+'>'
 function wrapItem(item,inner){
   return'<div class="item'+(isVisible(item.id)?'':' hidden')+'" id="item_'+esc(item.id)+'" data-id="'+esc(item.id)+'">'
     +'<div class="item-q" id="q_'+esc(item.id)+'">'+esc(item.label)
-    +(item.required?'<span class="req-mk" aria-hidden="true">*</span><span class="sr">(required)</span>':'')+'</div>'
+    +(item.required?'<span class="req-mk" aria-hidden="true">*</span><span class="sr">'+t('required_sr')+'</span>':'')+'</div>'
     +(item.help?'<div class="item-help" id="help_'+esc(item.id)+'">'+esc(item.help)+'</div>':'')
     +inner
-    +'<div class="item-err" id="err_'+esc(item.id)+'" role="alert">This question is required.</div>'
+    +'<div class="item-err" id="err_'+esc(item.id)+'" role="alert">'+t('required')+'</div>'
     +'</div>';
 }
 // Accessible-name attributes for inputs that sit outside a label element:
@@ -537,7 +713,7 @@ function renderItem(item){
   if(t==='ranking')       return wrapItem(item,renderRanking(item,cs));
   if(t==='pairwise_comparison') return wrapItem(item,renderPairwise(item));
   if(t==='criteria_weight')    return wrapItem(item,renderCriteriaWeight(item));
-  return wrapItem(item,'<p style="color:var(--t3);font-size:12px">This question cannot be shown here (its type, '+esc(t)+', is not supported).</p>');
+  return wrapItem(item,'<p style="color:var(--t3);font-size:12px">'+tr('unsupported',{type:esc(t)})+'</p>');
 }
 
 function renderSection(item){
@@ -620,7 +796,7 @@ function renderMatrix(item,cs){
 var SAATY_STEPS=[9,8,7,6,5,4,3,2,1,-2,-3,-4,-5,-6,-7,-8,-9];
 // DEMATEL unipolar strip: 0 (no influence) to 4 (very high influence).
 var INFLUENCE_STEPS=[0,1,2,3,4];
-var INFLUENCE_LABELS=['None','Low','Medium','High','Very high'];
+var INFLUENCE_LABELS=[t('inf_0'),t('inf_1'),t('inf_2'),t('inf_3'),t('inf_4')];
 // Each comparison renders a radio strip and a select of the same anchors, and
 // the CSS shows one or the other by viewport width. Writing the response alone
 // left the hidden control on its render-time state, so crossing the breakpoint
@@ -637,14 +813,14 @@ function setPairwise(rowKey,value){
 }
 function renderPairwiseRow(rowKey,leftLbl,rightLbl,steps,saved,influence){
   var names=steps.map(function(v,i){
-    return influence?(INFLUENCE_LABELS[i]||String(v)):(v===1?'Equal':(v>0?(v+' ('+leftLbl+')'):((-v)+' ('+rightLbl+')')));
+    return influence?(INFLUENCE_LABELS[i]||String(v)):(v===1?t('pw_equal'):(v>0?t('pw_side',{n:v,side:leftLbl}):t('pw_side',{n:-v,side:rightLbl})));
   });
   var opts=steps.map(function(v,i){
     var checked=String(saved)===String(v);
     var isEqual=!influence&&v===1;
     return'<label class="pw-opt'+(isEqual?' pw-equal':'')+'"><input type="radio" name="'+esc(rowKey)+'" value="'+v+'"'
       +(checked?' checked':'')
-      +' aria-label="'+esc(leftLbl)+' vs '+esc(rightLbl)+': '+esc(names[i])+'"'
+      +' aria-label="'+t('pw_vs',{a:esc(leftLbl),b:esc(rightLbl)})+': '+esc(names[i])+'"'
       +' onchange="setPairwise(\''+esc(rowKey)+'\','+v+')">'
       +(influence?'<span class="pw-lbl">'+esc(INFLUENCE_LABELS[i])+'</span>':'<span class="pw-num">'+esc(Math.abs(v))+'</span>')
       +'</label>';
@@ -655,15 +831,15 @@ function renderPairwiseRow(rowKey,leftLbl,rightLbl,steps,saved,influence){
   // treat as unacceptable for a matrix-shaped control. The select is the
   // only input actually submitted below that width; the CSS hides one or
   // the other, it never shows both.
-  var selectOpts='<option value=""'+(saved==null||saved===''?' selected':'')+' disabled>Choose an answer&hellip;</option>'
+  var selectOpts='<option value=""'+(saved==null||saved===''?' selected':'')+' disabled>'+t('pw_choose')+'</option>'
     +steps.map(function(v,i){
       return'<option value="'+v+'"'+(String(saved)===String(v)?' selected':'')+'>'+esc(names[i])+'</option>';
     }).join('');
   var select='<select class="pw-select" data-key="'+esc(rowKey)+'"'
-    +' aria-label="'+esc(leftLbl)+' vs '+esc(rightLbl)+'"'
+    +' aria-label="'+t('pw_vs',{a:esc(leftLbl),b:esc(rightLbl)})+'"'
     +' onchange="setPairwise(\''+esc(rowKey)+'\',this.value)">'+selectOpts+'</select>';
   return'<div class="pw-row"><div class="pw-heads"><span>'+esc(leftLbl)+'</span><span>'+esc(rightLbl)+'</span></div>'
-    +'<div class="'+(influence?'pw-influence':'pw-strip')+'" role="radiogroup" aria-label="'+esc(leftLbl)+' vs '+esc(rightLbl)+'">'
+    +'<div class="'+(influence?'pw-influence':'pw-strip')+'" role="radiogroup" aria-label="'+t('pw_vs',{a:esc(leftLbl),b:esc(rightLbl)})+'">'
     +opts+'</div>'+select+'</div>';
 }
 // Groups rows under a header per anchor criterion whenever there is more
@@ -685,7 +861,7 @@ function renderPairwise(item){
         if(i===j)continue;
         var a=items[i],b=items[j];
         var rowKey=item.id+'__'+a+'__to__'+b;
-        rows.push(renderPairwiseRow(rowKey,'Does '+a+' influence '+b+'?','',INFLUENCE_STEPS,responses[rowKey],true));
+        rows.push(renderPairwiseRow(rowKey,t('pw_influence',{a:a,b:b}),'',INFLUENCE_STEPS,responses[rowKey],true));
       }
       groups.push({anchor:items[i],rows:rows});
     }
@@ -703,8 +879,8 @@ function renderPairwise(item){
   if(groups.length<=1)return'<div class="pw-wrap">'+groups.map(function(g){return g.rows.join('');}).join('')+'</div>';
   var out=groups.map(function(g,gi){
     return'<div class="pw-group">'
-      +'<div class="pw-group-hdr"><span class="pw-group-title">Comparing: '+esc(g.anchor)+'</span>'
-      +'<span class="pw-group-tag">Group '+(gi+1)+' of '+groups.length+'</span></div>'
+      +'<div class="pw-group-hdr"><span class="pw-group-title">'+t('pw_comparing',{label:esc(g.anchor)})+'</span>'
+      +'<span class="pw-group-tag">'+t('pw_group',{n:gi+1,total:groups.length})+'</span></div>'
       +g.rows.join('')
       +'</div>';
   }).join('');
@@ -717,7 +893,7 @@ function renderCriteriaWeight(item){
     var saved=responses[rowKey]!=null?responses[rowKey]:'';
     return'<div class="cw-row"><span class="cw-lbl">'+esc(crit)+'</span>'
       +'<input type="number" inputmode="numeric" class="inp-std cw-input" min="0" max="100" value="'+esc(saved)+'"'
-      +' aria-label="Points for '+esc(crit)+'"'
+      +' aria-label="'+t('cw_points',{label:esc(crit)})+'"'
       +' oninput="setResp(\''+esc(rowKey)+'\',this.value);updateCwTotal(\''+esc(item.id)+'\')"></div>';
   }).join('');
   return'<div class="cw-wrap" id="cw_'+esc(item.id)+'">'+rows
@@ -741,7 +917,7 @@ function cwTotal(item){
   return{total:total,invalid:invalid,anyEntered:anyEntered};
 }
 function cwTotalText(t){
-  return t.invalid?'Use whole numbers from 0 to 100':'Total: '+t.total+' / 100';
+  return t.invalid?tr('cw_whole'):tr('cw_total',{total:t.total});
 }
 function updateCwTotal(itemId){
   var el=document.getElementById('cwtotal_'+itemId);
@@ -760,11 +936,11 @@ function numericProblem(item){
   if(s==='')return'';
   var n=Number(s);
   var hasMin=item.slider_min!=null,hasMax=item.slider_max!=null;
-  if(!isFinite(n))return'Please enter a number.';
+  if(!isFinite(n))return t('num_nan');
   if((hasMin&&n<+item.slider_min)||(hasMax&&n>+item.slider_max)){
-    return hasMin&&hasMax?'Please enter a number from '+(+item.slider_min)+' to '+(+item.slider_max)+'.'
-      :hasMin?'Please enter a number of '+(+item.slider_min)+' or more.'
-      :'Please enter a number of '+(+item.slider_max)+' or less.';
+    return hasMin&&hasMax?t('num_range',{min:+item.slider_min,max:+item.slider_max})
+      :hasMin?t('num_min',{min:+item.slider_min})
+      :t('num_max',{max:+item.slider_max});
   }
   return'';
 }
@@ -774,7 +950,7 @@ function checkNumeric(id){
   if(!item||!err)return;
   var msg=numericProblem(item);
   if(msg){err.textContent=msg;err.classList.add('show');}
-  else if(err.classList.contains('show')&&/number/.test(err.textContent)){err.textContent='';err.classList.remove('show');}
+  else if(err.classList.contains('show')&&err.textContent!==t('required')){err.textContent='';err.classList.remove('show');}
 }
 function renderNumeric(item){
   var saved=responses[item.id]||'';
@@ -831,7 +1007,7 @@ function renderRating(item){
     stars+='<button type="button" class="star-btn'+(i<=saved?' active':'')+'" data-id="'+esc(item.id)+'" data-v="'+i+'"'
       +' role="radio" aria-checked="'+(i===saved?'true':'false')+'"'
       +' onclick="setRating(\''+esc(item.id)+'\','+i+','+mx+')"'
-      +' aria-label="'+i+' of '+mx+'">'+icon+'</button>';
+      +' aria-label="'+t('rating',{n:i,max:mx})+'">'+icon+'</button>';
   }
   return'<div class="star-row" id="stars_'+esc(item.id)+'" role="radiogroup"'
     +' aria-labelledby="q_'+esc(item.id)+'"'
@@ -844,9 +1020,9 @@ function renderRanking(item,cs){
   var order=rankOrders[item.id];
   var confirmed=!!responses[item.id];
   var status=confirmed
-    ?'<span class="rank-status" role="status">Your order is recorded.</span>'
-    :'<button type="button" class="btn btn-s rank-keep" onclick="rankConfirm(\''+esc(item.id)+'\')">Keep this order</button>'
-      +'<span class="rank-status" role="status">Drag the options or use the arrows, or keep the order shown.</span>';
+    ?'<span class="rank-status" role="status">'+t('rank_done')+'</span>'
+    :'<button type="button" class="btn btn-s rank-keep" onclick="rankConfirm(\''+esc(item.id)+'\')">'+t('rank_keep')+'</button>'
+      +'<span class="rank-status" role="status">'+t('rank_hint')+'</span>';
   return'<div class="rank-list" id="rank_'+esc(item.id)+'" ondragover="event.preventDefault()">'+order.map(function(opt,i){
     return'<div class="rank-item" draggable="true" data-id="'+esc(item.id)+'" data-v="'+esc(opt.v)+'"'
       +' ondragstart="rankDragStart(event)" ondragover="rankDragOver(event)" ondrop="rankDrop(event,\''+esc(item.id)+'\')" ondragleave="this.classList.remove(\'drag-over\')">'
@@ -854,9 +1030,9 @@ function renderRanking(item,cs){
       +'<span class="rank-handle" aria-hidden="true">&#8942;</span>'
       +'<span class="rank-lbl">'+esc(opt.l)+'</span>'
       +'<span class="rank-kbd">'
-      +'<button type="button" class="rank-mv" aria-label="Move '+esc(opt.l)+' up"'
+      +'<button type="button" class="rank-mv" aria-label="'+t('rank_up',{label:esc(opt.l)})+'"'
       +' onclick="rankMove(\''+esc(item.id)+'\',\''+esc(opt.v)+'\',-1)">&#9650;</button>'
-      +'<button type="button" class="rank-mv" aria-label="Move '+esc(opt.l)+' down"'
+      +'<button type="button" class="rank-mv" aria-label="'+t('rank_down',{label:esc(opt.l)})+'"'
       +' onclick="rankMove(\''+esc(item.id)+'\',\''+esc(opt.v)+'\',1)">&#9660;</button>'
       +'</span>'
       +'</div>';
@@ -881,8 +1057,8 @@ function otherOption(item,cs,multi){
   return '<label class="choice-opt choice-other"><input type="'+(multi?'checkbox':'radio')+'" name="'+id+'" value="other"'
     +(on?' checked':'')+(item.required?' aria-required="true"':'')
     +' onchange="'+(multi?'toggleMulti(\''+id+'\',this)':'setResp(\''+id+'\',this.value)')+'">'
-    +'<span class="opt-txt">Other, please specify</span></label>'
-    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="Other, please specify" dir="auto" maxlength="'+TEXT_MAX+'"'
+    +'<span class="opt-txt">'+t('other')+'</span></label>'
+    +'<input type="text" class="other-txt" id="other_'+id+'" aria-label="'+t('other')+'" dir="auto" maxlength="'+TEXT_MAX+'"'
     +' value="'+esc(responses[item.id+'__other_text']||'')+'" oninput="setOther(\''+id+'\',this.value,'+(multi?'true':'false')+')">';
 }
 function setOther(id,val,multi){
@@ -1005,7 +1181,7 @@ function validatePage(items){
     if(!isVisible(item.id)||!otherChosen(item))return;
     if(String(responses[item.id+'__other_text']||'').trim())return;
     var err=document.getElementById('err_'+item.id);
-    if(err){err.textContent='Please say what "Other" is.';err.classList.add('show');}
+    if(err){err.textContent=t('other_err');err.classList.add('show');}
     if(ok)focusProblem(item.id);
     ok=false;
   });
@@ -1016,8 +1192,8 @@ function validatePage(items){
     var v=responses[item.id];
     if(!v)return;
     var msg='';
-    if(item.date_min&&v<item.date_min)msg='Please pick a date on or after '+item.date_min+'.';
-    if(item.date_max&&v>item.date_max)msg='Please pick a date on or before '+item.date_max+'.';
+    if(item.date_min&&v<item.date_min)msg=t('date_after',{date:item.date_min});
+    if(item.date_max&&v>item.date_max)msg=t('date_before',{date:item.date_max});
     if(msg){
       var err=document.getElementById('err_'+item.id);
       if(err){err.textContent=msg;err.classList.add('show');}
@@ -1050,8 +1226,8 @@ function validatePage(items){
     if(t.invalid||((item.required||t.anyEntered)&&t.total!==100)){
       var err=document.getElementById('err_'+item.id);
       var cwMsg=t.invalid
-        ?'Enter a whole number from 0 to 100 for each option.'
-        :'The points must add up to exactly 100 (currently '+t.total+').';
+        ?tr('cw_each')
+        :tr('cw_sum',{total:t.total});
       if(err){err.textContent=cwMsg;err.classList.add('show');}
       if(ok){
         focusProblem(item.id);
@@ -1066,8 +1242,8 @@ function validatePage(items){
     if(missing){
       var err=document.getElementById('err_'+item.id);
       var reqMsg=t==='ranking'
-        ?'Please order the options, or choose Keep this order.'
-        :'This question is required.';
+        ?tr('rank_req')
+        :tr('required');
       if(err){err.textContent=reqMsg;err.classList.add('show');}
       if(ok){
         focusProblem(item.id);
@@ -1086,7 +1262,7 @@ function startSurvey(){
     var chk=document.getElementById('consent-chk');
     if(!chk||!chk.checked){
       var err=document.getElementById('consent-err');
-      if(err){err.textContent='Please confirm your consent before continuing.';err.classList.add('show');}
+      if(err){err.textContent=t('consent_err');err.classList.add('show');}
       return;
     }
   }
@@ -1266,7 +1442,7 @@ function outboxRetry(){
   var st=outboxStore();if(!st)return;
   var row=null;try{row=JSON.parse(st.getItem(outboxKey())||'null');}catch(e){row=null;}
   if(!row||typeof row!=='object')return;
-  var done=function(){outboxClear();outboxNote('Your earlier answers, which could not be sent before, have now been sent.');};
+  var done=function(){outboxClear();outboxNote(t('outbox'));};
   if(hostSender()){
     var p;try{p=Promise.resolve(window.sframeSendResponse(row));}catch(e){p=Promise.reject(e);}
     p.then(done,function(){});
@@ -1352,7 +1528,7 @@ function resumeDraft(){
     if(!chk||!chk.checked){
       screen='welcome';
       var err=document.getElementById('consent-err');
-      if(err){err.textContent='Please confirm your consent before continuing.';err.classList.add('show');}
+      if(err){err.textContent=t('consent_err');err.classList.add('show');}
       return false;
     }
   }
@@ -1417,7 +1593,7 @@ function updateProgress(){
   var p,label;
   if(maxPage>1){
     p=Math.round((currentPage/maxPage)*100);
-    label='Page '+currentPage+' of '+maxPage;
+    label=t('page_of',{n:currentPage,total:maxPage});
   }else{
     var total=0,done=0;
     SF.items.forEach(function(item){
@@ -1428,7 +1604,7 @@ function updateProgress(){
     });
     if(total===0){wrap.hidden=true;return;}
     p=Math.round((done/total)*100);
-    label=done+' of '+total+' answered';
+    label=t('answered',{done:done,total:total});
   }
   wrap.hidden=false;
   if(bar)bar.style.width=p+'%';
@@ -1447,40 +1623,40 @@ function renderWelcome(){
   // A draft offers to carry on. resumeDraft() asks for consent again when the
   // draft does not record it.
   var resume=draft
-    ?'<div class="ty-note" role="status">You have answers saved from an earlier visit.</div>'
-     +'<button type="button" class="btn btn-p btn-lg" onclick="resumeDraft()" style="margin-bottom:10px">Resume where you left off</button> '
+    ?'<div class="ty-note" role="status">'+t('draft_saved')+'</div>'
+     +'<button type="button" class="btn btn-p btn-lg" onclick="resumeDraft()" style="margin-bottom:10px">'+t('resume')+'</button> '
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
     +'<h1 class="wl-title">'+esc(WL.title||SF.meta.title)+'</h1>'
     +(WL.intro_text?'<div class="wl-intro">'+esc(WL.intro_text)+'</div>':'')
     +(WL.consent_text?'<div class="consent-box">'+esc(WL.consent_text)+'</div>':'')
-    +(WL.consent_required?'<label class="consent-chk"><input type="checkbox" id="consent-chk" style="accent-color:var(--cp)"><span>I have read and consent to participate.</span></label>':'')
+    +(WL.consent_required?'<label class="consent-chk"><input type="checkbox" id="consent-chk" style="accent-color:var(--cp)"><span>'+t('consent_chk')+'</span></label>':'')
     +'<div class="item-err" id="consent-err" style="margin-bottom:12px"></div>'
     +resume
-    +'<button type="button" class="btn '+(draft?'btn-s':'btn-p')+' btn-lg" onclick="startSurvey()">'+esc(WL.start_label||'Start Survey')+'</button>'
+    +'<button type="button" class="btn '+(draft?'btn-s':'btn-p')+' btn-lg" onclick="startSurvey()">'+esc(WL.start_label||t('start'))+'</button>'
     +'</div></div>';
 }
 function renderSurvey(){
   var el=document.getElementById('app');
   var items=pages[currentPage-1]||[];
   var nav='<div class="nav-row">'
-    +(currentPage>1?'<button type="button" class="btn btn-s" onclick="prevPage()">&#8592; Back</button>':'')
+    +(currentPage>1?'<button type="button" class="btn btn-s" onclick="prevPage()">'+(UI_RTL?'&#8594;':'&#8592;')+' '+t('back')+'</button>':'')
     +'<div class="sp"></div>'
     +(currentPage<maxPage
-      ?'<button type="button" class="btn btn-p" onclick="nextPage()">Next &#8594;</button>'
-      :'<button type="button" class="btn btn-p" onclick="nextPage()">'+esc(R.submit_label||'Submit')+'</button>')
+      ?'<button type="button" class="btn btn-p" onclick="nextPage()">'+t('next')+' '+(UI_RTL?'&#8592;':'&#8594;')+'</button>'
+      :'<button type="button" class="btn btn-p" onclick="nextPage()">'+esc(R.submit_label||t('submit'))+'</button>')
     +'</div>';
   // The sticky bar already reports page position in standard mode, so the
   // in-card eyebrow appears only in conversational mode.
   var paginationInfo=MODE==='conversational'
-    ?'<div class="q-eyebrow">Question '+currentPage+' of '+maxPage+'</div>'
+    ?'<div class="q-eyebrow">'+t('question_of',{n:currentPage,total:maxPage})+'</div>'
     :'';
   el.innerHTML='<div class="card"><div class="card-body">'
     +'<h2 id="page-heading" class="sr-only">'+esc(SF.meta.title)
-    +(maxPage>1?' (page '+currentPage+' of '+maxPage+')':'')+'</h2>'
+    +(maxPage>1?t('page_sr',{n:currentPage,total:maxPage}):'')+'</h2>'
     +(currentPage===1?'<h1 class="wl-title" style="margin-bottom:6px">'+esc(SF.meta.title)+'</h1>'+(SF.meta.description?'<div style="color:var(--t2);font-size:14px;line-height:1.55;margin-bottom:22px">'+esc(SF.meta.description)+'</div>':''):'')
     +paginationInfo
-    +'<div id="survey-err" class="err-banner">Please answer all required questions before continuing.</div>'
+    +'<div id="survey-err" class="err-banner">'+t('banner')+'</div>'
     +items.map(renderItem).join('')
     +nav
     +'</div></div>';
@@ -1492,8 +1668,8 @@ function renderThankyou(){
   // about storage. It used to show the thank-you message, "recorded", here.
   if(deliveryState==='sending'){
     el.innerHTML='<div class="card"><div class="card-body" role="status" aria-live="polite">'
-      +'<div class="ty-title">Sending your answers</div>'
-      +'<div class="ty-msg">Keep this page open until it confirms they have gone.</div>'
+      +'<div class="ty-title">'+t('sending')+'</div>'
+      +'<div class="ty-msg">'+t('sending_msg')+'</div>'
       +'</div></div>';
     return;
   }
@@ -1511,13 +1687,13 @@ function renderThankyou(){
   // prove exists, so it is offered whatever the designer chose.
   var showDl=(TY.show_download||!hasCollector()||failed||unconfirmed)&&window._lastCsv;
   var offlineNote=(!PREVIEW&&!hasCollector()&&window._lastCsv)
-    ?'<div class="ty-note">This survey cannot send answers online. Download your copy below and give the file to the researcher.</div>':'';
+    ?'<div class="ty-note">'+t('offline')+'</div>':'';
   var failNote=failed
-    ?'<div class="ty-note" role="alert">Your answers are still held in this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.</div>':'';
+    ?'<div class="ty-note" role="alert">'+t('fail_note')+'</div>':'';
   var dlBtn=showDl
-    ?'<button type="button" class="btn btn-p" onclick="downloadCsv(window._lastCsv.csv,window._lastCsv.name)">Download my response (CSV)</button>':'';
+    ?'<button type="button" class="btn btn-p" onclick="downloadCsv(window._lastCsv.csv,window._lastCsv.name)">'+t('download')+'</button>':'';
   var retryBtn=failed
-    ?'<button type="button" class="btn btn-p" onclick="retrySubmission()">Try sending again</button>':'';
+    ?'<button type="button" class="btn btn-p" onclick="retrySubmission()">'+t('retry')+'</button>':'';
   // Starting over reloads, which discards the page's copy of the response. On a
   // failed or unconfirmed send that copy is the only proof the answers exist, so
   // the button is withheld, as it already was on failure. A researcher fielding
@@ -1525,10 +1701,10 @@ function renderThankyou(){
   // act on their own device rather than a button beside "Download my response".
   // thankyou$show_restart = false hides it, for a host that serves one
   // response per link.
-  var again=(failed||unconfirmed||TY.show_restart===false)?'':'<button type="button" class="btn btn-s" onclick="restartSurvey()">Submit another response</button>';
+  var again=(failed||unconfirmed||TY.show_restart===false)?'':'<button type="button" class="btn btn-s" onclick="restartSurvey()">'+t('again')+'</button>';
   var cont=(TY_REDIRECT&&!failed)
-    ?'<a class="btn btn-s" style="text-decoration:none" href="'+esc(TY_REDIRECT)+'">Continue</a>':'';
-  var title=failed?'Almost done':'Thank You';
+    ?'<a class="btn btn-s" style="text-decoration:none" href="'+esc(TY_REDIRECT)+'">'+t('continue_btn')+'</a>':'';
+  var title=failed?t('almost'):t('thanks');
   var icon=failed?'&#33;':'&#10004;';
   // Two voices, kept apart. The status line is the package's own and says
   // what happened to the answers, one line per delivery state, because only
@@ -1536,18 +1712,17 @@ function renderThankyou(){
   // how delivery will go, so it never states delivery, and it is shown under
   // the status in every state except a failed send. That keeps a debrief or
   // contact details in front of a respondent whose send can never be confirmed.
-  var status=PREVIEW?'Preview only. Nothing was sent, and no response was recorded.'
-    :failed?'Your answers could not be sent.'
-    :unconfirmed?'Your answers were sent, but this page cannot tell whether the researcher received them.'
-    :!hasCollector()?'Your response has not been sent.'
+  var status=PREVIEW?t('st_preview')
+    :failed?t('st_failed')
+    :unconfirmed?t('st_unconfirmed')
+    :!hasCollector()?t('st_local')
     // Stored, with its id, only when the host's sender read its collector's
     // answer and it said so.
-    :'Your answers were received and saved'
-      +(window._lastRow&&window._lastRow.respondent_id?', with the reference '+window._lastRow.respondent_id:'')+'.';
-  var msg=failed?'':(TY.message||'Thank you for participating.');
+    :(window._lastRow&&window._lastRow.respondent_id
+      ?t('st_saved_ref',{ref:window._lastRow.respondent_id}):t('st_saved'));
+  var msg=failed?'':(TY.message||t('ty_msg'));
   var unconfirmedNote=unconfirmed
-    ?'<div class="ty-note">Download the file below to keep a copy you can '
-     +'send on if you are asked for one.</div>':'';
+    ?'<div class="ty-note">'+t('unconf_note')+'</div>':'';
   el.innerHTML='<div class="card"><div class="card-body">'
     +'<div class="ty-ic">'+icon+'</div>'
     +'<div class="ty-title">'+title+'</div>'
@@ -1573,8 +1748,7 @@ function renderThankyou(){
 function restartSurvey(){
   var atRisk=window._lastCsv&&(deliveryState==='failed'||
     (deliveryState==='sent'&&hasCollector())||!hasCollector());
-  if(atRisk&&!confirm('Starting a new response clears this one from the page. '
-    +'If you have not used Download my response, that copy is lost. Continue?')){
+  if(atRisk&&!confirm(t('restart'))){
     return;
   }
   window.location.reload();

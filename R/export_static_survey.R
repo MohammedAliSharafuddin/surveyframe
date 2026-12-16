@@ -73,7 +73,8 @@ sframe_survey_lang_dir <- function(languages) {
 #' recorded, sent but unconfirmed, not sent or failed. Write
 #' `render$thankyou$message` as thanks, a debrief or contact details, and do
 #' not state delivery in it. It appears below the status line in every case
-#' except a failed send, and defaults to "Thank you for participating."
+#' except a failed send, and defaults to "Thank you for participating." in the
+#' page's language.
 #'
 #' Two settings in the instrument's `render` block suit a host too.
 #' `render$thankyou$show_restart = FALSE` hides "Submit another response".
@@ -85,6 +86,15 @@ sframe_survey_lang_dir <- function(languages) {
 #' The exported file works offline. It can be hosted on GitHub Pages,
 #' Netlify, any static file server or e-mailed as an attachment for
 #' opening directly from disk.
+#'
+#' # The page's language
+#'
+#' The page's own wording, such as the consent box, the progress line, the
+#' buttons, the error messages and the thank-you screen, follows the first
+#' code in `meta$languages`. Arabic (`"ar"`) has its own wording and reads
+#' right to left. Any other language reads English. Wording set in the
+#' instrument, such as `render$submit_label`, `render$welcome$start_label`,
+#' the consent text or the thank-you message, is shown as written.
 #'
 #' @param instrument An `sframe` object.
 #' @param output_path Character. File path for the output HTML. When `NULL`,
@@ -261,7 +271,10 @@ export_survey <- function(
 
   # Write output
   dir.create(dirname(output_path), showWarnings = FALSE, recursive = TRUE)
-  writeLines(html, output_path, useBytes = FALSE)
+  # The page is UTF-8 (its own wording carries an Arabic set), so it is
+  # written as UTF-8 bytes whatever the session's locale. Writing through the
+  # native encoding turned Arabic into <U+0642> codes in a non-UTF-8 locale.
+  writeLines(enc2utf8(html), output_path, useBytes = TRUE)
 
   size_kb <- round(file.size(output_path) / 1024, 1)
   rlang::inform(
