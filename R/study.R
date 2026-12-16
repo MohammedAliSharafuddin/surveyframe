@@ -318,7 +318,10 @@ sframe_study_problems <- function(instrument) {
     for (id in setdiff(ids, named)) {
       notes <- c(notes, sprintf("Objective '%s' is served by no research question.", id))
     }
-    for (b in block_ids[!nzchar(named)]) {
+    # A measurement check (reliability, item diagnostics, data quality)
+    # serves no objective by design, so it gets no note.
+    is_check <- vapply(plan, sframe_plan_is_check, logical(1))
+    for (b in block_ids[!nzchar(named) & !is_check]) {
       notes <- c(notes, sprintf("Research question '%s' names no objective.", b))
     }
   }
