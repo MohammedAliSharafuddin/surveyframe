@@ -3224,7 +3224,7 @@ ui <- fluidPage(
           tags$div(class = "card",
             tags$div(class = "card-title", "Interpretations"),
             tags$p(class = "hint",
-              "Read each result and write what it means; the right-hand column shows how the report reads it. Open Table and chart for the numbers behind it. The report prints your interpretation after the result. It goes into the report only, never into the questionnaire file."),
+              "Read each result and write what it means. The box beside or below it shows how the report reads it. Open Table and chart for the numbers behind it. The report prints your interpretation after the result. It goes into the report only, never into the questionnaire file."),
             tags$p(class = "hint sf-interp-saved",
               "Saved as you type, on this computer, and filled in again when this questionnaire opens. ",
               actionLink("interp_clear", "Clear saved interpretations")),
