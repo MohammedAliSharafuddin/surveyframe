@@ -103,7 +103,7 @@ sframe_sampling_methods <- function(type = c("all", "probability", "non_probabil
 #' [validate_sframe()] refuses a malformed study, an objective id used twice
 #' and a research question naming an objective that does not exist. It notes, without
 #' failing, an objective no research question serves, a research question
-#' that names no objective, and a problem statement over 150 words.
+#' that names no objective and a problem statement over 150 words.
 #'
 #' @param x An `sframe` object.
 #' @param ... Ignored.
@@ -353,7 +353,7 @@ sframe_exclusions_unplanned_note <- paste0(
 #'
 #' The notes [validate_sframe()] makes without failing the instrument: an
 #' objective no research question serves, a research question that names no
-#' objective, a problem statement over 150 words, and exclusion rules written
+#' objective, a problem statement over 150 words and exclusion rules written
 #' in the preregistration with no data quality question in the plan to apply
 #' them.
 #'

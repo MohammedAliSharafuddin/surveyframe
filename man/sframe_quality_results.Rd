@@ -109,6 +109,16 @@ respondent IDs where supplied.
 Timing analysis is available when the data contain a submission timestamp
 column and either an explicit \code{started_at} column or one of the recognised
 defaults: \code{started_at}, \code{start_time}, \code{started} or \code{.started_at}.
+
+This function uses its own arguments and ignores the instrument's analysis
+plan. SurveyStudio's Quality screen runs \code{\link[=sframe_plan_quality]{sframe_plan_quality()}}, which
+passes the settings of the plan's data quality question to this function:
+its speed cut-off, missing threshold, duplicate window and the flags that
+exclude. Call \code{\link[=sframe_plan_quality]{sframe_plan_quality()}} to get the numbers SurveyStudio shows.
+Called with its defaults, this function flags no one as too fast and
+excludes no one, so on a plan that sets a speed cut-off and exclusions it
+flags fewer respondents and excludes none. The printed report says so when
+the plan declares settings this call did not apply.
 }
 \examples{
 instr <- read_sframe(

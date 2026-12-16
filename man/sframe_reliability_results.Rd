@@ -44,7 +44,8 @@ the instrument, along with the number of items and sample size.
 \details{
 Alpha needs no optional package: with psych installed it comes from
 \code{psych::alpha()}, and without it from the same formulas in base R. Omega
-needs psych and is left out with a note when psych is absent.
+needs psych and GPArotation, and is left out with a note that names the
+missing package when either is absent.
 }
 \examples{
 \donttest{

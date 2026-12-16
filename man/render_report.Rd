@@ -54,8 +54,10 @@ in every format, and the built-in engine writes a plain HTML version.}
 \item{output_file}{Character or NULL. The output file path. When NULL, a
 temporary file is written and its path returned.}
 
-\item{output_path}{Character or NULL. Alias for \code{output_file}. If both are
-supplied, \code{output_file} takes precedence.}
+\item{output_path}{Character or NULL. Alias for \code{output_file}. When
+\code{output_file} is a bare file name and \code{output_path} a folder, the report
+is written as that file in that folder. Otherwise, if both are supplied,
+\code{output_file} takes precedence.}
 
 \item{format}{Character. Output format: \code{"html"} (default), \code{"pdf"},
 \code{"docx"} (Word), \code{"odt"} (OpenDocument) or \code{"qmd"} (the Quarto source). Word and OpenDocument go

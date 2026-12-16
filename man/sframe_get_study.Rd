@@ -34,7 +34,7 @@ them the aims can bias their answers.
 \code{\link[=validate_sframe]{validate_sframe()}} refuses a malformed study, an objective id used twice
 and a research question naming an objective that does not exist. It notes, without
 failing, an objective no research question serves, a research question
-that names no objective, and a problem statement over 150 words.
+that names no objective and a problem statement over 150 words.
 }
 \examples{
 ins <- sframe_instrument("Study", components = list(sframe_item("q1", "Q?", "text")),
