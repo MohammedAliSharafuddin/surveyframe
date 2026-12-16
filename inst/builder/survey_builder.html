@@ -638,8 +638,11 @@ input,textarea,select{font-family:inherit;font-size:13px}
 .sp{flex:1}
 
 /* -- Settings tabs -------------------------------------------------------- */
+/* flex-shrink:0 keeps the row its height in the dialog's column. On a phone
+   the row scrolls, and a scroll box in a flex column may shrink to nothing,
+   so the tabs shrank to a bar about 6 px high. Found 2026-12-16. */
 .stabs{display:flex;gap:2px;background:var(--cg);border-radius:10px;
-  padding:3px;margin-bottom:12px;flex-wrap:wrap}
+  padding:3px;margin-bottom:12px;flex-wrap:wrap;flex-shrink:0}
 .stab{border:0;background:none;font-family:inherit;cursor:pointer;color:inherit;padding:5px 10px;border-radius:var(--r);font-size:11px;font-weight:500;
   color:var(--t2);cursor:pointer;transition:all var(--d1);white-space:nowrap}
 .stab.active{background:var(--cf);color:var(--cp);font-weight:600;
@@ -890,8 +893,9 @@ body[data-mode="analyse"] .sidebar{display:none}
      objective's id sits above its text and the footer buttons wrap. */
   html:not([data-size]) .mov{padding:0}
   html:not([data-size]) .modal,html:not([data-size]) .modal.wide{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
-  html:not([data-size]) .stabs{flex-wrap:nowrap;overflow-x:auto}
-  html:not([data-size]) .stab{white-space:nowrap;flex:none}
+  html:not([data-size]) .stabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html:not([data-size]) .stabs::-webkit-scrollbar{display:none}
+  html:not([data-size]) .stab{white-space:nowrap;flex:none;min-height:40px;padding:8px 12px;font-size:12px}
   html:not([data-size]) .mbody{overflow-x:hidden}
   html:not([data-size]) .obj-row{grid-template-columns:minmax(0,1fr) auto}
   html:not([data-size]) .obj-row>input:first-child{grid-column:1/-1}
@@ -925,8 +929,9 @@ body[data-mode="analyse"] .sidebar{display:none}
   html[data-size="phone"] .cv-pv-w[aria-label="Preview width"]{display:none}
   html[data-size="phone"] .mov{padding:0}
   html[data-size="phone"] .modal,html[data-size="phone"] .modal.wide{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
-  html[data-size="phone"] .stabs{flex-wrap:nowrap;overflow-x:auto}
-  html[data-size="phone"] .stab{white-space:nowrap;flex:none}
+  html[data-size="phone"] .stabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html[data-size="phone"] .stabs::-webkit-scrollbar{display:none}
+  html[data-size="phone"] .stab{white-space:nowrap;flex:none;min-height:40px;padding:8px 12px;font-size:12px}
   html[data-size="phone"] .mbody{overflow-x:hidden}
   html[data-size="phone"] .obj-row{grid-template-columns:minmax(0,1fr) auto}
   html[data-size="phone"] .obj-row>input:first-child{grid-column:1/-1}
@@ -4555,6 +4560,7 @@ function openSettings(tab){
   studyFill(S._carry&&S._carry.study);
   settingsShown=settingsInputs();
   showST(tab||'meta');openModal('m-settings');
+  tabIntoView(document.getElementById('st-'+(tab||'meta')));
 }
 // What the Settings dialog showed when it opened, so Save settings writes
 // only the fields the user changed. Writing every field from its input made
@@ -4576,6 +4582,16 @@ function settingsInputs(){
 function showST(t){
   document.querySelectorAll('.stab').forEach(function(b){var on=b.id==='st-'+t;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');b.setAttribute('tabindex',on?'0':'-1');});
   document.querySelectorAll('.stp').forEach(function(p){p.classList.toggle('active',p.id==='sp-'+t);});
+  tabIntoView(document.getElementById('st-'+t));
+}
+// A row of tabs wider than its box scrolls sideways. The open tab is
+// scrolled into view, so it never sits past the edge of a phone.
+function tabIntoView(b){
+  var s=b&&b.parentNode;
+  if(!s||typeof b.getBoundingClientRect!=='function'||!(s.scrollWidth>s.clientWidth))return;
+  var br=b.getBoundingClientRect(),sr=s.getBoundingClientRect();
+  if(br.left<sr.left)s.scrollLeft-=sr.left-br.left+8;
+  else if(br.right>sr.right)s.scrollLeft+=br.right-sr.right+8;
 }
 function stabKey(e){
   var tabs=Array.prototype.slice.call(document.querySelectorAll('.stabs .stab'));
