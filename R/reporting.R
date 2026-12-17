@@ -276,6 +276,10 @@ print.sframe_codebook <- function(x, ...) {
 #' installed yet, surveyframe still writes a plain results page with the
 #' numbers, tables, charts and APA result lines, under a banner that links to
 #' the Quarto installation page; the full report needs Quarto.
+#' Quarto renders in a fresh R session, which loads the installed surveyframe.
+#' Where that session cannot load it, as after `devtools::load_all()` alone,
+#' the HTML page says so and Word, OpenDocument and PDF stop with a message
+#' that says so.
 #'
 #' @section Which Quarto:
 #' The first copy of Quarto that runs `quarto --version` is used, searched in
@@ -332,7 +336,8 @@ print.sframe_codebook <- function(x, ...) {
 #'   [sframe_report_source()]. Writing the folder needs no Quarto.
 #' @param sections `"standard"` (default) or `"full"`: which sections a
 #'   report has when their `include_*` argument is left `NULL`. Standard is
-#'   the report a student writes: the study, descriptives, reliability and
+#'   the report a student writes: the study, each amendment with its reason
+#'   and deviation from the plan, descriptives, reliability and
 #'   validity, the results and the references. Full adds the quality and
 #'   missing-data reports, the response distributions, the codebook, the
 #'   saved models, and the provenance and reproducibility appendices. An
@@ -835,6 +840,9 @@ render_report <- function(
   provenance <- sframe_report_provenance(instrument, data,
                                          sframe_sha256_file(record_paths$results))
 
+  # Why the built-in page is written, for its banner: NULL when Quarto was
+  # not found, "no_package" when Quarto's R could not load surveyframe.
+  builtin_reason <- NULL
   if (has_quarto) {
     render_dir <- tempfile("surveyframe-report-")
     dir.create(render_dir, recursive = TRUE, showWarnings = FALSE)
@@ -1028,6 +1036,35 @@ render_report <- function(
         return(invisible(res))
       }
     }
+    # Quarto runs the template in a fresh R session, which loads the
+    # installed surveyframe. With none installed (a session that has only run
+    # devtools::load_all(), say) every render fails, and the report says so
+    # in place of Quarto's raw error or a page that asks for Quarto. The plan's
+    # template does not load the package, so only a report asks R itself.
+    no_package <- any(grepl("there is no package called .surveyframe.",
+                            as.character(quarto_log))) ||
+      (!is.null(data) && isFALSE(sframe_quarto_r_loads_surveyframe()))
+    if (no_package) {
+      why <- c(i = paste("Quarto renders in a fresh R session, which loads the installed copy of",
+                         "surveyframe. A session started with devtools::load_all() alone has none."),
+               i = paste("Install the package, with devtools::install() in its source folder or",
+                         "install.packages(\"surveyframe\"), and render again."))
+      if (!identical(format, "html")) {
+        rlang::abort(
+          c(paste0("Quarto is installed, but the R session it starts could not load the ",
+                   "surveyframe package, so the ",
+                   switch(format, docx = "Word", odt = "OpenDocument", pdf = "PDF", format),
+                   " report was not written."),
+            why),
+          class = c("sframe_quarto_no_package", "sframe_quarto_failed", "sframe_error"))
+      }
+      rlang::warn(
+        c(paste0("Quarto is installed, but the R session it starts could not load the ",
+                 "surveyframe package, so this is the short built-in results page."),
+          why),
+        class = "sframe_quarto_no_package")
+      builtin_reason <- "no_package"
+    }
     # The built-in engine writes HTML only, so a failed Word, OpenDocument or
     # PDF render stops with what Quarto said.
     if (!identical(format, "html")) {
@@ -1064,7 +1101,8 @@ render_report <- function(
     references          = references,
     csl                 = csl_style$path,
     plan_results        = plan_results,
-    provenance          = provenance
+    provenance          = provenance,
+    builtin_reason      = builtin_reason
   )
   sframe_write_manifest(dest, instrument, data, record_paths$results, extra = style_obj,
                         rendering = list(engine = "html", converter = NULL))
@@ -1090,7 +1128,7 @@ sframe_scale_sources_html <- function(instrument, scale_ids) {
 # The banner at the top of a built-in report. Quarto is the
 # report engine, and the built-in engine writes a short plain results page
 # with no parity promise, so the page says so and where to get Quarto.
-sframe_builtin_banner <- function(plan = FALSE) {
+sframe_builtin_banner <- function(plan = FALSE, reason = NULL) {
   # In the browser no Quarto can run, so the banner names the way to the
   # full document that works from there.
   if (sframe_in_webr()) {
@@ -1099,6 +1137,16 @@ sframe_builtin_banner <- function(plan = FALSE) {
     return(paste0("<div class=\"sf-banner\" role=\"note\">This is ", what,
                   " surveyframe writes in the browser, where Quarto cannot run. For ", full,
                   ", render the reproducible source in RStudio or Positron.</div>"))
+  }
+  # Quarto is installed, and the R session it starts could not load
+  # surveyframe: asking for Quarto would send the reader the wrong way.
+  if (identical(reason, "no_package")) {
+    what <- if (isTRUE(plan)) "the plain version of the plan" else "the short results page"
+    full <- if (isTRUE(plan)) "the formatted PDF and Word versions" else "the full formatted report"
+    return(paste0("<div class=\"sf-banner\" role=\"note\">This is ", what,
+                  " surveyframe writes when Quarto cannot render it. Quarto is installed, ",
+                  "but the R session it starts could not load the surveyframe package. ",
+                  "Install the package and render again for ", full, ".</div>"))
   }
   if (isTRUE(plan)) {
     return(paste0("<div class=\"sf-banner\" role=\"note\">This is the plain version of the plan, ",
@@ -1126,18 +1174,14 @@ sframe_short_hash <- function(instrument) {
 }
 
 # The questionnaire's amendments in one sentence, under the short hash at the
-# top of a report, so the standard report, which leaves out Reproducibility,
-# still says the questionnaire changed after it was first saved. NULL when there are none. `listed` is TRUE when the
-# report's Reproducibility section lists them.
-sframe_report_amendment_sentence <- function(instrument, listed = FALSE) {
+# top of a report, so a reader learns at once that the questionnaire changed
+# after it was first saved. The Amendments section after the study lists
+# each one. NULL when there are none.
+sframe_report_amendment_sentence <- function(instrument) {
   n <- tryCatch(nrow(sframe_get_amendments(instrument)), error = function(e) 0L)
   if (!length(n) || is.na(n) || n < 1L) return(NULL)
   noun <- if (n == 1L) "amendment" else "amendments"
-  if (isTRUE(listed)) {
-    return(sprintf("The questionnaire has %d %s, listed under Reproducibility.", n, noun))
-  }
-  sprintf("The questionnaire has %d %s. The full report, from render_report(sections = \"full\"), lists them.",
-          n, noun)
+  sprintf("The questionnaire has %d %s, listed under Amendments.", n, noun)
 }
 
 # The sample in one sentence, as a student's report gives it: how many
@@ -1323,7 +1367,8 @@ sframe_clean_interpretations <- function(interpretations) {
     references = NULL,
     csl = NULL,
     plan_results = NULL,
-    provenance = NULL
+    provenance = NULL,
+    builtin_reason = NULL
 ) {
   meta <- instrument$meta %||% list()
   sections <- character(0)
@@ -1437,10 +1482,12 @@ sframe_clean_interpretations <- function(interpretations) {
         sprintf("<h2>Missing Data</h2><p>%s</p>", htmltools_escape(conditionMessage(mr)))
       } else {
         patterns_display <- mr$patterns[, intersect(c("description", "n", "percent"), names(mr$patterns)), drop = FALSE]
+        rs <- sframe_respondent_missing_summary(mr)
         paste(
           "<h2>Missing Data</h2>",
           .render_report_table(sframe_report_labels(mr$item_missing, instrument), "Item-wise missingness"),
-          .render_report_table(mr$respondent_missing, "Respondent-wise missingness"),
+          .render_report_table(rs$table, "Respondents by the number of items they left unanswered"),
+          sprintf("<p>%s</p>", htmltools_escape(rs$sentence)),
           .render_report_table(patterns_display, "Missing-data patterns"),
           .render_report_table(sframe_report_labels(mr$scale_missing_rules, instrument), "Scale missing rules"),
           collapse = "\n"
@@ -1542,6 +1589,10 @@ sframe_clean_interpretations <- function(interpretations) {
                           sec$analysis, fixed = TRUE)
     }
 
+    # Each amendment's reason and deviation from the plan, after the study.
+    amend_html <- sframe_amendments_main_html(instrument, sframe_md_keys(instrument, references))
+    if (nzchar(amend_html)) sec$amendments <- sprintf("<section>%s</section>", amend_html)
+
     if (isTRUE(include_models) && length(instrument$models %||% list()) > 0) {
       sec$models <- sprintf("<section>%s</section>", .render_report_model_section(instrument))
     }
@@ -1571,7 +1622,7 @@ sframe_clean_interpretations <- function(interpretations) {
     # The order: the study, the data checks and the results, then the
     # References, then the appendices. The built-in engine has no citation
     # processor, so [@key] is resolved here and the list is APA 7.
-    main_order <- c("study", "quality", "missing", "descriptives", "distributions",
+    main_order <- c("study", "amendments", "quality", "missing", "descriptives", "distributions",
                     "reliability", "analysis")
     appendix_order <- c("codebook", "models", "provenance", "repro")
     main <- paste(c(sprintf("<p class=\"sf-software\">%s</p>", htmltools_escape(sframe_software_sentence)),
@@ -1598,11 +1649,9 @@ sframe_clean_interpretations <- function(interpretations) {
     # shows with the Provenance appendix left out.
     sprintf("Questionnaire hash <code>%s</code>", sframe_short_hash(instrument))
   ), collapse = " &middot; ")
-  amend <- sframe_report_amendment_sentence(instrument, listed = isTRUE(include_reproducibility))
+  amend <- sframe_report_amendment_sentence(instrument)
   if (!is.null(amend)) {
-    call <- htmltools_escape('render_report(sections = "full")')
-    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">",
-                       sub(call, paste0("<code>", call, "</code>"), htmltools_escape(amend), fixed = TRUE))
+    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">", htmltools_escape(amend))
   }
 
   html <- sprintf(
@@ -1679,7 +1728,7 @@ sframe_clean_interpretations <- function(interpretations) {
     paste0(sframe_resolve_citations(
       sframe_sources_html(instrument, "instrument", "Draws on") |>
         sub(pattern = "^<p>", replacement = "<p class=\"meta\">"), ref_index),
-      sframe_builtin_banner(plan = is.null(data))),
+      sframe_builtin_banner(plan = is.null(data), reason = builtin_reason)),
     paste(c(demo_lead, sections), collapse = "\n")
   )
 
@@ -2309,6 +2358,7 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
        research_questions_md = vapply(instrument$analysis_plan %||% list(), function(b)
          sframe_field_md_line(b$research_question, keys), character(1)),
        amendment_notes_md = sframe_amendment_notes_md(instrument, keys),
+       amendments_main_md = sframe_amendments_main_md(instrument, keys),
        amendments = sframe_report_amendments(instrument),
        quality_note = quality_note,
        plan_md = if (is.null(data)) sframe_plan_md(sframe_plan_blocks(instrument, references = references)),

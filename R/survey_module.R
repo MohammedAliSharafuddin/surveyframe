@@ -91,6 +91,10 @@ sframe_survey_ui <- function(id, width = "100%") {
 #' Draws the survey and collects the respondent's answers. Returns a
 #' `reactive` holding `NULL` until the survey has been submitted and saved.
 #'
+#' The survey's own wording, such as its buttons, messages and thank-you
+#' screen, follows the first code in `meta$languages`, with the same wording
+#' as [export_survey()]. The module's own `lang` and `dir` are set to match.
+#'
 #' # Supported item types
 #'
 #' Every item type is supported, with the same controls [run_survey()]
@@ -198,13 +202,19 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       instr  <- instr_rx()
       prefix <- prefix_rx()
       values <- shiny::isolate(values_rx())
+      # The module's own wording, lang and dir follow the survey's first
+      # language, as on the exported page.
+      ui_lang <- sframe_ui_language(instr)
       content <- switch(state$screen,
-        welcome  = sf_mod_welcome(instr, ns, prefix),
-        survey   = sf_mod_survey(instr, state$page, values, ns, prefix),
+        welcome  = sf_mod_welcome(instr, ns, prefix, ui_lang$set),
+        survey   = sf_mod_survey(instr, state$page, values, ns, prefix,
+                                 ui_lang$set, ui_lang$dir),
         thankyou = sf_mod_thankyou(instr$render$thankyou %||% list(),
-                                   state$delivery %||% "none")
+                                   state$delivery %||% "none", ui_lang$set)
       )
-      shiny::tagList(sf_mod_css(instr), shiny::div(class = "sf-mod", content))
+      shiny::tagList(sf_mod_css(instr),
+                     shiny::div(class = "sf-mod", lang = ui_lang$lang,
+                                dir = ui_lang$dir, content))
     })
 
     shiny::observe({
@@ -226,8 +236,9 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       consent <- input[[paste0(prefix_rx(), "consent")]]
       wl <- instr_rx()$render$welcome %||% list()
       if (isTRUE(wl$consent_required) && !isTRUE(consent)) {
-        shiny::showNotification("Please confirm your consent before continuing.",
-                                type = "warning")
+        shiny::showNotification(
+          sframe_ui_text(sframe_ui_language(instr_rx())$set, "consent_err"),
+          type = "warning")
         return()
       }
       state$screen     <- "survey"
@@ -242,37 +253,34 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       bl     <- sframe_branch_lookup(instr)
       pages  <- sframe_module_build_pages(instr)
       page_items <- pages[[state$page]]
+      lang   <- sframe_ui_language(instr)$set
 
       missing <- Filter(function(i) {
         isTRUE(i$required) && sframe_item_visible(i, values, bl) &&
           sframe_missing_value(i, sframe_item_input_value(i, values))
       }, page_items)
       if (length(missing) > 0) {
-        shiny::showNotification(
-          paste("Please answer:",
-                paste(vapply(missing, function(i) i$label, character(1)),
-                      collapse = "; ")),
-          type = "warning", duration = 6
-        )
+        shiny::showNotification(sframe_required_message(missing, lang),
+                                type = "warning", duration = 6)
         return()
       }
 
       unspecified <- sframe_other_unspecified_items(instr, page_items, values, bl)
       if (length(unspecified)) {
-        shiny::showNotification(sframe_other_unspecified_message(unspecified),
+        shiny::showNotification(sframe_other_unspecified_message(unspecified, lang),
                                 type = "warning", duration = 6)
         return()
       }
 
       outside <- sframe_out_of_range_items(page_items, values, bl)
       if (length(outside)) {
-        shiny::showNotification(sframe_out_of_range_message(outside),
+        shiny::showNotification(sframe_out_of_range_message(outside, lang),
                                 type = "warning", duration = 6)
         return()
       }
 
       if (state$page >= length(pages)) {
-        sframe_module_do_submit(state, instr, values, bl, on_submit)
+        sframe_module_do_submit(state, instr, values, bl, on_submit, lang)
       } else {
         state$page <- state$page + 1L
         scroll_to_top()
@@ -313,7 +321,7 @@ sframe_module_build_pages <- function(instr) {
 # Shiny routes submit the same columns. on_submit runs first, and the survey
 # is marked complete only once it returns.
 sframe_module_do_submit <- function(state, instr, values, branch_lookup,
-                                    on_submit) {
+                                    on_submit, lang = "en") {
   row <- sframe_response_row(instr, values, branch_lookup,
                              started_at = state$started_at %||% Sys.time())
   resp <- c(
@@ -325,8 +333,7 @@ sframe_module_do_submit <- function(state, instr, values, branch_lookup,
     err <- tryCatch({ on_submit(resp); NULL }, error = function(e) e)
     if (!is.null(err)) {
       shiny::showNotification(
-        paste("Your response could not be saved:", conditionMessage(err),
-              "Please try submitting again."),
+        paste(sframe_ui_text(lang, "save_failed"), conditionMessage(err)),
         type = "error", duration = 8)
       return(invisible(FALSE))
     }
@@ -353,11 +360,11 @@ sf_mod_css <- function(instr) {
      .sf-mod .nav .sp{flex:1}
      .sf-mod .sf-section-break{border-top:3px solid var(--cp);padding-top:16px;margin-bottom:16px}
      .sf-mod .sf-section-title{font-size:17px;font-weight:700}
-     .sf-mod .sf-text-block{background:#eff6ff;border-left:4px solid var(--cp);padding:12px;border-radius:0 8px 8px 0;font-size:13px;color:#1e40af;margin-bottom:14px}
+     .sf-mod .sf-text-block{background:#eff6ff;border-inline-start:4px solid var(--cp);padding:12px;border-start-end-radius:8px;border-end-end-radius:8px;font-size:13px;color:#1e40af;margin-bottom:14px}
      .sf-mod .sf-matrix-scroll{overflow-x:auto}
      .sf-mod .sf-matrix{border-collapse:collapse;width:100%%}
      .sf-mod .sf-matrix th,.sf-mod .sf-matrix td{padding:8px 10px;border:1px solid #e2e8f0;text-align:center;font-size:13px}
-     .sf-mod .sf-matrix-row-label{text-align:left!important}
+     .sf-mod .sf-matrix-row-label{text-align:start!important}
      .sf-mod .sf-stars{display:flex;gap:6px;margin-top:8px}
      .sf-mod .sf-star-btn{background:none;border:none;font-size:26px;cursor:pointer;color:#cbd5e1;padding:0}
      .sf-mod .sf-star-btn.active{color:#f59e0b}
@@ -386,13 +393,14 @@ sf_mod_consent_style <- paste0(
   "white-space:pre-wrap")
 
 # The one consent wording a welcome page shows beside its checkbox: the
-# study's own statement when it is set, else the default wording.
-sframe_consent_label <- function(welcome) {
+# study's own statement when it is set, else the default wording in the
+# survey's language.
+sframe_consent_label <- function(welcome, lang = "en") {
   text <- welcome$consent_text %||% ""
-  if (nzchar(trimws(text))) text else "I have read and consent to participate."
+  if (nzchar(trimws(text))) text else sframe_ui_text(lang, "consent_chk")
 }
 
-sf_mod_welcome <- function(instr, ns, prefix) {
+sf_mod_welcome <- function(instr, ns, prefix, lang = "en") {
   wl <- instr$render$welcome %||% list()
   shiny::div(class = "card",
     shiny::tags$h2(style = "margin-bottom:8px", sframe_respondent_title(instr)),
@@ -402,17 +410,18 @@ sf_mod_welcome <- function(instr, ns, prefix) {
     if (isTRUE(wl$consent_required))
       shiny::div(style = if (nzchar(trimws(wl$consent_text %||% ""))) sf_mod_consent_style,
                  shiny::checkboxInput(ns(paste0(prefix, "consent")),
-                                      sframe_consent_label(wl)))
+                                      sframe_consent_label(wl, lang)))
     else if (nzchar(trimws(wl$consent_text %||% "")))
       shiny::div(style = sf_mod_consent_style, wl$consent_text),
     shiny::actionButton(ns("sf_start"),
-                        wl$start_label %||% "Start Survey",
+                        wl$start_label %||% sframe_ui_text(lang, "start"),
                         class = "btn-p",
                         style = "margin-top:16px;width:100%")
   )
 }
 
-sf_mod_survey <- function(instr, page, values, ns, prefix) {
+sf_mod_survey <- function(instr, page, values, ns, prefix, lang = "en",
+                          dir = "ltr") {
   pages <- sframe_module_build_pages(instr)
   max_page <- length(pages)
   page_items <- pages[[page]]
@@ -435,7 +444,7 @@ sf_mod_survey <- function(instr, page, values, ns, prefix) {
       id = paste0("sf_item_", drawn$id),
       style = if (!sframe_item_visible(item, values, bl)) "display:none",
       sframe_render_input(drawn, choices_lookup, drawn_values,
-        sframe_item_allows_other(instr, item)))
+        sframe_item_allows_other(instr, item), lang))
   })
 
   rank_init <- lapply(
@@ -449,12 +458,13 @@ sf_mod_survey <- function(instr, page, values, ns, prefix) {
 
   nav <- shiny::div(class = "nav",
     if (page > 1L)
-      shiny::actionButton(ns("sf_back"), "\u2190 Back", class = "btn-s"),
+      shiny::actionButton(ns("sf_back"), sframe_ui_back_label(lang, dir),
+                          class = "btn-s"),
     shiny::div(class = "sp"),
     shiny::actionButton(
       ns("sf_next"),
-      if (page < max_page) "Next \u2192"
-      else instr$render$submit_label %||% "Submit",
+      if (page < max_page) sframe_ui_next_label(lang, dir)
+      else instr$render$submit_label %||% sframe_ui_text(lang, "submit"),
       class = "btn-p"
     )
   )
@@ -469,20 +479,20 @@ sf_mod_survey <- function(instr, page, values, ns, prefix) {
     },
     if (max_page > 1L)
       shiny::div(class = "pg-info",
-                 paste0("Page ", page, " of ", max_page)),
+                 sframe_ui_text(lang, "page_of", n = page, total = max_page)),
     shiny::tagList(item_uis),
     shiny::tagList(rank_init),
     nav
   )
 }
 
-sf_mod_thankyou <- function(ty, outcome = "none") {
+sf_mod_thankyou <- function(ty, outcome = "none", lang = "en") {
   shiny::div(class = "card",
     shiny::div(class = "ty-ic", "\u2714"),
-    shiny::div(class = "ty-t", "Thank you"),
+    shiny::div(class = "ty-t", sframe_ui_text(lang, "thanks")),
     shiny::div(class = "ty-m ty-status", role = "status",
-               sframe_delivery_status(outcome)),
+               sframe_delivery_status(outcome, lang)),
     shiny::div(class = "ty-m",
-               ty$message %||% "Thank you for participating.")
+               ty$message %||% sframe_ui_text(lang, "ty_msg"))
   )
 }

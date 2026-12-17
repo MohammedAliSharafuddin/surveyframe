@@ -193,7 +193,8 @@ Nothing opens during a knitr or Quarto render.}
 
 \item{sections}{\code{"standard"} (default) or \code{"full"}: which sections a
 report has when their \verb{include_*} argument is left \code{NULL}. Standard is
-the report a student writes: the study, descriptives, reliability and
+the report a student writes: the study, each amendment with its reason
+and deviation from the plan, descriptives, reliability and
 validity, the results and the references. Full adds the quality and
 missing-data reports, the response distributions, the codebook, the
 saved models, and the provenance and reproducibility appendices. An
@@ -211,6 +212,10 @@ files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links to
 the Quarto installation page; the full report needs Quarto.
+Quarto renders in a fresh R session, which loads the installed surveyframe.
+Where that session cannot load it, as after \code{devtools::load_all()} alone,
+the HTML page says so and Word, OpenDocument and PDF stop with a message
+that says so.
 }
 \section{Which Quarto}{
 

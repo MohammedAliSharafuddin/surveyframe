@@ -94,8 +94,9 @@ test_that("Other chosen with nothing typed stops the submission", {
   vals <- list(heard = "1", used = "other", used__other_text = "")
   gaps <- surveyframe:::sframe_other_unspecified_items(inst, inst$items, vals, bl)
   expect_identical(vapply(gaps, function(i) i$id, character(1)), "used")
-  expect_match(surveyframe:::sframe_other_unspecified_message(gaps),
-               "Which have you used?", fixed = TRUE)
+  msg <- as.character(surveyframe:::sframe_other_unspecified_message(gaps))
+  expect_match(msg, "Which have you used?", fixed = TRUE)
+  expect_match(msg, "Please say what \"Other\" is.", fixed = TRUE)
 })
 
 test_that("the embedded survey module draws Other as well", {

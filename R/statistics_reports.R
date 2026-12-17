@@ -717,6 +717,28 @@ sframe_missing_data_results <- function(data, instrument = NULL, variables = NUL
   )
 }
 
+# The respondents of a missing-data report summarised for a report: how many
+# left 0, 1, 2 and more items unanswered, and how many listwise deletion
+# keeps. The report printed a row for every respondent, pages of zeros on a
+# complete dataset. `respondent_missing` keeps that row for each respondent.
+sframe_respondent_missing_summary <- function(mr) {
+  rm <- mr$respondent_missing
+  n <- nrow(rm %||% data.frame())
+  tab <- table(as.integer(rm$missing_n %||% integer(0)))
+  counts <- as.integer(tab)
+  table_out <- data.frame(
+    items_missing = as.integer(names(tab)),
+    respondents = counts,
+    percent = if (n > 0) 100 * counts / n else numeric(0),
+    stringsAsFactors = FALSE
+  )
+  listwise <- as.integer(mr$deletion$listwise_n %||% 0L)
+  sentence <- sprintf(paste0("Listwise deletion, which keeps only respondents with an answer ",
+                             "in every item column, keeps %d of %d respondents (%.1f%%)."),
+                      listwise, n, if (n > 0) 100 * listwise / n else 0)
+  list(table = table_out, sentence = sentence)
+}
+
 #' Flag univariate and multivariate outliers
 #'
 #' Uses transparent screening rules for numeric survey response variables. The

@@ -182,6 +182,13 @@ after these changes.
 * The Interpret help no longer speaks of a right-hand column, which a phone
   does not have. It now reads "The box beside or below it shows how the
   report reads it."
+* Before any responses are loaded, the Report screen opens on Reproduce
+  and register, and Interpret says it needs response data, with links to
+  Collect and Responses. Report had opened on Interpret and asked for an
+  interpretation of results that did not exist. Report moves to
+  Interpret when responses load. Each Interpret card is now headed by the
+  plan's own label, "RQ 1" or "Check 1", as the plan and the report name
+  it. It had shown the block's internal id, as in "RQ 1: mvws81x".
 * The Questionnaire summary on Explore puts the title, the version and the
   layout each on its own line. In 0.4.3 they were joined with pipes.
 * The Google Sheet URL on Host has no Copy button, since it only copied
@@ -219,6 +226,10 @@ after these changes.
 * Studio's amendment log labels its columns "Content fingerprint before" and
   "Content fingerprint after", and says why a fingerprint never equals the
   file hash. The verifier page no longer calls them the file's hash.
+* Studio's amendment log shows each amendment's author and, under "Signed
+  off by", the second reviewer's sign-off typed in the amendment dialog, as
+  the verifier page does. In 0.4.3 Studio recorded both but showed
+  neither. An amendment with no sign-off reads "none".
 * The Quality screen now says that `sframe_plan_quality()` gives its
   numbers in R. `sframe_quality_results()` on its own ignores the plan, so
   on the `likert_scale` demo it flagged 5 respondents and excluded none,
@@ -251,6 +262,13 @@ after these changes.
   it. On a phone a result table keeps its rows and scrolls, with its note
   at the full width, where it had shrunk to a column about 90 px wide with
   the note 1 word to a line.
+* Each card under Run results in SurveyStudio now lists the assumption
+  checks the plan ran, with the check, where it was run, its statistic,
+  p and verdict, and how equal variances were handled. When a check fails
+  and the plan declares an alternative, the card gives the reason and
+  sets the reported and the planned results side by side. Before, a card
+  showed no checks, and a t test that switched to the Mann-Whitney test
+  carried a Mann-Whitney badge with no reason and no t test result.
 * In the browser build of SurveyStudio, choosing PDF on the Finished report
   now shows 1 message that PDF is not available in the browser, with a
   button for the HTML report, and Export report writes HTML. Before, the
@@ -300,6 +318,16 @@ after these changes.
   when the researcher types one, so an Arabic survey shows Arabic
   buttons. `export_survey()` writes the page as UTF-8 whatever the R
   session's locale.
+* SurveyBuilder leaves the boxes for the submit label, the start label,
+  the welcome page's wording and the thank-you message empty when nothing
+  is set. Each shows as its placeholder the wording respondents will see,
+  in the survey's language, and the placeholders change with the Language
+  setting. The boxes had shown "Submit", "Start Survey" and "Thank you for
+  participating." in English. A new survey stores none of this wording
+  until the researcher types it, so it opens at its first question until
+  an introduction or a consent statement is added. It had started with an
+  English welcome title, introduction and consent statement. Wording a
+  saved survey holds is kept.
 * Plan cards show a plan's status in words, such as "Valid plan". In 0.4.3
   a card read "Valid_plan".
 * The Survey settings row now reads "Title, authors, study, header and
@@ -354,6 +382,24 @@ after these changes.
   exported survey had opened on an empty page, and `run_survey()` had
   skipped consent. This holds for `run_survey()`, the survey module,
   `export_survey()` and SurveyBuilder's preview and exported survey.
+* `run_survey()` and the Shiny survey module show their own wording in the
+  questionnaire's first language, from the wording table the exported
+  page uses: the start button, the consent checkbox, the progress line,
+  Back, Next and Submit, the ranking, slider and comparison controls,
+  every message and the thank-you screen. An Arabic survey reads in
+  Arabic, right to left, with `lang` and `dir` set on the page. Any other
+  language reads English, and wording the researcher set is shown as
+  written. A few English lines now read as on the exported page, such as
+  "2 of 5 answered" for the progress line, "Thank you for participating."
+  as `run_survey()`'s default message and "9 (Price)" to "Equal" for the
+  steps of a pairwise comparison.
+* `run_survey(save_responses = "csv")` reads the response file's header
+  as UTF-8 from the file's bytes and writes each row as UTF-8, whatever
+  the R session's locale. In a session that is not UTF-8, such as
+  `LC_ALL=C` or an older Windows R, an Arabic column name failed its check
+  against the instrument and stopped the survey, and an Arabic answer
+  reached the file as `<U+0646>` codes. "Download my response (CSV)"
+  writes UTF-8 too.
 
 ## Reading responses
 
@@ -366,7 +412,13 @@ after these changes.
   session with a C or Windows-1252 locale, such as `LC_ALL=C` on Linux or an
   older Windows R. The encoding now comes from the file's bytes. Those
   answers had come back silently as raw bytes, and an Arabic choice answer
-  was listed as an undeclared code. A Windows-1252 file reads as before.
+  was listed as an undeclared code.
+* `read_responses()` reads a Windows-1252 file, as Excel saves "CSV" on
+  Windows, and converts it to UTF-8 with a message naming the encoding. A
+  file with an accented letter in a column name had stopped with "invalid
+  multibyte string", and accented answers came back as raw bytes. A file
+  whose bytes Windows-1252 cannot decode is read as Latin-1. A UTF-8 file
+  reads as before, with no message.
 * A response file whose last line ends at its last character, as the survey
   page's own "Download my response (CSV)" file does, now reads quietly. Base
   R's "incomplete final line" warning about it is dropped.
@@ -397,6 +449,23 @@ after these changes.
   out of what was met.
 * The reason a plan switched to its declared alternative joins its parts
   with "and", where 0.4.3 used a semicolon.
+* A linear regression's APA line gives each predictor after R², F and p,
+  for example "For "How many times did you use the service in the last 12
+  months?", β = 0.52, 95% CI [0.33, 0.71], t(57) = 5.39, p < .001." A
+  categorical predictor gives B with its 95% CI for each indicator term.
+  β's 95% CI comes from the model refitted on the standardised outcome and
+  numeric predictors, which equals B's interval times SD(x) / SD(y), and
+  the result keeps it in the `beta_ci_low` and `beta_ci_high` columns of
+  `coefficients`. In 0.4.3 the line gave only R², F and p, and no result
+  gave an interval for β, though a decision rule asked for the effect size
+  with its CI.
+* A linear regression's assumption check adds VIF for each numeric
+  predictor, met under 10, and Cook's distance, met when no case is over 1,
+  beside residual normality. Its note gives the values, for example "VIF
+  is 1.00. The largest Cook's distance is 0.14, with 1 case of 60 above
+  4/n = .067." The method registry listed both checks, and 0.4.3 ran only
+  residual normality. SurveyStudio now shows each result's assumption
+  check under its table, as the report does.
 * A significant t test or Mann-Whitney result names each group as a group,
   "higher in the In person group (M = 6.80, SD = 2.14) than the Online
   group (M = 4.90, SD = 2.23)". In 0.4.3 it read "higher in In person",
@@ -475,6 +544,13 @@ after these changes.
   reproducible source in RStudio or Positron. The Export report note on
   SurveyStudio's Report screen says the same. Before, both asked the
   reader to install Quarto, which the browser version cannot use.
+* With Quarto installed and no copy of surveyframe its R session could
+  load, as after `devtools::load_all()` alone, `render_report()` quietly
+  wrote the short built-in page, whose banner asked the reader to install
+  Quarto. Word and PDF stopped with Quarto's raw error. The HTML page and a
+  warning now say that Quarto is installed and could not load the
+  surveyframe package, and Word, OpenDocument and PDF stop with the same
+  message. Install the package and render again for the full report.
 
 * The reproducible source of a plan with a design weight reads its
   responses back with the weight column. The weighted_survey demo's
@@ -506,6 +582,17 @@ after these changes.
   confidence interval or a reliability cut-off, says to judge the result
   against the rule as written. Before, the report printed the rule and the
   result and never said which way the rule went.
+* Every report lists each amendment in its main text, in an Amendments
+  section after the study: its kind, its date, its reason, what it changed
+  and its deviation from the plan, with the version the latest amendment
+  left. A preregistered study reports these in the main text. The standard
+  report gave only the number of amendments and sent the reader to the full
+  report. The top of the report still counts them.
+* The full report's missing-data section counts the respondents who left 0,
+  1, 2 or more items unanswered and says how many listwise deletion keeps.
+  It printed a row for every respondent, 3 pages of zeros for the two_group
+  demo. `sframe_missing_data_results()` still returns that row for each
+  respondent in `respondent_missing`.
 * The PDF report draws its charts 6.2 by 4.5 inches, the text width of an
   A4 page. Quarto's own 5.5 by 3.5 inches squeezed them, so the axis title
   was cut off and the line above the chart lost its start. A size given in

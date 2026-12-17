@@ -55,6 +55,7 @@ sframe_block_assumptions <- function(test, data, vars) {
   if (!test %in% sframe_assumption_checked || !length(vars) || !all(vars %in% names(data))) return(NULL)
   d <- data[stats::complete.cases(data[, vars, drop = FALSE]), vars, drop = FALSE]
   rows <- list()
+  detail <- NULL
   add <- function(...) rows[[length(rows) + 1]] <<- sframe_check_row(...)
   label <- function(v) sframe_text_var(v)
   normal_in <- function(x, where) {
@@ -89,6 +90,7 @@ sframe_block_assumptions <- function(test, data, vars) {
         add("normality", "the residuals",
             if (is.na(nc$W)) NA_character_ else sprintf("W = %.2f, skewness = %.2f", nc$W, nc$skew), nc$p, nc$met)
       }
+      if (identical(test, "regression_linear")) detail <- sframe_regression_influence(data, vars, add)
     },
     chi_square = , crosstab = {
       tab <- table(d[[vars[1]]], d[[vars[2]]])
@@ -114,13 +116,16 @@ sframe_block_assumptions <- function(test, data, vars) {
   failed <- checks[!is.na(checks$met) & !checks$met, , drop = FALSE]
   # Each check in words, met and failed.
   met_words <- c(normality = "normality", n30 = "n \u2265 30", outliers = "no outliers",
-                 expected = "expected counts of 5 or more", epv = "10 events per predictor")
+                 expected = "expected counts of 5 or more", epv = "10 events per predictor",
+                 vif = "VIF under 10", cooks = "Cook's distance under 1")
   fail_words <- function(r) switch(r$check,
     normality = sprintf("%s is not normal (%s, p %s)", r$where, r$statistic, r$p),
     n30 = sprintf("%s has fewer than 30 (%s)", r$where, r$statistic),
     outliers = sprintf("%s has outliers (%s)", r$where, r$statistic),
     expected = sprintf("%s has small expected counts (%s)", r$where, r$statistic),
-    epv = sprintf("the outcome has too few events (%s)", r$statistic))
+    epv = sprintf("the outcome has too few events (%s)", r$statistic),
+    vif = sprintf("%s has a VIF over 10 (%s)", r$where, r$statistic),
+    cooks = sprintf("a case has a Cook's distance over 1 (%s)", r$statistic))
   and_list <- sframe_and_list
   reason <- if (nrow(failed)) and_list(vapply(seq_len(nrow(failed)), function(i) fail_words(failed[i, ]), ""))
   # Normality kept by the rule above though Shapiro-Wilk's p is under .05:
@@ -147,8 +152,62 @@ sframe_block_assumptions <- function(test, data, vars) {
   } else {
     paste("Assumption check:", mild_words)
   }
+  if (length(detail)) sentence <- paste(sentence, detail)
   list(checks = checks, violated = nrow(failed) > 0, reason = reason, sentence = sentence,
        mild = checks$where[mild])
+}
+
+# A linear regression's collinearity and influence checks, on the model the
+# runner fits: the same predictor coding and complete cases. VIF for each
+# numeric predictor is 1 / (1 - R2) of that predictor regressed on the
+# others, met under 10. Cook's distance is met when no case is over 1, and
+# the count above 4/n is reported beside it. Adds the rows through add() and
+# returns the sentence that gives the values.
+sframe_regression_influence <- function(data, vars, add) {
+  outcome <- vars[length(vars)]
+  predictors <- vars[-length(vars)]
+  data <- sframe_analysis_frame(data)
+  md <- sframe_predictor_frame(data, predictors)
+  md[[outcome]] <- sframe_num(data[[outcome]])
+  md <- droplevels(md[stats::complete.cases(md), , drop = FALSE])
+  fit <- tryCatch(stats::lm(stats::reformulate(sprintf("`%s`", predictors), sprintf("`%s`", outcome)),
+                            data = md), error = function(e) NULL)
+  if (is.null(fit)) return(NULL)
+  words <- character(0)
+  numeric_preds <- predictors[vapply(predictors, function(p) is.numeric(md[[p]]), logical(1))]
+  if (length(predictors) > 1 && length(numeric_preds)) {
+    vif <- vapply(numeric_preds, function(p) {
+      vfit <- tryCatch(stats::lm(stats::reformulate(sprintf("`%s`", setdiff(predictors, p)), sprintf("`%s`", p)),
+                                 data = md), error = function(e) NULL)
+      if (is.null(vfit)) return(NA_real_)
+      r2 <- summary(vfit)$r.squared
+      if (r2 < 1) 1 / (1 - r2) else Inf
+    }, numeric(1))
+    for (p in numeric_preds) {
+      add("vif", sframe_text_var(p), sprintf("VIF = %.2f", vif[[p]]), NA_real_,
+          if (is.na(vif[[p]])) NA else vif[[p]] < 10)
+    }
+    v <- vif[is.finite(vif)]
+    if (length(v)) {
+      words <- c(words, if (length(v) == 1 || isTRUE(all.equal(min(v), max(v))))
+        sprintf("VIF is %.2f.", max(v))
+      else sprintf("VIF runs from %.2f to %.2f.", min(v), max(v)))
+    }
+  }
+  cd <- stats::cooks.distance(fit)
+  cd <- cd[is.finite(cd)]
+  if (length(cd)) {
+    n <- length(cd)
+    cut <- 4 / n
+    over <- sum(cd > cut)
+    add("cooks", "the cases",
+        sprintf("largest D = %.2f, %d of %d above 4/n = %.3f", max(cd), over, n, cut),
+        NA_real_, max(cd) <= 1)
+    words <- c(words, sprintf("The largest Cook's distance is %.2f, with %s of %d above 4/n = %s.",
+                              max(cd), sframe_count_noun(over, "case"), n,
+                              sframe_apa_bounded_number(cut, 3)))
+  }
+  if (length(words)) paste(words, collapse = " ")
 }
 
 # Runs a block, then its pre-declared alternative when an assumption check

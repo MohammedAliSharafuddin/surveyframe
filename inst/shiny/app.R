@@ -1232,6 +1232,136 @@ studio_result_tables <- function(result, label) {
   )
 }
 
+# The method a result was planned with, in the words of the Plan cards. A
+# result that switched to its pre-declared alternative keeps the planned
+# result in `planned`.
+studio_planned_method_words <- function(result) {
+  planned <- result$planned %||% result
+  method <- result$assumption_switch$planned %||% result$test %||% result$method %||% ""
+  sframe_block_method_words(list(method = method,
+                                 options = list(var_equal = isTRUE(planned$var_equal))))
+}
+
+# The assumption checks a result ran, 1 row each: what was checked, where,
+# its statistic, p and verdict. The rows come from `result$assumptions`
+# (R/assumption_checks.R), with equal variances as the planned test treats
+# them: Welch's t test does not assume them, and a one-way ANOVA tests them
+# with Brown-Forsythe's test. NULL for a result without checks.
+studio_assumption_block <- function(result) {
+  chk <- result$assumptions
+  if (!is.list(chk) || !is.data.frame(chk$checks) || nrow(chk$checks) == 0) return(NULL)
+  planned <- result$planned %||% result
+  method <- result$assumption_switch$planned %||% result$test %||% ""
+  checks <- chk$checks
+  names_shown <- c(normality = "Normality (Shapiro-Wilk)", n30 = "n of 30 or more",
+                   outliers = "No outliers", expected = "Expected counts of 5 or more",
+                   epv = "10 events per predictor",
+                   vif = "Variance inflation (VIF)", cooks = "Cook's distance")
+  # Normality kept with Shapiro-Wilk's p under .05 is never called met.
+  mild <- checks$check == "normality" & checks$where %in% (chk$mild %||% character(0))
+  verdict <- ifelse(is.na(checks$met), "Not tested",
+             ifelse(mild, "Mild departure", ifelse(checks$met, "Met", "Not met")))
+  rows <- data.frame(
+    check = unname(ifelse(checks$check %in% names(names_shown), names_shown[checks$check], checks$check)),
+    where = checks$where,
+    statistic = ifelse(is.na(checks$statistic), "", checks$statistic),
+    p = ifelse(is.na(checks$p), "", sub("^= ", "", checks$p)),
+    verdict = verdict, stringsAsFactors = FALSE)
+  if (identical(method, "t_test_ind")) {
+    rows <- rbind(rows, data.frame(check = "Equal variances", where = "the groups", statistic = "",
+      p = "", verdict = if (isTRUE(planned$var_equal)) "Assumed, as the plan declares"
+                        else "Not needed for Welch's t test", stringsAsFactors = FALSE))
+  }
+  bf <- planned$brown_forsythe
+  if (identical(method, "anova_one") && is.list(bf) && length(bf$p) && !is.na(bf$p)) {
+    rows <- rbind(rows, data.frame(check = "Equal variances (Brown-Forsythe)", where = "the groups",
+      statistic = sprintf("F(%d, %d) = %.2f", as.integer(bf$df1), as.integer(bf$df2), bf$F),
+      p = sub("^= ", "", sframe_p_string(bf$p)),
+      verdict = if (bf$p < 0.05) "Not met" else "Met", stringsAsFactors = FALSE))
+  }
+  body <- lapply(seq_len(nrow(rows)), function(k) tags$tr(
+    tags$td(rows$check[k]), tags$td(rows$where[k]),
+    tags$td(HTML(sframe_apa_html(rows$statistic[k]))),
+    tags$td(class = "num", rows$p[k]), tags$td(rows$verdict[k])))
+  alt <- result$options[["if_assumptions_fail"]]
+  tags$div(class = "sf-checks",
+    tags$div(class = "sf-checks-title", "Assumption checks"),
+    studio_scroll(tags$table(class = "sf-table sf-result-table",
+      tags$thead(tags$tr(tags$th("Check"), tags$th("Checked in"), tags$th("Statistic"),
+                         tags$th(class = "num", tags$em("p")), tags$th("Verdict"))),
+      tags$tbody(body)), "Assumption checks"),
+    # A linear regression's note gives the VIF and Cook's distance values.
+    if (identical(method, "regression_linear")) studio_assumption_note(result),
+    if (is.null(result$assumption_switch) && is.character(alt) && length(alt) == 1 && nzchar(alt))
+      tags$p(class = "hint", sprintf(
+        "The pre-declared alternative, %s, was not needed because the checks are met.",
+        sframe_method_label(alt))))
+}
+
+# A result that switched to its pre-declared alternative: why, then the
+# reported and the planned results side by side. NULL without a switch.
+studio_switch_block <- function(result) {
+  sw <- result$assumption_switch
+  if (!is.list(sw) || is.null(sw$reported)) return(NULL)
+  planned_words <- studio_planned_method_words(result)
+  side <- function(label, apa) tags$div(class = "sf-switch-side",
+    tags$div(class = "sf-switch-label", label),
+    tags$p(if (nzchar(apa %||% "")) HTML(sframe_apa_html(apa)) else "No result."))
+  tags$div(class = "sf-switch",
+    tags$div(class = "sf-checks-title", "Pre-declared fallback"),
+    tags$p(sprintf("The plan's test was %s. Its pre-declared alternative, %s, is reported in its place because %s.",
+                   planned_words, sframe_method_label(sw$reported),
+                   sw$reason %||% "an assumption check failed")),
+    tags$div(class = "sf-switch-pair",
+      side(paste("Reported:", sframe_method_words(sw$reported)), result$apa),
+      side(paste("Planned:", planned_words), result$planned$apa)))
+}
+
+# A Run result card's badges, result, tables, syntax and assumption checks.
+# A result that switched to its pre-declared alternative shows the reported
+# and the planned results side by side in place of the single result line.
+studio_run_result_body <- function(i, result) {
+  switched <- studio_switch_block(result)
+  tagList(
+    tags$div(
+      tags$span(class = "vbadge", sframe_method_words(result$test %||% result$method %||% "")),
+      if (!is.null(switched)) {
+        tags$span(class = "vbadge", paste("Fallback for", studio_planned_method_words(result)))
+      },
+      if (!is.null(result$effect_label)) {
+        tags$span(class = "vbadge", paste(result$effect_label, "effect"))
+      }
+    ),
+    if (!is.null(result$error)) {
+      tags$p(class = "hint", paste("Error:", result$error))
+    } else {
+      tagList(
+        # The APA line set as the HTML report sets it: italic symbols,
+        # d and r with their subscripts, where the card printed d_z.
+        switched %||%
+          tags$p(tags$strong("Result: "),
+                 if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
+                 else "See the matching section of the report."),
+        studio_result_tables(result,
+                             paste(studio_rq_heading(i, result$block_id), "result table")),
+        # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
+        # whole output is the generated syntax text.
+        if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
+        studio_assumption_block(result)
+      )
+    }
+  )
+}
+
+# A result's assumption check, as the report prints it in its note: which
+# checks are met or failed, and for a linear regression its VIF and Cook's
+# distance. NULL for a result with no check.
+studio_assumption_note <- function(result) {
+  s <- as.character(result$assumptions$sentence %||% "")[1]
+  if (is.na(s) || !nzchar(s)) return(NULL)
+  tags$p(class = "hint sf-assumption-note", HTML(sframe_apa_html(s)))
+}
+
 # A table with its caption above and its note below, the note opening with
 # an italic "Note." as both report engines print it.
 # A numbered step on the Collect screen. The number shows in a round badge,
@@ -2100,6 +2230,15 @@ ui <- fluidPage(
         padding: 2px 7px; margin: 2px 3px 2px 0; font-size: 11px;
         color: var(--sf-text-2); background: var(--sf-surface-2);
       }
+      .sf-checks, .sf-switch { margin-top: 12px; }
+      .sf-checks-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+      .sf-switch-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+      .sf-switch-side {
+        border: 1px solid var(--sf-border); border-radius: var(--sf-radius);
+        padding: 10px; background: var(--sf-surface-2);
+      }
+      .sf-switch-side p { margin: 0; }
+      .sf-switch-label { font-size: 12px; font-weight: 600; color: var(--sf-text-2); margin-bottom: 4px; }
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
@@ -2469,6 +2608,11 @@ ui <- fluidPage(
           $(window).trigger('resize');
         }
         $(document).on('click', '[data-rtab]', function() { studioReportTab($(this).data('rtab')); });
+        // The server picks the tab that fits the data: Reproduce and register
+        // before any responses, Interpret once they load.
+        Shiny.addCustomMessageHandler('studio-report-tab', function(m) {
+          if (m && m.tab) studioReportTab(m.tab);
+        });
         $(document).on('keydown', '.report-tab', function(e) {
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
           var tabs = $('.report-tab'), k = tabs.index(this) + (e.key === 'ArrowRight' ? 1 : -1);
@@ -3347,11 +3491,8 @@ ui <- fluidPage(
         studio_report_pane("interpret", TRUE,
           tags$div(class = "card",
             tags$div(class = "card-title", "Interpretations"),
-            tags$p(class = "hint",
-              "Read each result and write what it means. The box beside or below it shows how the report reads it. Open Table and chart for the numbers behind it. The report prints your interpretation after the result. It goes into the report only, never into the questionnaire file."),
-            tags$p(class = "hint sf-interp-saved",
-              "Saved as you type, on this computer, and filled in again when this questionnaire opens. ",
-              actionLink("interp_clear", "Clear saved interpretations")),
+            # The help and the boxes show once responses are loaded, since
+            # before then there is no result to interpret.
             uiOutput("export_interpretations_ui")
           )),
         # The options render_report() takes from a host.
@@ -5667,29 +5808,8 @@ server <- function(input, output, session) {
   })
   studio_run_result <- function(i, result) {
     tagList(
-      tags$div(
-        tags$span(class = "vbadge", sframe_method_words(result$test %||% result$method %||% "")),
-        if (!is.null(result$effect_label)) {
-          tags$span(class = "vbadge", paste(result$effect_label, "effect"))
-        }
-      ),
-      if (!is.null(result$error)) {
-        tags$p(class = "hint", paste("Error:", result$error))
-      } else {
-        tagList(
-          # The APA line set as the HTML report sets it: italic symbols,
-          # d and r with their subscripts, where the card printed d_z.
-          tags$p(tags$strong("Result: "),
-                 if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
-                 else "See the matching section of the report."),
-          studio_result_tables(result,
-                               paste(studio_rq_heading(i, result$block_id), "result table")),
-          # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
-          # whole output is the generated syntax text.
-          if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
-          studio_flag_section(result)
-        )
-      },
+      studio_run_result_body(i, result),
+      if (is.null(result$error)) studio_flag_section(result),
       # The chart sits inside its result card, under the result, matching
       # the report's table-plus-plot pairing. Regression adds its four
       # diagnostic panels beneath the main chart.
@@ -5725,7 +5845,8 @@ server <- function(input, output, session) {
       output[[paste0("sf_interp_more_", k)]] <- renderUI({
         result <- plan_slot_r(k)
         if (is.null(result) || !is.null(result$error)) return(NULL)
-        studio_interp_more(k, result)
+        label <- sframe_plan_labels(rv$instrument$analysis_plan %||% list())[k]
+        studio_interp_more(k, result, if (is.na(label)) sprintf("RQ %d", k) else label)
       })
     })
     result_outputs_made <<- n
@@ -6056,6 +6177,17 @@ server <- function(input, output, session) {
       no_instrument_next("export files")
     }
   })
+  # Report opens on the tab that fits the data: Reproduce and register
+  # before any responses, Interpret once they load. It moves only when that
+  # changes, so new responses over old ones leave the tab the user is on.
+  report_had_data <- NA
+  observe({
+    has <- !is.null(rv$responses)
+    if (identical(has, report_had_data)) return()
+    report_had_data <<- has
+    session$sendCustomMessage("studio-report-tab",
+                              list(tab = if (has) "interpret" else "reproduce"))
+  })
 
   # A non-clickable placeholder shown when an export is not yet possible, so the
   # user cannot trigger a download that would error.
@@ -6262,7 +6394,7 @@ server <- function(input, output, session) {
   }
   # A result's table and chart, folded under the interpretation box's
   # heading, so 36 research questions still read as a list.
-  studio_interp_more <- function(i, result) {
+  studio_interp_more <- function(i, result, label = sprintf("RQ %d", i)) {
     block_id <- result$block_id %||% ""
     tags$details(class = "result-canvas-block sf-interp-more", `data-rq` = block_id,
       tags$summary("Table and chart"),
@@ -6272,7 +6404,7 @@ server <- function(input, output, session) {
           tags$span(class = "vbadge", paste(result$effect_label, "effect"))
         }
       ),
-      studio_result_tables(result, paste(studio_rq_heading(i, block_id), "result table")),
+      studio_result_tables(result, paste(label, "result table")),
       if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
       studio_chart_slot(i, result),
       studio_copy_result_btn())
@@ -6285,13 +6417,23 @@ server <- function(input, output, session) {
       return(tags$p(class = "hint",
         "Declare the analyses in Plan to add interpretations."))
     }
+    if (is.null(rv$responses)) {
+      return(studio_next_stage(paste(
+        "Interpret needs response data. Each result shows here once responses",
+        "are loaded, with a box to write what it means. Collect them, or upload",
+        "a file of responses."), c("collect", "responses"), primary = "collect"))
+    }
     # The interpretations kept on this computer fill the boxes not typed in
     # yet this session.
     saved <- interp_saved_r()
     key <- interp_key_r()
+    # Each block is named as the plan, the registration answers and the
+    # report name it: RQ n or Check n, never its internal id.
+    labels <- sframe_plan_labels(plan)
     fields <- lapply(seq_along(plan), function(i) {
       block <- plan[[i]]
       block_id <- block$id %||% ""
+      label <- labels[[i]]
       fld <- studio_interp_input_id(i, block_id, key)
       # Each research question shows its result and, side by side, the
       # interpretation box and how the report reads it. The result fills in
@@ -6301,8 +6443,8 @@ server <- function(input, output, session) {
       tags$div(class = "card sf-interp-card", `data-rq` = block_id,
         tags$div(class = "sf-interp-head",
           tags$span(class = "sf-interp-q",
-            tags$span(class = "card-title", studio_rq_heading(i, block_id)),
-            tags$span(class = "sf-interp-text", block$research_question %||% "")),
+            tags$span(class = "card-title", label),
+            tags$span(class = "sf-interp-text", sframe_plan_question(block$research_question, label))),
           uiOutput(paste0("sf_interp_result_", i)),
           if (nzchar(block$decision_rule %||% "")) {
             tags$p(class = "hint", paste("Planned decision rule:", block$decision_rule))
@@ -6318,11 +6460,17 @@ server <- function(input, output, session) {
           htmltools::tagQuery(sframe_studio_cite_field(textAreaInput(fld, NULL,
             value = written,
             rows = 6, width = "100%",
-            placeholder = "State what this result means for the research question."), sprintf("Interpretation of %s", block_id)))$
+            placeholder = "State what this result means for the research question."), sprintf("Interpretation of %s", label)))$
             find("textarea")$addAttrs(`data-preview-label` = "How it reads in the report")$allTags())
       )
     })
-    tagList(uiOutput("sf_plan_progress_report"), do.call(tagList, fields))
+    tagList(
+      tags$p(class = "hint",
+        "Read each result and write what it means. The box beside or below it shows how the report reads it. Open Table and chart for the numbers behind it. The report prints your interpretation after the result. It goes into the report only, never into the questionnaire file."),
+      tags$p(class = "hint sf-interp-saved",
+        "Saved as you type, on this computer, and filled in again when this questionnaire opens. ",
+        actionLink("interp_clear", "Clear saved interpretations")),
+      uiOutput("sf_plan_progress_report"), do.call(tagList, fields))
   })
 
   # Collect the non-empty Export-screen interpretation fields as the named

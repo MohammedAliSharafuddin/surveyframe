@@ -4,8 +4,9 @@
 # that is not UTF-8 (LC_ALL=C on Linux, or a Windows-1252 locale) an Arabic
 # answer came back as bytes of unknown encoding, did not match its label in
 # the instrument, and was listed as a code the choice set does not declare.
-# The encoding now comes from the file's bytes. A Windows-1252 file still
-# reads as before.
+# The encoding now comes from the file's bytes. A file whose bytes are not
+# UTF-8 is read as Windows-1252 (Latin-1 where Windows-1252 cannot decode
+# it) and converted to UTF-8, with a message.
 
 utf8_yes <- "\u0646\u0639\u0645"
 utf8_no <- "\u0644\u0627"
@@ -93,25 +94,85 @@ test_that("an Arabic column name keeps its bytes and loses only the byte order m
   expect_identical(d[[1]], utf8_mixed)
 })
 
-test_that("a Windows-1252 file still reads, its bytes kept as written", {
-  i <- utf8_instrument()
+# A file as Windows-1252 bytes, written with writeBin() so the session's
+# locale plays no part. `parts` mixes ASCII text and raw bytes.
+cp1252_csv <- function(...) {
   path <- tempfile(fileext = ".csv")
-  # "caf\xe9" is not valid UTF-8, so the file is read as before.
-  writeBin(c(charToRaw("respondent_id,comment\nr1,caf"), as.raw(0xe9), charToRaw("\n")), path)
+  writeBin(unlist(lapply(list(...), function(p) if (is.raw(p)) p else charToRaw(p))), path)
+  path
+}
+
+test_that("a Windows-1252 file is read as Windows-1252 and converted to UTF-8", {
+  i <- utf8_instrument()
+  # "caf\xe9" is not valid UTF-8.
+  path <- cp1252_csv("respondent_id,comment\nr1,caf", as.raw(0xe9), "\n")
   expect_false(sframe_file_is_utf8(path))
-  d <- suppressWarnings(read_responses(path, i, respondent_id = "respondent_id"))
-  expect_identical(charToRaw(d$comment), as.raw(c(0x63, 0x61, 0x66, 0xe9)))
-  expect_identical(Encoding(d$comment), "unknown")
+  expect_message(
+    d <- suppressWarnings(read_responses(path, i, respondent_id = "respondent_id")),
+    "read as Windows-1252")
+  expect_identical(d$comment, "caf\u00e9")
+  expect_identical(Encoding(d$comment), "UTF-8")
   skip_if_not(c_locale_available(), "This platform cannot switch LC_CTYPE to C.")
-  d <- suppressWarnings(read_in_c_locale(path, i))
-  expect_identical(charToRaw(d$comment), as.raw(c(0x63, 0x61, 0x66, 0xe9)))
+  d <- suppressMessages(suppressWarnings(read_in_c_locale(path, i)))
+  expect_identical(d$comment, "caf\u00e9")
+})
+
+test_that("an accented column name in a Windows-1252 file passes the name check", {
+  name <- "caf\u00e9"
+  i <- sframe_instrument("Accented name", components = list(
+    sframe_item(name, "Caf\u00e9", type = "text")))
+  # The euro sign is 0x80 in Windows-1252 and a control code in Latin-1.
+  path <- cp1252_csv("caf", as.raw(0xe9), "\nna", as.raw(0xef), "ve 5", as.raw(0x80), "\n")
+  expect_message(d <- read_responses(path, i), "read as Windows-1252")
+  expect_identical(names(d), name)
+  expect_identical(Encoding(names(d)), "UTF-8")
+  expect_identical(d[[1]], "na\u00efve 5\u20ac")
+  skip_if_not(c_locale_available(), "This platform cannot switch LC_CTYPE to C.")
+  d <- suppressMessages(read_in_c_locale(path, i))
+  expect_identical(names(d), name)
+  expect_identical(d[[1]], "na\u00efve 5\u20ac")
+})
+
+test_that("a file Windows-1252 cannot decode is read as Latin-1", {
+  i <- utf8_instrument()
+  # 0x81 has no character in Windows-1252, so only Latin-1 reads it.
+  path <- cp1252_csv("respondent_id,comment\nr1,caf", as.raw(0xe9), " ", as.raw(0x81), "\n")
+  expect_message(
+    d <- suppressWarnings(read_responses(path, i, respondent_id = "respondent_id")),
+    "read as Latin-1")
+  expect_identical(d$comment, "caf\u00e9 \u0081")
+  expect_identical(Encoding(d$comment), "UTF-8")
+})
+
+test_that("a UTF-8 file gives no message about its encoding", {
+  i <- utf8_instrument()
+  for (bom in c(FALSE, TRUE)) {
+    msgs <- character(0)
+    withCallingHandlers(
+      read_responses(utf8_csv(bom), i, respondent_id = "respondent_id"),
+      message = function(m) {
+        msgs <<- c(msgs, conditionMessage(m))
+        invokeRestart("muffleMessage")
+      })
+    expect_false(any(grepl("Windows-1252|Latin-1", msgs)))
+  }
+})
+
+test_that("a Windows-1252 file with Excel's sep line reads with its separator", {
+  i <- utf8_instrument()
+  path <- cp1252_csv("sep=;\nrespondent_id;comment\nr1;caf", as.raw(0xe9), "\n")
+  d <- suppressMessages(suppressWarnings(
+    read_responses(path, i, respondent_id = "respondent_id")))
+  expect_identical(names(d), c("respondent_id", "comment"))
+  expect_identical(d$comment, "caf\u00e9")
 })
 
 test_that("a Windows-1252 header line is searched for its separator without an error", {
-  path <- tempfile(fileext = ".csv")
-  writeBin(c(charToRaw("caf"), as.raw(0xe9), charToRaw(";b\nx;y\n")), path)
+  path <- cp1252_csv("caf", as.raw(0xe9), ";b\nx;y\n")
   expect_identical(sframe_resolve_delim(path), ";")
-  expect_identical(sframe_prepare_csv_file(path)$path, path)
+  prepared <- suppressMessages(sframe_prepare_csv_file(path))
+  expect_true(sframe_file_is_utf8(prepared$path))
+  expect_identical(sframe_resolve_delim(prepared$path), ";")
 })
 
 test_that("the survey page's own CSV, with a BOM, CRLF and no final line break, reads with no warning", {

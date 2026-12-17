@@ -124,8 +124,9 @@ test_that("a Shiny-run survey refuses an answer outside the range", {
   expect_identical(vapply(outside, `[[`, character(1), "id"), "age")
   expect_length(surveyframe:::sframe_out_of_range_items(ins$items, list(age = 40), bl), 0)
   expect_length(surveyframe:::sframe_out_of_range_items(ins$items, list(age = NA), bl), 0)
-  expect_identical(surveyframe:::sframe_out_of_range_message(outside),
-                   "Please enter an accepted value: How old are you? (a number from 18 to 99)")
+  msg <- as.character(surveyframe:::sframe_out_of_range_message(outside))
+  expect_match(msg, "How old are you?", fixed = TRUE)
+  expect_match(msg, "Please enter a number from 18 to 99.", fixed = TRUE)
 })
 
 test_that("the builder saves and reopens a numeric question's limits", {

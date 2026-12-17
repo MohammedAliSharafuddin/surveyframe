@@ -1,9 +1,8 @@
 # tests/testthat/test-report-amendment-count.R
 #
-# The top of a report says how many amendments the questionnaire has. The
-# standard report leaves out Reproducibility, where
-# the amendment list sits, so the sentence names the full report there and
-# names Reproducibility in the full report.
+# The top of a report says how many amendments the questionnaire has, and
+# names the Amendments section after the study, which lists each one in the
+# standard and the full report alike.
 
 amended_first_survey <- function() {
   ins <- sframe_demo("first_survey", branded = TRUE)$instrument
@@ -28,11 +27,8 @@ builtin_html <- function(instrument, responses, sections) {
 test_that("the sentence counts the amendments and says where they are listed", {
   ins <- amended_first_survey()
   expect_null(surveyframe:::sframe_report_amendment_sentence(sframe_demo("first_survey")$instrument))
-  expect_identical(surveyframe:::sframe_report_amendment_sentence(ins, listed = TRUE),
-                   "The questionnaire has 1 amendment, listed under Reproducibility.")
-  expect_match(surveyframe:::sframe_report_amendment_sentence(ins, listed = FALSE),
-               "has 1 amendment. The full report, from render_report(sections = \"full\"), lists them.",
-               fixed = TRUE)
+  expect_identical(surveyframe:::sframe_report_amendment_sentence(ins),
+                   "The questionnaire has 1 amendment, listed under Amendments.")
 })
 
 test_that("standard and full built-in reports give the count at the top", {
@@ -40,11 +36,13 @@ test_that("standard and full built-in reports give the count at the top", {
   dat <- sframe_demo("first_survey")$responses
   std <- builtin_html(ins, dat, "standard")
   full <- builtin_html(ins, dat, "full")
-  expect_match(std, "sf-amendments\">The questionnaire has 1 amendment. The full report, from <code>render_report(sections = &quot;full&quot;)</code>, lists them.", fixed = TRUE)
-  expect_match(full, "sf-amendments\">The questionnaire has 1 amendment, listed under Reproducibility.", fixed = TRUE)
+  expect_match(std, "sf-amendments\">The questionnaire has 1 amendment, listed under Amendments.", fixed = TRUE)
+  expect_match(full, "sf-amendments\">The questionnaire has 1 amendment, listed under Amendments.", fixed = TRUE)
+  expect_match(std, "<h2>Amendments</h2>", fixed = TRUE)
   expect_match(full, "Amendments (1)", fixed = TRUE)
   plain <- builtin_html(sframe_demo("first_survey")$instrument, dat, "standard")
   expect_false(grepl("sf-amendments", plain, fixed = TRUE))
+  expect_false(grepl("<h2>Amendments</h2>", plain, fixed = TRUE))
 })
 
 test_that("a long y-axis title wraps in the scatter charts", {

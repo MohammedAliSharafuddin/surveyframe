@@ -25,8 +25,8 @@ for stakeholders in 1 connected record.
    recorded as an amendment with its reason.
 6. Export the APA 7 report for your stakeholders as HTML, Word, PDF or
    OpenDocument. It presents the planned analyses, the results, your
-   interpretation and the number of recorded amendments, and the full report
-   lists each amendment with its reason.
+   interpretation and each recorded amendment with its reason and its
+   deviation from the plan.
 
 ## Further guidance
 

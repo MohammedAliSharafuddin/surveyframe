@@ -12,7 +12,7 @@ The example in this guide is *Event feedback*. A short feedback survey for a thr
 1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `instrument_revision`.
 2. Open **Amendments** to see the amendment log: every recorded change, oldest first, with its reason.
 3. To change your own questionnaire, choose **Edit in Design** on **Amendments**, make the change, and give the amendment details SurveyStudio asks for. A revised file made outside SurveyStudio comes in through **Import an externally revised version**.
-4. The report lists every recorded amendment under Reproducibility.
+4. The report lists every recorded amendment under Amendments, after the study, with its reason and its deviation from the plan.
 
 ## In R
 

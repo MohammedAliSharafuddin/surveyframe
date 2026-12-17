@@ -33,6 +33,125 @@ sframe_theme_colour <- function(instrument, theme = NULL) {
   theme %||% instrument$render$theme %||% "#5b8dee"
 }
 
+# ---------------------------------------------------------------------------
+# The survey's own wording
+# ---------------------------------------------------------------------------
+
+# A survey's own wording (buttons, progress, messages and the thank-you
+# screen) comes from 1 table, SF_UI in inst/static_survey/template.html, the
+# table the exported page uses. run_survey() and the Shiny survey module kept
+# English wording of their own, so only the exported page followed the
+# survey's language. The table is read from the template's bytes as UTF-8, so
+# it reads the same in any session locale, and is kept for the session.
+sframe_ui_cache <- new.env(parent = emptyenv())
+
+sframe_ui_table <- function(refresh = FALSE) {
+  if (!refresh && !is.null(sframe_ui_cache$table)) return(sframe_ui_cache$table)
+  path <- system.file("static_survey", "template.html", package = "surveyframe")
+  text <- rawToChar(readBin(path, "raw", file.size(path)))
+  Encoding(text) <- "UTF-8"
+  lines <- strsplit(text, "\n", fixed = TRUE, useBytes = TRUE)[[1]]
+  first <- grep("^var SF_UI=\\{", lines, useBytes = TRUE)[1]
+  last <- first + grep("^\\};", lines[-seq_len(first)], useBytes = TRUE)[1]
+  table <- list()
+  set <- NULL
+  for (line in lines[seq(first + 1L, last - 1L)]) {
+    if (grepl("^\\s*//", line, useBytes = TRUE)) next
+    if (grepl("^[a-z]{2,3}:\\{", line, useBytes = TRUE)) {
+      set <- sub(":.*$", "", line, useBytes = TRUE)
+      table[[set]] <- character(0)
+      next
+    }
+    if (is.null(set)) next
+    entries <- regmatches(line, gregexpr("[A-Za-z0-9_]+:'[^']*'", line,
+                                         useBytes = TRUE))[[1]]
+    keys <- sub(":.*$", "", entries, useBytes = TRUE)
+    values <- sub("^[A-Za-z0-9_]+:'(.*)'$", "\\1", entries, useBytes = TRUE)
+    Encoding(keys) <- "UTF-8"
+    Encoding(values) <- "UTF-8"
+    table[[set]][keys] <- values
+  }
+  sframe_ui_cache$table <- table
+  table
+}
+
+# The wording set for a language code: every key of the English set, with
+# the language's own wording where the table has it. A language with no set
+# reads English.
+sframe_ui_strings <- function(lang = "en", refresh = FALSE) {
+  table <- sframe_ui_table(refresh)
+  out <- table$en
+  set <- table[[lang %||% "en"]]
+  keys <- intersect(names(set), names(out))
+  out[keys] <- set[keys]
+  out
+}
+
+# 1 piece of wording, with its {name} values filled in. As on the exported
+# page, a value in wording other than English is wrapped in Unicode
+# isolates, so a Latin label or a number keeps its own order in a
+# right-to-left line. The table's HTML entities are read as text.
+sframe_ui_text <- function(lang, key, ...) {
+  lang <- lang %||% "en"
+  strings <- sframe_ui_strings(lang)
+  text <- if (key %in% names(strings)) strings[[key]] else key
+  for (entity in names(sframe_ui_entities)) {
+    text <- gsub(entity, sframe_ui_entities[[entity]], text, fixed = TRUE)
+  }
+  vars <- list(...)
+  for (name in names(vars)) {
+    value <- enc2utf8(as.character(vars[[name]])[1])
+    if (!identical(lang, "en")) value <- paste0("\u2068", value, "\u2069")
+    text <- gsub(paste0("{", name, "}"), value, text, fixed = TRUE)
+  }
+  text
+}
+
+sframe_ui_entities <- c("&hellip;" = "\u2026", "&quot;" = "\"",
+                        "&lt;" = "<", "&gt;" = ">", "&amp;" = "&")
+
+# The survey's language: lang and dir for the page, as export_survey() sets
+# them from meta$languages, and the wording set that language reads.
+sframe_ui_language <- function(instrument) {
+  ld <- sframe_survey_lang_dir(instrument$meta$languages)
+  primary <- tolower(sub("-.*$", "", ld$lang))
+  ld$set <- if (primary %in% names(sframe_ui_table())) primary else "en"
+  ld
+}
+
+# Back and Next, with arrows that point the way the page reads.
+sframe_ui_back_label <- function(lang, dir) {
+  paste(if (identical(dir, "rtl")) "\u2192" else "\u2190",
+        sframe_ui_text(lang, "back"))
+}
+
+sframe_ui_next_label <- function(lang, dir) {
+  paste(sframe_ui_text(lang, "next"),
+        if (identical(dir, "rtl")) "\u2190" else "\u2192")
+}
+
+# A notification: a line of wording and, below it, the questions it is
+# about, each set in its own direction.
+sframe_ui_message <- function(text, entries = list()) {
+  shiny::tags$div(
+    if (!is.null(text)) shiny::tags$p(style = "margin:0", text),
+    if (length(entries))
+      shiny::tags$ul(style = "margin:4px 0 0", lapply(entries, function(e) {
+        shiny::tags$li(dir = "auto", e)
+      }))
+  )
+}
+
+sframe_item_labels <- function(items) {
+  vapply(items, function(i) as.character(i$label %||% i$id)[1], character(1))
+}
+
+# The required questions left unanswered.
+sframe_required_message <- function(items, lang = "en") {
+  sframe_ui_message(sframe_ui_text(lang, "banner"),
+                    as.list(sframe_item_labels(items)))
+}
+
 .evaluate_branch <- function(rule, dep_val) {
   if (is.null(dep_val) || length(dep_val) == 0L || all(is.na(dep_val))) {
     return(rule$action == "hide")
@@ -302,7 +421,8 @@ sframe_new_submission_state <- function() {
 
 # Runs the outstanding steps and returns the state, whether the submission is
 # complete, and a message where a step failed.
-sframe_persist_response <- function(row, output_path, on_submit, state) {
+sframe_persist_response <- function(row, output_path, on_submit, state,
+                                    lang = "en") {
   state <- state %||% sframe_new_submission_state()
 
   if (!isTRUE(state$saved)) {
@@ -316,10 +436,8 @@ sframe_persist_response <- function(row, output_path, on_submit, state) {
       if (!is.null(err)) {
         return(list(
           state = state, saved = FALSE, notified = FALSE,
-          message = paste0("Your answers could not be saved: ",
-                           conditionMessage(err),
-                           " Your answers are still on this page, so you can ",
-                           "try again.")))
+          message = paste(sframe_ui_text(lang, "save_failed"),
+                          conditionMessage(err))))
       }
       state$saved <- TRUE
     }
@@ -333,10 +451,8 @@ sframe_persist_response <- function(row, output_path, on_submit, state) {
     if (!is.null(err)) {
       return(list(
         state = state, saved = TRUE, notified = FALSE,
-        message = paste0("Your answers are saved. A follow-up step failed: ",
-                         conditionMessage(err),
-                         " Trying again repeats that step alone, and will not ",
-                         "record your answers twice.")))
+        message = paste(sframe_ui_text(lang, "step_failed"),
+                        conditionMessage(err))))
     }
   }
   state$notified <- TRUE
@@ -355,17 +471,83 @@ sframe_delivery_outcome <- function(output_path, on_submit) {
 # The status line of a Shiny thank-you screen. It is the package's own
 # voice, kept apart from the researcher's message below it, so a survey that
 # stores nothing says so.
-sframe_delivery_status <- function(outcome) {
-  switch(outcome,
-    written = "Your answers were received and saved.",
-    handed  = "Your answers were submitted.",
-    "Your answers have not been saved.")
+sframe_delivery_status <- function(outcome, lang = "en") {
+  sframe_ui_text(lang, switch(outcome,
+    written = "st_saved",
+    handed  = "st_handed",
+    "st_none"))
 }
 
 # The header of an existing response file, or NULL when there is none yet.
+# It is read as UTF-8 from the file's bytes, whatever the session's locale.
+# Read through the native encoding, an Arabic column name in a session that
+# is not UTF-8 (LC_ALL=C, or a Windows-1252 locale) came back as bytes of
+# unknown encoding and failed its check against the instrument's own name. A
+# header whose bytes are not UTF-8 keeps the session's encoding, as
+# read_responses() reads such a file.
 sframe_response_file_header <- function(path) {
   if (!file.exists(path) || file.size(path) == 0) return(NULL)
-  names(utils::read.csv(path, nrows = 0, check.names = FALSE))
+  con <- file(path, "rb")
+  on.exit(close(con), add = TRUE)
+  bytes <- raw(0)
+  repeat {
+    chunk <- readBin(con, "raw", 65536L)
+    if (!length(chunk)) break
+    end <- match(as.raw(0x0a), chunk)
+    if (!is.na(end)) {
+      bytes <- c(bytes, chunk[seq_len(end - 1L)])
+      break
+    }
+    bytes <- c(bytes, chunk)
+  }
+  sframe_csv_header_fields(bytes)
+}
+
+# The fields of a CSV header line given as bytes: a byte order mark and a
+# carriage return are dropped, and quoted fields may hold commas and doubled
+# quote marks. Commas and quote marks are single bytes in UTF-8 and never part
+# of another character, so the line is split byte by byte.
+sframe_csv_header_fields <- function(bytes) {
+  if (length(bytes) >= 3L && identical(bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf))))
+    bytes <- bytes[-(1:3)]
+  if (length(bytes) && identical(bytes[length(bytes)], as.raw(0x0d)))
+    bytes <- bytes[-length(bytes)]
+  comma <- as.raw(0x2c)
+  quote <- as.raw(0x22)
+  fields <- list()
+  field <- raw(0)
+  quoted <- FALSE
+  k <- 1L
+  n <- length(bytes)
+  while (k <= n) {
+    b <- bytes[k]
+    if (quoted) {
+      if (b == quote) {
+        if (k < n && bytes[k + 1L] == quote) {
+          field <- c(field, quote)
+          k <- k + 1L
+        } else {
+          quoted <- FALSE
+        }
+      } else {
+        field <- c(field, b)
+      }
+    } else if (b == quote) {
+      quoted <- TRUE
+    } else if (b == comma) {
+      fields <- c(fields, list(field))
+      field <- raw(0)
+    } else {
+      field <- c(field, b)
+    }
+    k <- k + 1L
+  }
+  fields <- c(fields, list(field))
+  vapply(fields, function(f) {
+    text <- rawToChar(f)
+    if (validUTF8(text)) Encoding(text) <- "UTF-8"
+    text
+  }, character(1), USE.NAMES = FALSE)
 }
 
 # Refuses a response file whose columns differ from the ones about to be
@@ -415,9 +597,33 @@ sframe_append_response_csv <- function(path, row) {
   header <- sframe_response_file_header(path)
   sframe_check_response_header(path, header, names(row))
   if (!is.null(header)) row <- row[, header, drop = FALSE]
-  utils::write.table(row, file = path, sep = ",", row.names = FALSE,
-                     col.names = is.null(header), append = !is.null(header),
-                     qmethod = "double", na = "")
+  sframe_write_csv_utf8(row, path, append = !is.null(header))
+  invisible(path)
+}
+
+# Writes a data frame as CSV in UTF-8 bytes, whatever the session's locale,
+# in the form write.table(qmethod = "double", na = "") gives: names and text
+# quoted, a quote mark doubled, a missing value empty. write.table() wrote
+# through the native encoding, so in a session that is not UTF-8 an Arabic
+# answer or column name reached the file as <U+0646> codes.
+sframe_write_csv_utf8 <- function(data, path, append = FALSE) {
+  quote_text <- function(x) {
+    x <- enc2utf8(as.character(x))
+    out <- paste0("\"", gsub("\"", "\"\"", x, fixed = TRUE), "\"")
+    out[is.na(x)] <- ""
+    out
+  }
+  cells <- lapply(unname(as.list(data)), function(col) {
+    if (is.character(col) || is.factor(col)) return(quote_text(col))
+    out <- as.character(col)
+    out[is.na(col)] <- ""
+    out
+  })
+  lines <- if (length(cells) && nrow(data)) do.call(paste, c(cells, sep = ",")) else character(0)
+  if (!append) lines <- c(paste(quote_text(names(data)), collapse = ","), lines)
+  con <- file(path, if (append) "ab" else "wb")
+  on.exit(close(con), add = TRUE)
+  writeLines(enc2utf8(lines), con, sep = "\n", useBytes = TRUE)
   invisible(path)
 }
 
@@ -469,8 +675,8 @@ sframe_blank_date_input <- function(tag) {
 # page again without restoring would erase what the participant entered.
 # "Other, please specify", drawn as the static survey draws it: the
 # code "other" last in the options, outside any shuffle, and a text box under
-# them whose input is <id>__other_text. Typing in the box chooses Other.
-sframe_other_label <- "Other, please specify"
+# them whose input is <id>__other_text. Typing in the box chooses Other. The
+# label is the table's "other", in the survey's language.
 
 # A Google Sheets cell holds at most 50,000 characters, so an open answer is
 # cut in the form, where the respondent sees it, not later in the Sheet. The
@@ -484,20 +690,20 @@ sframe_cap_text <- function(tag, selector = "input") {
                              .cssSelector = selector)
 }
 
-sframe_other_choices <- function(cs, allow_other) {
+sframe_other_choices <- function(cs, allow_other, lang = "en") {
   cs <- cs %||% character(0)
-  if (isTRUE(allow_other)) c(cs, stats::setNames("other", sframe_other_label))
+  if (isTRUE(allow_other)) c(cs, stats::setNames("other", sframe_ui_text(lang, "other")))
   else cs
 }
 
-sframe_with_other <- function(item, values, allow_other, control) {
+sframe_with_other <- function(item, values, allow_other, control, lang = "en") {
   if (!isTRUE(allow_other)) return(control)
   text_id <- paste0(item$id, "__other_text")
   typed <- values[[text_id]]
   shiny::tags$div(class = "sf-other-wrap", control,
     shiny::tags$input(id = text_id, type = "text",
       class = "form-control sf-other-txt",
-      `aria-label` = sframe_other_label,
+      `aria-label` = sframe_ui_text(lang, "other"),
       dir = "auto",
       maxlength = sframe_text_max,
       value = if (sframe_has_answer(typed)) as.character(typed)[1] else "",
@@ -539,30 +745,31 @@ sframe_out_of_range_items <- function(items, input_values, branch_lookup) {
   }, items)
 }
 
-sframe_out_of_range_message <- function(items) {
-  parts <- vapply(items, function(i) {
+# Each question with the range it accepts, in the wording the exported page
+# gives the same error.
+sframe_out_of_range_message <- function(items, lang = "en") {
+  entries <- lapply(items, function(i) {
     lo <- sframe_limit_value(i$slider_min)
     hi <- sframe_limit_value(i$slider_max)
     range <- if (!is.null(lo) && !is.null(hi)) {
-      paste0("a number from ", format(lo), " to ", format(hi))
+      sframe_ui_text(lang, "num_range", min = format(lo), max = format(hi))
     } else if (!is.null(lo)) {
-      paste0("a number of ", format(lo), " or more")
+      sframe_ui_text(lang, "num_min", min = format(lo))
     } else {
-      paste0("a number of ", format(hi), " or less")
+      sframe_ui_text(lang, "num_max", max = format(hi))
     }
-    paste0(i$label, " (", range, ")")
-  }, character(1))
-  paste0("Please enter an accepted value: ", paste(parts, collapse = "; "))
+    shiny::tagList(sframe_item_labels(list(i)), shiny::tags$br(), range)
+  })
+  sframe_ui_message(NULL, entries)
 }
 
-sframe_other_unspecified_message <- function(items) {
-  paste0("Please say what \"Other\" is: ",
-         paste(vapply(items, function(i) i$label, character(1)),
-               collapse = "; "))
+sframe_other_unspecified_message <- function(items, lang = "en") {
+  sframe_ui_message(sframe_ui_text(lang, "other_err"),
+                    as.list(sframe_item_labels(items)))
 }
 
 sframe_render_input <- function(item, choices_lookup, values = list(),
-                                allow_other = FALSE) {
+                                allow_other = FALSE, lang = "en") {
   tags <- shiny::tags
   radioButtons <- shiny::radioButtons
   checkboxGroupInput <- shiny::checkboxGroupInput
@@ -601,13 +808,15 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
 
     single_choice = sframe_with_other(item, values, allow_other,
       radioButtons(item$id, lbl,
-        choices = sframe_other_choices(cs, allow_other),
-        selected = if (answered) as.character(current)[1] else character(0))),
+        choices = sframe_other_choices(cs, allow_other, lang),
+        selected = if (answered) as.character(current)[1] else character(0)),
+      lang),
 
     multiple_choice = sframe_with_other(item, values, allow_other,
       checkboxGroupInput(item$id, lbl,
-        choices = sframe_other_choices(cs, allow_other),
-        selected = if (answered) as.character(current) else NULL)),
+        choices = sframe_other_choices(cs, allow_other, lang),
+        selected = if (answered) as.character(current) else NULL),
+      lang),
 
     numeric = numericInput(item$id, lbl,
       value = if (answered) current else NA,
@@ -645,8 +854,9 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
           value = if (answered) current else item$slider_min %||% 0,
           step  = item$slider_step %||% 1),
         tags$p(class = "sf-slider-hint", role = "status",
-               if (touched) "Your answer is recorded."
-               else "Move the slider to give your answer.")
+               `data-done` = sframe_ui_text(lang, "slider_done"),
+               if (touched) sframe_ui_text(lang, "slider_done")
+               else sframe_ui_text(lang, "slider_hint"))
       )
     },
 
@@ -663,7 +873,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
               inputId = paste0(item$id, "_star_", i),
               label   = if ((item$rating_icon %||% "star") == "heart") "\u2665" else "\u2605",
               class   = paste("sf-star-btn", if (isTRUE(i <= given)) "active"),
-              `aria-label` = paste(i, "of", stars),
+              `aria-label` = sframe_ui_text(lang, "rating", n = i, max = stars),
               onclick = sprintf(
                 "sfSetRating(%s, %d, %d); return false;",
                 sframe_js_string(item$id), i, stars
@@ -698,6 +908,10 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
           class = "sf-rank-list",
           id    = list_id,
           `data-input` = item$id,
+          # The wording the page's script announces a move with, its
+          # {label}, {n} and {total} filled in there.
+          `data-moved` = sframe_ui_strings(lang)[["rank_moved"]],
+          `data-iso` = if (identical(lang, "en")) "0" else "1",
           lapply(order, function(code) {
             label <- labels[match(code, codes)]
             tags$div(
@@ -708,10 +922,10 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
               tags$span(
                 class = "sf-rank-moves",
                 tags$button(type = "button", class = "sf-rank-move",
-                            `aria-label` = paste("Move", label, "up"),
+                            `aria-label` = sframe_ui_text(lang, "rank_up", label = label),
                             onclick = "sfRankMove(this, -1)", "\u25b2"),
                 tags$button(type = "button", class = "sf-rank-move",
-                            `aria-label` = paste("Move", label, "down"),
+                            `aria-label` = sframe_ui_text(lang, "rank_down", label = label),
                             onclick = "sfRankMove(this, 1)", "\u25bc")
               )
             )
@@ -720,11 +934,13 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
         tags$div(
           class = "sf-rank-confirm",
           tags$button(type = "button", class = "btn-secondary sf-rank-keep",
-                      onclick = "sfRankConfirm(this)", "Keep this order"),
+                      onclick = "sfRankConfirm(this)",
+                      sframe_ui_text(lang, "rank_keep")),
           tags$span(class = "sf-rank-status", role = "status",
                     `aria-live` = "polite",
-                    if (answered) "Your order is recorded."
-                    else "Drag the options or use the arrows, or keep the order shown.")
+                    `data-done` = sframe_ui_text(lang, "rank_done"),
+                    if (answered) sframe_ui_text(lang, "rank_done")
+                    else sframe_ui_text(lang, "rank_hint"))
         ),
         tags$div(
           class = "sf-rank-input",
@@ -788,7 +1004,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
     # Decision-family items render one input per expansion column, using the
     # ids the static template and the export contract use (item__a__vs__b,
     # item__a__to__b, item__crit). Each starts unanswered: a judgement of
-    # "Equally important" or "No influence" is a substantive answer, and
+    # Equal or None is a substantive answer, and
     # pre-selecting it recorded that answer for anyone who moved past.
     pairwise_comparison = {
       cmp_items <- item$comparison_items %||% character(0)
@@ -805,38 +1021,30 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
           tags$div(
             class = "sf-decision-rows",
             lapply(seq_len(nrow(pairs)), function(k) {
+              # The exported page's anchors: 0 to 4 named for influence,
+              # and for importance the strength and the side it favours,
+              # with 1 as Equal.
               opts <- if (identical(cmp_scale, "influence")) {
                 stats::setNames(
                   as.character(0:4),
-                  c("No influence", "Low", "Medium", "High", "Very high")
+                  vapply(paste0("inf_", 0:4), function(k) sframe_ui_text(lang, k),
+                         character(1))
                 )
               } else {
+                steps <- c(-9:-2, 1, 2:9)
                 stats::setNames(
-                  as.character(c(-9:-2, 1, 2:9)),
-                  c(paste(pairs$b[k], "extremely more important"),
-                    paste(pairs$b[k], "very strongly more important"),
-                    paste(pairs$b[k], "strongly more important"),
-                    paste(pairs$b[k], "moderately more important"),
-                    paste(pairs$b[k], "slightly more important"),
-                    paste(pairs$b[k], "marginally more important"),
-                    paste(pairs$b[k], "a little more important"),
-                    paste(pairs$b[k], "very slightly more important"),
-                    "Equally important",
-                    paste(pairs$a[k], "very slightly more important"),
-                    paste(pairs$a[k], "a little more important"),
-                    paste(pairs$a[k], "marginally more important"),
-                    paste(pairs$a[k], "slightly more important"),
-                    paste(pairs$a[k], "moderately more important"),
-                    paste(pairs$a[k], "strongly more important"),
-                    paste(pairs$a[k], "very strongly more important"),
-                    paste(pairs$a[k], "extremely more important"))
+                  as.character(steps),
+                  vapply(steps, function(v) {
+                    if (v == 1) sframe_ui_text(lang, "pw_equal")
+                    else sframe_ui_text(lang, "pw_side", n = abs(v),
+                                        side = if (v > 0) pairs$a[k] else pairs$b[k])
+                  }, character(1))
                 )
               }
               prompt <- if (identical(cmp_scale, "influence")) {
-                sprintf("How strongly does %s influence %s?",
-                        pairs$a[k], pairs$b[k])
+                sframe_ui_text(lang, "pw_influence", a = pairs$a[k], b = pairs$b[k])
               } else {
-                sprintf("%s compared with %s", pairs$a[k], pairs$b[k])
+                sframe_ui_text(lang, "pw_vs", a = pairs$a[k], b = pairs$b[k])
               }
               given <- values[[cols[k]]]
               tags$div(
@@ -845,7 +1053,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
                            prompt),
                 selectInput(
                   cols[k], label = NULL,
-                  choices = c(stats::setNames("", "Choose a judgement"), opts),
+                  choices = c(stats::setNames("", sframe_ui_text(lang, "pw_choose")), opts),
                   selected = if (sframe_has_answer(given)) as.character(given)[1] else "",
                   selectize = FALSE,
                   width = "100%"
@@ -867,8 +1075,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
         tags$div(
           class = "sf-decision-block",
           lbl,
-          tags$p(class = "sf-help-text",
-                 "Divide 100 points across the criteria. The total must be 100."),
+          tags$p(class = "sf-help-text", sframe_ui_text(lang, "cw_help")),
           tags$div(
             class = "sf-decision-rows",
             lapply(seq_along(cmp_items), function(k) {
@@ -906,7 +1113,17 @@ sframe_survey_js <- function() {
     Shiny.setInputValue(inputId, codes.join('|'), {priority: 'event'});
     var block = list.closest('.sf-ranking-block');
     var status = block && block.querySelector('.sf-rank-status');
-    if (status) status.textContent = (announce ? announce + ' ' : '') + 'Your order is recorded.';
+    if (status) status.textContent = (announce ? announce + ' ' : '') +
+      (status.getAttribute('data-done') || 'Your order is recorded.');
+  }
+  // The survey's own wording, written into the page by R, with its {name}
+  // values filled in. Values are isolated in wording other than English.
+  function sfFill(text, vars, iso) {
+    return String(text).replace(/\\{(\\w+)\\}/g, function(m, k) {
+      if (!Object.prototype.hasOwnProperty.call(vars, k)) return m;
+      var v = String(vars[k]);
+      return iso ? '\\u2068' + v + '\\u2069' : v;
+    });
   }
   function sfRankMove(btn, dir) {
     var item = btn.closest('.sf-rank-item');
@@ -916,8 +1133,10 @@ sframe_survey_js <- function() {
     if (dir < 0) list.insertBefore(item, target); else list.insertBefore(target, item);
     var items = Array.prototype.slice.call(list.querySelectorAll('.sf-rank-item'));
     var label = item.querySelector('.sf-rank-label').textContent;
-    sfRankRecord(list, label + ' moved to position ' + (items.indexOf(item) + 1) +
-                 ' of ' + items.length + '.');
+    sfRankRecord(list, sfFill(
+      list.getAttribute('data-moved') || '{label} moved to position {n} of {total}.',
+      {label: label, n: items.indexOf(item) + 1, total: items.length},
+      list.getAttribute('data-iso') === '1'));
     btn.focus();
   }
   function sfRankConfirm(btn) {
@@ -953,7 +1172,7 @@ sframe_survey_js <- function() {
     if (!wrap) return;
     Shiny.setInputValue(wrap.getAttribute('data-sf-slider') + '__touched', true);
     var hint = wrap.querySelector('.sf-slider-hint');
-    if (hint) hint.textContent = 'Your answer is recorded.';
+    if (hint) hint.textContent = hint.getAttribute('data-done') || 'Your answer is recorded.';
   }
   // Listeners and the message handler are registered once per page, even when
   // the script is included by more than one survey module.
@@ -991,7 +1210,7 @@ sframe_survey_js <- function() {
 # Progress bar UI
 # ---------------------------------------------------------------------------
 
-sframe_progress_ui <- function(answered, total, colour) {
+sframe_progress_ui <- function(answered, total, colour, lang = "en") {
   tags <- shiny::tags
   pct <- if (total > 0) round(answered / total * 100) else 0
   tags$div(
@@ -1000,7 +1219,7 @@ sframe_progress_ui <- function(answered, total, colour) {
       tags$div(class = "sf-progress-fill",
         style = sprintf("width:%d%%;background:%s", pct, colour))),
     tags$div(class = "sf-progress-text",
-      sprintf("%d of %d questions answered", answered, total))
+      sframe_ui_text(lang, "answered", done = answered, total = total))
   )
 }
 
@@ -1015,6 +1234,10 @@ sframe_progress_ui <- function(answered, total, colour) {
 #' standard and conversational (one-question-at-a-time) display modes, and a
 #' customisable thank-you page. Responses can be persisted to CSV or passed to
 #' a callback.
+#'
+#' The survey's own wording, such as its buttons, messages and thank-you
+#' screen, follows the first code in `meta$languages`, with the same wording
+#' as [export_survey()]. A CSV of responses is written as UTF-8.
 #'
 #' @param instrument An `sframe` object.
 #' @param mode Character. Deployment mode. Currently `"shiny"`.
@@ -1061,7 +1284,10 @@ run_survey <- function(
     rlang::abort("`output_path` must be supplied when save_responses = 'csv'.",
                  class = "sframe_error")
 
-  # Render settings
+  # Render settings. The page's own wording, lang and dir follow the
+  # survey's first language, as on the exported page.
+  ui_lang       <- sframe_ui_language(instrument)
+  lang          <- ui_lang$set
   rnd           <- instrument$render %||% list()
   colour        <- sframe_theme_colour(instrument, theme)
   display_title <- title %||% sframe_respondent_title(instrument)
@@ -1075,13 +1301,13 @@ run_survey <- function(
   welcome_intro    <- wlc$intro_text   %||% ""
   welcome_consent  <- wlc$consent_text %||% ""
   need_consent     <- isTRUE(wlc$consent_required)
-  start_label      <- wlc$start_label  %||% "Start Survey"
+  start_label      <- wlc$start_label  %||% sframe_ui_text(lang, "start")
   has_welcome      <- nzchar(trimws(welcome_intro)) ||
     nzchar(trimws(welcome_consent)) || need_consent
 
   # Thank-you page settings
   tku <- rnd$thankyou %||% list()
-  thankyou_msg     <- tku$message      %||% "Thank you for completing this survey."
+  thankyou_msg     <- tku$message      %||% sframe_ui_text(lang, "ty_msg")
   thankyou_redirect <- tku$redirect_url %||% ""
   thankyou_download <- isTRUE(tku$show_download)
 
@@ -1092,7 +1318,7 @@ run_survey <- function(
   # Fix E/F: use stored media type so JPEG and GIF logos display correctly
   logo_media_type <- hdr$logo_media_type %||% "image/png"
 
-  submit_label    <- rnd$submit_label %||% "Submit"
+  submit_label    <- rnd$submit_label %||% sframe_ui_text(lang, "submit")
   choices_lookup  <- sframe_choices_lookup(instrument)
   branch_lookup   <- sframe_branch_lookup(instrument)
 
@@ -1137,15 +1363,16 @@ run_survey <- function(
     .sf-section-break{border-top:2px solid %s;margin:28px 0 20px;padding-top:16px}
     .sf-section-title{font-size:18px;font-weight:700;color:#1a1a2e;margin:0 0 6px}
     .sf-section-intro{color:#666;font-size:14px;margin:0}
-    .sf-text-block{background:#f8f9fc;border-left:4px solid %s;
-                   padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:16px;
+    .sf-text-block{background:#f8f9fc;border-inline-start:4px solid %s;
+                   padding:12px 16px;border-start-end-radius:8px;
+                   border-end-end-radius:8px;margin-bottom:16px;
                    font-size:14px;line-height:1.6}
     .sf-matrix-scroll{overflow-x:auto}
     .sf-matrix{border-collapse:collapse;width:100%%;min-width:400px}
     .sf-matrix th,.sf-matrix td{padding:10px 14px;border:1px solid #eee;
                                   text-align:center;font-size:13px}
     .sf-matrix th{background:#f7f8fa;font-weight:600}
-    .sf-matrix-row-label{text-align:left!important;font-weight:500}
+    .sf-matrix-row-label{text-align:start!important;font-weight:500}
     .sf-matrix-cell input[type=radio]{accent-color:%s;transform:scale(1.2)}
     .sf-rating-block .sf-stars{display:flex;align-items:center;gap:6px;margin-top:8px}
     .sf-star-btn{background:none;border:none;font-size:28px;cursor:pointer;
@@ -1191,7 +1418,13 @@ run_survey <- function(
   # UI
   # -------------------------------------------------------------------------
   ui <- shiny::fluidPage(
+    lang = ui_lang$lang,
     tags$head(tags$style(css),
+      # The page reads in the survey's direction, as the exported page does
+      # from its <html dir>.
+      tags$script(shiny::HTML(sprintf(
+        "document.documentElement.setAttribute('dir', %s);",
+        sframe_js_string(ui_lang$dir)))),
       if (conv_mode) tags$script(shiny::HTML("
         // Conversational mode JS
         function sfConvGo(dir) {
@@ -1227,7 +1460,7 @@ run_survey <- function(
     # Switch welcome -> survey
     shiny::observeEvent(input$start_btn, {
       if (need_consent && !isTRUE(input$consent_check)) {
-        shiny::showNotification("Please read and accept the consent statement.",
+        shiny::showNotification(sframe_ui_text(lang, "consent_err"),
                                 type = "warning")
         return()
       }
@@ -1253,19 +1486,20 @@ run_survey <- function(
         item_value <- sframe_item_input_value(item, iv)
         if (isTRUE(item$required) && sframe_missing_value(item, item_value)) {
           shiny::showNotification(
-            paste("Please answer:", item$label), type = "warning", duration = 3)
+            sframe_required_message(list(item), lang), type = "warning",
+            duration = 3)
           return()
         }
         unspecified <- sframe_other_unspecified_items(instrument, list(item),
                                                       iv, branch_lookup)
         if (length(unspecified)) {
-          shiny::showNotification(sframe_other_unspecified_message(unspecified),
+          shiny::showNotification(sframe_other_unspecified_message(unspecified, lang),
                                   type = "warning", duration = 4)
           return()
         }
         outside <- sframe_out_of_range_items(list(item), iv, branch_lookup)
         if (length(outside)) {
-          shiny::showNotification(sframe_out_of_range_message(outside),
+          shiny::showNotification(sframe_out_of_range_message(outside, lang),
                                   type = "warning", duration = 4)
           return()
         }
@@ -1283,24 +1517,22 @@ run_survey <- function(
       bl <- branch_lookup
       missing_req <- sframe_missing_required_items(instrument, iv, bl)
       if (length(missing_req) > 0) {
-        missing_labels <- vapply(
-          Filter(function(i) i$id %in% missing_req, instrument$items),
-          function(i) i$label, character(1))
         shiny::showNotification(
-          paste("Please answer:", paste(missing_labels, collapse = "; ")),
+          sframe_required_message(
+            Filter(function(i) i$id %in% missing_req, instrument$items), lang),
           type = "error", duration = 6)
         return()
       }
       unspecified <- sframe_other_unspecified_items(instrument, instrument$items,
                                                     iv, bl)
       if (length(unspecified)) {
-        shiny::showNotification(sframe_other_unspecified_message(unspecified),
+        shiny::showNotification(sframe_other_unspecified_message(unspecified, lang),
                                 type = "error", duration = 6)
         return()
       }
       outside <- sframe_out_of_range_items(instrument$items, iv, bl)
       if (length(outside)) {
-        shiny::showNotification(sframe_out_of_range_message(outside),
+        shiny::showNotification(sframe_out_of_range_message(outside, lang),
                                 type = "error", duration = 6)
         return()
       }
@@ -1310,7 +1542,8 @@ run_survey <- function(
         row,
         if (identical(save_responses, "csv")) output_path else NULL,
         on_submit,
-        submission_state())
+        submission_state(),
+        lang)
       submission_state(res$state)
       # The row is held so a retry writes the same answers, rather than
       # rebuilding them from inputs that may have moved.
@@ -1347,7 +1580,7 @@ run_survey <- function(
           shiny::isolate(page_state("survey"))
           return(shiny::uiOutput("survey_ui"))
         }
-        return(tags$div(class = "sf-wrap",
+        return(tags$div(class = "sf-wrap", lang = ui_lang$lang, dir = ui_lang$dir,
           tags$div(class = "sf-card",
             tags$div(class = "sf-survey-title", welcome_title),
             if (nzchar(welcome_intro))
@@ -1361,7 +1594,7 @@ run_survey <- function(
               tags$div(class = "sf-consent-box",
                 if (need_consent)
                   shiny::checkboxInput("consent_check",
-                                       sframe_consent_label(wlc), value = FALSE)
+                                       sframe_consent_label(wlc, lang), value = FALSE)
                 else
                   tags$p(welcome_consent)
               ),
@@ -1375,12 +1608,12 @@ run_survey <- function(
 
       # ---- THANK-YOU PAGE ----
       if (state == "thankyou") {
-        return(tags$div(class = "sf-wrap",
+        return(tags$div(class = "sf-wrap", lang = ui_lang$lang, dir = ui_lang$dir,
           tags$div(class = "sf-card sf-thankyou",
             tags$div(class = "sf-thankyou-icon", "\u2705"),
-            tags$div(class = "sf-thankyou-title", "Thank you"),
+            tags$div(class = "sf-thankyou-title", sframe_ui_text(lang, "thanks")),
             tags$div(class = "sf-thankyou-msg sf-thankyou-status", role = "status",
-                     sframe_delivery_status(delivery_outcome())),
+                     sframe_delivery_status(delivery_outcome(), lang)),
             tags$div(class = "sf-thankyou-msg", thankyou_msg),
             # Only an http or https address is followed, written into the
             # script as a JSON string, so nothing in it can end the script.
@@ -1391,7 +1624,7 @@ run_survey <- function(
                 gsub("</", "<\\\\/", jsonlite::toJSON(thankyou_redirect, auto_unbox = TRUE), fixed = TRUE))))
             },
             if (thankyou_download && !is.null(submitted_row())) {
-              shiny::downloadButton("dl_response", "Download my response",
+              shiny::downloadButton("dl_response", sframe_ui_text(lang, "download"),
                 style = "margin-top:20px")
             }
           )
@@ -1425,20 +1658,20 @@ run_survey <- function(
         item_ui <- tags$div(
           class = "sf-item-wrap",
           sframe_render_input(item, choices_lookup, iv,
-            sframe_item_allows_other(instrument, item)),
+            sframe_item_allows_other(instrument, item), lang),
           tags$div(class = "sf-conv-hint",
             if (n > 1)
-              sprintf("Question %d of %d", cur, n)
+              sframe_ui_text(lang, "question_of", n = cur, total = n)
           )
         )
 
         nav <- tags$div(class = "sf-conv-nav",
           if (cur > 1)
-            tags$button("<- Back", class = "btn-secondary",
+            tags$button(sframe_ui_back_label(lang, ui_lang$dir), class = "btn-secondary",
               onclick = "sfConvGo('back')"),
           if (cur < n)
             tags$button(id = "conv_next",
-              paste0("Next ->"),
+              sframe_ui_next_label(lang, ui_lang$dir),
               class = "btn-primary",
               style = paste0("background:", colour),
               onclick = "sfConvGo('next')")
@@ -1448,7 +1681,7 @@ run_survey <- function(
               style = paste0("background:", colour, ";border:none"))
         )
 
-        return(tags$div(class = "sf-wrap",
+        return(tags$div(class = "sf-wrap", lang = ui_lang$lang, dir = ui_lang$dir,
           header_ui,
           tags$div(class = "sf-card",
             tags$div(class = "sf-survey-title", display_title),
@@ -1467,7 +1700,7 @@ run_survey <- function(
           id = paste0("sf_item_", item$id),
           style = if (!sframe_item_visible(item, iv, branch_lookup)) "display:none",
           sframe_render_input(item, choices_lookup, iv,
-            sframe_item_allows_other(instrument, item)))
+            sframe_item_allows_other(instrument, item), lang))
       })
 
       # Initialise ranking JS after render
@@ -1480,7 +1713,7 @@ run_survey <- function(
         }
       )
 
-      tags$div(class = "sf-wrap",
+      tags$div(class = "sf-wrap", lang = ui_lang$lang, dir = ui_lang$dir,
         header_ui,
         tags$div(class = "sf-card",
           # The respondent title only. The description is the study's
@@ -1508,7 +1741,7 @@ run_survey <- function(
       answered <- sum(vapply(visible, function(i) {
         !sframe_missing_value(i, sframe_item_input_value(i, iv))
       }, logical(1)))
-      sframe_progress_ui(answered, length(visible), colour)
+      sframe_progress_ui(answered, length(visible), colour, lang)
     })
 
     # Branching shows and hides items in place, without drawing the page again.
@@ -1528,7 +1761,7 @@ run_survey <- function(
       filename = function() paste0("my_response_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".csv"),
       content  = function(file) {
         row <- submitted_row()
-        if (!is.null(row)) utils::write.csv(row, file, row.names = FALSE)
+        if (!is.null(row)) sframe_write_csv_utf8(row, file)
       }
     )
   }

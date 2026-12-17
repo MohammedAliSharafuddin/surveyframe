@@ -260,7 +260,9 @@ sframe_syntax_call <- function(result, frame = "scored") {
         sprintf("for (v in c(%s)) z[[v]] <- as.numeric(scale(z[[v]]))",
                 paste(sprintf("\"%s\"", c(outcome, setdiff(predictors,
                   names(result$predictor_coding %||% list())))), collapse = ", ")),
-        sprintf("coef(lm(%s, data = z))", sframe_code_formula(outcome, predictors)),
+        # beta with its 95% CI.
+        sprintf("fit_z <- lm(%s, data = z)", sframe_code_formula(outcome, predictors)),
+        "cbind(beta = coef(fit_z), confint(fit_z))",
         # Last, so the code's value is the model summary.
         "summary(fit)")
     },
@@ -468,7 +470,8 @@ sframe_syntax_decision <- function(result) {
     reason <- switch_reason[1]
   } else if (is.data.frame(checks) && nrow(checks) && isFALSE(result$assumptions$violated)) {
     words <- c(normality = "normality", n30 = "n >= 30", outliers = "no outliers",
-               expected = "expected counts of 5 or more", epv = "10 events per predictor")
+               expected = "expected counts of 5 or more", epv = "10 events per predictor",
+               vif = "VIF under 10", cooks = "Cook's distance under 1")
     met <- unname(words[intersect(setdiff(unique(checks$check),
                                           if (length(result$assumptions$mild)) "normality"),
                                   names(words))])

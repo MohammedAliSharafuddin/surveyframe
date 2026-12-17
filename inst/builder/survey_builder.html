@@ -1225,7 +1225,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="s-title">Survey title <span class="fr">*</span></label><div class="fc"><input type="text" id="s-title" aria-describedby="s-title-h"></div><span class="fhint" id="s-title-h">Respondents see the welcome page title when one is set, and this title when it is not.</span></div>
       <div class="frow">
         <div class="field"><label class="fl" for="s-ver">Version</label><div class="fc"><input type="text" id="s-ver"></div></div>
-        <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang"></div></div>
+        <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang" oninput="langPlaceholders(this.value)"></div></div>
       </div>
       <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
       <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3" aria-describedby="s-desc-h"></textarea></div><span class="fhint" id="s-desc-h">For the study record. Respondents do not see it.</span></div>
@@ -1914,6 +1914,9 @@ const TY_REDIRECT = /^https?:\/\//i.test(String(TY.redirect_url||"").replace(/[\
 // instrument (a start or submit label, a thank-you message) always wins.
 // Values put into an Arabic string are wrapped in Unicode isolates, so a
 // Latin label or a negative number keeps its own order in a right-to-left line.
+// R reads this table too (sframe_ui_strings() in R/render_survey.R), so a
+// survey run in R shows the same wording. Write each entry as key:'value',
+// with no single quote mark or backslash inside a value.
 var SF_UI={
 en:{
   consent_chk:'I have read and consent to participate.',
@@ -1980,6 +1983,17 @@ en:{
   unconf_note:'Download the file below to keep a copy you can send on if you are asked for one.',
   outbox:'Your earlier answers, which could not be sent before, have now been sent.',
   restart:'Starting a new response clears this one from the page. If you have not used Download my response, that copy is lost. Continue?',
+  // The keys from slider_hint on are read by the survey run inside R
+  // (run_survey() and the Shiny survey module, R/render_survey.R), which
+  // takes its wording from this table too.
+  slider_hint:'Move the slider to give your answer.',
+  slider_done:'Your answer is recorded.',
+  rank_moved:'{label} moved to position {n} of {total}.',
+  cw_help:'Divide 100 points across the criteria. The total must be 100.',
+  st_handed:'Your answers were submitted.',
+  st_none:'Your answers have not been saved.',
+  save_failed:'Your answers could not be saved. They are still on this page, so you can try again.',
+  step_failed:'Your answers are saved. A follow-up step failed. Trying again repeats that step alone, and will not record your answers twice.',
   built_with:'Built with {link}',
   logo_alt:'Logo'
 },
@@ -2048,6 +2062,14 @@ ar:{
   unconf_note:'يرجى تنزيل الملف أدناه للاحتفاظ بنسخة يمكن إرسالها عند طلبها.',
   outbox:'أُرسلت الآن إجاباتك السابقة التي تعذّر إرسالها من قبل.',
   restart:'سيؤدي بدء إجابة جديدة إلى حذف هذه الإجابة من الصفحة. إذا لم يُستخدم زر «تنزيل إجابتي» فستُفقد هذه النسخة. هل تريد المتابعة؟',
+  slider_hint:'يرجى تحريك المؤشر لتقديم إجابتك.',
+  slider_done:'تم تسجيل إجابتك.',
+  rank_moved:'نُقل {label} إلى الموضع {n} من {total}.',
+  cw_help:'يرجى توزيع 100 نقطة على المعايير. يجب أن يكون المجموع 100.',
+  st_handed:'أُرسلت إجاباتك.',
+  st_none:'لم تُحفَظ إجاباتك.',
+  save_failed:'تعذّر حفظ إجاباتك. لا تزال في هذه الصفحة، لذا يمكنك المحاولة مرة أخرى.',
+  step_failed:'حُفظت إجاباتك، لكن تعذّر إتمام خطوة لاحقة. إعادة المحاولة تكرر تلك الخطوة وحدها، ولن تُسجَّل إجاباتك مرتين.',
   built_with:'صُنع باستخدام {link}',
   logo_alt:'الشعار'
 }
@@ -4333,7 +4355,7 @@ root.SurveyframeCitationPicker={
 })();
 
 // -- State ------------------------------------------------------------------
-var S={meta:{title:'Untitled Survey',version:'1.0.0',description:'',authors:'',languages:'en'},choices:[],items:[],scales:[],branching:[],checks:[],analysis_plan:[],models:[],render:{mode:'standard',theme:'#2563eb',welcome:{title:'Welcome to this survey',intro_text:'Thank you for taking part. Your responses will be used for research and reporting purposes.',consent_text:'I understand the purpose of this survey and agree to participate.',consent_required:false},thankyou:{redirect_url:'',show_download:false},header:{institution:'',logo_base64:'',show_progress:true},google_sheets_url:'',google_sheets_endpoint:''}};
+var S={meta:{title:'Untitled Survey',version:'1.0.0',description:'',authors:'',languages:'en'},choices:[],items:[],scales:[],branching:[],checks:[],analysis_plan:[],models:[],render:{mode:'standard',theme:'#2563eb',welcome:{consent_required:false},thankyou:{redirect_url:'',show_download:false},header:{institution:'',logo_base64:'',show_progress:true},google_sheets_url:'',google_sheets_endpoint:''}};
 var hist=[],fut=[],selId=null,editRqId=null,dirty=false,lastSaved=null,openedAt=null,dragSrc=null,_cRes=null,anTab='plan';
 
 function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fut=[];setDirty();updHistBtns();}
@@ -4604,12 +4626,12 @@ function openSettings(tab){
   sv('s-title',S.meta.title);sv('s-ver',S.meta.version||'1.0.0');
   sv('s-lang',S.meta.languages||'en');authFill(S.meta.authors);
   sv('s-desc',S.meta.description);sv('s-mode',r.mode||'standard');
-  sv('s-submit',r.submit_label||'Submit');sv('s-theme',theme);
+  sv('s-submit',r.submit_label||'');sv('s-theme',theme);
   var tp=document.getElementById('s-theme-picker');if(tp)tp.value=theme;
   sv('s-wt',w.title||'');sv('s-wi',w.intro_text||'');sv('s-wc',w.consent_text||'');
-  sv('s-wsl',w.start_label||'Start Survey');
+  sv('s-wsl',w.start_label||'');
   var wreq=document.getElementById('s-wreq');if(wreq)wreq.checked=!!w.consent_required;
-  sv('s-tym',ty.message||'Thank you for participating.');sv('s-tyu',ty.redirect_url||'');
+  sv('s-tym',ty.message||'');sv('s-tyu',ty.redirect_url||'');
   var tydl=document.getElementById('s-tydl');if(tydl)tydl.checked=!!ty.show_download;
   sv('s-inst',h.institution||'');
   var prog=document.getElementById('s-prog');if(prog)prog.checked=h.show_progress!==false;
@@ -4617,6 +4639,7 @@ function openSettings(tab){
   if(h.logo_base64){var lp=document.getElementById('logoPrev');if(lp){var lMtype=h.logo_media_type||'image/png';lp.src='data:'+lMtype+';base64,'+h.logo_base64;lp.style.display='block';}document.getElementById('logoName').textContent='Logo loaded';var rb=document.getElementById('logoRmBtn');if(rb)rb.style.display='inline-flex';}
   renderRefs();
   studyFill(S._carry&&S._carry.study);
+  langPlaceholders(S.meta.languages);
   settingsShown=settingsInputs();
   showST(tab||'meta');openModal('m-settings');
   tabIntoView(document.getElementById('st-'+(tab||'meta')));
@@ -4713,6 +4736,7 @@ function saveSettings(){
   if(changed('s-gsu'))R.google_sheets_url=now['s-gsu'];
   if(changed('s-gsep'))R.google_sheets_endpoint=now['s-gsep'];
   settingsShown=now;
+  langPlaceholders(S.meta.languages);
   closeModal('m-settings');settingsSaved=true;updPanelLead();ra();toast('Settings saved','ok');
 }
 
@@ -5741,6 +5765,54 @@ function openInsp(id){
   renderCentre();
 }
 function closeInsp(){narrowEditing(false);document.getElementById('inspector').classList.remove('open');document.getElementById('cPrompt').style.display='flex';selId=null;renderItemList();renderCentre();renderPrompt();}
+// -- Wording placeholders -----------------------------------------------------
+// A box for wording the survey page supplies itself (the submit and start
+// labels, the consent statement, the thank-you message) is empty until the
+// researcher types, and shows as its placeholder what respondents will see:
+// the page's own wording in the survey's language, read from the language
+// table (SF_UI) in the inlined survey template. Nothing is stored until the
+// researcher types, so an Arabic survey is never given English wording.
+var sfUiCache=null;
+function sfUiTable(){
+  if(sfUiCache)return sfUiCache;
+  var el=document.getElementById('staticSurveyTpl'),src=(el&&el.textContent)||'';
+  var a=src.indexOf('var SF_UI={'),b=a<0?-1:src.indexOf('\n};',a),out={},lang=null;
+  if(b<0)return out;
+  src.slice(a+11,b).split('\n').forEach(function(line){
+    var h=/^([a-z]{2,3}):\{\s*$/.exec(line);
+    if(h){lang=h[1];out[lang]={};return;}
+    if(!lang)return;
+    var re=/([a-z_0-9]+):'((?:[^'\\]|\\.)*)'/g,m;
+    while((m=re.exec(line)))out[lang][m[1]]=m[2].replace(/\\(.)/g,'$1');
+  });
+  if(out.en)sfUiCache=out;
+  return out;
+}
+// The set the survey page would pick: the primary subtag of the first
+// language, else English, and English for a key the set lacks.
+function uiWord(key,languages){
+  var t=sfUiTable(),code=surveyLangDir(languages).lang.split('-')[0].toLowerCase();
+  var set=Object.prototype.hasOwnProperty.call(t,code)?t[code]:(t.en||{}),en=t.en||{};
+  return set[key]!=null?set[key]:(en[key]!=null?en[key]:'');
+}
+// The page has no wording of its own for an introduction, so its box shows
+// an example in the survey's language. Languages as in SF_UI.
+var INTRO_PH={
+  en:'Thank you for taking part. Your responses will be used for research and reporting purposes.',
+  ar:'شكرًا لمشاركتك. ستُستخدم إجاباتك لأغراض البحث وإعداد التقارير.'};
+// Sets the placeholders of whichever of these boxes are on screen, for
+// `languages`, the stored language or the one being typed in Settings.
+function langPlaceholders(languages){
+  var code=surveyLangDir(languages).lang.split('-')[0].toLowerCase();
+  var ph={'s-submit':uiWord('submit',languages),'s-wsl':uiWord('start',languages),
+    's-wc':uiWord('consent_chk',languages),'s-tym':uiWord('ty_msg',languages),
+    // With no welcome title the page shows the survey title.
+    's-wt':String(S.meta.title||'').trim()||'Survey',
+    's-wi':INTRO_PH[code]||(sfUiTable()[code]?'':INTRO_PH.en)};
+  Object.keys(ph).forEach(function(id){
+    var e=document.getElementById(id);if(e)e.placeholder=ph[id];
+  });
+}
 // -- Welcome and thank-you pages ---------------------------------------------
 // The pages before the first question and after the last, as entries at the
 // ends of the question list, with their editor on the right and
@@ -5763,8 +5835,6 @@ function screenRow(id){
 function screenVal(fid){
   var m=SCREEN_FIELDS[fid],R0=(S.render&&!Array.isArray(S.render))?S.render:{},p=R0[m[0]]||{},v=p[m[1]];
   if(SCREEN_CHECK[fid])return !!v;
-  if(fid==='s-wsl')return v||'Start Survey';
-  if(fid==='s-tym')return v||'Thank you for participating.';
   return v||'';
 }
 function openScreenInsp(id){
@@ -5779,7 +5849,7 @@ function openScreenInsp(id){
   function box(fid,lbl){return '<label class="fcheck"><input type="checkbox" id="'+fid+'"'+(screenVal(fid)?' checked':'')+' onchange="updScreen(\''+fid+'\')"><span>'+lbl+'</span></label>';}
   document.getElementById('inspBody').innerHTML=welcome
     ?'<div class="alert-i">Shown before the first question. Introduce the study and ask for informed consent. With no introduction or consent, the survey opens at its first question. The welcome title heads every page respondents see.</div>'
-      +txt('s-wt','Welcome title','Welcome to our survey')+area('s-wi','Introduction text',5)
+      +txt('s-wt','Welcome title')+area('s-wi','Introduction text',5)
       +area('s-wc','Consent statement (leave blank to skip)',4)+box('s-wreq','Require consent checkbox before starting')
       +txt('s-wsl','Start button label')
     :'<div class="alert-i">Shown after the last question is submitted.</div>'
@@ -5793,6 +5863,7 @@ function openScreenInsp(id){
     var v=screenVal(fid),e=document.getElementById(fid);screenShown[fid]=v;
     if(e){if(SCREEN_CHECK[fid])e.checked=v;else e.value=v;}
   });
+  langPlaceholders(S.meta.languages);
   document.getElementById('inspector').classList.add('open');
   document.getElementById('cPrompt').style.display='none';
   narrowEditing(true);
