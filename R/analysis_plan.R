@@ -592,6 +592,9 @@ sframe_frequency_one <- function(data, col, weights = NULL, instrument = NULL) {
   code_col <- names(tbl)
   shown <- ifelse(!is.na(code_col) & code_col %in% names(value_labels),
                   unname(value_labels[code_col]), code_col)
+  # The row of unanswered questions says so: it showed only its count, with
+  # Value and Code empty, in Analyse and the report.
+  shown[is.na(code_col)] <- "Missing"
   # Percent of those who answered (valid percent), the denominator of the
   # weighted table and of a descriptives block's counts. It was of every row,
   # missing included, so North was 28.9% here and 36.1% beside it with every
@@ -800,7 +803,7 @@ sframe_run_crosstab <- function(data, vars, options = list()) {
     weights  = weights,
     weights_dropped = usable$dropped,
     n        = n,
-    table    = as.data.frame.matrix(tbl),
+    table    = sframe_stub_table(as.data.frame.matrix(tbl), vars[1]),
     totals   = margins$totals,
     percent  = percent,
     percent_table = margins$percent_table,

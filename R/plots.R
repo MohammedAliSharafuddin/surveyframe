@@ -280,7 +280,10 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
   tbl <- result[["table"]]
   if (!is.data.frame(tbl) || nrow(tbl) == 0) return(NULL)
   # The table counts missing values; the chart shows responses only
-  tbl <- tbl[!is.na(tbl$Value) & tbl$Value != "NA", , drop = FALSE]
+  # The missing row has no Code, and its Value reads Missing since finding 88.
+  shown <- !is.na(tbl$Value) & tbl$Value != "NA"
+  if ("Code" %in% names(tbl)) shown <- shown & !is.na(tbl$Code)
+  tbl <- tbl[shown, , drop = FALSE]
   if (nrow(tbl) == 0) return(NULL)
   brand <- sframe_brand(palette)
   faceted <- "Variable" %in% names(tbl)

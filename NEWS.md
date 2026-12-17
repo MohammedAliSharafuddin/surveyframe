@@ -29,6 +29,11 @@ after these changes.
 
 ## Saving in SurveyStudio
 
+* Save to Studio from the editor in its own tab now asks for the amendment
+  in that tab as well, when the questionnaire has a history. The answer
+  given there is recorded in SurveyStudio, so the user no longer has to go
+  back to SurveyStudio's tab to finish the save.
+
 * Save to Studio now writes the questionnaire to disk. In 0.4.3 it handed
   the survey to the running SurveyStudio only, so closing SurveyStudio
   lost a survey built in Design. The save writes `<title>.sframe` into the
@@ -66,6 +71,39 @@ after these changes.
   period in seconds.
 
 ## SurveyStudio
+
+* Explore's Items view now shows a matrix question's answers, as a chart
+  and a table of counts for each row. It showed "No data for this item"
+  before.
+
+* Quality and Missing data say they are working while they draw, which takes
+  a few seconds the first time in the browser version. The screens were
+  blank meanwhile.
+
+* In the browser version, Missing data says Little's MCAR test runs in
+  SurveyStudio installed in R. It asked for `install.packages("naniar")`,
+  which the browser cannot do.
+
+* Quality's summary counts "Answer columns", where it said "Items". A matrix
+  question gives 1 answer column per row, so the count differed from the
+  Items on Explore and Open Questionnaire.
+
+* The Codebook screen and the report's codebook list each matrix row under
+  its question, with the data column it fills, and give Reverse and Required
+  as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`.
+
+* A download link that is not ready yet looks disabled, and Host's Download
+  Apps Script (.gs) is ready as soon as Host opens. It kept the look of an
+  active button while it could not be pressed.
+
+* At laptop width the chosen file's name on Open Questionnaire sits under
+  the Browse button, Explore's item list shows a long question whole and a
+  date in the amendment log stays on 1 line. Each was cut short or broken
+  at 1366 px.
+
+* At 1366 by 768 the editor on Design keeps at least 420 px of height, and
+  the bar above a question's preview keeps Desktop and Mobile on its first
+  row. That row was cut off at the foot of a short editor.
 
 * SurveyStudio has a Missing data screen and a Codebook screen in the
   Responses stage. Missing data shows each item's missingness, the
@@ -324,6 +362,10 @@ after these changes.
   nothing showed that it was under way.
 
 ## SurveyBuilder
+
+* After a save, the editor clears its own autosaved copy, so a reload or
+  the editor in its own tab no longer offers "Autosaved session found from
+  0 min ago" for work that was just saved.
 
 * Every SurveyBuilder control has an accessible name, so a screen reader
   or a browser automation tool finds each field by what it is. The
@@ -636,6 +678,17 @@ after these changes.
   deviation report.
 
 ## Reports
+
+* A result table that carries its labels as row names, such as a cross
+  table, now prints them as its first column in the browser report and the
+  Studio result, headed by the row question. The browser report dropped
+  them.
+
+* A frequency table names its missing answers "Missing", and its chart
+  still shows the answers alone. The last row showed a count with no label.
+
+* Skewness and kurtosis keep 2 decimals. A kurtosis near 0 widened the
+  column to 4 decimals.
 
 * A plan whose measurement checks serve no objective numbered its first
   research question after them, so it printed as "RQ 4: RQ1: To what extent" in the

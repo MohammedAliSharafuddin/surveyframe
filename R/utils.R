@@ -170,11 +170,40 @@ sframe_report_labels <- function(tbl, instrument) {
 # helps when the codes are numbers a reader may meet in the data (1 to 5); a
 # code that is a word, such as first_time, is an internal id, and goes.
 sframe_report_result_table <- function(tbl) {
-  if (!is.data.frame(tbl) || !"Code" %in% names(tbl) || !"Value" %in% names(tbl)) return(tbl)
+  if (!is.data.frame(tbl)) return(tbl)
+  tbl <- sframe_rownames_column(tbl)
+  if (!"Code" %in% names(tbl) || !"Value" %in% names(tbl)) return(tbl)
   codes <- as.character(tbl$Code)
   codes <- codes[!is.na(codes) & nzchar(codes)]
   if (length(codes) && !all(grepl("^-?[0-9]+(\\.[0-9]+)?$", codes))) tbl$Code <- NULL
   tbl
+}
+
+# A table whose rows are named, as a cross-tab's are by its row levels,
+# shows the names as its first column, headed by the row question. Every report
+# engine dropped them, so a cross-tab's counts stood without the groups they
+# belong to (finding 87). Row names that repeat a column, as a reliability
+# table's scale labels repeat its Scale column, are not shown twice.
+sframe_stub_table <- function(tbl, stub) {
+  attr(tbl, "sframe_stub") <- as.character(stub)[1]
+  tbl
+}
+
+sframe_rownames_column <- function(tbl) {
+  rn <- rownames(tbl)
+  if (is.null(rn) || nrow(tbl) == 0 || identical(rn, as.character(seq_len(nrow(tbl))))) return(tbl)
+  if (any(vapply(tbl, function(col) identical(as.character(col), rn), logical(1)))) return(tbl)
+  keep <- attributes(tbl)[c("sframe_format")]
+  # The heading names what the rows are: the row question, which the runner
+  # records as the table's stub, or Category when it records none. An APA
+  # table has no empty column heading.
+  stub <- attr(tbl, "sframe_stub", exact = TRUE)
+  stub <- if (is.character(stub) && length(stub) == 1 && nzchar(stub)) stub else "Category"
+  out <- cbind(stats::setNames(data.frame(rn, stringsAsFactors = FALSE), stub),
+               tbl, stringsAsFactors = FALSE)
+  rownames(out) <- NULL
+  if (!is.null(keep$sframe_format)) attr(out, "sframe_format") <- keep$sframe_format
+  out
 }
 
 sframe_humanize_table <- function(tbl, lookup, exclude_cols = character(0)) {
@@ -207,6 +236,8 @@ sframe_humanize_table <- function(tbl, lookup, exclude_cols = character(0)) {
     rownames(tbl) <- relabel(rn)
   }
   names(tbl) <- relabel(names(tbl))
+  stub <- attr(tbl, "sframe_stub", exact = TRUE)
+  if (is.character(stub) && length(stub) == 1) attr(tbl, "sframe_stub") <- unname(relabel(stub))
   char_cols <- vapply(tbl, is.character, logical(1))
   char_cols[orig_names %in% exclude_cols] <- FALSE
   tbl[char_cols] <- lapply(tbl[char_cols], function(x) {

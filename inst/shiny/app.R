@@ -1224,18 +1224,8 @@ studio_result_table_tag <- function(tbl, label = "Result table") {
   }
   # A Code column of words (first_time) is an internal id; the report drops
   # it, and so does Studio.
+  # Named rows, as a cross-tab's, become its first column there too.
   tbl <- sframe_report_result_table(tbl)
-  # A table whose rows are named, as a cross-tab's are by its row levels,
-  # shows the names as its first column. They were dropped, so a cross-tab's
-  # counts stood without the channels they belong to.
-  # Row names that repeat a column, as a reliability table's scale labels
-  # repeat its Scale column, are not shown twice.
-  rn <- rownames(tbl)
-  repeats <- any(vapply(tbl, function(col) identical(as.character(col), rn), logical(1)))
-  if (!is.null(rn) && !identical(rn, as.character(seq_len(nrow(tbl)))) && !repeats) {
-    tbl <- cbind(stats::setNames(data.frame(rn, stringsAsFactors = FALSE), " "),
-                 tbl, stringsAsFactors = FALSE)
-  }
   # The cells and headings as both report engines print them (APA 7): p as
   # .032 or <.001, a bounded value such as r without its leading zero, other
   # numbers to 2 decimals, and the headings' symbols in italics.
@@ -1705,6 +1695,15 @@ studio_nav_heading <- function(label) {
 # panes are hidden, never redrawn, so their inputs keep their values.
 # A screen's 1 primary action (item 12e): a link to its next step, drawn
 # with the shared .sf-primary level in inst/builder/design_tokens.css.
+# An output that says it is working until its first value arrives. Quality
+# and Missing data took 6 to 8 seconds to appear in the browser build, with
+# nothing on the screen meanwhile (finding 91). The first value, even an
+# empty one, replaces the line.
+studio_pending_output <- function(id, text) {
+  htmltools::tagAppendChild(uiOutput(id),
+    tags$p(class = "hint studio-pending", role = "status", text))
+}
+
 studio_next_primary <- function(tab, label) {
   tags$a(href = paste0("#", tab), `data-tab` = tab, class = "btn btn-primary sf-primary", label)
 }
@@ -1828,6 +1827,15 @@ ui <- fluidPage(
         align-items: center; justify-content: center; font-weight: 600;
         background: var(--sf-primary); color: var(--sf-white); }
       .sf-step-body { flex: 1; min-width: 0; }
+      /* A download link Shiny has not bound yet carries .disabled, and it
+         looked as active as a ready one (finding 95). */
+      .studio-main a.btn.shiny-download-link.disabled,
+      .studio-main a.btn.shiny-download-link[aria-disabled='true'] {
+        background: var(--sf-text-3); border-color: var(--sf-text-3);
+        color: var(--sf-white); opacity: 1; cursor: not-allowed; pointer-events: none; }
+      .studio-main a.btn.sf-secondary.shiny-download-link.disabled,
+      .studio-main a.btn.sf-secondary.shiny-download-link[aria-disabled='true'] {
+        background: var(--sf-surface-2); border-color: var(--sf-border-strong); color: var(--sf-text-3); }
       .sf-step-body > p { margin: 3px 0 8px; }
       .sf-copy-row { display: flex; gap: 8px; align-items: flex-end; }
       .sf-copy-row > .form-group { flex: 1; min-width: 0; }
@@ -1926,6 +1934,20 @@ ui <- fluidPage(
       .studio-start .card { margin-bottom: 0; }
       .studio-start .start-choice { min-width: 0; }
       .studio-start .start-choice select, .studio-start .start-choice .input-group { max-width: 100%; }
+      /* The chosen file's name goes under the button at its card's full
+         width. Beside the button it read No file s at 1366 px (finding 97). */
+      #start_open .input-group { display: flex; flex-direction: column; align-items: stretch;
+        gap: 6px; width: 100%; }
+      #start_open .input-group-btn { display: block; width: auto; }
+      #start_open .input-group-btn .btn,
+      #start_open .input-group .form-control { border-radius: var(--sf-radius) !important; }
+      #start_open .input-group .form-control { width: 100%; float: none; }
+      /* A long question shows whole in Explore's item list, which ended at
+         of the cour at 1366 px, and a date in the amendment log stays on 1
+         line (finding 97). */
+      .form-group:has(#dash_item_sel) { max-width: 760px; }
+      .form-group:has(#dash_item_sel) .selectize-input > .item { white-space: normal; }
+      #amendment_log_table td:first-child { white-space: nowrap; }
       @media (min-width: 600px) { .studio-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (min-width: 1366px) { .studio-start { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .start-loading:empty { display: none; }
@@ -2618,12 +2640,16 @@ ui <- fluidPage(
             (main ? parseFloat(getComputedStyle(main).paddingBottom || 0) : 0) + 2;
           below = Math.max(below, 16);
           if (bar) below = 16;
-          var h = Math.max(window.innerHeight - top - bar - below, 320);
+          // A laptop window 768 px high left the editor about 330 px, too
+          // short to edit in (finding 96). Wider than a phone, it keeps at
+          // least 420 px, and the page scrolls the little that is left.
+          var least = size === 'phone' ? 320 : 420;
+          var h = Math.max(window.innerHeight - top - bar - below, least);
           f.style.height = h + 'px';
           // Anything else that still pushes the page past the window's foot
           // comes off the builder too.
           var over = document.documentElement.scrollHeight - window.innerHeight;
-          if (!bar && over > 0 && h > 320) f.style.height = Math.max(h - over, 320) + 'px';
+          if (!bar && over > 0 && h > least) f.style.height = Math.max(h - over, least) + 'px';
         }
         var studioSizeTimer = null;
         window.addEventListener('resize', function() {
@@ -3072,6 +3098,11 @@ ui <- fluidPage(
             Shiny.setInputValue('builder_sample_size', d, {priority: 'event'});
           } else if (d.type === 'sframe' && typeof d.text === 'string') {
             Shiny.setInputValue('builder_sframe', d.text, {priority: 'event'});
+          } else if (d.type === 'sframe-amend') {
+            // The own tab answered the amendment question. null is Cancel.
+            Shiny.setInputValue('builder_amend_answer',
+              {answer: (d.answer && typeof d.answer === 'object') ? d.answer : null, at: Date.now()},
+              {priority: 'event'});
           } else if (d.type === 'dirty') {
             studioBuilderDirty = d.dirty === true;
             Shiny.setInputValue('design_dirty', d.dirty === true);
@@ -3147,6 +3178,13 @@ ui <- fluidPage(
           document.body.innerHTML = '<main style=\"max-width: 36em; margin: 15vh auto; padding: 0 24px; font-family: system-ui, sans-serif;\">' +
             '<h1 style=\"font-size: 24px;\">SurveyStudio has stopped</h1>' +
             '<p>R is no longer serving SurveyStudio. You can close this tab.</p></main>';
+        });
+        // A save from the builder in its own tab that needs an amendment:
+        // the tab asks the question as well, so its user need not come back.
+        Shiny.addCustomMessageHandler('surveyframe-amend-needed', function(m) {
+          if (studioDesignWin && !studioDesignWin.closed) {
+            studioDesignWin.postMessage({type: 'amend-needed', info: m}, location.origin);
+          }
         });
         Shiny.addCustomMessageHandler('surveyframe-design-saved', function(m) {
           studioDesignPost({type: 'sframe-saved', ok: m.ok, message: m.message, label: m.label || '', created_at: m.created_at || ''});
@@ -3642,7 +3680,7 @@ ui <- fluidPage(
         # Each chart is placed only when it has something to draw, where it
         # left an empty 260 pixels (see the chart boxes in the server).
         uiOutput("studio_quality_chart_box"),
-        uiOutput("quality_output"),
+        studio_pending_output("quality_output", "Checking the responses. This takes a few seconds the first time."),
         uiOutput("studio_missing_chart_box"),
         uiOutput("remove_response_card"),
         uiOutput("quality_amend_card")
@@ -3655,7 +3693,7 @@ ui <- fluidPage(
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Missing data"),
           studio_next_primary("reliability", "Check reliability")),
         uiOutput("missing_gate"),
-        uiOutput("missing_output")
+        studio_pending_output("missing_output", "Working out the missing answers. This takes a few seconds the first time.")
       ),
 
       tags$div(id = "screen-reliability", class = screen_class("reliability"),
@@ -4657,6 +4695,9 @@ server <- function(input, output, session) {
           defaults = if (is.null(plan_report)) list() else
             list(reason_code = "model_respecification", deviation_report = plan_report),
           allow_new = TRUE,
+          # Save to Studio was pressed in the builder's own tab when that
+          # tab is open, so the same question shows there too.
+          ask_tab = TRUE,
           on_apply = function(new, how) {
             # Sent back to the builder, so it holds the log and version.
             design_from_builder <<- FALSE
@@ -4698,6 +4739,11 @@ server <- function(input, output, session) {
       session$sendCustomMessage("surveyframe-design-saved",
         list(ok = FALSE, message = paste("Studio could not open it:", conditionMessage(e))))
     })
+  })
+
+  # The answer to the amendment question from the builder in its own tab.
+  observeEvent(input$builder_amend_answer, {
+    amend_dlg$answer(input$builder_amend_answer$answer)
   })
 
   output$design_status <- renderUI({
@@ -4833,6 +4879,10 @@ server <- function(input, output, session) {
       file.copy(path, file, overwrite = TRUE)
     }
   )
+  # Bound when the session starts, so the link is ready as soon as Host
+  # opens, with no wait for the first change on the screen (finding 95).
+  outputOptions(output, "collect_gs_dl", suspendWhenHidden = FALSE)
+
 
   # -- References -------------------------------------------------------------
   # Edits rv$builder$references, which the draft sync composes into the open
@@ -5528,7 +5578,9 @@ server <- function(input, output, session) {
         tags$div(class = "card-title", "Summary"),
         tags$div(class = "stat-row",
           stat_box(n, "Respondents"),
-          stat_box(qr$summary$n_items, "Items"),
+          # Each matrix row is an answer of its own, so this counts more than
+          # the Items on Explore and Open Questionnaire (finding 93).
+          stat_box(qr$summary$n_items, "Answer columns"),
           stat_box(n - n_flag, "Clean"),
           stat_box(sprintf("%d (%s)", n_flag, pct(qr$summary$flag_rate)), "Flagged")
         ),
@@ -6412,7 +6464,7 @@ server <- function(input, output, session) {
         vapply(qi, function(i) paste0(i$id, ": ", substr(i$label %||% "", 1, 40)),
                character(1)))
       return(tagList(
-        selectInput("dash_item_sel", "Select item", choices = ch, width = "420px"),
+        selectInput("dash_item_sel", "Select item", choices = ch, width = "100%"),
         tags$div(class = "card",
           tags$div(class = "card-title", "Response distribution"),
           shiny::plotOutput("studio_item_chart", height = "300px")),
@@ -6463,6 +6515,26 @@ server <- function(input, output, session) {
     resp <- dash_filtered_responses()
     if (!nrow(resp)) { plot.new(); text(.5, .5, "No responses match the filters.", col = dash_muted); return() }
     item <- dash_find(rv$instrument$items, input$dash_item_sel)
+    # A matrix question answers in 1 column per row, <id>__<row>, and has no
+    # column of its own: every row is drawn in 1 chart.
+    if (!is.null(item) && identical(item$type, "matrix")) {
+      cs <- dash_find(rv$instrument$choices, item$choice_set %||% "")
+      counts <- sframe_studio_matrix_counts(item, resp, cs)
+      if (!nrow(counts) || sum(counts$count) == 0) {
+        plot.new(); text(.5, .5, "No answers to this question yet.", col = dash_muted); return()
+      }
+      gg <- tryCatch(sframe_plot_likert_matrix(item, resp, cs), error = function(e) NULL)
+      if (!is.null(gg)) { print(gg); return() }
+      tab <- xtabs(count ~ value + row, data = transform(counts,
+        value = factor(value, levels = unique(value)),
+        row = factor(row, levels = unique(row))))
+      op <- par(mar = c(4, 9, 2, 1), bg = dash_surface); on.exit(par(op))
+      barplot(tab, horiz = TRUE, las = 1, border = NA, xlab = "Count",
+              col = grDevices::hcl.colors(nrow(tab), "Blues 3", rev = TRUE),
+              cex.names = .8, cex.axis = .8, legend.text = unique(counts$label),
+              args.legend = list(x = "topright", bty = "n", cex = .7))
+      return()
+    }
     if (is.null(item) || !input$dash_item_sel %in% names(resp)) {
       plot.new(); text(.5, .5, "No data for this item.", col = dash_muted); return()
     }
@@ -6498,6 +6570,18 @@ server <- function(input, output, session) {
     resp <- dash_filtered_responses()
     if (!nrow(resp)) return(tags$p(class = "hint", "No responses match the filters."))
     item <- dash_find(rv$instrument$items, input$dash_item_sel)
+    if (!is.null(item) && identical(item$type, "matrix")) {
+      cs <- dash_find(rv$instrument$choices, item$choice_set %||% "")
+      counts <- sframe_studio_matrix_counts(item, resp, cs)
+      if (!nrow(counts)) return(NULL)
+      rows <- lapply(seq_len(nrow(counts)), function(i) tags$tr(
+        tags$td(counts$row[i]), tags$td(counts$value[i]), tags$td(counts$label[i]),
+        tags$td(counts$count[i]), tags$td(sprintf("%.1f%%", counts$percent[i]))
+      ))
+      return(table_card("Frequency counts by row",
+        headers = c("Row", "Value", "Label", "Count", "Percent"),
+        rows = rows, empty_label = "No responses."))
+    }
     if (is.null(item) || !input$dash_item_sel %in% names(resp)) return(NULL)
     col_data <- resp[[input$dash_item_sel]]
     if (item$type %in% c("likert", "single_choice", "multiple_choice")) {

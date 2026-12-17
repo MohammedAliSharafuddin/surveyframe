@@ -1673,7 +1673,7 @@ sframe_run_fisher <- function(data, roles, options = list()) {
     vars = vars[1:2],
     column_categories = sframe_declared_category_names(vars[2]),
     n = sum(tbl),
-    table = as.data.frame.matrix(tbl),
+    table = sframe_stub_table(as.data.frame.matrix(tbl), vars[1]),
     p = ft$p.value,
     odds_ratio = unname(ft$estimate %||% NA_real_),
     odds_ratio_conf_int = if (want_ci) as.numeric(ft$conf.int) else NULL,
@@ -1814,7 +1814,7 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
     test = "mcnemar",
     vars = vars[1:2],
     category_levels = lev,
-    table = as.data.frame.matrix(tbl),
+    table = sframe_stub_table(as.data.frame.matrix(tbl), vars[1]),
     statistic = unname(mt$statistic),
     df = unname(mt$parameter),
     p = p,
@@ -2910,7 +2910,13 @@ sframe_validity_results <- function(loadings, construct_scores = NULL,
 sframe_mcar_test <- function(item_data) {
   unavailable <- function(why) list(available = FALSE, warning = why)
   if (!sframe_has_package("naniar")) {
-    return(unavailable(paste0(
+    # In the browser build no package can be installed, so the line says
+    # where the test runs instead of asking for an install (finding 92).
+    return(unavailable(if (sframe_in_webr()) paste0(
+      "Little's MCAR test needs the naniar package, which the browser version ",
+      "of SurveyStudio does not include, so it was not run. It runs in ",
+      "SurveyStudio installed in R with naniar.")
+    else paste0(
       "Little's MCAR test needs the naniar package, which is not installed, ",
       "so it was not run. Install it with install.packages(\"naniar\").")))
   }
