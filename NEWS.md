@@ -184,6 +184,9 @@ after these changes.
 * New questionnaire and Start a new questionnaire ask first on the same
   terms. Design then starts blank. Before, the builder kept the questions
   of the questionnaire Studio had dropped, and Leave demo did the same.
+* On a phone the Design save state reads No changes for a new
+  questionnaire with nothing in it. Before, it read Saved for work never
+  saved.
 * Role pickers list a variable by its label, with its id in brackets, such
   as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
   Usefulness".
@@ -316,6 +319,9 @@ after these changes.
   lists the steps. Before, the PDF choice failed every time with an R
   error naming pagedown, and a student on a phone could export HTML only.
   `render_report(format = "docx")` writes the same Word file under webR.
+* Export report and the PDF print view show a progress note while they
+  build. In the browser the print view takes about a minute, and before
+  nothing showed that it was under way.
 
 ## SurveyBuilder
 

@@ -88,3 +88,28 @@ test_that("Studio in the browser exports a Word report", {
     expect_true("word/document.xml" %in% utils::unzip(path, list = TRUE)$Name)
   }, instrument = d$instrument, responses = d$responses, screen = "export")
 })
+
+test_that("Studio shows progress while it builds the print view and the report", {
+  skip_if_not_installed("shiny")
+  # In the browser the print view took about a minute with no sign of work
+  # (finding 80), so a phone user could press Export report again.
+  old <- options(surveyframe.webr = TRUE, surveyframe.use_quarto = FALSE)
+  on.exit(options(old), add = TRUE)
+  d <- sframe_demo("two_group", preview = FALSE)
+  box <- new.env()
+  box$progress <- character()
+  studio_save_server({
+    session$sendProgress <- function(type, message) {
+      if (identical(type, "open") || !is.null(message$message))
+        box$progress <- c(box$progress, paste(unlist(message), collapse = " "))
+    }
+    session$setInputs(rpt_format = "pdf")
+    session$setInputs(rpt_print_report = 1)
+    expect_true(any(grepl("Building the print view", box$progress, fixed = TRUE)))
+    box$progress <- character()
+    session$setInputs(rpt_format = "docx")
+    path <- output$download_report_btn
+    expect_true(file.exists(path))
+    expect_true(any(grepl("Building the report", box$progress, fixed = TRUE)))
+  }, instrument = d$instrument, responses = d$responses, screen = "export")
+})
