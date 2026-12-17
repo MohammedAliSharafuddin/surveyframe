@@ -325,6 +325,30 @@ after these changes.
 
 ## SurveyBuilder
 
+* Every SurveyBuilder control has an accessible name, so a screen reader
+  or a browser automation tool finds each field by what it is. The
+  Survey settings dialog, the Add question menu and the question editor
+  also give each control a stable `id` or `data-testid`. A question's
+  Move, Duplicate and Delete buttons name the question, "Move lik_1 up",
+  where every row read "Move question up". The file pickers and the model
+  syntax box gain names they lacked, and Studio titles the Design frame
+  "SurveyBuilder: questionnaire editor". A test reads Chrome's
+  accessibility tree of a fresh Studio Design screen and fails on any
+  control without a name.
+* SurveyStudio's Design head has "Open in own tab", which opens the
+  SurveyBuilder as a page of its own. Browser automation tools such as
+  Claude in Chrome read a frame as 1 empty element, so this is the route
+  by which they list and fill the fields by name. Save to Studio in that
+  tab updates the questionnaire Studio has open, and "Back to
+  SurveyStudio" closes it. While it is open, the Design screen shows a
+  note in place of the frame, and the frame returns with the saved
+  questionnaire when the tab closes. The button waits until the frame's
+  edits are saved, and a phone keeps the 1-row Design head without it. If
+  Studio's own tab closes first, Save in the editor tab downloads the
+  `.sframe` file.
+* A question's text, section introduction, help text and placeholder
+  update the preview as they are typed, after a short pause. Each pause is
+  1 undo step. They applied only when the field lost focus.
 * Plan hides the question panel at every width. Variables and model already
   lists the questions, and survey settings open from the Preregistration
   fields tab, so the plans take the panel's width.

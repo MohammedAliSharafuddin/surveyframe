@@ -1835,6 +1835,9 @@ ui <- fluidPage(
       .sf-share-link { margin-top: 12px; }
       .design-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
       .btn.sf-tertiary.design-hist { min-width: 36px; min-height: 36px; justify-content: center; font-size: 18px; text-decoration: none; color: var(--sf-text-2); }
+      .design-tab-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px; }
+      .design-tab-note p { flex: 1 1 100%; margin: 0 0 4px; }
+      .design-tab-note[hidden], #design_tab_blocked[hidden] { display: none !important; }
       .btn.sf-tertiary.design-hist:hover:not(:disabled) { background: var(--sf-canvas); color: var(--sf-ink); }
       .btn.sf-tertiary.design-hist:disabled { color: var(--sf-border-strong); }
       .design-save-state { font-size: 12px; }
@@ -2020,7 +2023,7 @@ ui <- fluidPage(
            already names the screen and the questionnaire, and Share this
            survey moves into More actions. */
         .screen.active { padding: 12px; }
-        #screen-design .screen-title, #design_status, #design_share, #screen-design .design-plan-cue { display: none; }
+        #screen-design .screen-title, #design_status, #design_share, #design_newtab, #screen-design .design-plan-cue { display: none; }
         #screen-design .screen-head { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
         /* The save state shows as a dot and 1 word, so a save gives a sign
            on a phone too. The full text stays for screen readers. */
@@ -2993,13 +2996,67 @@ ui <- fluidPage(
         $(document).on('click', '#design_undo, #design_redo, #design_save', function() {
           studioDesignPost({type: 'command', command: this.id.replace('design_', '')});
         });
-        function studioDesignPost(msg) {
+        // The builder runs in the Design frame, or in a tab of its own opened
+        // from the Design head. While that tab is open, it is the builder
+        // Studio talks to, and the frame waits behind a note.
+        var studioDesignWin = null, studioDesignWatch = null;
+        function studioDesignTarget() {
+          if (studioDesignWin && !studioDesignWin.closed) return studioDesignWin;
           var f = document.getElementById('design_frame');
-          if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin);
+          return f ? f.contentWindow : null;
         }
-        window.addEventListener('message', function(e) {
+        function studioDesignPost(msg) {
+          var t = studioDesignTarget();
+          if (t) t.postMessage(msg, location.origin);
+        }
+        function studioDesignSendText() {
+          if (studioDesignProblem) {
+            studioDesignPost({type: 'sframe-blocked', message: studioDesignProblem});
+          } else if (studioDesignText) {
+            studioDesignPost({type: 'sframe', text: studioDesignText});
+          }
+          studioDesignPost({type: 'mode', mode: studioDesignMode});
+        }
+        // The tab has closed: the frame comes back holding what Studio has
+        // open, which includes every save made from the tab.
+        function studioDesignBack() {
+          if (studioDesignWatch) clearInterval(studioDesignWatch);
+          studioDesignWatch = null;
+          studioDesignWin = null;
+          $('#design_tab_note').prop('hidden', true);
+          $('#design_frame').show();
+          studioBuilderDirty = false;
+          Shiny.setInputValue('design_dirty', false);
+          $('#design_unsaved').hide();
+          $('#design_saved').show();
+          $('#design_newtab').prop('disabled', false);
+          studioDesignSendText();
+          if (typeof studioSizeFrame === 'function') studioSizeFrame();
+        }
+        $(document).on('click', '#design_newtab', function() {
+          if (studioDesignWin && !studioDesignWin.closed) { studioDesignWin.focus(); return; }
           var f = document.getElementById('design_frame');
-          if (!f || e.source !== f.contentWindow || e.origin !== location.origin) return;
+          if (!f || studioBuilderDirty) return;
+          var w = window.open(f.getAttribute('src') + '&window=tab', 'surveyframe_design');
+          if (!w) { $('#design_tab_blocked').prop('hidden', false); return; }
+          $('#design_tab_blocked').prop('hidden', true);
+          studioDesignWin = w;
+          $('#design_frame').hide();
+          $('#design_tab_note').prop('hidden', false);
+          studioDesignWatch = setInterval(function() {
+            if (!studioDesignWin || studioDesignWin.closed) studioDesignBack();
+          }, 700);
+        });
+        $(document).on('click', '#design_tab_back', function() {
+          if (studioDesignWin && !studioDesignWin.closed) studioDesignWin.close();
+          else studioDesignBack();
+        });
+        $(document).on('click', '#design_tab_focus', function() {
+          if (studioDesignWin && !studioDesignWin.closed) studioDesignWin.focus();
+        });
+        window.addEventListener('message', function(e) {
+          var src = studioDesignTarget();
+          if (!src || e.source !== src || e.origin !== location.origin) return;
           var d = e.data || {};
           if (d.type === 'need-sframe') {
             if (studioDesignProblem) {
@@ -3020,6 +3077,9 @@ ui <- fluidPage(
             Shiny.setInputValue('design_dirty', d.dirty === true);
             $('#design_unsaved').toggle(d.dirty === true);
             $('#design_saved').toggle(d.dirty !== true);
+            // Unsaved edits in the frame would not reach a new tab, so the
+            // tab opens once they are saved.
+            if (!studioDesignWin) $('#design_newtab').prop('disabled', d.dirty === true);
           } else if (d.type === 'state') {
             if (typeof d.items === 'number') Shiny.setInputValue('design_has_draft', d.items > 0);
             $('#design_undo').prop('disabled', d.undo !== true);
@@ -3082,6 +3142,7 @@ ui <- fluidPage(
         });
         Shiny.addCustomMessageHandler('surveyframe-stopped', function(m) {
           studioQuitting = true;
+          if (studioDesignWin && !studioDesignWin.closed) studioDesignWin.close();
           document.title = 'SurveyStudio has stopped';
           document.body.innerHTML = '<main style=\"max-width: 36em; margin: 15vh auto; padding: 0 24px; font-family: system-ui, sans-serif;\">' +
             '<h1 style=\"font-size: 24px;\">SurveyStudio has stopped</h1>' +
@@ -3250,6 +3311,11 @@ ui <- fluidPage(
             # Save to Studio stays at the far right.
             tags$a(href = "#collect", `data-tab` = "collect", id = "design_share",
                    class = "btn sf-secondary", "Share this survey"),
+            # The builder as a page of its own, which a screen reader or a
+            # browser automation tool reads without entering a frame.
+            tags$button(type = "button", id = "design_newtab", class = "btn sf-tertiary design-newtab",
+              title = "Open the editor in its own browser tab. Save to Studio first.",
+              "Open in own tab"),
             tags$button(type = "button", id = "design_undo", class = "btn sf-tertiary design-hist",
               title = "Undo (Ctrl+Z)", `aria-label` = "Undo", disabled = NA, HTML("&#8630;")),
             tags$button(type = "button", id = "design_redo", class = "btn sf-tertiary design-hist",
@@ -3269,7 +3335,15 @@ ui <- fluidPage(
           "Plan complete? Save to Studio, then ",
           tags$a(href = "#export", `data-tab` = "export", "export it as a pre-analysis plan"),
           " for OSF, Zenodo or your ethics committee."),
-        tags$iframe(id = "design_frame", title = "SurveyBuilder",
+        tags$p(id = "design_tab_blocked", class = "hint", hidden = NA,
+          "The browser blocked the new tab. Allow pop-ups for this address, then try again."),
+        tags$div(id = "design_tab_note", class = "card design-tab-note", hidden = NA,
+          tags$p("The editor is open in its own tab. Save to Studio there, and the questionnaire here follows."),
+          tags$button(type = "button", id = "design_tab_focus", class = "btn sf-secondary",
+                      "Switch to the editor tab"),
+          tags$button(type = "button", id = "design_tab_back", class = "btn sf-tertiary",
+                      "Close it and edit here")),
+        tags$iframe(id = "design_frame", title = "SurveyBuilder: questionnaire editor",
           src = studio_asset_src("survey_builder.html", "host=studio"),
           style = paste("width: 100%; height: calc(100vh - 150px); min-height: 320px;",
                         "border: 1px solid var(--sf-border); border-radius: 8px; background: var(--sf-surface);"))

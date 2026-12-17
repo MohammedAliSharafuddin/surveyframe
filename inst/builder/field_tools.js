@@ -402,7 +402,7 @@ function attach(el,references,options){
     if(el.id)bar.setAttribute('aria-controls',el.id);
     bar.innerHTML=TOOLS.map(function(t,i){
       var name=t.label+(t.keys?' ('+t.keys+')':'');
-      return '<button type="button" class="sfcp-tb" data-tool="'+t.id+'" tabindex="'+(i?'-1':'0')+'" aria-label="'+esc(name)+'" title="'+esc(name)+'"'
+      return '<button type="button" class="sfcp-tb" data-tool="'+t.id+'" data-testid="fmt-'+(el.id||n)+'-'+t.id+'" tabindex="'+(i?'-1':'0')+'" aria-label="'+esc(name)+'" title="'+esc(name)+'"'
         +(t.id==='cite'?' aria-haspopup="dialog"':'')+'>'+t.html+'</button>';
     }).join('');
     el.parentNode.insertBefore(bar,after);

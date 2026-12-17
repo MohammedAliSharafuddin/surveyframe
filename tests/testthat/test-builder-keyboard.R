@@ -45,8 +45,8 @@ test_that("The key handler selects on Enter and Space and moves with arrows", {
 test_that("Ordering has named buttons, not drag alone", {
   src <- builder_source()
   row <- regmatches(src, regexpr("return pd\\+'<div class=\"ic'.*?';", src))[[1]]
-  expect_match(row, 'aria-label="Move question up"', fixed = TRUE)
-  expect_match(row, 'aria-label="Move question down"', fixed = TRUE)
+  expect_match(row, "aria-label=\"Move '+esc(item.id)+' up\"", fixed = TRUE)
+  expect_match(row, "aria-label=\"Move '+esc(item.id)+' down\"", fixed = TRUE)
   expect_match(row, "moveItemBy(", fixed = TRUE)
 
   # and the move itself records an undo step, as the drag reorder does
