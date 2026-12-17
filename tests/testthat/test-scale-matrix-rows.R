@@ -5,7 +5,7 @@
 # single number and is still refused, with the rows to list instead.
 
 matrix_rows <- c("session__Lectures", "session__Seminars",
-                 "session__Assessment", "session__Reading materials")
+                 "session__Assessment", "session__reading")
 
 matrix_demo <- function() sframe_demo("matrix_likert", preview = FALSE)
 
@@ -79,7 +79,7 @@ test_that("a bare matrix id in a scale is refused and the rows are named", {
   msg <- paste(unlist(sframe_problems(v)), collapse = " ")
   expect_match(msg, "lists item 'session', a matrix item", fixed = TRUE)
   expect_match(msg, "'session__Lectures'", fixed = TRUE)
-  expect_match(msg, "'session__Reading materials'", fixed = TRUE)
+  expect_match(msg, "'session__reading'", fixed = TRUE)
 })
 
 test_that("a scale listing a row the matrix does not have is reported", {
@@ -130,10 +130,10 @@ test_that("SurveyBuilder keeps a scale's matrix rows in step with the matrix", {
   expect_identical(ctx$get("S.scales[0].items"), sub("^session", "grid", matrix_rows))
   expect_identical(ctx$get("S.scales[0].reverse_items"), "grid__Assessment")
   # A row taken off the matrix leaves the scale.
-  ctx$eval("selId = 'grid'; document.getElementById('fi-mrows').value = 'Lectures\\nSeminars\\nReading materials';")
+  ctx$eval("selId = 'grid'; document.getElementById('fi-mrows').value = 'Lectures\\nSeminars\\nreading';")
   ctx$call("updF", "fi-mrows")
   expect_identical(ctx$get("S.scales[0].items"),
-                   c("grid__Lectures", "grid__Seminars", "grid__Reading materials"))
+                   c("grid__Lectures", "grid__Seminars", "grid__reading"))
   expect_length(ctx$get("S.scales[0].reverse_items"), 0)
   # Deleting the matrix takes its rows out of the scale.
   ctx$call("rmItem", "grid")

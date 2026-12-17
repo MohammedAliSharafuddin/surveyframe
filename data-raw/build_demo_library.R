@@ -588,14 +588,22 @@ n <- 50
 # bundled input-types fixture already shows with "Staff helpfulness".
 # The parts of a course, for the course-evaluation study
 # page. The values are drawn by position, so only the names changed.
-sessions <- c("Lectures", "Seminars", "Assessment", "Reading materials")
+with_row_labels <- function(item, labels) {
+  item$row_labels <- labels
+  item
+}
+# The fourth row is keyed reading, so its column is session__reading, and
+# row_labels shows it as Reading materials.
+sessions <- c("Lectures", "Seminars", "Assessment", "reading")
 matrix_likert <- sf_instrument(
   title = "Rate each part of the course", version = "1.0.0",
   description = "One matrix item, and the columns it expands into.",
   components = list(
     rate5(),
-    sf_item("session", "How would you rate each session?", type = "matrix",
-            matrix_items = sessions, choice_set = "rate5"),
+    with_row_labels(
+      sf_item("session", "How would you rate each session?", type = "matrix",
+              matrix_items = sessions, choice_set = "rate5"),
+      list(reading = "Reading materials")),
     sf_item("attention", "To show you are reading each question, please choose Good.",
             type = "likert", choice_set = "rate5"),
     sframe_attention_check("read_check", "attention", type = "instructional",

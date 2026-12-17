@@ -952,6 +952,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
 
     matrix = {
       rows <- item$matrix_items %||% character(0)
+      row_text <- sframe_matrix_row_text(item, rows)
       if (length(rows) == 0 || is.null(cs)) {
         tags$div(lbl, tags$p(class = "sf-help-text", "Matrix not fully configured."))
       } else {
@@ -973,7 +974,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
                   input_id <- paste0(item$id, "__", r)
                   given <- values[[input_id]]
                   tags$tr(
-                    tags$td(class = "sf-matrix-row-label", rows[r]),
+                    tags$td(class = "sf-matrix-row-label", row_text[r]),
                     lapply(seq_along(codes), function(k) {
                       tags$td(
                         class = "sf-matrix-cell",
@@ -982,7 +983,7 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
                           name  = input_id,
                           value = codes[k],
                           id    = paste0(input_id, "_", k),
-                          `aria-label` = paste0(rows[r], ": ", labels[k]),
+                          `aria-label` = paste0(row_text[r], ": ", labels[k]),
                           checked = if (sframe_has_answer(given) &&
                                         identical(as.character(given)[1], codes[k])) NA,
                           onclick = sprintf(

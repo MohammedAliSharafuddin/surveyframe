@@ -147,7 +147,7 @@ test_that("a collected pairwise item runs end to end through the runner", {
   expect_equal(res$table$Criterion[1], "price")
   expect_equal(res$table$Rank, 1:3)
   expect_equal(res$score_label, "Priority weight")
-  expect_match(res$apa, "AHP derived priority weights")
+  expect_match(res$apa, "AHP (Saaty, 1980) derived priority weights", fixed = TRUE)
   expect_true(nzchar(res$prompt))
   expect_false(res$consistency_warning)
   expect_true(any(grepl("Weights come from 3 respondent", res$notes)))
@@ -165,7 +165,7 @@ test_that("an inconsistent collected matrix sets the consistency warning note", 
   expect_null(res$error)
   expect_true(res$consistency_warning)
   expect_true(res$cr >= 0.10)
-  expect_true(any(grepl("inconsistent", res$notes)))
+  expect_true(any(grepl("Inconsistent judgements: CR = ", res$notes, fixed = TRUE)))
 })
 
 test_that("AHP without a matrix or a pairwise role is a typed error", {
@@ -266,7 +266,7 @@ test_that("a supplied supermatrix runs end to end and reports iterations", {
   expect_equal(res$score_label, "Limiting priority weight")
   expect_true(res$converged)
   expect_true(res$iterations > 1)
-  expect_match(res$apa, "ANP resolved the limiting priorities")
+  expect_match(res$apa, "ANP (Saaty, 1996) resolved the limiting priorities", fixed = TRUE)
 })
 
 test_that("a collected pairwise item resolves ANP's supermatrix end to end", {

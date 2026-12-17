@@ -7,7 +7,7 @@ test_that("the codebook names each matrix row's data column", {
   cb <- sframe_codebook(d$instrument)
   m <- Filter(function(i) identical(i$type, "matrix"), d$instrument$items)[[1]]
   expect_identical(cb$matrix_rows$column, sframe_matrix_row_columns(m))
-  expect_identical(cb$matrix_rows$row_label, as.character(unlist(m$matrix_items)))
+  expect_identical(cb$matrix_rows$row_label, sframe_matrix_row_text(m))
   shown <- sframe_codebook_items_display(cb)
   at <- which(shown$id == m$id)
   expect_identical(shown$id[at + seq_along(m$matrix_items)],
@@ -28,4 +28,15 @@ test_that("an instrument with no matrix has an empty matrix_rows table", {
   cb <- sframe_codebook(sframe_demo("two_group", preview = FALSE)$instrument)
   expect_identical(nrow(cb$matrix_rows), 0L)
   expect_named(cb$matrix_rows, c("item_id", "column", "row_label"))
+})
+
+test_that("the Quarto codebook spells Reverse and Required as the built-in one does", {
+  d <- sframe_demo("two_group")
+  q <- sframe_report_content(d$instrument)$codebook_items
+  b <- sframe_codebook_items_display(sframe_codebook(d$instrument))
+  expect_false(anyNA(q$Reverse))
+  expect_false(anyNA(q$Required))
+  expect_identical(q$Reverse, b$reverse)
+  expect_identical(q$Required, b$required)
+  expect_true(all(q$Required %in% c("Yes", "No")))
 })

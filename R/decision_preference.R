@@ -405,14 +405,17 @@ sframe_run_promethee <- function(data, roles, options, instrument) {
     }, ""), collapse = "; "), ")")
   # The preference function's type is named under the table as well.
   notes <- c(resolved$notes, checked$note,
-             sprintf("Preference function: %s (Brans & Vincke, 1985).", fit$preference_type))
-  table_note <- sframe_decision_table_note(paste0(
-    "\u03c6+ is the mean preference of an alternative over the others, \u03c6\u2212 the ",
-    "mean preference of the others over it, and \u03c6 = \u03c6+ \u2212 \u03c6\u2212, ",
-    "higher is better. Preference function: ", fit$preference_type, " for every criterion",
-    threshold_text, " (Brans & Vincke, 1985)."), resolved, checked, instrument)
+             sprintf("Preference function: %s.", fit$preference_type))
+  table_note <- sframe_decision_table_note(sprintf(paste0(
+    "\u03c6+ = leaving flow, %s. \u03c6\u2212 = entering flow, %s. ",
+    "\u03c6 = \u03c6+ \u2212 \u03c6\u2212 runs %s, higher is better. Preference function: %s%s."),
+    sframe_decision_range(fit$positive_flow), sframe_decision_range(fit$negative_flow),
+    sframe_decision_range(fit$scores), fit$preference_type, threshold_text),
+    resolved, checked, instrument)
 
-  list(
+  sframe_decision_with_steps(list(
+    computed       = fit,
+    decision_matrix = checked$matrix,
     test           = "promethee",
     apa            = sprintf(
       paste0("PROMETHEE II ranked %d alternatives on %d criteria using the ",
@@ -446,9 +449,9 @@ sframe_run_promethee <- function(data, roles, options, instrument) {
     consistency    = resolved$collected_weights$consistency,
     table_note     = table_note,
     figure_note    = sframe_decision_figure_note(resolved, instrument,
-      "The net flow \u03c6, higher is better. Alternatives are ordered by rank, the first at the top."),
+      "Net flow \u03c6, ordered by rank, the first at the top."),
     notes          = notes[!vapply(notes, is.null, logical(1))]
-  )
+  ))
 }
 
 # ---------------------------------------------------------------------------
@@ -490,13 +493,21 @@ sframe_run_electre <- function(data, roles, options, instrument) {
                                 discordance_threshold = discordance_threshold,
                                 discordance_scale = rule$scale,
                                 scale_extent = rule$extent)
-  rule_text <- if (identical(rule$scale, "scale")) {
+  # The rule is named twice: briefly under the table and once in the line,
+  # each with Roy's (1968) rule as its source.
+  ext_text <- if (identical(rule$scale, "scale")) {
     ext <- unique(fit$scale_extent)
-    sprintf("Discordance divides each criterion's largest gap by the extent of its scale (%s), as Roy (1968) does.",
-            if (length(ext) == 1) format(ext) else paste(format(fit$scale_extent), collapse = ", "))
+    if (length(ext) == 1) format(ext) else paste(format(fit$scale_extent), collapse = ", ")
+  } else NULL
+  rule_text <- if (is.null(ext_text)) {
+    "Discordance scale: observed range, after Roy (1968)."
   } else {
-    paste0("Discordance divides each criterion's largest gap by that criterion's observed range across ",
-           "the alternatives, a common generalisation of Roy (1968), who divides by the extent of the scale.")
+    sprintf("Discordance scale: scale extent %s, as in Roy (1968).", ext_text)
+  }
+  rule_apa <- if (is.null(ext_text)) {
+    "Discordance used each criterion's observed range, after Roy (1968)."
+  } else {
+    sprintf("Discordance used the extent of each criterion's scale (%s), as Roy (1968) does.", ext_text)
   }
 
   alternatives <- resolved$alternatives
@@ -518,10 +529,8 @@ sframe_run_electre <- function(data, roles, options, instrument) {
   notes <- c(resolved$notes, checked$note, rule_text)
   # rule_text is said in the table note's own words, so it is not repeated.
   if (!isTRUE(fit$kernel_defined)) {
-    notes <- c(notes, paste0(
-      "The outranking relation contains a cycle, so ELECTRE I defines no ",
-      "unique kernel for these alternatives, and none is reported. Adjusting ",
-      "the thresholds can break the cycle."))
+    notes <- c(notes, sprintf("The relation has a cycle among %d alternatives, so no kernel is reported.",
+                              length(alternatives)))
   }
 
   # An empty outranking relation is a non-result, not a tie for first place.
@@ -532,19 +541,15 @@ sframe_run_electre <- function(data, roles, options, instrument) {
   # alternatives are jointly best" and the APA sentence reports a kernel
   # containing everything, both of which sound like findings.
   if (all(fit$outrank_count == 0) && all(fit$outranked_count == 0)) {
-    notes <- c(notes, paste0(
-      "No alternative outranked any other at concordance ",
-      sprintf("%.2f", concordance_threshold), " and discordance ",
-      sprintf("%.2f", discordance_threshold),
-      ", so ELECTRE I did not separate these alternatives at all. The equal ",
-      "ranks below are an absence of evidence rather than a tie for first ",
-      "place. Report it as a non-result, or re-run with thresholds declared ",
-      "for this problem: a concordance cutoff that suits 4 criteria is often ",
-      "unreachable with 9."
-    ))
+    notes <- c(notes, sprintf(paste0(
+      "No alternative outranked another at concordance %.2f and discordance %.2f, ",
+      "so the %d equal ranks are a non-result."),
+      concordance_threshold, discordance_threshold, length(alternatives)))
   }
 
-  list(
+  sframe_decision_with_steps(list(
+    computed       = fit,
+    decision_matrix = checked$matrix,
     test           = "electre",
     apa            = paste0(
       sprintf(paste0("ELECTRE I built the outranking relation for %d alternatives ",
@@ -559,7 +564,7 @@ sframe_run_electre <- function(data, roles, options, instrument) {
       } else {
         "The relation contains a cycle, so no unique kernel is defined."
       },
-      " ", rule_text
+      " ", rule_apa
     ),
     discordance_scale = fit$discordance_scale,
     scale_extent   = fit$scale_extent,
@@ -590,19 +595,17 @@ sframe_run_electre <- function(data, roles, options, instrument) {
     discordance_threshold = discordance_threshold,
     criterion_labels = resolved$criterion_labels,
     consistency    = resolved$collected_weights$consistency,
-    table_note     = sframe_decision_table_note(paste0(sprintf(paste0(
-      "An alternative outranks another when the concordance is at least %s and the ",
-      "discordance at most %s (Roy, 1968). Net outranking is the number of alternatives it ",
-      "outranks less the number that outrank it. The kernel is the set of alternatives no ",
-      "kernel member outranks, from which every alternative outside it is outranked. "),
+    table_note     = sframe_decision_table_note(paste(sprintf(paste0(
+      "Net outranking = outranks \u2212 outranked by. ",
+      "Outranking: concordance at least %s and discordance at most %s, %d of %d pairs."),
       formatC(concordance_threshold, format = "f", digits = 2),
-      formatC(discordance_threshold, format = "f", digits = 2)), rule_text,
-      " The concordance and discordance of every pair are in the next table."),
+      formatC(discordance_threshold, format = "f", digits = 2),
+      sum(fit$outranking, na.rm = TRUE), length(alternatives) * (length(alternatives) - 1L)),
+      rule_text),
       resolved, checked, instrument,
       extra = setdiff(unlist(notes), c(unlist(resolved$notes), checked$note, rule_text))),
     figure_note    = sframe_decision_figure_note(resolved, instrument, paste0(
-      "An arrow runs from an alternative to each alternative it outranks. Filled points are ",
-      "the kernel, open points lie outside it.")),
+      "Arrows point to the outranked. Filled points: kernel.")),
     notes          = notes[!vapply(notes, is.null, logical(1))]
-  )
+  ))
 }

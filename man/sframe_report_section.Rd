@@ -11,8 +11,8 @@ sframe_report_section(report, section, rq = NULL)
 
 \item{section}{Character. One of \code{"meta"}, \code{"study"}, \code{"quality"},
 \code{"missing"}, \code{"descriptives"}, \code{"distributions"}, \code{"reliability"},
-\code{"results"}, \code{"references"}, \code{"codebook"}, \code{"models"}, \code{"full_tables"},
-\code{"provenance"} and \code{"reproducibility"}.}
+\code{"results"}, \code{"references"}, \code{"codebook"}, \code{"models"}, \code{"steps"},
+\code{"full_tables"}, \code{"provenance"} and \code{"reproducibility"}.}
 
 \item{rq}{For \code{section = "results"}, the research questions to print, by
 position or research question id. \code{NULL}, the default, prints the section heading and

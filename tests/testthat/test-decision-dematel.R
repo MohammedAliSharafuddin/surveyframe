@@ -150,9 +150,9 @@ test_that("a collected influence item runs end to end", {
   # Sorted by prominence, descending.
   expect_equal(res$table[["D + R"]], sort(res$table[["D + R"]],
                                           decreasing = TRUE))
-  expect_match(res$apa, "DEMATEL classified 4 criteria")
+  expect_match(res$apa, "DEMATEL (Gabus & Fontela, 1972) classified 4 criteria", fixed = TRUE)
   expect_true(nzchar(res$prompt))
-  expect_true(any(grepl("judgements of 2 respondents to the question", res$notes)))
+  expect_true(any(grepl("Influence matrix A: mean of 2 respondents on ", res$notes, fixed = TRUE)))
 })
 
 test_that("a researcher-supplied matrix takes precedence over a collected item", {

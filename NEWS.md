@@ -72,9 +72,16 @@ after these changes.
 
 ## SurveyStudio
 
+* Under each MCDA result, Analyse and Report show a closed "Calculation
+  steps" panel with 1 tab per step and a "Download steps (.csv)" button.
+  The file is long, with the columns step, row, column and value. An
+  "About this method" hint carries a 1 line explanation and a link to the
+  method's page.
+
 * Explore's Items view now shows a matrix question's answers, as a chart
   and a table of counts for each row. It showed "No data for this item"
-  before.
+  before. The chart's legend sits above the bars, in 1 row, where it
+  covered the first bar.
 
 * Quality and Missing data say they are working while they draw, which takes
   a few seconds the first time in the browser version. The screens were
@@ -90,7 +97,8 @@ after these changes.
 
 * The Codebook screen and the report's codebook list each matrix row under
   its question, with the data column it fills, and give Reverse and Required
-  as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`.
+  as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`. The
+  Quarto report gives Yes or No too, where it printed NA.
 
 * A download link that is not ready yet looks disabled, and Host's Download
   Apps Script (.gs) is ready as soon as Host opens. It kept the look of an
@@ -103,7 +111,9 @@ after these changes.
 
 * At 1366 by 768 the editor on Design keeps at least 420 px of height, and
   the bar above a question's preview keeps Desktop and Mobile on its first
-  row. That row was cut off at the foot of a short editor.
+  row. That row was cut off at the foot of a short editor. A shorter
+  window, 573 px high on a laptop, keeps the editor inside it, so the page
+  does not scroll.
 
 * SurveyStudio has a Missing data screen and a Codebook screen in the
   Responses stage. Missing data shows each item's missingness, the
@@ -363,6 +373,9 @@ after these changes.
 
 ## SurveyBuilder
 
+* In the plan editor, DEMATEL's 2 routes to its data are 1 choice, each
+  with a sentence, and only the chosen route's picker shows.
+
 * After a save, the editor clears its own autosaved copy, so a reload or
   the editor in its own tab no longer offers "Autosaved session found from
   0 min ago" for work that was just saved.
@@ -543,6 +556,12 @@ after these changes.
 
 ## Reading responses
 
+* The `matrix_likert` demo keys its fourth row `reading`, so its column is
+  `session__reading` and R users no longer quote it with backticks. The
+  item's `row_labels` shows the row as Reading materials, and the R survey,
+  the codebook, the item labels, SurveyStudio's Explore counts and the matrix
+  chart now show a matrix row's `row_labels` text as the builder already did.
+
 * The Google Sheets collector writes to the Sheet in `TARGET_SHEET_URL` when
   its script is standalone. A script made at script.google.com in place of the
   Sheet's Extensions > Apps Script has no Sheet of its own, so every response
@@ -585,6 +604,27 @@ after these changes.
   names the respondent count. `validate_sframe()` refuses rows that do not
   resolve to 1 question per factor, and SurveyBuilder's plan editor offers
   DEMATEL's 2 routes, of which exactly 1 is filled.
+
+* Each of the 10 MCDA methods returns its calculation steps as
+  `result$steps`, an ordered list of steps that each hold an id, a title,
+  a table of numbers and a 1 line note built from the data. The steps come
+  from what the method already computed, so they always agree with the
+  result. TOPSIS shows its normalised and weighted matrices, the ideal and
+  anti-ideal, both distances and the closeness. VIKOR shows S, R and Q and
+  its 2 acceptance conditions. MOORA, SMART, WASPAS, PROMETHEE II, ELECTRE
+  I, AHP, ANP and DEMATEL show theirs in the order they compute them.
+  DEMATEL adds the MMDE threshold of Li and Tzeng (2009) as a sensitivity
+  check, marks the links that pass only 1 of the 2 thresholds and leaves
+  out 1 respondent at a time, giving Kendall's tau on prominence and the
+  number of factors whose role changes. The DEMATEL total relation matrix
+  and the ELECTRE pairs table move into the steps, so each shows once.
+
+* An MCDA result's sentence cites the method's original source, and its
+  table and figure notes keep only the abbreviations, the threshold and the
+  notes on the data, with each range read from the results. The generic
+  explanation of each method moves to its page on surveyframe.org, which
+  the steps appendix links. The results page no longer shows an MCDA
+  method's interpretation prompt, and no report ever exported it.
 
 * A scale now scores the rows of a matrix question. Each row answers with
   1 number in its own column, `<matrix id>__<row>`, so a scale lists the
@@ -678,6 +718,12 @@ after these changes.
   deviation report.
 
 ## Reports
+
+* A report with an MCDA result ends with an appendix, "Calculation steps for
+  RQ1", with 1 section per result. The HTML report puts each step in a
+  closed block that opens on a click, and Word and PDF number the step
+  tables in APA style. Each section gives the method's equations in 1
+  block and links its page on surveyframe.org.
 
 * A result table that carries its labels as row names, such as a cross
   table, now prints them as its first column in the browser report and the

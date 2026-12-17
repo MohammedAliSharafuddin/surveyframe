@@ -121,8 +121,8 @@ print.sframe_report_data <- function(x, ...) {
 #' @param report The result of [sframe_report_data()].
 #' @param section Character. One of `"meta"`, `"study"`, `"quality"`,
 #'   `"missing"`, `"descriptives"`, `"distributions"`, `"reliability"`,
-#'   `"results"`, `"references"`, `"codebook"`, `"models"`, `"full_tables"`,
-#'   `"provenance"` and `"reproducibility"`.
+#'   `"results"`, `"references"`, `"codebook"`, `"models"`, `"steps"`,
+#'   `"full_tables"`, `"provenance"` and `"reproducibility"`.
 #' @param rq For `section = "results"`, the research questions to print, by
 #'   position or research question id. `NULL`, the default, prints the section heading and
 #'   every research question.
@@ -1015,6 +1015,33 @@ sframe_report_section_code <- list(
         cat("```json\n")
         cat(sframe_model_json(model, pretty = TRUE))
         cat("\n```\n\n")
+      }
+    }
+  }),
+
+  steps = quote({
+    # An appendix per MCDA result with its working: the method's equations
+    # in 1 block, then each step's table. In HTML each step folds away in a
+    # closed <details> block. Elsewhere the tables are numbered with the
+    # rest, as APA 7 numbers an appendix's tables.
+    results <- if (isTRUE(params$include_analysis) && has_data) content$results
+    if (is.list(results)) {
+      plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
+      for (i in seq_along(results)) {
+        r <- results[[i]]
+        if (!is.null(r$error) || !length(r$steps)) next
+        cat(sprintf("## Calculation steps for %s {.unnumbered}\n\n", plan_labels[i]))
+        url <- r$method_url %||% sframe_decision_method_url(r$test)
+        if (!is.na(url)) cat(sprintf("Method page: <%s>\n\n", url))
+        eq <- sframe_decision_equations(r$test)
+        if (length(eq)) cat(eq, "\n", sep = "")
+        for (s in r$steps) {
+          if (out_html) cat(sprintf("<details>\n<summary>%s</summary>\n\n", htmltools_escape(s$title)))
+          print(apa_kable(sframe_apa_cells(sframe_step_display(s$table)), row.names = FALSE,
+                          caption = s$title, note = s$note))
+          cat("\n")
+          if (out_html) cat("\n</details>\n\n")
+        }
       }
     }
   }),

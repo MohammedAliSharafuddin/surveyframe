@@ -14,12 +14,14 @@ sframe_studio_matrix_counts <- function(item, data, choice_set = NULL) {
   cols <- paste0(item$id, "__", rows)
   have <- cols %in% names(data)
   if (!length(rows) || !any(have)) {
-    return(data.frame(row = character(0), value = character(0),
+    return(data.frame(row = character(0), row_label = character(0),
+                      value = character(0),
                       label = character(0), count = integer(0),
                       percent = numeric(0), stringsAsFactors = FALSE))
   }
   rows <- rows[have]
   cols <- cols[have]
+  row_text <- sframe_matrix_row_text(item, rows)
   if (!is.null(choice_set) && length(choice_set$values)) {
     values <- as.character(choice_set$values)
     labels <- as.character(choice_set$labels %||% choice_set$values)
@@ -33,11 +35,25 @@ sframe_studio_matrix_counts <- function(item, data, choice_set = NULL) {
     x <- as.character(data[[cols[k]]])
     counts <- as.integer(table(factor(x, levels = values)))
     total <- sum(!is.na(x) & x %in% values)
-    data.frame(row = rows[k], value = values, label = labels,
+    data.frame(row = rows[k], row_label = row_text[k], value = values,
+               label = labels,
                count = counts,
                percent = if (total > 0) 100 * counts / total else 0,
                stringsAsFactors = FALSE)
   }))
   rownames(out) <- NULL
   out
+}
+
+# The choices of Explore's Select item list: each item's id and its whole
+# label. The label used to be cut at 40 characters, so a question read "How
+# would you rate each part of the cour" (finding 97). The list wraps a long
+# label onto a second line.
+sframe_studio_item_choices <- function(items) {
+  ids <- vapply(items, function(i) as.character(i$id %||% "")[1], character(1))
+  labs <- vapply(items, function(i) {
+    lab <- trimws(as.character(i$label %||% "")[1])
+    if (is.na(lab) || !nzchar(lab)) i$id else paste0(i$id, ": ", lab)
+  }, character(1))
+  stats::setNames(ids, labs)
 }

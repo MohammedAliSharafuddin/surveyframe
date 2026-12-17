@@ -285,11 +285,14 @@ grep("^session__", names(ml$responses), value = TRUE)
 `multiple_choice` and `ranking` expand the same way, one column per option.
 See `sframe_demo("multi_response")`.
 
-**A trap worth knowing:** when a matrix row label contains a space, the
+The fourth row is keyed `reading`, so its column is `session__reading`, and
+the item's `row_labels` shows it to respondents as Reading materials.
+
+**A trap worth knowing:** when a matrix row key contains a space, the
 column does too, and `read.csv()` will quietly rewrite
 `session__Reading materials` as `session__Reading.materials`, which no longer
-matches the contract the instrument declares. Read with
-`check.names = FALSE`.
+matches the contract the instrument declares. Key rows without spaces and
+show the text through `row_labels`, or read with `check.names = FALSE`.
 
 ### Questions only some people see
 

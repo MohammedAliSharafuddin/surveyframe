@@ -1259,8 +1259,66 @@ studio_result_tables <- function(result, label) {
                        note = sframe_result_table_note(result)),
     if (!is.null(sup) && is.data.frame(sup$table) && nrow(sup$table) > 0)
       studio_table_block(studio_result_table_tag(sup$table, paste(label, sup$caption %||% "")),
-                         caption = sup$caption, note = sup$note)
+                         caption = sup$caption, note = sup$note),
+    studio_about_method(result),
+    studio_steps_panel(result, label)
   )
+}
+
+# An MCDA result's "About this method" line: the method explained in a
+# tooltip, and its page on surveyframe.org. The report cites the page in its
+# place. NULL for any other result.
+studio_about_method <- function(result) {
+  about <- sframe_decision_about(result$test)
+  url <- result$method_url %||% sframe_decision_method_url(result$test)
+  if (!nzchar(about) || is.na(url)) return(NULL)
+  tags$p(class = "hint sf-about-method",
+         tags$span(class = "sf-about-tip", title = about, tabindex = "0",
+                   `aria-label` = paste("About this method.", about),
+                   "About this method"),
+         " ",
+         tags$a(href = url, target = "_blank", rel = "noopener", "Method page"))
+}
+
+# Each panel's tabs need ids no other panel on the page shares.
+studio_steps_ids <- new.env(parent = emptyenv())
+studio_steps_ids$n <- 0L
+
+# An MCDA result's calculation steps: a closed panel with 1 tab per step,
+# each its table and its 1-line note, and the steps as 1 long CSV (step,
+# row, column and value) to download. NULL for a result with no steps.
+studio_steps_panel <- function(result, label) {
+  steps <- result$steps
+  if (!is.list(steps) || !length(steps)) return(NULL)
+  studio_steps_ids$n <- studio_steps_ids$n + 1L
+  base <- sprintf("sf-steps-%d", studio_steps_ids$n)
+  ids <- sprintf("%s-%d", base, seq_along(steps))
+  tabs <- tags$ul(class = "nav nav-tabs sf-steps-tabs", role = "tablist",
+    lapply(seq_along(steps), function(k) {
+      tags$li(class = if (k == 1) "active", role = "presentation",
+              tags$a(href = paste0("#", ids[k]), `data-toggle` = "tab", role = "tab",
+                     `aria-controls` = ids[k], steps[[k]]$title))
+    }))
+  panes <- tags$div(class = "tab-content sf-steps-content",
+    lapply(seq_along(steps), function(k) {
+      s <- steps[[k]]
+      tags$div(class = paste("tab-pane", if (k == 1) "active"), id = ids[k], role = "tabpanel",
+               studio_table_block(studio_result_table_tag(sframe_step_display(s$table),
+                                                          paste(label, s$title)),
+                                  note = s$note %||% ""))
+    }))
+  long <- sframe_decision_steps_long(steps)
+  con <- textConnection("csv_lines", "w", local = TRUE)
+  utils::write.csv(long, con, row.names = FALSE)
+  close(con)
+  csv <- paste(csv_lines, collapse = "\n")
+  file <- paste0(gsub("[^A-Za-z0-9]+", "_", sub(" result table$", "", label)), "_steps.csv")
+  tags$details(class = "result-canvas-block sf-steps-panel",
+    tags$summary("Calculation steps"),
+    tabs, panes,
+    tags$a(class = "btn btn-default btn-sm sf-steps-csv", download = file,
+           href = paste0("data:text/csv;charset=utf-8,", utils::URLencode(csv, reserved = TRUE)),
+           "Download steps (.csv)"))
 }
 
 # The method a result was planned with, in the words of the Plan cards. A
@@ -2310,6 +2368,13 @@ ui <- fluidPage(
       .sf-interp-head .hint { margin: 6px 0 0; }
       .sf-interp-more { margin: 10px 0 0; }
       .sf-interp-more > summary { font-size: 14px; font-weight: 600; color: var(--sf-primary-ink); }
+      .sf-steps-panel { margin: 10px 0 0; }
+      .sf-steps-panel > summary { font-size: 14px; font-weight: 600; color: var(--sf-primary-ink); cursor: pointer; }
+      .sf-steps-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; }
+      .sf-steps-tabs > li { flex: 0 0 auto; }
+      .sf-steps-content { padding-top: 8px; }
+      .sf-steps-csv { margin-top: 8px; }
+      .sf-about-tip { border-bottom: 1px dotted currentColor; cursor: help; }
       /* Writing an interpretation: the box and the report's reading side by
          side, stacked when the screen is narrow. */
       .sf-interp-write .form-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2642,9 +2707,12 @@ ui <- fluidPage(
           if (bar) below = 16;
           // A laptop window 768 px high left the editor about 330 px, too
           // short to edit in (finding 96). Wider than a phone, it keeps at
-          // least 420 px, and the page scrolls the little that is left.
-          var least = size === 'phone' ? 320 : 420;
-          var h = Math.max(window.innerHeight - top - bar - below, least);
+          // least 420 px where the window has room for that. A shorter
+          // window, 573 px on a laptop, keeps the builder inside it, so the
+          // page itself does not scroll.
+          var room = window.innerHeight - top - bar - below;
+          var least = (size === 'phone' || room < 420) ? 320 : 420;
+          var h = Math.max(room, least);
           f.style.height = h + 'px';
           // Anything else that still pushes the page past the window's foot
           // comes off the builder too.
@@ -6459,10 +6527,7 @@ server <- function(input, output, session) {
     if (identical(view, "Items")) {
       qi <- dash_q_items()
       if (!length(qi)) return(tags$div(class = "card", "No question items."))
-      ch <- stats::setNames(
-        vapply(qi, `[[`, character(1), "id"),
-        vapply(qi, function(i) paste0(i$id, ": ", substr(i$label %||% "", 1, 40)),
-               character(1)))
+      ch <- sframe_studio_item_choices(qi)
       return(tagList(
         selectInput("dash_item_sel", "Select item", choices = ch, width = "100%"),
         tags$div(class = "card",
@@ -6527,12 +6592,17 @@ server <- function(input, output, session) {
       if (!is.null(gg)) { print(gg); return() }
       tab <- xtabs(count ~ value + row, data = transform(counts,
         value = factor(value, levels = unique(value)),
-        row = factor(row, levels = unique(row))))
-      op <- par(mar = c(4, 9, 2, 1), bg = dash_surface); on.exit(par(op))
+        row = factor(row_label, levels = unique(row_label))))
+      # The legend sits in the top margin, in 1 row, so it never covers the
+      # first bar.
+      op <- par(mar = c(4, 9, 3, 1), bg = dash_surface); on.exit(par(op))
+      fills <- grDevices::hcl.colors(nrow(tab), "Blues 3", rev = TRUE)
       barplot(tab, horiz = TRUE, las = 1, border = NA, xlab = "Count",
-              col = grDevices::hcl.colors(nrow(tab), "Blues 3", rev = TRUE),
-              cex.names = .8, cex.axis = .8, legend.text = unique(counts$label),
-              args.legend = list(x = "topright", bty = "n", cex = .7))
+              col = fills, cex.names = .8, cex.axis = .8)
+      usr <- par("usr")
+      legend(x = mean(usr[1:2]), y = usr[4], xjust = .5, yjust = 0,
+             legend = unique(counts$label), fill = fills, border = NA,
+             horiz = TRUE, bty = "n", cex = .8, xpd = TRUE)
       return()
     }
     if (is.null(item) || !input$dash_item_sel %in% names(resp)) {
@@ -6575,7 +6645,7 @@ server <- function(input, output, session) {
       counts <- sframe_studio_matrix_counts(item, resp, cs)
       if (!nrow(counts)) return(NULL)
       rows <- lapply(seq_len(nrow(counts)), function(i) tags$tr(
-        tags$td(counts$row[i]), tags$td(counts$value[i]), tags$td(counts$label[i]),
+        tags$td(counts$row_label[i]), tags$td(counts$value[i]), tags$td(counts$label[i]),
         tags$td(counts$count[i]), tags$td(sprintf("%.1f%%", counts$percent[i]))
       ))
       return(table_card("Frequency counts by row",

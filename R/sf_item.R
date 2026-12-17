@@ -456,3 +456,16 @@ sframe_check_comparison_items <- function(items, scale, type, id = "") {
   }
   items
 }
+
+# A matrix row's text: its row_labels entry where one is set, else its key.
+# The key names the column (item__key) and the text is what people read, so
+# a row keyed "reading" can still read "Reading materials".
+sframe_matrix_row_text <- function(item, rows = item$matrix_items) {
+  rows <- as.character(unlist(rows %||% character(0)))
+  rl <- item$row_labels
+  if (is.null(rl) || is.null(names(rl))) return(rows)
+  vapply(rows, function(r) {
+    x <- if (r %in% names(rl)) rl[[r]] else NULL
+    if (is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)) x else r
+  }, character(1), USE.NAMES = FALSE)
+}
