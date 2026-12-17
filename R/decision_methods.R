@@ -386,13 +386,15 @@ sframe_run_topsis <- function(data, roles, options, instrument) {
   names(table)[3] <- "D\u2212"
   table <- sframe_decision_table(table, bounded = c("D+", "D\u2212", "Closeness coefficient"))
   notes <- c(resolved$notes, checked$note)
-  table_note <- sframe_decision_table_note(paste0(
-    "Each criterion was vector-normalised and weighted. D+ and D\u2212 are each ",
-    "alternative's Euclidean distances from the ideal and the anti-ideal alternative, ",
-    "and the closeness coefficient is D\u2212 / (D+ + D\u2212), higher is better ",
-    "(Hwang & Yoon, 1981)."), resolved, checked, instrument)
+  table_note <- sframe_decision_table_note(sprintf(paste0(
+    "Closeness, D\u2212 / (D+ + D\u2212), runs %s, higher is better. D+ runs %s and ",
+    "D\u2212 %s, the distances to the ideal and the anti-ideal."),
+    sframe_decision_range(fit$scores), sframe_decision_range(fit$d_plus),
+    sframe_decision_range(fit$d_minus)), resolved, checked, instrument)
 
-  list(
+  sframe_decision_with_steps(list(
+    computed       = fit,
+    decision_matrix = checked$matrix,
     test           = "topsis",
     apa            = sprintf(
       "TOPSIS ranked %d alternatives on %d criteria. %s.",
@@ -423,9 +425,9 @@ sframe_run_topsis <- function(data, roles, options, instrument) {
     consistency    = resolved$collected_weights$consistency,
     table_note     = table_note,
     figure_note    = sframe_decision_figure_note(resolved, instrument,
-      "Alternatives are ordered by rank, the first at the top."),
+      "Ordered by rank, the first at the top."),
     notes          = notes[!vapply(notes, is.null, logical(1))]
-  )
+  ))
 }
 
 # ---------------------------------------------------------------------------
@@ -498,10 +500,18 @@ sframe_ahp_compute <- function(m) {
     return(list(error = cr_result$error))
   }
   eig <- sframe_principal_eigen(m)
+  n <- nrow(m)
+  lambda_max <- max(n, eig$lambda_max)
   list(
     weights             = eig$weights,
     # At least n for a reciprocal matrix (see sframe_consistency_ratio()).
-    lambda_max          = max(nrow(m), eig$lambda_max),
+    lambda_max          = lambda_max,
+    # Kept for the calculation steps: the matrix, its columns divided by
+    # their sums, and the consistency index and random index behind CR.
+    judgements          = m,
+    normalised          = sweep(m, 2, colSums(m), "/"),
+    ci                  = (lambda_max - n) / (n - 1),
+    ri                  = if (n <= length(sframe_saaty_ri)) sframe_saaty_ri[n] else NA_real_,
     cr                  = cr_result$cr,
     cr_note             = cr_result$note,
     consistency_warning = !is.na(cr_result$cr) && cr_result$cr >= 0.10
@@ -660,21 +670,17 @@ sframe_run_ahp <- function(data, roles, options, instrument) {
 
   notes <- c(resolved$notes, fit$cr_note)
   if (isTRUE(fit$consistency_warning)) {
-    notes <- c(notes, sprintf(
-      paste0("The pairwise judgements are inconsistent (CR = %.3f, at or ",
-             "above the 0.10 threshold Saaty recommends). Treat these ",
-             "weights cautiously and consider revisiting the comparisons."),
-      fit$cr
-    ))
+    notes <- c(notes, sprintf("Inconsistent judgements: CR = %.3f is at or above 0.10.", fit$cr))
   }
 
   table_note <- paste(c(
-    "Weights are the principal eigenvector of the judgement matrix, normalised to sum to 1.",
+    sprintf("Weights sum to 1 and run %s.", sframe_decision_range(fit$weights)),
     cons$note,
     sframe_decision_kept_notes(setdiff(unlist(notes), c(fit$cr_note, unlist(resolved$notes))))),
     collapse = " ")
 
-  list(
+  sframe_decision_with_steps(list(
+    computed       = fit,
     test                = "ahp",
     apa                 = paste0(sprintf(
       paste0("AHP derived priority weights for %d criteria from %s. Of these, %s the ",
@@ -710,13 +716,9 @@ sframe_run_ahp <- function(data, roles, options, instrument) {
     consistency         = resolved$aggregate$consistency,
     n_respondents       = resolved$aggregate$n_respondents,
     table_note          = table_note,
-    figure_note         = paste(c("Criteria are ordered by weight, the largest at the top.",
-                                  if (!is.null(cons$aggregation))
-                                    sprintf("The weights come from %s.", cons$aggregation)
-                                  else "The judgement matrix was declared in the analysis plan."),
-                                collapse = " "),
+    figure_note         = "Ordered by weight, the largest at the top.",
     notes               = notes[!vapply(notes, is.null, logical(1))]
-  )
+  ))
 }
 
 # ---------------------------------------------------------------------------
@@ -738,6 +740,12 @@ sframe_run_ahp <- function(data, roles, options, instrument) {
 # audit, not a target) and returns an `error` rather than a partial result
 # if the vector has not settled within `tol`, so a badly conditioned network
 # never hangs the caller.
+# The limit supermatrix: every column is the limiting priority vector.
+sframe_anp_limit <- function(priorities, m) {
+  n <- length(priorities)
+  matrix(rep(as.numeric(priorities), n), n, n, dimnames = dimnames(m))
+}
+
 sframe_anp_compute <- function(m, max_iter = 1000, tol = 1e-8) {
   if (!is.matrix(m) || !is.numeric(m)) {
     return(list(error = "The ANP supermatrix must be a numeric matrix."))
@@ -791,7 +799,8 @@ sframe_anp_compute <- function(m, max_iter = 1000, tol = 1e-8) {
     vec <- abs(Re(ev$vectors[, idx]))
     priorities <- vec / sum(vec)
     names(priorities) <- rownames(m) %||% colnames(m)
-    return(list(weights = priorities, normalised = normalised,
+    return(list(weights = priorities, supermatrix = m, normalised = normalised,
+                limit = sframe_anp_limit(priorities, m),
                 iterations = 0L, converged = TRUE, limit_method = "cesaro"))
   }
 
@@ -822,7 +831,9 @@ sframe_anp_compute <- function(m, max_iter = 1000, tol = 1e-8) {
 
   list(
     weights      = priorities,
+    supermatrix  = m,
     normalised   = normalised,
+    limit        = sframe_anp_limit(priorities, m),
     iterations   = iterations,
     converged    = converged,
     limit_method = "power"
@@ -857,16 +868,16 @@ sframe_run_anp <- function(data, roles, options, instrument) {
   best <- sframe_top_names(criteria, fit$weights)
   cons <- sframe_decision_consistency(resolved$matrix, resolved, instrument)
   limit_text <- if (identical(fit$limit_method, "cesaro")) {
-    "the stationary vector of the periodic network (Saaty, 1996)"
-  } else sprintf("power iteration, after %s (Saaty, 1996)",
-                 sframe_count_noun(fit$iterations, "step"))
+    "the stationary vector of a periodic network"
+  } else sprintf("%s of power iteration", sframe_count_noun(fit$iterations, "step"))
   table_note <- paste(c(
-    sprintf(paste0("Weights are the limiting priorities of the column-normalised ",
-                   "supermatrix, reached by %s, and sum to 1."), limit_text),
+    sprintf("Limiting weights sum to 1 and run %s, after %s.",
+            sframe_decision_range(fit$weights), limit_text),
     cons$note),
     collapse = " ")
 
-  list(
+  sframe_decision_with_steps(list(
+    computed       = fit,
     test          = "anp",
     apa           = paste0(sprintf(
       paste0("ANP resolved the limiting priorities of a %d-node comparison ",
@@ -893,11 +904,7 @@ sframe_run_anp <- function(data, roles, options, instrument) {
     cr            = cons$cr,
     lambda_max    = cons$lambda_max,
     table_note    = table_note,
-    figure_note   = paste(c("Criteria are ordered by limiting weight, the largest at the top.",
-                            if (!is.null(cons$aggregation))
-                              sprintf("The comparison matrix is %s.", cons$aggregation)
-                            else "The comparison matrix was declared in the analysis plan."),
-                          collapse = " "),
+    figure_note   = "Ordered by limiting weight, the largest at the top.",
     notes         = resolved$notes[!vapply(resolved$notes, is.null, logical(1))]
-  )
+  ))
 }

@@ -1623,6 +1623,8 @@ sframe_clean_interpretations <- function(interpretations) {
                                                        results = plan_results,
                                                        keys = sframe_md_keys(instrument, references))
       sec$analysis <- sprintf("<section>%s</section>", analysis_html)
+      steps_html <- attr(analysis_html, "steps_html") %||% ""
+      if (nzchar(steps_html)) sec$steps <- steps_html
     }
     # The study the plan serves opens the report, before the data checks.
     # The sample sentence sits in the study, or opens Results when the report
@@ -1673,7 +1675,7 @@ sframe_clean_interpretations <- function(interpretations) {
     # processor, so [@key] is resolved here and the list is APA 7.
     main_order <- c("study", "amendments", "quality", "missing", "descriptives", "distributions",
                     "reliability", "analysis")
-    appendix_order <- c("codebook", "models", "provenance", "repro")
+    appendix_order <- c("steps", "codebook", "models", "provenance", "repro")
     main <- paste(c(sprintf("<p class=\"sf-software\">%s</p>", htmltools_escape(sframe_software_sentence)),
                     unlist(sec[intersect(main_order, names(sec))], use.names = FALSE)), collapse = "\n")
     appendix <- paste(unlist(sec[intersect(appendix_order, names(sec))], use.names = FALSE), collapse = "\n")
@@ -1974,7 +1976,37 @@ sframe_clean_interpretations <- function(interpretations) {
   setup <- if (isTRUE(show_code)) sprintf(
     "<details class=\"sf-code\"><summary>R setup for the code under each result</summary><pre><code>%s</code></pre></details>",
     htmltools_escape(paste(sframe_report_code_setup_for(instrument), collapse = "\n")))
-  paste(c("<h2>Results</h2>", setup, blocks), collapse = "\n")
+  out <- paste(c("<h2>Results</h2>", setup, blocks), collapse = "\n")
+  # The MCDA results' working, for the appendix after the References.
+  attr(out, "steps_html") <- if (exists("results", inherits = FALSE) && is.list(results) &&
+                                 !inherits(results, "error")) {
+    sframe_steps_appendix_html(results, plan_labels)
+  } else ""
+  out
+}
+
+# The built-in report's appendix of calculation steps: 1 section per MCDA
+# result, each step a closed <details> block with its table and note.
+sframe_steps_appendix_html <- function(results, plan_labels) {
+  parts <- vapply(seq_along(results), function(i) {
+    r <- results[[i]]
+    if (!is.list(r) || !is.null(r$error) || !length(r$steps)) return("")
+    steps <- vapply(r$steps, function(s) {
+      sprintf("<details class=\"sf-steps\"><summary>%s</summary>%s</details>",
+              htmltools_escape(s$title),
+              .render_report_table(sframe_step_display(s$table), s$title, note = s$note))
+    }, character(1))
+    url <- r$method_url %||% sframe_decision_method_url(r$test)
+    paste(c(sprintf("<h2>Calculation steps for %s</h2>",
+                    htmltools_escape(plan_labels[i] %||% paste("RQ", i))),
+            if (!is.na(url)) sprintf("<p class=\"sf-method-url\">Method page: <a href=\"%s\">%s</a></p>",
+                                     htmltools_escape(url), htmltools_escape(url)),
+            steps),
+          collapse = "\n")
+  }, character(1))
+  parts <- parts[nzchar(parts)]
+  if (!length(parts)) return("")
+  sprintf("<section class=\"sf-steps-appendix\">%s</section>", paste(parts, collapse = "\n"))
 }
 
 # The study at the head of the plan section: the

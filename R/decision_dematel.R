@@ -115,6 +115,7 @@ sframe_dematel_compute <- function(x) {
   names(role) <- rownames(x)
 
   list(
+    direct         = x,
     normalised     = normalised,
     total_relation = total_relation,
     D              = D,
@@ -185,8 +186,7 @@ sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
   if (length(influence_items) > 0) {
     im <- sframe_influence_matrix(data, instrument, influence_items)
     notes <- c(notes, sprintf(
-      paste0("The influence matrix is the arithmetic mean of the matrices ",
-             "of %s, built from %s, 1 per factor%s."),
+      "Influence matrix A: mean of %s, from %s, 1 per factor%s.",
       sframe_count_noun(im$n_respondents, "respondent"),
       sframe_count_noun(length(im$items), "matrix item"),
       if (im$n_dropped > 0) {
@@ -195,7 +195,8 @@ sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
       } else ""
     ))
     return(list(matrix = im$matrix, source = "collected", notes = notes,
-                n_respondents = im$n_respondents, n_dropped = im$n_dropped))
+                n_respondents = im$n_respondents, n_dropped = im$n_dropped,
+                respondent_matrices = im$matrices))
   }
 
   pairwise_item <- sframe_role_values(roles, "pairwise")
@@ -222,8 +223,7 @@ sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
   assembly <- sframe_assemble_pairwise(data, instrument, pairwise_item[1])
   agg <- sframe_aggregate_judgements(assembly, method = "arithmetic")
   notes <- c(notes, sprintf(
-    paste0("The influence matrix is the arithmetic mean of the directed ",
-           "judgements of %s to %s%s."),
+    "Influence matrix A: mean of %s on %s%s.",
     sframe_count_noun(agg$n_respondents, "respondent"),
     sframe_question_text(instrument, pairwise_item[1]),
     if (agg$n_dropped > 0) {
@@ -232,7 +232,63 @@ sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
     } else ""
   ))
   list(matrix = agg$matrix, source = "collected", notes = notes,
-       n_respondents = agg$n_respondents, n_dropped = agg$n_dropped)
+       n_respondents = agg$n_respondents, n_dropped = agg$n_dropped,
+       respondent_matrices = tryCatch(sframe_align_judgement_matrices(assembly$matrices),
+                                      error = function(e) NULL))
+}
+
+# Li and Tzeng's (2009) maximum mean de-entropy (MMDE) threshold, a check on
+# the mean threshold. The n^2 cells of T are sorted from the largest, and for
+# the first t cells the dispatching factors (the rows) are counted. Their
+# mean de-entropy, (ln N - H) / N for N distinct factors with entropy H, is
+# largest at some t, which fixes a set of dispatching factors. The same is
+# done for the receiving factors (the columns). The threshold is the value of
+# the first cell by which both sets have appeared.
+sframe_dematel_mmde <- function(tr) {
+  n <- nrow(tr)
+  ord <- order(-as.numeric(tr))
+  values <- as.numeric(tr)[ord]
+  dispatch <- as.integer(row(tr))[ord]
+  receive <- as.integer(col(tr))[ord]
+  top_set <- function(nodes) {
+    mde <- vapply(seq_along(nodes), function(t) {
+      counts <- tabulate(nodes[seq_len(t)], n)
+      counts <- counts[counts > 0]
+      p <- counts / t
+      (log(length(counts)) + sum(p * log(p))) / length(counts)
+    }, numeric(1))
+    unique(nodes[seq_len(which.max(mde))])
+  }
+  d_set <- top_set(dispatch)
+  r_set <- top_set(receive)
+  u <- which(vapply(seq_along(values), function(k)
+    all(d_set %in% dispatch[seq_len(k)]) && all(r_set %in% receive[seq_len(k)]),
+    logical(1)))[1]
+  list(threshold = values[u], dispatch = rownames(tr)[d_set], receive = colnames(tr)[r_set])
+}
+
+# Leave-one-respondent-out: DEMATEL on the mean of every respondent matrix
+# but 1, for each respondent in turn. Kendall's tau compares each run's
+# prominence with the full panel's, and the roles that change are counted.
+# Needs at least 3 respondents, and none is named: they are numbered in the
+# order of the data.
+sframe_dematel_leave_one_out <- function(matrices, fit) {
+  k <- length(matrices)
+  if (k < 3) return(NULL)
+  rows <- lapply(seq_len(k), function(i) {
+    a <- Reduce(`+`, matrices[-i]) / (k - 1)
+    f <- tryCatch(sframe_dematel_compute(a), error = function(e) list(error = TRUE))
+    if (!is.null(f$error)) return(c(NA_real_, NA_real_))
+    tau <- suppressWarnings(stats::cor(as.numeric(fit$prominence), as.numeric(f$prominence),
+                                       method = "kendall"))
+    c(tau, sum(f$role != fit$role))
+  })
+  out <- data.frame(Respondent = as.character(seq_len(k)),
+                    tau = vapply(rows, `[`, numeric(1), 1),
+                    changed = vapply(rows, `[`, numeric(1), 2),
+                    stringsAsFactors = FALSE)
+  names(out)[2:3] <- c("Kendall's \u03c4", "Roles changed")
+  out
 }
 
 # ---------------------------------------------------------------------------
@@ -254,6 +310,9 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
   }
 
   criteria <- rownames(checked$matrix)
+  mmde <- tryCatch(sframe_dematel_mmde(fit$total_relation), error = function(e) NULL)
+  loo <- tryCatch(sframe_dematel_leave_one_out(resolved$respondent_matrices, fit),
+                  error = function(e) NULL)
   order_by_prominence <- order(fit$prominence, decreasing = TRUE)
   table <- data.frame(
     Criterion  = criteria[order_by_prominence],
@@ -280,7 +339,7 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
   # tied at the top is named. which.max() picked the first criterion even
   # when every net relation was 0.
   cause_sentence <- if (length(causes) == 0) {
-    "No criterion had a net causal role, since no D \u2212 R was above 0."
+    "No criterion had a net causal role (D \u2212 R above 0)."
   } else {
     top <- criteria[fit$relation == max(fit$relation)]
     sprintf("Of these, %s had the strongest net causal role (D \u2212 R = %.3f), and %d of %d criteria were net causes overall.",
@@ -291,15 +350,15 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
     "Of the %d relations between criteria, %d were at or above the threshold of %.3f, the mean of the total-relation matrix.",
     sum(off), n_above, fit$threshold)
   table_note <- paste(c(
-    paste0("D is the influence a criterion gives (its row sum in the total-relation matrix) and ",
-           "R the influence it receives (its column sum). D + R is its prominence and D \u2212 R ",
-           "its relation: a cause above 0, an effect at or below it (Fontela & Gabus, 1976)."),
-    sprintf(paste0("The threshold for an influential relation is %.3f, the mean of the ",
-                   "total-relation matrix, a display convention that tests nothing. The matrix, ",
-                   "with the relations at or above the threshold marked, is in the next table."), fit$threshold),
+    sprintf(paste0("Prominence D + R runs %s and relation D \u2212 R %s, a cause above 0. ",
+                   "D %s and R %s are the row and column sums of T. Threshold %.3f, the mean of T."),
+            sframe_decision_range(fit$prominence), sframe_decision_range(fit$relation),
+            sframe_decision_range(fit$D), sframe_decision_range(fit$R), fit$threshold),
+    if (length(mmde$threshold) && !is.na(mmde$threshold))
+      sprintf("MMDE threshold %.3f (Li & Tzeng, 2009).", mmde$threshold),
     sframe_decision_kept_notes(notes)), collapse = " ")
 
-  list(
+  sframe_decision_with_steps(list(
     test           = "dematel",
     apa            = sprintf("DEMATEL classified %d criteria by total relation. %s %s",
                              length(criteria), cause_sentence, threshold_sentence),
@@ -323,14 +382,15 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
     normalised     = fit$normalised,
     matrix_source  = resolved$source,
     n_above_threshold = n_above,
+    mmde_threshold = mmde$threshold,
+    leave_one_out  = loo,
+    n_respondents  = resolved$n_respondents,
+    computed       = fit,
     table_note     = table_note,
-    figure_note    = paste(c(sprintf(paste0(
-      "Triangles are causes (D \u2212 R above 0) and circles effects. An arrow runs from a ",
-      "criterion to each criterion it influences at or above the threshold of %.3f, the mean of ",
-      "the total-relation matrix."), fit$threshold),
-      sframe_decision_kept_notes(resolved$notes)), collapse = " "),
+    figure_note    = sprintf(
+      "Triangles: causes. Circles: effects. Arrows: relations at or above %.3f.", fit$threshold),
     notes          = notes[!vapply(notes, is.null, logical(1))]
-  )
+  ))
 }
 
 # ---------------------------------------------------------------------------

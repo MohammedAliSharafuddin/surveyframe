@@ -1259,8 +1259,66 @@ studio_result_tables <- function(result, label) {
                        note = sframe_result_table_note(result)),
     if (!is.null(sup) && is.data.frame(sup$table) && nrow(sup$table) > 0)
       studio_table_block(studio_result_table_tag(sup$table, paste(label, sup$caption %||% "")),
-                         caption = sup$caption, note = sup$note)
+                         caption = sup$caption, note = sup$note),
+    studio_about_method(result),
+    studio_steps_panel(result, label)
   )
+}
+
+# An MCDA result's "About this method" line: the method explained in a
+# tooltip, and its page on surveyframe.org. The report cites the page in its
+# place. NULL for any other result.
+studio_about_method <- function(result) {
+  about <- sframe_decision_about(result$test)
+  url <- result$method_url %||% sframe_decision_method_url(result$test)
+  if (!nzchar(about) || is.na(url)) return(NULL)
+  tags$p(class = "hint sf-about-method",
+         tags$span(class = "sf-about-tip", title = about, tabindex = "0",
+                   `aria-label` = paste("About this method.", about),
+                   "About this method"),
+         " ",
+         tags$a(href = url, target = "_blank", rel = "noopener", "Method page"))
+}
+
+# Each panel's tabs need ids no other panel on the page shares.
+studio_steps_ids <- new.env(parent = emptyenv())
+studio_steps_ids$n <- 0L
+
+# An MCDA result's calculation steps: a closed panel with 1 tab per step,
+# each its table and its 1-line note, and the steps as 1 long CSV (step,
+# row, column and value) to download. NULL for a result with no steps.
+studio_steps_panel <- function(result, label) {
+  steps <- result$steps
+  if (!is.list(steps) || !length(steps)) return(NULL)
+  studio_steps_ids$n <- studio_steps_ids$n + 1L
+  base <- sprintf("sf-steps-%d", studio_steps_ids$n)
+  ids <- sprintf("%s-%d", base, seq_along(steps))
+  tabs <- tags$ul(class = "nav nav-tabs sf-steps-tabs", role = "tablist",
+    lapply(seq_along(steps), function(k) {
+      tags$li(class = if (k == 1) "active", role = "presentation",
+              tags$a(href = paste0("#", ids[k]), `data-toggle` = "tab", role = "tab",
+                     `aria-controls` = ids[k], steps[[k]]$title))
+    }))
+  panes <- tags$div(class = "tab-content sf-steps-content",
+    lapply(seq_along(steps), function(k) {
+      s <- steps[[k]]
+      tags$div(class = paste("tab-pane", if (k == 1) "active"), id = ids[k], role = "tabpanel",
+               studio_table_block(studio_result_table_tag(sframe_step_display(s$table),
+                                                          paste(label, s$title)),
+                                  note = s$note %||% ""))
+    }))
+  long <- sframe_decision_steps_long(steps)
+  con <- textConnection("csv_lines", "w", local = TRUE)
+  utils::write.csv(long, con, row.names = FALSE)
+  close(con)
+  csv <- paste(csv_lines, collapse = "\n")
+  file <- paste0(gsub("[^A-Za-z0-9]+", "_", sub(" result table$", "", label)), "_steps.csv")
+  tags$details(class = "result-canvas-block sf-steps-panel",
+    tags$summary("Calculation steps"),
+    tabs, panes,
+    tags$a(class = "btn btn-default btn-sm sf-steps-csv", download = file,
+           href = paste0("data:text/csv;charset=utf-8,", utils::URLencode(csv, reserved = TRUE)),
+           "Download steps (.csv)"))
 }
 
 # The method a result was planned with, in the words of the Plan cards. A
@@ -2310,6 +2368,13 @@ ui <- fluidPage(
       .sf-interp-head .hint { margin: 6px 0 0; }
       .sf-interp-more { margin: 10px 0 0; }
       .sf-interp-more > summary { font-size: 14px; font-weight: 600; color: var(--sf-primary-ink); }
+      .sf-steps-panel { margin: 10px 0 0; }
+      .sf-steps-panel > summary { font-size: 14px; font-weight: 600; color: var(--sf-primary-ink); cursor: pointer; }
+      .sf-steps-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; }
+      .sf-steps-tabs > li { flex: 0 0 auto; }
+      .sf-steps-content { padding-top: 8px; }
+      .sf-steps-csv { margin-top: 8px; }
+      .sf-about-tip { border-bottom: 1px dotted currentColor; cursor: help; }
       /* Writing an interpretation: the box and the report's reading side by
          side, stacked when the screen is narrow. */
       .sf-interp-write .form-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

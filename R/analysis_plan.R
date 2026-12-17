@@ -138,6 +138,13 @@
     apa  = "Si, S.-L., You, X.-Y., Liu, H.-C., & Zhang, P. (2018). DEMATEL technique: A systematic review of the state-of-the-art literature on methodologies and applications. *Mathematical Problems in Engineering*, *2018*, 3696457. https://doi.org/10.1155/2018/3696457",
     use  = "dematel"
   ),
+  # The MMDE threshold the DEMATEL steps report beside the mean threshold.
+  # Checked against the publication record on 2026-12-17.
+  li_2009 = list(
+    key  = "li_2009",
+    apa  = "Li, C.-W., & Tzeng, G.-H. (2009). Identification of a threshold value for the DEMATEL method using the maximum mean de-entropy algorithm to find critical services provided by a semiconductor intellectual property mall. *Expert Systems with Applications*, *36*(6), 9891-9898. https://doi.org/10.1016/j.eswa.2009.01.073",
+    use  = "dematel"
+  ),
   opricovic_2004 = list(
     key  = "opricovic_2004",
     apa  = "Opricovic, S., & Tzeng, G.-H. (2004). Compromise solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS. *European Journal of Operational Research*, *156*(2), 445-455. https://doi.org/10.1016/S0377-2217(03)00020-1",
@@ -2073,10 +2080,10 @@ sframe_result_supplement <- function(result) {
   if (!is.list(result)) return(NULL)
   test <- result$test %||% ""
 
-  # MCDA: the matrices the ranking table summarises.
   if (identical(test, "quality")) return(sframe_problems_supplement(result))
-  if (identical(test, "dematel")) return(sframe_dematel_supplement(result))
-  if (identical(test, "electre")) return(sframe_electre_supplement(result))
+  # MCDA: DEMATEL's total-relation matrix and ELECTRE's pairs are
+  # calculation steps now (sframe_decision_steps()), shown once in the steps
+  # appendix.
 
   if (identical(test, "moderation") &&
       is.data.frame(result$conditional_effects) &&
@@ -3496,6 +3503,8 @@ render_results <- function(
     rq <- htmltools_escape(r$research_question %||% paste("Research Question", i))
     apa_str <- r$apa %||% ""
     prompt  <- r$interpretation_prompt %||% r$prompt %||% ""
+    # An MCDA result's prompt stays in Studio and is never written out.
+    if (!is.na(sframe_decision_source_key(r$test))) prompt <- ""
     interp  <- sframe_written_interpretation(r, interpretations)
     declared <- sframe_declaration_html(r)
     # Cited in text, author and year. The works are listed once, at the end.
@@ -3580,7 +3589,7 @@ render_results <- function(
         </div>
         <div class="interpretation-section">
           <h3>%s</h3>
-          <div class="prompt-box">%s</div>
+          %s
           <div class="interp-text">%s</div>
         </div>
         <p class="citation-list">References for this analysis: %s</p>
@@ -3588,7 +3597,7 @@ render_results <- function(
       i, rq, declared, sframe_apa_html(apa_str), effect_badge,
       tbl_html,
       sframe_interpretation_label,
-      sframe_apa_html(prompt),
+      if (nzchar(prompt)) sprintf('<div class="prompt-box">%s</div>', sframe_apa_html(prompt)) else "",
       if (nzchar(interp)) htmltools_escape(interp) else
         '<span class="empty-interp">Your interpretation will appear here.</span>',
       cits

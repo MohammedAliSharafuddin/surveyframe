@@ -55,7 +55,7 @@ test_that("VIKOR reports Q, lower is better, and its compromise solution", {
   expect_equal(vk$table$Q, sort(unname(vk$Q)), tolerance = 1e-12)
   expect_match(vk$apa, "the lowest Q of \\.000")
   expect_match(vk$table_note, "lower Q is better")
-  expect_match(vk$table_note, "Acceptable advantage .*: met\\. Acceptable stability .*: met\\.")
+  expect_match(vk$table_note, "Acceptable advantage \\(DQ = \\.\\d{3}\\): met\\. Acceptable stability: met\\.")
   expect_identical(vk$score_label, "Q (lower is better)")
 
   # Advantage fails: every alternative whose Q is within 1/(n - 1) of the
@@ -74,16 +74,16 @@ test_that("the table note gives the weights, their source and the method", {
   res <- mcda_results()
   for (m in c("topsis", "vikor", "moora", "smart", "waspas", "promethee", "electre")) {
     r <- res[[m]]
-    expect_match(r$table_note, "Criterion weights \\(summing to 1\\): cost \\.\\d{3}, capacity", info = m)
+    expect_match(r$table_note, "Weights: cost \\.\\d{3}, capacity", info = m)
     expect_match(r$table_note, "the question \u201c", info = m)
     expect_true(nzchar(r$figure_note), info = m)
   }
-  expect_match(res$topsis$table_note, "vector-normalised")
-  expect_match(res$smart$table_note, "rescaled from 0")
+  expect_match(res$topsis$table_note, "D\\+ runs from \\.\\d{3} to \\.\\d{3}")
+  expect_match(res$smart$table_note, "0 worst, 1 best")
   expect_match(res$waspas$table_note, "\u03bb = 0\\.50")
-  expect_match(res$moora$table_note, "reference point is each criterion's best weighted value")
-  expect_match(res$promethee$table_note, "usual \\(type I\\) for every criterion")
-  expect_match(res$electre$table_note, "at least 0\\.70 and the discordance at most 0\\.30")
+  expect_match(res$moora$table_note, "Reference point: cost \\.\\d{3}")
+  expect_match(res$promethee$table_note, "Preference function: usual \\(type I\\)")
+  expect_match(res$electre$table_note, "concordance at least 0\\.70 and discordance at most 0\\.30")
 })
 
 test_that("no sentence, note or chart names an internal item id", {
@@ -100,11 +100,11 @@ test_that("AHP and ANP report consistency in the sentence and the note", {
   res <- mcda_results()
   ahp <- res$ahp
   expect_match(ahp$apa, "CR = 0\\.\\d{3} \\(\u03bbmax = \\d\\.\\d{3}\\)")
-  expect_match(ahp$apa, "geometric mean of the pairwise judgements of 12 respondents")
+  expect_match(ahp$apa, "geometric mean of the judgements of 12 respondents")
   expect_match(ahp$apa, "Of the 12 respondent matrices, (none|\\d+) had a consistency ratio at or above 0\\.10")
   expect_match(ahp$table_note, "CI = 0\\.\\d{3} and RI = 0\\.90 for 4 criteria")
   expect_match(res$anp$apa, "The comparison matrix had a consistency ratio of CR = ")
-  expect_match(res$anp$table_note, "limiting priorities")
+  expect_match(res$anp$table_note, "Limiting weights sum to 1")
   # A supplied matrix that is not reciprocal has no consistency ratio.
   m <- matrix(c(0, 1, 2, 1, 0, 1, 2, 1, 0), 3, dimnames = list(letters[1:3], letters[1:3]))
   cons <- sframe_decision_consistency(m, list(matrix_source = "supplied"), NULL)
@@ -119,23 +119,29 @@ test_that("DEMATEL reports its threshold and the total-relation matrix", {
   tr <- dm$total_relation
   n_above <- sum(tr >= dm$threshold & row(tr) != col(tr))
   expect_identical(dm$n_above_threshold, n_above)
-  sup <- sframe_result_supplement(dm)
-  expect_identical(nrow(sup$table), nrow(tr))
-  expect_identical(sum(grepl("\u2020$", unlist(sup$table[-1]))), n_above)
-  expect_match(sup$note, "threshold")
-  # The matrix's headings keep the criteria as typed, as its rows do.
-  heads <- attr(sframe_apa_cells(sup$table), "sframe_table_spec")$columns$heading_html
-  expect_identical(heads[-1], sup$table$Criterion)
+  # The total-relation matrix and the links above the threshold are
+  # calculation steps now, shown once in the steps appendix.
+  expect_null(sframe_result_supplement(dm))
+  ids <- vapply(dm$steps, function(s) s$id, "")
+  total <- dm$steps[[match("total", ids)]]$table
+  expect_identical(nrow(total), nrow(tr))
+  expect_identical(names(total)[-1], dm$criteria)
+  links <- dm$steps[[match("threshold", ids)]]$table
+  expect_identical(as.integer(sum(links[["Mean threshold"]])), n_above)
+  expect_match(dm$steps[[match("threshold", ids)]]$note, "threshold")
 })
 
 test_that("ELECTRE lists its kernel by rank and tabulates every pair", {
   res <- mcda_results()
   el <- res$electre
   expect_match(el$apa, "listed by net outranking count: Harbour Suite, ")
-  sup <- sframe_result_supplement(el)
+  # Every pair is a calculation step now, shown once in the steps appendix.
+  expect_null(sframe_result_supplement(el))
+  ids <- vapply(el$steps, function(s) s$id, "")
+  out <- el$steps[[match("outranking", ids)]]$table
   n <- length(el$alternatives)
-  expect_identical(nrow(sup$table), as.integer(n * (n - 1)))
-  expect_identical(sum(sup$table$Outranks == "Yes"), sum(el$outranking))
+  expect_identical(dim(out), c(n, n + 1L))
+  expect_equal(sum(as.matrix(out[-1])), sum(el$outranking))
 })
 
 test_that("ranking charts are dot plots of the table's values, with no title", {
@@ -180,7 +186,7 @@ test_that("reports carry the MCDA table note and figure note", {
   d <- sframe_demo("mcdm_choice")
   res <- run_analysis_plan(d$responses, d$instrument, plots = TRUE)
   h <- sframe_format_result(res[[4]], d$instrument, data = d$responses, format = "html")$html
-  expect_match(h, "<p class=\"tbl-note\"><em>Note.</em> Each criterion was vector-normalised", fixed = TRUE)
-  expect_match(h, "<p class=\"fig-note\"><em>Note.</em> Alternatives are ordered by rank", fixed = TRUE)
+  expect_match(h, "<p class=\"tbl-note\"><em>Note.</em> Closeness, D", fixed = TRUE)
+  expect_match(h, "<p class=\"fig-note\"><em>Note.</em> Ordered by rank", fixed = TRUE)
   expect_identical(sframe_figure_note_html(""), "")
 })

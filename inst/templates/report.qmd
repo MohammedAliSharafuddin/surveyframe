@@ -254,6 +254,11 @@ sframe_report_section(report, "codebook")
 sframe_report_section(report, "models")
 ```
 
+```{r steps}
+#| output: asis
+sframe_report_section(report, "steps")
+```
+
 ```{r full-tables}
 #| output: asis
 sframe_report_section(report, "full_tables")
