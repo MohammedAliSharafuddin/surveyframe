@@ -55,7 +55,6 @@ test_that("Missing data shows the report's tables, the listwise n and the MCAR n
   kept <- sframe_with_exclusions(TRUE, sframe_screen_data(d$responses, d$instrument))
   mr <- sframe_missing_data_results(kept, d$instrument)
   rs <- sframe_respondent_missing_summary(mr)
-  expect_false(isTRUE(mr$mcar$available))
   studio_save_server({
     session$setInputs(start_demo_pick = "likert_scale", start_demo_btn = 1)
     expect_null(output$missing_gate$html %||% NULL)
@@ -70,8 +69,17 @@ test_that("Missing data shows the report's tables, the listwise n and the MCAR n
                                sframe_count_noun(nrow(kept), "respondent")), fixed = TRUE)
     # Every pattern, by its description, with its count.
     for (k in seq_len(nrow(mr$patterns))) expect_match(text, mr$patterns$description[k], fixed = TRUE)
-    # Without naniar the test is not run, and the screen says what it needs.
-    expect_match(text, "needs the naniar package", fixed = TRUE)
+    # The screen gives the MCAR line the results hold. Without naniar the
+    # test is not run, and the screen says what it needs. With naniar it
+    # gives the result, or says why the test could not be computed.
+    if (isTRUE(mr$mcar$available)) {
+      expect_match(text, "Little's MCAR test gave", fixed = TRUE)
+    } else {
+      expect_match(text, mr$mcar$warning, fixed = TRUE)
+    }
+    if (!requireNamespace("naniar", quietly = TRUE)) {
+      expect_match(text, "needs the naniar package", fixed = TRUE)
+    }
     page <- xml2::read_html(paste0("<div>", paste(output$missing_output$html, collapse = ""), "</div>"))
     # Each table scrolls inside its own region, as the other screens' do.
     tabs <- xml2::xml_find_all(page, "//table[contains(@class,'sf-table')]")
