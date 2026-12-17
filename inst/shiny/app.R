@@ -3554,7 +3554,8 @@ ui <- fluidPage(
 
       # The codebook the report prints: the items, the scales and the plan.
       tags$div(id = "screen-codebook", class = screen_class("codebook"),
-        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Codebook")),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Codebook"),
+          studio_next_primary("quality", "Check data quality")),
         uiOutput("codebook_gate"),
         uiOutput("codebook_output")
       ),

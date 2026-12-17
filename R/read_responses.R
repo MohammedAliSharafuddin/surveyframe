@@ -727,8 +727,13 @@ sframe_prepare_csv_file <- function(path) {
     size <- file.info(path)$size
     raw <- readBin(path, "raw", n = size)
     if (!any(raw == as.raw(0L))) {
+      # The 5 bytes Windows-1252 leaves undefined are checked by hand.
+      # Windows' own iconv maps them to control codes and never fails, so
+      # the same file was read as Windows-1252 there and Latin-1 elsewhere.
+      undefined <- as.raw(c(0x81, 0x8d, 0x8f, 0x90, 0x9d))
       enc <- "Windows-1252"
-      text <- iconv(list(raw), from = "CP1252", to = "UTF-8")
+      text <- if (any(raw %in% undefined)) NA_character_ else
+        iconv(list(raw), from = "CP1252", to = "UTF-8")
       if (is.na(text)) {
         enc <- "Latin-1"
         text <- iconv(list(raw), from = "latin1", to = "UTF-8")

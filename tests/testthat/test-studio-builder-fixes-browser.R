@@ -30,8 +30,12 @@ test_that("Quality never prints NA%, words no duplicates, and leads with its cha
   expect_true(ui2_wait(b, "$('#screen-quality').text().indexOf('Duplicates and missingness') >= 0", 30))
   q <- ui2_js(b, "document.getElementById('screen-quality').innerText")
   expect_false(grepl("NA%", q, fixed = TRUE))
-  expect_false(grepl("^0 duplicate", q))
-  expect_match(q, "No duplicate response rows\\.|[1-9][0-9]* duplicate response rows? detected")
+  # No duplicates is said in words, never as "0 rows repeat".
+  expect_false(grepl("(^|\n)0 (rows?|submissions?) repeats?", q))
+  expect_match(q, paste0("No respondent ID appears on more than one row\\.|",
+                         "(1 row repeats|[1-9][0-9]* rows repeat) the respondent ID of an earlier row\\."))
+  expect_match(q, paste0("No submission repeats an earlier one's answers\\.|",
+                         "(1 submission repeats|[1-9][0-9]* submissions repeat) the answers of an earlier one"))
   # the chart comes before the tables in the screen's order
   expect_true(ui2_js(b, "(function(){ var c = document.getElementById('studio_quality_chart_box'), t = document.getElementById('quality_output'); return !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
 })

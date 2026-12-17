@@ -3,11 +3,25 @@
 # landscape section, a table over 40 rows shows 20 with a note and appears in
 # full in the Full tables appendix, and a Word row never splits across pages.
 
+# The respondent missingness table used to be the report's only table over 40
+# rows. It is now summarised, so 20 optional text questions with no answers
+# make the codebook's item table long. The responses are the demo's own.
 lw_render <- function(format) {
   d <- sframe_demo("input_types")
+  ins <- d$instrument
+  types <- vapply(ins$items, function(x) x$type, character(1))
+  base <- ins$items[[which(types == "text")[1]]]
+  ins$items <- c(ins$items, lapply(seq_len(20), function(i) {
+    it <- base
+    it$id <- sprintf("extra_text_%02d", i)
+    it$label <- sprintf("Extra comment %d", i)
+    it$required <- FALSE
+    it
+  }))
   out <- tempfile(fileext = paste0(".", format))
-  suppressWarnings(suppressMessages(render_report(d$instrument, d$responses, output_file = out,
-                                                  format = format, sections = "full", open = FALSE)))
+  suppressWarnings(suppressMessages(render_report(ins, d$responses, output_file = out,
+                                                  format = format, sections = "full",
+                                                  include_codebook = TRUE, open = FALSE)))
   out
 }
 
@@ -165,7 +179,7 @@ test_that("Word gets landscape sections, whole rows and the Full tables appendix
   skip_if(!nzchar(Sys.which("quarto")), "Quarto is not installed")
   xml <- paste(readLines(unz(lw_render("docx"), "word/document.xml"), warn = FALSE), collapse = "")
   expect_match(xml, "w:orient=\"landscape\"", fixed = TRUE)
-  expect_match(xml, "The first 20 of 120 rows", fixed = TRUE)
+  expect_match(xml, "The first 20 of [0-9]+ rows")
   expect_match(xml, "Full tables", fixed = TRUE)
   if (nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip")))) expect_match(xml, "<w:cantSplit/>", fixed = TRUE)
 })

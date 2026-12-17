@@ -53,6 +53,14 @@ test_that("the Collect screen downloads the survey and its collector", {
   }
 
   expect_true(wait("$('#screen-collect').hasClass('active')"))
+  # The screen is active in the page as served, before Shiny connects. The
+  # server's first flush sets the web app address from the instrument (empty
+  # for this demo), so an address typed before that arrives is wiped and the
+  # Host test below counts for no address. Wait for the first output values.
+  expect_true(wait(paste0(
+    "!!(window.Shiny && Shiny.shinyapp && Shiny.shinyapp.isConnected() && ",
+    "Shiny.shinyapp.$values && 'host_passed' in Shiny.shinyapp.$values) && ",
+    "!$('html').hasClass('shiny-busy')")))
   # The survey file is locked until the Host test passes.
   expect_true(wait("$('#collect_survey_dl_locked').is(':visible')"))
   expect_false(js("$('#collect_survey_dl').is(':visible')"))

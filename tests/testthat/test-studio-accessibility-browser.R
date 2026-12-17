@@ -53,7 +53,9 @@ test_that("Quality counts respondents and rows in words, and no screen shows '(s
   # two_group's plan sets no speed cut-off, so the screen says so in words.
   expect_match(q, paste0("\\d+ respondents? \\([0-9.]+%\\) flagged as too fast|",
                          "No cut-off is set, so no one is flagged as too fast\\."))
-  expect_match(q, "\\d+ duplicate response rows? detected|No duplicate response rows\\.")
+  # Repeated respondent IDs, counted in words ("1 row repeats", "3 rows repeat").
+  expect_match(q, paste0("No respondent ID appears on more than one row\\.|",
+                         "(1 row repeats|\\d+ rows repeat) the respondent ID of an earlier row\\."))
   for (screen in sframe_studio_screens()) {
     expect_true(ui1_screen(b, screen), info = screen)
     Sys.sleep(0.5)

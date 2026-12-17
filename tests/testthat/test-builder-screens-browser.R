@@ -388,7 +388,9 @@ test_that("the exported page draws Other last and shuffles a randomised set once
   expect_identical(sort(first[-length(first)]), c("a", "b", "c", "d", "e", "f"))
   expect_identical(first[length(first)], "other")
   # Typing in the box chooses Other, and a redraw keeps the order.
-  js(p, "var t=document.getElementById('other_one');t.value='A podcast';t.dispatchEvent(new Event('input',{bubbles:true}));1")
+  # Scoped, since a global var t would replace the page's t(), its wording
+  # lookup.
+  js(p, "(function(){var o=document.getElementById('other_one');o.value='A podcast';o.dispatchEvent(new Event('input',{bubbles:true}));})();1")
   expect_true(js(p, "document.querySelector('input[name=one][value=other]').checked"))
   js(p, "renderSurvey();1")
   expect_identical(vals(), first)
@@ -453,31 +455,40 @@ test_that("the arrow keys move along the Settings tabs and select each", {
 
 # -- Narrow screens ---------------------------------------------------
 
-narrow_overflow <- "(function(){var w=innerWidth,n=0;document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden')n++;});return [document.documentElement.scrollWidth<=w,n];})()"
+narrow_overflow <- "(function(){function inScroller(e,w){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var x=getComputedStyle(p).overflowX;if((x==='auto'||x==='scroll')&&p.getBoundingClientRect().right<=w+1)return true;}return false;}var w=innerWidth,n=0;document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden'&&!inScroller(e,w))n++;});return [document.documentElement.scrollWidth<=w,n];})()"
+# An element inside a box that scrolls sideways, such as the Settings tabs on
+# a phone, is not counted while that box itself fits the screen.
+# The elements counted above, named, so a failure says which one is wide.
+narrow_overflow_who <- "(function(){function inScroller(e,w){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var x=getComputedStyle(p).overflowX;if((x==='auto'||x==='scroll')&&p.getBoundingClientRect().right<=w+1)return true;}return false;}var w=innerWidth,o=[];document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden'&&!inScroller(e,w))o.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\\s+/).join('.'):'')+' to '+Math.round(r.right)+' px');});return o.join(', ');})()"
 
 test_that("at 390 x 844 Design shows 1 pane at a time, and no page is wider than the viewport", {
   s <- ui2_builder(centre_instrument(), width = 390, height = 844)
   shown <- function(sel) js(s, sprintf("getComputedStyle(document.querySelector('%s')).display!=='none'", sel))
   wide <- function() unlist(js(s, narrow_overflow))
+  who <- function() paste("wider than 390 px:", js(s, narrow_overflow_who))
   expect_true(shown(".sidebar"))
   expect_false(shown(".main"))
-  expect_identical(wide(), c(1L, 0L))
+  expect_identical(wide(), c(1L, 0L), info = who())
   js(s, "selItem('q1');1")
   expect_false(shown(".sidebar"))
   expect_true(shown(".inspector"))
   expect_true(shown(".insp-back"))
   expect_true(ui2_wait(s, "document.getElementById('cvPv').classList.contains('on')"))
-  expect_identical(wide(), c(1L, 0L))
+  expect_identical(wide(), c(1L, 0L), info = who())
   js(s, "document.querySelector('.insp-back').click();1")
   expect_true(shown(".sidebar"))
   expect_identical(js(s, "document.activeElement.getAttribute('data-id')"), "q1")
   for (mode in c("preview", "analyse")) {
     js(s, sprintf("setMode('%s');1", mode))
     expect_false(shown(".sidebar"))
-    expect_identical(wide(), c(1L, 0L), info = mode)
+    expect_identical(wide(), c(1L, 0L), info = paste(mode, who()))
   }
   js(s, "setMode('build');openSettings('meta');1")
-  expect_identical(wide(), c(1L, 0L))
+  expect_identical(wide(), c(1L, 0L), info = who())
+  # The Settings tabs scroll in 1 row, and the last tab can be brought into view.
+  expect_true(js(s, "var t=document.querySelector('.stabs');t.scrollWidth>t.clientWidth&&getComputedStyle(t).overflowX==='auto'"))
+  js(s, "document.getElementById('st-refs').scrollIntoView({inline:'end',block:'nearest'});1")
+  expect_true(js(s, "document.getElementById('st-refs').getBoundingClientRect().right<=innerWidth+1"))
   # The wide layout comes back at a desktop width.
   ui2_session("builder", width = 1280, height = 900)
   expect_true(shown(".main"))
