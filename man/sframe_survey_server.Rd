@@ -25,7 +25,8 @@ response list.
 \description{
 Draws the survey and collects the respondent's answers. Returns a
 \code{reactive} holding \code{NULL} until the survey has been submitted and saved.
-
+}
+\details{
 The survey's own wording, such as its buttons, messages and thank-you
 screen, follows the first code in \code{meta$languages}, with the same wording
 as \code{\link[=export_survey]{export_survey()}}. The module's own \code{lang} and \code{dir} are set to match.

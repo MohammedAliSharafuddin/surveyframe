@@ -38,7 +38,8 @@ types, branching logic, required-field enforcement, progress tracking,
 standard and conversational (one-question-at-a-time) display modes, and a
 customisable thank-you page. Responses can be persisted to CSV or passed to
 a callback.
-
+}
+\details{
 The survey's own wording, such as its buttons, messages and thank-you
 screen, follows the first code in \code{meta$languages}, with the same wording
 as \code{\link[=export_survey]{export_survey()}}. A CSV of responses is written as UTF-8.
