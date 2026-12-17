@@ -96,7 +96,7 @@ test_that("the plan's ELECTRE names its rule, and \"scale\" needs declared range
   el <- Find(function(r) identical(r$test, "electre"), res)
   skip_if(is.null(el), "the demo has no ELECTRE block")
   expect_identical(el$discordance_scale, "range")
-  expect_match(el$apa, "observed range across the alternatives", fixed = TRUE)
+  expect_match(el$apa, "observed range, after Roy (1968)", fixed = TRUE)
   expect_true(any(grepl("Roy (1968)", el$notes, fixed = TRUE)))
   # A supplied matrix declares no scale, so "scale" without scale_extent stops.
   r <- sframe_run_electre(data.frame(), list(), list(
@@ -109,5 +109,6 @@ test_that("the plan's ELECTRE names its rule, and \"scale\" needs declared range
     concordance_threshold = 0.9, discordance_threshold = 0.3), NULL)
   expect_null(r2$error)
   expect_identical(r2$alternatives[r2$kernel], c("e1", "e6"))
-  expect_match(r2$apa, "extent of its scale (20), as Roy (1968) does", fixed = TRUE)
+  expect_match(r2$apa, "extent of each criterion's scale (20), as Roy (1968) does", fixed = TRUE)
+  expect_true(any(grepl("scale extent 20, as in Roy (1968)", r2$notes, fixed = TRUE)))
 })

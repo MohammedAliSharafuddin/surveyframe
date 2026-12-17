@@ -493,13 +493,21 @@ sframe_run_electre <- function(data, roles, options, instrument) {
                                 discordance_threshold = discordance_threshold,
                                 discordance_scale = rule$scale,
                                 scale_extent = rule$extent)
-  rule_text <- if (identical(rule$scale, "scale")) {
+  # The rule is named twice: briefly under the table and once in the line,
+  # each with Roy's (1968) rule as its source.
+  ext_text <- if (identical(rule$scale, "scale")) {
     ext <- unique(fit$scale_extent)
-    sprintf("Discordance scale: scale extent %s.",
-            if (length(ext) == 1) format(ext) else paste(format(fit$scale_extent), collapse = ", "))
+    if (length(ext) == 1) format(ext) else paste(format(fit$scale_extent), collapse = ", ")
+  } else NULL
+  rule_text <- if (is.null(ext_text)) {
+    "Discordance scale: observed range, after Roy (1968)."
   } else {
-    sprintf("Discordance scale: observed range, largest %s.",
-            format(round(max(apply(checked$matrix, 2, function(v) diff(range(v)))), 3)))
+    sprintf("Discordance scale: scale extent %s, as in Roy (1968).", ext_text)
+  }
+  rule_apa <- if (is.null(ext_text)) {
+    "Discordance used each criterion's observed range, after Roy (1968)."
+  } else {
+    sprintf("Discordance used the extent of each criterion's scale (%s), as Roy (1968) does.", ext_text)
   }
 
   alternatives <- resolved$alternatives
@@ -556,7 +564,7 @@ sframe_run_electre <- function(data, roles, options, instrument) {
       } else {
         "The relation contains a cycle, so no unique kernel is defined."
       },
-      " ", rule_text
+      " ", rule_apa
     ),
     discordance_scale = fit$discordance_scale,
     scale_extent   = fit$scale_extent,

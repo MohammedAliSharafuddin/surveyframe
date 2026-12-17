@@ -248,7 +248,21 @@ sframe_decision_steps <- function(result) {
     dematel   = sframe_steps_dematel(result, fit),
     NULL)
   if (is.null(steps)) return(NULL)
-  Filter(Negate(is.null), steps)
+  steps <- Filter(Negate(is.null), steps)
+  # A step's column of the same name as a result table's column prints as
+  # that column does: VIKOR's R with no leading zero, DEMATEL's R with one.
+  fmt <- attr(result$table, "sframe_format")
+  if (is.null(fmt)) return(steps)
+  lapply(steps, function(st) {
+    if (!is.data.frame(st$table)) return(st)
+    nm <- names(st$table)
+    b <- intersect(nm, fmt$bounded)
+    u <- intersect(nm, fmt$unbounded)
+    if (length(b) || length(u)) {
+      attr(st$table, "sframe_format") <- list(digits = 3, bounded = b, unbounded = u)
+    }
+    st
+  })
 }
 
 # A runner's result with its steps attached.
@@ -641,11 +655,15 @@ sframe_steps_dematel <- function(result, fit) {
   )
 }
 
-# A step's table as a report prints it: 3 decimals with the leading zero
-# kept, since step values can exceed 1.
+# A step's table as a report prints it: 3 decimals, the leading zero
+# kept where a step value can exceed 1.
 sframe_step_display <- function(table) {
   num <- names(table)[vapply(table, is.numeric, logical(1))]
-  attr(table, "sframe_format") <- list(digits = 3, bounded = character(0), unbounded = num)
+  # A column the result table bounds by 1 keeps that here (VIKOR's S, R and
+  # Q print .229), and every other number keeps its leading zero.
+  bounded <- intersect(attr(table, "sframe_format")$bounded %||% character(0), num)
+  attr(table, "sframe_format") <- list(digits = 3, bounded = bounded,
+                                       unbounded = setdiff(num, bounded))
   table
 }
 

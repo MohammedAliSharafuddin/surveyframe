@@ -178,3 +178,30 @@ test_that("DEMATEL steps agree with RMCDA within 1e-8 once rescaled", {
   expect_equal(unname(step_column(steps, "prominence", "D \u2212 R")),
                unname(as.numeric(ref[[1]])), tolerance = 1e-8)
 })
+
+test_that("a step column named as a result column prints as that column does", {
+  d <- sframe_demo("mcdm_choice")
+  res <- suppressWarnings(run_analysis_plan(d$responses, d$instrument))
+  vk <- Find(function(r) identical(r$test, "vikor"), res)
+  skip_if(is.null(vk), "the demo has no VIKOR block")
+  srq <- Find(function(st) identical(st$id, "srq"), vk$steps)
+  expect_setequal(attr(srq$table, "sframe_format")$bounded, c("S", "R", "Q"))
+  spec <- sframe_table_spec(srq$table)
+  expect_identical(spec$columns$kind[spec$columns$name == "R"], "bounded")
+  dm <- Find(function(r) identical(r$test, "dematel"), res)
+  skip_if(is.null(dm), "the demo has no DEMATEL block")
+  dr <- Filter(function(st) "R" %in% names(st$table), dm$steps)
+  expect_true(length(dr) >= 1)
+  expect_true(all(vapply(dr, function(st) "R" %in% attr(st$table, "sframe_format")$unbounded, logical(1))))
+})
+
+test_that("the steps appendix prints VIKOR's R as its result table does", {
+  d <- sframe_demo("mcdm_choice")
+  res <- suppressWarnings(run_analysis_plan(d$responses, d$instrument))
+  vk <- Find(function(r) identical(r$test, "vikor"), res)
+  skip_if(is.null(vk), "the demo has no VIKOR block")
+  srq <- Find(function(st) identical(st$id, "srq"), vk$steps)
+  shown <- sframe_apa_cells(sframe_step_display(srq$table))
+  expect_false(any(grepl("^-?0\\.", shown$R)))
+  expect_true(all(grepl("^-?\\.[0-9]{3}$|^1\\.000$", shown$R)))
+})

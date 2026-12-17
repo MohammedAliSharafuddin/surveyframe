@@ -107,7 +107,7 @@ test_that("sframe_run_vikor runs end to end on a supplied matrix", {
   expect_equal(names(res$table), c("Alternative", "S", "R", "Q", "Rank"))
   expect_equal(res$table$Rank, 1:3)
   expect_equal(res$table$Alternative[1], "A2")   # cheapest and near-top c1
-  expect_match(res$apa, "VIKOR ranked 3 alternatives")
+  expect_match(res$apa, "VIKOR (Opricovic & Tzeng, 2004) ranked 3 alternatives", fixed = TRUE)
   expect_true(nzchar(res$prompt))
   expect_true(is.logical(res$acceptable_advantage))
   expect_true(is.logical(res$acceptable_stability))
@@ -213,7 +213,7 @@ test_that("sframe_run_smart runs end to end on a supplied matrix", {
   expect_equal(res$weights_source, "supplied")
   expect_equal(res$table$Rank, 1:3)
   expect_equal(res$table$Alternative[1], "A3")
-  expect_match(res$apa, "SMART ranked 3 alternatives")
+  expect_match(res$apa, "SMART (Edwards, 1977) ranked 3 alternatives", fixed = TRUE)
 })
 
 # ---------------------------------------------------------------------------
@@ -270,7 +270,7 @@ test_that("sframe_run_waspas runs end to end on a supplied matrix", {
   expect_equal(res$weights_source, "supplied")
   expect_equal(res$table$Rank, 1:3)
   expect_equal(res$table$Alternative[1], "A3")
-  expect_match(res$apa, "WASPAS ranked 3 alternatives")
+  expect_match(res$apa, "WASPAS (Zavadskas et al., 2012) ranked 3 alternatives", fixed = TRUE)
   expect_equal(res$lambda, 0.5)
 
   # A researcher-supplied lambda overrides the default.

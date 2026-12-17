@@ -31,6 +31,6 @@ test_that("a tie for first is reported for every ranking method", {
 test_that("a single winner still reads as ranked first", {
   o <- ties_opts(); o$matrix <- o$matrix[1:3, ]; o$alternatives <- o$alternatives[1:3]
   r <- sframe_run_topsis(data.frame(), list(), o, NULL)
-  expect_match(r$apa, "^TOPSIS ranked 3 alternatives on 4 criteria\\. [A-Za-z]+ ranked first with a closeness coefficient of [0-9.]+\\.$")
+  expect_match(r$apa, "^TOPSIS \\(Hwang & Yoon, 1981\\) ranked 3 alternatives on 4 criteria\\. [A-Za-z]+ ranked first with a closeness coefficient of [0-9.]+\\.$")
   expect_identical(sframe_and_list(c("A", "B", "C")), "A, B and C")
 })

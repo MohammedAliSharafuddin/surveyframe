@@ -165,7 +165,7 @@ test_that("sframe_run_promethee() runs end to end on a supplied matrix", {
   expect_equal(res$table$Alternative[1], "A3")
   expect_equal(res$table$Rank, 1:3)
   expect_equal(res$score_label, "Net flow (\u03c6)")
-  expect_match(res$apa, "PROMETHEE II ranked 3 alternatives")
+  expect_match(res$apa, "PROMETHEE II (Brans & Vincke, 1985) ranked 3 alternatives", fixed = TRUE)
   expect_match(res$apa, "usual \\(type I\\) preference function")
   expect_true(nzchar(res$prompt))
 })
@@ -192,7 +192,7 @@ test_that("sframe_run_electre() runs end to end on a supplied matrix", {
   expect_equal(res$table$Alternative[1], "B")
   expect_equal(res$table[["In kernel"]][1], "Yes")
   expect_equal(res$score_label, "Net outranking count")
-  expect_match(res$apa, "ELECTRE I built the outranking relation")
+  expect_match(res$apa, "ELECTRE I (Roy, 1968) built the outranking relation", fixed = TRUE)
   expect_match(res$apa, "kernel")
   expect_match(res$prompt, "not always produce a strict total ranking")
 })
@@ -245,8 +245,8 @@ test_that("ELECTRE says so when it establishes no outranking at all", {
 
   expect_null(res$error)
   expect_gte(length(res$notes), 1)
-  expect_true(any(grepl("did not separate these alternatives", res$notes)))
-  expect_true(any(grepl("absence of evidence", res$notes)))
+  expect_true(any(grepl("No alternative outranked another", res$notes, fixed = TRUE)))
+  expect_true(any(grepl("equal ranks are a non-result", res$notes, fixed = TRUE)))
 })
 
 test_that("ELECTRE stays quiet when it does establish an outranking", {
