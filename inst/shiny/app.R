@@ -1270,7 +1270,7 @@ studio_result_tables <- function(result, label) {
 # place. NULL for any other result.
 studio_about_method <- function(result) {
   about <- sframe_decision_about(result$test)
-  url <- result$method_url %||% sframe_decision_method_url(result$test)
+  url <- result$docs_url %||% sframe_decision_method_url(result$test)
   if (!nzchar(about) || is.na(url)) return(NULL)
   tags$p(class = "hint sf-about-method",
          tags$span(class = "sf-about-tip", title = about, tabindex = "0",

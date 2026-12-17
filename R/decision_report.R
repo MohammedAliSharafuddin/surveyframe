@@ -271,7 +271,7 @@ sframe_decision_with_steps <- function(result) {
   # The result sentence cites the method's original source, and the
   # method's page on surveyframe.org carries its explanation.
   result$apa <- sframe_decision_cite(result$apa, result$test)
-  result$method_url <- sframe_decision_method_url(result$test)
+  result$docs_url <- sframe_decision_method_url(result$test)
   result
 }
 

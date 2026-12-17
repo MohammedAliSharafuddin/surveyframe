@@ -1031,7 +1031,7 @@ sframe_report_section_code <- list(
         r <- results[[i]]
         if (!is.null(r$error) || !length(r$steps)) next
         cat(sprintf("## Calculation steps for %s {.unnumbered}\n\n", plan_labels[i]))
-        url <- r$method_url %||% sframe_decision_method_url(r$test)
+        url <- r$docs_url %||% sframe_decision_method_url(r$test)
         if (!is.na(url)) cat(sprintf("Method page: <%s>\n\n", url))
         eq <- sframe_decision_equations(r$test)
         if (length(eq)) cat(eq, "\n", sep = "")
