@@ -126,7 +126,10 @@ test_that("the Design screen opens the instrument and a save becomes the open in
   expect_true(wait("studioDesignText && JSON.parse(studioDesignText).meta.title === 'Renamed in Design'"))
   open_after_save <- read_sframe(text = js("studioDesignText"))
   expect_identical(open_after_save$meta$title, "Renamed in Design")
-  expect_true(wait(paste0(frame, ".document.getElementById('saveSt').textContent.indexOf('Saved') >= 0")))
+  # The study is a demo, so Studio keeps the save in this session and the
+  # builder's save state says so (496af57), as in
+  # test-studio-design-host-browser.R.
+  expect_true(wait(paste0(frame, ".document.getElementById('saveSt').textContent === 'Demo, not saved'")))
 })
 
 test_that("Studio opens on Open Questionnaire when it has no instrument", {

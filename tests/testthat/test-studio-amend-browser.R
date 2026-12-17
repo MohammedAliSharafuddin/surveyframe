@@ -60,7 +60,9 @@ test_that("a Design save of an instrument with a history goes through the amendm
   # A wording edit, saved: the dialog opens and the builder's own gate does not.
   js(paste0("var w=", frame, "; w.S.items[0].label = 'Reworded in Design'; w.setDirty(); w.saveSframe(); true"))
   expect_true(wait(modal_open))
-  expect_match(js(modal_text), "Changed: items", fixed = TRUE)
+  # The dialog names the changed parts in words, "questions" for items.
+  expect_match(js(modal_text), paste0("Changed: ", sframe_amendment_changed_label("items", capital = FALSE), "."),
+               fixed = TRUE)
   expect_match(js(modal_text), "Saved from Design", fixed = TRUE)
   expect_false(js(paste0(frame, ".document.getElementById('m-amend').classList.contains('open')")))
   # Instrument revision defaults to design, so 1.1.0 is suggested.

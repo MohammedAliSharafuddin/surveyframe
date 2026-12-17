@@ -18,16 +18,22 @@ test_that("Drop from scale and Put back go through the 1 amendment dialog", {
   # likert_scale's org_4 since the demos were calibrated to psych::bfi
   # (2026-11-26); factor_structure's con_4 is no longer flagged.
   b <- ui1_studio("likert_scale", "analysis")
+  # The screens name the item and the scale by their labels, as
+  # sframe_studio_name() gives them, so the expected words come from it too.
+  demo <- sframe_demo("likert_scale", preview = FALSE)$instrument
+  org_4 <- sframe_studio_name(demo, "org_4")
+  org_scale <- sframe_studio_names(demo, "organisation")
   expect_true(ui1_screen(b, "analysis"))
   ui2_js(b, "if ($('input[name=analysis_stage]').length) Shiny.setInputValue('analysis_stage', 'Run'); true")
   drop_btn <- "$('#screen-analysis .flag-list[data-block=\"RQ2\"] button:contains(\"Drop from scale\")')"
   expect_true(ui2_wait(b, paste0(drop_btn, ".length === 1"), 90))
-  expect_match(ui1_text(b, "screen-analysis"), "org_4: alpha if deleted .76 in RQ2, above the scale's .72",
-               fixed = TRUE)
+  expect_match(ui1_text(b, "screen-analysis"),
+               paste0(org_4, ": alpha if deleted .76 in RQ2, above the scale's .72"), fixed = TRUE)
 
   ui2_js(b, paste0(drop_btn, ".click(); true"))
   expect_true(ui2_wait(b, ui1_modal_open, 20))
-  expect_match(ui1_text(b, "shiny-modal"), "Drop org_4 from organisation", fixed = TRUE)
+  expect_match(ui1_text(b, "shiny-modal"), sprintf("Drop %s from %s, flagged in RQ2", org_4, org_scale),
+               fixed = TRUE)
   expect_match(ui2_js(b, "$('#amend_dlg-reason_text').val()"), "alpha if deleted .76", fixed = TRUE)
   expect_match(ui1_text(b, "shiny-modal"), "Scales whose scoring changes: organisation", fixed = TRUE)
   ui2_js(b, "$('#amend_dlg-record').click(); true")
@@ -40,17 +46,22 @@ test_that("Drop from scale and Put back go through the 1 amendment dialog", {
 
   ui2_js(b, paste0(put_btn, ".click(); true"))
   expect_true(ui2_wait(b, ui1_modal_open, 20))
-  expect_match(ui1_text(b, "shiny-modal"), "Put org_4 back in organisation", fixed = TRUE)
+  expect_match(ui1_text(b, "shiny-modal"), sprintf("Put %s back in %s", org_4, org_scale), fixed = TRUE)
   ui2_js(b, "$('#amend_dlg-record').click(); true")
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
   expect_true(ui2_wait(b, "document.getElementById('status_instrument').innerText.indexOf('2 amendments') >= 0", 20))
 
   # The Amendments screen holds the whole history, with the content fingerprints.
   expect_true(ui1_screen(b, "amendments"))
-  expect_true(ui2_wait(b, "(document.getElementById('amendment_log_table')||{innerText:''}).innerText.indexOf('Put org_4 back') >= 0", 20))
+  put_back_js <- jsonlite::toJSON(paste("Put", org_4, "back"), auto_unbox = TRUE)
+  expect_true(ui2_wait(b, paste0("(document.getElementById('amendment_log_table')||{innerText:''}).innerText.indexOf(",
+                                 put_back_js, ") >= 0"), 20))
   log <- ui1_text(b, "amendment_log_table")
   expect_match(log, "Content fingerprint before", fixed = TRUE)
-  expect_match(log, "Model respecification: org_4: alpha if deleted", fixed = TRUE)
+  expect_match(log, paste0("Model respecification: ", org_4, ": alpha if deleted"), fixed = TRUE)
+  # The deviation report keeps the item's id once, so the log still ties the
+  # drop to its column.
+  expect_match(log, paste0(org_4, " (org_4) dropped from ", org_scale), fixed = TRUE)
   expect_match(ui1_text(b, "amend_version_line"), "2 amendments", fixed = TRUE)
   expect_match(ui1_text(b, "amend_put_back_note"), "put the item back in Design", fixed = TRUE)
 })
