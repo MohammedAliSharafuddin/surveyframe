@@ -181,6 +181,9 @@ after these changes.
   when the open questionnaire has changes in no file yet or a saved study
   is open. Keep working leaves it open. With a blank start, or a demo with
   no changes, the demo still opens straight away.
+* New questionnaire and Start a new questionnaire ask first on the same
+  terms. Design then starts blank. Before, the builder kept the questions
+  of the questionnaire Studio had dropped, and Leave demo did the same.
 * Role pickers list a variable by its label, with its id in brackets, such
   as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
   Usefulness".

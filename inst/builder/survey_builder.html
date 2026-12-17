@@ -4356,6 +4356,8 @@ root.SurveyframeCitationPicker={
 
 // -- State ------------------------------------------------------------------
 var S={meta:{title:'Untitled Survey',version:'1.0.0',description:'',authors:'',languages:'en'},choices:[],items:[],scales:[],branching:[],checks:[],analysis_plan:[],models:[],render:{mode:'standard',theme:'#2563eb',welcome:{consent_required:false},thankyou:{redirect_url:'',show_download:false},header:{institution:'',logo_base64:'',show_progress:true},google_sheets_url:'',google_sheets_endpoint:''}};
+// A blank survey, for Studio's New questionnaire.
+var S_BLANK=JSON.stringify(S);
 var hist=[],fut=[],selId=null,editRqId=null,dirty=false,lastSaved=null,openedAt=null,dragSrc=null,_cRes=null,anTab='plan';
 
 function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fut=[];setDirty();updHistBtns();}
@@ -7409,6 +7411,13 @@ function studioPostDirty(){
 }
 // Studio's Design head holds this builder's undo, redo and Save to Studio
 // so the builder sends their state and takes them as commands.
+// Studio dropped the open questionnaire (New questionnaire, Leave demo),
+// so the survey here, its undo history and its autosave go too.
+function studioBlank(){
+  S=JSON.parse(S_BLANK);hist=[];fut=[];selId=null;settingsSaved=false;closeInsp();
+  dirty=false;lastSaved=null;openedAt=null;dismissRec();
+  document.getElementById('saveBtn').disabled=false;updPanelLead();ra();updHistBtns();studioPostState();
+}
 function studioPostState(){
   if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST)return;
   var sb=document.getElementById('saveBtn');
@@ -7444,6 +7453,8 @@ function studioHostInit(){
       document.getElementById('saveBtn').disabled=false;studioPostState();
       if(!dirty){openSframeText(d.text);return;}
       conf2('Load the questionnaire Studio has open?','The questionnaire open in Studio has changed. Loading it replaces the survey here, and your unsaved changes will be lost.','Load it').then(function(ok){if(ok)openSframeText(d.text);});
+    }else if(d.type==='blank'){
+      studioBlank();
     }else if(d.type==='sframe-saved'){
       if(d.ok){
         if(studioPendingOrigin)S._origin=studioPendingOrigin;

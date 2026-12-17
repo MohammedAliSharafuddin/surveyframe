@@ -61,7 +61,10 @@ test_that("Leave demo clears the demo and returns to the first screen", {
 test_that("Start a new questionnaire clears the open one and goes to Design", {
   skip_if_not_installed("shiny")
   studio_save_server({
+    # A saved study is open, so Studio asks first (finding 79).
     session$setInputs(start_new_btn = 1)
+    expect_false(is.null(srv$rv$instrument))
+    session$setInputs(new_questionnaire_confirm = 1)
     expect_null(srv$rv$instrument)
     expect_identical(tail(switches(sent), 1), "design")
     session$setInputs(design_has_draft = TRUE)

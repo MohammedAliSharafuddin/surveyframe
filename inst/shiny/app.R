@@ -3050,6 +3050,12 @@ ui <- fluidPage(
             studioDesignPost({type: 'sframe', text: studioDesignText});
           }
         });
+        // Studio dropped the open questionnaire, so the builder starts blank.
+        Shiny.addCustomMessageHandler('surveyframe-design-blank', function(m) {
+          studioDesignText = null;
+          studioDesignProblem = null;
+          studioDesignPost({type: 'blank'});
+        });
         Shiny.addCustomMessageHandler('surveyframe-sample-size', function(m) {
           m.type = 'sample-size-result'; studioDesignPost(m);
         });
@@ -4068,16 +4074,23 @@ server <- function(input, output, session) {
     rv$demo <- NULL
     rv$open_verification <- NULL
     sync_builder_inputs(rv$builder)
+    # The builder keeps its own copy and its autosave, so it is told to
+    # start blank. Design then shows no questions from the dropped one.
+    session$sendCustomMessage("surveyframe-design-blank", list())
   }
   observeEvent(input$new_survey_btn, {
-    studio_clear_open()
-    showNotification("Cleared the loaded questionnaire.", type = "message")
-    switch_tab("open")
+    studio_ask_before_new(function() {
+      studio_clear_open()
+      showNotification("Cleared the loaded questionnaire.", type = "message")
+      switch_tab("open")
+    })
   })
   # The first screen's 3 choices, and More actions' New questionnaire.
   observeEvent(input$start_new_btn, {
-    studio_clear_open()
-    switch_tab("design")
+    studio_ask_before_new(function() {
+      studio_clear_open()
+      switch_tab("design")
+    })
   })
   observeEvent(input$leave_demo_menu, {
     studio_clear_open()
@@ -4120,6 +4133,39 @@ server <- function(input, output, session) {
     session$sendCustomMessage("studio-loaded", list())
     invisible()
   }
+  # A new questionnaire drops the open one, so Studio asks first on the
+  # same terms as Open the demo (finding 79).
+  studio_pending_new <- reactiveVal(NULL)
+  studio_ask_before_new <- function(start) {
+    edits <- studio_demo_has_edits()
+    if (!edits && (is.null(rv$instrument) || !is.null(rv$demo))) {
+      start()
+      return(invisible())
+    }
+    studio_pending_new(start)
+    showModal(modalDialog(
+      title = "Start a new questionnaire?",
+      tags$p(if (edits) {
+        paste("A new questionnaire takes the place of the open one, and some",
+              "changes are in no file yet. Save to Studio or download the",
+              ".sframe first to keep them.")
+      } else {
+        paste("A new questionnaire takes the place of the open one. Its saved",
+              "copy stays as it is, and Open Questionnaire opens it again.")
+      }),
+      footer = tagList(
+        modalButton("Keep working"),
+        actionButton("new_questionnaire_confirm",
+                     if (edits) "Start new and lose the changes" else "Start new",
+                     class = if (edits) "btn-danger" else "btn-primary sf-primary"))))
+    invisible()
+  }
+  observeEvent(input$new_questionnaire_confirm, {
+    removeModal()
+    start <- studio_pending_new()
+    studio_pending_new(NULL)
+    if (is.function(start)) start()
+  })
   observeEvent(input$open_demo_confirm, {
     removeModal()
     open <- studio_pending_demo()
