@@ -415,3 +415,19 @@ test_that("The help names the calls that keep and drop sframe_origin", {
     expect_match(rd(f), "x[names(x)]", fixed = TRUE, label = f)
   }
 })
+
+# A file built or edited by hand and read with verify = FALSE was refused both
+# ways: unverified without new_instrument, and "Nothing changed" with it. The
+# RG4 build wrote version 0.0.0 to get round it. It now writes as a new
+# instrument under its own title and version, with a fresh hash.
+test_that("a hand-edited file read unverified writes as a new instrument and reads back verified", {
+  loaded <- tampered_read()
+  expect_error(write_sframe(loaded, tempfile(fileext = ".sframe")),
+               class = "sframe_validation_error", regexp = "integrity hash")
+  out <- tempfile(fileext = ".sframe")
+  expect_no_error(write_sframe(loaded, out, new_instrument = TRUE))
+  back <- read_sframe(out)
+  expect_identical(back$meta$title, loaded$meta$title)
+  expect_identical(back$meta$version, loaded$meta$version)
+  expect_true(any(vapply(back$items, function(i) identical(i$label, "Hand edited"), logical(1))))
+})

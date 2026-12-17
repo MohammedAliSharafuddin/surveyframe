@@ -190,8 +190,12 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
         "instrument$amendments <- list()."))
     }
     # A new instrument with the title and version of the file it was read
-    # from would be a second file claiming to be that instrument.
-    if (!is.null(origin$version) &&
+    # from would be a second file claiming to be that instrument. A file read
+    # without a matching hash (one built or edited by hand) is no verified
+    # instrument, so it is written under its own title and version with a
+    # fresh hash. Before 0.4.4 it was refused both ways: unverified without
+    # the flag, and "Nothing changed" with it.
+    if (!isFALSE(origin$verified) && !is.null(origin$version) &&
         identical(instrument$meta$title %||% "", origin$title) &&
         identical(instrument$meta$version %||% "", origin$version)) {
       # Content that still hashes to the file read has nothing to declare as

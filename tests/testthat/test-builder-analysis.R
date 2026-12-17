@@ -204,12 +204,17 @@ test_that("export_google_sheet writes a .gs file with correct structure", {
   unlink(result)
 })
 
-test_that("export_google_sheet reports missing output directories", {
+test_that("export_google_sheet reports an output directory it cannot create", {
+  # A folder under a plain file cannot be made. A folder that does not exist
+  # yet is made (0.4.4), see test-collector-standalone.R.
+  blocker <- tempfile()
+  writeLines("x", blocker)
+  on.exit(unlink(blocker), add = TRUE)
   expect_error(
     export_google_sheet(
       make_instr(),
       sheet_url = "https://docs.google.com/spreadsheets/d/FAKEID",
-      output_dir = tempfile()
+      output_dir = file.path(blocker, "sub")
     ),
     class = "sframe_error"
   )

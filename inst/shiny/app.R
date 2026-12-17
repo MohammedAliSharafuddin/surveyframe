@@ -3314,7 +3314,7 @@ ui <- fluidPage(
             # The builder as a page of its own, which a screen reader or a
             # browser automation tool reads without entering a frame.
             tags$button(type = "button", id = "design_newtab", class = "btn sf-tertiary design-newtab",
-              title = "Open the editor in its own browser tab. Save to Studio first.",
+              title = "Open in own tab: the editor in a browser tab of its own. Save to Studio first.",
               "Open in own tab"),
             tags$button(type = "button", id = "design_undo", class = "btn sf-tertiary design-hist",
               title = "Undo (Ctrl+Z)", `aria-label` = "Undo", disabled = NA, HTML("&#8630;")),
@@ -3324,7 +3324,7 @@ ui <- fluidPage(
             # step that keeps a save made in this session only.
             uiOutput("design_dl_ui", inline = TRUE),
             tags$button(type = "button", id = "design_save", class = "btn btn-primary sf-primary",
-              title = "Make this survey the questionnaire Studio has open (Ctrl+S)", "Save to Studio"))),
+              title = "Save to Studio (Ctrl+S): make this survey the questionnaire Studio has open", "Save to Studio"))),
         # What a respondent may skip, as validate_sframe() notes it: no
         # required question, or an optional screening question. Below the
         # head row, so the whole sentence shows on every window size.

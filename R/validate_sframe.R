@@ -62,6 +62,47 @@ sframe_branch_cycles <- function(rules) {
   out
 }
 
+# The matrix layouts an exported page draws: "standard", 1 radio column per
+# answer, and "compact", 1 row of number buttons per row.
+sframe_matrix_styles <- c("standard", "compact")
+
+sframe_matrix_style_problem <- function(value, what) {
+  if (is.null(value)) return(NULL)
+  bad <- sframe_scalar_problem(value, what)
+  if (!is.null(bad)) return(bad)
+  if (!value %in% sframe_matrix_styles) {
+    return(paste0(what, " must be \"standard\" or \"compact\", and is \"",
+                  value, "\"."))
+  }
+  NULL
+}
+
+# row_labels shows a matrix row in the survey's language, keyed by the row
+# as matrix_items names it, so 2 language versions of 1 instrument store the
+# same columns. Each key names a row and each label is 1 piece of text.
+sframe_row_labels_problem <- function(item, what) {
+  rl <- item$row_labels
+  if (is.null(rl)) return(NULL)
+  if (!is.list(rl) && !is.character(rl)) {
+    return(paste0(what, " must map each row to its label, and is ", class(rl)[1], "."))
+  }
+  keys <- names(rl)
+  if (length(rl) && (is.null(keys) || any(!nzchar(keys)))) {
+    return(paste0(what, " must name the row each label belongs to."))
+  }
+  rows <- as.character(unlist(item$matrix_items))
+  stray <- setdiff(keys, rows)
+  if (length(stray)) {
+    return(paste0(what, " names ", paste0("\"", stray, "\"", collapse = ", "),
+                  ", which the matrix has no row for."))
+  }
+  bad <- keys[!vapply(rl, function(x) is.character(x) && length(x) == 1L && !is.na(x), logical(1))]
+  if (length(bad)) {
+    return(paste0(what, " must give 1 piece of text for ", paste0("\"", bad, "\"", collapse = ", "), "."))
+  }
+  NULL
+}
+
 sframe_field_shape_problems <- function(instrument) {
   out <- character(0)
   keep <- function(p) if (!is.null(p)) out <<- c(out, p)
@@ -88,6 +129,13 @@ sframe_field_shape_problems <- function(instrument) {
         keep(sframe_scalar_problem(it[[f]], paste0("Item ", i, "'s ", f)))
       }
     }
+    keep(sframe_matrix_style_problem(it$matrix_style,
+                                     paste0("Item ", i, "'s matrix_style")))
+    keep(sframe_row_labels_problem(it, paste0("Item ", i, "'s row_labels")))
+  }
+  if (is.list(instrument$render)) {
+    keep(sframe_matrix_style_problem(instrument$render$matrix_style,
+                                     "render$matrix_style"))
   }
   for (i in seq_along(instrument$choices)) {
     bad <- component_problem(instrument$choices[[i]],

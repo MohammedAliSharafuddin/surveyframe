@@ -178,7 +178,7 @@ test_that("a Windows-1252 header line is searched for its separator without an e
 test_that("the survey page's own CSV, with a BOM, CRLF and no final line break, reads with no warning", {
   i <- utf8_instrument()
   path <- tempfile(fileext = ".csv")
-  # toCsv() in the survey page joins lines with CRLF and ends without one.
+  # Pages exported before 0.4.4 joined lines with CRLF and ended without one.
   body <- enc2utf8(paste0("respondent_id,comment,agree\r\nr1,", utf8_mixed, ",", utf8_yes))
   writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), charToRaw(body)), path)
   expect_no_warning(d <- read_responses(path, i, respondent_id = "respondent_id"))

@@ -25,10 +25,11 @@ sframe_survey_item_fields <- c("id", "type", "label", "required", "choice_set", 
                                "placeholder", "matrix_items", "comparison_items",
                                "comparison_scale", "slider_min", "slider_max",
                                "slider_step", "rating_max", "rating_icon", "date_min",
-                               "date_max", "section_intro", "page")
+                               "date_max", "section_intro", "page", "matrix_style",
+                               "row_labels")
 sframe_survey_check_fields <- "item_id"
 sframe_survey_render_fields <- c("header", "mode", "save_draft", "submit_label",
-                                 "thankyou", "theme", "welcome")
+                                 "thankyou", "theme", "welcome", "matrix_style")
 
 # Right-to-left scripts: Arabic, Central Kurdish, Dhivehi, Hebrew, Pashto,
 # Persian, Sindhi, Uyghur, Urdu and Yiddish. The survey page takes its lang

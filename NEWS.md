@@ -433,6 +433,30 @@ after these changes.
 
 ## Survey pages
 
+* A matrix item takes `row_labels`, keyed by the row as `matrix_items` names
+  it, so a row shows in the survey's language and keeps its key, and so its
+  column. A row's text was also its column name, so translating a row renamed
+  its column, and 2 language versions of 1 instrument stored different
+  columns. `validate_sframe()` names a label for a row the matrix does not
+  have.
+* A matrix question can take a compact layout: `render$matrix_style = "compact"`
+  for the survey, or `matrix_style` on 1 matrix item, which wins. Each row shows
+  a number button per answer in place of a radio column, and on a phone the row
+  label spans the card with the buttons beneath it and a legend of the numbers
+  stays in view. The radio stays in the page, so keyboard use, screen readers
+  and required questions work as before. The numbers show in the page's own
+  digits (Arabic-Indic for Arabic, Persian for Persian and Urdu) and the stored
+  answers stay the plain codes. A research team chose this layout in a
+  2-language field test of a 10-factor DEMATEL panel: one factor page on a
+  phone is 1,667 px tall against 3,112 px in the standard layout. The standard
+  layout is the default and draws as before. Set it in SurveyBuilder's Survey
+  settings (Matrix layout) or on a matrix question.
+* The DEMATEL influence strip shows the study's own anchors when the item
+  names a choice set with the values 0 to 4. It showed the built-in None to
+  Very high whatever the study had declared.
+* The response CSV a respondent downloads ends with a line break, so every
+  reader takes its last row as a complete line.
+
 * The thank-you page heading reads "Thank you" in sentence case, in the
   static survey, `run_survey()` and the Shiny module.
 * Respondents now see the survey's respondent title only: the welcome
@@ -474,6 +498,16 @@ after these changes.
   writes UTF-8 too.
 
 ## Reading responses
+
+* The Google Sheets collector writes to the Sheet in `TARGET_SHEET_URL` when
+  its script is standalone. A script made at script.google.com in place of the
+  Sheet's Extensions > Apps Script has no Sheet of its own, so every response
+  was lost while the page still thanked the respondent. A script bound to its
+  Sheet writes there as before, and a standalone script with no URL replies
+  with an error that says what to do. `export_google_sheet()` fills the URL
+  from `sheet_url`.
+* `export_google_sheet()` makes `output_dir` when it does not exist yet, as
+  `export_survey()` does.
 
 * `read_responses()` reads a Qualtrics CSV export as it comes, and so does
   the Responses screen in SurveyStudio. The 2 rows Qualtrics puts under the
@@ -714,6 +748,13 @@ after these changes.
   a long question no longer runs past the plot and over the subtitle.
 
 ## Validation
+
+* `validate_sframe()` checks `render$matrix_style` and an item's
+  `matrix_style`, and names a value other than "standard" or "compact".
+* `write_sframe(new_instrument = TRUE)` writes a file built or edited by hand
+  and read with `verify = FALSE`, under its own title and version and with a
+  fresh hash. It was refused both ways: unverified without the flag, and
+  "Nothing changed" with it.
 
 * Messages call an analysis-plan entry a research question, as the help
   and the vignettes do. A plan entry that names an undeclared objective now

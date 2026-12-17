@@ -49,10 +49,11 @@
 #' @param sheet_url Character. The URL of an existing Google Sheet. The
 #'   generated script records it as a comment and a constant, so the file
 #'   identifies the sheet it was written for. The collector writes through
-#'   the active spreadsheet it is bound to, so the sheet needs no change to
-#'   its sharing settings.
-#' @param output_dir Character. Directory to write the Apps Script file.
-#'   Required: use `output_dir = "."` for the working directory or
+#'   the spreadsheet it is bound to, so the sheet needs no change to its
+#'   sharing settings. A script made outside the sheet is standalone and
+#'   writes to the sheet at this URL.
+#' @param output_dir Character. Directory to write the Apps Script file,
+#'   created when it does not exist. Required: use `output_dir = "."` for the working directory or
 #'   `output_dir = tempdir()` for a temporary folder.
 #'
 #' @return The path to the generated `.gs` Apps Script file, invisibly.
@@ -74,9 +75,14 @@
 export_google_sheet <- function(instrument, sheet_url, output_dir) {
   sframe_check_instrument(instrument)
   if (missing(output_dir)) sframe_abort_no_dir("output_dir", "export_google_sheet")
+  # A folder that does not exist yet is made, as export_survey() makes the
+  # folder of its output file.
+  if (!dir.exists(output_dir)) {
+    dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+  }
   if (!dir.exists(output_dir)) {
     rlang::abort(
-      paste0("Output directory does not exist: '", output_dir, "'."),
+      paste0("Output directory could not be created: '", output_dir, "'."),
       class = "sframe_error"
     )
   }

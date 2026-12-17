@@ -113,7 +113,11 @@ var Sheets = {
     }
   }
 };
-var SpreadsheetApp = { getActiveSpreadsheet: function(){ return __ss; } };
+// __standalone mimics a script made outside the Sheet: no active spreadsheet,
+// and openById() is the only way in. __openedId records the id it was given.
+var __standalone = false, __openedId = null;
+var SpreadsheetApp = { getActiveSpreadsheet: function(){ return __standalone ? null : __ss; },
+  openById: function(id){ __openedId = id; return __ss; } };
 var __lock = { waited: 0, released: 0 };
 var LockService = { getScriptLock: function(){ return {
   waitLock: function(){ __lock.waited++; },
@@ -124,7 +128,7 @@ var ContentService = {
 };
 "
 
-apps_script_context <- function(columns) {
+apps_script_context <- function(columns, sheet_url = "") {
   skip_if_not_installed("V8")
   p <- system.file("static_survey", "collector_template.gs",
                    package = "surveyframe")
@@ -135,7 +139,8 @@ apps_script_context <- function(columns) {
   ctx$eval(apps_script_mock)
 
   filled <- sub("\\{\\{EXPECTED_COLUMNS\\}\\}", jsonlite::toJSON(columns), src)
-  filled <- sub("\\{\\{TARGET_SHEET_URL\\}\\}", '""', filled)
+  filled <- sub("\\{\\{TARGET_SHEET_URL\\}\\}",
+                jsonlite::toJSON(sheet_url, auto_unbox = TRUE), filled)
   filled <- sub("\\{\\{SHEET_URL_COMMENT\\}\\}", "mock", filled)
   ctx$eval(paste0("globalThis.doPost = (function(){\n", filled,
                   "\nreturn doPost;\n})();"))
