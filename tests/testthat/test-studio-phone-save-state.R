@@ -34,3 +34,12 @@ test_that("on a phone the save state shows as a dot and its short word, not hidd
   expect_match(src, "$('#design_unsaved').toggle(d.dirty === true);", fixed = TRUE)
   expect_match(src, "$('#design_saved').toggle(d.dirty !== true);", fixed = TRUE)
 })
+
+test_that("a new questionnaire with nothing in it does not read Saved on a phone", {
+  # The builder labels an empty new questionnaire No changes, but the phone
+  # word stayed Saved, so a phone said Saved for work never saved (finding
+  # 81). The short word now follows the builder's label.
+  src <- sframe_installed_text("inst", "shiny", "app.R")
+  expect_match(src, "$('#design_saved').attr('data-short', d.label === 'No changes' ? 'No changes' : 'Saved');",
+               fixed = TRUE)
+})

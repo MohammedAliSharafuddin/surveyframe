@@ -3025,7 +3025,12 @@ ui <- fluidPage(
             $('#design_undo').prop('disabled', d.undo !== true);
             $('#design_redo').prop('disabled', d.redo !== true);
             $('#design_save').prop('disabled', d.saveDisabled === true);
-            if (d.dirty !== true && typeof d.label === 'string' && d.label) $('#design_saved').text(d.label);
+            if (d.dirty !== true && typeof d.label === 'string' && d.label) {
+              $('#design_saved').text(d.label);
+              // The phone shows only the short word, so an empty new
+              // questionnaire reads No changes there too, never Saved.
+              $('#design_saved').attr('data-short', d.label === 'No changes' ? 'No changes' : 'Saved');
+            }
           } else if (d.type === 'goto' && (d.screen === 'collect' || d.screen === 'references')) {
             // The builder's Google Sheets and References tabs and the picker's
             // Manage references open Studio's own screen.
@@ -6929,14 +6934,16 @@ server <- function(input, output, session) {
     on.exit(unlink(c(tmp, unlist(sframe_record_paths(tmp))), force = TRUE), add = TRUE)
     args <- studio_report_args()
     if (plan_only) args$data <- NULL
-    made <- tryCatch({
+    # In the browser the build can take a minute, so a progress note shows
+    # it is under way and the button is not pressed twice.
+    made <- shiny::withProgress(message = "Building the print view", value = 0.3, tryCatch({
       studio_excl(do.call(render_report, c(args, list(format = "html", output_file = tmp))))
       TRUE
     }, error = function(e) {
       showNotification(paste(if (plan_only) "Plan error:" else "Report error:", conditionMessage(e)),
                        type = "error")
       FALSE
-    })
+    }))
     if (!isTRUE(made)) return(FALSE)
     session$sendCustomMessage("sf-print-view", list(
       html = sframe_report_print_view(readLines(tmp, warn = FALSE, encoding = "UTF-8"))))
@@ -7119,14 +7126,17 @@ server <- function(input, output, session) {
     },
     content = function(file) {
       plan_only <- is.null(rv$responses)
-      tryCatch({
+      # The file arrives only when the build ends, so a progress note shows
+      # the export is under way.
+      shiny::withProgress(message = if (plan_only) "Building the plan" else "Building the report",
+                          value = 0.3, tryCatch({
         studio_excl(do.call(render_report, c(studio_report_args(), list(format = studio_report_format(), output_file = file))))
         # The first plan export locks the questionnaire: later changes
         # are recorded as amendments.
         if (plan_only) studio_lock_on_export()
       }, error = function(e) {
         showNotification(paste("Report error:", conditionMessage(e)), type = "error")
-      })
+      }))
     }
   )
   # The pre-analysis plan with responses loaded: the same render without them.
