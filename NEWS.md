@@ -49,7 +49,10 @@ after these changes.
   file. The first Export pre-analysis plan or the first load of responses
   locks the questionnaire, and each later change goes through the
   amendment dialog as in 0.4.3. A file opened with an amendment log, or
-  opened together with responses, is locked from the start.
+  opened together with responses, is locked from the start. The first
+  plan export asks first, in a dialog that says the export fixes the
+  questionnaire, with Export and Not yet. Later exports go straight
+  through.
 * Download .sframe names the file after the questionnaire's title, as in
   `Visit study.sframe`, and replaces only the characters that file systems
   refuse. In 0.4.3 an unrecorded change made the download fail, and Chrome
@@ -164,6 +167,10 @@ after these changes.
 * A demo reads "Demo, not saved" in the head row, as its banner says that
   changes are not saved. On a phone the demo tag reads the same. Design no
   longer shows "Saved" beside it in a demo.
+* Open the demo, and Or load the bundled demo on Responses, now ask first
+  when the open questionnaire has changes in no file yet or a saved study
+  is open. Keep working leaves it open. With a blank start, or a demo with
+  no changes, the demo still opens straight away.
 * Role pickers list a variable by its label, with its id in brackets, such
   as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
   Usefulness".
@@ -261,6 +268,11 @@ after these changes.
   .sframe format already holds, so files keep their schema. The plan's
   table of scales gains a Source column when a scale cites one, and the
   report already prints it with the scale.
+* The scale dialog lists the scales already defined, each with Edit. Edit
+  fills the dialog with the scale's label, items, reverse-coded items,
+  minimum valid items and source. Saving a new scale under an ID already
+  in use asks before replacing that scale. In 0.4.3 the dialog always
+  opened blank, and such a save replaced the scale without a word.
 * Each author row has a Fetch button beside the ORCID iD. It reads the
   author's public ORCID record and fills the name and the current
   employer as the affiliation, keeping anything already typed. Pasting a
@@ -332,6 +344,16 @@ after these changes.
   preview and exported survey. The description is no longer written into
   the survey page at all. SurveyBuilder's settings now say which title
   respondents see and that they never see the description.
+* The welcome page shows 1 consent statement. When the study sets its own
+  statement and consent is required, that statement labels the checkbox.
+  The page had shown the statement in a box and a fixed checkbox "I have
+  read and consent to participate." under it. With no statement the
+  checkbox carries that default wording, in the page's language in the
+  exported survey. A survey that requires consent with no introduction
+  and no statement now shows the welcome page with its checkbox. The
+  exported survey had opened on an empty page, and `run_survey()` had
+  skipped consent. This holds for `run_survey()`, the survey module,
+  `export_survey()` and SurveyBuilder's preview and exported survey.
 
 ## Reading responses
 
@@ -535,6 +557,11 @@ after these changes.
   when the plan has no data quality question to apply them, since the
   Quality screen then excludes no one. Before you register lists the missing
   question too.
+* `validate_sframe()` notes an instrument with no required question, since
+  a respondent could then submit a blank response, and an optional
+  screening question, one whose answer a branching rule reads. SurveyStudio's
+  Design screen shows the same notes under its head row once the survey is
+  saved to Studio. In 0.4.3 nothing said so.
 * An amendment that leaves a field empty, such as `variables =
   character(0)` on a plan question, no longer breaks the saved file. The
   amendment log recorded the empty field, while the file read back
@@ -5057,7 +5084,7 @@ shows the user what it found.
   in `as_sframe()`. Passing a validation result where an instrument is
   expected now raises a directed error naming `as_sframe()` immediately.
 
-Raised by a Journal of Statistical Software editor reviewing the code:
+Raised in an external code review:
 "we would at least expect that the object is not silently returned and
 that the print method is adapted to allow the user to read directly the
 diagnostic".

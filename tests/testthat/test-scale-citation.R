@@ -56,8 +56,10 @@ test_that("the scale dialog has a source field listing the references", {
   expect_match(opts, "<option value=\"venkatesh_2003\">", fixed = TRUE)
 })
 
+# The scale pu is already defined, so it is saved again through Edit. A new
+# scale under its id would ask before replacing it.
 save_scale_with <- function(ctx, source) {
-  ctx$call("openScaleModal")
+  ctx$call("openScaleModal", "pu")
   ctx$eval("document.getElementById('sc-id').value = 'pu';
             document.getElementById('sc-lbl').value = 'Perceived usefulness';
             __registerSelector('#scItemCBs input:checked', [__mkControl('pu1'), __mkControl('pu2')]);")

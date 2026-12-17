@@ -400,6 +400,10 @@ sframe_validation_checks <- c(
 #' codes outside 1 evenly spaced run (1 to 5 and 99 for "do not know"), which
 #' [score_scales()] reads as missing.
 #'
+#' 2 more notes name what a respondent may skip: an instrument with no
+#' required question, which lets a respondent submit nothing, and an optional
+#' screening question, one whose answer a branching rule reads.
+#'
 #' @section Changed in 0.4.0:
 #' Earlier versions returned 2 different things depending on `strict`: the
 #' instrument itself, invisibly, when `strict = TRUE`, and a bare unclassed
@@ -1038,6 +1042,10 @@ validate_sframe <- function(instrument, strict = TRUE) {
   if (length(first$problems) > 0) add("first_contact", first$problems)
   log$notes <- c(log$notes, first$notes)
 
+  # A survey with no required question, or an optional screening question,
+  # sends a blank or unscreened response. Notes, so the instrument stays valid.
+  log$notes <- c(log$notes, sframe_required_notes(instrument))
+
   # The validated stamp travels on the instrument carried by the result, so
   # as_sframe() hands back an instrument that records the outcome, and strict
   # mode aborts. Both happen in finish(), which every exit shares.
@@ -1136,4 +1144,36 @@ sframe_first_contact_problems <- function(instrument) {
     }
   }
   list(problems = unique(problems), notes = unique(notes))
+}
+
+
+# The notes on what a respondent may skip, read by validate_sframe() and
+# Studio's Design screen. A survey whose questions are all optional sends a
+# response with nothing answered. A screening question is one whose answer a
+# branching rule reads to show or hide other questions, and an optional one
+# lets a respondent pass it over. Text blocks and section breaks ask nothing.
+sframe_required_notes <- function(instrument) {
+  items <- Filter(function(it) is.list(it) &&
+                    !isTRUE(as.character(it$type %||% "")[1] %in% c("section_break", "text_block")),
+                  instrument$items %||% list())
+  if (!length(items)) return(character(0))
+  ids <- vapply(items, function(it) as.character(it$id %||% "")[1], character(1))
+  required <- vapply(items, function(it) isTRUE(it$required), logical(1))
+  notes <- character(0)
+  if (!any(required)) {
+    notes <- c(notes, paste0(
+      "No question is required, so a respondent can submit the survey with ",
+      "nothing answered. Make the questions every respondent must answer required."))
+  }
+  rules <- Filter(is.list, instrument$branching %||% list())
+  reads <- vapply(rules, function(r) as.character(r$depends_on %||% "")[1], character(1))
+  shows <- vapply(rules, function(r) as.character(r$item_id %||% "")[1], character(1))
+  for (k in which(!required & ids %in% reads)) {
+    gated <- unique(shows[reads == ids[k] & nzchar(shows)])
+    notes <- c(notes, paste0(
+      "Question '", ids[k], "' is a screening question, since the branching on ",
+      sframe_and_list(paste0("'", gated, "'")), " reads its answer. ",
+      "It is optional, so a respondent who skips it is never screened. Make it required."))
+  }
+  notes
 }

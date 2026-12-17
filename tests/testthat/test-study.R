@@ -83,7 +83,9 @@ test_that("An untraced objective or question and a long problem are notes, not p
   expect_true(any(grepl(ins$analysis_plan[[1]]$id, notes, fixed = TRUE)))
   expect_true(any(grepl("150 words", notes, fixed = TRUE)))
   expect_match(paste(utils::capture.output(print(v)), collapse = "\n"), "Notes", fixed = TRUE)
-  expect_length(sframe_notes(validate_sframe(study_instr(), strict = FALSE)), 0L)
+  # The demo requires no question, which sframe_required_notes() names.
+  expect_length(setdiff(sframe_notes(validate_sframe(study_instr(), strict = FALSE)),
+                        sframe_required_notes(study_instr())), 0L)
 })
 
 test_that("A study change after collection is a design amendment", {

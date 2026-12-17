@@ -2104,6 +2104,7 @@ ui <- fluidPage(
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.neutral { background: var(--sf-surface-2); color: var(--sf-ink); }
+      .design-warnings .plan-msg { margin: 0 0 8px; }
     "))
   ),
   tags$div(class = "studio-shell",
@@ -2403,7 +2404,7 @@ ui <- fluidPage(
               clearTimeout(studioSizeTimer);
               studioSizeTimer = setTimeout(studioSizeFrame, 50);
             });
-            ['#studio_headrow', '#screen-design > .screen-head', '#design_frame'].forEach(function(q) {
+            ['#studio_headrow', '#screen-design > .screen-head', '#design_warnings', '#design_frame'].forEach(function(q) {
               var e = document.querySelector(q);
               if (e) ro.observe(e);
             });
@@ -2762,6 +2763,7 @@ ui <- fluidPage(
             Shiny.setInputValue('builder_sframe', d.text, {priority: 'event'});
           } else if (d.type === 'dirty') {
             studioBuilderDirty = d.dirty === true;
+            Shiny.setInputValue('design_dirty', d.dirty === true);
             $('#design_unsaved').toggle(d.dirty === true);
             $('#design_saved').toggle(d.dirty !== true);
           } else if (d.type === 'state') {
@@ -2992,6 +2994,10 @@ ui <- fluidPage(
             uiOutput("design_dl_ui", inline = TRUE),
             tags$button(type = "button", id = "design_save", class = "btn btn-primary sf-primary",
               title = "Make this survey the questionnaire Studio has open (Ctrl+S)", "Save to Studio"))),
+        # What a respondent may skip, as validate_sframe() notes it: no
+        # required question, or an optional screening question. Below the
+        # head row, so the whole sentence shows on every window size.
+        uiOutput("design_warnings"),
         # The cue to the pre-analysis plan: the
         # plan is written here, and exported from the Report screen.
         tags$p(class = "hint design-plan-cue",
@@ -3573,18 +3579,23 @@ server <- function(input, output, session) {
     demo = INITIAL_DEMO
   )
 
+  # The plan export asks first, in studio_plan_export_button(), so the lock
+  # needs no notice after it.
   studio_lock_on_export <- function() {
-    if (!isTRUE(rv$locked)) {
-      rv$locked <- TRUE
-      showNotification(paste(
-        "The pre-analysis plan is exported, so later changes to this",
-        "questionnaire are recorded as amendments."), type = "message", duration = 10)
-    }
+    if (!isTRUE(rv$locked)) rv$locked <- TRUE
   }
   studio_locked <- reactive({
     isTRUE(rv$locked) || !is.null(rv$responses) ||
       length(rv$instrument$amendments %||% list()) > 0
   })
+  # A plan export button. Once the questionnaire is fixed it is the
+  # download itself. Before, the first export would fix it, so the button
+  # opens a dialog that says so, and the dialog's Export button is the
+  # download: a download cannot stop part way to ask.
+  studio_plan_export_button <- function(download_id, ask_id, label, class) {
+    if (isTRUE(studio_locked())) return(downloadButton(download_id, label, class = class))
+    actionButton(ask_id, label, icon = shiny::icon("download"), class = class)
+  }
   observe({
     if (!is.null(rv$responses)) rv$locked <- TRUE
   })
@@ -3803,8 +3814,46 @@ server <- function(input, output, session) {
     studio_clear_open()
     switch_tab("open")
   })
-  observeEvent(input$start_demo_btn, {
-    name <- input$start_demo_pick %||% "two_group"
+  # Opening a demo replaces the open questionnaire. With unsaved edits, or
+  # a saved study open, Studio asks first. A blank start, or a demo with no
+  # edits, gives way to the demo straight away.
+  studio_demo_has_edits <- function() {
+    isTRUE(input$design_dirty) || !isTRUE(studio_written()) ||
+      (is.null(rv$instrument) && isTRUE(input$design_has_draft))
+  }
+  studio_pending_demo <- reactiveVal(NULL)
+  studio_ask_before_demo <- function(open) {
+    edits <- studio_demo_has_edits()
+    if (!edits && (is.null(rv$instrument) || !is.null(rv$demo))) {
+      open()
+      return(invisible())
+    }
+    studio_pending_demo(open)
+    showModal(modalDialog(
+      title = "Open the demo?",
+      tags$p(if (edits) {
+        paste("The demo takes the place of the open questionnaire, and some",
+              "changes are in no file yet. Save to Studio or download the",
+              ".sframe first to keep them.")
+      } else {
+        paste("The demo takes the place of the open questionnaire. Its saved",
+              "copy stays as it is, and Open Questionnaire opens it again.")
+      }),
+      footer = tagList(
+        modalButton("Keep working"),
+        actionButton("open_demo_confirm",
+                     if (edits) "Open the demo and lose the changes" else "Open the demo",
+                     class = if (edits) "btn-danger" else "btn-primary sf-primary"))))
+    session$sendCustomMessage("studio-loaded", list())
+    invisible()
+  }
+  observeEvent(input$open_demo_confirm, {
+    removeModal()
+    open <- studio_pending_demo()
+    studio_pending_demo(NULL)
+    if (is.function(open)) open()
+  })
+  studio_open_start_demo <- function(name) {
     tryCatch({
       if (!name %in% STUDIO_DEMO_CHOICES) stop("There is no demo called ", name, ".")
       demo <- sframe_demo(name, preview = FALSE)
@@ -3823,6 +3872,10 @@ server <- function(input, output, session) {
       showNotification(paste("Could not open the demo:", conditionMessage(e)), type = "error")
     })
     session$sendCustomMessage("studio-loaded", list())
+  }
+  observeEvent(input$start_demo_btn, {
+    name <- input$start_demo_pick %||% "two_group"
+    studio_ask_before_demo(function() studio_open_start_demo(name))
   })
 
   output$demo_banner <- renderUI({
@@ -4278,6 +4331,17 @@ server <- function(input, output, session) {
     }
   })
 
+  # The notes validate_sframe() gives on what a respondent may skip, said
+  # on Design once the questionnaire is saved to Studio.
+  output$design_warnings <- renderUI({
+    ins <- rv$instrument
+    if (is.null(ins)) return(NULL)
+    notes <- tryCatch(sframe_required_notes(ins), error = function(e) character(0))
+    if (!length(notes)) return(NULL)
+    tags$div(class = "design-warnings", id = "design_required_warning",
+      lapply(notes, function(n) tags$p(class = "plan-msg", n)))
+  })
+
   # -- Collect ----------------------------------------------------------------
   output$host_gate <- renderUI({
     if (is.null(rv$instrument)) {
@@ -4662,7 +4726,7 @@ server <- function(input, output, session) {
     })
   })
 
-  observeEvent(input$load_sample_btn, {
+  studio_open_sample_demo <- function() {
     tryCatch({
       demo <- sframe_demo("input_types", preview = FALSE)
       rv$builder <- builder_state_from_instrument(demo$instrument)
@@ -4683,6 +4747,9 @@ server <- function(input, output, session) {
     }, error = function(e) {
       showNotification(paste("Could not load sample:", conditionMessage(e)), type = "error")
     })
+  }
+  observeEvent(input$load_sample_btn, {
+    studio_ask_before_demo(studio_open_sample_demo)
   })
 
   # The blank response file for the open instrument: its header row holds
@@ -6078,7 +6145,8 @@ server <- function(input, output, session) {
       # document a student submits to OSF, Zenodo or an ethics committee, so
       # the button says so.
       tagList(
-        downloadButton("download_report_btn", "Export pre-analysis plan", class = "btn-primary sf-primary"),
+        studio_plan_export_button("download_report_btn", "plan_export_ask",
+                                  "Export pre-analysis plan", class = "btn-primary sf-primary"),
         tags$p(class = "hint",
           "No responses are loaded, so this writes your pre-analysis plan, ready to submit to OSF, Zenodo or an ethics committee."))
     } else if (!is.null(rv$instrument)) {
@@ -6362,9 +6430,12 @@ server <- function(input, output, session) {
     if (is.null(rv$instrument)) return(tags$p(class = "plan-msg", note))
     tags$div(class = "sf-pdf-note",
       tags$p(class = "plan-msg", note),
-      downloadButton("download_report_btn_html",
-        if (is.null(rv$responses)) "Export pre-analysis plan as HTML" else "Export report as HTML",
-        class = "btn-primary sf-primary"))
+      if (is.null(rv$responses))
+        studio_plan_export_button("download_report_btn_html", "plan_export_ask_html",
+                                  "Export pre-analysis plan as HTML", class = "btn-primary sf-primary")
+      else
+        downloadButton("download_report_btn_html", "Export report as HTML",
+                       class = "btn-primary sf-primary"))
   })
   # The same render as Export report, always as HTML, for the button under
   # the browser's PDF note.
@@ -6497,6 +6568,45 @@ server <- function(input, output, session) {
     csl = sframe_studio_csl(input$rpt_style, input$rpt_csl),
     figures = studio_report_figures() %||% getOption("surveyframe.figures")
   )
+
+  # The format the plan export in the dialog writes: the Configure choice,
+  # or HTML from the button under the browser's PDF note.
+  plan_export_format <- reactiveVal("html")
+  studio_plan_export_modal <- function() {
+    showModal(modalDialog(
+      title = "Export the pre-analysis plan?",
+      tags$p(paste(
+        "Exporting the plan fixes this questionnaire. From then on, each change you save",
+        "is recorded as an amendment, with what changed and why.")),
+      tags$p("Until then the draft saves freely. Choose Not yet to keep editing."),
+      footer = tagList(
+        modalButton("Not yet"),
+        downloadButton("plan_export_confirm", "Export", class = "btn-primary sf-primary"))))
+  }
+  observeEvent(input$plan_export_ask, {
+    plan_export_format(studio_report_format())
+    studio_plan_export_modal()
+  })
+  observeEvent(input$plan_export_ask_html, {
+    plan_export_format("html")
+    studio_plan_export_modal()
+  })
+  output$plan_export_confirm <- downloadHandler(
+    filename = function() paste0(gsub("[^a-zA-Z0-9]", "_", (rv$instrument$meta$title %||% "survey")),
+                                 "_pre_analysis_plan.", plan_export_format()),
+    content = function(file) {
+      removeModal()
+      tryCatch({
+        args <- studio_report_args()
+        args$data <- NULL
+        studio_excl(do.call(render_report, c(args, list(format = plan_export_format(), output_file = file))))
+        studio_lock_on_export()
+      }, error = function(e) {
+        showNotification(paste("Plan error:", conditionMessage(e)), type = "error")
+      })
+    }
+  )
+  outputOptions(output, "plan_export_confirm", suspendWhenHidden = FALSE)
 
   output$download_report_btn <- downloadHandler(
     filename = function() {

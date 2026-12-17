@@ -380,17 +380,31 @@ sf_mod_css <- function(instr) {
   )))
 }
 
+sf_mod_consent_style <- paste0(
+  "background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:8px;",
+  "padding:14px;font-size:13px;color:#1e40af;margin-bottom:14px;",
+  "white-space:pre-wrap")
+
+# The one consent wording a welcome page shows beside its checkbox: the
+# study's own statement when it is set, else the default wording.
+sframe_consent_label <- function(welcome) {
+  text <- welcome$consent_text %||% ""
+  if (nzchar(trimws(text))) text else "I have read and consent to participate."
+}
+
 sf_mod_welcome <- function(instr, ns, prefix) {
   wl <- instr$render$welcome %||% list()
   shiny::div(class = "card",
     shiny::tags$h2(style = "margin-bottom:8px", sframe_respondent_title(instr)),
     if (!is.null(wl$intro_text)) shiny::p(style = "white-space:pre-wrap", wl$intro_text),
-    if (!is.null(wl$consent_text))
-      shiny::div(style = "background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:8px;padding:14px;font-size:13px;color:#1e40af;margin-bottom:14px;white-space:pre-wrap",
-                 wl$consent_text),
+    # 1 consent wording: the study's own statement labels the checkbox, or
+    # the default wording when none is set.
     if (isTRUE(wl$consent_required))
-      shiny::checkboxInput(ns(paste0(prefix, "consent")),
-                           "I have read and I consent to participate."),
+      shiny::div(style = if (nzchar(trimws(wl$consent_text %||% ""))) sf_mod_consent_style,
+                 shiny::checkboxInput(ns(paste0(prefix, "consent")),
+                                      sframe_consent_label(wl)))
+    else if (nzchar(trimws(wl$consent_text %||% "")))
+      shiny::div(style = sf_mod_consent_style, wl$consent_text),
     shiny::actionButton(ns("sf_start"),
                         wl$start_label %||% "Start Survey",
                         class = "btn-p",

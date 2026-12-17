@@ -24,10 +24,12 @@ lt_instr <- function() {
 
 rule <- function(...) structure(list(...), class = "sf_branch")
 
+# The notes on optional questions (test-required-questions.R) are left out:
+# lt_instr() requires no question, which those notes rightly name.
 lt_check <- function(x) {
   d <- validate_sframe(x, strict = FALSE)
   list(valid = sframe_is_valid(d), problems = if (sframe_is_valid(d)) character(0) else sframe_problems(d),
-       notes = sframe_notes(d))
+       notes = setdiff(sframe_notes(d), sframe_required_notes(x)))
 }
 
 test_that("A well-formed rule, a rule on a later item and a check are clean", {
@@ -110,7 +112,7 @@ test_that("SurveyBuilder's item editor adds an item to the scale it names", {
   expect_identical(ctx$get("S.scales[0].items"), paste0("s_", 1:5))
   expect_identical(ctx$get("S.items.find(function(i){return i.id==='s_5';}).scale_id"), "sat")
   y <- read_sframe(builder_save(ctx), validate = FALSE)
-  expect_length(sframe_notes(validate_sframe(y, strict = FALSE)), 0)
+  expect_length(setdiff(sframe_notes(validate_sframe(y, strict = FALSE)), sframe_required_notes(y)), 0)
 })
 
 test_that("SurveyBuilder refuses a rule that closes a cycle", {

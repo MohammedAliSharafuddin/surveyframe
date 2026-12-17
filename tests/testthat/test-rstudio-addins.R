@@ -83,7 +83,8 @@ test_that("the skeleton declares the study and links each research question to a
   served <- vapply(inst$analysis_plan, function(b) b$objective, character(1))
   expect_setequal(served, ids)
   v <- validate_sframe(inst, strict = FALSE)
-  expect_length(v$notes, 0)
+  # The starter requires no question, which sframe_required_notes() names.
+  expect_length(setdiff(v$notes, sframe_required_notes(inst)), 0)
 })
 
 test_that("the skeleton round-trips through write and read", {
