@@ -67,6 +67,16 @@ after these changes.
 
 ## SurveyStudio
 
+* SurveyStudio has a Missing data screen and a Codebook screen in the
+  Responses stage. Missing data shows each item's missingness, the
+  respondents by how many items they left unanswered, the missing-data
+  patterns, how many respondents listwise deletion keeps and Little's MCAR
+  test, or a note that the test needs the naniar package. It uses the
+  respondents Analyse and Report use. Codebook shows the items, the scales,
+  the plan and the models as the report's Codebook section prints them.
+  Quality had given 1 line on missingness, and the rest was only in R or
+  the report. `launch_studio(screen = "missing")` and
+  `launch_studio(screen = "codebook")` open them.
 * In the browser version of SurveyStudio, every download button now gives
   its file. The browser had cancelled each pressed download, so no file
   arrived. Studio now fetches the file itself and saves it from memory.
@@ -171,6 +181,9 @@ after these changes.
   when the open questionnaire has changes in no file yet or a saved study
   is open. Keep working leaves it open. With a blank start, or a demo with
   no changes, the demo still opens straight away.
+* New questionnaire and Start a new questionnaire ask first on the same
+  terms. Design then starts blank. Before, the builder kept the questions
+  of the questionnaire Studio had dropped, and Leave demo did the same.
 * Role pickers list a variable by its label, with its id in brackets, such
   as "Perceived Usefulness (pu)". In 0.4.3 they read "pu - Perceived
   Usefulness".
@@ -191,6 +204,12 @@ after these changes.
   it. It had shown the block's internal id, as in "RQ 1: mvws81x".
 * The Questionnaire summary on Explore puts the title, the version and the
   layout each on its own line. In 0.4.3 they were joined with pipes.
+* Explore's Overview shows the responses so far against the study's
+  planned sample size, as a count, a percentage and a bar, and the
+  stopping rule the preregistration declares. The count holds every
+  response received, before the plan's exclusions and the filters. When
+  either is missing, it says to set it in Survey settings under Study.
+  In 0.4.3 the stopping rule lived only in the preregistration fields.
 * The Google Sheet URL on Host has no Copy button, since it only copied
   back the address just pasted.
 * The sample size message reads "f² = 0.15, power .80, alpha .05", as the
@@ -214,6 +233,15 @@ after these changes.
   changed in words, such as "Version number and questionnaire details". In
   0.4.3 it printed the field names, "version, meta". The file keeps the
   field names, so `sframe_get_amendments()` returns them as before.
+* The Quality screen has a Remove a response card. Removing a response
+  leaves that respondent out of Quality, Reliability, Analyse and Report,
+  and records a correction that names the respondent and the reason. Put
+  back undoes it with its own amendment. The response file is not changed.
+  The removal is held on the plan's data quality question as
+  `options = list(exclude_respondents = "DEMO-051")`, which
+  `sframe_quality_results()` also takes as `exclude_respondents`, so it
+  needs no deviation report. In 0.4.3 Record a change to the
+  data recorded words only, so the respondent stayed in every analysis.
 * A flagged item under a result is named by its label, and so is its
   scale, in the flag line, in Drop from scale, in Put back and in the
   amendment text they fill in. In 0.4.3 they read "org_4" and
@@ -262,6 +290,15 @@ after these changes.
   it. On a phone a result table keeps its rows and scrolls, with its note
   at the full width, where it had shrunk to a column about 90 px wide with
   the note 1 word to a line.
+* On a phone, a result table such as the moderation table breaks only
+  between words, where its first column had read "Beha viour al inten
+  tion". The Declared plan table on Analyse scrolls sideways in its card
+  with room for a long list of variables, where its fourth column had
+  been cut at "Perce". A greyed button in the bottom bar is opaque, so the
+  page no longer shows through it, and Browse CSV file on Responses stays
+  on 1 line. The Responses help names Open Questionnaire as an entry in
+  the More actions menu, and a line under Or load the bundled demo says it
+  opens the Visitor experience survey demo with its responses.
 * Each card under Run results in SurveyStudio now lists the assumption
   checks the plan ran, with the check, where it was run, its statistic,
   p and verdict, and how equal variances were handled. When a check fails
@@ -269,11 +306,16 @@ after these changes.
   sets the reported and the planned results side by side. Before, a card
   showed no checks, and a t test that switched to the Mann-Whitney test
   carried a Mann-Whitney badge with no reason and no t test result.
-* In the browser build of SurveyStudio, choosing PDF on the Finished report
-  now shows 1 message that PDF is not available in the browser, with a
-  button for the HTML report, and Export report writes HTML. Before, the
-  PDF choice failed every time with an R error naming pagedown and a
-  second message to press the button again.
+* In the browser build of SurveyStudio, the Finished report now offers
+  Word (.docx) beside HTML and PDF. surveyframe writes the Word file
+  itself from the built-in report, with its headings, APA tables and
+  charts, since Quarto cannot run in the browser. A PDF choice builds a
+  print view of the report on A4, with each section on a new page and no
+  buttons or folded code, and a dialog opens it in a new tab with the
+  browser's print dialog, where Save as PDF writes the file. The pane
+  lists the steps. Before, the PDF choice failed every time with an R
+  error naming pagedown, and a student on a phone could export HTML only.
+  `render_report(format = "docx")` writes the same Word file under webR.
 
 ## SurveyBuilder
 
@@ -425,6 +467,18 @@ after these changes.
 
 ## Analysis
 
+* A scale now scores the rows of a matrix question. Each row answers with
+  1 number in its own column, `<matrix id>__<row>`, so a scale lists the
+  rows it scores by those names, such as `"session__Lectures"`.
+  `score_scales()`, `sframe_reliability_results()` and
+  `sframe_item_results()` read each row on the matrix's choice set, and
+  `reverse_items` reverses a row on it. In 0.4.3 a scale could not list a
+  matrix at all. A scale that lists the matrix's own ID is still refused,
+  and the message now names the rows to list. SurveyBuilder's scale dialog
+  and SurveyStudio's scale editor offer each row of a matrix in place of
+  the matrix, and a row taken off the matrix, or the matrix deleted,
+  leaves the scale. The .sframe format already held these names, so files
+  keep their schema.
 * `sframe_reliability_results()` gives Cronbach's alpha and alpha with
   each item left out when psych is not installed, from the same formulas
   in base R, so reliability runs in the browser build, which installs
@@ -484,6 +538,25 @@ after these changes.
   names the package and how to install it. In 0.4.3 it said only that "an
   optional package" was needed, and gave the same words when the items had
   nothing missing to test.
+* The plan's data quality question can state a preregistration's
+  exclusions in full. `straightline_scope = "survey"` flags a respondent who
+  gave the same answer to every rating question in the survey, and
+  `"both"` runs that check beside the check within each scale and grid.
+  `exclude_answers` names a question and the answers that exclude, such as
+  `list(student = "no")`, and a respondent who gave one is excluded whatever
+  else they answered. Both are options of the quality question and
+  arguments of `sframe_quality_results()`, and `validate_sframe()` checks
+  the question ids and codes. SurveyBuilder's Plan dialog sets the
+  straight-lining scope.
+* The plan and the registration answers state the quality question's
+  rules as the Quality screen runs them, with which exclude and which only
+  flag: the speed cut-off, missing answers, straight-lining, duplicate
+  submissions and the screening answers. In 0.4.3 they named the method
+  only.
+* Drop from scale says beside the flagged items, and in the amendment
+  dialog, that the items were flagged after the data were collected, so a
+  drop departs from the plan and is recorded as a design amendment with a
+  deviation report.
 
 ## Reports
 
@@ -649,6 +722,11 @@ after these changes.
   screening question, one whose answer a branching rule reads. SurveyStudio's
   Design screen shows the same notes under its head row once the survey is
   saved to Studio. In 0.4.3 nothing said so.
+* `validate_sframe()` notes a scale whose own rule for missing answers
+  disagrees with the preregistration's missing data answer, such as "all 3
+  items needed" for the scale and "at least 2 answered items" in the text.
+  The note names the scale and both rules, and Before you register lists
+  it. A text that states no clear number of items gives no note.
 * An amendment that leaves a field empty, such as `variables =
   character(0)` on a plan question, no longer breaks the saved file. The
   amendment log recorded the empty field, while the file read back

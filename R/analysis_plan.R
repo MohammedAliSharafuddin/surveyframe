@@ -2562,6 +2562,14 @@ sframe_quality_checks_table <- function(qr) {
       Result = sprintf("%d flagged", length(qr$range$flagged_rows)),
       stringsAsFactors = FALSE)
   }
+  # Each screening question the plan excludes by, by its wording.
+  for (sc in qr$screening %||% list()) {
+    rows[[length(rows) + 1]] <- data.frame(
+      Check = sc$label %||% sc$item_id, Type = "Screening answer",
+      Result = if (isFALSE(sc$checked)) "not checked, no such column in the data"
+               else sprintf("%d excluded", length(sc$flagged_rows)),
+      stringsAsFactors = FALSE)
+  }
   # Values the codebook does not accept (sframe_response_problems()), set
   # aside as missing in every analysis. Spaces trimmed and row problems
   # (ids, times) are reported by their own rows above.

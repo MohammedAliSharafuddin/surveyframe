@@ -319,14 +319,16 @@ print.sframe_codebook <- function(x, ...) {
 #'   `"docx"` (Word), `"odt"` (OpenDocument) or `"qmd"` (the Quarto source). Word and OpenDocument go
 #'   through Quarto, styled by bundled APA 7 reference documents (Times New
 #'   Roman 12, double spacing, APA headings), and stop with a message when
-#'   Quarto is not found. PDF goes through Quarto and LaTeX when a LaTeX
+#'   Quarto is not found. In the browser build (webR), where Quarto cannot run,
+#'   Word is written by surveyframe from the built-in HTML page. PDF goes through Quarto and LaTeX when a LaTeX
 #'   engine is found (TinyTeX, or xelatex or lualatex on the PATH),
 #'   through the Typst Quarto bundles otherwise, and without Quarto prints the
 #'   built-in HTML page through [pagedown::chrome_print()], which needs the
 #'   pagedown package (in Suggests) and a local Chrome or Chromium. The
 #'   returned path's `"converter"` attribute names the route:
 #'   `"quarto-latex"`, `"quarto-typst"`, `"pagedown"` or `"quarto"` for
-#'   Word and OpenDocument. Every route renders offline.
+#'   Word and OpenDocument, and `"surveyframe-docx"` for Word in the browser.
+#'   Every route renders offline.
 #'   `"qmd"` writes the Quarto source of the report as a folder, named by
 #'   `output_file` (a trailing `.qmd` is dropped), which must be new or empty:
 #'   `report.qmd`, the `.sframe`, `responses.csv`, the bibliography and its
@@ -660,8 +662,11 @@ render_report <- function(
   template <- system.file("templates", if (is.null(data)) "plan.qmd" else "report.qmd",
                           package = "surveyframe")
   has_quarto <- use_quarto && !is.na(quarto_bin) && file.exists(template)
+  # In the browser (webR) no Quarto runs, so surveyframe writes the Word
+  # report itself, from the built-in HTML page.
+  browser_docx <- identical(format, "docx") && sframe_in_webr()
   # Word and OpenDocument are written by pandoc inside Quarto, so they need it.
-  if (format %in% c("docx", "odt") && !has_quarto) {
+  if (format %in% c("docx", "odt") && !has_quarto && !browser_docx) {
     rlang::abort(
       paste0(if (identical(format, "docx")) "A Word" else "An OpenDocument",
              " report needs Quarto, which was not found. Install it from ",
@@ -699,9 +704,10 @@ render_report <- function(
 
   # Without Quarto, PDF builds the built-in HTML page exactly as the html
   # path does, then prints it through Chrome. Requires pagedown (Suggests)
-  # and a local Chrome or Chromium.
-  if (identical(format, "pdf") && !has_quarto) {
-    if (!requireNamespace("pagedown", quietly = TRUE)) {
+  # and a local Chrome or Chromium. In the browser Word is written from the
+  # same page.
+  if ((identical(format, "pdf") && !has_quarto) || browser_docx) {
+    if (!browser_docx && !requireNamespace("pagedown", quietly = TRUE)) {
       rlang::abort(
         "Package 'pagedown' is needed for PDF output. Install it, or use format = 'html'.",
         class = c("sframe_missing_package", "sframe_error")
@@ -709,6 +715,11 @@ render_report <- function(
     }
     html_tmp <- tempfile(fileext = ".html")
     on.exit(unlink(c(html_tmp, unlist(sframe_record_paths(html_tmp))), force = TRUE), add = TRUE)
+    # Word is written from the built-in page, whose markup it reads.
+    if (browser_docx) {
+      old_q <- options(surveyframe.use_quarto = FALSE)
+      on.exit(options(old_q), add = TRUE)
+    }
     # The HTML render's return carries which engine built the content, and it
     # used to be discarded, so a PDF said nothing about how it was produced.
     # Its own message named the intermediate HTML file too, which is a path the
@@ -739,30 +750,38 @@ render_report <- function(
       sframe_plan_todo = function(m) invokeRestart("muffleMessage")
     )
     content_engine <- attr(html_res, "engine") %||% "html"
-    # Chrome writes its scratch folders in TMPDIR and leaves them, so it runs
-    # with a TMPDIR of its own that goes when it is done.
-    printed <- tryCatch(
-      sframe_with_chrome_tmp(pagedown::chrome_print(input = html_tmp, output = dest)),
-      error = function(e) {
-        rlang::abort(
-          paste0("PDF printing failed: ", conditionMessage(e),
-                 ". pagedown::chrome_print() needs a local Chrome or Chromium; use format = 'html' if none is available."),
-          class = "sframe_error"
-        )
-      }
-    )
-    # The results record the HTML render wrote goes beside the PDF, and the
-    # manifest records the PDF as generated.
+    converter <- if (browser_docx) "surveyframe-docx" else "pagedown"
+    if (browser_docx) {
+      dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
+      sframe_html_to_docx(readLines(html_tmp, warn = FALSE, encoding = "UTF-8"), dest,
+                          title = report_title)
+    } else {
+      # Chrome writes its scratch folders in TMPDIR and leaves them, so it runs
+      # with a TMPDIR of its own that goes when it is done.
+      printed <- tryCatch(
+        sframe_with_chrome_tmp(pagedown::chrome_print(input = html_tmp, output = dest)),
+        error = function(e) {
+          rlang::abort(
+            paste0("PDF printing failed: ", conditionMessage(e),
+                   ". pagedown::chrome_print() needs a local Chrome or Chromium; use format = 'html' if none is available."),
+            class = "sframe_error"
+          )
+        }
+      )
+    }
+    # The results record the HTML render wrote goes beside the PDF or Word
+    # file, and the manifest records that file as generated.
     record_paths <- sframe_record_paths(dest)
     file.copy(sframe_record_paths(html_tmp)$results, record_paths$results, overwrite = TRUE)
     sframe_write_manifest(dest, instrument, data, record_paths$results, extra = style_obj,
-                          rendering = list(engine = content_engine, converter = "pagedown"))
+                          rendering = list(engine = content_engine, converter = converter))
     attr(dest, "engine") <- content_engine
-    attr(dest, "converter") <- "pagedown"
+    attr(dest, "converter") <- converter
     rlang::inform(
       paste0("Report rendered with the ",
              if (identical(content_engine, "quarto")) "Quarto" else "built-in HTML",
-             " engine and printed to PDF with pagedown:\n",
+             if (browser_docx) " engine and written to Word by surveyframe:\n"
+             else " engine and printed to PDF with pagedown:\n",
              sframe_show_path(dest)),
       class = "sframe_report_engine"
     )
@@ -1133,7 +1152,7 @@ sframe_builtin_banner <- function(plan = FALSE, reason = NULL) {
   # full document that works from there.
   if (sframe_in_webr()) {
     what <- if (isTRUE(plan)) "the plain version of the plan" else "the short results page"
-    full <- if (isTRUE(plan)) "the PDF and Word versions" else "the full formatted report"
+    full <- if (isTRUE(plan)) "the formatted PDF and Word versions" else "the full formatted report"
     return(paste0("<div class=\"sf-banner\" role=\"note\">This is ", what,
                   " surveyframe writes in the browser, where Quarto cannot run. For ", full,
                   ", render the reproducible source in RStudio or Positron.</div>"))

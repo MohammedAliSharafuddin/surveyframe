@@ -37,12 +37,15 @@ in a column named by its ID, so a shared name would overwrite data
 \item Items with missing labels
 \item Items referencing a missing \code{choice_set} in the instrument
 \item A scale listing an item it cannot score: a text, long-text, date,
-multiple-choice, ranking, matrix or comparison item. A scale scores
-\code{likert}, \code{single_choice}, \code{numeric}, \code{slider} and \code{rating} items.
+multiple-choice, ranking or comparison item, or a matrix item by its own
+ID. A scale scores \code{likert}, \code{single_choice}, \code{numeric}, \code{slider} and
+\code{rating} items, and a matrix item through its rows, listed by the
+columns \verb{<matrix id>__<row>} that hold their answers.
 \item Items referencing a missing \code{scale_id} in the instrument
 \item Items marked \code{reverse = TRUE} without a \code{scale_id}
 \item Choice sets referenced by items but not present in the instrument
-\item Scale \code{items} vectors containing IDs not present in the instrument
+\item Scale \code{items} vectors containing IDs not present in the instrument, or
+a matrix row column for a row the matrix does not have
 \item Scale scoring parameters: repeated items, a \code{min_valid} outside 1 to the
 number of items, and weights that are not positive finite numbers
 \item Reverse coding declared for an item outside the scale that declares it

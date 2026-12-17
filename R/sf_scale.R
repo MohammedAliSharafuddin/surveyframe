@@ -1,28 +1,83 @@
 # sf_scale.R
 
 # The item types a scale can score: each answers with 1 number in 1 column.
-# Text, dates, multiple choices, rankings, matrices and comparisons do not,
-# and score_scales() read them as missing, so a scale of them scored nothing.
+# Text, dates, multiple choices, rankings and comparisons do not, and
+# score_scales() read them as missing, so a scale of them scored nothing. A
+# matrix answers with 1 number per row, so a scale lists its rows (see
+# sframe_scale_entry_item()), never the matrix itself.
 sframe_scale_item_types <- c("likert", "single_choice", "numeric", "slider", "rating")
+
+# The row columns of a matrix item, <matrix id>__<row>, as the collectors
+# write them and read_responses() reads them.
+sframe_matrix_row_columns <- function(item) {
+  if (!identical(as.character(item$type %||% "")[1], "matrix")) return(character(0))
+  rows <- as.character(unlist(item$matrix_items %||% character(0)))
+  if (!length(rows)) return(character(0))
+  paste0(as.character(item$id %||% "")[1], "__", rows)
+}
+
+# The item a scale entry names: the item with that id, or the matrix whose
+# row column it is. Each matrix row answers with 1 number on the matrix's
+# choice set, in a column of its own, so a scale scores it as it scores a
+# likert item. NULL when the entry names neither. `items` is a list of items,
+# or an instrument.
+sframe_scale_entry_item <- function(items, id) {
+  if (inherits(items, "sframe")) items <- items$items
+  id <- as.character(id)[1]
+  for (i in items %||% list()) if (identical(as.character(i$id %||% "")[1], id)) return(i)
+  for (i in items %||% list()) if (id %in% sframe_matrix_row_columns(i)) return(i)
+  NULL
+}
+
+# What a scale can list, in item order: the id of every item it can score,
+# and in place of a matrix, the column of each of its rows. SurveyStudio
+# offers these when a scale is built.
+sframe_scale_entry_ids <- function(items) {
+  if (inherits(items, "sframe")) items <- items$items
+  out <- lapply(items %||% list(), function(i) {
+    type <- as.character(i$type %||% "")[1]
+    if (identical(type, "matrix")) sframe_matrix_row_columns(i)
+    else if (type %in% sframe_scale_item_types) as.character(i$id)[1]
+    else character(0)
+  })
+  as.character(unlist(out, use.names = FALSE))
+}
+
+# Whether `scale` lists `item`, by its id or, for a matrix, by any of its rows.
+sframe_scale_lists_item <- function(scale, item) {
+  members <- as.character(unlist(scale$items %||% character(0)))
+  any(c(as.character(item$id %||% "")[1], sframe_matrix_row_columns(item)) %in% members)
+}
 
 # The scale items an instrument lists whose type a scale cannot score, as
 # messages that name the scale, the item and its type. Shared by
-# sframe_instrument() and validate_sframe() (V-01).
+# sframe_instrument() and validate_sframe() (V-01). A matrix row column is
+# an entry a scale can score, and the bare matrix id is refused with its rows
+# named.
 sframe_scale_item_type_problems <- function(scales, items) {
   types <- stats::setNames(
     vapply(items, function(i) as.character(i$type %||% "")[1], character(1)),
     vapply(items, function(i) as.character(i$id %||% "")[1], character(1)))
+  kinds <- paste(sframe_scale_item_types[-length(sframe_scale_item_types)], collapse = ", ")
   out <- character(0)
   for (scale in scales) {
     ids <- as.character(unlist(scale$items %||% character(0)))
     bad <- ids[ids %in% names(types) & !types[ids] %in% sframe_scale_item_types]
     for (b in bad) {
+      if (identical(types[[b]], "matrix")) {
+        rows <- sframe_matrix_row_columns(sframe_scale_entry_item(items, b))
+        out <- c(out, paste0(
+          "Scale '", scale$id, "' lists item '", b, "', a matrix item, ",
+          "which has 1 number per row and no single number to score. List the ",
+          "rows the scale scores in place of '", b, "'",
+          if (length(rows)) paste0(": ", paste0("'", rows, "'", collapse = ", ")), "."))
+        next
+      }
       out <- c(out, paste0(
         "Scale '", scale$id, "' lists item '", b, "', a ", types[[b]],
-        " item, which has no number to score. A scale scores ",
-        paste(sframe_scale_item_types[-length(sframe_scale_item_types)], collapse = ", "),
+        " item, which has no number to score. A scale scores ", kinds,
         " and ", sframe_scale_item_types[length(sframe_scale_item_types)],
-        " items. Remove '", b, "' from the scale."))
+        " items and the rows of a matrix item. Remove '", b, "' from the scale."))
     }
   }
   out
@@ -49,6 +104,13 @@ sframe_scale_item_type_problems <- function(scales, items) {
 #'   has no number to score, and [sframe_instrument()] and [validate_sframe()]
 #'   refuse a scale that lists one, naming it. A scale sees only ids, so the
 #'   check runs where the items and the scale meet.
+#'
+#'   A matrix item answers with 1 number per row, each in its own column
+#'   named `<matrix id>__<row>`, as the collectors write it. A scale lists
+#'   the rows it scores by those column names, such as
+#'   `"session__Lectures"`, and reverses a row through `reverse_items` on the
+#'   matrix's choice set. The matrix's own ID has no single number to score
+#'   and is refused, with its rows named.
 #'
 #'   A code declared in a scale's choices is scored as a value. Leave
 #'   non-substantive answers out of the scale's choices, or treat them as

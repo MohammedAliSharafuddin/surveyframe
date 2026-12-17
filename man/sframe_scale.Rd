@@ -32,6 +32,13 @@ has no number to score, and \code{\link[=sframe_instrument]{sframe_instrument()}
 refuse a scale that lists one, naming it. A scale sees only ids, so the
 check runs where the items and the scale meet.
 
+A matrix item answers with 1 number per row, each in its own column
+named \verb{<matrix id>__<row>}, as the collectors write it. A scale lists
+the rows it scores by those column names, such as
+\code{"session__Lectures"}, and reverses a row through \code{reverse_items} on the
+matrix's choice set. The matrix's own ID has no single number to score
+and is refused, with its rows named.
+
 A code declared in a scale's choices is scored as a value. Leave
 non-substantive answers out of the scale's choices, or treat them as
 missing before scoring. See \code{\link[=score_scales]{score_scales()}} for the labels the Check

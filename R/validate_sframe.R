@@ -372,12 +372,15 @@ sframe_validation_checks <- c(
 #' - Items with missing labels
 #' - Items referencing a missing `choice_set` in the instrument
 #' - A scale listing an item it cannot score: a text, long-text, date,
-#'   multiple-choice, ranking, matrix or comparison item. A scale scores
-#'   `likert`, `single_choice`, `numeric`, `slider` and `rating` items.
+#'   multiple-choice, ranking or comparison item, or a matrix item by its own
+#'   ID. A scale scores `likert`, `single_choice`, `numeric`, `slider` and
+#'   `rating` items, and a matrix item through its rows, listed by the
+#'   columns `<matrix id>__<row>` that hold their answers.
 #' - Items referencing a missing `scale_id` in the instrument
 #' - Items marked `reverse = TRUE` without a `scale_id`
 #' - Choice sets referenced by items but not present in the instrument
-#' - Scale `items` vectors containing IDs not present in the instrument
+#' - Scale `items` vectors containing IDs not present in the instrument, or
+#'   a matrix row column for a row the matrix does not have
 #' - Scale scoring parameters: repeated items, a `min_valid` outside 1 to the
 #'   number of items, and weights that are not positive finite numbers
 #' - Reverse coding declared for an item outside the scale that declares it
@@ -703,9 +706,11 @@ validate_sframe <- function(instrument, strict = TRUE) {
     }
   }
 
-  # Scale item membership
+  # Scale item membership. A scale lists an item by its id, or a matrix by
+  # the columns of its rows (<matrix id>__<row>).
+  matrix_rows <- unlist(lapply(instrument$items, sframe_matrix_row_columns), use.names = FALSE)
   for (scale in instrument$scales) {
-    missing_items <- setdiff(scale$items, item_ids)
+    missing_items <- setdiff(scale$items, c(item_ids, matrix_rows))
     if (length(missing_items) > 0) {
       add("scale_membership",
         paste0("Scale '", scale$id, "' references unknown ", sframe_plural(length(missing_items), "item"), ": ",
@@ -745,7 +750,7 @@ validate_sframe <- function(instrument, strict = TRUE) {
   for (item in instrument$items) {
     if (is.null(item$scale_id) || isTRUE(item$reverse)) next
     owner <- Filter(function(s) identical(s$id, item$scale_id), instrument$scales)
-    if (length(owner) == 1 && !item$id %in% owner[[1]]$items) {
+    if (length(owner) == 1 && !sframe_scale_lists_item(owner[[1]], item)) {
       log$notes <- c(log$notes, paste0(
         "Item '", item$id, "' names scale '", item$scale_id, "' as its scale_id, ",
         "but the scale does not list it, so the scale does not score it. Add '",
@@ -760,7 +765,7 @@ validate_sframe <- function(instrument, strict = TRUE) {
   noted_sets <- character(0)
   for (scale in instrument$scales) {
     for (item in instrument$items) {
-      if (!item$id %in% scale$items) next
+      if (!sframe_scale_lists_item(scale, item)) next
       cs <- sframe_item_choice_set(instrument, item)
       if (is.null(cs) || cs$id %in% noted_sets) next
       declared <- suppressWarnings(as.numeric(as.character(cs$values)))
@@ -940,6 +945,26 @@ validate_sframe <- function(instrument, strict = TRUE) {
           paste(missing_refs, collapse = ", ")
         )
       )
+    }
+    # A data quality question's straight-lining scope and screening answers
+    # name a check and the questionnaire's own questions and codes.
+    if (identical(block_method[1], "quality") && is.list(block$options)) {
+      scope <- block$options[["straightline_scope"]]
+      if (!is.null(scope) && !(length(unlist(scope)) == 1 &&
+                               as.character(unlist(scope)) %in% sframe_straightline_scopes)) {
+        add("analysis_plan_blocks", paste0(
+          "Analysis plan '", block_id, "''s options$straightline_scope is ",
+          paste(format(unlist(scope)), collapse = ", "),
+          ". Use \"scale\", \"survey\" or \"both\"."))
+      }
+      for (p in sframe_exclude_answers_problems(block$options[["exclude_answers"]], instrument)) {
+        add("analysis_plan_variables", paste0(
+          "Analysis plan '", block_id, "''s options$exclude_answers: ", p))
+      }
+      for (p in sframe_exclude_respondents_problems(block$options[["exclude_respondents"]])) {
+        add("analysis_plan_blocks", paste0(
+          "Analysis plan '", block_id, "''s options$exclude_respondents: ", p))
+      }
     }
     # Decision-family scale compatibility, checked at design time rather than
     # left to the runner. The 2 comparison scales are not interchangeable:

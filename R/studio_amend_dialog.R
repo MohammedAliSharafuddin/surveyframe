@@ -55,6 +55,22 @@ sframe_studio_amend_summary <- function(preview) {
   lines
 }
 
+# What removing a response, or putting it back, does, for the dialog's note.
+# The plan records it on its data quality question, which the dialog's own
+# summary would list as a changed research question.
+sframe_studio_removal_summary <- function(id, restore = FALSE) {
+  c(if (restore) {
+      paste0("Respondent ", id, " comes back into every analysis: Quality, Reliability, ",
+             "Analyse and Report.")
+    } else {
+      paste0("Respondent ", id, " is left out of every analysis: Quality, Reliability, ",
+             "Analyse and Report.")
+    },
+    "The response file is not changed.",
+    paste0("Recording this adds an entry to the amendment log that names the respondent and ",
+           "the reason, and sets the new version."))
+}
+
 # A long text field that takes the shared format toolbar and citation
 # picker in Studio: its textarea carries data-cite, the field's name.
 sframe_studio_cite_field <- function(tag, label) {
@@ -63,7 +79,9 @@ sframe_studio_cite_field <- function(tag, label) {
 
 # The dialog itself. `defaults` may hold reason_code, reason_text and
 # deviation_report, which a start fills in (Drop from scale fills the reason
-# from sframe_item_flags()).
+# from sframe_item_flags()), summary, lines that replace the summary of what
+# the change touches, and must_name, a text the reason has to keep (Remove a
+# response names the respondent).
 sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(),
                                       allow_new = FALSE) {
   code <- defaults$reason_code %||% "instrument_revision"
@@ -82,9 +100,10 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
     size = "l",
     easyClose = FALSE,
     shiny::tags$p(class = "hint", start_label),
-    shiny::tags$div(class = if (isTRUE(preview$changed)) "plan-msg" else "plan-msg neutral",
+    shiny::tags$div(class = if (isTRUE(preview$changed) && is.null(defaults$summary)) "plan-msg"
+                            else "plan-msg neutral",
                     id = ns("summary"),
-                    lapply(sframe_studio_amend_summary(preview), shiny::tags$div)),
+                    lapply(defaults$summary %||% sframe_studio_amend_summary(preview), shiny::tags$div)),
     shiny::selectInput(ns("reason_code"), "Why was this change made?", choices = sframe_studio_reason_choices,
                        selected = code),
     shiny::textAreaInput(ns("reason_text"), "What changed and why", rows = 2,
@@ -124,7 +143,8 @@ sframe_studio_amend_server <- function(id) {
                      defaults = list(), allow_new = FALSE) {
       preview <- sframe_amendment_preview(before, after)
       pending <<- list(before = before, after = after, preview = preview,
-                       on_apply = on_apply, on_cancel = on_cancel)
+                       on_apply = on_apply, on_cancel = on_cancel,
+                       must_name = defaults$must_name, prefill = defaults$reason_text)
       shiny::showModal(sframe_studio_amend_modal(session$ns, preview, start_label,
                                                  defaults, allow_new))
     }
@@ -154,6 +174,18 @@ sframe_studio_amend_server <- function(id) {
       p <- pending
       if (is.null(p)) return()
       version <- trimws(input$version %||% "")
+      if (!is.null(p$must_name) &&
+          !grepl(p$must_name, input$reason_text %||% "", fixed = TRUE)) {
+        shiny::showNotification(paste0("Not recorded: the reason has to name ", p$must_name, "."),
+                                type = "error", duration = 10)
+        return()
+      }
+      if (!is.null(p$must_name) &&
+          identical(trimws(input$reason_text %||% ""), trimws(p$prefill %||% ""))) {
+        shiny::showNotification("Not recorded: say why, after the words filled in.",
+                                type = "error", duration = 10)
+        return()
+      }
       amended <- tryCatch(suppressMessages(amend_sframe(
         p$before, p$after,
         reason_code = input$reason_code,

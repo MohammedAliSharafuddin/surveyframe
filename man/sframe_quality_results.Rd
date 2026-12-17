@@ -16,7 +16,10 @@ sframe_quality_results(
   missing_threshold = 0.2,
   speed_ratio = NULL,
   duplicate_window = 60,
-  exclude = NULL
+  exclude = NULL,
+  straightline_scope = "scale",
+  exclude_answers = NULL,
+  exclude_respondents = NULL
 )
 }
 \arguments{
@@ -82,6 +85,29 @@ is \code{"exclude"}, whatever this says. A duplicate excludes the later
 copy and keeps the first. The excluded rows are in \verb{$exclusions}, and
 \code{\link[=run_analysis_plan]{run_analysis_plan()}} leaves them out of every research question but
 the quality check when the plan's quality question sets this.}
+
+\item{straightline_scope}{Where straight-lining is checked: \code{"scale"}, the
+default, checks each scale and each grid on its own. \code{"survey"} checks
+every rating answer together, the rating questions, the rows of each
+grid and the items of each scale, so a respondent is flagged only for
+the same answer to every rating question in the survey. \code{"both"} runs
+the 2 checks. The whole-survey check follows \code{straightline_min_items} as
+a scale does. In an analysis plan, set it on the quality check's
+research question as \code{options = list(straightline_scope = "survey")}.}
+
+\item{exclude_answers}{A named list or NULL. Answers that exclude a
+respondent whatever else they answer, such as a screening question: each
+name is a question's id and each value the codes that exclude, as in
+\code{list(student = "no")}. A respondent who gave any of them is excluded.
+In an analysis plan, set it on the quality check's research question as
+\code{options = list(exclude_answers = list(student = "no"))}.}
+
+\item{exclude_respondents}{Character or NULL. Respondent ids whose
+responses were removed from the analysis, matched against the
+\code{respondent_id} column. Each is excluded whatever they answered. The
+response data are not changed. In an analysis plan this is the quality
+check's \code{options = list(exclude_respondents = "DEMO-051")}, which
+SurveyStudio's Remove a response sets and records as an amendment.}
 }
 \value{
 An object of class \code{sframe_quality_report}, a named list with
@@ -93,6 +119,10 @@ does not accept, as \code{\link[=sframe_response_problems]{sframe_response_probl
 \code{nonsubstantive} (each scale choice labelled as a non-substantive answer,
 such as "Don't know", with whether \code{\link[=score_scales]{score_scales()}} scores its code; see
 that function's help for the labels),
+\code{screening} (1 entry per question named in \code{exclude_answers}, with the
+rows that gave an excluding answer),
+\code{removed} (the ids in \code{exclude_respondents}, the rows they match and
+the ids the data do not hold),
 \code{flags} (1 row per respondent and reason, with the
 respondent, the check, the reason and whether it excludes) and
 \code{exclusions} (the rows excluded, with their reasons). Use \code{print()} for

@@ -231,6 +231,26 @@ sframe_timing_report <- function(
 #'   copy and keeps the first. The excluded rows are in `$exclusions`, and
 #'   [run_analysis_plan()] leaves them out of every research question but
 #'   the quality check when the plan's quality question sets this.
+#' @param straightline_scope Where straight-lining is checked: `"scale"`, the
+#'   default, checks each scale and each grid on its own. `"survey"` checks
+#'   every rating answer together, the rating questions, the rows of each
+#'   grid and the items of each scale, so a respondent is flagged only for
+#'   the same answer to every rating question in the survey. `"both"` runs
+#'   the 2 checks. The whole-survey check follows `straightline_min_items` as
+#'   a scale does. In an analysis plan, set it on the quality check's
+#'   research question as `options = list(straightline_scope = "survey")`.
+#' @param exclude_answers A named list or NULL. Answers that exclude a
+#'   respondent whatever else they answer, such as a screening question: each
+#'   name is a question's id and each value the codes that exclude, as in
+#'   `list(student = "no")`. A respondent who gave any of them is excluded.
+#'   In an analysis plan, set it on the quality check's research question as
+#'   `options = list(exclude_answers = list(student = "no"))`.
+#' @param exclude_respondents Character or NULL. Respondent ids whose
+#'   responses were removed from the analysis, matched against the
+#'   `respondent_id` column. Each is excluded whatever they answered. The
+#'   response data are not changed. In an analysis plan this is the quality
+#'   check's `options = list(exclude_respondents = "DEMO-051")`, which
+#'   SurveyStudio's Remove a response sets and records as an amendment.
 #'
 #' @return An object of class `sframe_quality_report`, a named list with
 #'   elements: `summary`, `attention`, `timing`, `straightline`, `missing`,
@@ -241,6 +261,10 @@ sframe_timing_report <- function(
 #'   `nonsubstantive` (each scale choice labelled as a non-substantive answer,
 #'   such as "Don't know", with whether [score_scales()] scores its code; see
 #'   that function's help for the labels),
+#'   `screening` (1 entry per question named in `exclude_answers`, with the
+#'   rows that gave an excluding answer),
+#'   `removed` (the ids in `exclude_respondents`, the rows they match and
+#'   the ids the data do not hold),
 #'   `flags` (1 row per respondent and reason, with the
 #'   respondent, the check, the reason and whether it excludes) and
 #'   `exclusions` (the rows excluded, with their reasons). Use `print()` for
@@ -277,10 +301,27 @@ sframe_quality_results <- function(
     missing_threshold       = 0.2,
     speed_ratio             = NULL,
     duplicate_window        = 60,
-    exclude                 = NULL
+    exclude                 = NULL,
+    straightline_scope      = "scale",
+    exclude_answers         = NULL,
+    exclude_respondents     = NULL
 ) {
   sframe_check_instrument(instrument)
   stopifnot(is.data.frame(data))
+  straightline_scope <- as.character(unlist(straightline_scope %||% "scale"))
+  if (length(straightline_scope) != 1 || !straightline_scope %in% sframe_straightline_scopes) {
+    rlang::abort(paste0("`straightline_scope` takes \"scale\", \"survey\" or \"both\", not ",
+                        paste0("\"", straightline_scope, "\"", collapse = ", "), "."),
+                 class = "sframe_error")
+  }
+  screen_problems <- sframe_exclude_answers_problems(exclude_answers, instrument)
+  if (length(screen_problems)) {
+    rlang::abort(paste0("`exclude_answers`: ", screen_problems[1]), class = "sframe_error")
+  }
+  removed_problems <- sframe_exclude_respondents_problems(exclude_respondents)
+  if (length(removed_problems)) {
+    rlang::abort(paste0("`exclude_respondents`: ", removed_problems[1]), class = "sframe_error")
+  }
   exclude_kinds <- c("speed", "straightline", "missing", "duplicate", "range")
   exclude <- as.character(unlist(exclude %||% character(0)))
   bad <- setdiff(exclude, exclude_kinds)
@@ -417,13 +458,20 @@ sframe_quality_results <- function(
                   instrument$items)
   grid_scales <- lapply(grids, function(it) list(
     id = it$id, items = sframe_item_response_columns(instrument, it)))
-  if (straightline_scales && length(c(instrument$scales, grid_scales)) > 0) {
-    for (scale in c(instrument$scales, grid_scales)) {
+  # The whole survey is checked as 1 scale of every rating answer, under a
+  # name no scale id can take.
+  sl_units <- c(if (straightline_scope %in% c("scale", "both")) c(instrument$scales, grid_scales),
+                if (straightline_scope %in% c("survey", "both"))
+                  list(list(id = sframe_survey_straightline_id, scope = "survey",
+                            items = sframe_rating_columns(instrument))))
+  if (straightline_scales && length(sl_units) > 0) {
+    for (scale in sl_units) {
       scale_cols <- intersect(scale$items, colnames(data))
       if (length(scale_cols) < 2) next
       if (length(scale_cols) < straightline_min_items) {
         sl_results[[scale$id]] <- list(
           scale_id      = scale$id,
+          scope         = scale$scope %||% "scale",
           n_items       = length(scale_cols),
           checked       = FALSE,
           min_items     = as.integer(straightline_min_items),
@@ -447,6 +495,7 @@ sframe_quality_results <- function(
       flagged  <- which(eligible & row_vars == 0)
       sl_results[[scale$id]] <- list(
         scale_id      = scale$id,
+        scope         = scale$scope %||% "scale",
         n_items       = length(scale_cols),
         checked       = TRUE,
         n_eligible    = sum(eligible),
@@ -498,8 +547,26 @@ sframe_quality_results <- function(
   # collected elsewhere or edited later can still hold one, so it is flagged.
   range_result <- sframe_range_check(data, instrument)
 
+  # --- Screening answers ---
+  # An answer the plan names as excluding, such as "no" to "Are you a
+  # student?", excludes whatever else the respondent answered.
+  screening <- sframe_screening_check(data, instrument, exclude_answers)
+
+  # --- Removed responses ---
+  # A response removed by an amendment is excluded whatever it answered. It
+  # is matched by respondent id, and the data are not changed.
+  removed_ids <- unique(as.character(unlist(exclude_respondents, use.names = FALSE)))
+  removed <- list(ids = removed_ids, rows = integer(0), not_found = removed_ids,
+                  checked = !is.null(ids))
+  if (length(removed_ids) && !is.null(ids)) {
+    removed$rows <- which(as.character(ids) %in% removed_ids)
+    removed$not_found <- setdiff(removed_ids, as.character(ids))
+  }
+
   # --- Summary ---
   total_flags <- length(unique(c(
+    removed$rows,
+    unlist(lapply(screening, function(x) x$flagged_rows)),
     range_result$flagged_rows,
     unlist(lapply(attn_results, function(x) x$failed_rows)),
     timing_result$flagged_rows,
@@ -511,7 +578,7 @@ sframe_quality_results <- function(
   flags <- sframe_quality_flag_table(
     n = n, ids = ids, attention = attn_results, timing = timing_result,
     straightline = sl_results, missing = missing_result, duplicates = dup_result,
-    range = range_result,
+    range = range_result, screening = screening, removed = removed$rows,
     scale_labels = c(
       vapply(instrument$scales, function(sc)
         as.character(sc$label %||% sc$id)[1], character(1)) |>
@@ -552,6 +619,8 @@ sframe_quality_results <- function(
       range        = range_result,
       problems     = problems,
       nonsubstantive = sframe_scale_nonsubstantive_choices(instrument),
+      screening    = screening,
+      removed      = removed,
       flags        = flags,
       exclude      = exclude,
       exclusions   = exclusions
@@ -572,7 +641,8 @@ sframe_quality_results <- function(
 # cut-offs or exclusions.
 sframe_plan_declares_quality <- function(instrument) {
   keys <- c("time_min", "missing_threshold", "straightline_min_items",
-            "speed_ratio", "duplicate_window", "exclude")
+            "speed_ratio", "duplicate_window", "exclude", "straightline_scope",
+            "exclude_answers", "exclude_respondents")
   any(vapply(instrument$analysis_plan %||% list(), function(b) {
     identical(tryCatch(sframe_analysis_method(b), error = function(e) ""), "quality") &&
       any(keys %in% names(b$options %||% list()))
@@ -643,6 +713,16 @@ print.sframe_quality_report <- function(x, ...) {
     n_ans <- length(dup$answer_rows %||% integer(0))
     cat(sprintf("  %d submission%s with the same answers as an earlier one, within %s minutes\n",
                 n_ans, if (n_ans == 1L) "" else "s", format(dup$window_minutes)))
+  }
+  if (length(x$screening %||% list()) > 0) {
+    cat("\nScreening answers:\n")
+    for (sc in x$screening) {
+      if (isFALSE(sc$checked)) {
+        cat(sprintf("  %-20s not checked, no such column in the data\n", sc$item_id))
+      } else {
+        cat(sprintf("  %-20s excluded %d\n", sc$item_id, length(sc$flagged_rows)))
+      }
+    }
   }
   rg <- x$range %||% list()
   if (isTRUE(rg$checked)) {
@@ -767,7 +847,8 @@ sframe_range_check <- function(data, instrument) {
 # fail_action). The respondent is named by id where there is one.
 sframe_quality_flag_table <- function(n, ids, attention, timing, straightline,
                                       missing, duplicates, scale_labels,
-                                      exclude, range = NULL) {
+                                      exclude, range = NULL, screening = list(),
+                                      removed = integer(0)) {
   who <- if (!is.null(ids)) as.character(ids) else paste0("Row ", seq_len(n))
   out <- list()
   add <- function(rows, check, reason, excluded) {
@@ -777,6 +858,7 @@ sframe_quality_flag_table <- function(n, ids, attention, timing, straightline,
       reason = reason, excluded = rep(excluded, length.out = length(rows)),
       stringsAsFactors = FALSE)
   }
+  add(removed, "Removed response", "Response removed from the analysis by an amendment", TRUE)
   for (a in attention) {
     # "Failed the attention check (instructed answer: Agree)", or "Failed the
     # instructional attention check" where the label already names one.
@@ -793,8 +875,20 @@ sframe_quality_flag_table <- function(n, ids, attention, timing, straightline,
                 format(round(timing$threshold_seconds), trim = TRUE)),
         "speed" %in% exclude)
   }
+  for (sc in screening) {
+    add(sc$flagged_rows, "Screening answer",
+        sprintf("Answered %s to \u201c%s\u201d, an answer the plan excludes",
+                sc$answer_words[sc$flagged_rows], sc$label),
+        TRUE)
+  }
   for (sl in straightline) {
     if (!length(sl$flagged_rows)) next
+    if (identical(sl$scope, "survey")) {
+      add(sl$flagged_rows, "Straight-lining",
+          "Gave the same answer to every rating question in the survey",
+          "straightline" %in% exclude)
+      next
+    }
     lab <- unname(scale_labels[sl$scale_id])
     if (length(lab) != 1 || is.na(lab)) lab <- sl$scale_id
     add(sl$flagged_rows, "Straight-lining",
@@ -922,4 +1016,173 @@ sframe_quality_exclusion_table <- function(qr, on = sframe_exclusions_on()) {
                               "remaining %s."),
                        sframe_count_noun(nrow(ex), "respondent"),
                        sframe_count_noun(n_used, "respondent")))
+}
+
+# Where straight-lining is checked: each scale and grid, the whole survey, or
+# both. The whole survey is reported under a name no scale id can take (an id
+# has no space).
+sframe_straightline_scopes <- c("scale", "survey", "both")
+sframe_survey_straightline_id <- "Whole survey"
+
+# Every rating answer in the questionnaire, in its order: the rating
+# questions, the rows of each grid and the items of each scale.
+sframe_rating_columns <- function(instrument) {
+  cols <- unlist(lapply(instrument$items %||% list(), function(it) {
+    if (as.character(it$type %||% "")[1] %in% c("likert", "matrix")) {
+      sframe_item_response_columns(instrument, it)
+    }
+  }), use.names = FALSE)
+  unique(c(cols, unlist(lapply(instrument$scales %||% list(), function(s) s$items),
+                        use.names = FALSE)))
+}
+
+# What is wrong with an exclude_answers setting, as sentences, or none. It
+# names questions by id, each with the codes that exclude.
+sframe_exclude_answers_problems <- function(x, instrument) {
+  if (is.null(x) || length(x) == 0) return(character(0))
+  if (!is.list(x) && !is.character(x)) {
+    return("it must be a named list: each name a question's id, each value the codes that exclude.")
+  }
+  nm <- names(x)
+  if (is.null(nm) || any(is.na(nm) | !nzchar(nm))) {
+    return("it must be a named list: each name a question's id, each value the codes that exclude.")
+  }
+  out <- character(0)
+  items <- instrument$items %||% list()
+  ids <- vapply(items, function(it) as.character(it$id %||% "")[1], character(1))
+  for (id in nm) {
+    vals <- as.character(unlist(x[[id]], use.names = FALSE))
+    k <- match(id, ids)
+    if (is.na(k)) {
+      out <- c(out, paste0("it names the question '", id, "', which the questionnaire does not have."))
+      next
+    }
+    it <- items[[k]]
+    if (!identical(sframe_item_response_columns(instrument, it), id)) {
+      out <- c(out, paste0("the question '", id, "' posts more than 1 column, so 1 answer to it ",
+                           "cannot be named. Name a single choice, rating or number question."))
+      next
+    }
+    if (!length(vals) || any(is.na(vals) | !nzchar(trimws(vals)))) {
+      out <- c(out, paste0("the question '", id, "' names no answer that excludes."))
+      next
+    }
+    cs <- sframe_item_choice_set(instrument, it)
+    if (!is.null(cs)) {
+      stray <- setdiff(vals, as.character(unlist(cs$values)))
+      if (length(stray)) {
+        out <- c(out, paste0("the question '", id, "' has no answer coded ",
+                             paste(stray, collapse = ", "), ". Its codes are ",
+                             paste(as.character(unlist(cs$values)), collapse = ", "), "."))
+      }
+    }
+  }
+  out
+}
+
+# What is wrong with an exclude_respondents setting, as sentences, or none.
+# It lists respondent ids, each a non-empty text.
+sframe_exclude_respondents_problems <- function(x) {
+  if (is.null(x) || length(x) == 0) return(character(0))
+  ok <- (is.character(x) || is.list(x)) &&
+    all(vapply(as.list(x), function(v) is.atomic(v) && length(v) == 1 && !is.na(v) &&
+                 nzchar(trimws(as.character(v))), logical(1)))
+  if (!ok) return("it must list respondent ids, each a non-empty text such as \"DEMO-051\".")
+  character(0)
+}
+
+# Respondents removed from the analysis by an amendment. A removal is held on
+# the plan's data quality question, the first, which sframe_plan_quality()
+# reads, as options$exclude_respondents. A plan with no such question gets
+# one that carries the removal and nothing else, and loses it when the last
+# respondent is put back, so putting everyone back leaves the plan as it was.
+sframe_removed_respondents <- function(instrument) {
+  k <- sframe_quality_block_index(instrument)
+  if (is.na(k)) return(character(0))
+  as.character(unlist(instrument$analysis_plan[[k]]$options$exclude_respondents %||% character(0),
+                      use.names = FALSE))
+}
+
+sframe_quality_block_index <- function(instrument) {
+  is_q <- vapply(instrument$analysis_plan %||% list(), function(b)
+    identical(tryCatch(sframe_analysis_method(b), error = function(e) ""), "quality"), logical(1))
+  if (any(is_q)) which(is_q)[1] else NA_integer_
+}
+
+# The respondent id column the plan's quality screen reads: the one its data
+# quality question names, else respondent_id. NULL when the data lack it.
+sframe_plan_respondent_column <- function(data, instrument) {
+  k <- sframe_quality_block_index(instrument)
+  b <- if (is.na(k)) list() else instrument$analysis_plan[[k]]
+  opts <- if (is.list(b$options)) b$options else list()
+  given <- as.character(unlist(opts$respondent_id %||%
+                                 sframe_role_values(b$roles %||% list(), "respondent_id")))
+  col <- if (length(given) && !is.na(given[1]) && nzchar(given[1])) given[1] else "respondent_id"
+  if (col %in% names(data)) col else NULL
+}
+
+# A data quality question that only carries removed responses: no roles and
+# no option but exclude_respondents. Removing a response adds one to a plan
+# that has none, so it is no change to the plan's analyses.
+sframe_removal_carrier <- function(block) {
+  if (!is.list(block) ||
+      !identical(tryCatch(sframe_analysis_method(block), error = function(e) ""), "quality")) {
+    return(FALSE)
+  }
+  opts <- if (is.list(block$options)) block$options else list()
+  length(unlist(block$roles %||% list())) == 0 && length(opts) > 0 &&
+    identical(names(opts), "exclude_respondents")
+}
+
+sframe_set_removed_respondents <- function(instrument, ids) {
+  ids <- unique(as.character(unlist(ids, use.names = FALSE)))
+  ids <- ids[!is.na(ids) & nzchar(ids)]
+  plan <- instrument$analysis_plan %||% list()
+  k <- sframe_quality_block_index(instrument)
+  if (is.na(k)) {
+    if (!length(ids)) return(instrument)
+    taken <- vapply(plan, function(b) as.character(b$id %||% "")[1], character(1))
+    n <- length(plan) + 1L
+    while (paste0("RQ", n) %in% taken) n <- n + 1L
+    plan[[length(plan) + 1L]] <- list(
+      id = paste0("RQ", n),
+      research_question = "Which responses were removed from the analysis, and why?",
+      family = "data_quality", method = "quality", roles = list(),
+      options = list(exclude_respondents = as.list(ids)))
+  } else if (!length(ids) && sframe_removal_carrier(plan[[k]])) {
+    plan[[k]] <- NULL
+  } else {
+    opts <- if (is.list(plan[[k]]$options)) plan[[k]]$options else list()
+    opts$exclude_respondents <- if (length(ids)) as.list(ids) else NULL
+    plan[[k]]$options <- opts
+  }
+  instrument$analysis_plan <- plan
+  instrument
+}
+
+# The answers that exclude, 1 entry per question named: its label, the rows
+# that gave an excluding answer, and each row's answer in words.
+sframe_screening_check <- function(data, instrument, exclude_answers) {
+  if (is.null(exclude_answers) || length(exclude_answers) == 0) return(list())
+  out <- list()
+  items <- instrument$items %||% list()
+  for (id in names(exclude_answers)) {
+    it <- Filter(function(x) identical(x$id, id), items)[[1]]
+    vals <- as.character(unlist(exclude_answers[[id]], use.names = FALSE))
+    given <- if (id %in% names(data)) trimws(as.character(data[[id]])) else rep(NA_character_, nrow(data))
+    rows <- which(!is.na(given) & given %in% vals)
+    cs <- sframe_item_choice_set(instrument, it)
+    labs <- if (!is.null(cs)) stats::setNames(as.character(unlist(cs$labels)),
+                                             as.character(unlist(cs$values))) else character(0)
+    words <- ifelse(given %in% names(labs), unname(labs[given]), given)
+    out[[id]] <- list(
+      item_id = id,
+      label = as.character(it$label %||% id)[1],
+      values = vals,
+      value_words = ifelse(vals %in% names(labs), unname(labs[vals]), vals),
+      checked = id %in% names(data),
+      flagged_rows = rows,
+      answer_words = paste0("\u201c", words, "\u201d"))
+  }
+  out
 }

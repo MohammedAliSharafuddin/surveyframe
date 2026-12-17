@@ -15,9 +15,10 @@ A character vector, empty when there is nothing to note.
 \description{
 The notes \code{\link[=validate_sframe]{validate_sframe()}} makes without failing the instrument: an
 objective no research question serves, a research question that names no
-objective, a problem statement over 150 words and exclusion rules written
+objective, a problem statement over 150 words, exclusion rules written
 in the preregistration with no data quality question in the plan to apply
-them.
+them and a missing data answer in the preregistration that states a
+different number of answered items from a scale's own rule.
 }
 \examples{
 sframe_notes(validate_sframe(sframe_demo("likert_scale")$instrument, strict = FALSE))

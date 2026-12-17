@@ -269,14 +269,16 @@ remove_component <- function(components, id) {
 }
 
 drop_item_from_builder <- function(builder, item_id) {
+  # A scale lists a matrix by the columns of its rows, so those go too.
+  gone <- c(item_id, sframe_matrix_row_columns(sframe_scale_entry_item(builder$items, item_id)))
   builder$items <- remove_component(builder$items, item_id)
 
   if (length(builder$scales) > 0) {
-    builder$scales <- Filter(function(scale) {
-      scale$items <- setdiff(scale$items %||% character(0), item_id)
+    builder$scales <- Filter(function(scale) length(scale$items) > 0, lapply(builder$scales, function(scale) {
+      scale$items <- setdiff(scale$items %||% character(0), gone)
       scale$reverse_items <- intersect(scale$reverse_items %||% character(0), scale$items)
-      length(scale$items) > 0
-    }, builder$scales)
+      scale
+    }))
   }
 
   if (length(builder$branching) > 0) {
@@ -363,6 +365,45 @@ studio_exclusion_card <- function(qr, instrument, apply) {
       "The plan excludes no one, so Analyse and Report use every respondent. To exclude flagged respondents, choose which flags exclude on the plan's data quality question, on the Plan screen."
       else "The plan has no data quality question, so Analyse and Report use every respondent. Add a Quality report research question on the Plan screen to set the cut-offs and which flags exclude.")
   )
+}
+
+# Explore's progress against the plan: the `n` responses received so far
+# against the study's planned sample size, with a bar, and the stopping rule
+# the preregistration declares. It reads study$sampling$planned_n and
+# study$preregistration$stopping_rule, and says where to set either when
+# it is missing. The count is every response, before exclusions and filters.
+studio_stopping_card <- function(n, instrument) {
+  study <- instrument$study %||% list()
+  planned <- suppressWarnings(as.numeric(study$sampling$planned_n %||% NA_real_))[1]
+  if (length(planned) == 0 || !is.finite(planned) || planned < 1) planned <- NA_real_
+  rule <- trimws(paste(as.character(study$preregistration$stopping_rule %||% ""), collapse = " "))
+  where <- "on the Design screen, in Survey settings under Study."
+
+  progress <- if (is.na(planned)) {
+    tagList(
+      tags$p(class = "dash-progress-count", sprintf("%s so far.", sframe_count_noun(n, "response"))),
+      tags$p(class = "hint", paste("No planned sample size is set. Set it", where)))
+  } else {
+    planned <- as.integer(round(planned))
+    pct <- round(100 * n / planned)
+    tagList(
+      tags$p(class = "dash-progress-count",
+        sprintf("%d of %d planned responses (%d%%)", n, planned, pct)),
+      tags$div(class = "dash-progress", role = "progressbar",
+        `aria-label` = "Responses against the planned sample size",
+        `aria-valuemin` = "0", `aria-valuemax` = planned, `aria-valuenow` = min(n, planned),
+        `aria-valuetext` = sprintf("%d of %d planned responses", n, planned),
+        tags$div(class = "dash-progress-fill", style = sprintf("width: %d%%", min(pct, 100L)))),
+      tags$p(class = "hint", paste0(
+        if (n >= planned) "The planned sample size is reached. " else "",
+        "The count holds every response received, before the plan's exclusions and the filters.")))
+  }
+
+  tags$div(class = "card", id = "dash_stopping",
+    tags$div(class = "card-title", "Sample size and stopping rule"),
+    progress,
+    if (nzchar(rule)) tags$p(class = "dash-stopping-rule", paste0("Stopping rule: ", rule))
+    else tags$p(class = "hint", paste("No stopping rule is declared. Declare it", where)))
 }
 
 analysis_role <- function(id, label, min = 1, max = 1, levels = "any") {
@@ -1415,6 +1456,32 @@ studio_copy_button <- function(label, input = NULL, href = NULL) {
               title = label, `aria-label` = label, "Copy")
 }
 
+# A table whose cells print as they are, under the headings given, as the
+# report prints the codebook. A column of numbers sits to the right. It is
+# no result table, so on a phone one of 5 columns or fewer reads as cards
+# and a wider one scrolls sideways.
+studio_plain_table <- function(df, headings, label) {
+  if (!is.data.frame(df) || nrow(df) == 0) return(NULL)
+  num <- vapply(df, is.numeric, logical(1))
+  cell <- function(x) if (is.na(x)) "" else as.character(x)
+  studio_scroll(tags$table(class = "sf-table sf-table-wide",
+    tags$thead(tags$tr(lapply(seq_along(df), function(j)
+      tags$th(class = if (num[j]) "num", headings[j])))),
+    tags$tbody(lapply(seq_len(nrow(df)), function(r) tags$tr(lapply(seq_along(df), function(j)
+      tags$td(class = if (num[j]) "num", cell(df[[j]][r]))))))), label)
+}
+
+# Little's MCAR test as a sentence, from sframe_mcar_test(): the statistic
+# and its reading, or why it was not run.
+studio_mcar_sentence <- function(mcar) {
+  if (!isTRUE(mcar$available)) {
+    return(mcar$warning %||% "Little's MCAR test was not run.")
+  }
+  sprintf("Little's MCAR test gave \u03c7\u00b2(%s) = %.2f, p %s. %s",
+          format(round(as.numeric(mcar$df))), as.numeric(mcar$statistic),
+          sframe_p_string(as.numeric(mcar$p_value)), mcar$interpretation %||% "")
+}
+
 studio_table_block <- function(table, caption = NULL, note = NULL) {
   has <- function(x) length(x) && !is.na(x[1]) && nzchar(x[1])
   tags$div(class = "sf-table-block",
@@ -1572,7 +1639,9 @@ STUDIO_ICON_PATHS <- c(
   host = "M4 4h16v16H4zM4 9h16M4 14h16M10 9v11",
   collect = "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5",
   responses = "M3 5h18v14H3zM3 10h18M9 5v14",
+  codebook = "M5 4h14v16H5zM9 4v16M12 9h4M12 13h4",
   quality = "M12 3l8 3v6c0 5-4 8-8 9c-4-1-8-4-8-9V6zM8 12l3 3l5-6",
+  missing = "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM14 14l5 5M19 14l-5 5",
   dashboard = "M5 20V11M12 20V4M19 20v-7",
   reliability = "M12 3a9 9 0 1 0 0.01 0zM12 8a4 4 0 1 0 0.01 0z",
   analysis = "M3 20h18M4 16l5-5l4 3l6-8",
@@ -2013,6 +2082,19 @@ ui <- fluidPage(
         .studio-main table.sf-stack td { border: 0; padding: 4px 0; text-align: left; }
         .studio-main table.sf-stack td[data-label]:not([data-label=''])::before {
           content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--sf-text-2); }
+        /* A result table breaks only between words, so its first column
+           never reads 1 or 2 letters to a line. The table scrolls sideways
+           in its own box. */
+        .studio-main table.sf-result-table th, .studio-main table.sf-result-table td { word-break: normal; overflow-wrap: normal; }
+        /* The Declared plan table keeps its columns and scrolls sideways in
+           its card, with room for a long list of variables. */
+        .studio-main #declared_plan_card .sf-scroll { overflow-x: auto; }
+        .studio-main #declared_plan_card table { width: auto; max-width: none; }
+        .studio-main #declared_plan_card th { white-space: nowrap; }
+        .studio-main #declared_plan_card td { min-width: 8em; }
+        .studio-main #declared_plan_card td:nth-child(3) { min-width: 14em; }
+        /* Browse CSV file on Responses stays on 1 line. */
+        .studio-main #screen-responses .btn-file { white-space: nowrap; }
         /* Tiles of figures sit 2 to a row. The base rules for the tiles
            come later in this sheet, so these name .studio-main to outweigh
            them. */
@@ -2029,6 +2111,12 @@ ui <- fluidPage(
           position: fixed; left: 12px; right: 12px; width: calc(100% - 24px) !important; max-width: none; z-index: 40;
           bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 48px;
           display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--sf-shadow-1); }
+        /* A greyed button in the bottom bar stays greyed and opaque, so the
+           page never shows through it. */
+        .studio-main .screen.active .sf-dock.disabled, .studio-main .screen.active .sf-dock[disabled], .studio-main .screen.active .sf-dock:disabled {
+          opacity: 1; background: var(--sf-text-3); border-color: var(--sf-text-3);
+          background: color-mix(in srgb, var(--sf-text-3) 65%, var(--sf-surface));
+          border-color: color-mix(in srgb, var(--sf-text-3) 65%, var(--sf-surface)); }
         /* A notification also clears the docked action, so a press on it never lands on a notice. */
         #shiny-notification-panel { bottom: calc(132px + env(safe-area-inset-bottom)) !important; }
         .modal-dialog { margin: 0; max-height: 100dvh; height: 100dvh; }
@@ -2089,6 +2177,13 @@ ui <- fluidPage(
          takes a smaller size, so it stays inside its tile. */
       .stat-box .stat-val.stat-val-long { font-size: 17px; line-height: 1.3; padding-top: 6px; overflow-wrap: anywhere; }
       .stat-box .stat-lbl { font-size: 12px; color: var(--sf-text-3); margin-top: 4px; }
+      /* Explore's progress against the planned sample size: the count, a
+         bar that fills to the planned size, and the stopping rule. */
+      .dash-progress-count { font-size: 16px; font-weight: 600; color: var(--sf-ink); margin: 0 0 8px; }
+      .dash-progress { height: 10px; background: var(--sf-surface-2); border: 1px solid var(--sf-border);
+        border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+      .dash-progress-fill { height: 100%; background: var(--sf-primary); }
+      .dash-stopping-rule { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
       table.sf-table { width: auto; max-width: 100%; border-collapse: collapse; font-size: 14px;
         display: block; overflow-x: auto; max-width: 100%; }
       /* The scroll region round a table: it scrolls, so the
@@ -2268,8 +2363,10 @@ ui <- fluidPage(
         studio_nav_entry("host", "Host"),
         studio_nav_entry("collect", "Collect"),
         studio_nav_entry("responses", "Responses"),
+        studio_nav_entry("codebook", "Codebook"),
         studio_nav_heading("Analyse"),
         studio_nav_entry("quality", "Quality"),
+        studio_nav_entry("missing", "Missing data"),
         studio_nav_entry("dashboard", "Explore"),
         studio_nav_entry("reliability", "Reliability and validity"),
         studio_nav_entry("analysis", "Analyse"),
@@ -2400,7 +2497,7 @@ ui <- fluidPage(
         // sub-tabs under the head row and the stage name in the head row.
         var studioStages = {
           design: ['open', 'design'], plan: ['plan'], host: ['host'], collect: ['collect'],
-          responses: ['responses', 'quality', 'dashboard', 'reliability', 'analysis'],
+          responses: ['responses', 'codebook', 'quality', 'missing', 'dashboard', 'reliability', 'analysis'],
           export: ['export', 'references', 'amendments']
         };
         function studioStageOf(key) {
@@ -2618,6 +2715,19 @@ ui <- fluidPage(
           var tabs = $('.report-tab'), k = tabs.index(this) + (e.key === 'ArrowRight' ? 1 : -1);
           var next = tabs.eq((k + tabs.length) % tabs.length);
           studioReportTab(next.data('rtab')); next.focus(); e.preventDefault();
+        });
+        // A PDF in the browser build: the server sends the report as a print
+        // view, kept here as a page of its own, and the Open print view link
+        // in the dialog opens it in a new tab, where it calls the browser's
+        // print dialog. The link is pressed by the person, so no pop-up
+        // blocker stops the tab.
+        Shiny.addCustomMessageHandler('sf-print-view', function(m) {
+          if (window.sfPrintUrl) URL.revokeObjectURL(window.sfPrintUrl);
+          window.sfPrintUrl = URL.createObjectURL(new Blob([m.html], {type: 'text/html'}));
+        });
+        $(document).on('click', 'a.sf-print-open', function(e) {
+          if (!window.sfPrintUrl) { e.preventDefault(); return; }
+          this.href = window.sfPrintUrl;
         });
 
         // A gate that names the next stage replaces the screen's body, so no
@@ -2939,6 +3049,12 @@ ui <- fluidPage(
           } else if (!m.from_builder && studioDesignText) {
             studioDesignPost({type: 'sframe', text: studioDesignText});
           }
+        });
+        // Studio dropped the open questionnaire, so the builder starts blank.
+        Shiny.addCustomMessageHandler('surveyframe-design-blank', function(m) {
+          studioDesignText = null;
+          studioDesignProblem = null;
+          studioDesignPost({type: 'blank'});
         });
         Shiny.addCustomMessageHandler('surveyframe-sample-size', function(m) {
           m.type = 'sample-size-result'; studioDesignPost(m);
@@ -3415,18 +3531,27 @@ ui <- fluidPage(
         tags$div(class = "card",
           tags$div(class = "card-title", "Loading responses collected elsewhere"),
           tags$p(class = "hint",
-            "Responses can come from the exported surveyframe survey or from another tool (Microsoft Forms, Qualtrics, Google Forms, and similar). Export them to CSV, then:"),
+            "Responses can come from the exported surveyframe survey or from another tool (Microsoft Forms, Qualtrics, Google Forms and similar). Export them to CSV, then:"),
           tags$ol(class = "hint", style = "margin: 0 0 12px; padding-left: 18px; line-height: 1.7",
-            tags$li("Open the matching questionnaire on the Open Questionnaire screen. Its file carries the analysis plan, so it is still required."),
+            tags$li("Open the matching questionnaire with Open Questionnaire in the \u22ef More actions menu. Its file carries the analysis plan, so it is still required."),
             tags$li("Make sure the CSV column names match the question IDs in that questionnaire. The blank CSV below has a header row with every column it expects."),
             tags$li("Browse the CSV above, set the respondent ID and time columns if present, then click Load responses.")
           ),
           downloadButton("download_sample_csv", "Download a blank CSV for this questionnaire", class = "btn-outline sf-secondary"),
-          actionButton("load_sample_btn", "Or load the bundled demo", class = "btn-outline sf-secondary")
+          actionButton("load_sample_btn", "Or load the bundled demo", class = "btn-outline sf-secondary"),
+          tags$p(class = "hint",
+            "This opens the Visitor experience survey demo with its responses, in place of the open questionnaire.")
         ),
         uiOutput("responses_error"),
         uiOutput("responses_summary_card"),
         uiOutput("responses_amend_card")
+      ),
+
+      # The codebook the report prints: the items, the scales and the plan.
+      tags$div(id = "screen-codebook", class = screen_class("codebook"),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Codebook")),
+        uiOutput("codebook_gate"),
+        uiOutput("codebook_output")
       ),
 
       tags$div(id = "screen-quality", class = screen_class("quality"),
@@ -3439,7 +3564,18 @@ ui <- fluidPage(
         uiOutput("studio_quality_chart_box"),
         uiOutput("quality_output"),
         uiOutput("studio_missing_chart_box"),
+        uiOutput("remove_response_card"),
         uiOutput("quality_amend_card")
+      ),
+
+      # The report's Missing Data section on a screen of its own: each item's
+      # missingness, the respondents by how many items they left, the
+      # patterns, the listwise n and Little's MCAR test.
+      tags$div(id = "screen-missing", class = screen_class("missing"),
+        tags$div(class = "screen-head", tags$h2(class = "screen-title", "Missing data"),
+          studio_next_primary("reliability", "Check reliability")),
+        uiOutput("missing_gate"),
+        uiOutput("missing_output")
       ),
 
       tags$div(id = "screen-reliability", class = screen_class("reliability"),
@@ -3585,8 +3721,7 @@ ui <- fluidPage(
               choices = sframe_studio_report_formats(sframe_studio_quarto_note()$ok),
               # Word where Quarto can write it, since most readers edit it.
               selected = if (sframe_studio_quarto_note()$ok) "docx" else "html"),
-            # In the browser a PDF choice says why there is none, with the
-            # HTML report a click away.
+            # In the browser a PDF choice says how the browser saves it.
             uiOutput("rpt_pdf_note"),
             tags$p(class = "hint",
               "The Google Sheets collector is on the Host stage and the survey file on the Collect screen.")
@@ -3879,13 +4014,16 @@ server <- function(input, output, session) {
   observe({
     item_ids <- vapply(rv$builder$items, function(item) item$id, character(1))
     updateSelectInput(session, "remove_item_id", choices = optional_choices(item_ids, "(Select one)"))
+    # A scale scores items answered with 1 number, and a matrix through its
+    # rows, so a matrix is offered as the columns of its rows.
+    scale_ids <- sframe_scale_entry_ids(rv$builder$items)
     updateCheckboxGroupInput(
       session,
       "scale_items",
-      choices = stats::setNames(item_ids, item_ids),
-      selected = intersect(input$scale_items %||% character(0), item_ids)
+      choices = stats::setNames(scale_ids, scale_ids),
+      selected = intersect(input$scale_items %||% character(0), scale_ids)
     )
-    current_scale_items <- intersect(input$scale_items %||% character(0), item_ids)
+    current_scale_items <- intersect(input$scale_items %||% character(0), scale_ids)
     updateCheckboxGroupInput(
       session,
       "scale_reverse_items",
@@ -3936,16 +4074,23 @@ server <- function(input, output, session) {
     rv$demo <- NULL
     rv$open_verification <- NULL
     sync_builder_inputs(rv$builder)
+    # The builder keeps its own copy and its autosave, so it is told to
+    # start blank. Design then shows no questions from the dropped one.
+    session$sendCustomMessage("surveyframe-design-blank", list())
   }
   observeEvent(input$new_survey_btn, {
-    studio_clear_open()
-    showNotification("Cleared the loaded questionnaire.", type = "message")
-    switch_tab("open")
+    studio_ask_before_new(function() {
+      studio_clear_open()
+      showNotification("Cleared the loaded questionnaire.", type = "message")
+      switch_tab("open")
+    })
   })
   # The first screen's 3 choices, and More actions' New questionnaire.
   observeEvent(input$start_new_btn, {
-    studio_clear_open()
-    switch_tab("design")
+    studio_ask_before_new(function() {
+      studio_clear_open()
+      switch_tab("design")
+    })
   })
   observeEvent(input$leave_demo_menu, {
     studio_clear_open()
@@ -3988,6 +4133,39 @@ server <- function(input, output, session) {
     session$sendCustomMessage("studio-loaded", list())
     invisible()
   }
+  # A new questionnaire drops the open one, so Studio asks first on the
+  # same terms as Open the demo (finding 79).
+  studio_pending_new <- reactiveVal(NULL)
+  studio_ask_before_new <- function(start) {
+    edits <- studio_demo_has_edits()
+    if (!edits && (is.null(rv$instrument) || !is.null(rv$demo))) {
+      start()
+      return(invisible())
+    }
+    studio_pending_new(start)
+    showModal(modalDialog(
+      title = "Start a new questionnaire?",
+      tags$p(if (edits) {
+        paste("A new questionnaire takes the place of the open one, and some",
+              "changes are in no file yet. Save to Studio or download the",
+              ".sframe first to keep them.")
+      } else {
+        paste("A new questionnaire takes the place of the open one. Its saved",
+              "copy stays as it is, and Open Questionnaire opens it again.")
+      }),
+      footer = tagList(
+        modalButton("Keep working"),
+        actionButton("new_questionnaire_confirm",
+                     if (edits) "Start new and lose the changes" else "Start new",
+                     class = if (edits) "btn-danger" else "btn-primary sf-primary"))))
+    invisible()
+  }
+  observeEvent(input$new_questionnaire_confirm, {
+    removeModal()
+    start <- studio_pending_new()
+    studio_pending_new(NULL)
+    if (is.function(start)) start()
+  })
   observeEvent(input$open_demo_confirm, {
     removeModal()
     open <- studio_pending_demo()
@@ -4768,7 +4946,7 @@ server <- function(input, output, session) {
       actionButton(button, "Record as amendment", class = "btn-outline sf-secondary"))
   }
   output$quality_amend_card <- renderUI(studio_data_amend_card("quality_amend_btn",
-    "Removed bot or fraudulent responses after this check? Record what was removed and why, so the report discloses it."))
+    "Removed bot or fraudulent responses from the response file outside Studio? Record what was removed and why, so the report discloses it. To leave a response out of the analysis here, use Remove a response."))
   output$responses_amend_card <- renderUI(studio_data_amend_card("responses_amend_btn",
     "Corrected or removed responses before loading them? Record what changed and why, so the report discloses it."))
   studio_open_data_amend <- function(code, label) {
@@ -4777,6 +4955,62 @@ server <- function(input, output, session) {
       defaults = list(reason_code = code),
       on_apply = function(new, how) studio_apply_amended(new, how))
   }
+  # Remove a response: the respondent is left out of every analysis through
+  # the plan's data quality question, recorded as a correction that names
+  # the respondent, and Put back undoes it the same way. The responses
+  # themselves, and the file they came from, are never changed.
+  output$remove_response_card <- renderUI({
+    if (is.null(rv$instrument) || is.null(rv$responses)) return(NULL)
+    col <- sframe_plan_respondent_column(rv$responses, rv$instrument)
+    removed <- sframe_removed_respondents(rv$instrument)
+    ids <- if (!is.null(col)) unique(as.character(rv$responses[[col]])) else character(0)
+    ids <- setdiff(ids[!is.na(ids) & nzchar(ids)], removed)
+    tags$div(class = "card", id = "remove-response-card",
+      tags$div(class = "card-title", "Remove a response"),
+      tags$p(class = "hint",
+        "Leaves 1 response out of every analysis: Quality, Reliability, Analyse and Report. The response file is not changed. The removal is recorded as an amendment that names the respondent and the reason, and Put back undoes it the same way."),
+      if (is.null(col)) {
+        tags$p(class = "hint",
+          "These responses have no respondent ID column that the plan reads, so a single response cannot be named. Load responses with a respondent_id column.")
+      } else tagList(
+        selectInput("remove_response_id", "Response to remove", choices = ids),
+        actionButton("remove_response_btn", "Remove from analysis", class = "btn-outline sf-secondary")),
+      if (length(removed)) tagList(
+        selectInput("restore_response_id", "Removed responses", choices = removed),
+        actionButton("restore_response_btn", "Put back", class = "btn-outline sf-secondary")))
+  })
+  studio_open_removal <- function(id, restore) {
+    removed <- sframe_removed_respondents(rv$instrument)
+    after <- sframe_set_removed_respondents(rv$instrument,
+      if (restore) setdiff(removed, id) else c(removed, id))
+    prefill <- if (restore) paste0("Respondent ", id, " put back into every analysis because ")
+               else paste0("Respondent ", id, " removed from every analysis because ")
+    amend_dlg$open(rv$instrument, after,
+      start_label = if (restore) paste0("Put the response of respondent ", id, " back into the analysis.")
+                    else paste0("Remove the response of respondent ", id, " from the analysis."),
+      defaults = list(reason_code = if (restore) "data_correction" else "bot_removal",
+                      reason_text = prefill, must_name = id,
+                      summary = sframe_studio_removal_summary(id, restore = restore)),
+      on_apply = function(new, how) studio_apply_amended(new, how))
+  }
+  observeEvent(input$remove_response_btn, {
+    req(rv$instrument, rv$responses)
+    id <- input$remove_response_id %||% ""
+    if (!nzchar(id)) {
+      showNotification("Choose the response to remove first.", type = "warning")
+      return()
+    }
+    studio_open_removal(id, restore = FALSE)
+  })
+  observeEvent(input$restore_response_btn, {
+    req(rv$instrument)
+    id <- input$restore_response_id %||% ""
+    if (!nzchar(id) || !id %in% sframe_removed_respondents(rv$instrument)) {
+      showNotification("Choose the removed response to put back first.", type = "warning")
+      return()
+    }
+    studio_open_removal(id, restore = TRUE)
+  })
   observeEvent(input$quality_amend_btn, studio_open_data_amend("bot_removal",
     "The responses change and the questionnaire does not. Say which responses were removed and why."))
   observeEvent(input$responses_amend_btn, studio_open_data_amend("data_correction",
@@ -5389,6 +5623,94 @@ server <- function(input, output, session) {
                          error = function(e) rv$responses))
   })
 
+  # Missing data: the report's Missing Data section, on the respondents
+  # Analyse and Report use.
+  output$missing_gate <- renderUI({
+    if (is.null(rv$instrument)) {
+      no_instrument_next("see the missing data")
+    } else if (is.null(rv$responses)) {
+      no_responses_next("see the missing data")
+    }
+  })
+
+  output$missing_output <- renderUI({
+    req(rv$instrument, rv$responses)
+    data <- screened_responses()
+    mr <- tryCatch(sframe_missing_data_results(data, rv$instrument), error = function(e) e)
+    if (inherits(mr, "error")) {
+      return(tags$div(class = "card", tags$div(class = "card-title", "Missing data"),
+        tags$p(paste("Missing-data diagnostics could not be computed:", conditionMessage(mr)))))
+    }
+    rs <- sframe_respondent_missing_summary(mr)
+    patterns <- mr$patterns[, intersect(c("description", "n", "percent"), names(mr$patterns)),
+                            drop = FALSE]
+    n_all <- nrow(rv$responses)
+    n_used <- nrow(data)
+    rules <- mr$scale_missing_rules
+    tagList(
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Missing data"),
+        if (n_used < n_all) tags$p(class = "hint", sprintf(
+          "Uses the %s the plan keeps, as Analyse and Report do. The plan excludes %s.",
+          sframe_count_noun(n_used, "respondent"), sframe_count_noun(n_all - n_used, "respondent"))),
+        tags$p(rs$sentence),
+        tags$p(id = "missing-mcar", HTML(sframe_apa_html(studio_mcar_sentence(mr$mcar)))),
+        tags$p(class = "hint",
+          "In R, sframe_missing_data_results() gives the numbers on this screen.")),
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Item-wise missingness"),
+        studio_result_table_tag(sframe_report_labels(mr$item_missing, rv$instrument),
+                                "Item-wise missingness")),
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Respondents by the number of items they left unanswered"),
+        studio_result_table_tag(rs$table,
+                                "Respondents by the number of items they left unanswered")),
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Missing-data patterns"),
+        studio_result_table_tag(patterns, "Missing-data patterns")),
+      if (is.data.frame(rules) && nrow(rules) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Scale missing rules"),
+        studio_result_table_tag(sframe_report_labels(rules, rv$instrument), "Scale missing rules"))
+    )
+  })
+
+  # Codebook: the tables the report's Codebook section prints. It needs the
+  # questionnaire alone.
+  output$codebook_gate <- renderUI({
+    if (is.null(rv$instrument)) no_instrument_next("see its codebook")
+  })
+
+  output$codebook_output <- renderUI({
+    req(rv$instrument)
+    cb <- tryCatch(sframe_codebook(rv$instrument), error = function(e) e)
+    if (inherits(cb, "error")) {
+      return(tags$div(class = "card", tags$div(class = "card-title", "Codebook"),
+        tags$p(paste("The codebook could not be built:", conditionMessage(cb)))))
+    }
+    plan <- cb$plan_table
+    models <- cb$models_table
+    tagList(
+      tags$div(class = "card",
+        tags$div(class = "card-title", "Survey items"),
+        studio_plain_table(sframe_codebook_items_display(cb),
+          c("ID", "Label", "Type", "Response options", "Scale", "Reverse", "Required", "Help text"),
+          "Survey items"),
+        tags$p(class = "hint", "In R, sframe_codebook() gives the tables on this screen.")),
+      if (nrow(cb$scales_table) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Scale definitions"),
+        studio_plain_table(cb$scales_table, c("ID", "Label", "Method", "Items (n)", "Item IDs"),
+                           "Scale definitions")),
+      if (is.data.frame(plan) && nrow(plan) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Pre-declared analysis plan"),
+        studio_plain_table(plan, c("ID", "Research question", "Method", "Variables", "Decision rule"),
+                           "Pre-declared analysis plan")),
+      if (is.data.frame(models) && nrow(models) > 0) tags$div(class = "card",
+        tags$div(class = "card-title", "Measurement and structural models"),
+        studio_plain_table(models, c("ID", "Label", "Type", "Engine", "Constructs", "Paths"),
+                           "Measurement and structural models"))
+    )
+  })
+
   reliability_result <- reactive({
     req(rv$instrument, rv$responses)
     tryCatch(
@@ -5710,6 +6032,7 @@ server <- function(input, output, session) {
     tags$div(class = "flag-list", `data-block` = block,
       if (nrow(flags)) tagList(
         tags$div(class = "flag-head", "Items past the usual cut-offs"),
+        tags$p(class = "hint", sframe_studio_drop_note),
         lapply(seq_len(nrow(flags)), function(k) tags$div(class = "flag-row",
           tags$span(sframe_studio_flag_reason(rv$instrument, flags[k, , drop = FALSE])),
           if (length(sframe_studio_drop_targets(rv$instrument, flags[k, ])))
@@ -5988,6 +6311,7 @@ server <- function(input, output, session) {
           kpi(length(instr$checks %||% list()), "Checks"),
           kpi(date_range, "Date range")
         ),
+        studio_stopping_card(nrow(rv$responses), instr),
         tags$div(class = "card",
           tags$div(class = "card-title", "Questionnaire summary"),
           # One fact to a line, so the summary needs no separators.
@@ -6272,15 +6596,26 @@ server <- function(input, output, session) {
   })
 
   output$export_report_ui <- renderUI({
+    # A PDF in the browser is printed by the browser from a print view, so
+    # there the buttons build that view and a dialog opens it.
+    print_view <- studio_print_view_on()
     if (!is.null(rv$instrument) && is.null(rv$responses)) {
       # With no responses, render_report() writes the pre-analysis plan, the
       # document a student submits to OSF, Zenodo or an ethics committee, so
       # the button says so.
       tagList(
-        studio_plan_export_button("download_report_btn", "plan_export_ask",
-                                  "Export pre-analysis plan", class = "btn-primary sf-primary"),
+        if (print_view)
+          studio_plan_print_button("Export pre-analysis plan", class = "btn-primary sf-primary")
+        else
+          studio_plan_export_button("download_report_btn", "plan_export_ask",
+                                    "Export pre-analysis plan", class = "btn-primary sf-primary"),
         tags$p(class = "hint",
           "No responses are loaded, so this writes your pre-analysis plan, ready to submit to OSF, Zenodo or an ethics committee."))
+    } else if (!is.null(rv$instrument) && print_view) {
+      tagList(
+        actionButton("rpt_print_report", "Export report", icon = shiny::icon("print"),
+                     class = "btn-primary sf-primary"),
+        studio_plan_print_button("Export pre-analysis plan", class = "btn-outline sf-secondary"))
     } else if (!is.null(rv$instrument)) {
       # The plan stays 1 click away once responses are loaded: a study that
       # has collected data may still need it, for a registration or an
@@ -6570,39 +6905,61 @@ server <- function(input, output, session) {
   }
 
   # The format the report is written in: a PDF choice writes HTML in the
-  # browser, where PDF cannot be made.
+  # browser, where PDF cannot be made, and the Export buttons build a print
+  # view the browser saves as PDF.
   studio_report_format <- function() sframe_studio_report_format(input$rpt_format)
+  studio_print_view_on <- function() sframe_in_webr() && identical(input$rpt_format, "pdf")
   output$rpt_pdf_note <- renderUI({
     note <- sframe_studio_pdf_note(input$rpt_format)
     if (is.null(note)) return(NULL)
-    if (is.null(rv$instrument)) return(tags$p(class = "plan-msg", note))
-    tags$div(class = "sf-pdf-note",
-      tags$p(class = "plan-msg", note),
-      if (is.null(rv$responses))
-        studio_plan_export_button("download_report_btn_html", "plan_export_ask_html",
-                                  "Export pre-analysis plan as HTML", class = "btn-primary sf-primary")
-      else
-        downloadButton("download_report_btn_html", "Export report as HTML",
-                       class = "btn-primary sf-primary"))
+    tags$div(class = "sf-pdf-note plan-msg",
+      tags$p(note[1]),
+      tags$ol(lapply(note[-1], tags$li)))
   })
-  # The same render as Export report, always as HTML, for the button under
-  # the browser's PDF note.
-  output$download_report_btn_html <- downloadHandler(
-    filename = function() {
-      paste0(gsub("[^a-zA-Z0-9]", "_", (rv$instrument$meta$title %||% "survey")),
-             if (is.null(rv$responses)) "_pre_analysis_plan.html" else "_report.html")
-    },
-    content = function(file) {
-      plan_only <- is.null(rv$responses)
-      tryCatch({
-        studio_excl(do.call(render_report, c(studio_report_args(), list(format = "html", output_file = file))))
-        if (plan_only) studio_lock_on_export()
-      }, error = function(e) {
-        showNotification(paste("Report error:", conditionMessage(e)), type = "error")
-      })
-    }
-  )
-  outputOptions(output, "download_report_btn_html", suspendWhenHidden = FALSE)
+  # A plan print view button. The first plan export fixes the questionnaire,
+  # so until then it asks first, as studio_plan_export_button() does.
+  studio_plan_print_button <- function(label, class) {
+    id <- if (isTRUE(studio_locked())) "rpt_print_plan" else "plan_print_ask"
+    actionButton(id, label, icon = shiny::icon("print"), class = class)
+  }
+  # Builds the report or the plan as a print view, sends it to the page and
+  # opens the dialog whose link opens it in a new tab. TRUE when it was sent.
+  studio_send_print_view <- function(plan_only) {
+    tmp <- tempfile(fileext = ".html")
+    on.exit(unlink(c(tmp, unlist(sframe_record_paths(tmp))), force = TRUE), add = TRUE)
+    args <- studio_report_args()
+    if (plan_only) args$data <- NULL
+    made <- tryCatch({
+      studio_excl(do.call(render_report, c(args, list(format = "html", output_file = tmp))))
+      TRUE
+    }, error = function(e) {
+      showNotification(paste(if (plan_only) "Plan error:" else "Report error:", conditionMessage(e)),
+                       type = "error")
+      FALSE
+    })
+    if (!isTRUE(made)) return(FALSE)
+    session$sendCustomMessage("sf-print-view", list(
+      html = sframe_report_print_view(readLines(tmp, warn = FALSE, encoding = "UTF-8"))))
+    showModal(modalDialog(
+      title = "The print view is ready",
+      tags$p(sframe_studio_print_ready()),
+      footer = tagList(
+        modalButton("Close"),
+        tags$a(class = "btn btn-primary sf-primary sf-print-open", href = "#", target = "_blank",
+               rel = "noopener", "Open print view"))))
+    TRUE
+  }
+  observeEvent(input$rpt_print_report, studio_send_print_view(is.null(rv$responses)))
+  observeEvent(input$rpt_print_plan, {
+    if (studio_send_print_view(TRUE)) studio_lock_on_export()
+  })
+  observeEvent(input$plan_print_ask, {
+    studio_plan_export_modal(actionButton("plan_print_confirm", "Export", class = "btn-primary sf-primary"))
+  })
+  observeEvent(input$plan_print_confirm, {
+    removeModal()
+    if (studio_send_print_view(TRUE)) studio_lock_on_export()
+  })
 
   # Which engine will write the report, and what the built-in one cannot do.
   output$export_engine_note <- renderUI({
@@ -6717,26 +7074,22 @@ server <- function(input, output, session) {
     figures = studio_report_figures() %||% getOption("surveyframe.figures")
   )
 
-  # The format the plan export in the dialog writes: the Configure choice,
-  # or HTML from the button under the browser's PDF note.
+  # The format the plan export in the dialog writes: the Configure choice.
   plan_export_format <- reactiveVal("html")
-  studio_plan_export_modal <- function() {
+  # The dialog before the first plan export. Its Export button is the
+  # download, or in the browser's print view the button that builds it.
+  studio_plan_export_modal <- function(confirm = downloadButton("plan_export_confirm", "Export",
+                                                                class = "btn-primary sf-primary")) {
     showModal(modalDialog(
       title = "Export the pre-analysis plan?",
       tags$p(paste(
         "Exporting the plan fixes this questionnaire. From then on, each change you save",
         "is recorded as an amendment, with what changed and why.")),
       tags$p("Until then the draft saves freely. Choose Not yet to keep editing."),
-      footer = tagList(
-        modalButton("Not yet"),
-        downloadButton("plan_export_confirm", "Export", class = "btn-primary sf-primary"))))
+      footer = tagList(modalButton("Not yet"), confirm)))
   }
   observeEvent(input$plan_export_ask, {
     plan_export_format(studio_report_format())
-    studio_plan_export_modal()
-  })
-  observeEvent(input$plan_export_ask_html, {
-    plan_export_format("html")
     studio_plan_export_modal()
   })
   output$plan_export_confirm <- downloadHandler(

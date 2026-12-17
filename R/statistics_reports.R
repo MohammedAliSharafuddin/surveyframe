@@ -135,7 +135,8 @@ sframe_run_quality <- function(data, instrument, roles, options) {
     started_at = pick("started_at", "started_at")
   )
   for (key in c("time_min", "missing_threshold", "straightline_min_items",
-                "speed_ratio", "duplicate_window", "exclude")) {
+                "speed_ratio", "duplicate_window", "exclude", "straightline_scope",
+                "exclude_answers", "exclude_respondents")) {
     if (!is.null(options[[key]])) args[[key]] <- options[[key]]
   }
   qr <- do.call(sframe_quality_results, args)
@@ -242,7 +243,8 @@ sframe_method_option_keys <- list(
   missing_data = character(0),
   quality = c("respondent_id", "submitted_at", "started_at", "time_min",
               "missing_threshold", "straightline_min_items", "speed_ratio",
-              "duplicate_window", "exclude"),
+              "duplicate_window", "exclude", "straightline_scope", "exclude_answers",
+              "exclude_respondents"),
   reliability_alpha = character(0), reliability_omega = character(0),
   item_diagnostics = character(0), efa_readiness = "nfactors",
   efa_solution = "nfactors", cfa_lavaan_syntax = "ordered",

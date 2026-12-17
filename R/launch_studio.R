@@ -4,8 +4,8 @@
 # inst/shiny/app.R. "preview" is no screen of its own. It is accepted and
 # opens Design in Try it.
 sframe_studio_screens <- function() {
-  c("open", "design", "host", "collect", "responses", "quality", "dashboard",
-    "reliability", "analysis", "export", "references", "amendments")
+  c("open", "design", "host", "collect", "responses", "codebook", "quality", "missing",
+    "dashboard", "reliability", "analysis", "export", "references", "amendments")
 }
 
 # Resolves the `screen` argument to a screen Studio has. "build" used to be
@@ -55,7 +55,8 @@ sframe_studio_screen <- function(screen) {
 #'   you supply, or a screen name, given here with its sidebar label:
 #'   `"open"` (Open Questionnaire), `"design"` (Design), `"preview"` (Design
 #'   with its canvas in Try it, the whole survey working),
-#'   `"host"` (Host), `"collect"` (Collect), `"responses"` (Responses), `"quality"` (Quality),
+#'   `"host"` (Host), `"collect"` (Collect), `"responses"` (Responses), `"codebook"`
+#'   (Codebook), `"quality"` (Quality), `"missing"` (Missing data),
 #'   `"dashboard"` (Explore), `"reliability"` (Reliability and validity), `"analysis"`
 #'   (Analyse), `"export"` (Report), `"references"` (References) or
 #'   `"amendments"` (Amendments). `"data"` is accepted for `"responses"`.

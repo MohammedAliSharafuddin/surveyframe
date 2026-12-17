@@ -63,14 +63,16 @@ is written as that file in that folder. Otherwise, if both are supplied,
 \code{"docx"} (Word), \code{"odt"} (OpenDocument) or \code{"qmd"} (the Quarto source). Word and OpenDocument go
 through Quarto, styled by bundled APA 7 reference documents (Times New
 Roman 12, double spacing, APA headings), and stop with a message when
-Quarto is not found. PDF goes through Quarto and LaTeX when a LaTeX
+Quarto is not found. In the browser build (webR), where Quarto cannot run,
+Word is written by surveyframe from the built-in HTML page. PDF goes through Quarto and LaTeX when a LaTeX
 engine is found (TinyTeX, or xelatex or lualatex on the PATH),
 through the Typst Quarto bundles otherwise, and without Quarto prints the
 built-in HTML page through \code{\link[pagedown:chrome_print]{pagedown::chrome_print()}}, which needs the
 pagedown package (in Suggests) and a local Chrome or Chromium. The
 returned path's \code{"converter"} attribute names the route:
 \code{"quarto-latex"}, \code{"quarto-typst"}, \code{"pagedown"} or \code{"quarto"} for
-Word and OpenDocument. Every route renders offline.
+Word and OpenDocument, and \code{"surveyframe-docx"} for Word in the browser.
+Every route renders offline.
 \code{"qmd"} writes the Quarto source of the report as a folder, named by
 \code{output_file} (a trailing \code{.qmd} is dropped), which must be new or empty:
 \code{report.qmd}, the \code{.sframe}, \code{responses.csv}, the bibliography and its

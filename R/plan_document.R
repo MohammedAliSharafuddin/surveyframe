@@ -102,6 +102,90 @@ sframe_block_fallback_words <- function(block) {
          if (nzchar(rule)) paste0(" A check fails when ", rule, "."))
 }
 
+# The rules a data quality question applies, 1 sentence each, saying which
+# exclude and which only flag: the speed cut-off, missing answers,
+# straight-lining within each scale or grid or across the whole survey,
+# duplicate submissions, answers outside the accepted range and the
+# screening answers. Empty for any other block. The attention checks are
+# stated with the checks.
+sframe_quality_rule_words <- function(block, instrument) {
+  if (!identical(tryCatch(sframe_analysis_method(block), error = function(e) ""), "quality")) {
+    return(character(0))
+  }
+  o <- if (is.list(block$options)) block$options else list()
+  num <- function(x, default = NULL) {
+    v <- suppressWarnings(as.numeric(unlist(x %||% default)))
+    if (length(v) == 1 && is.finite(v)) v else default
+  }
+  exclude <- as.character(unlist(o$exclude %||% character(0)))
+  fate <- function(kind) if (kind %in% exclude) "is excluded." else "is flagged, and kept."
+  out <- character(0)
+  time_min <- num(o$time_min)
+  ratio <- num(o$speed_ratio)
+  share <- function(r) {
+    named <- c("0.5" = "half", "0.25" = "a quarter", "0.2" = "a fifth")
+    if (abs(r - 1 / 3) < 1e-6) return("a third")
+    key <- format(r)
+    if (key %in% names(named)) named[[key]] else paste0(format(round(r * 100, 1)), "%")
+  }
+  if (!is.null(time_min) || !is.null(ratio)) {
+    cut <- c(if (!is.null(time_min)) paste(format(time_min), "seconds"),
+             if (!is.null(ratio)) paste(share(ratio), "of the median completion time"))
+    out <- c(out, paste0("A respondent who takes less than ", paste(cut, collapse = " or less than "),
+                         if (length(cut) == 2) ", whichever cut-off is larger," else "",
+                         " ", fate("speed")))
+  }
+  miss <- num(o$missing_threshold, 0.2)
+  out <- c(out, paste0("A respondent who leaves more than ", format(round(miss * 100, 1)),
+                       "% of the questions shown unanswered ", fate("missing")))
+  min_items <- num(o$straightline_min_items, 4)
+  scope <- as.character(unlist(o$straightline_scope %||% "scale"))[1]
+  if (scope %in% c("scale", "both")) {
+    out <- c(out, paste0("A respondent who gives the same answer to every item of a scale or grid of ",
+                         format(min_items), " or more items ", fate("straightline")))
+  }
+  if (scope %in% c("survey", "both")) {
+    out <- c(out, paste0("A respondent who gives the same answer to every rating question in the survey ",
+                         fate("straightline")))
+  }
+  window <- num(o$duplicate_window, 60)
+  out <- c(out, paste0("A repeated respondent id",
+                       if (window > 0) paste0(", or a submission with the same answers as an earlier one ",
+                                              "started within ", format(window), " minutes of it,") else "",
+                       " ", if ("duplicate" %in% exclude) "is excluded, keeping the first." else fate("duplicate")))
+  if ("range" %in% exclude) {
+    out <- c(out, "A respondent with an answer outside a question's accepted range is excluded.")
+  }
+  answers <- o$exclude_answers
+  if (is.list(answers) || is.character(answers)) {
+    for (id in names(answers)) {
+      it <- Filter(function(x) identical(x$id, id), instrument$items %||% list())
+      if (!length(it)) next
+      vals <- as.character(unlist(answers[[id]], use.names = FALSE))
+      cs <- sframe_item_choice_set(instrument, it[[1]])
+      labs <- if (!is.null(cs)) stats::setNames(as.character(unlist(cs$labels)),
+                                               as.character(unlist(cs$values))) else character(0)
+      words <- paste0("\u201c", ifelse(vals %in% names(labs), unname(labs[vals]), vals), "\u201d")
+      words <- if (length(words) > 1) {
+        paste(paste(words[-length(words)], collapse = ", "), "or", words[length(words)])
+      } else words
+      out <- c(out, paste0("A respondent who answers ", words, " to \u201c",
+                           as.character(it[[1]]$label %||% id)[1],
+                           "\u201d is excluded, whatever else they answer."))
+    }
+  }
+  removed <- as.character(unlist(o$exclude_respondents %||% character(0), use.names = FALSE))
+  if (length(removed)) {
+    out <- c(out, paste0(if (length(removed) == 1) "The response of respondent " else
+                           "The responses of respondents ",
+                         sframe_and_list(removed),
+                         if (length(removed) == 1) " was" else " were",
+                         " removed from the analysis by an amendment and ",
+                         if (length(removed) == 1) "is" else "are", " excluded."))
+  }
+  out
+}
+
 # A method's words inside a sentence: "the" in front, and a lower case first
 # letter, except for a name such as Pearson or a possessive such as Welch's.
 sframe_method_in_sentence <- function(words) {
@@ -321,6 +405,8 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     add("kv", label = "Method", text = sframe_block_method_words(b))
     fallback <- sframe_block_fallback_words(b)
     if (nzchar(fallback)) add("kv", label = "If assumptions fail", text = fallback)
+    screening <- sframe_quality_rule_words(b, instrument)
+    if (length(screening)) add("kv", label = "Screening rules", text = paste(screening, collapse = " "))
     vars <- sframe_analysis_vars(b)
     model_ids <- vapply(instrument$models %||% list(), function(md) md$id %||% "", character(1))
     for (v in intersect(vars, model_ids)) {
@@ -423,8 +509,9 @@ sframe_written_by <- function(authors, what, verb = "was") {
 
 # What a preregistration also asks for that the instrument does not yet
 # say: each empty preregistration field, the significance level when no
-# block sets one, the decision rule of a block with hypotheses and none, and
-# a data quality question when exclusion rules are written in words only.
+# block sets one, the decision rule of a block with hypotheses and none,
+# a data quality question when exclusion rules are written in words only and
+# a missing data answer that disagrees with a scale's own rule.
 # SurveyStudio lists them beside its plan buttons and render_report() names
 # them in a message, so the plan itself states only what was planned.
 sframe_plan_todo <- function(instrument) {
@@ -444,6 +531,9 @@ sframe_plan_todo <- function(instrument) {
   c(todo, if (length(no_rule)) paste0("Decision rule, RQ ", no_rule),
     if (sframe_exclusions_unplanned(instrument))
       "A data quality question for the exclusion rules, which are in words only, so the Quality screen excludes no one",
+    vapply(sframe_missing_rule_conflicts(instrument), function(cf) paste0(
+      "Missing data to match scale '", cf$scale, "': the preregistration says ", cf$text_rule,
+      ", and the scale needs ", cf$scale_rule), character(1)),
     if (length(over)) paste0("Criteria, RQ ", over, ": ", n_crit[over],
                              " is more than AHP's limit of ", sframe_comparison_max))
 }
