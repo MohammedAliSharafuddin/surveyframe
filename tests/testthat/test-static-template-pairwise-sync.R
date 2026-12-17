@@ -81,3 +81,18 @@ test_that("A sync with no controls on screen is harmless", {
   expect_no_error(ctx$eval("setPairwise('pw__cost__vs__speed', 1);"))
   expect_equal(ctx$get("String(responses['pw__cost__vs__speed'])"), "1")
 })
+
+test_that("the DEMATEL strip shows the study's own anchors from its choice set", {
+  skip_if_not_installed("V8")
+  cs <- sframe_choice_set("inf5", 0:4, c("None", "Slight", "Some", "Strong", "Decisive"))
+  inst <- sframe_instrument("Influence", components = list(cs,
+    sframe_item("pw", "Rate the influence", type = "pairwise_comparison",
+                comparison_items = c("cost", "speed"), comparison_scale = "influence",
+                choice_set = "inf5")))
+  html <- static_render_item(static_survey_context(inst), "pw")
+  expect_match(html, ">Decisive<", fixed = TRUE)
+  expect_false(grepl("Very high", html, fixed = TRUE))
+  # With no choice set the built-in anchors stay.
+  html <- static_render_item(static_survey_context(pairwise_instrument("influence")), "pw")
+  expect_match(html, "Very high", fixed = TRUE)
+})

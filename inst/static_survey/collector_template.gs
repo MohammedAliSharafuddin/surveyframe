@@ -4,7 +4,9 @@
 //
 // Setup:
 // 1. Open the target Google Sheet
-// 2. Go to Extensions > Apps Script
+// 2. Go to Extensions > Apps Script, so the script is bound to that Sheet.
+//    A script made anywhere else is standalone and has no Sheet of its own:
+//    it then writes to the Sheet in TARGET_SHEET_URL below, so fill it.
 // 3. Paste this entire file, replacing any existing code
 // These steps run in Google's Apps Script editor, so a computer is easiest.
 //
@@ -33,6 +35,19 @@ const ACTION_KEY = "__surveyframe_action";
 const TEST_SHEET_NAME = "Test";
 const MAX_COLUMNS = 5000;
 
+// The Sheet the responses go to: the Sheet the script is bound to, else the
+// one in TARGET_SHEET_URL. A standalone script has no active spreadsheet,
+// and writing to it lost every response while the page still thanked the
+// respondent, so with no URL either it stops here with a message.
+function targetSpreadsheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  const m = String(TARGET_SHEET_URL || "").match(/\/d\/([A-Za-z0-9_-]+)/);
+  if (m) return SpreadsheetApp.openById(m[1]);
+  throw new Error("This script is not bound to a Google Sheet and TARGET_SHEET_URL is empty. " +
+    "Make the script from the Sheet (Extensions > Apps Script) or fill TARGET_SHEET_URL.");
+}
+
 function doPost(e) {
   // Header work and the append run inside a script lock, so 2 submissions
   // cannot interleave while the header is created or extended.
@@ -45,7 +60,7 @@ function doPost(e) {
     if (e.postData.contents.length > MAX_BODY_CHARS) {
       throw new Error("POST body too large.");
     }
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = targetSpreadsheet_();
     let sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) {
       sheet = ss.insertSheet(SHEET_NAME);
@@ -257,7 +272,7 @@ function styleHeader_(sheet, startColumn, numColumns) {
 }
 
 function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = targetSpreadsheet_();
   const sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     return ContentService

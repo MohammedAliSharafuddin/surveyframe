@@ -12,11 +12,12 @@ export_google_sheet(instrument, sheet_url, output_dir)
 \item{sheet_url}{Character. The URL of an existing Google Sheet. The
 generated script records it as a comment and a constant, so the file
 identifies the sheet it was written for. The collector writes through
-the active spreadsheet it is bound to, so the sheet needs no change to
-its sharing settings.}
+the spreadsheet it is bound to, so the sheet needs no change to its
+sharing settings. A script made outside the sheet is standalone and
+writes to the sheet at this URL.}
 
-\item{output_dir}{Character. Directory to write the Apps Script file.
-Required: use \code{output_dir = "."} for the working directory or
+\item{output_dir}{Character. Directory to write the Apps Script file,
+created when it does not exist. Required: use \code{output_dir = "."} for the working directory or
 \code{output_dir = tempdir()} for a temporary folder.}
 }
 \value{
