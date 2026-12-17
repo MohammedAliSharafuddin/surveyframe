@@ -1996,7 +1996,7 @@ sframe_steps_appendix_html <- function(results, plan_labels) {
               htmltools_escape(s$title),
               .render_report_table(sframe_step_display(s$table), s$title, note = s$note))
     }, character(1))
-    url <- r$method_url %||% sframe_decision_method_url(r$test)
+    url <- r$docs_url %||% sframe_decision_method_url(r$test)
     paste(c(sprintf("<h2>Calculation steps for %s</h2>",
                     htmltools_escape(plan_labels[i] %||% paste("RQ", i))),
             if (!is.na(url)) sprintf("<p class=\"sf-method-url\">Method page: <a href=\"%s\">%s</a></p>",

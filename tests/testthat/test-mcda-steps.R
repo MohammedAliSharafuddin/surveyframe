@@ -247,3 +247,22 @@ test_that("a pair step's CSV row names both ends and a flag prints Yes or No", {
   built <- c(thr$row, pref$row)
   expect_false(any(grepl("[^ -~]", built)))
 })
+
+# A result field whose name starts with "method" is what result$method
+# returns by partial matching when a result has no method field of its own,
+# so the Report screen's Table and chart badge once showed the method page's
+# address in place of the method's name.
+test_that("a decision result's method field is never its method page address", {
+  d <- sframe_demo("mcdm_choice")
+  res <- run_analysis_plan(d$responses, d$instrument, plots = FALSE)
+  n <- 0L
+  for (r in res) {
+    if (!is.list(r) || is.null(r$test)) next
+    if (is.na(sframe_decision_method_url(r$test) %||% NA)) next
+    n <- n + 1L
+    words <- sframe_method_words(r$method %||% r$test)
+    expect_false(grepl("^https?://", words), info = r$test)
+    expect_false(any(startsWith(names(r), "method") & names(r) != "method"), info = r$test)
+  }
+  expect_gte(n, 10L)
+})
