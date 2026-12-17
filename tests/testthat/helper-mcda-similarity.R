@@ -83,7 +83,9 @@ similarity_html_prose <- function(html) {
   # heading to the end of the body.
   start <- regexpr("<h[23][^>]*>[^<]*RQ ?1", html)
   if (start > 0) html <- substr(html, start, nchar(html))
-  drop <- c("(?is)<(table|pre|code|script|style|svg|figure|img)\\b[^>]*>.*?</\\1>",
+  # An equation is the method's own, shared by every report of it. Quarto
+  # writes it as MathML with its TeX inside, so it goes with the tables.
+  drop <- c("(?is)<(table|pre|code|script|style|svg|figure|img|math)\\b[^>]*>.*?</\\1>",
             "(?i)<img[^>]*>", "(?s)<!--.*?-->")
   for (re in drop) html <- gsub(re, " ", html, perl = TRUE)
   # A heading, a paragraph or a list item ends a run of prose, so 2 blocks

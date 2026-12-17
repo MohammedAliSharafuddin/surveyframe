@@ -31,3 +31,16 @@ test_that("a script or a comment over several lines is not read as prose", {
   expect_match(text, "Plain words stay")
   expect_no_match(text, "handlers|comment|cell words")
 })
+
+test_that("an equation is not read as prose", {
+  # Quarto writes each equation as MathML, which holds the TeX as an
+  # annotation. The equations are the method's own and are shared by design.
+  html <- paste("<h2>RQ1 Ranking</h2>", "<p>Plain words stay.</p>",
+                "<p><span class=\"math display\"><math display=\"block\">",
+                "<semantics><mrow><mi>C</mi><mi>R</mi></mrow>",
+                "<annotation encoding=\"application/x-tex\">\\begin{aligned} CR = CI \\end{aligned}</annotation>",
+                "</semantics></math></span></p>", sep = "\n")
+  text <- similarity_html_prose(html)
+  expect_match(text, "Plain words stay")
+  expect_no_match(text, "aligned|CR|CI")
+})
