@@ -2371,7 +2371,7 @@ ui <- fluidPage(
       .sf-steps-panel { margin: 10px 0 0; }
       .sf-steps-panel > summary { font-size: 14px; font-weight: 600; color: var(--sf-primary-ink); cursor: pointer; }
       .sf-steps-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; margin-top: 8px; }
-      .sf-steps-tabs > li { flex: 0 0 auto; }
+      .sf-steps-tabs > li { flex: 0 0 auto; margin-bottom: 0; }
       .sf-steps-content { padding-top: 8px; }
       .sf-steps-csv { margin-top: 8px; }
       .sf-about-tip { border-bottom: 1px dotted currentColor; cursor: help; }

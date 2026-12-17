@@ -215,6 +215,11 @@ test_that("the steps tab strip scrolls across and never up and down", {
   # gave the strip a vertical scroll bar with up and down arrows.
   expect_match(rule, "overflow-x: auto;", fixed = TRUE)
   expect_match(rule, "overflow-y: hidden;", fixed = TRUE)
+  # Bootstrap's -1px lower margin on a tab still left the strip 1 px taller
+  # inside than its box, so the tabs end at the strip's edge.
+  li <- regmatches(src, regexpr("\\.sf-steps-tabs > li \\{[^}]*\\}", src))
+  expect_length(li, 1L)
+  expect_match(li, "margin-bottom: 0;", fixed = TRUE)
 })
 
 test_that("a pair step's CSV row names both ends and a flag prints Yes or No", {
