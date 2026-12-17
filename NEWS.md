@@ -380,6 +380,9 @@ after these changes.
   the editor in its own tab no longer offers "Autosaved session found from
   0 min ago" for work that was just saved.
 
+* The "Autosaved session found" banner sits under an open dialog, so it no
+  longer covers the dialog's Cancel and Save buttons.
+
 * Every SurveyBuilder control has an accessible name, so a screen reader
   or a browser automation tool finds each field by what it is. The
   Survey settings dialog, the Add question menu and the question editor

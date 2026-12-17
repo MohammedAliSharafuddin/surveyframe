@@ -85,3 +85,17 @@ test_that("The help says the preview is export_survey(preview = TRUE)'s page", {
   expect_false(grepl("layout preview", help, fixed = TRUE))
   expect_match(help, "preview = TRUE", fixed = TRUE)
 })
+
+# The recovery banner sat above the plan editor's dialog, so on a returning
+# visit it covered the dialog's Cancel and Save buttons until it was
+# dismissed. It now sits under the dialog's veil.
+test_that("the recovery banner sits under an open dialog", {
+  src <- builder_source()
+  z_of <- function(rule) {
+    m <- regmatches(src, regexpr(paste0("\\n\\", rule, "\\{[^}]*\\}"), src,
+                                 perl = TRUE))
+    expect_length(m, 1L)
+    as.numeric(sub("(?s).*z-index:\\s*(\\d+).*", "\\1", m, perl = TRUE))
+  }
+  expect_lt(z_of(".rec-ban"), z_of(".mov"))
+})
