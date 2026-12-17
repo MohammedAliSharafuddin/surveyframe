@@ -26,7 +26,12 @@ fake_failing_quarto <- function(log) {
 
 no_package_log <- "Error in library(surveyframe) : there is no package called 'surveyframe'"
 
+# The stand-in is a shell script, so it runs on Unix only. These tests pass
+# options(surveyframe.use_quarto = TRUE), so they belong to the slow tier
+# (test-quarto-build-under-test.R), though nothing here starts the real Quarto.
 render_with_fake_quarto <- function(format, log, loads, ...) {
+  skip_on_os("windows")
+  skip_if_not_slow()
   q <- fake_failing_quarto(log)
   local_mocked_bindings(
     sframe_quarto_find = function(...) list(path = q, version = "9.9.9", source = "PATH"),
