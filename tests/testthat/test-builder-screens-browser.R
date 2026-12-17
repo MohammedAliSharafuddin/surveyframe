@@ -455,9 +455,11 @@ test_that("the arrow keys move along the Settings tabs and select each", {
 
 # -- Narrow screens ---------------------------------------------------
 
-narrow_overflow <- "(function(){var w=innerWidth,n=0;document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden')n++;});return [document.documentElement.scrollWidth<=w,n];})()"
+narrow_overflow <- "(function(){function inScroller(e,w){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var x=getComputedStyle(p).overflowX;if((x==='auto'||x==='scroll')&&p.getBoundingClientRect().right<=w+1)return true;}return false;}var w=innerWidth,n=0;document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden'&&!inScroller(e,w))n++;});return [document.documentElement.scrollWidth<=w,n];})()"
+# An element inside a box that scrolls sideways, such as the Settings tabs on
+# a phone, is not counted while that box itself fits the screen.
 # The elements counted above, named, so a failure says which one is wide.
-narrow_overflow_who <- "(function(){var w=innerWidth,o=[];document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden')o.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\\s+/).join('.'):'')+' to '+Math.round(r.right)+' px');});return o.join(', ');})()"
+narrow_overflow_who <- "(function(){function inScroller(e,w){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var x=getComputedStyle(p).overflowX;if((x==='auto'||x==='scroll')&&p.getBoundingClientRect().right<=w+1)return true;}return false;}var w=innerWidth,o=[];document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden'&&!inScroller(e,w))o.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\\s+/).join('.'):'')+' to '+Math.round(r.right)+' px');});return o.join(', ');})()"
 
 test_that("at 390 x 844 Design shows 1 pane at a time, and no page is wider than the viewport", {
   s <- ui2_builder(centre_instrument(), width = 390, height = 844)
@@ -483,6 +485,10 @@ test_that("at 390 x 844 Design shows 1 pane at a time, and no page is wider than
   }
   js(s, "setMode('build');openSettings('meta');1")
   expect_identical(wide(), c(1L, 0L), info = who())
+  # The Settings tabs scroll in 1 row, and the last tab can be brought into view.
+  expect_true(js(s, "var t=document.querySelector('.stabs');t.scrollWidth>t.clientWidth&&getComputedStyle(t).overflowX==='auto'"))
+  js(s, "document.getElementById('st-refs').scrollIntoView({inline:'end',block:'nearest'});1")
+  expect_true(js(s, "document.getElementById('st-refs').getBoundingClientRect().right<=innerWidth+1"))
   # The wide layout comes back at a desktop width.
   ui2_session("builder", width = 1280, height = 900)
   expect_true(shown(".main"))
