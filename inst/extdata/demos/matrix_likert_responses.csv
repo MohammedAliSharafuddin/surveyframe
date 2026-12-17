@@ -1,4 +1,4 @@
-"respondent_id","started_at","submitted_at","data_status","session__Lectures","session__Seminars","session__Assessment","session__Reading materials","format","attention"
+"respondent_id","started_at","submitted_at","data_status","session__Lectures","session__Seminars","session__Assessment","session__reading","format","attention"
 "DEMO-001","2026-06-01T09:03:00Z","2026-06-01T09:03:48Z","Demonstration data, not collected from participants",3,3,2,4,"in_person",3
 "DEMO-002","2026-06-01T15:46:12Z","2026-06-01T15:46:54Z","Demonstration data, not collected from participants",5,2,2,5,"in_person",3
 "DEMO-003","2026-06-01T22:29:24Z","2026-06-01T22:30:10Z","Demonstration data, not collected from participants",3,2,1,3,"in_person",3

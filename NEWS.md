@@ -543,6 +543,12 @@ after these changes.
 
 ## Reading responses
 
+* The `matrix_likert` demo keys its fourth row `reading`, so its column is
+  `session__reading` and R users no longer quote it with backticks. The
+  item's `row_labels` shows the row as Reading materials, and the R survey,
+  the codebook, the item labels, SurveyStudio's Explore counts and the matrix
+  chart now show a matrix row's `row_labels` text as the builder already did.
+
 * The Google Sheets collector writes to the Sheet in `TARGET_SHEET_URL` when
   its script is standalone. A script made at script.google.com in place of the
   Sheet's Extensions > Apps Script has no Sheet of its own, so every response

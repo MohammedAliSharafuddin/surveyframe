@@ -1082,7 +1082,7 @@ sframe_plot_likert_matrix <- function(item, data, choice_set, palette = c("web",
     col <- paste0(item$id, "__", row)
     if (!col %in% colnames(data)) return(NULL)
     table(factor(data[[col]], levels = scale_values))
-  }), rows)
+  }), sframe_matrix_row_text(item, rows))
   counts_by_row <- Filter(Negate(is.null), counts_by_row)
 
   .sframe_likert_grouped_plot(counts_by_row, scale_values, scale_labels,

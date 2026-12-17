@@ -67,9 +67,17 @@ sframe_label_lookup <- function(instrument) {
     opts <- sub(paste0("^", i$id, "__"), "", cols)
     cs <- if (!is.null(i$choice_set)) sframe_choice_set_by_id(instrument, i$choice_set)
     opt_lab <- if (!is.null(cs)) stats::setNames(as.character(cs$labels), as.character(cs$values)) else character(0)
+    # A matrix row with row_labels reads as its label. One without keeps the
+    # key's own text below.
+    row_text <- if (identical(i$type, "matrix")) {
+      keys <- as.character(unlist(i$matrix_items))
+      txt <- stats::setNames(sframe_matrix_row_text(i), keys)
+      txt[txt != keys]
+    } else character(0)
     for (k in seq_along(cols)) {
       o <- opts[k]
-      lab <- if (o %in% names(opt_lab)) opt_lab[[o]]
+      lab <- if (o %in% names(row_text)) row_text[[o]]
+        else if (o %in% names(opt_lab)) opt_lab[[o]]
         else if (identical(o, "other_text")) "Other, as typed"
         else if (identical(o, "other")) "Other"
         else gsub("__", " ", gsub("_", " ", o, fixed = TRUE), fixed = TRUE)

@@ -1,7 +1,7 @@
 # tests/testthat/test-labelled-export-names.R
 #
-# Matrix row columns such as `session__Reading materials` and long
-# MCDA pair names broke or were silently cut in SPSS and Stata files.
+# Matrix row columns with a space in the row key and long MCDA pair names
+# broke or were silently cut in SPSS and Stata files.
 
 valid_name <- function(nm, limit) {
   grepl("^[A-Za-z][A-Za-z0-9_]*$", nm) && nchar(nm, "bytes") <= limit
@@ -32,7 +32,9 @@ test_that("matrix_likert and mcdm_choice export to SPSS and Stata", {
       expect_equal(nrow(back), nrow(r$demo$responses))
       expect_equal(ncol(back), ncol(r$demo$responses))
       ren <- attr(r$path, "renamed")
-      if (nm == "mcdm_choice" && ext == ".sav") {
+      # matrix_likert's columns are valid names in both formats since its
+      # fourth row is keyed reading (finding 99).
+      if (nm == "matrix_likert" || ext == ".sav") {
         expect_length(r$msgs, 0)
         expect_null(ren)
       } else {

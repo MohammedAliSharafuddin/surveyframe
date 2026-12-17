@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "c156368d2429f18088b517265bef0ed89f04a598e0bc4c6bf9a1d34dfff9c869",
+    "value": "5fabb9a20d644275c10e8a0fd7207ec39f6270bc991eef32dc0b69acfd8b94e4",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -23,7 +23,10 @@
       "required": false,
       "choice_set": "rate5",
       "reverse": false,
-      "matrix_items": ["Lectures", "Seminars", "Assessment", "Reading materials"]
+      "matrix_items": ["Lectures", "Seminars", "Assessment", "reading"],
+      "row_labels": {
+        "reading": "Reading materials"
+      }
     },
     {
       "id": "attention",
@@ -82,7 +85,7 @@
           "session__Lectures",
           "session__Seminars",
           "session__Assessment",
-          "session__Reading materials"
+          "session__reading"
         ]
       },
       "objective": "O1",

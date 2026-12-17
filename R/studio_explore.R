@@ -14,12 +14,14 @@ sframe_studio_matrix_counts <- function(item, data, choice_set = NULL) {
   cols <- paste0(item$id, "__", rows)
   have <- cols %in% names(data)
   if (!length(rows) || !any(have)) {
-    return(data.frame(row = character(0), value = character(0),
+    return(data.frame(row = character(0), row_label = character(0),
+                      value = character(0),
                       label = character(0), count = integer(0),
                       percent = numeric(0), stringsAsFactors = FALSE))
   }
   rows <- rows[have]
   cols <- cols[have]
+  row_text <- sframe_matrix_row_text(item, rows)
   if (!is.null(choice_set) && length(choice_set$values)) {
     values <- as.character(choice_set$values)
     labels <- as.character(choice_set$labels %||% choice_set$values)
@@ -33,7 +35,8 @@ sframe_studio_matrix_counts <- function(item, data, choice_set = NULL) {
     x <- as.character(data[[cols[k]]])
     counts <- as.integer(table(factor(x, levels = values)))
     total <- sum(!is.na(x) & x %in% values)
-    data.frame(row = rows[k], value = values, label = labels,
+    data.frame(row = rows[k], row_label = row_text[k], value = values,
+               label = labels,
                count = counts,
                percent = if (total > 0) 100 * counts / total else 0,
                stringsAsFactors = FALSE)

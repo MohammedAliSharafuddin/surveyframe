@@ -7,7 +7,7 @@ test_that("the codebook names each matrix row's data column", {
   cb <- sframe_codebook(d$instrument)
   m <- Filter(function(i) identical(i$type, "matrix"), d$instrument$items)[[1]]
   expect_identical(cb$matrix_rows$column, sframe_matrix_row_columns(m))
-  expect_identical(cb$matrix_rows$row_label, as.character(unlist(m$matrix_items)))
+  expect_identical(cb$matrix_rows$row_label, sframe_matrix_row_text(m))
   shown <- sframe_codebook_items_display(cb)
   at <- which(shown$id == m$id)
   expect_identical(shown$id[at + seq_along(m$matrix_items)],

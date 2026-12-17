@@ -6527,7 +6527,7 @@ server <- function(input, output, session) {
       if (!is.null(gg)) { print(gg); return() }
       tab <- xtabs(count ~ value + row, data = transform(counts,
         value = factor(value, levels = unique(value)),
-        row = factor(row, levels = unique(row))))
+        row = factor(row_label, levels = unique(row_label))))
       op <- par(mar = c(4, 9, 2, 1), bg = dash_surface); on.exit(par(op))
       barplot(tab, horiz = TRUE, las = 1, border = NA, xlab = "Count",
               col = grDevices::hcl.colors(nrow(tab), "Blues 3", rev = TRUE),
@@ -6575,7 +6575,7 @@ server <- function(input, output, session) {
       counts <- sframe_studio_matrix_counts(item, resp, cs)
       if (!nrow(counts)) return(NULL)
       rows <- lapply(seq_len(nrow(counts)), function(i) tags$tr(
-        tags$td(counts$row[i]), tags$td(counts$value[i]), tags$td(counts$label[i]),
+        tags$td(counts$row_label[i]), tags$td(counts$value[i]), tags$td(counts$label[i]),
         tags$td(counts$count[i]), tags$td(sprintf("%.1f%%", counts$percent[i]))
       ))
       return(table_card("Frequency counts by row",

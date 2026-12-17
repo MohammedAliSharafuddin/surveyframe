@@ -49,7 +49,7 @@ sframe_matrix_rows_table <- function(instrument) {
     if (!length(cols)) return(NULL)
     data.frame(item_id = rep(as.character(i$id)[1], length(cols)),
                column = cols,
-               row_label = as.character(unlist(i$matrix_items)),
+               row_label = sframe_matrix_row_text(i),
                stringsAsFactors = FALSE, check.names = FALSE)
   })
   rows <- Filter(Negate(is.null), rows)
