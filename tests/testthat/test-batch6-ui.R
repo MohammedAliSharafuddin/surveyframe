@@ -32,12 +32,13 @@ test_that("Quality and Missing data say they are working until they draw (91)", 
 
 test_that("the browser build's MCAR line asks for no install (92)", {
   local_mocked_bindings(sframe_has_package = function(package) FALSE)
-  withr::local_options(surveyframe.webr = TRUE)
+  old <- options(surveyframe.webr = TRUE)
+  on.exit(options(old), add = TRUE)
   m <- sframe_mcar_test(data.frame(a = c(1, NA, 3), b = c(2, 3, NA)))
   expect_false(m$available)
   expect_no_match(m$warning, "install.packages", fixed = TRUE)
   expect_match(m$warning, "browser version of SurveyStudio", fixed = TRUE)
-  withr::local_options(surveyframe.webr = FALSE)
+  options(surveyframe.webr = FALSE)
   m <- sframe_mcar_test(data.frame(a = c(1, NA, 3), b = c(2, 3, NA)))
   expect_match(m$warning, "install.packages(\"naniar\")", fixed = TRUE)
 })
