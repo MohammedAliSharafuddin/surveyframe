@@ -71,6 +71,7 @@ sframe_format_result <- function(result, data, instrument = NULL,
   lookup <- sframe_label_lookup(instrument)
   table <- result[["table"]] %||% tryCatch(sframe_result_table(result), error = function(e) NULL)
   if (is.data.frame(table)) {
+    table <- sframe_rownames_column(table)
     table <- tryCatch(sframe_humanize_table(table, lookup, exclude_cols = "Code"),
                       error = function(e) table)
   }

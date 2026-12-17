@@ -317,11 +317,25 @@ sframe_role_values <- function(roles, names, default = character(0)) {
   if (length(vals) == 0) default else vals
 }
 
+# Whether a bare variable list names matrix items: every variable is a
+# matrix item of the instrument, or, with no instrument to ask, there is
+# more than 1, since a pairwise comparison is a single item.
+sframe_vars_are_matrix_items <- function(vars, instrument = NULL) {
+  if (length(vars) == 0) return(FALSE)
+  items <- instrument$items %||% list()
+  if (length(items) == 0) return(length(vars) > 1)
+  types <- vapply(vars, function(v) {
+    hit <- Filter(function(i) identical(i$id, v), items)
+    if (length(hit) == 0) NA_character_ else as.character(hit[[1]]$type %||% NA)
+  }, character(1))
+  all(!is.na(types) & types == "matrix")
+}
+
 sframe_analysis_method <- function(block) {
   as.character(block$method %||% block$test %||% "")
 }
 
-sframe_analysis_roles <- function(block) {
+sframe_analysis_roles <- function(block, instrument = NULL) {
   roles <- block$roles %||% list()
   vars <- as.character(block$variables %||% character(0))
   method <- sframe_analysis_method(block)
@@ -382,7 +396,13 @@ sframe_analysis_roles <- function(block) {
     electre = list(performance_items = vars),
     ahp = list(pairwise = vars[1]),
     anp = list(pairwise = vars[1]),
-    dematel = list(pairwise = vars[1]),
+    # DEMATEL reads 1 influence comparison item, or 1 matrix item per factor.
+    # Several variables, or matrix items, name the second route.
+    dematel = if (sframe_vars_are_matrix_items(vars, instrument)) {
+      list(influence_items = vars)
+    } else {
+      list(pairwise = vars[1])
+    },
     # Text family. `group` is optional so a bare
     # 2-element variable list still resolves without one.
     term_freq = list(item = vars[1], group = vars[2]),
@@ -1653,7 +1673,7 @@ sframe_run_fisher <- function(data, roles, options = list()) {
     vars = vars[1:2],
     column_categories = sframe_declared_category_names(vars[2]),
     n = sum(tbl),
-    table = as.data.frame.matrix(tbl),
+    table = sframe_stub_table(as.data.frame.matrix(tbl), vars[1]),
     p = ft$p.value,
     odds_ratio = unname(ft$estimate %||% NA_real_),
     odds_ratio_conf_int = if (want_ci) as.numeric(ft$conf.int) else NULL,
@@ -1794,7 +1814,7 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
     test = "mcnemar",
     vars = vars[1:2],
     category_levels = lev,
-    table = as.data.frame.matrix(tbl),
+    table = sframe_stub_table(as.data.frame.matrix(tbl), vars[1]),
     statistic = unname(mt$statistic),
     df = unname(mt$parameter),
     p = p,
@@ -2890,7 +2910,13 @@ sframe_validity_results <- function(loadings, construct_scores = NULL,
 sframe_mcar_test <- function(item_data) {
   unavailable <- function(why) list(available = FALSE, warning = why)
   if (!sframe_has_package("naniar")) {
-    return(unavailable(paste0(
+    # In the browser build no package can be installed, so the line says
+    # where the test runs instead of asking for an install (finding 92).
+    return(unavailable(if (sframe_in_webr()) paste0(
+      "Little's MCAR test needs the naniar package, which the browser version ",
+      "of SurveyStudio does not include, so it was not run. It runs in ",
+      "SurveyStudio installed in R with naniar.")
+    else paste0(
       "Little's MCAR test needs the naniar package, which is not installed, ",
       "so it was not run. Install it with install.packages(\"naniar\").")))
   }

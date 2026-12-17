@@ -29,6 +29,11 @@ after these changes.
 
 ## Saving in SurveyStudio
 
+* Save to Studio from the editor in its own tab now asks for the amendment
+  in that tab as well, when the questionnaire has a history. The answer
+  given there is recorded in SurveyStudio, so the user no longer has to go
+  back to SurveyStudio's tab to finish the save.
+
 * Save to Studio now writes the questionnaire to disk. In 0.4.3 it handed
   the survey to the running SurveyStudio only, so closing SurveyStudio
   lost a survey built in Design. The save writes `<title>.sframe` into the
@@ -66,6 +71,39 @@ after these changes.
   period in seconds.
 
 ## SurveyStudio
+
+* Explore's Items view now shows a matrix question's answers, as a chart
+  and a table of counts for each row. It showed "No data for this item"
+  before.
+
+* Quality and Missing data say they are working while they draw, which takes
+  a few seconds the first time in the browser version. The screens were
+  blank meanwhile.
+
+* In the browser version, Missing data says Little's MCAR test runs in
+  SurveyStudio installed in R. It asked for `install.packages("naniar")`,
+  which the browser cannot do.
+
+* Quality's summary counts "Answer columns", where it said "Items". A matrix
+  question gives 1 answer column per row, so the count differed from the
+  Items on Explore and Open Questionnaire.
+
+* The Codebook screen and the report's codebook list each matrix row under
+  its question, with the data column it fills, and give Reverse and Required
+  as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`.
+
+* A download link that is not ready yet looks disabled, and Host's Download
+  Apps Script (.gs) is ready as soon as Host opens. It kept the look of an
+  active button while it could not be pressed.
+
+* At laptop width the chosen file's name on Open Questionnaire sits under
+  the Browse button, Explore's item list shows a long question whole and a
+  date in the amendment log stays on 1 line. Each was cut short or broken
+  at 1366 px.
+
+* At 1366 by 768 the editor on Design keeps at least 420 px of height, and
+  the bar above a question's preview keeps Desktop and Mobile on its first
+  row. That row was cut off at the foot of a short editor.
 
 * SurveyStudio has a Missing data screen and a Codebook screen in the
   Responses stage. Missing data shows each item's missingness, the
@@ -325,6 +363,10 @@ after these changes.
 
 ## SurveyBuilder
 
+* After a save, the editor clears its own autosaved copy, so a reload or
+  the editor in its own tab no longer offers "Autosaved session found from
+  0 min ago" for work that was just saved.
+
 * Every SurveyBuilder control has an accessible name, so a screen reader
   or a browser automation tool finds each field by what it is. The
   Survey settings dialog, the Add question menu and the question editor
@@ -425,7 +467,9 @@ after these changes.
   fields, with the CRediT roles under them. An objective's id and text sit
   in the same field boxes, and the text wraps in its box. On a phone the
   author fields and roles stack, where the objective text had sat on 1
-  cut-off line.
+  cut-off line. The Name box, the ORCID iD box and Fetch share one top
+  edge and one 44 px height. The ORCID iD box had sat about 8 px below
+  the Name box.
 * On a phone the question list has its own Try it, so the whole survey can
   be tried without opening a question. Try it now takes the full height of
   the pane, with the survey's own page as the 1 scroll, and Questions
@@ -531,6 +575,17 @@ after these changes.
 
 ## Analysis
 
+* DEMATEL reads 1 matrix question per factor. A panel that asks how
+  strongly each factor influences the others, 1 matrix question per factor
+  with the other factors as its rows, names those questions in the new
+  `influence_items` role. `sframe_influence_matrix()` builds each
+  respondent's influence matrix with a zero diagonal, drops and counts a
+  respondent with a missing or out of range answer, and averages the rest.
+  The DEMATEL step tries this role before a `pairwise` item, and its note
+  names the respondent count. `validate_sframe()` refuses rows that do not
+  resolve to 1 question per factor, and SurveyBuilder's plan editor offers
+  DEMATEL's 2 routes, of which exactly 1 is filled.
+
 * A scale now scores the rows of a matrix question. Each row answers with
   1 number in its own column, `<matrix id>__<row>`, so a scale lists the
   rows it scores by those names, such as `"session__Lectures"`.
@@ -623,6 +678,17 @@ after these changes.
   deviation report.
 
 ## Reports
+
+* A result table that carries its labels as row names, such as a cross
+  table, now prints them as its first column in the browser report and the
+  Studio result, headed by the row question. The browser report dropped
+  them.
+
+* A frequency table names its missing answers "Missing", and its chart
+  still shows the answers alone. The last row showed a count with no label.
+
+* Skewness and kurtosis keep 2 decimals. A kurtosis near 0 widened the
+  column to 4 decimals.
 
 * A plan whose measurement checks serve no objective numbered its first
   research question after them, so it printed as "RQ 4: RQ1: To what extent" in the

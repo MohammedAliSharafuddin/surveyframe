@@ -1,0 +1,43 @@
+# R/studio_explore.R
+#
+# SurveyStudio's Explore screen. A matrix question has no column of its own:
+# each row answers in its own column, <matrix id>__<row>. Explore's Items
+# view looked for a column named after the question and showed "No data for
+# this item" for every matrix question, however many answers it had.
+
+# The answer counts of 1 matrix question, 1 row per matrix row and answer
+# value, from the <id>__<row> columns. Values are the choice set's, in its
+# order, so an answer nobody gave still shows with a count of 0. Returns an
+# empty data frame when no row column is in the data.
+sframe_studio_matrix_counts <- function(item, data, choice_set = NULL) {
+  rows <- as.character(item$matrix_items %||% character(0))
+  cols <- paste0(item$id, "__", rows)
+  have <- cols %in% names(data)
+  if (!length(rows) || !any(have)) {
+    return(data.frame(row = character(0), value = character(0),
+                      label = character(0), count = integer(0),
+                      percent = numeric(0), stringsAsFactors = FALSE))
+  }
+  rows <- rows[have]
+  cols <- cols[have]
+  if (!is.null(choice_set) && length(choice_set$values)) {
+    values <- as.character(choice_set$values)
+    labels <- as.character(choice_set$labels %||% choice_set$values)
+  } else {
+    values <- sort(unique(stats::na.omit(unlist(lapply(cols, function(cl) {
+      as.character(data[[cl]])
+    }), use.names = FALSE))))
+    labels <- values
+  }
+  out <- do.call(rbind, lapply(seq_along(rows), function(k) {
+    x <- as.character(data[[cols[k]]])
+    counts <- as.integer(table(factor(x, levels = values)))
+    total <- sum(!is.na(x) & x %in% values)
+    data.frame(row = rows[k], value = values, label = labels,
+               count = counts,
+               percent = if (total > 0) 100 * counts / total else 0,
+               stringsAsFactors = FALSE)
+  }))
+  rownames(out) <- NULL
+  out
+}

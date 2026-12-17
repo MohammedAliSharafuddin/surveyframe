@@ -476,13 +476,9 @@ sframe_report_setup_code <- quote({
   }
   # A Code column of words (first_time) is an internal id and goes; numeric
   # codes (1 to 5), which a reader meets in the data, stay.
-  sf_result_table <- function(tbl) {
-    if (!is.data.frame(tbl) || !all(c("Code", "Value") %in% names(tbl))) return(tbl)
-    codes <- as.character(tbl$Code)
-    codes <- codes[!is.na(codes) & nzchar(codes)]
-    if (length(codes) && !all(grepl("^-?[0-9]+(\\.[0-9]+)?$", codes))) tbl$Code <- NULL
-    tbl
-  }
+  # The table as Studio and the built-in engine print it: named rows as its
+  # first column, and a Code column of words dropped.
+  sf_result_table <- function(tbl) sframe_report_result_table(tbl)
   na_cell <- content$not_applicable_cell %||% intToUtf8(0x2014L)
   # Without a bibliography (a host calling the template directly), the method
   # references are still gathered here and listed once at the end as text.

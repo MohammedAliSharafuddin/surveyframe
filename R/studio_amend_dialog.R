@@ -133,20 +133,76 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
   )
 }
 
+# What the builder's own amendment dialog needs to ask the same question,
+# for a save made from the builder in its own tab: the summary Studio's
+# dialog shows, the versions it suggests and what it fills in. Every field
+# is plain text or a list of it, so the message carries no R value.
+sframe_studio_amend_info <- function(preview, start_label, defaults = list(),
+                                     allow_new = FALSE, error = NULL) {
+  sug <- function(t) {
+    s <- preview$suggest[[t]]
+    list(version = s$version %||% "", reason = s$reason %||% "")
+  }
+  list(
+    lead = start_label %||% "",
+    summary = as.list(defaults$summary %||% sframe_studio_amend_summary(preview)),
+    version = preview$version %||% "",
+    changed_fields = as.list(preview$changed_fields %||% character(0)),
+    design_changes = as.list(preview$design_changes %||% character(0)),
+    design_forced = isTRUE(preview$design_forced),
+    wording_only = FALSE,
+    can_amend = TRUE,
+    suggest_design = sug("design"),
+    suggest_pipeline = sug("pipeline"),
+    new_version = preview$suggest$design$version %||% "",
+    defaults = list(reason_code = defaults$reason_code %||% "instrument_revision",
+                    reason_text = defaults$reason_text %||% "",
+                    deviation_report = defaults$deviation_report %||% ""),
+    allow_new = isTRUE(allow_new),
+    error = error %||% ""
+  )
+}
+
 # The module. open(before, after, start_label, on_apply, on_cancel, defaults,
-# allow_new) shows the dialog. on_apply(instrument, how) receives the amended
-# instrument, with how = "amendment", or the new instrument, with how = "new".
+# allow_new, ask_tab) shows the dialog. on_apply(instrument, how) receives the
+# amended instrument, with how = "amendment", or the new instrument, with
+# how = "new". With ask_tab = TRUE the dialog's question also goes to the
+# builder in its own tab, as the message surveyframe-amend-needed, and
+# answer(ans) applies the answer the builder sends back: a list with mode
+# "amend" or "new" and the dialog's fields, or NULL for Cancel. answer()
+# returns NULL once applied, or the message saying why nothing was recorded.
 sframe_studio_amend_server <- function(id) {
   shiny::moduleServer(id, function(input, output, session) {
     pending <- NULL
     open <- function(before, after, start_label, on_apply, on_cancel = NULL,
-                     defaults = list(), allow_new = FALSE) {
+                     defaults = list(), allow_new = FALSE, ask_tab = FALSE) {
       preview <- sframe_amendment_preview(before, after)
       pending <<- list(before = before, after = after, preview = preview,
                        on_apply = on_apply, on_cancel = on_cancel,
-                       must_name = defaults$must_name, prefill = defaults$reason_text)
+                       must_name = defaults$must_name, prefill = defaults$reason_text,
+                       allow_new = allow_new, ask_tab = isTRUE(ask_tab),
+                       start_label = start_label, defaults = defaults)
       shiny::showModal(sframe_studio_amend_modal(session$ns, preview, start_label,
                                                  defaults, allow_new))
+      if (isTRUE(ask_tab)) ask_builder()
+    }
+    # The same question, for the builder in its own tab. Studio's page
+    # passes it on only while that tab is open.
+    ask_builder <- function(error = NULL) {
+      p <- pending
+      if (is.null(p) || !isTRUE(p$ask_tab)) return(invisible(NULL))
+      session$sendCustomMessage("surveyframe-amend-needed",
+        sframe_studio_amend_info(p$preview, p$start_label, p$defaults, p$allow_new, error))
+    }
+    # A field of the answer: from the builder's answer when there is one,
+    # otherwise from the dialog's own input.
+    field <- function(ans, name, input_name = name) {
+      v <- if (is.null(ans)) input[[input_name]] else ans[[name]]
+      if (is.null(v) || length(v) == 0) "" else as.character(v)[1]
+    }
+    refuse <- function(msg) {
+      shiny::showNotification(msg, type = "error", duration = 10)
+      msg
     }
     shiny::observeEvent(input$reason_code, {
       p <- pending
@@ -170,51 +226,45 @@ sframe_studio_amend_server <- function(id) {
       shiny::removeModal()
       if (!is.null(p$on_cancel)) p$on_cancel()
     }
-    do_record <- function() {
+    do_record <- function(ans = NULL) {
       p <- pending
-      if (is.null(p)) return()
-      version <- trimws(input$version %||% "")
-      if (!is.null(p$must_name) &&
-          !grepl(p$must_name, input$reason_text %||% "", fixed = TRUE)) {
-        shiny::showNotification(paste0("Not recorded: the reason has to name ", p$must_name, "."),
-                                type = "error", duration = 10)
-        return()
+      if (is.null(p)) return(invisible(NULL))
+      version <- trimws(field(ans, "version"))
+      reason_text <- field(ans, "reason_text")
+      if (!is.null(p$must_name) && !grepl(p$must_name, reason_text, fixed = TRUE)) {
+        return(refuse(paste0("Not recorded: the reason has to name ", p$must_name, ".")))
       }
       if (!is.null(p$must_name) &&
-          identical(trimws(input$reason_text %||% ""), trimws(p$prefill %||% ""))) {
-        shiny::showNotification("Not recorded: say why, after the words filled in.",
-                                type = "error", duration = 10)
-        return()
+          identical(trimws(reason_text), trimws(p$prefill %||% ""))) {
+        return(refuse("Not recorded: say why, after the words filled in."))
       }
+      err <- NULL
       amended <- tryCatch(suppressMessages(amend_sframe(
         p$before, p$after,
-        reason_code = input$reason_code,
-        reason_text = input$reason_text %||% "",
-        tier = if (isTRUE(p$preview$design_forced)) "design" else input$tier,
-        author = sframe_empty_to_null(trimws(input$author %||% "")),
-        deviation_report = sframe_empty_to_null(trimws(input$deviation_report %||% "")),
-        second_signoff = sframe_empty_to_null(trimws(input$signoff %||% "")),
+        reason_code = field(ans, "reason_code"),
+        reason_text = reason_text,
+        tier = if (isTRUE(p$preview$design_forced)) "design" else field(ans, "tier"),
+        author = sframe_empty_to_null(trimws(field(ans, "author"))),
+        deviation_report = sframe_empty_to_null(trimws(field(ans, "deviation_report"))),
+        second_signoff = sframe_empty_to_null(trimws(field(ans, "signoff"))),
         version = if (nzchar(version)) version else NULL
       )), error = function(e) {
-        shiny::showNotification(paste("Not recorded:", conditionMessage(e)),
-                                type = "error", duration = 10)
+        err <<- refuse(paste("Not recorded:", conditionMessage(e)))
         NULL
       })
-      if (is.null(amended)) return()
+      if (is.null(amended)) return(err)
       pending <<- NULL
       shiny::removeModal()
       p$on_apply(amended, "amendment")
+      invisible(NULL)
     }
-    do_as_new <- function() {
+    do_as_new <- function(ans = NULL) {
       p <- pending
-      if (is.null(p)) return()
-      version <- trimws(input$version %||% "")
+      if (is.null(p)) return(invisible(NULL))
+      version <- trimws(field(ans, "version"))
       if (!nzchar(version) || (identical(version, p$before$meta$version %||% "") &&
           identical(p$after$meta$title %||% "", p$before$meta$title %||% ""))) {
-        shiny::showNotification(
-          "A new questionnaire needs a new version or title. Nothing was saved.",
-          type = "error", duration = 10)
-        return()
+        return(refuse("A new questionnaire needs a new version or title. Nothing was saved."))
       }
       fresh <- p$after
       fresh$amendments <- list()
@@ -224,8 +274,27 @@ sframe_studio_amend_server <- function(id) {
       pending <<- NULL
       shiny::removeModal()
       p$on_apply(fresh, "new")
+      invisible(NULL)
     }
-    list(open = open)
+    # The builder's answer from its own tab. An answer that does not record
+    # goes back to the builder with its reason, so it can ask again there.
+    answer <- function(ans) {
+      if (is.null(pending)) return(invisible(NULL))
+      if (is.null(ans) || !is.list(ans)) {
+        do_cancel()
+        return(invisible(NULL))
+      }
+      mode <- field(ans, "mode")
+      err <- if (identical(mode, "new")) {
+        if (!isTRUE(pending$allow_new)) refuse("This change cannot be saved as a new questionnaire.")
+        else do_as_new(ans)
+      } else {
+        do_record(ans)
+      }
+      if (!is.null(err)) ask_builder(err)
+      invisible(err)
+    }
+    list(open = open, answer = answer)
   })
 }
 

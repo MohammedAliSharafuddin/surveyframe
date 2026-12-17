@@ -99,6 +99,9 @@ sframe_drop_old_share_cols <- function(x) {
   "respondents|cases|.*_n|n_.*|.*[ _]count|weighted_frequency|",
   "percent|pct|.*[ _]percent|.*_pct)$")
 
+# Columns that keep their decimals when a value would round to 0.
+.sframe_apa_fixed_cols <- c("skewness", "kurtosis", "skew", "excess kurtosis")
+
 .sframe_apa_p_col_re <- "^p$|^p\\.value$|^p_value$|^Pr\\(>|^p[._ ]adj"
 
 # A p value for a table cell: 3 decimals with no leading zero, <.001 below
@@ -111,7 +114,7 @@ sframe_p_cell <- function(p) {
 # A numeric column as text: whole numbers as they are, others to `digits`
 # decimals, the leading zero dropped where the column cannot exceed 1, and a
 # missing value left blank.
-sframe_apa_number <- function(v, digits = 2, bounded = FALSE, count = NULL) {
+sframe_apa_number <- function(v, digits = 2, bounded = FALSE, count = NULL, fixed = FALSE) {
   # Whole numbers print with no decimals only in a column of counts: an
   # integer column or one named as a count. F values of 4 and 9 printed as
   # "4" and "9", and the same column with 1 fractional value as "4.00"
@@ -119,7 +122,10 @@ sframe_apa_number <- function(v, digits = 2, bounded = FALSE, count = NULL) {
   whole <- count && all(is.na(v) | !is.finite(v) | v == round(v))
   # A value that is not 0 never prints as 0.00: while one would, the whole
   # column gains a decimal, up to 4, so a column keeps 1 number of decimals.
-  if (!whole) {
+  # A shape statistic (skewness, kurtosis) keeps its decimals: a kurtosis of
+  # -0.0004 is 0 for the reader, and widening its column printed every
+  # kurtosis to 4 decimals beside a skewness at 2.
+  if (!whole && !fixed) {
     # Noise below what 4 decimals can show (a correlation of -1e-17) is 0.
     small <- function(d) any(is.finite(v) & abs(v) >= 0.5e-4 & abs(v) < 0.5 * 10^-d)
     while (digits < 4 && small(digits)) digits <- digits + 1
@@ -176,7 +182,8 @@ sframe_apa_cells <- function(x, digits = 2) {
       p = sframe_p_cell(v),
       bounded = sframe_apa_number(v, digits, TRUE, count = FALSE),
       count = sframe_apa_number(v, digits, FALSE, count = TRUE),
-      number = sframe_apa_number(v, digits, FALSE, count = FALSE),
+      number = sframe_apa_number(v, digits, FALSE, count = FALSE,
+                                 fixed = tolower(names(x)[j]) %in% .sframe_apa_fixed_cols),
       { v <- as.character(v); v[is.na(v) | v == "NA"] <- ""; v })
   }
   attr(x, "sframe_table_spec") <- spec

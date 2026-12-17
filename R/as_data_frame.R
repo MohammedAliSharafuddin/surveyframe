@@ -41,6 +41,27 @@ sframe_items_table <- function(instrument) {
   )
 }
 
+# The data column of each matrix row: the matrix's id, the column name and
+# the row's text, 0 rows when the instrument has no matrix question.
+sframe_matrix_rows_table <- function(instrument) {
+  rows <- lapply(instrument$items %||% list(), function(i) {
+    cols <- sframe_matrix_row_columns(i)
+    if (!length(cols)) return(NULL)
+    data.frame(item_id = rep(as.character(i$id)[1], length(cols)),
+               column = cols,
+               row_label = as.character(unlist(i$matrix_items)),
+               stringsAsFactors = FALSE, check.names = FALSE)
+  })
+  rows <- Filter(Negate(is.null), rows)
+  if (!length(rows)) {
+    return(data.frame(item_id = character(0), column = character(0),
+                      row_label = character(0), stringsAsFactors = FALSE))
+  }
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
 sframe_choices_table <- function(instrument) {
   if (length(instrument$choices) == 0) {
     return(data.frame(

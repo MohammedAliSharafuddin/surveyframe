@@ -775,6 +775,189 @@ sframe_rated_matrix <- function(data, instrument, items,
 }
 
 # ---------------------------------------------------------------------------
+# DEMATEL influence from 1 matrix item per factor
+# ---------------------------------------------------------------------------
+
+# Which factor each influence item rates from: the 1 matrix_items key it
+# leaves out. Shared by sframe_influence_matrix() and validate_sframe(), so
+# a plan is refused at design time for the same reason the run would fail.
+sframe_influence_factors <- function(instrument, items) {
+  declared <- lapply(items, function(id) {
+    sframe_decision_item(instrument, id, "matrix")
+  })
+  keys <- lapply(declared, function(it) {
+    as.character(it$matrix_items %||% character(0))
+  })
+  factors_all <- unique(unlist(keys, use.names = FALSE))
+  n <- length(factors_all)
+  keys_error <- function(msg) {
+    rlang::abort(msg, class = c("sframe_influence_keys_error",
+                                "sframe_validation_error", "sframe_error"))
+  }
+  if (length(items) != n) {
+    keys_error(sprintf(
+      paste0("The %s list %s between them, so they do not resolve to 1 item ",
+             "per factor. A DEMATEL panel needs 1 matrix item for each ",
+             "factor it rates."),
+      sframe_count_noun(length(items), "matrix item"),
+      sframe_count_noun(n, "factor")
+    ))
+  }
+  own <- vapply(seq_along(items), function(k) {
+    missing_key <- setdiff(factors_all, keys[[k]])
+    if (length(missing_key) == 1) return(missing_key)
+    if (length(missing_key) == 0) return(NA_character_)
+    keys_error(sprintf(
+      paste0("Item '%s' leaves out %d factors (%s), so its own factor is ",
+             "unclear. Each item rates every factor but its own."),
+      items[k], length(missing_key), paste(missing_key, collapse = ", ")
+    ))
+  }, character(1))
+  unclaimed <- setdiff(factors_all, own[!is.na(own)])
+  if (sum(is.na(own)) > 0) {
+    if (sum(is.na(own)) != 1 || length(unclaimed) != 1) {
+      keys_error(sprintf(
+        paste0("Items %s each list every factor, so their own factors ",
+               "cannot be told apart."),
+        paste0("'", items[is.na(own)], "'", collapse = ", ")
+      ))
+    }
+    own[is.na(own)] <- unclaimed
+  }
+  if (anyDuplicated(own)) {
+    dup <- own[duplicated(own)][1]
+    keys_error(sprintf(
+      paste0("Items %s all leave out factor '%s', so no item rates the ",
+             "influence of %s."),
+      paste0("'", items[own == dup], "'", collapse = ", "), dup,
+      paste0("'", setdiff(factors_all, own), "'", collapse = ", ")
+    ))
+  }
+  list(declared = declared, keys = keys, own = own)
+}
+
+#' Build a DEMATEL direct influence matrix from 1 matrix item per factor
+#'
+#' A DEMATEL panel often asks 1 question per factor: how strongly does this
+#' factor influence each of the others? Each such question is an ordinary
+#' `"matrix"` item whose rows are the other factors, rated on a 0 to 4
+#' influence scale. This function turns those items into the direct
+#' influence matrix DEMATEL reads.
+#'
+#' The factors are the union of the items' `matrix_items` keys. An item's own
+#' factor is the 1 key missing from its rows. An item that lists every key is
+#' matched to the 1 factor no other item claims, and its own row is ignored.
+#' No naming convention is assumed. Keys that do not resolve to 1 item per
+#' factor raise an error of class `sframe_influence_keys_error`.
+#'
+#' Each respondent gives an n x n matrix with a zero diagonal, where cell
+#' (i, j) is the influence of factor i on factor j. A respondent with a
+#' missing cell, or a value outside the item's choice set, is dropped and
+#' counted. The direct influence matrix is the arithmetic mean of the rest.
+#'
+#' @param data A data frame of responses with the `<item>__<key>` columns.
+#' @param instrument An `sframe` instrument declaring every id in `items`.
+#' @param items Character vector of `"matrix"` item ids, 1 per factor.
+#' @return A list with `matrix` (the mean direct influence matrix, factors x
+#'   factors with dimnames), `n_respondents`, `n_dropped`, `matrices` (the
+#'   per-respondent matrices kept), `factors` and `items` (the item that
+#'   rates each factor, named by factor).
+#' @export
+#' @examples
+#' inf <- sframe_choice_set("inf", 0:4, c("None", "Low", "Medium", "High",
+#'                                         "Very high"))
+#' fa <- sframe_item("inf_a", "Influence of A on", type = "matrix",
+#'                  matrix_items = c("B", "C"), choice_set = "inf")
+#' fb <- sframe_item("inf_b", "Influence of B on", type = "matrix",
+#'                  matrix_items = c("A", "C"), choice_set = "inf")
+#' fc <- sframe_item("inf_c", "Influence of C on", type = "matrix",
+#'                  matrix_items = c("A", "B"), choice_set = "inf")
+#' panel <- sframe_instrument("Panel", components = list(inf, fa, fb, fc))
+#' responses <- data.frame(inf_a__B = c(3, 4), inf_a__C = c(1, 2),
+#'                         inf_b__A = c(0, 1), inf_b__C = c(2, 2),
+#'                         inf_c__A = c(4, 3), inf_c__B = c(1, 0))
+#' sframe_influence_matrix(responses, panel, c("inf_a", "inf_b", "inf_c"))$matrix
+#' @family Decision analysis functions
+sframe_influence_matrix <- function(data, instrument, items) {
+  items <- unique(as.character(items))
+  items <- items[nzchar(items) & !is.na(items)]
+  if (length(items) < 2) {
+    sframe_abort_validation(
+      "A DEMATEL influence matrix needs at least 2 matrix items, 1 per factor."
+    )
+  }
+  resolved <- sframe_influence_factors(instrument, items)
+  declared <- resolved$declared
+  keys <- resolved$keys
+  own <- resolved$own
+  n <- length(own)
+  factors <- own
+  names(items) <- factors
+
+  # Each item's values, read once: 1 numeric column per rated key, and the
+  # values its choice set accepts.
+  n_resp <- nrow(data)
+  cells <- vector("list", length(items))
+  for (k in seq_along(items)) {
+    rated <- setdiff(keys[[k]], own[k])
+    cols <- paste0(items[k], "__", rated)
+    absent <- cols[!cols %in% colnames(data)]
+    if (length(absent) > 0) {
+      sframe_abort_import(sprintf(
+        "The DEMATEL influence matrix needs column '%s', which is absent.",
+        absent[1]
+      ))
+    }
+    allowed <- suppressWarnings(as.numeric(
+      sframe_choice_set_by_id(instrument, declared[[k]]$choice_set)$values
+    ))
+    vals <- vapply(cols, function(cl) sframe_num(data[[cl]]),
+                   numeric(n_resp))
+    vals <- matrix(vals, nrow = n_resp, dimnames = list(NULL, rated))
+    cells[[k]] <- list(rated = rated, values = vals,
+                       allowed = allowed[!is.na(allowed)])
+  }
+
+  matrices <- list()
+  n_dropped <- 0L
+  for (r in seq_len(n_resp)) {
+    m <- matrix(0, nrow = n, ncol = n, dimnames = list(factors, factors))
+    ok <- TRUE
+    for (k in seq_along(items)) {
+      v <- cells[[k]]$values[r, ]
+      allowed <- cells[[k]]$allowed
+      if (anyNA(v) || (length(allowed) > 0 && !all(v %in% allowed))) {
+        ok <- FALSE
+        break
+      }
+      m[own[k], cells[[k]]$rated] <- v
+    }
+    if (ok) {
+      matrices[[length(matrices) + 1L]] <- m
+    } else {
+      n_dropped <- n_dropped + 1L
+    }
+  }
+  if (length(matrices) == 0) {
+    sframe_abort_validation(sprintf(
+      paste0("No respondent answered every cell of the %s within the ",
+             "influence scale, so there is no influence matrix to average."),
+      sframe_count_noun(length(items), "matrix item")
+    ))
+  }
+  avg <- Reduce(`+`, matrices) / length(matrices)
+
+  list(
+    matrix        = avg,
+    n_respondents = length(matrices),
+    n_dropped     = n_dropped,
+    matrices      = matrices,
+    factors       = factors,
+    items         = items
+  )
+}
+
+# ---------------------------------------------------------------------------
 # Serialisation of matrix-valued options
 # ---------------------------------------------------------------------------
 

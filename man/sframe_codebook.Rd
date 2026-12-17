@@ -20,7 +20,9 @@ An object of class \code{sframe_codebook}, a list with elements
 \code{accepted_range}, the accepted values of a numeric or slider question
 such as \code{"18 to 99"}),
 \code{choices_table}, \code{scales_table},
-\code{plan_table}, \code{models_table} and \code{format}, and with \code{format = "md"},
+\code{plan_table}, \code{models_table}, \code{matrix_rows} (the data column of each
+matrix row: \code{item_id}, \code{column} and \code{row_label}) and \code{format}, and with
+\code{format = "md"},
 \code{markdown}: one character string holding the whole codebook as Markdown,
 with a pipe table per component. Save it with
 \code{writeLines(cb$markdown, "codebook.md")}. With \code{"html"}, \code{print()}

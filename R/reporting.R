@@ -92,7 +92,9 @@ sframe_with_chrome_tmp <- function(code) {
 #'   `accepted_range`, the accepted values of a numeric or slider question
 #'   such as `"18 to 99"`),
 #'   `choices_table`, `scales_table`,
-#'   `plan_table`, `models_table` and `format`, and with `format = "md"`,
+#'   `plan_table`, `models_table`, `matrix_rows` (the data column of each
+#'   matrix row: `item_id`, `column` and `row_label`) and `format`, and with
+#'   `format = "md"`,
 #'   `markdown`: one character string holding the whole codebook as Markdown,
 #'   with a pipe table per component. Save it with
 #'   `writeLines(cb$markdown, "codebook.md")`. With `"html"`, `print()`
@@ -149,6 +151,10 @@ sframe_codebook <- function(instrument, format = c("html", "md")) {
 
   models_table <- sframe_models_table(instrument)
 
+  # A matrix question answers in 1 column per row, and those columns are
+  # what a data file holds, so the codebook names each of them.
+  matrix_rows <- sframe_matrix_rows_table(instrument)
+
   out <- structure(
     list(
       instrument_meta = instrument$meta,
@@ -157,6 +163,7 @@ sframe_codebook <- function(instrument, format = c("html", "md")) {
       scales_table    = scales_table,
       plan_table      = plan_table,
       models_table    = models_table,
+      matrix_rows     = matrix_rows,
       format          = format
     ),
     class = "sframe_codebook"
@@ -245,6 +252,29 @@ sframe_codebook_items_display <- function(cb) {
   has_rng <- nzchar(rng)
   items_d$choice_set[has_rng] <- paste("Accepted values", rng[has_rng])
   items_d$accepted_range <- NULL
+  # A matrix question's rows follow it, 1 line per data column.
+  mr <- cb$matrix_rows
+  if (is.data.frame(mr) && nrow(mr) > 0) {
+    parts <- lapply(seq_len(nrow(items_d)), function(k) {
+      row <- items_d[k, , drop = FALSE]
+      sub <- mr[mr$item_id == row$id, , drop = FALSE]
+      if (nrow(sub) == 0) return(row)
+      kids <- row[rep(1L, nrow(sub)), , drop = FALSE]
+      kids$id <- sub$column
+      kids$label <- sub$row_label
+      kids$type <- "Matrix row"
+      kids$choice_set <- ""
+      kids$scale_id <- ""
+      kids$help <- ""
+      rbind(row, kids)
+    })
+    items_d <- do.call(rbind, parts)
+    rownames(items_d) <- NULL
+  }
+  # A reader sees Yes or No, where R printed TRUE or FALSE.
+  yes_no <- function(v) ifelse(as.logical(v) %in% TRUE, "Yes", "No")
+  items_d$reverse <- yes_no(items_d$reverse)
+  items_d$required <- yes_no(items_d$required)
   items_d
 }
 

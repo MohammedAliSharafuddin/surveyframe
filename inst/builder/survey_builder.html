@@ -492,6 +492,13 @@ input,textarea,select{font-family:inherit;font-size:13px}
 .cv-pv-bar .cv-pv-w{display:inline-flex;flex:0 0 auto;gap:6px}
 .cv-pv-bar .cv-pv-w .btn{margin:0;white-space:nowrap}
 .cv-pv-bar .sp{flex:1}
+/* Wider than a phone the bar keeps 1 row: the hint shrinks and wraps its
+   own words, so the width buttons stay beside it. A second row was cut off
+   at the foot of a short editor (finding 96). */
+html:not([data-size="phone"]) .cv-pv-bar{flex-wrap:nowrap}
+html:not([data-size="phone"]) .cv-pv-bar #cvPvT{flex:1 1 0;min-width:0}
+html:not([data-size="phone"]) .cv-pv-bar .sp{display:none}
+html:not([data-size="phone"]) .cv-pv-bar .cv-pv-w[aria-label="Preview width"]{margin-left:auto}
 .cv-pv-bar [aria-pressed="true"]{background:var(--cp);color:var(--sf-white);border-color:var(--cp)}
 .cv-pv-frame{flex:1;display:flex;justify-content:center;min-height:320px}
 .cv-pv-frame iframe{border:1px solid var(--cb);border-radius:8px;background:var(--sf-white);height:100%;min-height:320px;width:100%;max-width:100%}
@@ -873,7 +880,10 @@ body[data-mode="analyse"] .sidebar{display:none}
 .auth-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .auth-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .auth-grid .auth-aff{grid-column:1/-1}
-.auth-orcid{display:flex;gap:6px;align-items:center}
+/* The ORCID iD box stretches to the 44 px Fetch button, and every box in the
+   card is 44 px, so Name and ORCID iD share a top edge and a height. */
+.auth-row .fc input{min-height:44px}
+.auth-orcid{display:flex;gap:6px;align-items:stretch}
 .auth-orcid input{flex:1;min-width:0}
 .auth-orcid .btn{flex:none}
 .auth-roles summary{font-size:12px;font-weight:600;color:var(--t2);cursor:pointer}
@@ -1502,11 +1512,11 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="am-title">
   <div class="mhdr"><span class="mtitle" id="am-title">This survey has changed since it was opened</span><button type="button" class="mx" aria-label="Cancel" onclick="resAmend(false)">&#215;</button></div>
   <div class="mbody">
-    <div class="alert-i">It was opened from a file with a hash, so saved as it is it would claim to be that file. Record the change as an amendment, which keeps the file's history, or save it as a new questionnaire.</div>
+    <div class="alert-i" id="am-lead">It was opened from a file with a hash, so saved as it is it would claim to be that file. Record the change as an amendment, which keeps the file's history, or save it as a new questionnaire.</div>
     <div class="plan-msg" id="am-changed"></div>
     <div class="field" role="radiogroup" aria-label="How to save">
       <label id="am-opt-amend" style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-amend" onchange="amendModeSync()"> Record an amendment</label>
-      <label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-new" onchange="amendModeSync()"> Save as a new questionnaire</label>
+      <label id="am-opt-new" style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-new" onchange="amendModeSync()"> Save as a new questionnaire</label>
       <div class="plan-msg" id="am-noamend" hidden>The file did not pass its integrity check when opened, so no amendment can start from it.</div>
     </div>
     <div id="am-fields">
@@ -4559,6 +4569,15 @@ function recSame(){
   try{if(JSON.stringify(window._as)===JSON.stringify(S))dismissRec();}catch(e){}
 }
 function restoreAuto(){if(window._as){S=window._as;settingsSaved=!!window._asSettings;updPanelLead();ra();setDirty();toast('Session restored','ok');}dismissRec();}
+// A save holds this session's work, so its own autosave restores nothing and
+// goes. A reload, or the editor opened in its own tab, offered it as an
+// Autosaved session from 0 min ago (finding 90). An older session still
+// offered on the banner stays until it is restored or dismissed.
+function clearOwnAutoSave(){
+  var b=document.getElementById('recBan');
+  if(b&&!b.hidden)return;
+  try{localStorage.removeItem('sf_as');}catch(e){}
+}
 function dismissRec(){document.getElementById('recBan').hidden=true;try{localStorage.removeItem('sf_as');}catch(e){}}
 setInterval(autoSave,30000);window.addEventListener('beforeunload',autoSave);
 
@@ -5557,15 +5576,22 @@ async function sframeRevisionGate(){
 var _amRes=null,_amInfo=null;
 var SFRAME_REASON_LABELS={data_correction:'Data correction',bot_removal:'Bot or fraud removal',
   model_respecification:'Model respecification',instrument_revision:'Questionnaire change',other:'Other'};
+var AM_LEAD=null;
 function amendDialog(info){
   _amInfo=info;
-  var g=function(id){return document.getElementById(id);};
-  g('am-changed').textContent='Changed: '+(info.changed_fields.length?info.changed_fields.join(', '):'nothing that is recorded')+'.'
+  var g=function(id){return document.getElementById(id);},df=info.defaults||{};
+  if(AM_LEAD===null)AM_LEAD=g('am-lead').textContent;
+  // Studio's question carries its own lead and summary lines.
+  g('am-lead').textContent=info.lead||AM_LEAD;
+  g('am-changed').textContent=info.summary?[].concat(info.summary).join(' ')
+    :'Changed: '+(info.changed_fields.length?info.changed_fields.join(', '):'nothing that is recorded')+'.'
     +(info.design_forced?' This changes '+info.design_changes.join(' and ')+', so it is a design amendment.':'');
-  g('am-opt-amend').hidden=!info.can_amend;
+  // The options are flex labels, which the hidden attribute alone does not hide.
+  g('am-opt-amend').style.display=info.can_amend?'flex':'none';
   g('am-noamend').hidden=info.can_amend;
+  g('am-opt-new').style.display=info.allow_new===false?'none':'flex';
   g('am-mode-amend').checked=info.can_amend;g('am-mode-new').checked=!info.can_amend;
-  g('am-code').value='instrument_revision';g('am-text').value='';g('am-dev').value='';
+  g('am-code').value=df.reason_code||'instrument_revision';g('am-text').value=df.reason_text||'';g('am-dev').value=df.deviation_report||'';
   g('am-author').value='';g('am-signoff').value='';
   g('am-newver').value=info.new_version;
   g('am-version').dataset.touched='';
@@ -5658,7 +5684,7 @@ async function saveSframe(){
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=(S.meta.title||'survey').replace(/[^a-zA-Z0-9]/g,'_')+'.sframe';a.click();
-  dirty=false;lastSaved=Date.now();updSave();toast('Saved as '+a.download,'ok');
+  dirty=false;lastSaved=Date.now();updSave();clearOwnAutoSave();toast('Saved as '+a.download,'ok');
 }
 
 // Export a deployable, self-contained survey HTML. Mirrors export_survey()
@@ -6673,7 +6699,7 @@ promethee:{family:'decision',label:'PROMETHEE II',roles:[{id:'performance_items'
 electre:{family:'decision',label:'ELECTRE I',roles:[{id:'performance_items',label:'Performance matrix items (one per criterion)',min:1,max:99,levels:['matrix']},{id:'weights_item',label:'Weights item',min:1,max:1,levels:['pairwise_saaty','criteria_weight']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Weights sum to 1 (renormalised if not)','Criteria labelled benefit or cost'],output:'Outranking relation and best-effort ranking (ELECTRE I does not always produce a total order).',refs:[]},
 ahp:{family:'decision',label:'AHP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Consistency ratio below 0.10 recommended'],output:'Criterion weights and consistency ratio.',refs:['saaty_1980','saaty_1987']},
 anp:{family:'decision',label:'ANP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Supermatrix must converge'],output:'Limiting priority weights from the supermatrix.',refs:[]},
-dematel:{family:'decision',label:'DEMATEL',roles:[{id:'pairwise',label:'Influence comparison item',min:1,max:1,levels:['pairwise_influence']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Directed 0-4 influence matrix'],output:'Cause-effect table (prominence, relation, cause or effect group) and influence map.',refs:[]},
+dematel:{family:'decision',label:'DEMATEL',roles:[{id:'pairwise',label:'Influence comparison item',min:0,max:1,levels:['pairwise_influence']},{id:'influence_items',label:'One matrix item per factor',min:0,max:99,levels:['matrix']}],oneOf:['pairwise','influence_items'],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Directed 0-4 influence matrix'],output:'Cause-effect table (prominence, relation, cause or effect group) and influence map.',refs:[]},
 term_freq:{family:'text',label:'Term frequency',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']},{id:'group',label:'Group by (optional)',min:0,max:1,levels:['nominal','ordinal']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showWordcloud:true,assumptions:['At least 10 usable responses'],output:'Top terms by frequency, optionally split by a group variable, and a bar chart or word cloud.',refs:[]},
 co_occurrence:{family:'text',label:'Co-occurrence',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showTopN:true,assumptions:['At least 10 usable responses','At least 1 co-occurring term pair'],output:'Pairwise within-response co-occurrence counts on the top terms, and a heatmap.',refs:[]},
 ngram_freq:{family:'text',label:'N-gram frequency',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showTopN:true,assumptions:['At least 10 usable responses'],output:'Top bigrams or trigrams by frequency, and a bar chart.',refs:[]},
@@ -6768,7 +6794,11 @@ function varLevel(id){
 // PLS-SEM generator (or the reverse), which emits a runnable script that
 // estimates a different model from the one declared. R refuses the same
 // pairing in sframe_check_model_type().
-function roleOptions(role,selected){var useModels=role.levels&&role.levels.includes('model');var opts=useModels?(S.models||[]).filter(function(m){return !role.modelTypes||role.modelTypes.indexOf(m.type||'')>=0;}).map(function(m){return{id:m.id,label:m.id+' ('+(m.type||'model')+')'};}):getAllVars().filter(function(v){return role.levels.includes('any')||role.levels.includes(v.level)||role.levels.includes(v.kind);});var multi=role.max>1;var html='';if(!multi){html+='<option value=""'+(selected.length?'':' selected')+'>'+(role.min?(useModels?'Choose a saved model':'Choose a variable'):'(none)')+'</option>';}html+=opts.map(function(v){return'<option value="'+esc(v.id)+'"'+(selected.includes(v.id)?' selected':'')+(v.full?' title="'+esc(v.full)+'"':'')+'>'+esc(v.label)+'</option>';}).join('');return html;}
+// getAllVars() offers a matrix question's rows, never the question itself.
+// The decision roles that read a whole matrix question (performance_items,
+// and DEMATEL's influence_items) take its id, so they are offered here.
+function matrixParentVars(){return S.items.filter(function(i){return i.type==='matrix'&&(i.matrix_items||[]).length;}).map(function(i){return{id:i.id,label:i.id+' - '+shortLbl(i.label||'',48),full:(i.label||''),level:'matrix',kind:'matrix',item:i};});}
+function roleOptions(role,selected){var useModels=role.levels&&role.levels.includes('model');var opts=useModels?(S.models||[]).filter(function(m){return !role.modelTypes||role.modelTypes.indexOf(m.type||'')>=0;}).map(function(m){return{id:m.id,label:m.id+' ('+(m.type||'model')+')'};}):getAllVars().filter(function(v){return role.levels.includes('any')||role.levels.includes(v.level)||role.levels.includes(v.kind);}).concat(role.levels.includes('matrix')?matrixParentVars():[]);var multi=role.max>1;var html='';if(!multi){html+='<option value=""'+(selected.length?'':' selected')+'>'+(role.min?(useModels?'Choose a saved model':'Choose a variable'):'(none)')+'</option>';}html+=opts.map(function(v){return'<option value="'+esc(v.id)+'"'+(selected.includes(v.id)?' selected':'')+(v.full?' title="'+esc(v.full)+'"':'')+'>'+esc(v.label)+'</option>';}).join('');return html;}
 // A label cut at a word boundary, with an ellipsis, so a role dropdown never
 // stops mid-word. The full text goes in the option's title.
 function shortLbl(s,n){s=String(s||'');if(s.length<=n)return s;var c=s.slice(0,n);var k=c.lastIndexOf(' ');return(k>n*0.5?c.slice(0,k):c).replace(/[\s,;:.]+$/,'')+'\u2026';}
@@ -6992,9 +7022,14 @@ function rqAltLabels(){
   else if(roles.before&&roles.after){hi=lab(roles.before)+' higher than '+lab(roles.after);lo=lab(roles.before)+' lower than '+lab(roles.after);}
   var s=document.getElementById('rq-alt');if(!s||!s.options||s.options.length<3)return;s.options[1].textContent='One-sided: '+hi;s.options[2].textContent='One-sided: '+lo;
 }
+function oneOfFilled(reg,roles){if(!reg||!reg.oneOf)return true;var filled=reg.oneOf.filter(function(id){var v=roles[id];return Array.isArray(v)?v.filter(Boolean).length>0:!!v;});return filled.length===1;}
 function validatePlanRoles(){
   var method=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[method]||{},roles=collectRoles(),msgs=[];
   (reg.roles||[]).forEach(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);if(n<role.min)msgs.push('Select '+role.min+' '+role.label.toLowerCase()+'.');if(role.max&&n>role.max)msgs.push(role.label+' allows at most '+countNoun(role.max,'variable')+'.');});
+  // A method with 2 routes to the same input (DEMATEL reads 1 influence
+  // comparison item or 1 matrix item per factor) takes exactly 1 of them.
+  var oneOfOk=oneOfFilled(reg,roles);
+  if(reg.oneOf&&!oneOfOk)msgs.push('Fill exactly 1 of '+reg.oneOf.map(function(id){var r=(reg.roles||[]).filter(function(x){return x.id===id;})[0];return r?r.label.toLowerCase():id;}).join(' or ')+'.');
   // A variable may fill only one role per plan: X = Y correlations, a
   // dependent variable reused as predictor, or grouping = outcome are all
   // meaningless analyses and are blocked here.
@@ -7015,7 +7050,7 @@ function validatePlanRoles(){
     cfa_lavaan_syntax:'CFA requires at least one construct with two or more indicators. Justify any construct with fewer than three.',
     seminr_syntax:'PLS-SEM requires at least one construct and one structural path.'
   }[method]||'Review compatibility before saving.';
-  var complete=(reg.roles||[]).every(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);return n>=role.min;})&&dupVars.length===0;
+  var complete=(reg.roles||[]).every(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);return n>=role.min;})&&oneOfOk&&dupVars.length===0;
   // No method yet: nothing is complete, there is no output to describe, and
   // Save waits (an empty role list made every() true, so it read complete).
   var chosen=!!ANALYSIS_REGISTRY[method];if(!chosen)complete=false;
@@ -7238,6 +7273,8 @@ function suggestTest(){
 function saveRQ(){
   var q=gv('rq-q').trim();if(!q){toast('Research question text required','err');return;}
   var t=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[t]||{},roles=collectRoles(),vars=flattenRoles(roles);
+  // The route not taken is left out, so the saved block names 1 route only.
+  if(reg.oneOf)reg.oneOf.forEach(function(id){var v=roles[id];if(Array.isArray(v)?!v.filter(Boolean).length:!v)delete roles[id];});
   if(!ANALYSIS_REGISTRY[t]){toast('Choose an analysis method, or use Help me choose','err');document.getElementById('rq-test').focus();return;}
   var of=document.getElementById('rq-obj-field');
   if(of&&!of.hidden&&!gv('rq-obj')){toast('Choose the objective this research question serves, or None of the objectives','err');document.getElementById('rq-obj').focus();return;}
@@ -7538,6 +7575,25 @@ function studioPostState(){
   var sb=document.getElementById('saveBtn');
   studioPost({type:'state',undo:hist.length>0,redo:fut.length>0,saveDisabled:!!(sb&&sb.disabled),dirty:!!dirty,items:(S.items||[]).length,label:(document.getElementById('saveSt')||{}).textContent||''});
 }
+// Save to Studio from the builder in its own tab, on a questionnaire with a
+// history: Studio asks for the amendment, and this tab asks the same
+// question so the answer is given where Save to Studio was pressed. The
+// answer goes to Studio, which records it and answers with sframe-saved.
+var studioAmendOpen=false;
+function studioAmendAsk(info){
+  var arr=function(x){return x===undefined||x===null?[]:[].concat(x);};
+  info.changed_fields=arr(info.changed_fields);info.design_changes=arr(info.design_changes);
+  if(!info.new_version)info.new_version=sframeNextVersion(info.version);
+  if(info.error)toast(String(info.error),'err',10000);
+  if(studioAmendOpen)closeModal('m-amend');
+  _amRes=null;studioAmendOpen=true;
+  amendDialog(info).then(function(ans){
+    if(!studioAmendOpen)return;
+    studioAmendOpen=false;
+    studioPost({type:'sframe-amend',answer:ans||null});
+    if(ans)toast('Recording the amendment in Studio','ok');
+  });
+}
 function studioHostInit(){
   // Studio has its own name, Preview screen and Collect screen, and its
   // Design head is this builder's header row, so the bar hides.
@@ -7581,7 +7637,12 @@ function studioHostInit(){
       conf2('Load the questionnaire Studio has open?','The questionnaire open in Studio has changed. Loading it replaces the survey here, and your unsaved changes will be lost.','Load it').then(function(ok){if(ok)openSframeText(d.text);});
     }else if(d.type==='blank'){
       studioBlank();
+    }else if(d.type==='amend-needed'&&d.info&&STUDIO_TAB){
+      studioAmendAsk(d.info);
     }else if(d.type==='sframe-saved'){
+      // Studio's own dialog was answered or the save went through, so a
+      // question still open here has no answer to give.
+      if(studioAmendOpen){studioAmendOpen=false;_amRes=null;closeModal('m-amend');}
       if(d.ok){
         if(studioPendingOrigin)S._origin=studioPendingOrigin;
         // Studio names where the save went: a file, or this session only.
@@ -7589,7 +7650,7 @@ function studioHostInit(){
         // Studio stamps when a new questionnaire was created on its first
         // save, and the builder keeps it so later saves hash the same.
         if(typeof d.created_at==='string'&&d.created_at&&!S.meta.created_at)S.meta.created_at=d.created_at;
-        dirty=false;lastSaved=Date.now();updSave();
+        dirty=false;lastSaved=Date.now();updSave();clearOwnAutoSave();
       }
       studioPendingOrigin=null;
       toast(String(d.message||''),d.ok?'ok':'err');
