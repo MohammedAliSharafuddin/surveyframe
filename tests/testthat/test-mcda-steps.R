@@ -44,8 +44,8 @@ test_that("every MCDA method in the mcdm_choice demo returns its steps in order"
     for (s in r$steps) {
       expect_named(s, c("id", "title", "table", "note"))
       expect_s3_class(s$table, "data.frame")
-      # Numbers only, beside the row labels.
-      expect_true(all(vapply(s$table[-1], is.numeric, logical(1)) |
+      # Numbers or yes or no flags only, beside the row labels.
+      expect_true(all(vapply(s$table[-1], function(x) is.numeric(x) || is.logical(x), logical(1)) |
                         names(s$table)[-1] %in% c("To", "Compared with")),
                   info = paste(r$test, s$id))
       expect_length(s$note, 1L)
@@ -204,4 +204,46 @@ test_that("the steps appendix prints VIKOR's R as its result table does", {
   shown <- sframe_apa_cells(sframe_step_display(srq$table))
   expect_false(any(grepl("^-?0\\.", shown$R)))
   expect_true(all(grepl("^-?\\.[0-9]{3}$|^1\\.000$", shown$R)))
+})
+
+test_that("the steps tab strip scrolls across and never up and down", {
+  src <- paste(readLines(system.file("shiny", "app.R", package = "surveyframe"),
+                         warn = FALSE), collapse = "\n")
+  rule <- regmatches(src, regexpr("\\.sf-steps-tabs \\{[^}]*\\}", src))
+  expect_length(rule, 1L)
+  # The tabs sit 1 px below the strip's lower edge, so overflow-x: auto alone
+  # gave the strip a vertical scroll bar with up and down arrows.
+  expect_match(rule, "overflow-x: auto;", fixed = TRUE)
+  expect_match(rule, "overflow-y: hidden;", fixed = TRUE)
+})
+
+test_that("a pair step's CSV row names both ends and a flag prints Yes or No", {
+  d <- sframe_demo("mcdm_choice")
+  res <- run_analysis_plan(d$responses, d$instrument, plots = FALSE)
+  by_test <- function(t) Filter(function(r) is.list(r) && identical(r$test, t), res)[[1]]
+  dem <- by_test("dematel")
+  long <- sframe_decision_steps_long(dem$steps)
+  links <- step_by_id(dem$steps, "threshold")$table
+  thr <- long[long$step == "threshold" & long$column == "Influence", ]
+  # Each relation is named by its source and its target, so no 2 lines of
+  # the CSV share a row and a column.
+  expect_identical(thr$row, paste(links$From, "to", links$To))
+  expect_false(anyDuplicated(long[c("step", "row", "column")]) > 0)
+  # Passing a threshold is a yes or no: 1 or 0 in the CSV, Yes or No on screen.
+  flags <- long[long$step == "threshold" & long$column == "Mean threshold", "value"]
+  expect_true(all(flags %in% c(0, 1)))
+  shown <- sframe_step_display(links)
+  expect_true(all(shown[["Mean threshold"]] %in% c("Yes", "No")))
+  expect_true(all(shown[["MMDE threshold"]] %in% c("Yes", "No")))
+  prom <- sframe_decision_steps_long(by_test("promethee")$steps)
+  pref <- prom[prom$step == "preference", ]
+  expect_true(all(grepl(" to ", pref$row, fixed = TRUE)))
+  expect_false(anyDuplicated(prom[c("step", "row", "column")]) > 0)
+  ele <- by_test("electre")
+  kern <- sframe_step_display(step_by_id(ele$steps, "kernel")$table)
+  expect_true(all(kern[["In kernel"]] %in% c("Yes", "No")))
+  # The rows the CSV builds are plain ASCII, so any spreadsheet opens them
+  # as written.
+  built <- c(thr$row, pref$row)
+  expect_false(any(grepl("[^ -~]", built)))
 })

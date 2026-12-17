@@ -21,3 +21,13 @@ test_that("a shared run stops at a masked number or name", {
   expect_identical(similarity_longest_run(a, b)$length, 3L)
   expect_identical(similarity_longest_run(a, b)$words, "the weights of")
 })
+
+test_that("a script or a comment over several lines is not read as prose", {
+  html <- paste("<h2>RQ1 Ranking</h2>", "<p>Plain words stay.</p>",
+                "<script>", "// keep esc from also reaching page handlers", "</script>",
+                "<!--", "a comment spread over lines", "-->",
+                "<table>", "<tr><td>cell words</td></tr>", "</table>", sep = "\n")
+  text <- similarity_html_prose(html)
+  expect_match(text, "Plain words stay")
+  expect_no_match(text, "handlers|comment|cell words")
+})
