@@ -858,9 +858,10 @@ body[data-mode="analyse"] .sidebar{display:none}
 /* -- Recovery banner ------------------------------------------------------
    A floating overlay, not an in-flow bar: it must never push the topbar
    and panels down while it is visible. It sits at the foot of the window,
-   so it covers neither the tabs nor the toolbar. */
+   so it covers neither the tabs nor the toolbar. It sits under a dialog's
+   veil, so it never covers a dialog's buttons. */
 .rec-ban{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
-  z-index:300;max-width:560px;width:calc(100% - 32px);
+  z-index:190;max-width:560px;width:calc(100% - 32px);
   background:var(--cw-l);border:1px solid var(--cw-bd);border-radius:8px;
   box-shadow:0 4px 14px color-mix(in srgb,var(--sf-black) 15%,transparent);padding:9px 14px;
   display:flex;align-items:center;gap:10px;font-size:12px;color:var(--cw-t)}
