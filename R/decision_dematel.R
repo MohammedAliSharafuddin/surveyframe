@@ -133,7 +133,7 @@ sframe_dematel_compute <- function(x) {
 # Resolves the square directed influence matrix DEMATEL needs, following the
 # same two-source order as the rest of the decision family (researcher-
 # supplied options first, a collected role second, a typed error naming what
-# is missing third), but over a `pairwise` role in place of
+# is missing third), but over an `influence_items` or `pairwise` role in place of
 # `performance_items`/`weights_item`, since DEMATEL has neither alternatives
 # nor weights.
 sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
@@ -178,11 +178,33 @@ sframe_resolve_dematel_matrix <- function(data, roles, options, instrument) {
     return(list(matrix = m, source = "supplied", notes = notes))
   }
 
+  # Second source: 1 matrix item per factor, each rating its factor's
+  # influence on the others (sframe_influence_matrix()).
+  influence_items <- sframe_role_values(roles, "influence_items")
+  influence_items <- influence_items[nzchar(influence_items)]
+  if (length(influence_items) > 0) {
+    im <- sframe_influence_matrix(data, instrument, influence_items)
+    notes <- c(notes, sprintf(
+      paste0("The influence matrix is the arithmetic mean of the matrices ",
+             "of %s, built from %s, 1 per factor%s."),
+      sframe_count_noun(im$n_respondents, "respondent"),
+      sframe_count_noun(length(im$items), "matrix item"),
+      if (im$n_dropped > 0) {
+        sprintf(", with %d dropped for a missing or out of range answer",
+                im$n_dropped)
+      } else ""
+    ))
+    return(list(matrix = im$matrix, source = "collected", notes = notes,
+                n_respondents = im$n_respondents, n_dropped = im$n_dropped))
+  }
+
   pairwise_item <- sframe_role_values(roles, "pairwise")
+  pairwise_item <- pairwise_item[nzchar(pairwise_item)]
   if (length(pairwise_item) == 0) {
     return(list(error = paste0(
       "DEMATEL needs a directed influence matrix. Supply `options$matrix` ",
-      "with `options$criteria`, or declare a `pairwise` role naming a ",
+      "with `options$criteria`, declare an `influence_items` role naming 1 ",
+      "matrix item per factor, or declare a `pairwise` role naming a ",
       "pairwise_comparison item with `comparison_scale = \"influence\"`."
     )))
   }

@@ -451,6 +451,7 @@ reference:
       - sframe_aggregate_judgements
       - sframe_collected_weights
       - sframe_rated_matrix
+      - sframe_influence_matrix
       - sframe_decision_options
 
   - title: "Text analysis"

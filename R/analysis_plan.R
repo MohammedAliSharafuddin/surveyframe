@@ -2612,7 +2612,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
                                       plot_palette = "web") {
   data <- sframe_analysis_frame(data)
   test <- sframe_analysis_method(block)
-  roles <- sframe_analysis_roles(block)
+  roles <- sframe_analysis_roles(block, instrument)
   vars <- sframe_vars_for_method(test, roles, block)
   options <- block$options %||% list()
   # The shared cleaning rule (sframe_clean_data()): a value the codebook

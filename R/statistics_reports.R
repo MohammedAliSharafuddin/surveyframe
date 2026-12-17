@@ -317,11 +317,25 @@ sframe_role_values <- function(roles, names, default = character(0)) {
   if (length(vals) == 0) default else vals
 }
 
+# Whether a bare variable list names matrix items: every variable is a
+# matrix item of the instrument, or, with no instrument to ask, there is
+# more than 1, since a pairwise comparison is a single item.
+sframe_vars_are_matrix_items <- function(vars, instrument = NULL) {
+  if (length(vars) == 0) return(FALSE)
+  items <- instrument$items %||% list()
+  if (length(items) == 0) return(length(vars) > 1)
+  types <- vapply(vars, function(v) {
+    hit <- Filter(function(i) identical(i$id, v), items)
+    if (length(hit) == 0) NA_character_ else as.character(hit[[1]]$type %||% NA)
+  }, character(1))
+  all(!is.na(types) & types == "matrix")
+}
+
 sframe_analysis_method <- function(block) {
   as.character(block$method %||% block$test %||% "")
 }
 
-sframe_analysis_roles <- function(block) {
+sframe_analysis_roles <- function(block, instrument = NULL) {
   roles <- block$roles %||% list()
   vars <- as.character(block$variables %||% character(0))
   method <- sframe_analysis_method(block)
@@ -382,7 +396,13 @@ sframe_analysis_roles <- function(block) {
     electre = list(performance_items = vars),
     ahp = list(pairwise = vars[1]),
     anp = list(pairwise = vars[1]),
-    dematel = list(pairwise = vars[1]),
+    # DEMATEL reads 1 influence comparison item, or 1 matrix item per factor.
+    # Several variables, or matrix items, name the second route.
+    dematel = if (sframe_vars_are_matrix_items(vars, instrument)) {
+      list(influence_items = vars)
+    } else {
+      list(pairwise = vars[1])
+    },
     # Text family. `group` is optional so a bare
     # 2-element variable list still resolves without one.
     term_freq = list(item = vars[1], group = vars[2]),

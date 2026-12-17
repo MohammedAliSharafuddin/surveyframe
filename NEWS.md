@@ -533,6 +533,17 @@ after these changes.
 
 ## Analysis
 
+* DEMATEL reads 1 matrix question per factor. A panel that asks how
+  strongly each factor influences the others, 1 matrix question per factor
+  with the other factors as its rows, names those questions in the new
+  `influence_items` role. `sframe_influence_matrix()` builds each
+  respondent's influence matrix with a zero diagonal, drops and counts a
+  respondent with a missing or out of range answer, and averages the rest.
+  The DEMATEL step tries this role before a `pairwise` item, and its note
+  names the respondent count. `validate_sframe()` refuses rows that do not
+  resolve to 1 question per factor, and SurveyBuilder's plan editor offers
+  DEMATEL's 2 routes, of which exactly 1 is filled.
+
 * A scale now scores the rows of a matrix question. Each row answers with
   1 number in its own column, `<matrix id>__<row>`, so a scale lists the
   rows it scores by those names, such as `"session__Lectures"`.

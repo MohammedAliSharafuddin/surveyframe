@@ -1042,6 +1042,23 @@ validate_sframe <- function(instrument, strict = TRUE) {
       }
       role_weights <- as.character(unlist(roles[["weights_item"]] %||% character(0)))
     }
+    # DEMATEL from 1 matrix item per factor: each item must be a matrix item
+    # and the items' keys must resolve to 1 item per factor, checked here so
+    # a panel learns of a missing or misspelt row before collecting data.
+    role_influence <- as.character(unlist(roles[["influence_items"]] %||% character(0)))
+    role_influence <- role_influence[nzchar(role_influence) & !is.na(role_influence)]
+    if (identical(method_id, "dematel") && length(role_influence) > 0) {
+      problem <- tryCatch({
+        sframe_influence_factors(instrument, role_influence)
+        NULL
+      }, error = function(e) conditionMessage(e))
+      if (!is.null(problem)) {
+        add("decision_influence_items", paste0(
+          "Analysis plan '", block_id, "' runs DEMATEL on influence items ",
+          paste(role_influence, collapse = ", "), ". ", problem
+        ))
+      }
+    }
     # AHP stays within 10 criteria (R. W. Saaty, 1987, p. 172). A comparison
     # item is refused past 10 above, but a block can bring its own matrix and
     # criteria in its options. Past 10 the weights still compute with the

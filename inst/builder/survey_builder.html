@@ -6676,7 +6676,7 @@ promethee:{family:'decision',label:'PROMETHEE II',roles:[{id:'performance_items'
 electre:{family:'decision',label:'ELECTRE I',roles:[{id:'performance_items',label:'Performance matrix items (one per criterion)',min:1,max:99,levels:['matrix']},{id:'weights_item',label:'Weights item',min:1,max:1,levels:['pairwise_saaty','criteria_weight']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Weights sum to 1 (renormalised if not)','Criteria labelled benefit or cost'],output:'Outranking relation and best-effort ranking (ELECTRE I does not always produce a total order).',refs:[]},
 ahp:{family:'decision',label:'AHP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Consistency ratio below 0.10 recommended'],output:'Criterion weights and consistency ratio.',refs:['saaty_1980','saaty_1987']},
 anp:{family:'decision',label:'ANP',roles:[{id:'pairwise',label:'Pairwise comparison item',min:1,max:1,levels:['pairwise_saaty']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Reciprocal pairwise matrix','Supermatrix must converge'],output:'Limiting priority weights from the supermatrix.',refs:[]},
-dematel:{family:'decision',label:'DEMATEL',roles:[{id:'pairwise',label:'Influence comparison item',min:1,max:1,levels:['pairwise_influence']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Directed 0-4 influence matrix'],output:'Cause-effect table (prominence, relation, cause or effect group) and influence map.',refs:[]},
+dematel:{family:'decision',label:'DEMATEL',roles:[{id:'pairwise',label:'Influence comparison item',min:0,max:1,levels:['pairwise_influence']},{id:'influence_items',label:'One matrix item per factor',min:0,max:99,levels:['matrix']}],oneOf:['pairwise','influence_items'],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:['Directed 0-4 influence matrix'],output:'Cause-effect table (prominence, relation, cause or effect group) and influence map.',refs:[]},
 term_freq:{family:'text',label:'Term frequency',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']},{id:'group',label:'Group by (optional)',min:0,max:1,levels:['nominal','ordinal']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showWordcloud:true,assumptions:['At least 10 usable responses'],output:'Top terms by frequency, optionally split by a group variable, and a bar chart or word cloud.',refs:[]},
 co_occurrence:{family:'text',label:'Co-occurrence',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showTopN:true,assumptions:['At least 10 usable responses','At least 1 co-occurring term pair'],output:'Pairwise within-response co-occurrence counts on the top terms, and a heatmap.',refs:[]},
 ngram_freq:{family:'text',label:'N-gram frequency',roles:[{id:'item',label:'Text item',min:1,max:1,levels:['text']}],showAlpha:false,showHypotheses:false,showEffectSize:false,showTopN:true,assumptions:['At least 10 usable responses'],output:'Top bigrams or trigrams by frequency, and a bar chart.',refs:[]},
@@ -6771,7 +6771,11 @@ function varLevel(id){
 // PLS-SEM generator (or the reverse), which emits a runnable script that
 // estimates a different model from the one declared. R refuses the same
 // pairing in sframe_check_model_type().
-function roleOptions(role,selected){var useModels=role.levels&&role.levels.includes('model');var opts=useModels?(S.models||[]).filter(function(m){return !role.modelTypes||role.modelTypes.indexOf(m.type||'')>=0;}).map(function(m){return{id:m.id,label:m.id+' ('+(m.type||'model')+')'};}):getAllVars().filter(function(v){return role.levels.includes('any')||role.levels.includes(v.level)||role.levels.includes(v.kind);});var multi=role.max>1;var html='';if(!multi){html+='<option value=""'+(selected.length?'':' selected')+'>'+(role.min?(useModels?'Choose a saved model':'Choose a variable'):'(none)')+'</option>';}html+=opts.map(function(v){return'<option value="'+esc(v.id)+'"'+(selected.includes(v.id)?' selected':'')+(v.full?' title="'+esc(v.full)+'"':'')+'>'+esc(v.label)+'</option>';}).join('');return html;}
+// getAllVars() offers a matrix question's rows, never the question itself.
+// The decision roles that read a whole matrix question (performance_items,
+// and DEMATEL's influence_items) take its id, so they are offered here.
+function matrixParentVars(){return S.items.filter(function(i){return i.type==='matrix'&&(i.matrix_items||[]).length;}).map(function(i){return{id:i.id,label:i.id+' - '+shortLbl(i.label||'',48),full:(i.label||''),level:'matrix',kind:'matrix',item:i};});}
+function roleOptions(role,selected){var useModels=role.levels&&role.levels.includes('model');var opts=useModels?(S.models||[]).filter(function(m){return !role.modelTypes||role.modelTypes.indexOf(m.type||'')>=0;}).map(function(m){return{id:m.id,label:m.id+' ('+(m.type||'model')+')'};}):getAllVars().filter(function(v){return role.levels.includes('any')||role.levels.includes(v.level)||role.levels.includes(v.kind);}).concat(role.levels.includes('matrix')?matrixParentVars():[]);var multi=role.max>1;var html='';if(!multi){html+='<option value=""'+(selected.length?'':' selected')+'>'+(role.min?(useModels?'Choose a saved model':'Choose a variable'):'(none)')+'</option>';}html+=opts.map(function(v){return'<option value="'+esc(v.id)+'"'+(selected.includes(v.id)?' selected':'')+(v.full?' title="'+esc(v.full)+'"':'')+'>'+esc(v.label)+'</option>';}).join('');return html;}
 // A label cut at a word boundary, with an ellipsis, so a role dropdown never
 // stops mid-word. The full text goes in the option's title.
 function shortLbl(s,n){s=String(s||'');if(s.length<=n)return s;var c=s.slice(0,n);var k=c.lastIndexOf(' ');return(k>n*0.5?c.slice(0,k):c).replace(/[\s,;:.]+$/,'')+'\u2026';}
@@ -6995,9 +6999,14 @@ function rqAltLabels(){
   else if(roles.before&&roles.after){hi=lab(roles.before)+' higher than '+lab(roles.after);lo=lab(roles.before)+' lower than '+lab(roles.after);}
   var s=document.getElementById('rq-alt');if(!s||!s.options||s.options.length<3)return;s.options[1].textContent='One-sided: '+hi;s.options[2].textContent='One-sided: '+lo;
 }
+function oneOfFilled(reg,roles){if(!reg||!reg.oneOf)return true;var filled=reg.oneOf.filter(function(id){var v=roles[id];return Array.isArray(v)?v.filter(Boolean).length>0:!!v;});return filled.length===1;}
 function validatePlanRoles(){
   var method=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[method]||{},roles=collectRoles(),msgs=[];
   (reg.roles||[]).forEach(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);if(n<role.min)msgs.push('Select '+role.min+' '+role.label.toLowerCase()+'.');if(role.max&&n>role.max)msgs.push(role.label+' allows at most '+countNoun(role.max,'variable')+'.');});
+  // A method with 2 routes to the same input (DEMATEL reads 1 influence
+  // comparison item or 1 matrix item per factor) takes exactly 1 of them.
+  var oneOfOk=oneOfFilled(reg,roles);
+  if(reg.oneOf&&!oneOfOk)msgs.push('Fill exactly 1 of '+reg.oneOf.map(function(id){var r=(reg.roles||[]).filter(function(x){return x.id===id;})[0];return r?r.label.toLowerCase():id;}).join(' or ')+'.');
   // A variable may fill only one role per plan: X = Y correlations, a
   // dependent variable reused as predictor, or grouping = outcome are all
   // meaningless analyses and are blocked here.
@@ -7018,7 +7027,7 @@ function validatePlanRoles(){
     cfa_lavaan_syntax:'CFA requires at least one construct with two or more indicators. Justify any construct with fewer than three.',
     seminr_syntax:'PLS-SEM requires at least one construct and one structural path.'
   }[method]||'Review compatibility before saving.';
-  var complete=(reg.roles||[]).every(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);return n>=role.min;})&&dupVars.length===0;
+  var complete=(reg.roles||[]).every(function(role){var vals=roles[role.id];var n=Array.isArray(vals)?vals.filter(Boolean).length:(vals?1:0);return n>=role.min;})&&oneOfOk&&dupVars.length===0;
   // No method yet: nothing is complete, there is no output to describe, and
   // Save waits (an empty role list made every() true, so it read complete).
   var chosen=!!ANALYSIS_REGISTRY[method];if(!chosen)complete=false;
@@ -7241,6 +7250,8 @@ function suggestTest(){
 function saveRQ(){
   var q=gv('rq-q').trim();if(!q){toast('Research question text required','err');return;}
   var t=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[t]||{},roles=collectRoles(),vars=flattenRoles(roles);
+  // The route not taken is left out, so the saved block names 1 route only.
+  if(reg.oneOf)reg.oneOf.forEach(function(id){var v=roles[id];if(Array.isArray(v)?!v.filter(Boolean).length:!v)delete roles[id];});
   if(!ANALYSIS_REGISTRY[t]){toast('Choose an analysis method, or use Help me choose','err');document.getElementById('rq-test').focus();return;}
   var of=document.getElementById('rq-obj-field');
   if(of&&!of.hidden&&!gv('rq-obj')){toast('Choose the objective this research question serves, or None of the objectives','err');document.getElementById('rq-obj').focus();return;}
