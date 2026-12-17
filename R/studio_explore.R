@@ -44,3 +44,16 @@ sframe_studio_matrix_counts <- function(item, data, choice_set = NULL) {
   rownames(out) <- NULL
   out
 }
+
+# The choices of Explore's Select item list: each item's id and its whole
+# label. The label used to be cut at 40 characters, so a question read "How
+# would you rate each part of the cour" (finding 97). The list wraps a long
+# label onto a second line.
+sframe_studio_item_choices <- function(items) {
+  ids <- vapply(items, function(i) as.character(i$id %||% "")[1], character(1))
+  labs <- vapply(items, function(i) {
+    lab <- trimws(as.character(i$label %||% "")[1])
+    if (is.na(lab) || !nzchar(lab)) i$id else paste0(i$id, ": ", lab)
+  }, character(1))
+  stats::setNames(ids, labs)
+}

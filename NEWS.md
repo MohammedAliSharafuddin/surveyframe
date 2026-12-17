@@ -80,7 +80,8 @@ after these changes.
 
 * Explore's Items view now shows a matrix question's answers, as a chart
   and a table of counts for each row. It showed "No data for this item"
-  before.
+  before. The chart's legend sits above the bars, in 1 row, where it
+  covered the first bar.
 
 * Quality and Missing data say they are working while they draw, which takes
   a few seconds the first time in the browser version. The screens were

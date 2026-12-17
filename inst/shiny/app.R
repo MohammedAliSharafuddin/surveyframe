@@ -6524,10 +6524,7 @@ server <- function(input, output, session) {
     if (identical(view, "Items")) {
       qi <- dash_q_items()
       if (!length(qi)) return(tags$div(class = "card", "No question items."))
-      ch <- stats::setNames(
-        vapply(qi, `[[`, character(1), "id"),
-        vapply(qi, function(i) paste0(i$id, ": ", substr(i$label %||% "", 1, 40)),
-               character(1)))
+      ch <- sframe_studio_item_choices(qi)
       return(tagList(
         selectInput("dash_item_sel", "Select item", choices = ch, width = "100%"),
         tags$div(class = "card",
@@ -6593,11 +6590,16 @@ server <- function(input, output, session) {
       tab <- xtabs(count ~ value + row, data = transform(counts,
         value = factor(value, levels = unique(value)),
         row = factor(row_label, levels = unique(row_label))))
-      op <- par(mar = c(4, 9, 2, 1), bg = dash_surface); on.exit(par(op))
+      # The legend sits in the top margin, in 1 row, so it never covers the
+      # first bar.
+      op <- par(mar = c(4, 9, 3, 1), bg = dash_surface); on.exit(par(op))
+      fills <- grDevices::hcl.colors(nrow(tab), "Blues 3", rev = TRUE)
       barplot(tab, horiz = TRUE, las = 1, border = NA, xlab = "Count",
-              col = grDevices::hcl.colors(nrow(tab), "Blues 3", rev = TRUE),
-              cex.names = .8, cex.axis = .8, legend.text = unique(counts$label),
-              args.legend = list(x = "topright", bty = "n", cex = .7))
+              col = fills, cex.names = .8, cex.axis = .8)
+      usr <- par("usr")
+      legend(x = mean(usr[1:2]), y = usr[4], xjust = .5, yjust = 0,
+             legend = unique(counts$label), fill = fills, border = NA,
+             horiz = TRUE, bty = "n", cex = .8, xpd = TRUE)
       return()
     }
     if (is.null(item) || !input$dash_item_sel %in% names(resp)) {

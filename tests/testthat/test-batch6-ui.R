@@ -78,3 +78,38 @@ test_that("text at laptop width shows whole (97)", {
   expect_lt(regexpr("#start_open .input-group { display: flex", src, fixed = TRUE),
             regexpr("#start_open .input-group .form-control { display: none; }", src, fixed = TRUE))
 })
+
+test_that("Explore's Select item list gives each label whole (97)", {
+  dm <- sframe_demo("matrix_likert", preview = FALSE)
+  ch <- sframe_studio_item_choices(dm$instrument$items)
+  expect_identical(unname(ch), vapply(dm$instrument$items, `[[`, character(1), "id"))
+  expect_true("session: How would you rate each part of the course?" %in% names(ch))
+  expect_identical(names(sframe_studio_item_choices(list(list(id = "q9")))), "q9")
+  src <- batch6_app_src()
+  expect_false(grepl("substr(i$label %||% \"\", 1, 40)", src, fixed = TRUE))
+})
+
+
+test_that("Explore's matrix chart keeps its legend off the bars", {
+  src <- batch6_app_src()
+  # The legend sat inside the plot at the top right and covered the first
+  # bar. It now sits in the top margin, in 1 row.
+  expect_false(grepl("args.legend = list(x = \"topright\"", src, fixed = TRUE))
+  expect_match(src, "legend(x = mean(usr[1:2]), y = usr[4], xjust = .5, yjust = 0,",
+               fixed = TRUE)
+  expect_match(src, "horiz = TRUE, bty = \"n\", cex = .8, xpd = TRUE)", fixed = TRUE)
+  # Drawn the same way, the legend's lower edge is at or above the plot's
+  # top edge, so no bar sits under it.
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  op <- graphics::par(mar = c(4, 9, 3, 1))
+  on.exit(graphics::par(op), add = TRUE)
+  tab <- matrix(c(3, 5, 9, 17, 14, 2, 6, 11, 15, 12), nrow = 5)
+  graphics::barplot(tab, horiz = TRUE, las = 1, border = NA)
+  usr <- graphics::par("usr")
+  lg <- graphics::legend(x = mean(usr[1:2]), y = usr[4], xjust = .5, yjust = 0,
+                         legend = c("Poor", "Fair", "Good", "Very good", "Excellent"),
+                         fill = grDevices::grey.colors(5), border = NA,
+                         horiz = TRUE, bty = "n", cex = .8, xpd = TRUE)
+  expect_gte(lg$rect$top - lg$rect$h, usr[4] - 1e-9)
+})
