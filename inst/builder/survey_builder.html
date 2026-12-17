@@ -873,7 +873,10 @@ body[data-mode="analyse"] .sidebar{display:none}
 .auth-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .auth-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .auth-grid .auth-aff{grid-column:1/-1}
-.auth-orcid{display:flex;gap:6px;align-items:center}
+/* The ORCID iD box stretches to the 44 px Fetch button, and every box in the
+   card is 44 px, so Name and ORCID iD share a top edge and a height. */
+.auth-row .fc input{min-height:44px}
+.auth-orcid{display:flex;gap:6px;align-items:stretch}
 .auth-orcid input{flex:1;min-width:0}
 .auth-orcid .btn{flex:none}
 .auth-roles summary{font-size:12px;font-weight:600;color:var(--t2);cursor:pointer}

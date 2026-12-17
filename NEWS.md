@@ -425,7 +425,9 @@ after these changes.
   fields, with the CRediT roles under them. An objective's id and text sit
   in the same field boxes, and the text wraps in its box. On a phone the
   author fields and roles stack, where the objective text had sat on 1
-  cut-off line.
+  cut-off line. The Name box, the ORCID iD box and Fetch share one top
+  edge and one 44 px height. The ORCID iD box had sat about 8 px below
+  the Name box.
 * On a phone the question list has its own Try it, so the whole survey can
   be tried without opening a question. Try it now takes the full height of
   the pane, with the survey's own page as the 1 scroll, and Questions
