@@ -29,3 +29,14 @@ test_that("an instrument with no matrix has an empty matrix_rows table", {
   expect_identical(nrow(cb$matrix_rows), 0L)
   expect_named(cb$matrix_rows, c("item_id", "column", "row_label"))
 })
+
+test_that("the Quarto codebook spells Reverse and Required as the built-in one does", {
+  d <- sframe_demo("two_group")
+  q <- sframe_report_content(d$instrument)$codebook_items
+  b <- sframe_codebook_items_display(sframe_codebook(d$instrument))
+  expect_false(anyNA(q$Reverse))
+  expect_false(anyNA(q$Required))
+  expect_identical(q$Reverse, b$reverse)
+  expect_identical(q$Required, b$required)
+  expect_true(all(q$Required %in% c("Yes", "No")))
+})

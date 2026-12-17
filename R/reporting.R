@@ -2365,9 +2365,9 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
                                   include_analysis = TRUE, results = NULL,
                                   references = NULL) {
   keys <- sframe_md_keys(instrument, references)
+  # The display table spells Reverse and Required as Yes or No already, as
+  # the built-in engine prints them.
   items_d <- sframe_codebook_items_display(sframe_codebook(instrument))
-  items_d$reverse  <- ifelse(items_d$reverse,  "Yes", "")
-  items_d$required <- ifelse(items_d$required, "Yes", "")
   names(items_d) <- c("ID", "Label", "Type", "Response options", "Scale",
                       "Reverse", "Required", "Help text")
   # render_report() passes the results it computed once for both engines.

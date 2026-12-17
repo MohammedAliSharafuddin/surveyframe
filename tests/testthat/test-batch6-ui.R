@@ -57,7 +57,8 @@ test_that("a download link Shiny has not bound looks disabled (95)", {
 
 test_that("the editor keeps 420 px at laptop width, and the canvas bar 1 row (96)", {
   src <- batch6_app_src()
-  expect_match(src, "var least = size === 'phone' ? 320 : 420;", fixed = TRUE)
+  expect_match(src, "var least = (size === 'phone' || room < 420) ? 320 : 420;", fixed = TRUE)
+  expect_match(src, "var h = Math.max(room, least);", fixed = TRUE)
   html <- paste(readLines(system.file("builder", "survey_builder.html", package = "surveyframe"),
                           warn = FALSE), collapse = "\n")
   expect_match(html, "html:not([data-size=\"phone\"]) .cv-pv-bar{flex-wrap:nowrap}", fixed = TRUE)
@@ -112,4 +113,25 @@ test_that("Explore's matrix chart keeps its legend off the bars", {
                          fill = grDevices::grey.colors(5), border = NA,
                          horiz = TRUE, bty = "n", cex = .8, xpd = TRUE)
   expect_gte(lg$rect$top - lg$rect$h, usr[4] - 1e-9)
+})
+
+test_that("the builder fits a 573 px laptop window and keeps 420 px in a 768 px one", {
+  skip_if_not_installed("V8")
+  src <- batch6_app_src()
+  a <- regexpr("var room = window.innerHeight", src, fixed = TRUE)
+  b <- regexpr("var h = Math.max(room, least);", src, fixed = TRUE)
+  expect_true(a > 0 && b > a)
+  js <- substr(src, a, b + attr(b, "match.length") - 1L)
+  ctx <- V8::v8()
+  height_for <- function(inner, size = "laptop", top = 151, bar = 0, below = 16) {
+    ctx$eval(sprintf("var window = {innerHeight: %d}, size = '%s', top = %d, bar = %d, below = %d;",
+                     inner, size, top, bar, below))
+    ctx$eval(js)
+    ctx$get("h")
+  }
+  # 573 px: the builder ends at the window's foot, 151 + 406 + 16 = 573.
+  expect_lte(151 + height_for(573) + 16, 573)
+  expect_equal(height_for(768), 601)
+  expect_gte(height_for(560), 320)
+  expect_equal(height_for(480, "phone"), 320)
 })

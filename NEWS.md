@@ -97,7 +97,8 @@ after these changes.
 
 * The Codebook screen and the report's codebook list each matrix row under
   its question, with the data column it fills, and give Reverse and Required
-  as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`.
+  as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`. The
+  Quarto report gives Yes or No too, where it printed NA.
 
 * A download link that is not ready yet looks disabled, and Host's Download
   Apps Script (.gs) is ready as soon as Host opens. It kept the look of an
@@ -110,7 +111,9 @@ after these changes.
 
 * At 1366 by 768 the editor on Design keeps at least 420 px of height, and
   the bar above a question's preview keeps Desktop and Mobile on its first
-  row. That row was cut off at the foot of a short editor.
+  row. That row was cut off at the foot of a short editor. A shorter
+  window, 573 px high on a laptop, keeps the editor inside it, so the page
+  does not scroll.
 
 * SurveyStudio has a Missing data screen and a Codebook screen in the
   Responses stage. Missing data shows each item's missingness, the

@@ -2707,9 +2707,12 @@ ui <- fluidPage(
           if (bar) below = 16;
           // A laptop window 768 px high left the editor about 330 px, too
           // short to edit in (finding 96). Wider than a phone, it keeps at
-          // least 420 px, and the page scrolls the little that is left.
-          var least = size === 'phone' ? 320 : 420;
-          var h = Math.max(window.innerHeight - top - bar - below, least);
+          // least 420 px where the window has room for that. A shorter
+          // window, 573 px on a laptop, keeps the builder inside it, so the
+          // page itself does not scroll.
+          var room = window.innerHeight - top - bar - below;
+          var least = (size === 'phone' || room < 420) ? 320 : 420;
+          var h = Math.max(room, least);
           f.style.height = h + 'px';
           // Anything else that still pushes the page past the window's foot
           // comes off the builder too.
