@@ -296,7 +296,9 @@ sframe_step_matrix <- function(m, head) {
 sframe_step_columns <- function(labels, head, cols) {
   out <- data.frame(x = as.character(labels), stringsAsFactors = FALSE)
   names(out) <- head
-  for (nm in names(cols)) out[[nm]] <- as.numeric(cols[[nm]])
+  for (nm in names(cols)) {
+    out[[nm]] <- if (is.logical(cols[[nm]])) unname(cols[[nm]]) else as.numeric(cols[[nm]])
+  }
   rownames(out) <- NULL
   out
 }
@@ -542,7 +544,7 @@ sframe_steps_electre <- function(result, fit) {
     sframe_step("kernel", "Kernel",
       sframe_step_columns(alts, "Alternative", list(
         Outranks = fit$outrank_count, `Outranked by` = fit$outranked_count,
-        `In kernel` = as.numeric(fit$kernel))),
+        `In kernel` = as.logical(fit$kernel))),
       if (!isTRUE(fit$kernel_defined))
         "A cycle in the outranking graph leaves no kernel."
       else sprintf("The kernel is %s.", sframe_and_list(sframe_decision_names(kernel))))
@@ -611,8 +613,8 @@ sframe_steps_dematel <- function(result, fit) {
   idx <- idx[order(-tr[idx]), , drop = FALSE]
   links <- data.frame(From = crit[idx[, 1]], To = crit[idx[, 2]],
                       Influence = tr[idx],
-                      `Mean threshold` = as.numeric(above_mean[idx]),
-                      `MMDE threshold` = as.numeric(above_mmde[idx]),
+                      `Mean threshold` = above_mean[idx],
+                      `MMDE threshold` = above_mmde[idx],
                       stringsAsFactors = FALSE, check.names = FALSE)
   only_one <- sum(xor(above_mean, above_mmde) & off)
   loo <- result$leave_one_out
@@ -658,6 +660,10 @@ sframe_steps_dematel <- function(result, fit) {
 # A step's table as a report prints it: 3 decimals, the leading zero
 # kept where a step value can exceed 1.
 sframe_step_display <- function(table) {
+  # A yes or no column, such as whether a relation passes a threshold,
+  # prints Yes or No. The CSV keeps it as 1 or 0.
+  flag <- vapply(table, is.logical, logical(1))
+  table[flag] <- lapply(table[flag], function(x) ifelse(x, "Yes", "No"))
   num <- names(table)[vapply(table, is.numeric, logical(1))]
   # A column the result table bounds by 1 keeps that here (VIKOR's S, R and
   # Q print .229), and every other number keeps its leading zero.
@@ -713,8 +719,15 @@ sframe_decision_steps_long <- function(steps) {
   parts <- lapply(steps %||% list(), function(s) {
     tbl <- s$table
     if (!is.data.frame(tbl) || nrow(tbl) == 0) return(NULL)
-    rows <- as.character(tbl[[1]])
-    num <- names(tbl)[-1][vapply(tbl[-1], is.numeric, logical(1))]
+    # The row names every label column before the first number, so a pair
+    # step reads "Harbour Suite to Old Mill" and a DEMATEL relation "cost to
+    # catering". Plain ASCII keeps the CSV readable in any spreadsheet.
+    is_value <- vapply(tbl, function(x) is.numeric(x) || is.logical(x), logical(1))
+    first <- which(is_value[-1])[1] + 1L
+    if (is.na(first)) return(NULL)
+    rows <- do.call(paste, c(lapply(tbl[seq_len(first - 1L)], as.character),
+                             sep = " to "))
+    num <- names(tbl)[-seq_len(first - 1L)][is_value[-seq_len(first - 1L)]]
     if (!length(num)) return(NULL)
     data.frame(step = s$id,
                row = rep(rows, times = length(num)),

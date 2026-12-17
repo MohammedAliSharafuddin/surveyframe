@@ -22,6 +22,10 @@ steps_panel_checks <- function(b, scope, width) {
   # The panel fits the screen: the tab strip scrolls inside it.
   right <- ui2_js(b, sprintf("%s.getBoundingClientRect().right", panel))
   expect_lte(right, width + 1)
+  # The tab strip scrolls across only, with no up and down arrows.
+  expect_true(ui2_js(b, sprintf(
+    "(function(){ var u = %s.querySelector('.sf-steps-tabs'); return u.scrollHeight <= u.clientHeight; })()",
+    panel)), info = paste(scope, width))
   # The download is a long CSV with step, row, column and value.
   href <- ui2_js(b, sprintf("%s.querySelector('a.sf-steps-csv').getAttribute('href')", panel))
   expect_match(href, "^data:text/csv")

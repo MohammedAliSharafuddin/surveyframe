@@ -73,12 +73,18 @@ similarity_report_text <- function(d) {
     include_provenance = FALSE, include_reproducibility = FALSE,
     show_code = FALSE, open = FALSE)))
   html <- paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  similarity_html_prose(html)
+}
+
+# The prose of an HTML page. A script or a table can run over many lines,
+# so each block is dropped with (?is), whose dot also matches a line break.
+similarity_html_prose <- function(html) {
   # The results and the steps appendix, from the first research question's
   # heading to the end of the body.
   start <- regexpr("<h[23][^>]*>[^<]*RQ ?1", html)
   if (start > 0) html <- substr(html, start, nchar(html))
-  drop <- c("<(table|pre|code|script|style|svg|figure|img)[^>]*>.*?</\\1>",
-            "<img[^>]*>", "<!--.*?-->")
+  drop <- c("(?is)<(table|pre|code|script|style|svg|figure|img)\\b[^>]*>.*?</\\1>",
+            "(?i)<img[^>]*>", "(?s)<!--.*?-->")
   for (re in drop) html <- gsub(re, " ", html, perl = TRUE)
   # A heading, a paragraph or a list item ends a run of prose, so 2 blocks
   # never join into 1 run.
