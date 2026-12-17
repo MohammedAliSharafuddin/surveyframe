@@ -1061,18 +1061,18 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
          Both follow the menu button pattern. -->
     <div class="fab-menu" id="fabMenu" role="menu" aria-label="Add to the survey">
       <div class="fg"><div class="fg-lbl">Questions</div>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('likert');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9679;</span>Likert scale</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('single_choice');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9900;</span>Single choice</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('multiple_choice');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9745;</span>Multiple choice</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('matrix');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9632;</span>Matrix / grid</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('numeric');closeFabMenu()"><span class="fi-ic" aria-hidden="true">#</span>Numeric</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('text');closeFabMenu()"><span class="fi-ic" aria-hidden="true">T</span>Short text</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('textarea');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#182;</span>Long text</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('slider');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8212;</span>Slider</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('ranking');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8597;</span>Ranking</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('rating');closeFabMenu()"><span class="fi-ic" aria-hidden="true">★</span>Rating</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('date');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#128197;</span>Date</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('text_block');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#128221;</span>Text block</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-likert" onclick="qAdd('likert');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9679;</span>Likert scale</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-single_choice" onclick="qAdd('single_choice');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9900;</span>Single choice</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-multiple_choice" onclick="qAdd('multiple_choice');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9745;</span>Multiple choice</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-matrix" onclick="qAdd('matrix');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#9632;</span>Matrix / grid</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-numeric" onclick="qAdd('numeric');closeFabMenu()"><span class="fi-ic" aria-hidden="true">#</span>Numeric</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-text" onclick="qAdd('text');closeFabMenu()"><span class="fi-ic" aria-hidden="true">T</span>Short text</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-textarea" onclick="qAdd('textarea');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#182;</span>Long text</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-slider" onclick="qAdd('slider');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8212;</span>Slider</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-ranking" onclick="qAdd('ranking');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8597;</span>Ranking</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-rating" onclick="qAdd('rating');closeFabMenu()"><span class="fi-ic" aria-hidden="true">★</span>Rating</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-date" onclick="qAdd('date');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#128197;</span>Date</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-text_block" onclick="qAdd('text_block');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#128221;</span>Text block</button>
       </div>
       <!-- Decision-family question types (v0.5 MCDM work, shipping as CRAN
            0.4.0). Three entries for two item types: pairwise_comparison
@@ -1080,20 +1080,20 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
            scale, chosen by comparison_scale, so each gets its own entry
            rather than making the researcher find a hidden switch. -->
       <div class="fg"><div class="fg-lbl">Decision (MCDM)</div>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('pairwise_comparison','saaty');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8646;</span>Pairwise comparison (AHP, ANP)</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('pairwise_comparison','influence');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8594;</span>Influence matrix (DEMATEL)</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="qAdd('criteria_weight');closeFabMenu()"><span class="fi-ic" aria-hidden="true">%</span>Criteria weights</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-pairwise_comparison-saaty" onclick="qAdd('pairwise_comparison','saaty');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8646;</span>Pairwise comparison (AHP, ANP)</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-pairwise_comparison-influence" onclick="qAdd('pairwise_comparison','influence');closeFabMenu()"><span class="fi-ic" aria-hidden="true">&#8594;</span>Influence matrix (DEMATEL)</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-criteria_weight" onclick="qAdd('criteria_weight');closeFabMenu()"><span class="fi-ic" aria-hidden="true">%</span>Criteria weights</button>
       </div>
       <div class="fg"><div class="fg-lbl">Structure</div>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeFabMenu();qAdd('section_break')"><span class="fi-ic" aria-hidden="true">&#8212;</span>Section break</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeFabMenu(true);openBranchModal()"><span class="fi-ic" aria-hidden="true">&#8627;</span>Branching rule</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-section_break" onclick="closeFabMenu();qAdd('section_break')"><span class="fi-ic" aria-hidden="true">&#8212;</span>Section break</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="add-branching_rule" onclick="closeFabMenu(true);openBranchModal()"><span class="fi-ic" aria-hidden="true">&#8627;</span>Branching rule</button>
       </div>
     </div>
     <div class="fab-menu" id="cfgMenu" role="menu" aria-label="Answer options, scales and checks">
       <div class="fg"><div class="fg-lbl">Shared by questions</div>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openChoiceModal()"><span class="fi-ic" aria-hidden="true">&#9673;</span>Answer options</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openScaleModal()"><span class="fi-ic" aria-hidden="true">&#128208;</span>Scale</button>
-        <button type="button" class="fi" role="menuitem" tabindex="-1" onclick="closeCfgMenu(true);openCheckModal()"><span class="fi-ic" aria-hidden="true">&#10003;</span>Attention check</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="cfg-answer-options" onclick="closeCfgMenu(true);openChoiceModal()"><span class="fi-ic" aria-hidden="true">&#9673;</span>Answer options</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="cfg-scale" onclick="closeCfgMenu(true);openScaleModal()"><span class="fi-ic" aria-hidden="true">&#128208;</span>Scale</button>
+        <button type="button" class="fi" role="menuitem" tabindex="-1" data-testid="cfg-attention-check" onclick="closeCfgMenu(true);openCheckModal()"><span class="fi-ic" aria-hidden="true">&#10003;</span>Attention check</button>
       </div>
     </div>
     <div class="fab-row">
@@ -1188,7 +1188,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
             <button type="button" class="btn sf-tertiary" onclick="addModelPath()">Add path</button>
             <button type="button" class="btn sf-secondary" onclick="exportModelSyntax()">Export syntax</button>
             <div id="modelList" class="model-list"></div>
-            <textarea id="modelSyntaxOut" class="syntax-box" readonly placeholder="Model syntax or JSON appears here."></textarea>
+            <textarea id="modelSyntaxOut" class="syntax-box" aria-label="Model syntax or JSON output" readonly placeholder="Model syntax or JSON appears here."></textarea>
           </div>
         </div>
       </div>
@@ -1212,7 +1212,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Settings -->
 <div class="mov" id="m-settings" onclick="if(event.target===this)closeModal('m-settings')">
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="set-title">
-  <div class="mhdr"><span class="mtitle" id="set-title">Survey Settings</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-settings')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="set-title">Survey Settings</span><button type="button" class="mx" id="s-close" aria-label="Close" onclick="closeModal('m-settings')">&#215;</button></div>
   <div class="mbody">
     <div class="stabs" role="tablist" aria-label="Survey settings sections" onkeydown="stabKey(event)">
       <button type="button" role="tab" class="stab active" id="st-meta" aria-controls="sp-meta" aria-selected="true" tabindex="0" onclick="showST('meta')">General</button>
@@ -1227,7 +1227,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
         <div class="field"><label class="fl" for="s-ver">Version</label><div class="fc"><input type="text" id="s-ver"></div></div>
         <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang" oninput="langPlaceholders(this.value)"></div></div>
       </div>
-      <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
+      <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" id="s-auth-add" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
       <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3" aria-describedby="s-desc-h"></textarea></div><span class="fhint" id="s-desc-h">For the study record. Respondents do not see it.</span></div>
       <div class="field"><label class="fl" for="s-mode">Presentation mode</label>
         <div class="fc"><select id="s-mode"><option value="standard">Standard: all questions visible</option><option value="conversational">Conversational: one question at a time</option></select></div>
@@ -1240,7 +1240,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     <div class="stp" id="sp-study" role="tabpanel" aria-labelledby="st-study">
       <div class="alert-i">The study this questionnaire serves: the problem, the objectives, the sampling plan and the preregistration fields. It is saved in the questionnaire file and printed in the report, and never shown to respondents, since telling them the aims can bias their answers. A change to it after data collection is a design amendment.</div>
       <div class="field"><label class="fl" for="s-problem">Problem statement</label><div class="fc"><textarea id="s-problem" rows="4" placeholder="1 short paragraph: what is not yet known, and why it matters."></textarea></div></div>
-      <div class="field"><span class="fl" id="s-objs-l">Objectives</span><div id="s-objs" role="group" aria-labelledby="s-objs-l"></div><button type="button" class="btn sf-secondary" onclick="studyAddObjective()">+ Add objective</button><span class="fhint">Each has an id such as O1, and a research question names the objective it serves.</span></div>
+      <div class="field"><span class="fl" id="s-objs-l">Objectives</span><div id="s-objs" role="group" aria-labelledby="s-objs-l"></div><button type="button" class="btn sf-secondary" id="s-obj-add" onclick="studyAddObjective()">+ Add objective</button><span class="fhint">Each has an id such as O1, and a research question names the objective it serves.</span></div>
       <div class="field"><label class="fl" for="s-pop">Population</label><div class="fc"><input type="text" id="s-pop" placeholder="Delegates registered for the 2026 conference"></div></div>
       <div class="frow">
         <div class="field"><label class="fl" for="s-method">Sampling method</label><div class="fc"><select id="s-method" onchange="studyMethodSync()"><option value="">Not stated</option><optgroup label="Probability"><option value="simple_random">Simple random</option><option value="systematic">Systematic</option><option value="stratified">Stratified</option><option value="cluster">Cluster</option></optgroup><optgroup label="Non-probability"><option value="convenience">Convenience</option><option value="purposive">Purposive</option><option value="quota">Quota</option><option value="snowball">Snowball</option></optgroup><optgroup label="Whole population"><option value="census">Census</option></optgroup><option value="other">Other</option></select></div></div>
@@ -1276,7 +1276,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="s-inst">Institution or study name</label><div class="fc"><input type="text" id="s-inst" placeholder="University: Department"></div></div>
       <div class="field"><label class="fl">Logo image</label>
         <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
-          <button type="button" class="btn sf-secondary" onclick="document.getElementById('logoInput').click()">Upload image</button>
+          <button type="button" class="btn sf-secondary" id="s-logo-upload" onclick="document.getElementById('logoInput').click()">Upload image</button>
           <span id="logoName" style="font-size:11px;color:var(--t3)">No logo</span>
           <button type="button" class="btn sf-tertiary" id="logoRmBtn" style="display:none;color:var(--cd)" onclick="removeLogo()">Remove</button>
         </div>
@@ -1285,22 +1285,22 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <label class="fcheck"><input type="checkbox" id="s-prog" checked><span>Show progress bar during survey</span></label>
     </div>
     <div class="stp" id="sp-gsheets" role="tabpanel" aria-labelledby="st-gsheets">
-      <div class="alert-i studio-only" hidden>In SurveyStudio, responses are collected from its Collect screen. <button type="button" class="btn sf-tertiary" onclick="studioGoto('collect')">Open Collect</button></div>
+      <div class="alert-i studio-only" hidden>In SurveyStudio, responses are collected from its Collect screen. <button type="button" class="btn sf-tertiary" id="s-open-collect" onclick="studioGoto('collect')">Open Collect</button></div>
       <div class="studio-not">
       <div class="alert-i"><strong>Collect responses in a Google Sheet, free and with no server.</strong> Do these steps in order. A computer is easiest, since they run in Google's Apps Script editor.<ol style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Create a blank Google Sheet and paste its link in the box below.</li><li>Click <strong>Generate collector (.gs)</strong> to download the script. In your Sheet, open <strong>Extensions &gt; Apps Script</strong>, delete any code there, and paste the downloaded file.</li><li>In Apps Script, click <strong>Deploy &gt; New deployment &gt; Web app</strong>, set <strong>Who has access</strong> to <strong>Anyone</strong>, click <strong>Deploy</strong> and authorise access. Google warns that it has not verified the app, because you wrote it yourself. Choose <strong>Advanced</strong>, then <strong>Go to the project</strong>, then <strong>Allow</strong>. Copy the Web App URL it gives you.</li><li>Paste that Web App URL in the last box, then click <strong>Export survey</strong>. Every response is now saved to your Sheet.</li></ol></div>
       <div class="field"><label class="fl" for="s-gsu">Google Sheet URL</label><div class="fc"><input type="url" id="s-gsu" placeholder="https://docs.google.com/spreadsheets/d/your-sheet-id"></div></div>
-      <div class="field"><label class="fl">Apps Script collector</label><div class="fc"><button type="button" class="btn sf-secondary" onclick="exportSheetsCollector()">Generate collector (.gs)</button></div><span class="fhint">Click to build and download the .gs file from your questions. No URL needed for this step.</span></div>
+      <div class="field"><label class="fl">Apps Script collector</label><div class="fc"><button type="button" class="btn sf-secondary" id="s-gs-collector" onclick="exportSheetsCollector()">Generate collector (.gs)</button></div><span class="fhint">Click to build and download the .gs file from your questions. No URL needed for this step.</span></div>
       <div class="field"><label class="fl" for="s-gsep">Apps Script Web App URL</label><div class="fc"><input type="url" id="s-gsep" placeholder="https://script.google.com/macros/s/your-script-id/exec"></div><span class="fhint">Paste the deployed Web App URL here, then re-export the survey.</span></div>
       </div>
     </div>
     <div class="stp" id="sp-refs" role="tabpanel" aria-labelledby="st-refs">
-      <div class="alert-i studio-only" hidden>In SurveyStudio, you add and edit references on the References screen. <button type="button" class="btn sf-tertiary" onclick="studioGoto('references')">Open References</button></div>
+      <div class="alert-i studio-only" hidden>In SurveyStudio, you add and edit references on the References screen. <button type="button" class="btn sf-tertiary" id="s-open-refs" onclick="studioGoto('references')">Open References</button></div>
       <div class="studio-not">
       <div class="alert-i">The works this questionnaire draws on: where a scale or a question comes from, and what supports a planned analysis. Each change applies at once. They are saved in the questionnaire file, and the report cites them in text and lists them once, in its References section at the end.</div>
       <div id="refList" aria-live="polite"></div>
       <div class="field"><label class="fl" for="r-bib">Paste BibTeX</label><div class="fc"><textarea id="r-bib" rows="4" placeholder="From Google Scholar (Cite, then BibTeX), Zotero, Mendeley or a journal page"></textarea></div></div>
       <div class="field"><label class="fl" for="r-cite">Where is this source used?</label><div class="fc"><select id="r-cite" multiple size="4"></select></div><span class="fhint">Stored as the reference's cited by list. Ctrl-click or Cmd-click to choose more than one. Leave empty to cite it for the questionnaire as a whole.</span></div>
-      <div style="display:flex;gap:8px;margin:4px 0 12px"><button type="button" class="btn sf-secondary" onclick="addRefsFromBib()">Add references</button></div>
+      <div style="display:flex;gap:8px;margin:4px 0 12px"><button type="button" class="btn sf-secondary" id="r-add-bib" onclick="addRefsFromBib()">Add references</button></div>
       <details><summary class="fl" style="cursor:pointer">Or type one in</summary>
         <div class="frow">
           <div class="field"><label class="fl" for="r-id">Citation key</label><div class="fc"><input type="text" id="r-id" placeholder="likert_1932"></div></div>
@@ -1321,15 +1321,15 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
           <div class="field"><label class="fl" for="r-pub">Publisher</label><div class="fc"><input type="text" id="r-pub"></div></div>
           <div class="field"><label class="fl" for="r-doi">DOI</label><div class="fc"><input type="text" id="r-doi" placeholder="10.1037/..."></div></div>
         </div>
-        <button type="button" class="btn sf-secondary" onclick="addRefFromForm()">Add reference</button>
+        <button type="button" class="btn sf-secondary" id="r-add-form" onclick="addRefFromForm()">Add reference</button>
       </details>
       </div>
     </div>
   </div>
   <div class="mfoot">
-    <button type="button" class="btn sf-secondary" onclick="closeModal('m-settings')">Cancel</button>
+    <button type="button" class="btn sf-secondary" id="s-cancel" onclick="closeModal('m-settings')">Cancel</button>
     <div class="sp"></div>
-    <button type="button" class="btn sf-primary" onclick="saveSettings()">Save settings</button>
+    <button type="button" class="btn sf-primary" id="s-save" onclick="saveSettings()">Save settings</button>
   </div>
 </div>
 </div>
@@ -1540,8 +1540,8 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 </div>
 
 <div class="toast-r" id="toastR" aria-live="assertive" role="alert"></div>
-<input type="file" id="fileInput" accept=".sframe,.json" hidden onchange="loadFile(event)">
-<input type="file" id="logoInput" accept="image/*" hidden onchange="loadLogo(event)">
+<input type="file" id="fileInput" aria-label="Open a questionnaire file (.sframe or .json)" accept=".sframe,.json" hidden onchange="loadFile(event)">
+<input type="file" id="logoInput" aria-label="Logo image file" accept="image/*" hidden onchange="loadLogo(event)">
 
 <!-- STATIC_TEMPLATE_START: inlined from inst/static_survey/template.html by data-raw/inline_static_template.R. Do not edit by hand. -->
 <script type="text/template" id="staticSurveyTpl">
@@ -4058,7 +4058,7 @@ function attach(el,references,options){
     if(el.id)bar.setAttribute('aria-controls',el.id);
     bar.innerHTML=TOOLS.map(function(t,i){
       var name=t.label+(t.keys?' ('+t.keys+')':'');
-      return '<button type="button" class="sfcp-tb" data-tool="'+t.id+'" tabindex="'+(i?'-1':'0')+'" aria-label="'+esc(name)+'" title="'+esc(name)+'"'
+      return '<button type="button" class="sfcp-tb" data-tool="'+t.id+'" data-testid="fmt-'+(el.id||n)+'-'+t.id+'" tabindex="'+(i?'-1':'0')+'" aria-label="'+esc(name)+'" title="'+esc(name)+'"'
         +(t.id==='cite'?' aria-haspopup="dialog"':'')+'>'+t.html+'</button>';
     }).join('');
     el.parentNode.insertBefore(bar,after);
@@ -4420,7 +4420,7 @@ function renderPrompt(){
     +'<button type="button" class="btn sf-secondary" id="cStepGo" onclick="'+(plan?"event.stopPropagation();closeCfgMenu();openMenu('fabMenu','fabMoreBtn')":'openPlan()')+'">'+(plan?'Add a question':'Open Plan')+'</button></div>';
 }
 // Plan: in Studio its sidebar entry picks the mode, so ask Studio.
-function openPlan(){if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST){window.parent.postMessage({type:'goto',screen:'plan'},location.origin);return;}setMode('analyse');}
+function openPlan(){if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST&&!STUDIO_TAB){studioPost({type:'goto',screen:'plan'});return;}setMode('analyse');}
 function uid(){return Math.random().toString(36).slice(2,9);}
 function ra(){renderItemList();renderAnalyse();updSave();document.getElementById('sbTitle').textContent=S.meta.title||'Untitled Survey';updDoc();renderPrompt();recSame();}
 // The header row's document line: the title and the version.
@@ -4777,7 +4777,7 @@ function renderAuths(){
     // Each author is 1 card of labelled fields, styled as the dialog's
     // other fields are, with its CRediT roles folded under them.
     return '<div class="auth-row"><div class="auth-head"><span class="fl">Author '+n+'</span>'
-      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" aria-label="Remove author '+n+'" onclick="authRemove('+i+')">Remove</button></div>'
+      +'<button type="button" class="btn sf-tertiary" style="color:var(--cd)" id="auth-remove-'+i+'" aria-label="Remove author '+n+'" onclick="authRemove('+i+')">Remove</button></div>'
       +'<div class="auth-grid">'
       +'<div class="field"><label class="fl" for="auth-name-'+i+'">Name</label><div class="fc"><input type="text" id="auth-name-'+i+'" aria-label="Author '+n+' name" value="'+esc(r.name)+'" oninput="authRows['+i+'].name=this.value"></div></div>'
       +'<div class="field"><label class="fl" for="auth-orcid-'+i+'">ORCID iD <span class="fopt">optional</span></label><div class="fc auth-orcid">'
@@ -4788,7 +4788,7 @@ function renderAuths(){
       +'</div>'
       +'<details class="auth-roles" id="auth-roles-'+i+'"><summary>Roles (CRediT)'+(picked.length?': '+esc(picked.join(', ')):'')+'</summary>'
       +'<div class="chk-grid" role="group" aria-label="Author '+n+' CRediT roles">'
-      +CREDIT_ROLES.map(function(c){return '<label class="chk"><input type="checkbox" value="'+c[0]+'"'+(roles.indexOf(c[0])>=0?' checked':'')
+      +CREDIT_ROLES.map(function(c){return '<label class="chk"><input type="checkbox" id="auth-role-'+i+'-'+c[0]+'" value="'+c[0]+'"'+(roles.indexOf(c[0])>=0?' checked':'')
         +' onchange="authRole('+i+',\''+c[0]+'\',this.checked)"> '+esc(c[1])+'</label>';}).join('')
       +'</div></details></div>';
   }).join(''):'<p class="fhint" style="margin:0 0 6px">No authors yet.</p>';
@@ -5566,11 +5566,12 @@ async function saveSframe(){
   if(!STUDIO_HOST&&!(await sframeRevisionGate()))return;
   var payload=sframePayload();
   payload.hash.value=await sframeHash(payload);
-  // In Studio the save goes to Studio, which answers with sframe-saved.
-  if(STUDIO_HOST){
+  // In Studio the save goes to Studio, which answers with sframe-saved. A
+  // builder in its own tab that outlived Studio's tab downloads the file.
+  if(STUDIO_HOST&&!(STUDIO_TAB&&STUDIO_WIN.closed)){
     if(document.getElementById('saveBtn').disabled){toast('Studio cannot take a save of this survey now. See the message above the builder.','err');return;}
     studioPendingOrigin=sframeOriginOf(payload);
-    window.parent.postMessage({type:'sframe',text:JSON.stringify(payload,null,2)},location.origin);
+    if(!studioPost({type:'sframe',text:JSON.stringify(payload,null,2)})){studioPendingOrigin=null;return;}
     toast('Saving to Studio','ok');return;
   }
   // The saved file is now the instrument this builder holds.
@@ -5684,7 +5685,7 @@ function renderItemList(){
     // it used to be a plain div with a click handler and no keyboard route to
     // selecting a question for editing. Ordering gains explicit named buttons,
     // since drag handlers alone leave a keyboard user with no way to reorder.
-    return pd+'<div class="ic'+(selId===item.id?' sel':'')+'" role="listitem" tabindex="0"'+(selId===item.id?' aria-current="true"':'')+' draggable="true" data-idx="'+ri+'" data-id="'+esc(item.id)+'" onclick="selItem(\''+item.id+'\')" onkeydown="itemRowKey(event,\''+item.id+'\','+ri+')" ondragstart="dStart(event,'+ri+')" ondragover="dOver(event,'+ri+',event)" ondrop="dDrop(event,'+ri+')" ondragleave="this.classList.remove(\'drag-t\',\'drag-b\')"><div class="ic-h" title="Drag to reorder" aria-hidden="true">&#8942;</div><div class="ic-body"><div class="'+lc+'" title="'+esc(item.label||'')+'">'+esc(item.label||'(no label)')+'</div><div class="ic-meta">'+bgs.join('')+'</div></div><div class="ic-acts"><button type="button" tabindex="-1" class="ib" title="Move up" aria-label="Move question up" onclick="event.stopPropagation();moveItemBy('+ri+',-1)">&#8593;</button><button type="button" tabindex="-1" class="ib" title="Move down" aria-label="Move question down" onclick="event.stopPropagation();moveItemBy('+ri+',1)">&#8595;</button><button type="button" tabindex="-1" class="ib" title="Duplicate" aria-label="Duplicate question" onclick="event.stopPropagation();dupItem(\''+item.id+'\')">&#10697;</button><button type="button" tabindex="-1" class="ib del" title="Delete" aria-label="Delete question" onclick="event.stopPropagation();delItem(\''+item.id+'\')">&#128465;</button></div></div>';
+    return pd+'<div class="ic'+(selId===item.id?' sel':'')+'" role="listitem" tabindex="0"'+(selId===item.id?' aria-current="true"':'')+' draggable="true" data-idx="'+ri+'" data-id="'+esc(item.id)+'" onclick="selItem(\''+item.id+'\')" onkeydown="itemRowKey(event,\''+item.id+'\','+ri+')" ondragstart="dStart(event,'+ri+')" ondragover="dOver(event,'+ri+',event)" ondrop="dDrop(event,'+ri+')" ondragleave="this.classList.remove(\'drag-t\',\'drag-b\')"><div class="ic-h" title="Drag to reorder" aria-hidden="true">&#8942;</div><div class="ic-body"><div class="'+lc+'" title="'+esc(item.label||'')+'">'+esc(item.label||'(no label)')+'</div><div class="ic-meta">'+bgs.join('')+'</div></div><div class="ic-acts"><button type="button" tabindex="-1" class="ib" title="Move up" aria-label="Move '+esc(item.id)+' up" data-testid="item-'+esc(item.id)+'-up" onclick="event.stopPropagation();moveItemBy('+ri+',-1)">&#8593;</button><button type="button" tabindex="-1" class="ib" title="Move down" aria-label="Move '+esc(item.id)+' down" data-testid="item-'+esc(item.id)+'-down" onclick="event.stopPropagation();moveItemBy('+ri+',1)">&#8595;</button><button type="button" tabindex="-1" class="ib" title="Duplicate" aria-label="Duplicate '+esc(item.id)+'" data-testid="item-'+esc(item.id)+'-duplicate" onclick="event.stopPropagation();dupItem(\''+item.id+'\')">&#10697;</button><button type="button" tabindex="-1" class="ib del" title="Delete" aria-label="Delete '+esc(item.id)+'" data-testid="item-'+esc(item.id)+'-delete" onclick="event.stopPropagation();delItem(\''+item.id+'\')">&#128465;</button></div></div>';
   }).join('')+screenRow('__thankyou');
 }
 function selItem(id){selId=id;renderItemList();openInsp(id);}
@@ -5890,7 +5891,9 @@ function updScreen(fid){
 function studioGoto(screen){
   if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST)return;
   closeModal('m-settings');
-  window.parent.postMessage({type:'goto',screen:screen},location.origin);
+  studioPost({type:'goto',screen:screen});
+  // In its own tab, the screen opens in the Studio tab, so that tab comes forward.
+  if(STUDIO_TAB)try{STUDIO_WIN.focus();}catch(e){}
 }
 
 // On a narrow screen the list and the editor take turns.
@@ -5945,8 +5948,8 @@ function centreMode(m){
   if(bd&&bd.classList){if(trying)bd.classList.add('trying');else bd.classList.remove('trying');}
   if(trying)narrowEditing(true);else if(!selId)narrowEditing(false);
   renderCentre();
-  if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST&&window.parent!==window)
-    window.parent.postMessage({type:'centre-mode',mode:centreM},location.origin);
+  if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST)
+    studioPost({type:'centre-mode',mode:centreM});
 }
 // The question list's Try it on a phone, and the way back from it to the
 // list.
@@ -6063,8 +6066,12 @@ function renderInspBody(item){
   var scO=[['','none'],...S.scales.map(function(s){return[s.id,s.id+': '+s.label];})];
   var tO=[['likert','Likert'],['single_choice','Single choice'],['multiple_choice','Multiple choice'],['numeric','Numeric'],['text','Short text'],['textarea','Long text'],['date','Date'],['matrix','Matrix'],['slider','Slider'],['ranking','Ranking'],['rating','Rating'],['pairwise_comparison','Pairwise comparison'],['criteria_weight','Criteria weights']];
   function fld(lbl,ctrl,hint,req){var m=ctrl.match(/id="([^"]+)"/);var forA=m?' for="'+m[1]+'"':'';return'<div class="field"><label class="fl"'+forA+'>'+lbl+(req?'<span class="fr">*</span>':'')+'</label><div class="fc">'+ctrl+'</div>'+(hint?'<span class="fhint">'+hint+'</span>':'')+'</div>';}
-  function inp(fid,val,ph,type){type=type||'text';return'<input type="'+type+'" id="'+fid+'" value="'+esc(val)+'" placeholder="'+(ph||'')+'" onblur="updF(\''+fid+'\')">';}
-  function ta(fid,val,ph,rows){rows=rows||3;return'<textarea id="'+fid+'" rows="'+rows+'" placeholder="'+(ph||'')+'" onblur="updF(\''+fid+'\')">'+esc(val)+'</textarea>';}
+  // A free-text field (LIVE_F) also updates the preview as it is typed in,
+  // after a short pause. The others still apply on blur, since their checks
+  // would fire on every partly typed value.
+  function live(fid){return LIVE_F[fid]?' oninput="updLater(\''+fid+'\')"':'';}
+  function inp(fid,val,ph,type){type=type||'text';return'<input type="'+type+'" id="'+fid+'" value="'+esc(val)+'" placeholder="'+(ph||'')+'" onblur="updF(\''+fid+'\')"'+live(fid)+'>';}
+  function ta(fid,val,ph,rows){rows=rows||3;return'<textarea id="'+fid+'" rows="'+rows+'" placeholder="'+(ph||'')+'" onblur="updF(\''+fid+'\')"'+live(fid)+'>'+esc(val)+'</textarea>';}
   function sel(fid,opts,val){return'<select id="'+fid+'" onchange="updF(\''+fid+'\')">'+opts.map(function(p){return'<option value="'+esc(p[0])+'"'+(p[0]===val?' selected':'')+'>'+esc(p[1])+'</option>';}).join('')+'</select>';}
   function chk(fid,checked,lbl){return'<label class="fcheck"><input type="checkbox" id="'+fid+'"'+(checked?' checked':'')+' onchange="updF(\''+fid+'\')"><span>'+lbl+'</span></label>';}
   var identity=fgs('Identity',
@@ -6079,7 +6086,7 @@ function renderInspBody(item){
       '<label class="fcheck"><input type="checkbox" id="fi-csord"'+(csOrdered(item.choice_set)?' checked':'')+' onchange="setCsOrdered(this.checked)"><span>Options run in order (ordinal)</span></label></div>'+
       '<span class="fhint">For a frequency, an education level or any ranked categories. It applies to the answer options, so to every question that uses them.</span></div>'):'') +
     (NCS.includes(item.type)?fld('Answer option labels','<textarea id="fi-choice-lines" rows="5" placeholder="One option per line, or value = Label" onblur="saveItemChoices()">'+esc(itemChoiceLines(item))+'</textarea>','The words respondents see for each answer option.')+
-      '<div class="fc tpl-chips" role="group" aria-label="Quick-fill choice templates"><button type="button" onclick="applyCsTemplate(\'agree5\')">5-pt agree</button><button type="button" onclick="applyCsTemplate(\'agree7\')">7-pt agree</button><button type="button" onclick="applyCsTemplate(\'yesno\')">No / Yes</button><button type="button" onclick="applyCsTemplate(\'freq\')">Frequency</button><button type="button" onclick="applyCsTemplate(\'importance\')">Importance</button></div>':'') +
+      '<div class="fc tpl-chips" role="group" aria-label="Quick-fill choice templates"><button type="button" data-testid="cs-tpl-agree5" onclick="applyCsTemplate(\'agree5\')">5-pt agree</button><button type="button" data-testid="cs-tpl-agree7" onclick="applyCsTemplate(\'agree7\')">7-pt agree</button><button type="button" data-testid="cs-tpl-yesno" onclick="applyCsTemplate(\'yesno\')">No / Yes</button><button type="button" data-testid="cs-tpl-freq" onclick="applyCsTemplate(\'freq\')">Frequency</button><button type="button" data-testid="cs-tpl-importance" onclick="applyCsTemplate(\'importance\')">Importance</button></div>':'') +
     (item.type==='matrix'?fld('Matrix row labels'+(isSampleList(item)?SAMPLE_TAG:''),ta('fi-mrows',(item.matrix_items||[]).join('\n'),'One label per line'),(isSampleList(item)?SAMPLE_HINT:'')+'One per line.'):'') +
     (['pairwise_comparison','criteria_weight'].includes(item.type)?
       fld((item.type==='criteria_weight'?'Criteria':'Items to compare')+(isSampleList(item)?SAMPLE_TAG:''),
@@ -6138,10 +6145,20 @@ function pruneScaleRows(item,oldId){
   });
   return changed;
 }
+// The free-text fields that update the preview while typed in. A pause
+// applies the text through updF(), so each pause is 1 undo step, and the
+// blur after it finds the value already applied and adds no second one.
+var LIVE_F={'fi-lbl':1,'fi-intro':1,'fi-help':1,'fi-ph':1},liveTimer=null;
+function updLater(id){
+  if(typeof setTimeout!=='function'){updF(id);return;}
+  clearTimeout(liveTimer);liveTimer=setTimeout(function(){liveTimer=null;updF(id);},350);
+}
 function updF(id){
+  if(LIVE_F[id]&&liveTimer&&typeof clearTimeout==='function'){clearTimeout(liveTimer);liveTimer=null;}
   if(!selId)return;var idx=S.items.findIndex(function(i){return i.id===selId;});if(idx<0)return;
   var el=document.getElementById(id);if(!el)return;
   var v=el.type==='checkbox'?el.checked:(el.value||''),f=FMAP[id];if(!f)return;
+  if(LIVE_F[id]){var was=S.items[idx][f];if((was==null?'':String(was))===v)return;}
   snap();
   if(f==='matrix_items')v=v.split('\n').map(function(s){return s.trim();}).filter(Boolean);
   else if(f==='comparison_items'){
@@ -6833,7 +6850,7 @@ function rqSizeAsk(){
   if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST){out.textContent='Open the study in SurveyStudio to calculate this: it runs in R.';return;}
   var roles=collectRoles(),grp=roles.group?groupLevels(roles.group):null,pred=Array.isArray(roles.predictors)?roles.predictors.filter(Boolean).length:(roles.predictors?1:1);
   out.textContent='Calculating...';
-  window.parent.postMessage({type:'sample-size',method:m,effect:parseFloat(gv('rq-size-effect')),power:parseFloat(gv('rq-size-power')),
+  studioPost({type:'sample-size',method:m,effect:parseFloat(gv('rq-size-effect')),power:parseFloat(gv('rq-size-power')),
     alpha:parseFloat(gv('rq-alpha'))||0.05,groups:grp||2,predictors:pred||1},location.origin);
 }
 function rqSizeShow(r){
@@ -7396,9 +7413,25 @@ setInterval(function(){if(lastSaved||openedAt)updSave();},30000);
 // ── SurveyStudio host ──────────────────────────────────────────────────────
 // In SurveyStudio's Design screen (?host=studio) the builder opens the
 // instrument Studio has open and saves to Studio, not to disk. Messages pass
-// only between this window and its parent, on the same origin.
+// only between this window and Studio's, on the same origin. Studio's
+// window is the parent of the Design frame, or, with &window=tab, the
+// Studio tab that opened this one, so the builder can be a page of its own
+// that browser automation reads field by field.
 // The builder also runs where there is no page, as in the V8 tests.
-var STUDIO_HOST=typeof location!=="undefined"&&/[?&]host=studio(&|$)/.test(location.search)&&window.parent!==window;
+var STUDIO_TAB=false,STUDIO_WIN=null;
+if(typeof location!=="undefined"&&/[?&]host=studio(&|$)/.test(location.search)){
+  if(window.parent!==window)STUDIO_WIN=window.parent;
+  else if(/[?&]window=tab(&|$)/.test(location.search)&&window.opener){STUDIO_TAB=true;STUDIO_WIN=window.opener;}
+}
+var STUDIO_HOST=!!STUDIO_WIN,studioGone=false;
+// Sends a message to Studio. False when Studio's tab has been closed, which
+// only a builder in its own tab can outlive.
+function studioPost(m){
+  if(!STUDIO_WIN)return false;
+  if(STUDIO_WIN.closed){if(studioGone)return false;studioGone=true;toast('SurveyStudio is no longer open. Save now downloads this survey as a .sframe file.','err',12000);return false;}
+  STUDIO_WIN.postMessage(m,location.origin);
+  return true;
+}
 var studioPendingOrigin=null,studioLastDirty=null;
 // Studio shows a reminder while the builder has unsaved changes.
 // The Design head's word for a save: Saved once Studio wrote the file,
@@ -7407,7 +7440,7 @@ var studioSavedLabel='Saved';
 function studioPostDirty(){
   if(studioLastDirty===dirty)return;
   studioLastDirty=dirty;
-  window.parent.postMessage({type:'dirty',dirty:dirty},location.origin);
+  studioPost({type:'dirty',dirty:dirty});
 }
 // Studio's Design head holds this builder's undo, redo and Save to Studio
 // so the builder sends their state and takes them as commands.
@@ -7421,18 +7454,29 @@ function studioBlank(){
 function studioPostState(){
   if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST)return;
   var sb=document.getElementById('saveBtn');
-  window.parent.postMessage({type:'state',undo:hist.length>0,redo:fut.length>0,saveDisabled:!!(sb&&sb.disabled),dirty:!!dirty,items:(S.items||[]).length,label:(document.getElementById('saveSt')||{}).textContent||''},location.origin);
+  studioPost({type:'state',undo:hist.length>0,redo:fut.length>0,saveDisabled:!!(sb&&sb.disabled),dirty:!!dirty,items:(S.items||[]).length,label:(document.getElementById('saveSt')||{}).textContent||''});
 }
 function studioHostInit(){
   // Studio has its own name, Preview screen and Collect screen, and its
   // Design head is this builder's header row, so the bar hides.
-  document.querySelector('.topbar').style.display='none';
+  // In its own tab the Design head is in the other tab, so the bar stays,
+  // with its Design and Plan switch and a way back to Studio.
+  if(!STUDIO_TAB)document.querySelector('.topbar').style.display='none';
   document.getElementById('openBtn').style.display='none';
   document.getElementById('exportBtn').style.display='none';
   document.querySelector('.tb-brand').style.display='none';
   // Studio's sidebar Design and Plan entries pick the mode (item 12b), so
   // the builder's own switch is hidden there. The standalone builder keeps it.
-  document.querySelector('.tb-modes').style.display='none';
+  if(!STUDIO_TAB)document.querySelector('.tb-modes').style.display='none';
+  if(STUDIO_TAB){
+    document.title='SurveyBuilder: questionnaire editor (SurveyStudio)';
+    var back=document.createElement('button');
+    back.type='button';back.id='studioBackBtn';back.className='btn sf-secondary';
+    back.textContent='Back to SurveyStudio';
+    back.title='Close this tab and edit in SurveyStudio again';
+    back.onclick=function(){try{STUDIO_WIN.focus();}catch(e){}window.close();};
+    var sbt=document.getElementById('saveBtn');sbt.parentNode.insertBefore(back,sbt);
+  }
   // Studio's own Collect and References screens hold these, so the tabs link there.
   document.querySelectorAll('.studio-only').forEach(function(e){e.hidden=false;});
   document.querySelectorAll('.studio-not').forEach(function(e){e.hidden=true;});
@@ -7440,7 +7484,7 @@ function studioHostInit(){
   var sb=document.getElementById('saveBtn');
   sb.textContent='Save to Studio';sb.title='Make this survey the questionnaire Studio has open (Ctrl+S)';
   window.addEventListener('message',function(e){
-    if(e.source!==window.parent||e.origin!==location.origin)return;
+    if(e.source!==STUDIO_WIN||e.origin!==location.origin)return;
     var d=e.data||{};
     if(d.type==='size'){if(/^(phone|tablet|laptop|desktop|large)$/.test(String(d.size)))document.documentElement.setAttribute('data-size',d.size);return;}
     if(d.type==='sample-size-result'){rqSizeShow(d);return;}
@@ -7485,7 +7529,7 @@ function studioHostInit(){
     if(!dirty)return;
     e.preventDefault();e.returnValue='';
   });
-  window.parent.postMessage({type:'need-sframe'},location.origin);
+  studioPost({type:'need-sframe'});
 }
 // -- Citation picker (0.4.3) ----------------------------------------------------
 // The shared picker (field_tools.js, inlined above, the same file Studio
