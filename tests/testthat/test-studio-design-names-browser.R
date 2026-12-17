@@ -169,6 +169,12 @@ test_that("the editor opens in its own tab, saves to Studio and comes back", {
   expect_identical(ui2_js(tab, "document.title"),
                    "SurveyBuilder: questionnaire editor (SurveyStudio)")
 
+  # A tool that reads the tooltip finds the button by its visible words, so
+  # each tooltip starts with them.
+  starts <- "(function(ids){return ids.filter(function(id){var e=document.getElementById(id);return !e||e.title.indexOf(e.textContent.trim())!==0;});})"
+  expect_identical(unlist(ui2_js(tab, paste0(starts, "(['studioBackBtn','saveBtn'])"))), NULL)
+  expect_identical(unlist(ui2_js(b, paste0(starts, "(['design_newtab','design_save'])"))), NULL)
+
   # The tab is a page of its own, so its accessibility tree holds the fields
   # with no frame between.
   ui2_js(tab, "openSettings('meta'); 1")

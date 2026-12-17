@@ -7473,7 +7473,7 @@ function studioHostInit(){
     var back=document.createElement('button');
     back.type='button';back.id='studioBackBtn';back.className='btn sf-secondary';
     back.textContent='Back to SurveyStudio';
-    back.title='Close this tab and edit in SurveyStudio again';
+    back.title='Back to SurveyStudio: close this tab and edit there again';
     back.onclick=function(){try{STUDIO_WIN.focus();}catch(e){}window.close();};
     var sbt=document.getElementById('saveBtn');sbt.parentNode.insertBefore(back,sbt);
   }
@@ -7482,7 +7482,7 @@ function studioHostInit(){
   document.querySelectorAll('.studio-not').forEach(function(e){e.hidden=true;});
   updSave();
   var sb=document.getElementById('saveBtn');
-  sb.textContent='Save to Studio';sb.title='Make this survey the questionnaire Studio has open (Ctrl+S)';
+  sb.textContent='Save to Studio';sb.title='Save to Studio (Ctrl+S): make this survey the questionnaire Studio has open';
   window.addEventListener('message',function(e){
     if(e.source!==STUDIO_WIN||e.origin!==location.origin)return;
     var d=e.data||{};
