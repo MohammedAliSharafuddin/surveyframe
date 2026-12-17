@@ -111,7 +111,7 @@ test_that("Design and Plan have 1 header row, with undo, redo and Save to Studio
   expect_false(ui2_js(b, "$('#design_saved').is(':visible')"))
   expect_identical(ui2_js(b, "$('#screen-design > .screen-head').children().map(function(){ return this.id || this.className; }).get().join('|')"),
                    "design_title|design_status|design_saved|design_unsaved|design-actions")
-  expect_identical(ui2_js(b, "$('#screen-design .design-actions').children().map(function(){ return this.id; }).get().join('|')"), "design_share|design_undo|design_redo|design_dl_ui|design_save")
+  expect_identical(ui2_js(b, "$('#screen-design .design-actions').children().map(function(){ return this.id; }).get().join('|')"), "design_share|design_newtab|design_undo|design_redo|design_dl_ui|design_save")
   expect_true(ui2_js(b, "(function(){ var h = $('#screen-design > .screen-head')[0].getBoundingClientRect(), s = document.getElementById('design_save').getBoundingClientRect(), t = document.getElementById('design_title').getBoundingClientRect(); return Math.abs(s.top + s.height / 2 - (t.top + t.height / 2)) < 12 && h.right - s.right < 24; })()"))
   lv <- ui3_levels(b, "document.querySelector('#screen-design > .screen-head')")
   p <- lv[lv$level == "primary", ]
