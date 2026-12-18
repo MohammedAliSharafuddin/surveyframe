@@ -793,7 +793,7 @@ render_report <- function(
         error = function(e) {
           rlang::abort(
             paste0("PDF printing failed: ", conditionMessage(e),
-                   ". pagedown::chrome_print() needs a local Chrome or Chromium; use format = 'html' if none is available."),
+                   ". pagedown::chrome_print() needs a local Chrome or Chromium. Use format = 'html' if none is available."),
             class = "sframe_error"
           )
         }
@@ -2149,7 +2149,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
     charted <- any(vapply(items, function(i) i$type %in% c("multiple_choice", "ranking"),
                           logical(1)))
     rlang::abort(paste0(
-      "Every item here is answered in several columns, so none has descriptive statistics. ",
+      "Every item here is answered in more than 1 column, so none has descriptive statistics. ",
       if (charted) "Their answers are charted under Response distributions."
       else "Their answers are analysed under Results."), class = "sframe_error")
   }

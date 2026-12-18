@@ -3206,7 +3206,7 @@ sframe_plan_start <- function(data, instrument, scored = TRUE, plots = FALSE,
   plan <- instrument$analysis_plan
   if (is.null(plan) || length(plan) == 0) {
     rlang::abort(
-      "No analysis plan found in this instrument. Add research questions to instrument$analysis_plan, or use the SurveyBuilder Analyse menu to build the plan visually.",
+      "No analysis plan found in this instrument. Add research questions to instrument$analysis_plan, or declare them in SurveyBuilder's Plan mode (Plan in SurveyStudio).",
       class = "sframe_error"
     )
   }

@@ -24,7 +24,7 @@ sframe_zip_deflate <- function(bytes) {
   gz <- readBin(tmp, "raw", file.size(tmp))
   n <- length(gz)
   if (n < 18L || !identical(gz[1:4], as.raw(c(0x1f, 0x8b, 0x08, 0x00)))) {
-    rlang::abort("This R wrote an unexpected gzip header, so the zip could not be written.",
+    rlang::abort("This R session wrote an unexpected gzip header, so the zip could not be written.",
                  class = "sframe_error")
   }
   list(data = gz[11:(n - 8L)], crc = gz[(n - 7L):(n - 4L)])

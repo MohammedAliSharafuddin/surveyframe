@@ -383,7 +383,7 @@ sframe_run_moora <- function(data, roles, options, instrument) {
     ),
     prompt         = paste0(
       "Report the full ranking alongside the reference-point variant's ",
-      "ranking; the two agreeing is a useful robustness check on the ratio ",
+      "ranking. The two agreeing is a useful robustness check on the ratio ",
       "system, and a disagreement is worth naming explicitly rather than ",
       "picking whichever ranking favours the expected answer."
     ),
