@@ -60,8 +60,9 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> SMART ranked 5 alternatives on 4 criteria. Harbour Suite ranked first
-> with a weighted utility value of .618. (demonstration data)
+> SMART (Edwards, 1977) ranked 5 alternatives on 4 criteria. Harbour
+> Suite ranked first with a weighted utility value of .618.
+> (demonstration data)
 
 | Alternative   | Weighted utility | Rank |
 |---------------|------------------|------|
@@ -80,5 +81,6 @@ alternatives are equal scores 1), and sums the weighted values (Edwards,
 
 ### How do I report the SMART method?
 
-In APA 7 style, for example: SMART ranked 5 alternatives on 4 criteria.
-Harbour Suite ranked first with a weighted utility value of .618.
+In APA 7 style, for example: SMART (Edwards, 1977) ranked 5 alternatives
+on 4 criteria. Harbour Suite ranked first with a weighted utility value
+of .618.

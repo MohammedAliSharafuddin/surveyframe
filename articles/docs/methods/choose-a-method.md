@@ -58,7 +58,7 @@ Difference chart.](../../../docs/methods/choose-relationship.svg)
 | Your answers | Test |
 |----|----|
 | Scale → Yes, n ≥ 30 | [Pearson correlation](https://surveyframe.org/articles/tests/pearson-correlation.md) |
-| Scale → Yes, n ≥ 30 → Controlling for a third variable | [Partial correlation](https://surveyframe.org/articles/tests/partial-correlation.md) |
+| Scale → Yes, n ≥ 30 → Controlling | [Partial correlation](https://surveyframe.org/articles/tests/partial-correlation.md) |
 | Ordinal, or Scale with No, or n \< 30 | [Spearman correlation](https://surveyframe.org/articles/tests/spearman-correlation.md) |
 | Ordinal, or Scale with No, or n \< 30 → Small n or ties | [Kendall’s tau](https://surveyframe.org/articles/tests/kendalls-tau.md) |
 | Nominal | [Chi-squared](https://surveyframe.org/articles/tests/chi-squared-test.md) |

@@ -61,9 +61,12 @@ value.
 
 From the `paired` demo, in APA 7 style:
 
-> McNemar’s χ²(1) = 13.00, *p* \< .001 (exact), OR = ∞, 95% CI \[3.05,
-> ∞\]. The odds ratio has no finite value, since no respondent changed
-> from Yes to No. (demonstration data)
+> McNemar’s χ²(1) = 13.00, *p* \< .001 (exact), OR = ∞, 95% CI
+> ``` math
+> 3.05, ∞
+> ```
+> . The odds ratio has no finite value, since no respondent changed from
+> Yes to No. (demonstration data)
 
 | Before the training, would you have recommended it to a colleague? | No  | Yes |
 |--------------------------------------------------------------------|-----|-----|
@@ -75,5 +78,9 @@ From the `paired` demo, in APA 7 style:
 ### How do I report McNemar’s test?
 
 In APA 7 style, for example: McNemar’s χ²(1) = 13.00, *p* \< .001
-(exact), OR = ∞, 95% CI \[3.05, ∞\]. The odds ratio has no finite value,
-since no respondent changed from Yes to No.
+(exact), OR = ∞, 95% CI
+``` math
+3.05, ∞
+```
+. The odds ratio has no finite value, since no respondent changed from
+Yes to No.

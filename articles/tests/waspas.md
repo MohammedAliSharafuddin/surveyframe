@@ -61,9 +61,10 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> WASPAS ranked 5 alternatives on 4 criteria (λ = 0.50, blending the
-> weighted sum and weighted product models). Harbour Suite ranked first
-> with a joint criterion *Q* of .823. (demonstration data)
+> WASPAS (Zavadskas et al., 2012) ranked 5 alternatives on 4 criteria (λ
+> = 0.50, blending the weighted sum and weighted product models).
+> Harbour Suite ranked first with a joint criterion *Q* of .823.
+> (demonstration data)
 
 | Alternative   | WSM  | WPM  | *Q*  | Rank |
 |---------------|------|------|------|------|
@@ -81,6 +82,7 @@ min / x, then blends the weighted sum and the weighted product with λ =
 
 ### How do I report the WASPAS method?
 
-In APA 7 style, for example: WASPAS ranked 5 alternatives on 4 criteria
-(λ = 0.50, blending the weighted sum and weighted product models).
-Harbour Suite ranked first with a joint criterion *Q* of .823.
+In APA 7 style, for example: WASPAS (Zavadskas et al., 2012) ranked 5
+alternatives on 4 criteria (λ = 0.50, blending the weighted sum and
+weighted product models). Harbour Suite ranked first with a joint
+criterion *Q* of .823.

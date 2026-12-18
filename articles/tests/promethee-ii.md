@@ -62,9 +62,9 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> PROMETHEE II ranked 5 alternatives on 4 criteria using the usual (type
-> I) preference function. Harbour Suite ranked first with a net flow of
-> .165. (demonstration data)
+> PROMETHEE II (Brans & Vincke, 1985) ranked 5 alternatives on 4
+> criteria using the usual (type I) preference function. Harbour Suite
+> ranked first with a net flow of .165. (demonstration data)
 
 | Alternative   | φ⁺   | φ⁻   | φ     | Rank |
 |---------------|------|------|-------|------|
@@ -85,6 +85,6 @@ surveyframe does not derive them from the data.
 
 ### How do I report the PROMETHEE II method?
 
-In APA 7 style, for example: PROMETHEE II ranked 5 alternatives on 4
-criteria using the usual (type I) preference function. Harbour Suite
-ranked first with a net flow of .165.
+In APA 7 style, for example: PROMETHEE II (Brans & Vincke, 1985) ranked
+5 alternatives on 4 criteria using the usual (type I) preference
+function. Harbour Suite ranked first with a net flow of .165.

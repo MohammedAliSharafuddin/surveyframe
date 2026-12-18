@@ -61,9 +61,10 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> VIKOR ranked 5 alternatives on 4 criteria (*v* = 0.50). Harbour Suite
-> ranked first with the lowest *Q* of .000. Both acceptance conditions
-> held, so it is the compromise solution. (demonstration data)
+> VIKOR (Opricovic & Tzeng, 2004) ranked 5 alternatives on 4 criteria
+> (*v* = 0.50). Harbour Suite ranked first with the lowest *Q* of .000.
+> Both acceptance conditions held, so it is the compromise solution.
+> (demonstration data)
 
 | Alternative   | *S*  | *R*  | *Q*  | Rank |
 |---------------|------|------|------|------|
@@ -82,6 +83,7 @@ lower Q ranks higher.
 
 ### How do I report the VIKOR method?
 
-In APA 7 style, for example: VIKOR ranked 5 alternatives on 4 criteria
-(*v* = 0.50). Harbour Suite ranked first with the lowest *Q* of .000.
-Both acceptance conditions held, so it is the compromise solution.
+In APA 7 style, for example: VIKOR (Opricovic & Tzeng, 2004) ranked 5
+alternatives on 4 criteria (*v* = 0.50). Harbour Suite ranked first with
+the lowest *Q* of .000. Both acceptance conditions held, so it is the
+compromise solution.

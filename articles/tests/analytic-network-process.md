@@ -57,10 +57,11 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> ANP resolved the limiting priorities of a 4-node comparison network
-> after 7 power-iteration steps. Of the 4 criteria, cost carried the
-> highest limiting weight (.389). The comparison matrix had a
-> consistency ratio of CR = 0.003 (λmax = 4.009). (demonstration data)
+> ANP (Saaty, 1996) resolved the limiting priorities of a 4-node
+> comparison network after 7 power-iteration steps. Of the 4 criteria,
+> cost carried the highest limiting weight (.389). The comparison matrix
+> had a consistency ratio of CR = 0.003 (λmax = 4.009). (demonstration
+> data)
 
 | Criterion | Weight | Rank |
 |-----------|--------|------|
@@ -80,7 +81,7 @@ alternatives that feed nothing back: a plain hierarchy goes to AHP.
 
 ### How do I report the ANP?
 
-In APA 7 style, for example: ANP resolved the limiting priorities of a
-4-node comparison network after 7 power-iteration steps. Of the 4
-criteria, cost carried the highest limiting weight (.389). The
+In APA 7 style, for example: ANP (Saaty, 1996) resolved the limiting
+priorities of a 4-node comparison network after 7 power-iteration steps.
+Of the 4 criteria, cost carried the highest limiting weight (.389). The
 comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009).

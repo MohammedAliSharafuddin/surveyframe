@@ -52,11 +52,11 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> DEMATEL classified 4 criteria by total relation. Of these, cost had
-> the strongest net causal role (D − R = 0.893), and 2 of 4 criteria
-> were net causes overall. Of the 12 relations between criteria, 5 were
-> at or above the threshold of 0.373, the mean of the total-relation
-> matrix. (demonstration data)
+> DEMATEL (Gabus & Fontela, 1972) classified 4 criteria by total
+> relation. Of these, cost had the strongest net causal role (D − R =
+> 0.893), and 2 of 4 criteria were net causes overall. Of the 12
+> relations between criteria, 5 were at or above the threshold of 0.373,
+> the mean of the total-relation matrix. (demonstration data)
 
 | Criterion | *D*   | *R*   | *D* + *R* | *D* − *R* | Role   |
 |-----------|-------|-------|-----------|-----------|--------|
@@ -69,8 +69,8 @@ From the `mcdm_choice` demo, in APA 7 style:
 
 ### How do I report the DEMATEL method?
 
-In APA 7 style, for example: DEMATEL classified 4 criteria by total
-relation. Of these, cost had the strongest net causal role (D − R =
-0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations
-between criteria, 5 were at or above the threshold of 0.373, the mean of
-the total-relation matrix.
+In APA 7 style, for example: DEMATEL (Gabus & Fontela, 1972) classified
+4 criteria by total relation. Of these, cost had the strongest net
+causal role (D − R = 0.893), and 2 of 4 criteria were net causes
+overall. Of the 12 relations between criteria, 5 were at or above the
+threshold of 0.373, the mean of the total-relation matrix.

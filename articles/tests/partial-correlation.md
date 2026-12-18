@@ -7,7 +7,7 @@ method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 **When do I use partial correlation?** Use partial correlation when your
 research question and data follow this path on the method chooser:
 Relationship → Scale → Linear and normal expected? Yes, n ≥ 30 → Pearson
-correlation → Controlling for a third variable → Partial correlation.
+correlation → Controlling → Partial correlation.
 
 ## Is it the right method?
 

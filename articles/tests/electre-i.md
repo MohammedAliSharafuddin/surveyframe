@@ -62,13 +62,12 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> ELECTRE I built the outranking relation for 5 alternatives on 4
-> criteria (concordance threshold 0.70, discordance threshold 0.30). The
-> kernel contains 4 alternatives, listed by net outranking count:
-> Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance divides
-> each criterion’s largest gap by that criterion’s observed range across
-> the alternatives, a common generalisation of Roy (1968), who divides
-> by the extent of the scale. (demonstration data)
+> ELECTRE I (Roy, 1968) built the outranking relation for 5 alternatives
+> on 4 criteria (concordance threshold 0.70, discordance threshold
+> 0.30). The kernel contains 4 alternatives, listed by net outranking
+> count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance
+> used each criterion’s observed range, after Roy (1968). (demonstration
+> data)
 
 | Alternative   | Outranks | Outranked by | Net outranking | In kernel | Rank |
 |---------------|----------|--------------|----------------|-----------|------|
@@ -94,10 +93,9 @@ node first, which surveyframe does not.
 
 ### How do I report the ELECTRE I method?
 
-In APA 7 style, for example: ELECTRE I built the outranking relation for
-5 alternatives on 4 criteria (concordance threshold 0.70, discordance
-threshold 0.30). The kernel contains 4 alternatives, listed by net
-outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview.
-Discordance divides each criterion’s largest gap by that criterion’s
-observed range across the alternatives, a common generalisation of Roy
-(1968), who divides by the extent of the scale.
+In APA 7 style, for example: ELECTRE I (Roy, 1968) built the outranking
+relation for 5 alternatives on 4 criteria (concordance threshold 0.70,
+discordance threshold 0.30). The kernel contains 4 alternatives, listed
+by net outranking count: Harbour Suite, Old Mill, Civic Hall and
+Parkview. Discordance used each criterion’s observed range, after Roy
+(1968).

@@ -57,11 +57,11 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> AHP derived priority weights for 4 criteria from the cell-by-cell
-> geometric mean of the pairwise judgements of 12 respondents to the
-> question “Compare the importance of each pair of criteria”. Of these,
-> cost carried the highest weight (.393), with a consistency ratio of CR
-> = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a
+> AHP (Saaty, 1980) derived priority weights for 4 criteria from the
+> geometric mean of the judgements of 12 respondents on the question
+> “Compare the importance of each pair of criteria”. Of these, cost
+> carried the highest weight (.393), with a consistency ratio of CR =
+> 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a
 > consistency ratio at or above 0.10. (demonstration data)
 
 | Criterion | Weight | Rank |
@@ -96,9 +96,9 @@ consistency ratio not available and a note.
 
 ### How do I report the AHP?
 
-In APA 7 style, for example: AHP derived priority weights for 4 criteria
-from the cell-by-cell geometric mean of the pairwise judgements of 12
-respondents to the question “Compare the importance of each pair of
+In APA 7 style, for example: AHP (Saaty, 1980) derived priority weights
+for 4 criteria from the geometric mean of the judgements of 12
+respondents on the question “Compare the importance of each pair of
 criteria”. Of these, cost carried the highest weight (.393), with a
 consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent
 matrices, 1 had a consistency ratio at or above 0.10.

@@ -592,7 +592,7 @@ html_path <- export_survey(
   open        = FALSE
 )
 #> Static survey written (121.7 KB):
-#> /tmp/RtmprneaBU/tourism_services_survey.html
+#> /tmp/Rtmp8kYdaw/tourism_services_survey.html
 file.exists(html_path)
 ```
 
@@ -645,7 +645,7 @@ script_path <- export_google_sheet(
   output_dir = tempdir()
 )
 #> Apps Script written:
-#> /tmp/RtmprneaBU/surveyframe_collector.gs
+#> /tmp/Rtmp8kYdaw/surveyframe_collector.gs
 #> Follow the setup instructions inside the file to deploy it.
 file.exists(script_path)
 ```
@@ -1134,7 +1134,7 @@ render_report(
 #> ℹ score_scales() stores each score in a column named by its scale ID, so scoring would replace that data. Rename the scale, or drop the column first where it holds scores from an earlier run.
 #> Rendering the report with Quarto 1.11.9. This usually takes under a minute.
 #> Report rendered with the Quarto engine:
-#> /tmp/RtmprneaBU/tourism_report.html
+#> /tmp/Rtmp8kYdaw/tourism_report.html
 ```
 
 ------------------------------------------------------------------------

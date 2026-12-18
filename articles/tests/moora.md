@@ -58,9 +58,9 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> MOORA (ratio system) ranked 5 alternatives on 4 criteria. Harbour
-> Suite ranked first with a ratio-system score of .154. (demonstration
-> data)
+> MOORA (ratio system) ranked 5 alternatives on 4 criteria (Brauers &
+> Zavadskas, 2006). Harbour Suite ranked first with a ratio-system score
+> of .154. (demonstration data)
 
 | Alternative   | Ratio system | Rank | Reference point | Reference-point rank |
 |---------------|--------------|------|-----------------|----------------------|
@@ -80,5 +80,5 @@ the same weighted matrix, is reported beside it as a check.
 ### How do I report the MOORA method?
 
 In APA 7 style, for example: MOORA (ratio system) ranked 5 alternatives
-on 4 criteria. Harbour Suite ranked first with a ratio-system score of
-.154.
+on 4 criteria (Brauers & Zavadskas, 2006). Harbour Suite ranked first
+with a ratio-system score of .154.

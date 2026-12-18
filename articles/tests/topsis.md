@@ -61,8 +61,9 @@ and lists each check in the result’s notes.
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> TOPSIS ranked 5 alternatives on 4 criteria. Harbour Suite ranked first
-> with a closeness coefficient of .640. (demonstration data)
+> TOPSIS (Hwang & Yoon, 1981) ranked 5 alternatives on 4 criteria.
+> Harbour Suite ranked first with a closeness coefficient of .640.
+> (demonstration data)
 
 | Alternative   | *D*⁺ | *D*⁻ | Closeness coefficient | Rank |
 |---------------|------|------|-----------------------|------|
@@ -80,5 +81,6 @@ point (Hwang & Yoon, 1981).
 
 ### How do I report the TOPSIS method?
 
-In APA 7 style, for example: TOPSIS ranked 5 alternatives on 4 criteria.
-Harbour Suite ranked first with a closeness coefficient of .640.
+In APA 7 style, for example: TOPSIS (Hwang & Yoon, 1981) ranked 5
+alternatives on 4 criteria. Harbour Suite ranked first with a closeness
+coefficient of .640.
