@@ -1741,8 +1741,8 @@ sframe_binary_outcome <- function(x, column, event = NULL) {
 
 # The sentence naming the level a binary model gives the odds of.
 sframe_event_sentence <- function(column, outcome) {
-  sprintf("The odds are of %s being %s, against %s.", sframe_text_var(column),
-          sframe_text_value(column, outcome$event), sframe_text_value(column, outcome$reference))
+  sprintf("The odds compare %s with %s on %s.", sframe_text_value(column, outcome$event),
+          sframe_text_value(column, outcome$reference), sframe_text_var(column))
 }
 
 # McNemar's test compares 1 question asked twice, so the 2 items must share
@@ -1825,7 +1825,13 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
     apa = sprintf("McNemar's \u03c7\u00b2(%d) = %.2f, p %s%s%s",
                   unname(mt$parameter), unname(mt$statistic), sframe_p_string(p),
                   if (exact) " (exact)" else "",
-                  if (length(or_mc) && !anyNA(or_mc))
+                  if (length(or_mc) && !anyNA(or_mc) && is.infinite(or_mc[["estimate"]]))
+                    # No pair changed the other way, so the ratio has no
+                    # finite value: say why, and give the lower limit.
+                    sprintf(". The odds ratio cannot be estimated, since no respondent changed from %s to %s (95%% CI lower bound %s).",
+                            sframe_text_value(vars[1], lev[2]), sframe_text_value(vars[2], lev[1]),
+                            sframe_or_text(or_mc[["lower"]]))
+                  else if (length(or_mc) && !anyNA(or_mc))
                     sprintf(", OR = %s, 95%% CI [%s, %s]", sframe_or_text(or_mc[["estimate"]]),
                             sframe_or_text(or_mc[["lower"]]), sframe_or_text(or_mc[["upper"]]))
                   else ""),
@@ -2069,8 +2075,9 @@ sframe_run_repeated_anova <- function(data, roles, options = list()) {
     descriptives = sframe_condition_descriptives(mat[, vars, drop = FALSE]),
     fit_summary = fit_summary,
     apa = paste0(
-      sprintf("F(%s, %s) = %.2f, p %s, partial \u03B7\u00B2 = %.3f",
-              df_text(df1_used), df_text(df2_used), F_stat, sframe_p_string(p), partial_eta2),
+      sprintf("F(%s, %s) = %.2f, p %s, partial \u03B7\u00B2 %s",
+              df_text(df1_used), df_text(df2_used), F_stat, sframe_p_string(p),
+              sframe_apa_bounded_relation(partial_eta2)),
       if (correction != "none") sprintf(", %s corrected (\u03B5 = %.2f)", corr_label, eps) else ""),
     # How p was found; the dispatcher adds it to the result's advisory.
     p_note = trimws(paste(sph_text, decision)),
@@ -2273,11 +2280,11 @@ sframe_run_anova_two <- function(data, roles) {
     ss_type = "Type III",
     apa = paste0(
       paste(vapply(seq_along(terms), function(i) {
-        sprintf("%s, F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 = %s",
+        sprintf("For %s, F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 %s",
                 sframe_anova_effect_text(terms[i]), as.integer(term_df[i]),
                 as.integer(res_df), table$F[i],
-                sframe_p_string(table$p[i]), sframe_apa_bounded_number(partial_eta[i]))
-      }, character(1)), collapse = "; "),
+                sframe_p_string(table$p[i]), sframe_apa_bounded_relation(partial_eta[i]))
+      }, character(1)), collapse = ". "),
       ". Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."),
     prompt = "Report both main effects and the interaction before interpreting simple effects."
   )
@@ -2356,9 +2363,9 @@ sframe_run_ancova <- function(data, roles) {
     slope_warning = slope_warning,
     slope_model_summary = if (!is.null(slope_fit)) utils::capture.output(summary(slope_fit)) else NULL,
     predictor_coding = coding,
-    apa = sframe_with_coding(sprintf("Adjusted for %s, the group effect was F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 = %s.",
+    apa = sframe_with_coding(sprintf("Adjusted for %s, the group effect was F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 %s.",
                   paste(sframe_text_var(covariates), collapse = " and "), as.integer(g$df), as.integer(res_df),
-                  g$F, sframe_p_string(g$p), sframe_apa_bounded_number(g$partial_eta_sq)), coding),
+                  g$F, sframe_p_string(g$p), sframe_apa_bounded_relation(g$partial_eta_sq)), coding),
     prompt = "Report adjusted group effects and state whether homogeneity of regression slopes was checked."
   )
 }
@@ -2644,6 +2651,10 @@ sframe_run_multinomial_logistic <- function(data, roles, options = list()) {
     n = nrow(df),
     reference = reference,
     outcome_levels = levels(df[[outcome]]),
+    # The categories' answer labels, which the coefficient table names, as
+    # the sentence does.
+    outcome_labels = stats::setNames(sframe_text_value(outcome, levels(df[[outcome]])),
+                                     levels(df[[outcome]])),
     predictor_coding = coding,
     coefficients = co,
     std_errors = se,
@@ -2785,9 +2796,10 @@ sframe_run_mediation <- function(data, roles, options = list()) {
     indirect_ci = ci,
     bootstrap = nboot,
     apa = if (is.null(attr(ci, "reason"))) {
-      sprintf("Indirect effect = %.3f, 95%% bootstrap CI [%.3f, %.3f], from %d of %d resamples.",
+      sprintf("Indirect effect = %.3f, 95%% bootstrap CI [%.3f, %.3f], from %s of %s resamples.",
               indirect, ci[["lower"]], ci[["upper"]],
-              attr(ci, "valid_resamples"), attr(ci, "resamples"))
+              format(attr(ci, "valid_resamples"), big.mark = ","),
+              format(attr(ci, "resamples"), big.mark = ","))
     } else {
       sprintf("Indirect effect = %.3f, with no bootstrap interval: %s.",
               indirect, attr(ci, "reason"))

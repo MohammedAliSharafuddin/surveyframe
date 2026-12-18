@@ -14,7 +14,7 @@ test_that("result text names variables and groups by their labels", {
   res <- suppressWarnings(run_analysis_plan(p$responses, p$instrument))
   # The paired demo's labels are whole questions, so the sentence names each
   # measure by its column name in words.
-  expect_match(res$RQ1$apa, "higher in confidence after", fixed = TRUE)
+  expect_match(res$RQ1$apa, "with confidence after (M = 65.08, SD = 18.17) higher than confidence before", fixed = TRUE)
   expect_false(grepl("confidence_after", res$RQ2$apa, fixed = TRUE))
 
   f <- sframe_demo("first_survey")
@@ -88,13 +88,13 @@ test_that("ids that are template words label only the variable, quotes included"
   res <- suppressWarnings(run_analysis_plan(p$responses, p$instrument))
   expect_match(res$RQ1$prompt, "The paired-samples t-test", fixed = TRUE)
   expect_match(res$RQ1$prompt, "mean difference", fixed = TRUE)
-  expect_match(res$RQ1$apa, "higher in \"And 'now'?\"", fixed = TRUE)
+  expect_match(res$RQ1$apa, "with \"And 'now'?\" (M = 65.08, SD = 18.17) higher than test", fixed = TRUE)
 })
 
 test_that("a runner called outside a plan run names variables by their ids", {
   d <- sframe_demo("paired")
   r <- sframe_run_t_test_pair(d$responses, c("confidence_before", "confidence_after"))
-  expect_match(r$apa, "higher in confidence_after", fixed = TRUE)
+  expect_match(r$apa, "with confidence_after (M = 65.08, SD = 18.17) higher than confidence_before", fixed = TRUE)
   expect_match(r$prompt, "between confidence_before", fixed = TRUE)
   g <- sframe_demo("two_group")
   r <- sframe_run_t_test(g$responses, c("format", "sessions_attended"))

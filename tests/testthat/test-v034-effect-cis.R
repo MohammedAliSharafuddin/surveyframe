@@ -82,7 +82,7 @@ test_that("runners attach CI keys and the apa string carries the interval", {
 
   av <- surveyframe:::sframe_run_anova_one(dat, c("g", "o"))
   ci_shape(av$eta_ci)
-  expect_match(av$apa, "η² = \\d+\\.\\d+, 95% CI \\[")
+  expect_match(av$apa, "η² = \\d*\\.\\d+, 95% CI \\[")
 
   kw <- surveyframe:::sframe_run_kruskal(dat, c("g", "o"))
   ci_shape(kw$eta_ci)

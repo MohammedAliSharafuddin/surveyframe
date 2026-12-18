@@ -80,5 +80,5 @@ test_that("the Wilcoxon r is signed by the differences", {
   expect_lt(res$r_ci[["upper"]], 0)
   expect_lt(sframe_signed_rank_r(d$pre - d$post), 0)
   expect_equal(res$effect_label, "large")
-  expect_match(res$apa, "higher in post", fixed = TRUE)
+  expect_match(res$apa, "with post (Mdn = 6.50) higher than pre", fixed = TRUE)
 })

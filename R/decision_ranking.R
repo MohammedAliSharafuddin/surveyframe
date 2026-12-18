@@ -530,7 +530,7 @@ sframe_run_waspas <- function(data, roles, options, instrument, lambda = 0.5) {
     decision_matrix = checked$matrix,
     test           = "waspas",
     apa            = sprintf(
-      paste0("WASPAS ranked %d alternatives on %d criteria (lambda = %.2f, ",
+      paste0("WASPAS ranked %d alternatives on %d criteria (\u03bb = %.2f, ",
              "blending the weighted sum and weighted product models). %s."),
       length(alternatives), ncol(checked$matrix), lambda,
       sframe_first_place_text(alternatives, fit$ranks, fit$scores, "a joint criterion Q")
