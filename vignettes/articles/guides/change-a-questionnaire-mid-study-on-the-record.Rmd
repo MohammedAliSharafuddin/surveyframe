@@ -5,7 +5,7 @@ description: "Change a questionnaire during a study and record the change with i
 
 Change a questionnaire during a study and record the change with its reason.
 
-The example in this guide is *Event feedback*. A short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.
+The example in this guide is *Event feedback*: a short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.
 
 ## In SurveyStudio
 

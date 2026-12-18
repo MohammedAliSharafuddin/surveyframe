@@ -14,7 +14,7 @@ Alternatives on the same branch: [missing-data analysis](missing-data-analysis.h
 
 ## How do I plan it?
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
 ![SurveyStudio's Plan dialog with data quality checks planned.](../../docs/methods/quality.png){width=90%}
 

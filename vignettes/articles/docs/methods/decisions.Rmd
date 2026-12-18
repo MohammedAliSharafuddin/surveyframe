@@ -9,15 +9,15 @@ These methods weigh each criterion and rank the options.
 
 **Assumptions:** use consistent pairwise judgements, with a consistency ratio below 0.10, and give each option a performance score on each criterion.
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then choose the method. Set the criteria weight or pairwise comparison question for the weights, and each option's score on each criterion for the ranking. Declare the hypotheses and the decision rule before collecting responses.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then choose the method. Set the criteria weight or pairwise comparison question for the weights, and each option's score on each criterion for the ranking. Declare the hypotheses and the decision rule before collecting responses.
 
 ## Analytic hierarchy process (AHP)
 
-![SurveyStudio's Plan dialog for a Analytic hierarchy process (AHP) research question, from the `mcdm_choice` demo.](../../../docs/methods/ahp.png){width=90%}
+![SurveyStudio's Plan dialog for the Analytic hierarchy process (AHP) research question, from the `mcdm_choice` demo.](../../../docs/methods/ahp.png){width=90%}
 
 In the pre-analysis plan:
 
-> **RQ1:** What weight does each criterion carry?
+> **RQ1:** What weight does each criterion carry?\
 > **Planned decision rule:** Accept the pairwise judgements when the consistency ratio is below .10.
 
 In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.
@@ -28,7 +28,7 @@ References: Saaty, T. L. (1980). *The analytic hierarchy process*. McGraw-Hill. 
 
 ## Analytic network process (ANP)
 
-![SurveyStudio's Plan dialog for a Analytic network process (ANP) research question, from the `mcdm_choice` demo.](../../../docs/methods/anp.png){width=90%}
+![SurveyStudio's Plan dialog for the Analytic network process (ANP) research question, from the `mcdm_choice` demo.](../../../docs/methods/anp.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -42,7 +42,7 @@ References: Saaty, T. L. (1996). *Decision making with dependence and feedback: 
 
 ## DEMATEL
 
-![SurveyStudio's Plan dialog for a DEMATEL research question, from the `mcdm_choice` demo.](../../../docs/methods/dematel.png){width=90%}
+![SurveyStudio's Plan dialog for the DEMATEL research question, from the `mcdm_choice` demo.](../../../docs/methods/dematel.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -54,7 +54,7 @@ References: Gabus, A., & Fontela, E. (1972). *World problems, an invitation to f
 
 ## TOPSIS
 
-![SurveyStudio's Plan dialog for a TOPSIS research question, from the `mcdm_choice` demo.](../../../docs/methods/topsis.png){width=90%}
+![SurveyStudio's Plan dialog for the TOPSIS research question, from the `mcdm_choice` demo.](../../../docs/methods/topsis.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -68,7 +68,7 @@ References: Hwang, C.-L., & Yoon, K. (1981). *Multiple attribute decision making
 
 ## VIKOR
 
-![SurveyStudio's Plan dialog for a VIKOR research question, from the `mcdm_choice` demo.](../../../docs/methods/vikor.png){width=90%}
+![SurveyStudio's Plan dialog for the VIKOR research question, from the `mcdm_choice` demo.](../../../docs/methods/vikor.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -82,7 +82,7 @@ References: Opricovic, S., & Tzeng, G.-H. (2004). Compromise solution by MCDM me
 
 ## MOORA
 
-![SurveyStudio's Plan dialog for a MOORA research question, from the `mcdm_choice` demo.](../../../docs/methods/moora.png){width=90%}
+![SurveyStudio's Plan dialog for the MOORA research question, from the `mcdm_choice` demo.](../../../docs/methods/moora.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -96,7 +96,7 @@ References: Brauers, W. K. M., & Zavadskas, E. K. (2006). The MOORA method and i
 
 ## SMART
 
-![SurveyStudio's Plan dialog for a SMART research question, from the `mcdm_choice` demo.](../../../docs/methods/smart.png){width=90%}
+![SurveyStudio's Plan dialog for the SMART research question, from the `mcdm_choice` demo.](../../../docs/methods/smart.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -110,7 +110,7 @@ References: Edwards, W. (1977). How to use multiattribute utility measurement fo
 
 ## WASPAS
 
-![SurveyStudio's Plan dialog for a WASPAS research question, from the `mcdm_choice` demo.](../../../docs/methods/waspas.png){width=90%}
+![SurveyStudio's Plan dialog for the WASPAS research question, from the `mcdm_choice` demo.](../../../docs/methods/waspas.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -122,9 +122,9 @@ WASPAS normalises a benefit criterion as x / max and a cost criterion as min / x
 
 References: Zavadskas, E. K., Turskis, Z., Antucheviciene, J., & Zakarevicius, A. (2012). Optimization of weighted aggregated sum product assessment. *Elektronika ir Elektrotechnika*, *122*(6), 3-6. https://doi.org/10.5755/j01.eee.122.6.1810
 
-## PROMETHEE
+## PROMETHEE II
 
-![SurveyStudio's Plan dialog for a PROMETHEE research question, from the `mcdm_choice` demo.](../../../docs/methods/promethee.png){width=90%}
+![SurveyStudio's Plan dialog for the PROMETHEE II research question, from the `mcdm_choice` demo.](../../../docs/methods/promethee.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -136,9 +136,9 @@ PROMETHEE II uses the usual preference function (type I) by default. The linear 
 
 References: Brans, J. P., & Vincke, Ph. (1985). A preference ranking organisation method (The PROMETHEE method for multiple criteria decision-making). *Management Science*, *31*(6), 647-656. https://doi.org/10.1287/mnsc.31.6.647
 
-## ELECTRE
+## ELECTRE I
 
-![SurveyStudio's Plan dialog for a ELECTRE research question, from the `mcdm_choice` demo.](../../../docs/methods/electre.png){width=90%}
+![SurveyStudio's Plan dialog for the ELECTRE I research question, from the `mcdm_choice` demo.](../../../docs/methods/electre.png){width=90%}
 
 In the pre-analysis plan:
 

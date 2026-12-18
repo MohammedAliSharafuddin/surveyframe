@@ -9,11 +9,11 @@ These methods find the words, phrases, contexts, tones and topics in open answer
 
 **Assumptions:** use enough text per answer for the method. Topic models need many answers.
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then choose the method. Set the text question. A comparison of groups takes a grouping variable, and keyword in context a key word. Declare the hypotheses and the decision rule before collecting responses.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then choose the method. Set the text question. A comparison of groups takes a grouping variable, and keyword in context a keyword. Declare the research question and any decision rule before collecting responses.
 
 ## Word frequencies
 
-![SurveyStudio's Plan dialog for a Word frequencies research question, from the `open_text` demo.](../../../docs/methods/term_freq.png){width=90%}
+![SurveyStudio's Plan dialog for the Word frequencies research question, from the `open_text` demo.](../../../docs/methods/term_freq.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -23,7 +23,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Phrase frequencies
 
-![SurveyStudio's Plan dialog for a Phrase frequencies research question, from the `open_text` demo.](../../../docs/methods/ngram_freq.png){width=90%}
+![SurveyStudio's Plan dialog for the Phrase frequencies research question, from the `open_text` demo.](../../../docs/methods/ngram_freq.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -33,7 +33,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Words in context
 
-![SurveyStudio's Plan dialog for a Words in context research question, from the `open_text` demo.](../../../docs/methods/term_context.png){width=90%}
+![SurveyStudio's Plan dialog for the Words in context research question, from the `open_text` demo.](../../../docs/methods/term_context.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -43,7 +43,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Word co-occurrence
 
-![SurveyStudio's Plan dialog for a Word co-occurrence research question, from the `open_text` demo.](../../../docs/methods/co_occurrence.png){width=90%}
+![SurveyStudio's Plan dialog for the Word co-occurrence research question, from the `open_text` demo.](../../../docs/methods/co_occurrence.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -53,7 +53,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Word co-occurrence network
 
-![SurveyStudio's Plan dialog for a Word co-occurrence network research question, from the `open_text` demo.](../../../docs/methods/co_occurrence_network.png){width=90%}
+![SurveyStudio's Plan dialog for the Word co-occurrence network research question, from the `open_text` demo.](../../../docs/methods/co_occurrence_network.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -65,7 +65,7 @@ References: Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (200
 
 ## Sentiment analysis
 
-![SurveyStudio's Plan dialog for a Sentiment analysis research question, from the `open_text` demo.](../../../docs/methods/tidy_sentiment.png){width=90%}
+![SurveyStudio's Plan dialog for the Sentiment analysis research question, from the `open_text` demo.](../../../docs/methods/tidy_sentiment.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -77,7 +77,7 @@ References: Hu, M., & Liu, B. (2004). Mining and summarizing customer reviews. *
 
 ## Document-feature matrix
 
-![SurveyStudio's Plan dialog for a Document-feature matrix research question, from the `open_text` demo.](../../../docs/methods/quanteda_dfm.png){width=90%}
+![SurveyStudio's Plan dialog for the Document-feature matrix research question, from the `open_text` demo.](../../../docs/methods/quanteda_dfm.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -87,7 +87,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Topic model (LDA)
 
-![SurveyStudio's Plan dialog for a Topic model (LDA) research question, from the `open_text` demo.](../../../docs/methods/topic_model_lda.png){width=90%}
+![SurveyStudio's Plan dialog for the Topic model (LDA) research question, from the `open_text` demo.](../../../docs/methods/topic_model_lda.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -97,7 +97,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Structural topic model
 
-![SurveyStudio's Plan dialog for a Structural topic model research question, from the `open_text` demo.](../../../docs/methods/stm_topics.png){width=90%}
+![SurveyStudio's Plan dialog for the Structural topic model research question, from the `open_text` demo.](../../../docs/methods/stm_topics.png){width=90%}
 
 In the pre-analysis plan:
 

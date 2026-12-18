@@ -27,9 +27,8 @@ You can collect responses with LimeSurvey and analyse them with surveyframe. Des
 
 ```r
 raw <- read.csv("answers.csv", check.names = FALSE)
-names(raw) <- c("submitted", "visit_type", "satisfaction")  # each column named by its item id, in order
-raw$visit_type <- c("First visit" = "first", "Returning" = "returning")[raw$visit_type]  # answer text to choice codes, where needed
-responses <- read_responses(raw, instrument, meta_cols = "submitted")
+# Rename a column only where its question code differs from the item id.
+responses <- read_responses(raw, instrument, meta_cols = "id")  # LimeSurvey's response id column
 results <- run_analysis_plan(responses, instrument)
 ```
 

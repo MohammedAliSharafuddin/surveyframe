@@ -21,11 +21,11 @@ This is the questionnaire as respondents see it. It is a preview to try, and it 
 
 Before any data is collected, surveyframe writes the pre-analysis plan: the study, the questionnaire, each research question with its hypotheses, method and decision rule, and the fields a preregistration still asks you to complete. [Read the Training evaluation before and after plan](../../templates/paired/plan.html), or [download the Training evaluation before and after questionnaire (.sframe)](../../templates/paired/paired.sframe) to adapt it.
 
-Methods it declares: Paired samples t-test, Wilcoxon signed-rank test, McNemar test.
+Methods it declares: Paired samples t test, Wilcoxon signed-rank test, McNemar test.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check, analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality, Analyse and Report.
 
 ![The Training evaluation before and after study on the Design screen, with its questions listed.](../../templates/paired/design.png){width=100%}
 ![The Training evaluation before and after study on the Collect screen, which exports the survey web page.](../../templates/paired/collect.png){width=100%}
@@ -37,18 +37,18 @@ The study in SurveyStudio, stage by stage: design, collect, check, analyse and r
 
 1. Set up R, RStudio and surveyframe as [Get started](../start.html) shows.
 2. To explore the example with its demonstration responses, open RStudio's **Addins** menu, choose **surveyframe: Try a demo** and pick `paired`, which opens this template's study.
-3. To make it your own study, download the questionnaire file above, choose **surveyframe: Open a questionnaire** from the **Addins** menu, then **Open Questionnaire** in SurveyStudio's left menu, and select the file.
+3. To make it your own study, download the questionnaire file above, choose **surveyframe: Open a questionnaire** from the **Addins** menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse .sframe file** and select the file.
 4. Adapt the questions on the **Design** screen and the research questions under **Plan**, press **Save to Studio**, then press **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 
 ### Why paired tests?
 
-The same people answer before and after, so their answers are compared with themselves: the paired t-test, the Wilcoxon signed-rank test and McNemar's test.
+The same people answer before and after, so their answers are compared with themselves: the paired t test, the Wilcoxon signed-rank test and McNemar's test.
 
 ### Can I add a third time point?
 
-Yes. With 3 or more measurements the plan uses a repeated measures ANOVA or the Friedman test.
+Yes. With 3 or more measurements the plan uses a repeated-measures ANOVA or the Friedman test.
 
 ### Can I run the whole study in SurveyStudio?
 

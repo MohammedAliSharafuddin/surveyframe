@@ -238,7 +238,7 @@ for (id in names(leaves)) {
     if (length(l$siblings)) sprintf("Alternatives on the same branch: %s.", paste(vapply(l$siblings, link_to, ""), collapse = ", ")),
     if (length(l$next_ids)) sprintf("It extends to %s.", paste(vapply(l$next_ids, link_to, ""), collapse = ", ")), "",
     "## How do I plan it?", "",
-    "In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.", "",
+    "In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.", "",
     if (file.exists(shot)) c(sprintf("![SurveyStudio's Plan dialog with %s planned.](../../docs/methods/%s.png){width=90%%}", name, id), ""),
     if (!is.null(res)) c(demo_code, "", block_code(res$.block), ""),
     "## How many respondents do I need?", "",

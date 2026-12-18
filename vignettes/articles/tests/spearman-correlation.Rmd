@@ -14,7 +14,7 @@ It extends to [Kendall's tau](kendalls-tau.html).
 
 ## How do I plan it?
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
 ![SurveyStudio's Plan dialog with Spearman correlation planned.](../../docs/methods/correlation_spearman.png){width=90%}
 

@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "ea38bde49c0afbbe5501f9783dcd58eb3ac4bf445a9395372ccec6af62b97bf8",
+    "value": "67b9dfdef628f16515f0b994b29a05e27888e5bcf122a4b0a144e11cff83d0e4",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
-    "title": "One question at a time, with skip logic",
+    "title": "1 question at a time, with skip logic",
     "version": "1.0.0",
-    "description": "The skip-logic survey shown one question at a time, so each respondent sees only the questions that apply to them.",
+    "description": "The skip-logic survey shown 1 question at a time, so each respondent sees only the questions that apply to them.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

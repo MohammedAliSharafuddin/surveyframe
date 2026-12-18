@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "1ca05d0783629a031d663b7f7b874e066b17edc8336f13c518c47d1d6cbcd641",
+    "value": "74cd7e69e6f29f3fd57b25c395bb558aa39d0893f82843959e987054c5e91e7c",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
-    "title": "Event feedback, one question at a time",
+    "title": "Event feedback, 1 question at a time",
     "version": "1.0.0",
-    "description": "The event feedback survey shown one question at a time, for respondents on a phone.",
+    "description": "The event feedback survey shown 1 question at a time, for respondents on a phone.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

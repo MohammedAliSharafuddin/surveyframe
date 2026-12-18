@@ -21,11 +21,11 @@ This is the questionnaire as respondents see it. It is a preview to try, and it 
 
 Before any data is collected, surveyframe writes the pre-analysis plan: the study, the questionnaire, each research question with its hypotheses, method and decision rule, and the fields a preregistration still asks you to complete. [Read the Supplier and venue selection (decision making) plan](../../templates/mcdm_choice/plan.html), or [download the Supplier and venue selection (decision making) questionnaire (.sframe)](../../templates/mcdm_choice/mcdm_choice.sframe) to adapt it.
 
-Methods it declares: Analytic hierarchy process (AHP), Analytic network process (ANP), DEMATEL, TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE, ELECTRE.
+Methods it declares: Analytic hierarchy process (AHP), Analytic network process (ANP), DEMATEL, TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE II, ELECTRE I.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check, analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality, Analyse and Report.
 
 ![The Supplier and venue selection (decision making) study on the Design screen, with its questions listed.](../../templates/mcdm_choice/design.png){width=100%}
 ![The Supplier and venue selection (decision making) study on the Collect screen, which exports the survey web page.](../../templates/mcdm_choice/collect.png){width=100%}
@@ -37,14 +37,14 @@ The study in SurveyStudio, stage by stage: design, collect, check, analyse and r
 
 1. Set up R, RStudio and surveyframe as [Get started](../start.html) shows.
 2. To explore the example with its demonstration responses, open RStudio's **Addins** menu, choose **surveyframe: Try a demo** and pick `mcdm_choice`, which opens this template's study.
-3. To make it your own study, download the questionnaire file above, choose **surveyframe: Open a questionnaire** from the **Addins** menu, then **Open Questionnaire** in SurveyStudio's left menu, and select the file.
+3. To make it your own study, download the questionnaire file above, choose **surveyframe: Open a questionnaire** from the **Addins** menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse .sframe file** and select the file.
 4. Adapt the questions on the **Design** screen and the research questions under **Plan**, press **Save to Studio**, then press **Download .sframe** on the **Report** screen to save your study.
 
 ## Questions
 
 ### Which methods rank the options?
 
-AHP and ANP weight the criteria, DEMATEL shows which drive the others, and TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE and ELECTRE rank the options.
+AHP and ANP weight the criteria, DEMATEL shows which drive the others, and TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE II and ELECTRE I rank the options.
 
 ### Are the judgements consistent?
 

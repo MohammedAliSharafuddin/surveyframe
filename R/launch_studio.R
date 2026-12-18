@@ -37,7 +37,7 @@ sframe_studio_screen <- function(screen) {
 #' responses, check their quality, explore them, check reliability and
 #' validity, and run the plan) and Report (the report, its references and the
 #' amendment log). On a phone a tab bar shows the 6 stages. On a wider screen
-#' the sidebar groups them under Design and Plan, Host and Collect, Responses
+#' the sidebar groups them under Design and Plan, Host and Collect, Responses,
 #' and Report.
 #'
 #' The Design screen holds the SurveyBuilder. Save to Studio makes the survey

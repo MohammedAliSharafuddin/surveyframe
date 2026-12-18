@@ -78,10 +78,10 @@ dim(responses)
 SurveyBuilder runs entirely in the browser, with no R behind it, so it
 authors the design and leaves the computing to R or SurveyStudio. Its
 Plan mode has 3 tabs, Plan, Declared analyses and Expected outputs, with a 3-panel layout
-underneath: a list of variables and constructs on the left, the analysis plans
-in the middle, and an output preview with the model builder on the right.
+underneath: a list of variables and constructs on the left, the research
+questions in the middle, and an output preview with the model builder on the right.
 
-The Plan tab is where the research design is written. The "+ Add plan" button
+The Plan tab is where the research design is written. The "+ Add research question" button
 opens a form that records the research question, the family and method, the
 significance level, the variables that fill each role, and the decision rule.
 The form offers only the role set a method needs and reads the measurement
@@ -110,11 +110,11 @@ writes the same collector.
 ## SurveyStudio: the screens
 
 SurveyStudio is a Shiny application, so it can run R. Its left navigation
-follows the study. Open Questionnaire comes first, then 5 groups: Build (Design
-and Plan), Collect (Host, Collect, Responses and Codebook), Analyse (Quality,
-Missing data, Explore, Reliability and validity, and Analyse), Report, and
-Record (References and Amendments). Below 900 px the same screens sit under a
-bar of 6 stages: Design, Plan, Host, Collect, Responses and Report.
+follows the study in 4 groups: Design and Plan (Open Questionnaire, Design and
+Plan), Host and Collect (Host and Collect), Responses (Responses, Codebook,
+Quality, Missing data, Explore, Reliability and validity, and Analyse) and
+Report (Report, References and Amendments). Below 900 px the same screens sit
+under a bar of 6 stages: Design, Plan, Host, Collect, Responses and Report.
 Design holds SurveyBuilder, and Plan opens it in its Plan mode.
 
 ```{r fig-studio-responses, echo = FALSE, results = "markup", fig.show = "asis", out.width = "100%", fig.alt = "SurveyStudio's Responses screen. The left navigation lists the screens in their groups. The main panel reads responses from a deployed Google Sheet, with fields for the sheet's ID or URL, its tab and the response ID and time columns, and below it loads a CSV file, with fields for the respondent ID and submitted-at columns and a strict column check."}
@@ -241,8 +241,8 @@ knitr::include_graphics("figures/gui-rstudio-addins.png")
 | surveyframe: Analyse a saved questionnaire | SurveyStudio, on Responses, with the questionnaire loaded | a `.sframe` file, chosen in a dialog |
 | surveyframe: Insert starter questionnaire | a template in the active R script, at the cursor | an open R script |
 
-The commands follow the 5 groups of SurveyStudio's side menu, Build,
-Collect, Analyse, Report and Record:
+The commands follow the groups of SurveyStudio's side menu, from Design and
+Plan to Responses and Report:
 
 ```text
 Build a new questionnaire -> design and plan -> save .sframe ->

@@ -1,11 +1,11 @@
 ---
 title: "Add a criteria weighting question"
-description: "Add a question, choose Criteria weight, and list the criteria to divide 100 points across."
+description: "Add a question, choose Criteria weights, and list the criteria to divide 100 points across."
 ---
 
 [Documentation](../../docs.html) / [Question types](../../docs.html#question-types)
 
-Add a question, choose Criteria weight, and list the criteria to divide 100 points across.
+Add a question, choose Criteria weights, and list the criteria to divide 100 points across.
 
 ![SurveyStudio's Design screen with the criteria weighting question selected and its settings panel outlined.](../../../docs/question-types/criteria-weights-editor.png){width=100%}
 

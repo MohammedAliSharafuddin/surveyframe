@@ -14,7 +14,7 @@ It extends to [Cochran's Q test](cochrans-q-test.html).
 
 ## How do I plan it?
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
 ![SurveyStudio's Plan dialog with McNemar's test planned.](../../docs/methods/mcnemar.png){width=90%}
 

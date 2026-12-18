@@ -13,7 +13,7 @@ Check the path on the [Difference between groups or conditions chart](../docs/me
 
 ## How do I plan it?
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
 ![SurveyStudio's Plan dialog with Cochran's Q test planned.](../../docs/methods/cochran_q.png){width=90%}
 

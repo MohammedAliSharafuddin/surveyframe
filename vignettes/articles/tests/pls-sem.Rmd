@@ -14,7 +14,7 @@ Alternatives on the same branch: [confirmatory factor analysis syntax](confirmat
 
 ## How do I plan it?
 
-In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
 ![SurveyStudio's Plan dialog with PLS-SEM syntax planned.](../../docs/methods/seminr_syntax.png){width=90%}
 

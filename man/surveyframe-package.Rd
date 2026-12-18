@@ -16,8 +16,8 @@ Design a questionnaire, declare its analysis plan, seal both in a single verifia
 
 \code{\link[=launch_studio]{launch_studio()}} opens SurveyStudio. On a phone it takes a study through
 6 stages: Design, Plan, Host, Collect, Responses and Report. On a wider
-screen the left menu groups the same screens as Build, Collect, Analyse,
-Report and Record. \code{launch_studio(demo = "first_survey")} opens it on a
+screen the left menu groups the same screens as Design and Plan, Host and
+Collect, Responses, and Report. \code{launch_studio(demo = "first_survey")} opens it on a
 whole survey to try, and in RStudio the Addins menu opens the same
 screens. In code, \code{sframe_demo("first_survey")} loads the same survey,
 and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 25 teaching demos.

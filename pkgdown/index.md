@@ -87,7 +87,7 @@ your own study.
 
 ## How a study runs
 
-| Stage | What you do | In R |
+| Step | What you do | In R |
 |---|---|---|
 | **Build** | Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses | `sframe_instrument()`, `sframe_plan()` |
 | **Collect** | Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them | `export_survey()`, `read_responses()` |
@@ -160,8 +160,9 @@ describe the questions, then load the CSV with `read_responses()`.
 tied to a test and its variables, written before any response arrives.
 
 **Can I preregister the plan on OSF?** `render_report()` without data writes
-the pre-analysis plan with the file's hash, ready to upload to OSF or
-AsPredicted, and [Register on OSF](articles/learn/register-on-osf.html) shows
+the pre-analysis plan with the file's hash, ready to upload to OSF, and
+`sframe_registration_answers()` fills AsPredicted's 8 questions.
+[Register on OSF](articles/learn/register-on-osf.html) shows
 each step.
 
 **How long will it be available?** The GitHub repository is the canonical
