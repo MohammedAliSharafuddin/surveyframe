@@ -287,7 +287,7 @@ test_that("the menu copy names what each add-in does", {
     "Open SurveyStudio on the Design screen with an empty questionnaire, to build the questions and the analysis plan."))
   expect_identical(copy$addin_launch_studio, c(
     "surveyframe: Open a questionnaire",
-    "Open SurveyStudio on Open Questionnaire, to choose a saved .sframe file and take it through the 5 stages."))
+    "Open SurveyStudio on Open Questionnaire, to choose a saved .sframe file and take it through the stages from Design to Report."))
   expect_identical(copy$addin_launch_dashboard, c(
     "surveyframe: Analyse a saved questionnaire",
     "Choose an .sframe file and open SurveyStudio on the Responses screen with it loaded."))
