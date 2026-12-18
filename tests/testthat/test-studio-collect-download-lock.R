@@ -35,7 +35,7 @@ test_that("the survey download is secondary and shown only once Host passes", {
   prim <- xml2::xml_find_all(page, "//div[@id='screen-collect']//*[contains(@class,'sf-primary')]")
   conds <- vapply(prim, function(e) xml2::xml_attr(
     xml2::xml_find_first(e, "ancestor::div[@data-display-if][1]"), "data-display-if"), character(1))
-  expect_setequal(xml2::xml_text(prim), c("Open Host", "Open Host", "Read from Google Sheet"))
+  expect_setequal(xml2::xml_text(prim), c("Open Host", "Open Host", "Open Responses"))
   expect_identical(sum(grepl("output.host_passed", conds, fixed = TRUE) & !grepl("!output", conds, fixed = TRUE)), 1L)
 
   collect <- xml2::xml_text(xml2::xml_find_first(page, "//div[@id='screen-collect']"))

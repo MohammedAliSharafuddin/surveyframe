@@ -114,7 +114,7 @@ test_that("Studio's Design save asks the own tab, and its page passes the answer
 test_that("the builder in its own tab asks the question and sends the answer to Studio", {
   ctx <- builder_context()
   ctx$eval("var __posted = []; studioPost = function(m){ __posted.push(m); return true; }; STUDIO_TAB = true;")
-  info <- list(lead = "Saved from Design. The open questionnaire is the version before.",
+  info <- list(lead = "Saved from Design. The questionnaire open before this save is kept as the earlier version.",
                summary = list("Changed: the question wording."), version = "1.1.0",
                changed_fields = list("items"), design_changes = list(), design_forced = FALSE,
                wording_only = FALSE, can_amend = TRUE,

@@ -65,7 +65,7 @@ the session. Download the \code{.sframe} to keep a copy.}
 starts. A save replaces the file it wrote earlier in the same session
 for the same questionnaire. Any other file of that name keeps its
 content, and the save takes the next numbered name, such as
-\verb{<title> (2).sframe}. When the folder takes no writes, or under webR,
+\verb{<title> (2).sframe}. When Studio cannot write to the folder, or under webR,
 the save stays in the session and Download .sframe writes the file.}
 }
 \value{
@@ -74,11 +74,12 @@ closes, the value \code{\link[shiny:runApp]{shiny::runApp()}} returns, invisibly
 }
 \description{
 Opens the SurveyStudio Shiny application, the visual interface for working
-with an instrument. Its sidebar follows the study: open an instrument,
-then Build (design it, plan its analysis and preview it), Collect (host
-the Google Sheet, share the survey and load the responses), Analyse (check their quality, explore
-them, check reliability and validity and run the plan), Report and Record (its
-references and amendments).
+with an instrument. It follows the study in 6 stages: Design (open or
+build the questionnaire, and try it), Plan (declare its analyses), Host
+(connect the Google Sheet), Collect (share the survey), Responses (load the
+responses, check their quality, explore them, check reliability and
+validity, and run the plan) and Report (the report, its references and the
+amendment log).
 }
 \details{
 The Design screen holds the SurveyBuilder. Save to Studio makes the survey
