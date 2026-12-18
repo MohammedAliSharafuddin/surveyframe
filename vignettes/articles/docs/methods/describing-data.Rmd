@@ -7,13 +7,13 @@ description: "These methods describe who answered what, how complete the answers
 
 These methods describe who answered what, how complete the answers are, and which responses the quality checks flag.
 
-**Assumptions:** none beyond the data: these describe, they do not test.
+**Assumptions:** none beyond the data: these methods describe the answers and run no test.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set the answers to describe. Missing data and quality checks cover the whole response set. Declare the hypotheses and the decision rule before collecting responses.
+In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then choose the method. Set the answers to describe. Missing data and quality checks cover the whole response set. Declare the hypotheses and the decision rule before collecting responses.
 
 ## Frequencies and percentages
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Frequencies and percentages research question, from the `first_survey` demo.](../../../docs/methods/frequency.png){width=90%}
+![SurveyStudio's Plan dialog for a Frequencies and percentages research question, from the `first_survey` demo.](../../../docs/methods/frequency.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -23,7 +23,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Descriptive statistics
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Descriptive statistics research question, from the `first_survey` demo.](../../../docs/methods/descriptives.png){width=90%}
+![SurveyStudio's Plan dialog for a Descriptive statistics research question, from the `first_survey` demo.](../../../docs/methods/descriptives.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -33,7 +33,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Missing-data summary
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Missing-data summary research question, from the `branching` demo.](../../../docs/methods/missing_data.png){width=90%}
+![SurveyStudio's Plan dialog for a Missing-data summary research question, from the `branching` demo.](../../../docs/methods/missing_data.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -44,7 +44,7 @@ In the report: the APA 7 sentence and a table, with a chart where the method has
 
 ## Response quality checks
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Response quality checks research question, from the `first_survey` demo.](../../../docs/methods/quality.png){width=90%}
+![SurveyStudio's Plan dialog for a Response quality checks research question, from the `first_survey` demo.](../../../docs/methods/quality.png){width=90%}
 
 In the pre-analysis plan:
 

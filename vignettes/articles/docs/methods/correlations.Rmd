@@ -9,11 +9,11 @@ These methods measure how strongly 2 numeric or ordered answers move together, a
 
 **Assumptions:** pearson's r assumes a straight-line relation, the rank correlations a steady direction. A correlation shows association, and a claim of cause needs a design that tests it.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set 2 numeric or ordered answers. Partial correlation takes a third answer to hold constant. Declare the hypotheses and the decision rule before collecting responses.
+In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then choose the method. Set 2 numeric or ordered answers. Partial correlation takes a third answer to hold constant. Declare the hypotheses and the decision rule before collecting responses.
 
 ## Pearson correlation
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Pearson correlation research question, from the `correlation_regression` demo.](../../../docs/methods/correlation_pearson.png){width=90%}
+![SurveyStudio's Plan dialog for a Pearson correlation research question, from the `correlation_regression` demo.](../../../docs/methods/correlation_pearson.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -28,7 +28,7 @@ References: Field, A. (2018). *Discovering statistics using IBM SPSS statistics*
 
 ## Spearman rank correlation
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Spearman rank correlation research question, from the `correlation_regression` demo.](../../../docs/methods/correlation_spearman.png){width=90%}
+![SurveyStudio's Plan dialog for a Spearman rank correlation research question, from the `correlation_regression` demo.](../../../docs/methods/correlation_spearman.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -43,7 +43,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 ## Kendall rank correlation
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Kendall rank correlation research question, from the `correlation_regression` demo.](../../../docs/methods/correlation_kendall.png){width=90%}
+![SurveyStudio's Plan dialog for a Kendall rank correlation research question, from the `correlation_regression` demo.](../../../docs/methods/correlation_kendall.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -58,7 +58,7 @@ References: Cohen, J. (1988). *Statistical power analysis for the behavioral sci
 
 ## Partial correlation
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Partial correlation research question, from the `correlation_regression` demo.](../../../docs/methods/partial_correlation.png){width=90%}
+![SurveyStudio's Plan dialog for a Partial correlation research question, from the `correlation_regression` demo.](../../../docs/methods/partial_correlation.png){width=90%}
 
 In the pre-analysis plan:
 
