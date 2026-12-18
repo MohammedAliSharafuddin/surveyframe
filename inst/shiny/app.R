@@ -3419,7 +3419,7 @@ ui <- fluidPage(
             # The builder as a page of its own, which a screen reader or a
             # browser automation tool reads without entering a frame.
             tags$button(type = "button", id = "design_newtab", class = "btn sf-tertiary design-newtab",
-              title = "Open the editor in a new browser tab. Save to Studio first.",
+              title = "Open in new tab: the editor in a new browser tab. Save to Studio first.",
               "Open in new tab"),
             tags$button(type = "button", id = "design_undo", class = "btn sf-tertiary design-hist",
               title = "Undo (Ctrl+Z)", `aria-label` = "Undo", disabled = NA, HTML("&#8630;")),

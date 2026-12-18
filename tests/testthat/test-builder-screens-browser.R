@@ -339,7 +339,7 @@ test_that("inside Studio, Google Sheets and References link to Studio's screens"
   expect_false(js(s, paste0(b, ".document.querySelector('#sp-gsheets .studio-only').hidden")))
   expect_true(js(s, paste0(b, ".document.querySelector('#sp-gsheets .studio-not').hidden")))
   js(s, paste0(b, ".document.querySelector('#sp-gsheets .studio-only button').click();1"))
-  expect_true(ui2_wait(s, "window.__msgs.some(function(m){return m&&m.type==='goto'&&m.screen==='collect';})"))
+  expect_true(ui2_wait(s, "window.__msgs.some(function(m){return m&&m.type==='goto'&&m.screen==='host';})"))
   expect_false(js(s, paste0(b, ".document.getElementById('m-settings').classList.contains('open')")))
   js(s, paste0(b, ".openSettings('refs');", b, ".document.querySelector('#sp-refs .studio-only button').click();1"))
   expect_true(ui2_wait(s, "window.__msgs.some(function(m){return m&&m.type==='goto'&&m.screen==='references';})"))
