@@ -30,11 +30,11 @@ sframe_method_words <- function(method) {
     reliability_omega = "McDonald's omega (internal consistency)",
     item_diagnostics = "Item diagnostics", crosstab = "Cross-tabulation",
     t_test_ind = "Welch's t test (independent samples)", mann_whitney = "Mann-Whitney U test",
-    t_test_pair = "Paired samples t-test", wilcoxon_pair = "Wilcoxon signed-rank test",
+    t_test_pair = "Paired samples t test", wilcoxon_pair = "Wilcoxon signed-rank test",
     mcnemar = "McNemar test", anova_one = "One-way ANOVA",
     kruskal_wallis = "Kruskal-Wallis test", anova_two = "Two-way ANOVA",
-    ancova = "Analysis of covariance (ANCOVA)", repeated_anova = "Repeated measures ANOVA",
-    friedman = "Friedman test", chi_square = "Chi-square test of association",
+    ancova = "Analysis of covariance (ANCOVA)", repeated_anova = "Repeated-measures ANOVA",
+    friedman = "Friedman test", chi_square = "Chi-squared test of association",
     fisher_exact = "Fisher's exact test", correlation_pearson = "Pearson correlation",
     correlation_spearman = "Spearman rank correlation",
     correlation_kendall = "Kendall rank correlation", partial_correlation = "Partial correlation",
@@ -54,7 +54,7 @@ sframe_method_words <- function(method) {
     topic_model_lda = "Topic model (LDA)", stm_topics = "Structural topic model",
     ahp = "Analytic hierarchy process (AHP)", anp = "Analytic network process (ANP)",
     dematel = "DEMATEL", topsis = "TOPSIS", vikor = "VIKOR", moora = "MOORA",
-    smart = "SMART", waspas = "WASPAS", promethee = "PROMETHEE", electre = "ELECTRE")
+    smart = "SMART", waspas = "WASPAS", promethee = "PROMETHEE II", electre = "ELECTRE I")
   if (method %in% names(words)) words[[method]] else sframe_method_label(method)
 }
 

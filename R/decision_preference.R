@@ -265,7 +265,7 @@ sframe_electre_compute <- function(x, weights, criteria_types,
     "look at the judgements again. `cr_filter = TRUE` keeps the matrices below 0.10.",
     "AHP compares at most 10 criteria: R. W. Saaty (1987, p. 172) keeps the elements compared below",
     "10, so that each priority stays above about 10 per cent, and the random index table ends at 10.",
-    "SurveyBuilder, Studio and `validate_sframe()` refuse an 11th criterion in an item and say why,",
+    "SurveyBuilder, SurveyStudio and `validate_sframe()` refuse an 11th criterion in an item and say why,",
     "and warn about a research question that brings more than 10 in its options. If a matrix with more",
     "reaches the runner, the weights are reported with the consistency ratio not available and a note."),
   anp = paste(
