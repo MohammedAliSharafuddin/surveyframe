@@ -12,8 +12,8 @@ sframe_run_topic_model_lda(data, roles, options, instrument)
 \item{roles}{A list with \code{item}, the text/textarea item id.}
 
 \item{options}{A list with \code{k} (topic count, default \code{4L}, which is a demonstration
-value to tune for real data: see \code{vignette("text-analysis")}'s topic-
-modelling section for \code{topicmodels::perplexity()}-based selection),
+value to tune for real data: see the topic modelling section of
+\code{vignette("text-analysis")} for \code{topicmodels::perplexity()}-based selection),
 \code{seed} (default \code{42L}), \code{stop_words} (passed through to the tokeniser).}
 
 \item{instrument}{Optional \code{sframe} instrument, passed to
@@ -22,8 +22,8 @@ modelling section for \code{topicmodels::perplexity()}-based selection),
 \value{
 A runner-contract result list: \code{test = "topic_model_lda"},
 \code{table} (topic/term/beta/rank, top 10 terms per topic), \code{fit} (a
-runtime-only list holding the LDA model object and the document-row-to-
-respondent mapping needed by \code{\link[=sframe_extract_quotes]{sframe_extract_quotes()}}), \code{apa}, \code{prompt}. On
+runtime-only list holding the LDA model object and the mapping from document
+rows to respondents needed by \code{\link[=sframe_extract_quotes]{sframe_extract_quotes()}}), \code{apa}, \code{prompt}. On
 failure: \verb{list(test = "topic_model_lda", error = <message>)}.
 }
 \description{

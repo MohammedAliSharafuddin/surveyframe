@@ -42,9 +42,9 @@ sframe_flag_num <- function(x, digits = 2) {
 #' The results read, and the rule applied to each:
 #' * a reliability result ([sframe_reliability_results()]): alpha if the item
 #'   is deleted above the scale's alpha. Alpha can rise when a scale narrows,
-#'   so the reason asks for the item-total correlation and the wording to be
-#'   checked too.
-#' * an item result ([sframe_item_results()]): corrected item-total
+#'   so the reason asks for the item-rest (corrected item-total) correlation
+#'   and the wording to be checked too.
+#' * an item result ([sframe_item_results()]): item-rest
 #'   correlation below .30 (Nunnally and Bernstein, 1994).
 #' * an EFA readiness result ([sframe_efa_readiness_results()]): item
 #'   sampling adequacy (MSA) below .50 (Kaiser, 1974).

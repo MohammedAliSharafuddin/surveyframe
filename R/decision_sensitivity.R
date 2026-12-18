@@ -38,7 +38,7 @@
 #' weight vector to sum to 1, reruns the same ranking method and compares
 #' the perturbed ranking against the base ranking. A ranking that survives
 #' this unchanged is one a reviewer can be told is robust to the weights. A
-#' ranking whose leader changes under a 5 percent nudge is not.
+#' ranking whose leader changes under a 5 per cent nudge is not.
 #'
 #' @param x Numeric performance matrix, alternatives in rows and criteria in
 #'   columns.

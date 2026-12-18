@@ -19,7 +19,7 @@ A ggplot2 object, or \code{NULL} when the result carries no table.
 A ggplot2 diverging bar for a \code{tidy_sentiment} result by default:
 positive counts extend one direction and negative counts the other, so bar
 position carries the polarity and the chart reads without colour. Likert
-charts follow the same convention, with a darker shade toward each pole.
+charts follow the same convention, with a darker shade towards each pole.
 Facets by group when \code{result[["table"]]} carries a
 \code{group} column, mirroring \code{\link[=sframe_plot_term_frequency]{sframe_plot_term_frequency()}}'s grouped
 branch.
@@ -31,8 +31,8 @@ draws a comparison cloud instead: negative-sentiment words above the
 centre line, positive-sentiment words below it, each word sized by how
 often it occurred, from the word-by-sentiment counts the result holds in
 \verb{$word_sentiment}. Answers a different
-question from the diverging bar: not "how many responses leaned
-positive," but "which \emph{words} drove that."
+question from the diverging bar: which \emph{words} drove the lean towards
+positive or negative.
 }
 \examples{
 \donttest{

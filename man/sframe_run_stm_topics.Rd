@@ -12,8 +12,8 @@ sframe_run_stm_topics(data, roles, options, instrument)
 \item{roles}{A list with \code{item}, the text/textarea item id.}
 
 \item{options}{A list with \code{k} (topic count, default \code{4L}, which is a demonstration
-value to tune for real data: see \code{vignette("text-analysis")}'s topic-
-modelling section for \code{topicmodels::perplexity()}-based selection),
+value to tune for real data: see the topic modelling section of
+\code{vignette("text-analysis")} for \code{topicmodels::perplexity()}-based selection),
 \code{seed} (default \code{42L}), \code{stop_words} (passed through to the tokeniser).}
 
 \item{instrument}{Optional \code{sframe} instrument, passed to

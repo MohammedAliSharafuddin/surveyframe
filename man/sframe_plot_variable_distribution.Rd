@@ -32,7 +32,7 @@ A named list of 3 ggplot2 objects (\code{histogram}, \code{boxplot},
 }
 \description{
 Draws a histogram, a boxplot and a normal Q-Q plot of one variable's raw
-values. \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}} compares the shape of several
+values. \code{\link[=sframe_plot_descriptives]{sframe_plot_descriptives()}} compares the shape of 2 or more
 variables from a descriptives report, and this looks at one variable in
 detail, from the response data itself.
 }

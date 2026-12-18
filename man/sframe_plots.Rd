@@ -4,7 +4,7 @@
 \alias{sframe_plots}
 \title{Choosing a plot}
 \description{
-surveyframe draws in 3 ways, and which one fits depends on what you already
+surveyframe draws in 2 ways, and which one fits depends on what you already
 hold.
 }
 \section{From a report or a set of results}{
@@ -12,7 +12,8 @@ Every report that has a natural chart carries a \code{plot()} method, so a
 report draws without naming a helper:
 \itemize{
 \item \code{plot(sframe_reliability_results(...))} draws one report.
-\item \code{plot(results)} draws each research question of an analysis that has a chart.
+\item \code{plot(results)} draws each research question that has a chart, when
+\code{\link[=run_analysis_plan]{run_analysis_plan()}} ran with \code{plots = TRUE}.
 \item \code{plot(results, which = "RQ1")} selects one research question by its ID.
 }
 

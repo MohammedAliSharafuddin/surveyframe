@@ -35,7 +35,7 @@
 #' instrument's SHA-256 hash is at the top, and surveyframe and R are cited
 #' with a reference list at the end.
 #'
-#' @param instrument An `sframe_instrument` object.
+#' @param instrument An `sframe` object.
 #' @param registry `"generic"` (the default), `"osf"` or `"aspredicted"`.
 #' @param output_file Character or `NULL`. Where to write the answers. With
 #'   `NULL` nothing is written and the answers are returned.

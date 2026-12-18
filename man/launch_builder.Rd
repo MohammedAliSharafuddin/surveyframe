@@ -2,7 +2,7 @@
 % Please edit documentation in R/builder.R
 \name{launch_builder}
 \alias{launch_builder}
-\title{Launch the surveyframe visual survey builder}
+\title{Launch SurveyBuilder}
 \usage{
 launch_builder(open = TRUE, demo = NULL, instrument = NULL)
 }

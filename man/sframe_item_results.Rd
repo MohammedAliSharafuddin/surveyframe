@@ -18,9 +18,10 @@ When NULL (default), all scales are included.}
 An object of class \code{sframe_item_report}: a named list with one
 element per scale, each a list holding \code{scale_id}, \code{label} and
 \code{diagnostics}, a data frame with one row per item and columns \code{item_id},
-\code{mean}, \code{sd}, \code{item_rest_r}, \code{floor_prop}, \code{ceiling_prop} and \code{n_missing}. The floor and ceiling
-shares are proportions. \code{floor_pct} and \code{ceiling_pct} give the same
-shares as percentages from 0 to 100.
+\code{mean}, \code{sd}, \code{item_rest_r}, \code{floor_prop}, \code{ceiling_prop}, \code{floor_pct},
+\code{ceiling_pct} and \code{n_missing}. \code{floor_prop} and \code{ceiling_prop} are
+proportions, and \code{floor_pct} and \code{ceiling_pct} give the same shares as
+percentages from 0 to 100.
 \code{as.data.frame()} stacks every scale's diagnostics into one table.
 }
 \description{

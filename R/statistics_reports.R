@@ -144,14 +144,14 @@ sframe_run_quality <- function(data, instrument, roles, options) {
   qr
 }
 
-#' The quality screen the plan declares
+#' The quality screening rules the plan declares
 #'
 #' Runs [sframe_quality_results()] with the settings of the plan's data
 #' quality question: its speed cut-off, missing threshold, duplicate window
 #' and the flags that exclude. Without such a question it runs the defaults.
 #' The respondent id and timestamp columns are found by their standard names.
-#' SurveyStudio's Quality screen, the report and [run_analysis_plan()] read
-#' the same screen, so they agree on who is excluded. This is the function
+#' SurveyStudio's Quality screen, the report and [run_analysis_plan()] apply
+#' the same rules, so they agree on who is excluded. This is the function
 #' that gives the numbers on SurveyStudio's Quality screen.
 #' [sframe_quality_results()] called on its own ignores the plan and uses its
 #' defaults, which flag no one as too fast and exclude no one.
@@ -772,11 +772,11 @@ sframe_respondent_missing_summary <- function(mr) {
 #'   `NULL`, all numeric columns are used.
 #' @param method Outlier rule. `"zscore"` flags absolute z scores above
 #'   `z_cut`, `"iqr"` flags values outside Tukey fences and `"mahalanobis"`
-#'   flags rows above the chi-square cutoff for the selected variables.
-#' @param z_cut Numeric cutoff for `"zscore"`. Defaults to `3`.
+#'   flags rows above the chi-square cut-off for the selected variables.
+#' @param z_cut Numeric cut-off for `"zscore"`. Defaults to `3`.
 #' @param iqr_multiplier Numeric multiplier for `"iqr"` fences. Defaults to
 #'   `1.5`.
-#' @param p_cut Probability cutoff for `"mahalanobis"`. Defaults to `0.975`.
+#' @param p_cut Probability cut-off for `"mahalanobis"`. Defaults to `0.975`.
 #'
 #' @return An object of class `sframe_outlier_report` with the method, screened
 #'   variables, a result table, flagged row numbers and a reporting prompt.

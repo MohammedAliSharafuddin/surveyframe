@@ -26,7 +26,7 @@ the underlying response data, so the reader sees the shape that the
 skewness and kurtosis numbers summarise: asymmetry, multimodality and
 tails. When the variables sit on different original scales (a 5-point
 Likert item next to a 0-100 slider), each is standardised (z-scored) so
-they share one comparable y-axis. A single variable, or several on the same
+they share one comparable y-axis. A single variable, or more than one on the same
 scale, is plotted in its own units. Standardising is a linear transform and
 does not change skewness. Each variable's axis label gives its skewness.
 Grouped \code{sframe_descriptives_results()}

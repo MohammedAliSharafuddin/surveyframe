@@ -78,7 +78,7 @@ per entry. An advisory warning is raised above 7 items (\code{"saaty"}) or 6
 item the reason is the consistency ratio: the random index table ends
 at 10 criteria (R. W. Saaty, 1987, p. 171), and R. W. Saaty (1987,
 p. 172) advises comparing fewer than 10 elements, so that each priority stays
-above about 10\% and small errors do not change the order.}
+above about 10 per cent and small errors do not change the order.}
 
 \item{comparison_scale}{Character or NULL. For \code{"pairwise_comparison"}
 only. \code{"saaty"} (the default) gives the bipolar 1-9 importance scale used

@@ -2062,7 +2062,7 @@ sframe_plain <- function(x) {
 #' ))
 #' sframe_plan(instr) <- list(list(
 #'   id = "RQ1", research_question = "Does w moderate x?",
-#'   family = "inferential", method = "moderation",
+#'   family = "regression", method = "moderation",
 #'   roles = list(outcome = "y", predictor = "x", moderator = "w")
 #' ))
 #'
@@ -3002,7 +3002,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
 #'
 #' Executes every research question defined in the instrument's `analysis_plan`
 #' slot against the supplied response data, one research question at a time,
-#' as they were planned in SurveyBuilder or in R.
+#' as they were planned in SurveyStudio's Plan stage, in SurveyBuilder or in R.
 #' Results include APA-formatted statistics, effect sizes, interpretation
 #' prompts and reporting references.
 #'
@@ -3104,7 +3104,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
 #' value, numbers by value and other text in code point order. A category
 #' nobody chose is dropped before a model is fitted.
 #' * McNemar's test lays both items out on that order, so each category is
-#'   paired with itself. 2 items with different choice sets are refused.
+#'   paired with itself. Two items with different choice sets are refused.
 #' * An ordinal logistic outcome is ordered as its choice set declares. The
 #'   result's `$outcome_levels` and its sentence give the order.
 #' * In every model (linear, binary, ordinal, multinomial and Firth logistic
@@ -3418,12 +3418,12 @@ sframe_md_em <- function(x) {
 #'   the only one the report writes. `"ama"` and `"vancouver"` were accepted
 #'   before 0.4.3 and never applied, so they are refused with a message.
 #' @param title Character or NULL. Report title. Defaults to the instrument
-#'   title with `" -- Results"` appended.
+#'   title with `": Results"` appended.
 #' @param interpretations Named list or NULL. Written interpretations keyed
 #'   by research question id, added after the results are known. A research question
 #'   with an entry shows that text in its Interpretation section, labelled
-#'   as written after the results. The hypotheses and planned decision rule
-#'   a research question declared print before its result, with or without an entry.
+#'   as written after the results. A research question's declared hypotheses
+#'   and planned decision rule are printed before its result, with or without an entry.
 #'   Interpretations are
 #'   report content only and are never written into the instrument.
 #'
@@ -3484,7 +3484,7 @@ render_results <- function(
   }
 
   stopifnot(inherits(results, "sframe_analysis_results"))
-  report_title <- title %||% paste0(instrument$meta$title, " -- Results")
+  report_title <- title %||% paste0(instrument$meta$title, ": Results")
   report_title_html <- htmltools_escape(report_title)
   instrument_title_html <- htmltools_escape(instrument$meta$title)
   instrument_version_html <- htmltools_escape(instrument$meta$version)

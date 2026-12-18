@@ -21,7 +21,7 @@ Plots a \code{co_occurrence_network} result's node table (\code{term}, \code{fre
 \code{cluster}, \code{x}, \code{y}) as a network diagram: edges (from \code{result$edges}) as
 line segments underneath, nodes as points sized by term frequency and
 coloured by Louvain cluster, with term labels on the larger points only.
-Labelling every point on a dense network risks overlap chaos, so only
+Labelling every point on a dense network makes the labels overlap, so only
 the top 15 nodes by frequency are labelled, and the full term list stays
 available in \code{result[["table"]]}.
 }

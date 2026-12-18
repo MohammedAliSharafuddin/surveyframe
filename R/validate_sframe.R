@@ -451,7 +451,7 @@ sframe_validation_checks <- c(
 #' codes outside 1 evenly spaced run (1 to 5 and 99 for "do not know"), which
 #' [score_scales()] reads as missing.
 #'
-#' 2 more notes name what a respondent may skip: an instrument with no
+#' Two more notes name what a respondent may skip: an instrument with no
 #' required question, which lets a respondent submit nothing, and an optional
 #' screening question, one whose answer a branching rule reads.
 #'

@@ -122,7 +122,7 @@ print.sframe_report_data <- function(x, ...) {
 #' @param section Character. One of `"meta"`, `"study"`, `"quality"`,
 #'   `"missing"`, `"descriptives"`, `"distributions"`, `"reliability"`,
 #'   `"results"`, `"references"`, `"codebook"`, `"models"`, `"steps"`,
-#'   `"full_tables"`, `"provenance"` and `"reproducibility"`.
+#'   `"full_tables"`, `"provenance"` or `"reproducibility"`.
 #' @param rq For `section = "results"`, the research questions to print, by
 #'   position or research question id. `NULL`, the default, prints the section heading and
 #'   every research question.

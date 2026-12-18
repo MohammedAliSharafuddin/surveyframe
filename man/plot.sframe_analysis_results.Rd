@@ -21,7 +21,7 @@ named list of ggplot2 objects keyed by research question id.
 \description{
 Draws the charts that \code{\link[=run_analysis_plan]{run_analysis_plan()}} attaches when called with
 \code{plots = TRUE}. With \code{which} supplied, returns that single chart. With
-\code{which} omitted, prints every attached chart in queue order and returns
+\code{which} omitted, prints every attached chart in plan order and returns
 the list invisibly. Regression diagnostic panels stay on the result's
 \code{diagnostic_plots} element and are not drawn here.
 }

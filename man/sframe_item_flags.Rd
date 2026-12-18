@@ -37,9 +37,9 @@ The results read, and the rule applied to each:
 \itemize{
 \item a reliability result (\code{\link[=sframe_reliability_results]{sframe_reliability_results()}}): alpha if the item
 is deleted above the scale's alpha. Alpha can rise when a scale narrows,
-so the reason asks for the item-total correlation and the wording to be
-checked too.
-\item an item result (\code{\link[=sframe_item_results]{sframe_item_results()}}): corrected item-total
+so the reason asks for the item-rest (corrected item-total) correlation
+and the wording to be checked too.
+\item an item result (\code{\link[=sframe_item_results]{sframe_item_results()}}): item-rest
 correlation below .30 (Nunnally and Bernstein, 1994).
 \item an EFA readiness result (\code{\link[=sframe_efa_readiness_results]{sframe_efa_readiness_results()}}): item
 sampling adequacy (MSA) below .50 (Kaiser, 1974).
