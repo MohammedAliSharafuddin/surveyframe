@@ -1,7 +1,7 @@
 # pkgdown/build_method_docs.R
 # The text after a bold label and its colon starts in lower case, unless it
 # starts with a name or an abbreviation.
-lc_first <- function(x) ifelse(grepl("^(SurveyStudio|SurveyBuilder|RStudio|R|Google|Word|Likert|Quarto|APA|Cronbach|McDonald)\\b|^[A-Z]{2}", x),
+lc_first <- function(x) ifelse(grepl("^(SurveyStudio|SurveyBuilder|RStudio|R|Google|Word|Likert|Quarto|APA|Cronbach|McDonald|Pearson|Spearman|Kendall|Fisher|Friedman|McNemar|Cochran|Saaty|Firth)\\b|^[A-Z]{2}", x),
                                x, sub("^([A-Z])", "\\L\\1", x, perl = TRUE))
 # The Docs section's method-family pages: 1
 # page per family of analysis methods, each method a section with its Plan
@@ -22,22 +22,22 @@ families <- list(
   "group-comparisons" = list(title = "Compare groups",
     plan = "Set the outcome, a numeric answer, and the grouping variable, a single-choice answer. Two-way ANOVA takes a second grouping variable, and ANCOVA a numeric covariate.",
     answers = "These methods test whether an outcome differs between 2 or more groups of respondents.",
-    assumptions = "Use responses from independent respondents. The t-test and ANOVA assume a roughly normal outcome in each group and similar spread, the rank-based tests do not. ANCOVA adds a straight-line relation with the covariate.",
+    assumptions = "Use responses from independent respondents. The t test and ANOVA assume a roughly normal outcome in each group and similar spread. The rank-based tests make no such assumption. ANCOVA adds a straight-line relation with the covariate.",
     methods = c("t_test_ind", "mann_whitney", "anova_one", "kruskal_wallis", "anova_two", "ancova")),
   "repeated-measures" = list(title = "Compare the same people over time",
     plan = "Set 2 or more measurements of the same respondents, each its own question, such as a rating before and after.",
     answers = "These methods test whether answers change between 2 or more measurements of the same respondents.",
-    assumptions = "Measure each respondent every time. The paired t-test and repeated measures ANOVA assume roughly normal differences, the rank-based tests do not. McNemar and Cochran's Q take yes or no answers.",
+    assumptions = "Measure each respondent every time. The paired t test and repeated-measures ANOVA assume roughly normal differences. The rank-based tests make no such assumption. McNemar and Cochran's Q take yes or no answers.",
     methods = c("t_test_pair", "wilcoxon_pair", "mcnemar", "repeated_anova", "friedman", "cochran_q")),
   "associations" = list(title = "Test an association between categories",
     plan = "Set 2 single-choice answers, 1 for the rows of the table and 1 for its columns.",
     answers = "These methods test whether 2 categorical answers go together.",
-    assumptions = "Use responses from independent respondents. The chi-square test needs expected counts of about 5 or more per cell, Fisher's exact test does not.",
+    assumptions = "Use responses from independent respondents. The chi-squared test needs expected counts of about 5 or more per cell. Fisher's exact test has no such minimum.",
     methods = c("crosstab", "chi_square", "fisher_exact")),
   "correlations" = list(title = "Measure how answers go together",
     plan = "Set 2 numeric or ordered answers. Partial correlation takes a third answer to hold constant.",
     answers = "These methods measure how strongly 2 numeric or ordered answers move together, and whether that holds with a third held constant.",
-    assumptions = "Pearson's r assumes a straight-line relation, the rank correlations a steady direction. A correlation shows association, and a claim of cause needs a design that tests it.",
+    assumptions = "Pearson's r assumes a straight-line relation. Rank correlations assume only a steady direction. A correlation shows association, and a claim of cause needs a design that tests it.",
     methods = c("correlation_pearson", "correlation_spearman", "correlation_kendall", "partial_correlation")),
   "regression" = list(title = "Predict an outcome",
     plan = "Set the outcome and 1 or more predictors. The outcome picks the model: a number for linear regression, a yes or no for binary logistic, an ordered rating for ordinal logistic, and a choice of 3 or more categories for multinomial logistic.",
@@ -48,7 +48,7 @@ families <- list(
   "scales-reliability" = list(title = "Score a scale and check its reliability",
     plan = "Choose the scale. Its items, shared answer set and reverse-scored items come from the scale defined on the Design screen.",
     answers = "These methods give a scale's score and test whether its items hold together.",
-    assumptions = "Use items that measure 1 idea, with reverse-worded items scored back. Alpha assumes items contribute equally, omega does not.",
+    assumptions = "Use items that measure 1 idea, with reverse-worded items scored back. Alpha assumes items contribute equally. Omega allows items to contribute unequally.",
     methods = c("scale_descriptives", "reliability_alpha", "reliability_omega", "item_diagnostics")),
   "factor-models" = list(title = "Check structure and write model syntax",
     plan = "For factor analysis, set the items. For model syntax, choose the saved model. For mediation and moderation, set the predictor, the mediator or moderator, and the outcome.",
@@ -59,12 +59,14 @@ families <- list(
   "describing-data" = list(title = "Describe the answers and their quality",
     plan = "Set the answers to describe. Missing data and quality checks cover the whole response set.",
     answers = "These methods describe who answered what, how complete the answers are, and which responses the quality checks flag.",
-    assumptions = "None beyond the data: these describe, they do not test.",
+    assumptions = "None beyond the data. These methods describe and test nothing.",
+    no_test = TRUE,
     methods = c("frequency", "descriptives", "missing_data", "quality")),
   "text-analysis" = list(title = "Analyse open answers",
-    plan = "Set the text question. A comparison of groups takes a grouping variable, and keyword in context a key word.",
+    plan = "Set the text question. A comparison of groups takes a grouping variable, and keyword in context a keyword.",
     answers = "These methods find the words, phrases, contexts, tones and topics in open answers.",
     assumptions = "Use enough text per answer for the method. Topic models need many answers.",
+    no_test = TRUE,
     methods = c("term_freq", "ngram_freq", "term_context", "co_occurrence", "co_occurrence_network",
                 "tidy_sentiment", "quanteda_dfm", "topic_model_lda", "stm_topics")),
   "decisions" = list(title = "Choose between options",
@@ -138,17 +140,21 @@ for (fam in names(families)) {
       out <- file.path(shot_dir, paste0(m, ".png"))
       s$b$screenshot(filename = out, cliprect = c(0, 0, STUDIO_W, PLAN_H))
       studio_shrink(out, colors = 128L)
-      shot_md <- c(sprintf("![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a %s research question, from the `%s` demo.](../../../docs/methods/%s.png){width=90%%}",
+      shot_md <- c(sprintf("![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the %s research question, from the `%s` demo.](../../../docs/methods/%s.png){width=90%%}",
                            words, w$demo, m), "")
       d <- sframe_plan_declaration(w$block)
       excerpt <- c(sprintf("> **%s:** %s", w$block$id, w$block$research_question),
-                   if (length(d)) sprintf("> **%s:** %s", names(d), d), "")
+                   if (length(d)) sprintf("> **%s:** %s", names(d), d))
+      # A hard line break after every quoted line but the last, so the
+      # research question, hypotheses and decision rule print 1 to a line.
+      excerpt[-length(excerpt)] <- paste0(excerpt[-length(excerpt)], "\\")
+      excerpt <- c(excerpt, "")
     }
     sections <- c(sections,
       sprintf("## %s", words), "",
       shot_md,
       if (length(excerpt)) c("In the pre-analysis plan:", "", excerpt),
-      if (m %in% syntax_methods) paste0("In the report: the model syntax, ready for you to fit in lavaan or seminr.", if (m == "seminr_syntax") " A plan may also name this method `pls_sem`, its other name. Both names write the same seminr syntax, and you fit the model in seminr.") else "In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.", "",
+      if (m %in% syntax_methods) paste0(sprintf("In the report: the model syntax, ready for you to fit in %s.", if (grepl("lavaan", m)) "lavaan" else "seminr"), if (m == "seminr_syntax") " A plan may also name this method `pls_sem`, its other name. Both names write the same seminr syntax, and you fit the model in seminr.") else "In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.", "",
       if (!is.na(.sframe_method_notes[m])) c(.sframe_method_notes[[m]], ""),
       if (length(refs)) c(paste0("References: ", paste(refs, collapse = " ")), ""))
   }
@@ -156,7 +162,9 @@ for (fam in names(families)) {
            "[Documentation](../../docs.html) / [Methods](../../docs.html#methods)", "",
            f$answers, "",
            paste0("**Assumptions:** ", lc_first(f$assumptions)), "",
-           paste("In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method.", f$plan, "Declare the hypotheses and the decision rule before collecting responses."), "",
+           paste("In SurveyStudio, open **Plan**, add a research question and choose the method.", f$plan,
+                 if (isTRUE(f$no_test)) "Declare the research question and any decision rule before collecting responses." else
+                   "Declare the hypotheses and the decision rule before collecting responses."), "",
            sections)
   writeLines(rmd, file.path(page_dir, paste0(fam, ".Rmd")))
 }

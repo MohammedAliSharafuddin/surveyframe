@@ -9,26 +9,26 @@ These methods weigh each criterion and rank the options.
 
 **Assumptions:** use consistent pairwise judgements, with a consistency ratio below .10, and give each option a performance score on each criterion.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method. Set the criteria weight or pairwise comparison question for the weights, and each option's score on each criterion for the ranking. Declare the hypotheses and the decision rule before collecting responses.
+In SurveyStudio, open **Plan**, add a research question and choose the method. Set the criteria weight or pairwise comparison question for the weights, and each option's score on each criterion for the ranking. Declare the hypotheses and the decision rule before collecting responses.
 
 ## Analytic hierarchy process (AHP)
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Analytic hierarchy process (AHP) research question, from the `mcdm_choice` demo.](../../../docs/methods/ahp.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the Analytic hierarchy process (AHP) research question, from the `mcdm_choice` demo.](../../../docs/methods/ahp.png){width=90%}
 
 In the pre-analysis plan:
 
-> **RQ1:** What weight does each criterion carry?
+> **RQ1:** What weight does each criterion carry?\
 > **Planned decision rule:** Accept the pairwise judgements when the consistency ratio is below .10.
 
 In the report: the APA 7 sentence and a table, with a chart where the method has one, each titled with the research question.
 
-AHP's weights are the principal eigenvector of the judgement matrix (T. L. Saaty, 1980). Its consistency ratio divides the consistency index by the random index for n criteria: 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45 and 1.49 for n = 3 to 10, the values R. W. Saaty (1987, p. 171) gives from 500 random reciprocal matrices. Other software, ahpsurvey among them, uses its own simulated random index values, so ratios can differ by a few per cent. A ratio below 0.10 passes, and a ratio of 0.10 or more is flagged as inconsistent, since R. W. Saaty (1987, p. 171) asks for the judgements to be revised when the ratio is not less than 0.10. On pp. 165 and 172 the same paper describes 0.10 as a tolerance, so a ratio just above it is a prompt to look at the judgements again. `cr_filter = TRUE` keeps the matrices below 0.10. AHP compares at most 10 criteria: R. W. Saaty (1987, p. 172) keeps the elements compared below 10, so that each priority stays above about 10 per cent, and the random index table ends at 10. SurveyBuilder, Studio and `validate_sframe()` refuse an 11th criterion in an item and say why, and warn about a research question that brings more than 10 in its options. If a matrix with more reaches the runner, the weights are reported with the consistency ratio not available and a note.
+AHP's weights are the principal eigenvector of the judgement matrix (T. L. Saaty, 1980). Its consistency ratio divides the consistency index by the random index for n criteria: 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45 and 1.49 for n = 3 to 10, the values R. W. Saaty (1987, p. 171) gives from 500 random reciprocal matrices. Other software, ahpsurvey among them, uses its own simulated random index values, so ratios can differ by a few per cent. A ratio below 0.10 passes, and a ratio of 0.10 or more is flagged as inconsistent, since R. W. Saaty (1987, p. 171) asks for the judgements to be revised when the ratio is not less than 0.10. On pp. 165 and 172 the same paper describes 0.10 as a tolerance, so a ratio just above it is a prompt to look at the judgements again. `cr_filter = TRUE` keeps the matrices below 0.10. AHP compares at most 10 criteria: R. W. Saaty (1987, p. 172) keeps the elements compared below 10, so that each priority stays above about 10 per cent, and the random index table ends at 10. SurveyBuilder, SurveyStudio and `validate_sframe()` refuse an 11th criterion in an item and say why, and warn about a research question that brings more than 10 in its options. If a matrix with more reaches the runner, the weights are reported with the consistency ratio not available and a note.
 
 References: Saaty, T. L. (1980). *The analytic hierarchy process*. McGraw-Hill. Saaty, R. W. (1987). The analytic hierarchy process: What it is and how it is used. *Mathematical Modelling*, *9*(3-5), 161-176. https://doi.org/10.1016/0270-0255(87)90473-8
 
 ## Analytic network process (ANP)
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a Analytic network process (ANP) research question, from the `mcdm_choice` demo.](../../../docs/methods/anp.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the Analytic network process (ANP) research question, from the `mcdm_choice` demo.](../../../docs/methods/anp.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -42,7 +42,7 @@ References: Saaty, T. L. (1996). *Decision making with dependence and feedback: 
 
 ## DEMATEL
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a DEMATEL research question, from the `mcdm_choice` demo.](../../../docs/methods/dematel.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the DEMATEL research question, from the `mcdm_choice` demo.](../../../docs/methods/dematel.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -54,7 +54,7 @@ References: Gabus, A., & Fontela, E. (1972). *World problems, an invitation to f
 
 ## TOPSIS
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a TOPSIS research question, from the `mcdm_choice` demo.](../../../docs/methods/topsis.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the TOPSIS research question, from the `mcdm_choice` demo.](../../../docs/methods/topsis.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -68,7 +68,7 @@ References: Hwang, C.-L., & Yoon, K. (1981). *Multiple attribute decision making
 
 ## VIKOR
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a VIKOR research question, from the `mcdm_choice` demo.](../../../docs/methods/vikor.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the VIKOR research question, from the `mcdm_choice` demo.](../../../docs/methods/vikor.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -82,7 +82,7 @@ References: Opricovic, S., & Tzeng, G.-H. (2004). Compromise solution by MCDM me
 
 ## MOORA
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a MOORA research question, from the `mcdm_choice` demo.](../../../docs/methods/moora.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the MOORA research question, from the `mcdm_choice` demo.](../../../docs/methods/moora.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -96,7 +96,7 @@ References: Brauers, W. K. M., & Zavadskas, E. K. (2006). The MOORA method and i
 
 ## SMART
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a SMART research question, from the `mcdm_choice` demo.](../../../docs/methods/smart.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the SMART research question, from the `mcdm_choice` demo.](../../../docs/methods/smart.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -110,7 +110,7 @@ References: Edwards, W. (1977). How to use multiattribute utility measurement fo
 
 ## WASPAS
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a WASPAS research question, from the `mcdm_choice` demo.](../../../docs/methods/waspas.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the WASPAS research question, from the `mcdm_choice` demo.](../../../docs/methods/waspas.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -122,9 +122,9 @@ WASPAS normalises a benefit criterion as x / max and a cost criterion as min / x
 
 References: Zavadskas, E. K., Turskis, Z., Antucheviciene, J., & Zakarevicius, A. (2012). Optimization of weighted aggregated sum product assessment. *Elektronika ir Elektrotechnika*, *122*(6), 3-6. https://doi.org/10.5755/j01.eee.122.6.1810
 
-## PROMETHEE
+## PROMETHEE II
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a PROMETHEE research question, from the `mcdm_choice` demo.](../../../docs/methods/promethee.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the PROMETHEE II research question, from the `mcdm_choice` demo.](../../../docs/methods/promethee.png){width=90%}
 
 In the pre-analysis plan:
 
@@ -136,9 +136,9 @@ PROMETHEE II uses the usual preference function (type I) by default. The linear 
 
 References: Brans, J. P., & Vincke, Ph. (1985). A preference ranking organisation method (The PROMETHEE method for multiple criteria decision-making). *Management Science*, *31*(6), 647-656. https://doi.org/10.1287/mnsc.31.6.647
 
-## ELECTRE
+## ELECTRE I
 
-![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a ELECTRE research question, from the `mcdm_choice` demo.](../../../docs/methods/electre.png){width=90%}
+![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for the ELECTRE I research question, from the `mcdm_choice` demo.](../../../docs/methods/electre.png){width=90%}
 
 In the pre-analysis plan:
 
