@@ -85,7 +85,7 @@
 #'
 #' @param x A file path to a delimited text file, a `data.frame` or a `tibble`.
 #'   An SPSS, Stata, SAS or Excel file is read with haven or readxl first and
-#'   passed in as a data frame; a path to one is refused with that advice.
+#'   passed in as a data frame. A path to one is refused with that advice.
 #' @param instrument An `sframe` object created by [sframe_instrument()].
 #' @param respondent_id Character or NULL. The name of the column containing
 #'   unique respondent identifiers. If NULL, no respondent ID column is

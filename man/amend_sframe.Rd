@@ -137,7 +137,7 @@ amended <- amend_sframe(
   instr, revised,
   reason_code = "instrument_revision",
   reason_text = "Clarified item wording after a pilot round.",
-  deviation_report = "Wording only; no change to the construct measured."
+  deviation_report = "Wording only, with no change to the construct measured."
 )
 nrow(sframe_get_amendments(amended))
 }

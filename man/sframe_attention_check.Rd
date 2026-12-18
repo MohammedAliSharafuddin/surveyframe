@@ -34,7 +34,7 @@ respondents (e.g. "Please select Strongly agree for this item.").
 \item{pass_values}{Vector or NULL. The response value or values that
 constitute a pass. For \code{"attention"} and \code{"instructional"} types, at
 least one value should be supplied. For \code{"trap"} types, this is the
-value that should NOT be selected.}
+value that should not be selected.}
 
 \item{fail_action}{Character. What \code{\link[=sframe_quality_results]{sframe_quality_results()}} does with respondents
 who fail this check. Either \code{"flag"} (mark in the report but retain) or

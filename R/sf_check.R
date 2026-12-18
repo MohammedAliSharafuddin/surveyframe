@@ -21,7 +21,7 @@
 #' @param pass_values Vector or NULL. The response value or values that
 #'   constitute a pass. For `"attention"` and `"instructional"` types, at
 #'   least one value should be supplied. For `"trap"` types, this is the
-#'   value that should NOT be selected.
+#'   value that should not be selected.
 #' @param fail_action Character. What [sframe_quality_results()] does with respondents
 #'   who fail this check. Either `"flag"` (mark in the report but retain) or
 #'   `"exclude"` (mark for exclusion).

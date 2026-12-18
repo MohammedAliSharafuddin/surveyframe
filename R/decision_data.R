@@ -1059,7 +1059,7 @@ sframe_influence_matrix <- function(data, instrument, items) {
 #' analysis stops when a criterion declares none, as a supplied matrix does.
 #' The APA sentence and the table note name the rule used.
 #'
-#' 2 alternatives with identical scores outrank each other, since a tie
+#' Two alternatives with identical scores outrank each other, since a tie
 #' counts as at least as good, so they form a cycle and ELECTRE reports no
 #' kernel. Roy (1968, p. 72) contracts such circuits into 1 node before
 #' taking the kernel. surveyframe does not, and says that no unique kernel

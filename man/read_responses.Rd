@@ -18,7 +18,7 @@ read_responses(
 \arguments{
 \item{x}{A file path to a delimited text file, a \code{data.frame} or a \code{tibble}.
 An SPSS, Stata, SAS or Excel file is read with haven or readxl first and
-passed in as a data frame; a path to one is refused with that advice.}
+passed in as a data frame. A path to one is refused with that advice.}
 
 \item{instrument}{An \code{sframe} object created by \code{\link[=sframe_instrument]{sframe_instrument()}}.}
 

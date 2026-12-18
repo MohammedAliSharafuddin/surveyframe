@@ -258,8 +258,8 @@ sframe_timing_report <- function(
 #'   does not accept, as [sframe_response_problems()] lists them, taken from
 #'   `attr(data, "sframe_problems")` when [read_responses()] read the data),
 #'   `nonsubstantive` (each scale choice labelled as a non-substantive answer,
-#'   such as "Don't know", with whether [score_scales()] scores its code; see
-#'   that function's help for the labels),
+#'   such as "Don't know", with whether [score_scales()] scores its code (see
+#'   that function's help for the labels)),
 #'   `screening` (1 entry per question named in `exclude_answers`, with the
 #'   rows that gave an excluding answer),
 #'   `removed` (the ids in `exclude_respondents`, the rows they match and

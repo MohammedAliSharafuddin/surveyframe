@@ -506,16 +506,16 @@ sframe_run_co_occurrence <- function(data, roles, options, instrument) {
 #' @param data A data.frame of responses.
 #' @param roles A list with `item`, the text/textarea item id.
 #' @param options A list with `k` (topic count, default `4L`, which is a demonstration
-#'   value to tune for real data: see `vignette("text-analysis")`'s topic-
-#'   modelling section for `topicmodels::perplexity()`-based selection),
+#'   value to tune for real data: see the topic modelling section of
+#'   `vignette("text-analysis")` for `topicmodels::perplexity()`-based selection),
 #'   `seed` (default `42L`), `stop_words` (passed through to the tokeniser).
 #' @param instrument Optional `sframe` instrument, passed to
 #'   [sframe_clean_text()] for item-type validation.
 #'
 #' @return A runner-contract result list: `test = "topic_model_lda"`,
 #'   `table` (topic/term/beta/rank, top 10 terms per topic), `fit` (a
-#'   runtime-only list holding the LDA model object and the document-row-to-
-#'   respondent mapping needed by [sframe_extract_quotes()]), `apa`, `prompt`. On
+#'   runtime-only list holding the LDA model object and the mapping from document
+#'   rows to respondents needed by [sframe_extract_quotes()]), `apa`, `prompt`. On
 #'   failure: `list(test = "topic_model_lda", error = <message>)`.
 #' @keywords internal
 sframe_run_topic_model_lda <- function(data, roles, options, instrument) {
