@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "2f46579740798cf5d6cfe749243a24ab52197e17b526103160d48d74e088253c",
+    "value": "7ab9a7b07b01163977fa5e412e619b257018071dbc562d966ba81e0d1e2eb59c",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Does content quality bring people back?",
     "version": "1.0.0",
-    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr; the mediation and moderation are estimated directly.",
+    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

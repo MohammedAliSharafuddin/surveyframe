@@ -34,7 +34,7 @@ obj <- function(...) {
 
 demo_stories <- list(
   first_survey = list(
-    description = "A short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
+    description = "A short feedback survey for a 3-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
     study = list(
       problem = "The organisers plan next year's programme without knowing how many attendees are new, or whether the event draws a younger audience among first-time attendees than among returning ones.",
       objectives = obj(O1 = "Describe the share of first-time and returning attendees.",
@@ -64,7 +64,7 @@ demo_stories <- list(
               RQ4 = "Review any item whose corrected item-total correlation is below .30.")),
 
   matrix_likert = list(
-    description = "A course evaluation in which students rate each part of a course on one grid, compared across students who attended in person and online.",
+    description = "A course evaluation in which students rate each part of a course on 1 grid, compared across students who attended in person and online.",
     labels = c(session = "How would you rate each part of the course?",
                format = "How did you take the course?"),
     study = list(
@@ -97,7 +97,7 @@ demo_stories <- list(
     rules = c(RQ1 = rule_p, RQ2 = rule_np)),
 
   paired = list(
-    description = "A training evaluation taken at the end of a one-day workshop: in one sitting, participants rate their confidence and say whether they would recommend the training, as they recall it before the workshop and as it is now.",
+    description = "A training evaluation taken at the end of a 1-day workshop: in 1 sitting, participants rate their confidence and say whether they would recommend the training, as they recall it before the workshop and as it is now.",
     labels = c(confidence_before = "Before the training, how confident were you applying this skill? (0 to 100)",
                confidence_after = "After the training, how confident are you applying this skill? (0 to 100)",
                recommend_before = "Before the training, would you have recommended it to a colleague?",
@@ -235,7 +235,7 @@ demo_stories <- list(
               RQ2 = "Retain the factors parallel analysis supports, and read loadings of .40 or above.")),
 
   sem_pls = list(
-    description = "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr; the mediation and moderation are estimated directly.",
+    description = "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
     study = list(
       problem = "A provider believes content quality drives return intention through satisfaction, and needs the measurement and the structural paths tested together.",
       objectives = obj(O1 = "Specify the measurement model for the 3 constructs.",
@@ -328,7 +328,7 @@ demo_stories <- list(
     rules = c(RQ2 = excl_rule(FALSE))),
 
   conversational_survey = list(
-    description = "The event feedback survey shown one question at a time, for respondents on a phone.",
+    description = "The event feedback survey shown 1 question at a time, for respondents on a phone.",
     study = list(
       problem = "Many attendees answer on a phone, where a long page of questions is easy to abandon.",
       objectives = obj(O1 = "Describe the share of first-time and returning attendees.",
@@ -339,7 +339,7 @@ demo_stories <- list(
     rules = c(RQ2 = excl_rule(FALSE))),
 
   conversational_branching = list(
-    description = "The skip-logic survey shown one question at a time, so each respondent sees only the questions that apply to them.",
+    description = "The skip-logic survey shown 1 question at a time, so each respondent sees only the questions that apply to them.",
     study = list(
       problem = "Shown one at a time, skipped questions must not appear at all, or respondents meet questions that do not apply.",
       objectives = obj(O1 = "Describe the roles in which people attended."),
