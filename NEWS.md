@@ -3,7 +3,8 @@
 This release fixes saving in SurveyStudio, makes the first Report run
 faster, and fits SurveyStudio to phones, tablets and large screens. It
 also prints the plan on A4, writes a decision line above each block of
-generated R code, and draws its charts with ggplot2 versions before 3.5.2.
+generated R code, and draws its charts correctly with ggplot2 versions
+earlier than 3.5.2.
 
 ## Upgrading from 0.4.3
 
@@ -73,15 +74,15 @@ after these changes.
 ## SurveyStudio
 
 * Under each MCDA result, Analyse and Report show a closed "Calculation
-  steps" panel with 1 tab per step and a "Download steps (.csv)" button.
+  steps" panel with one tab per step and a "Download steps (.csv)" button.
   The file is long, with the columns step, row, column and value. An
-  "About this method" hint carries a 1 line explanation and a link to the
+  "About this method" hint carries a one-line explanation and a link to the
   method's page.
 
 * Explore's Items view now shows a matrix question's answers, as a chart
   and a table of counts for each row. It showed "No data for this item"
-  before. The chart's legend sits above the bars, in 1 row, where it
-  covered the first bar.
+  before. The chart's legend now sits in one row above the bars. Before,
+  it covered the first bar.
 
 * Quality and Missing data say they are working while they draw, which takes
   a few seconds the first time in the browser version. The screens were
@@ -98,7 +99,7 @@ after these changes.
 * The Codebook screen and the report's codebook list each matrix row under
   its question, with the data column it fills, and give Reverse and Required
   as Yes or No. `sframe_codebook()` returns the rows as `matrix_rows`. The
-  Quarto report gives Yes or No too, where it printed NA.
+  Quarto report now gives Yes or No too, where it used to print NA.
 
 * A download link that is not ready yet looks disabled, and Host's Download
   Apps Script (.gs) is ready as soon as Host opens. It kept the look of an
@@ -373,8 +374,9 @@ after these changes.
 
 ## SurveyBuilder
 
-* In the plan editor, DEMATEL's 2 routes to its data are 1 choice, each
-  with a sentence, and only the chosen route's picker shows.
+* In the plan editor, DEMATEL's 2 sources of judgements are now one
+  choice, "Where the influence judgements come from", each option with a
+  sentence, and only the chosen option's picker shows.
 
 * After a save, the editor clears its own autosaved copy, so a reload or
   the editor in its own tab no longer offers "Autosaved session found from
@@ -610,7 +612,7 @@ after these changes.
 
 * Each of the 10 MCDA methods returns its calculation steps as
   `result$steps`, an ordered list of steps that each hold an id, a title,
-  a table of numbers and a 1 line note built from the data. The steps come
+  a table of numbers and a one-line note built from the data. The steps come
   from what the method already computed, so they always agree with the
   result. TOPSIS shows its normalised and weighted matrices, the ideal and
   anti-ideal, both distances and the closeness. VIKOR shows S, R and Q and
@@ -618,7 +620,7 @@ after these changes.
   I, AHP, ANP and DEMATEL show theirs in the order they compute them.
   DEMATEL adds the MMDE threshold of Li and Tzeng (2009) as a sensitivity
   check, marks the links that pass only 1 of the 2 thresholds and leaves
-  out 1 respondent at a time, giving Kendall's tau on prominence and the
+  out one respondent at a time, giving Kendall's tau on prominence and the
   number of factors whose role changes. The DEMATEL total relation matrix
   and the ELECTRE pairs table move into the steps, so each shows once.
 
@@ -722,8 +724,9 @@ after these changes.
 
 ## Reports
 
-* A report with an MCDA result ends with an appendix, "Calculation steps for
-  RQ1", with 1 section per result. The HTML report puts each step in a
+* A report with an MCDA result ends with an appendix of calculation steps,
+  with 1 section per result headed by its research question, such as
+  "Calculation steps for RQ1". The HTML report puts each step in a
   closed block that opens on a click, and Word and PDF number the step
   tables in APA style. Each section gives the method's equations in 1
   block and links its page on surveyframe.org.
