@@ -284,9 +284,9 @@ sframe_plan.sframe <- function(x, ...) x$analysis_plan %||% list()
 
 #' Set the pre-declared analysis plan
 #'
-#' The replacement counterpart to [sframe_plan()]. Declaring the plan is the step
-#' the whole workflow turns on, so a named function provides
-#' assignment into the object's internals.
+#' The replacement counterpart to [sframe_plan()]. Declaring the plan is the
+#' central step of the workflow, so it has its own replacement function instead
+#' of direct assignment into the object.
 #'
 #' @param x An `sframe` object.
 #' @param value A list of research questions.

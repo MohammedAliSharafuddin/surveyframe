@@ -9,7 +9,8 @@
 #' report draws without naming a helper:
 #'
 #' * `plot(sframe_reliability_results(...))` draws one report.
-#' * `plot(results)` draws each research question of an analysis that has a chart.
+#' * `plot(results)` draws each research question that has a chart, when
+#'   [run_analysis_plan()] ran with `plots = TRUE`.
 #' * `plot(results, which = "RQ1")` selects one research question by its ID.
 #'
 #' This is the shortest route, and it is the one to reach for first.
@@ -2029,7 +2030,7 @@ plot.sframe_missing_data_report <- function(x, ..., palette = c("web", "print"))
 #'
 #' Draws the charts that [run_analysis_plan()] attaches when called with
 #' `plots = TRUE`. With `which` supplied, returns that single chart. With
-#' `which` omitted, prints every attached chart in queue order and returns
+#' `which` omitted, prints every attached chart in plan order and returns
 #' the list invisibly. Regression diagnostic panels stay on the result's
 #' `diagnostic_plots` element and are not drawn here.
 #'
