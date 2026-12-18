@@ -87,13 +87,14 @@ your own study.
 
 ## How a study runs
 
-| Step | What you do | In R |
+| Stage | In SurveyStudio | In R |
 |---|---|---|
-| **Build** | Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses | `sframe_instrument()`, `sframe_plan()` |
-| **Collect** | Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them | `export_survey()`, `read_responses()` |
-| **Analyse** | Look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `sframe_quality_results()`, `run_analysis_plan()` |
-| **Report** | Write the report in APA 7, as HTML, Word, PDF or OpenDocument | `render_report()` |
-| **Record** | Keep the references and every amendment, each with its reason, inside the file | `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
+| **Design** | Write the questions and preview the survey as respondents see it | `sframe_instrument()`, `preview_survey()` |
+| **Plan** | Tie each research question to its test, variables, hypotheses and decision rule, before any answer arrives | `sframe_plan()` |
+| **Host** | Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer | `export_google_sheet()` |
+| **Collect** | Download the survey as 1 web page and share its link | `export_survey()` |
+| **Responses** | Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
+| **Report** | Write the APA 7 report, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
 [Run a study in SurveyStudio](articles/run-a-study-in-surveystudio.html) shows
 each stage by point and click, and [Run a study in R](articles/run-a-study-in-r.html)
@@ -105,8 +106,8 @@ It depends on what the research question asks, the level of measurement of
 the answers (scale, ordinal or nominal) and the design. [Which statistical test
 should I use?](articles/docs/methods/choose-a-method.html) walks through 8
 charts to the right test, and each of the 58 tests has its own page. In
-SurveyStudio, **Help me choose** in the Plan dialog asks the same questions and
-sets the test.
+SurveyStudio, **Help me choose a method** on the Plan screen asks the same
+questions and sets the test.
 
 <img src="docs/methods/choose-start.svg" class="img-fluid" alt="Flowchart that starts from what the research question asks and leads to 1 of 8 charts: a difference between groups or conditions, a relationship between variables, predicting an outcome, measuring a construct, descriptive statistics, weighting criteria, ranking alternatives or text analysis.">
 
@@ -151,7 +152,7 @@ stage, and each stage also has an R function for when you want to script it.
 **Which statistical test should I use?** It depends on what your question
 asks, the level of measurement of your answers and the design. The
 [method chooser](articles/docs/methods/choose-a-method.html) walks through it,
-and Help me choose in the Plan dialog does the same.
+and **Help me choose a method** on the Plan screen does the same.
 
 **Can I use data I have already collected?** Collected data works too:
 describe the questions, then load the CSV with `read_responses()`.
