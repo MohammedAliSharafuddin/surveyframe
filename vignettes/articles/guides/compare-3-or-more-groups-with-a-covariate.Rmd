@@ -5,12 +5,12 @@ description: "Compare an outcome across 3 or more groups, add a second factor, a
 
 Compare an outcome across 3 or more groups, add a second factor, and adjust for a covariate.
 
-The example in this guide is *Who attends the most?* A comparison of engagement across 3 attendee roles, with attendance format as a second factor and age as a covariate.
+The example in this guide is *Who attends the most?*: a comparison of engagement across 3 attendee roles, with attendance format as a second factor and age as a covariate.
 
 ## In SurveyStudio
 
 1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `multi_group`.
-2. On **Design**, choose **Plan**. RQ1 compares the 3 roles, RQ3 adds the attendance format as a second factor, and RQ4 adjusts for age as a covariate.
+2. Open **Plan**. RQ1 compares the 3 roles, RQ3 adds the attendance format as a second factor, and RQ4 adjusts for age as a covariate.
 3. RQ2 asks the same question as RQ1 on ranks, for an outcome far from normal.
 4. On **Analyse**, run the plan and read the post hoc comparisons for the groups that differ.
 

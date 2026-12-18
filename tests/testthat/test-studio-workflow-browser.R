@@ -279,13 +279,13 @@ test_that("the format toolbar shows on an interpretation box's focus, inserts Ma
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
 })
 
-test_that("the builder's Open Collect and Manage references open Studio's screens", {
+test_that("the builder's Open Host and Manage references open Studio's screens", {
   b <- ui1_studio("factor_structure")
   expect_true(ui1_screen(b, "design"))
   frame <- "document.getElementById('design_frame').contentWindow"
   expect_true(ui2_wait(b, paste0(frame, ".S && typeof ", frame, ".studioGoto === 'function'"), 60))
-  ui2_js(b, paste0("var w = ", frame, "; var btn = w.document.querySelector('button[onclick=\"studioGoto(\\'collect\\')\"]'); btn.click(); true"))
-  expect_true(ui2_wait(b, "$('#screen-collect').hasClass('active') && location.hash === '#collect'", 10))
+  ui2_js(b, paste0("var w = ", frame, "; var btn = w.document.querySelector('button[onclick=\"studioGoto(\\'host\\')\"]'); btn.click(); true"))
+  expect_true(ui2_wait(b, "$('#screen-host').hasClass('active') && location.hash === '#host'", 10))
   expect_true(ui1_screen(b, "design"))
   ui2_js(b, paste0(frame, ".manageRefs(); true"))
   expect_true(ui2_wait(b, "$('#screen-references').hasClass('active')", 10))
@@ -532,26 +532,26 @@ test_that("every Studio screen, the hosted builder and the template meet AA cont
 test_that("sidebar groups fold, stay folded after a reload, and a fragment into a folded group opens it", {
   b <- ui1_studio("factor_structure")
   expect_true(ui1_screen(b, "open"))
-  fold <- "$('.studio-nav-heading[data-group=\"collect\"] .studio-nav-fold')"
+  fold <- "$('.studio-nav-heading[data-group=\"host-and-collect\"] .studio-nav-fold')"
   expect_identical(ui2_js(b, paste0(fold, ".attr('aria-expanded')")), "true")
   ui2_js(b, paste0(fold, ".click(); true"))
   expect_identical(ui2_js(b, paste0(fold, ".attr('aria-expanded')")), "false")
-  expect_false(ui2_js(b, "$('.studio-nav a[data-tab=\"responses\"]').is(':visible')"))
+  expect_false(ui2_js(b, "$('.studio-nav a[data-tab=\"collect\"]').is(':visible')"))
   # The group holding the open screen does not fold.
   expect_true(ui1_screen(b, "quality"))
-  ui2_js(b, "$('.studio-nav-heading[data-group=\"analyse\"] .studio-nav-fold').click(); true")
-  expect_identical(ui2_js(b, "$('.studio-nav-heading[data-group=\"analyse\"] .studio-nav-fold').attr('aria-expanded')"), "true")
+  ui2_js(b, "$('.studio-nav-heading[data-group=\"responses\"] .studio-nav-fold').click(); true")
+  expect_identical(ui2_js(b, "$('.studio-nav-heading[data-group=\"responses\"] .studio-nav-fold').attr('aria-expanded')"), "true")
   expect_true(ui1_screen(b, "open"))
 
   expect_true(ui1_reload("factor_structure"))
   expect_true(ui2_wait(b, paste0(fold, ".attr('aria-expanded') === 'false'"), 20))
-  expect_false(ui2_js(b, "$('.studio-nav a[data-tab=\"responses\"]').is(':visible')"))
+  expect_false(ui2_js(b, "$('.studio-nav a[data-tab=\"collect\"]').is(':visible')"))
 
-  ui2_js(b, "location.hash = '#responses'; true")
-  expect_true(ui2_wait(b, paste0("$('#screen-responses').hasClass('active') && ", fold,
+  ui2_js(b, "location.hash = '#collect'; true")
+  expect_true(ui2_wait(b, paste0("$('#screen-collect').hasClass('active') && ", fold,
                                  ".attr('aria-expanded') === 'true'"), 20))
-  expect_true(ui2_js(b, "$('.studio-nav a[data-tab=\"responses\"]').is(':visible')"))
-  ui2_js(b, "localStorage.removeItem('sfstudio-fold-collect'); true")
+  expect_true(ui2_js(b, "$('.studio-nav a[data-tab=\"collect\"]').is(':visible')"))
+  ui2_js(b, "localStorage.removeItem('sfstudio-fold-host-and-collect'); true")
 })
 
 ui1_close()

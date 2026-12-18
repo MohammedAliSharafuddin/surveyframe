@@ -110,7 +110,7 @@ test_that("under webR the save stays in the session until the download", {
   expect_length(list.files(dir), 0L)
 })
 
-test_that("a folder that takes no writes keeps the save in the session", {
+test_that("a folder Studio cannot write to keeps the save in the session", {
   skip_if_not_installed("shiny")
   missing <- file.path(tempfile("studio-save-"), "no-such-folder")
   text <- studio_save_builder_text(studio_save_one_question())
@@ -119,7 +119,7 @@ test_that("a folder that takes no writes keeps the save in the session", {
     saved <- sent("surveyframe-design-saved")
     expect_true(saved[[1]]$message$ok)
     expect_identical(saved[[1]]$message$label, "Saved")
-    expect_match(saved[[1]]$message$message, "takes no writes", fixed = TRUE)
+    expect_match(saved[[1]]$message$message, "Studio cannot write to the folder", fixed = TRUE)
   }, path = missing, create = FALSE)
   expect_false(dir.exists(missing))
 })

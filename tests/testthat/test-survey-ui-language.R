@@ -67,7 +67,7 @@ test_that("English wording stays as it was", {
               "Submit another response",
               "Sending your answers",
               "Try sending again",
-              "Thank you for participating.")) {
+              "Thank you for taking part.")) {
     expect_match(html, s, fixed = TRUE, info = s)
   }
   # The footer stays in the page as English, reworded only for another set.
@@ -118,7 +118,7 @@ test_that("English renders as before, arrows included", {
   ctx$eval("doSubmit();")
   ty <- ctx$get("document.getElementById('app').innerHTML")
   expect_match(ty, ">Thank you</div>", fixed = TRUE)
-  expect_match(ty, "Thank you for participating.", fixed = TRUE)
+  expect_match(ty, "Thank you for taking part.", fixed = TRUE)
   expect_match(ty, "Your response has not been sent.", fixed = TRUE)
 })
 
@@ -159,8 +159,8 @@ test_that("the builder leaves an emptied label out, not filled with English", {
   b <- paste(readLines(system.file("builder", "survey_builder.html", package = "surveyframe"),
                        warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   expect_false(grepl("now['s-submit']||'Submit'", b, fixed = TRUE))
-  expect_false(grepl("now['s-wsl']||'Start Survey'", b, fixed = TRUE))
-  expect_false(grepl("(v||'Start Survey'):v", b, fixed = TRUE))
+  expect_false(grepl("now['s-wsl']||'Start survey'", b, fixed = TRUE))
+  expect_false(grepl("(v||'Start survey'):v", b, fixed = TRUE))
   expect_false(grepl("submit_label:'Submit'", b, fixed = TRUE))
   expect_match(b, "else delete R.submit_label;", fixed = TRUE)
 })

@@ -10,7 +10,7 @@ Authors@R: c(
       comment = c(ORCID = "0000-0001-5247-2964")
     )
   )
-Description: Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan. The questionnaire, the analysis plan declared before data collection and any measurement or structural model are held in one typed object (the 'sframe'), saved with a SHA-256 hash so that a change made after collection starts is recorded as an amendment. Questionnaires are built in a browser-based builder, in a 'Shiny' studio or in code, and are exported as self-contained HTML surveys or as an embeddable 'Shiny' module. The package checks response quality, scores scales, runs psychometric diagnostics, carries out the declared plan and writes codebooks and reproducible reports through 'Quarto'. The plan covers group comparisons, regression, factor analysis, structural equation model syntax, multi-criteria decision analysis, small-sample methods and open-ended text analysis.
+Description: Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan. The questionnaire, the analysis plan declared before data collection and any measurement or structural model are held in one typed object (the 'sframe'), saved with a SHA-256 hash so that a change made after collection starts is recorded as an amendment. Questionnaires are built in a browser-based builder (SurveyBuilder), in a 'Shiny' app (SurveyStudio) or in code, and are exported as self-contained HTML surveys or as an embeddable 'Shiny' module. The package checks response quality, scores scales, runs psychometric diagnostics, carries out the declared plan and writes codebooks and reproducible reports through 'Quarto'. The plan covers group comparisons, regression, factor analysis, structural equation model syntax, multi-criteria decision analysis, small-sample methods and open-ended text analysis.
 License: MIT + file LICENSE
 Copyright: See the file inst/COPYRIGHTS for the bundled Citation Style Language styles in inst/csl.
 URL: https://surveyframe.org,
@@ -18,7 +18,7 @@ URL: https://surveyframe.org,
 BugReports: https://github.com/MohammedAliSharafuddin/surveyframe/issues
 Encoding: UTF-8
 Language: en-GB
-SystemRequirements: Quarto (>= 1.7.0) for Typst PDF table caption layout
+SystemRequirements: Quarto (>= 1.7.0), optional, to render reports as Word or OpenDocument, and as PDF through LaTeX or Typst
 Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)

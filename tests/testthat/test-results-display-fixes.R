@@ -88,7 +88,7 @@ test_that("The paired line names the measure briefly, higher in the larger mean"
   expect_false(grepl("how confident", r$apa, fixed = TRUE))
   # before - after is negative, so t is negative and the higher mean is after
   expect_match(r$apa, "t\\([0-9]+\\) = -")
-  expect_match(r$apa, "higher in confidence after", fixed = TRUE)
+  expect_match(r$apa, "with confidence after (M = 58.91, SD = 12.71) higher than confidence before", fixed = TRUE)
 })
 
 test_that("A partial correlation given roles$variables says what it needs", {

@@ -13,7 +13,7 @@ A preregistration fixes your plan before you see the data. surveyframe writes
 the **registration answers**, which put the same content in the order of the
 registry's own questions. You review both, complete what is missing, and
 register. This walkthrough uses the `first_survey` demo, a short event
-feedback survey with 3 research questions.
+feedback survey with 4 research questions.
 
 ## 1. Open the study
 
@@ -37,7 +37,7 @@ and each serves any registry. For this study, write 3:
 - **Data collection:** Every registered attendee receives the link by email
   the day after the event. The survey closes 14 days later.
 - **Exclusion rules:** Responses that do not answer both attendee type and
-  age are left out of RQ 3.
+  age are left out of RQ3.
 
 ![The Study tab's preregistration fields, with Existing data written in.](figures/osf-2-study.png)
 
@@ -47,12 +47,12 @@ link. Click **Save settings**.
 
 ## 3. Check the hypotheses
 
-Open **Plan** and choose RQ 3, which compares the age of first-time and
+Open **Plan** and choose RQ3, which compares the age of first-time and
 returning attendees with a t test. Its null and alternative hypotheses, its
 significance level and what happens if an assumption fails are all declared
 here, before the data.
 
-![RQ 3's plan, with its hypotheses.](figures/osf-3-hypotheses.png)
+![RQ3's plan, with its hypotheses.](figures/osf-3-hypotheses.png)
 
 Click **Save to Studio** at the top of the Design screen when you are done.
 
@@ -78,7 +78,7 @@ ins <- sframe_demo("first_survey", preview = FALSE)$instrument
 ins$study$preregistration <- list(
   existing_data = "No responses have been collected. The survey opens after this registration.",
   data_collection = "Every registered attendee receives the link by email the day after the event. The survey closes 14 days later.",
-  exclusion_rules = "Responses that do not answer both attendee type and age are left out of RQ 3.")
+  exclusion_rules = "Responses that do not answer both attendee type and age are left out of RQ3.")
 osf <- sframe_registration_answers(ins, "osf")
 cat(paste0(osf$question, ":\n", osf$answer)[c(8, 23, 26)], sep = "\n\n")
 ```
@@ -101,7 +101,7 @@ registration starts in Registries, outside any OSF project.
    have content for registration in an existing OSF project?", choose
    **OSF Preregistration** and select **Create draft**. OSF saves the draft
    as you go and emails you its link.
-3. Fill in the metadata (title, description, contributors, license,
+3. Fill in the metadata (title, description, contributors, licence,
    subjects), then paste each answer into its question, section by section.
    For the questions OSF answers with a choice, such as study type and
    foreknowledge of the data, choose the option that fits what the answer

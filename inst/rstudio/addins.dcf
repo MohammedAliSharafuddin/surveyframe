@@ -9,7 +9,7 @@ Binding: addin_build_questionnaire
 Interactive: true
 
 Name: surveyframe: Open a questionnaire
-Description: Open SurveyStudio on Open Questionnaire, to choose a saved .sframe file and take it through the 5 stages.
+Description: Open SurveyStudio on Open Questionnaire, to choose a saved .sframe file and take it through the stages from Design to Report.
 Binding: addin_launch_studio
 Interactive: true
 

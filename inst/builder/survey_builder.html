@@ -1012,7 +1012,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 
 <!-- Recovery banner -->
 <div class="rec-ban" id="recBan" hidden>
-  <span class="rec-msg">Autosaved session found from <strong id="recTime"></strong> ago.</span>
+  <span class="rec-msg">Found an autosaved session from <strong id="recTime"></strong> ago.</span>
   <button type="button" class="btn sf-secondary" onclick="restoreAuto()">Restore</button>
   <button type="button" class="btn sf-tertiary" onclick="dismissRec()">Dismiss</button>
 </div>
@@ -1023,11 +1023,11 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <header class="topbar">
   <div class="tb-l">
     <div class="tb-brand">Survey<span>Builder</span></div>
-    <span class="tb-doc" id="tbDoc">Untitled Survey</span>
+    <span class="tb-doc" id="tbDoc">Untitled survey</span>
     <span class="save-st" id="saveSt" role="status">No changes</span>
   </div>
   <div class="tb-modes" role="group" aria-label="Builder mode">
-    <button type="button" class="m-btn" aria-pressed="true"  data-mode="build"   onclick="setMode('build')">Build</button>
+    <button type="button" class="m-btn" aria-pressed="true"  data-mode="build"   onclick="setMode('build')">Design</button>
     <button type="button" class="m-btn" aria-pressed="false" data-mode="preview" onclick="setMode('preview')">Preview</button>
     <button type="button" class="m-btn" aria-pressed="false" data-mode="analyse" onclick="setMode('analyse')">Plan</button>
   </div>
@@ -1055,7 +1055,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
          clickable-title gear and the Welcome/Logo/Thank You strip are
          consolidated into this single primary CTA. Welcome, header/logo,
          and thank-you pages are tabs inside the settings dialog. -->
-    <div class="sb-title" id="sbTitle">Untitled Survey</div>
+    <div class="sb-title" id="sbTitle">Untitled survey</div>
     <button type="button" class="sb-settings-cta btn sf-primary" id="settingsBtn" onclick="openSettings('meta')">
       <span class="sb-row-l"><span class="sb-row-t"><span aria-hidden="true">&#9881;</span> Survey settings</span><span class="sb-row-sub"><span class="studio-not">Title, authors, study, header and references</span><span class="studio-only" hidden>Title, authors, study and header</span></span></span><span class="sb-row-go" aria-hidden="true">&#8250;</span>
     </button>
@@ -1188,7 +1188,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
           <div id="anVars"></div>
           <div class="preview-card" id="anOutputPreview" style="margin:10px 8px">Choose an analysis method to preview planned tables, decision rules, and reporting references.</div>
           <div class="preview-card" style="margin:0 8px 10px">
-            <strong>Model Builder</strong>
+            <strong>Model builder</strong>
             <p style="margin:6px 0 10px">Create constructs from scales, choose lavaan or seminr syntax, and save model JSON into the .sframe file.</p>
             <div class="field"><label class="fl" for="mb-type">R package that fits the model</label><div class="fc"><select id="mb-type"><option value="cfa">lavaan CFA</option><option value="cb_sem">lavaan CB-SEM</option><option value="pls_sem">seminr PLS-SEM</option></select></div><span class="fhint">The output engine.</span></div>
             <button type="button" class="btn sf-secondary" onclick="modelFromScales()">Create model from scales</button>
@@ -1206,8 +1206,8 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       </div>
       <div class="an-rqs">
         <div class="pan-hdr">
-          <span class="pan-hdr-t" id="anMidTitle">Analysis plans</span>
-          <button type="button" class="btn sf-primary" onclick="openRQModal()">+ Add plan</button>
+          <span class="pan-hdr-t" id="anMidTitle">Research questions</span>
+          <button type="button" class="btn sf-primary" onclick="openRQModal()">+ Add research question</button>
         </div>
         <div class="an-mid-caption" id="anMidCaption"></div>
         <div class="rqs-body" id="rqsBody"></div>
@@ -1224,7 +1224,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Settings -->
 <div class="mov" id="m-settings" onclick="if(event.target===this)closeModal('m-settings')">
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="set-title">
-  <div class="mhdr"><span class="mtitle" id="set-title">Survey Settings</span><button type="button" class="mx" id="s-close" aria-label="Close" onclick="closeModal('m-settings')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="set-title">Survey settings</span><button type="button" class="mx" id="s-close" aria-label="Close" onclick="closeModal('m-settings')">&#215;</button></div>
   <div class="mbody">
     <div class="stabs" role="tablist" aria-label="Survey settings sections" onkeydown="stabKey(event)">
       <button type="button" role="tab" class="stab active" id="st-meta" aria-controls="sp-meta" aria-selected="true" tabindex="0" onclick="showST('meta')">General</button>
@@ -1242,7 +1242,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" id="s-auth-add" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
       <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3" aria-describedby="s-desc-h"></textarea></div><span class="fhint" id="s-desc-h">For the study record. Respondents do not see it.</span></div>
       <div class="field"><label class="fl" for="s-mode">Presentation mode</label>
-        <div class="fc"><select id="s-mode"><option value="standard">Standard: all questions visible</option><option value="conversational">Conversational: one question at a time</option></select></div>
+        <div class="fc"><select id="s-mode"><option value="standard">Standard: questions page by page</option><option value="conversational">Conversational: one question at a time</option></select></div>
       </div>
       <div class="field"><label class="fl" for="s-mx">Matrix layout</label>
         <div class="fc"><select id="s-mx" aria-describedby="s-mx-h"><option value="standard">Standard: a radio column per answer</option><option value="compact">Compact: a number button per answer</option></select></div>
@@ -1264,7 +1264,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       </div>
       <div class="field" id="s-other-f" hidden><label class="fl" for="s-other">Describe the method <span class="fr">*</span></label><div class="fc"><input type="text" id="s-other"></div></div>
       <h3 class="fl" id="s-prereg-h" style="margin:14px 0 4px">Preregistration</h3>
-      <p class="fhint" style="margin:0 0 6px">What a registry asks for beyond the analysis plan, named for what each asks and not for 1 registry. Each is optional, saved in the .sframe file and printed in the pre-analysis plan; Report &gt; Reproduce and register &gt; Registration answers maps them onto OSF's or AsPredicted's questions.</p>
+      <p class="fhint" style="margin:0 0 6px">What a registry asks for beyond the analysis plan. Each field is named for what it asks, so it fits any registry. Each is optional, saved in the .sframe file and printed in the pre-analysis plan. Report &gt; Reproduce and register &gt; Registration answers maps them onto the OSF or AsPredicted questions.</p>
       <h4 class="fl" style="margin:10px 0 4px">Design</h4>
       <div class="field"><label class="fl" for="s-pr-existing_data">Existing data</label><div class="fc"><textarea id="s-pr-existing_data" rows="2" placeholder="Whether any data exist yet, and whether you have looked at them."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-design">Study design</label><div class="fc"><textarea id="s-pr-design" rows="2" placeholder="The design: for example a cross-sectional survey, an experiment or a panel."></textarea></div></div>
@@ -1278,7 +1278,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="s-pr-stopping_rule">Stopping rule</label><div class="fc"><textarea id="s-pr-stopping_rule" rows="2" placeholder="When data collection ends: a date, a sample size or another rule."></textarea></div></div>
       <h4 class="fl" style="margin:10px 0 4px">Analysis</h4>
       <div class="field"><label class="fl" for="s-pr-primary_outcomes">Primary outcomes</label><div class="fc"><textarea id="s-pr-primary_outcomes" rows="2" placeholder="The outcomes that answer the main question."></textarea></div></div>
-      <div class="field"><label class="fl" for="s-pr-secondary_outcomes">Secondary outcomes</label><div class="fc"><textarea id="s-pr-secondary_outcomes" rows="2" placeholder="The secondary outcomes."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-pr-secondary_outcomes">Secondary outcomes</label><div class="fc"><textarea id="s-pr-secondary_outcomes" rows="2" placeholder="Outcomes you will also report that do not answer the main question."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-exclusion_rules">Exclusion rules</label><div class="fc"><textarea id="s-pr-exclusion_rules" rows="2" placeholder="Which responses will be excluded, and why."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-transformations">Transformations</label><div class="fc"><textarea id="s-pr-transformations" rows="2" placeholder="How answers are recoded, combined or transformed before analysis, beyond the scales' scoring."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-missing_data">Missing data</label><div class="fc"><textarea id="s-pr-missing_data" rows="2" placeholder="How missing answers are handled, beyond each scale's own rule."></textarea></div></div>
@@ -1301,12 +1301,12 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <label class="fcheck"><input type="checkbox" id="s-prog" checked><span>Show progress bar during survey</span></label>
     </div>
     <div class="stp" id="sp-gsheets" role="tabpanel" aria-labelledby="st-gsheets">
-      <div class="alert-i studio-only" hidden>In SurveyStudio, responses are collected from its Collect screen. <button type="button" class="btn sf-tertiary" id="s-open-collect" onclick="studioGoto('collect')">Open Collect</button></div>
+      <div class="alert-i studio-only" hidden>In SurveyStudio, the Google Sheet is set up on the Host screen, and the survey is shared from Collect. <button type="button" class="btn sf-tertiary" id="s-open-host" onclick="studioGoto('host')">Open Host</button></div>
       <div class="studio-not">
-      <div class="alert-i"><strong>Collect responses in a Google Sheet, free and with no server.</strong> Do these steps in order. A computer is easiest, since they run in Google's Apps Script editor.<ol style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Create a blank Google Sheet and paste its link in the box below.</li><li>Click <strong>Generate collector (.gs)</strong> to download the script. In your Sheet, open <strong>Extensions &gt; Apps Script</strong>, delete any code there, and paste the downloaded file.</li><li>In Apps Script, click <strong>Deploy &gt; New deployment &gt; Web app</strong>, set <strong>Who has access</strong> to <strong>Anyone</strong>, click <strong>Deploy</strong> and authorise access. Google warns that it has not verified the app, because you wrote it yourself. Choose <strong>Advanced</strong>, then <strong>Go to the project</strong>, then <strong>Allow</strong>. Copy the Web App URL it gives you.</li><li>Paste that Web App URL in the last box, then click <strong>Export survey</strong>. Every response is now saved to your Sheet.</li></ol></div>
+      <div class="alert-i"><strong>Collect responses in a Google Sheet, free and with no server.</strong> Do these steps in order. A computer is easiest, since they run in Google's Apps Script editor.<ol style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>Create a blank Google Sheet and paste its link in the box below.</li><li>Click <strong>Generate collector (.gs)</strong> to download the script. In your Sheet, open <strong>Extensions &gt; Apps Script</strong>, delete any code there, and paste the downloaded file.</li><li>In the Apps Script editor, open <strong>Services</strong> and add the <strong>Google Sheets API</strong>, with the identifier <strong>Sheets</strong>.</li><li>Click <strong>Deploy &gt; New deployment &gt; Web app</strong>, set <strong>Who has access</strong> to <strong>Anyone</strong>, click <strong>Deploy</strong> and authorise access. Google warns that it has not verified the app, because you wrote it yourself. Choose <strong>Advanced</strong>, then <strong>Go to the project</strong>, then <strong>Allow</strong>. Copy the web app URL it gives you.</li><li>Paste that web app URL in the last box, then click <strong>Export survey</strong>. Every response is now saved to your Sheet.</li></ol></div>
       <div class="field"><label class="fl" for="s-gsu">Google Sheet URL</label><div class="fc"><input type="url" id="s-gsu" placeholder="https://docs.google.com/spreadsheets/d/your-sheet-id"></div></div>
       <div class="field"><label class="fl">Apps Script collector</label><div class="fc"><button type="button" class="btn sf-secondary" id="s-gs-collector" onclick="exportSheetsCollector()">Generate collector (.gs)</button></div><span class="fhint">Click to build and download the .gs file from your questions. No URL needed for this step.</span></div>
-      <div class="field"><label class="fl" for="s-gsep">Apps Script Web App URL</label><div class="fc"><input type="url" id="s-gsep" placeholder="https://script.google.com/macros/s/your-script-id/exec"></div><span class="fhint">Paste the deployed Web App URL here, then re-export the survey.</span></div>
+      <div class="field"><label class="fl" for="s-gsep">Apps Script web app URL</label><div class="fc"><input type="url" id="s-gsep" placeholder="https://script.google.com/macros/s/your-script-id/exec"></div><span class="fhint">Paste the deployed web app URL here, then re-export the survey.</span></div>
       </div>
     </div>
     <div class="stp" id="sp-refs" role="tabpanel" aria-labelledby="st-refs">
@@ -1315,7 +1315,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="alert-i">The works this questionnaire draws on: where a scale or a question comes from, and what supports a planned analysis. Each change applies at once. They are saved in the questionnaire file, and the report cites them in text and lists them once, in its References section at the end.</div>
       <div id="refList" aria-live="polite"></div>
       <div class="field"><label class="fl" for="r-bib">Paste BibTeX</label><div class="fc"><textarea id="r-bib" rows="4" placeholder="From Google Scholar (Cite, then BibTeX), Zotero, Mendeley or a journal page"></textarea></div></div>
-      <div class="field"><label class="fl" for="r-cite">Where is this source used?</label><div class="fc"><select id="r-cite" multiple size="4"></select></div><span class="fhint">Stored as the reference's cited by list. Ctrl-click or Cmd-click to choose more than one. Leave empty to cite it for the questionnaire as a whole.</span></div>
+      <div class="field"><label class="fl" for="r-cite">Where is this source used?</label><div class="fc"><select id="r-cite" multiple size="4"></select></div><span class="fhint">Stored in the reference's cited_by field. Ctrl-click or Cmd-click to choose more than one. Leave empty to cite it for the questionnaire as a whole.</span></div>
       <div style="display:flex;gap:8px;margin:4px 0 12px"><button type="button" class="btn sf-secondary" id="r-add-bib" onclick="addRefsFromBib()">Add references</button></div>
       <details><summary class="fl" style="cursor:pointer">Or type one in</summary>
         <div class="frow">
@@ -1353,7 +1353,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Choice modal -->
 <div class="mov" id="m-choice" onclick="if(event.target===this)closeModal('m-choice')">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ch-title">
-  <div class="mhdr"><span class="mtitle" id="ch-title">Define Answer Options</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-choice')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="ch-title">Define answer options</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-choice')">&#215;</button></div>
   <div class="mbody">
     <div class="field"><label class="fl" for="c-id">Answer option set ID <span class="fr">*</span></label><div class="fc"><input type="text" id="c-id" placeholder="agree5"></div></div>
     <div>
@@ -1381,7 +1381,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Scale modal -->
 <div class="mov" id="m-scale" onclick="if(event.target===this)closeModal('m-scale')">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sc-title">
-  <div class="mhdr"><span class="mtitle" id="sc-title">Define Scale</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-scale')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="sc-title">Define scale</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-scale')">&#215;</button></div>
   <div class="mbody">
     <div class="field" id="scListF" hidden><span class="fl">Scales in this questionnaire</span><div class="vcbs" id="scList"></div><p class="fhint">Edit opens a scale with its items filled in. <button type="button" class="btn sf-secondary" id="sc-new" onclick="openScaleModal()" hidden>New scale</button></p></div>
     <div class="frow">
@@ -1403,7 +1403,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Branch modal -->
 <div class="mov" id="m-branch" onclick="if(event.target===this)closeModal('m-branch')">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="br-title">
-  <div class="mhdr"><span class="mtitle" id="br-title">Add Branching Rule</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-branch')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="br-title">Add branching rule</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-branch')">&#215;</button></div>
   <div class="mbody">
     <div class="alert-i">Show or hide a question based on the answer to a preceding question.</div>
     <div class="field"><label class="fl" for="br-tgt">Target question (will be shown or hidden)</label><div class="fc"><select id="br-tgt"></select></div></div>
@@ -1421,7 +1421,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- Check modal -->
 <div class="mov" id="m-check" onclick="if(event.target===this)closeModal('m-check')">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ck-title">
-  <div class="mhdr"><span class="mtitle" id="ck-title">Add Attention Check</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-check')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="ck-title">Add attention check</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-check')">&#215;</button></div>
   <div class="mbody">
     <div class="frow">
       <div class="field"><label class="fl" for="ck-id">Check ID <span class="fr">*</span></label><div class="fc"><input type="text" id="ck-id" placeholder="attn_1"></div></div>
@@ -1441,7 +1441,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <!-- RQ modal -->
 <div class="mov" id="m-rq" onclick="if(event.target===this)closeModal('m-rq')">
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="rq-modal-title">
-  <div class="mhdr"><span class="mtitle" id="rq-modal-title">Add Research Question</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-rq')">&#215;</button></div>
+  <div class="mhdr"><span class="mtitle" id="rq-modal-title">Add research question</span><button type="button" class="mx" aria-label="Close" onclick="closeModal('m-rq')">&#215;</button></div>
   <div class="mbody">
     <div class="field"><label class="fl" for="rq-q">Research question <span class="fr">*</span></label><div class="fc"><textarea id="rq-q" rows="3" placeholder="Is there a significant difference in satisfaction between groups?"></textarea></div></div>
     <!-- "Help me choose": the chooser tree (METHOD_TREE, from
@@ -1504,7 +1504,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
     <button type="button" class="btn sf-secondary sf-danger" id="rqDelBtn" style="display:none" onclick="deleteRQ()">Delete</button>
     <div class="sp"></div>
     <button type="button" class="btn sf-secondary" onclick="closeModal('m-rq')">Cancel</button>
-    <button type="button" class="btn sf-primary" id="rqSaveBtn" onclick="saveRQ()">Save analysis plan</button>
+    <button type="button" class="btn sf-primary" id="rqSaveBtn" onclick="saveRQ()">Save research question</button>
   </div>
 </div>
 </div>
@@ -1514,7 +1514,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="am-title">
   <div class="mhdr"><span class="mtitle" id="am-title">This survey has changed since it was opened</span><button type="button" class="mx" aria-label="Cancel" onclick="resAmend(false)">&#215;</button></div>
   <div class="mbody">
-    <div class="alert-i" id="am-lead">It was opened from a file with a hash, so saved as it is it would claim to be that file. Record the change as an amendment, which keeps the file's history, or save it as a new questionnaire.</div>
+    <div class="alert-i" id="am-lead">It was opened from a file with a hash. Saving it as it is would make it claim to be that file. Record the change as an amendment, which keeps the file's history, or save it as a new questionnaire.</div>
     <div class="plan-msg" id="am-changed"></div>
     <div class="field" role="radiogroup" aria-label="How to save">
       <label id="am-opt-amend" style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="radio" name="am-mode" id="am-mode-amend" onchange="amendModeSync()"> Record an amendment</label>
@@ -1918,7 +1918,7 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 </div>
 
 <div class="frame" id="app"></div>
-<div class="sf-footer">Built with <a href="https://cran.r-project.org/package=surveyframe" target="_blank" rel="noopener">surveyframe</a></div>
+<div class="sf-footer">Built with <a href="https://CRAN.R-project.org/package=surveyframe" target="_blank" rel="noopener">surveyframe</a></div>
 
 <script type="application/json" id="sf-data">{{INSTRUMENT_JSON}}<\/script>
 <script>
@@ -1962,7 +1962,7 @@ var SF_UI={
 en:{
   consent_chk:'I have read and consent to participate.',
   consent_err:'Please confirm your consent before continuing.',
-  start:'Start Survey',
+  start:'Start survey',
   draft_saved:'You have answers saved from an earlier visit.',
   resume:'Resume where you left off',
   required_sr:'(required)',
@@ -2008,7 +2008,7 @@ en:{
   sending:'Sending your answers',
   sending_msg:'Keep this page open until it confirms they have gone.',
   offline:'This survey cannot send answers online. Download your copy below and give the file to the researcher.',
-  fail_note:'Your answers are still held in this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.',
+  fail_note:'Your answers are still held on this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.',
   download:'Download my response (CSV)',
   retry:'Try sending again',
   again:'Submit another response',
@@ -2020,7 +2020,7 @@ en:{
   st_local:'Your response has not been sent.',
   st_saved:'Your answers were received and saved.',
   st_saved_ref:'Your answers were received and saved, with the reference {ref}.',
-  ty_msg:'Thank you for participating.',
+  ty_msg:'Thank you for taking part.',
   unconf_note:'Download the file below to keep a copy you can send on if you are asked for one.',
   outbox:'Your earlier answers, which could not be sent before, have now been sent.',
   restart:'Starting a new response clears this one from the page. If you have not used Download my response, that copy is lost. Continue?',
@@ -3452,7 +3452,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <!-- COLLECTOR_TEMPLATE_START: inlined from inst/static_survey/collector_template.gs by data-raw/inline_static_template.R. Do not edit by hand. -->
 <script type="text/template" id="collectorTpl">
 // Google Apps Script for surveyframe response collection
-// Generated by surveyframe (export_google_sheet() or the SurveyBuilder)
+// Generated by surveyframe (export_google_sheet(), SurveyBuilder or SurveyStudio's Host stage)
 // Target Google Sheet: {{SHEET_URL_COMMENT}}
 //
 // Setup:
@@ -3471,10 +3471,10 @@ document.addEventListener('DOMContentLoaded',function(){
 // 6. Set "Who has access" to "Anyone", click Deploy and authorise access.
 //    Google warns that the app is not verified, since you wrote it: choose
 //    Advanced, then Go to the project, then Allow.
-// 7. Copy the Web App URL and paste it into SurveyStudio's Host stage
-//    (Web app address that receives the responses), the SurveyBuilder's
-//    Google Sheets settings (Apps Script Web App URL), or in R into
-//    study$render$google_sheets_endpoint
+// 7. Copy the web app URL and paste it into SurveyStudio's Host stage
+//    (Web app URL that receives the responses), the SurveyBuilder's
+//    Google Sheets settings (Apps Script web app URL), or in R into
+//    instrument$render$google_sheets_endpoint
 
 const SHEET_NAME = "Responses";
 const UNMAPPED_SHEET_NAME = "Unmapped submissions";
@@ -3541,7 +3541,7 @@ function doPost(e) {
     if (header.length === 0) {
       throw new Error(
         "This Sheet has no header yet, so the response was NOT saved. Run " +
-        "the test in SurveyStudio's Host stage, then ask the participant " +
+        "the test in SurveyStudio's Host stage, then ask the respondent " +
         "to send again.");
     }
     // A duplicate or blank heading makes the mapping ambiguous: an answer
@@ -3644,7 +3644,7 @@ function appendResponseRow_(sheet, row) {
       "The Google Sheets advanced service is not enabled, so an answer " +
       "cannot be stored literally and this response was NOT saved. In the " +
       "Apps Script editor, add Services > Google Sheets API with the " +
-      "identifier Sheets, then ask the participant to send again.");
+      "identifier Sheets, then ask the respondent to send again.");
   }
   const startRow = sheet.getLastRow() + 1;
   sheet.getRange(startRow, 1, 1, row.length).setNumberFormat("@");
@@ -4443,7 +4443,7 @@ root.SurveyframeCitationPicker={
 })();
 
 // -- State ------------------------------------------------------------------
-var S={meta:{title:'Untitled Survey',version:'1.0.0',description:'',authors:'',languages:'en'},choices:[],items:[],scales:[],branching:[],checks:[],analysis_plan:[],models:[],render:{mode:'standard',theme:'#2563eb',welcome:{consent_required:false},thankyou:{redirect_url:'',show_download:false},header:{institution:'',logo_base64:'',show_progress:true},google_sheets_url:'',google_sheets_endpoint:''}};
+var S={meta:{title:'Untitled survey',version:'1.0.0',description:'',authors:'',languages:'en'},choices:[],items:[],scales:[],branching:[],checks:[],analysis_plan:[],models:[],render:{mode:'standard',theme:'#2563eb',welcome:{consent_required:false},thankyou:{redirect_url:'',show_download:false},header:{institution:'',logo_base64:'',show_progress:true},google_sheets_url:'',google_sheets_endpoint:''}};
 // A blank survey, for Studio's New questionnaire.
 var S_BLANK=JSON.stringify(S);
 var hist=[],fut=[],selId=null,editRqId=null,dirty=false,lastSaved=null,openedAt=null,dragSrc=null,_cRes=null,anTab='plan';
@@ -4503,16 +4503,16 @@ function renderPrompt(){
   }
   var plan=(S.analysis_plan||[]).length>0;
   el.innerHTML='<div class="c-prompt-ic" aria-hidden="true">&#128196;</div><div class="c-prompt-t">Select a question to edit</div>'
-    +'<div class="c-prompt-b">Click any question in the panel on the left. Keyboard: <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+S</kbd> save.</div>'
+    +'<div class="c-prompt-b">Choose any question in the question list. Keyboard: <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+S</kbd> save.</div>'
     +'<div class="c-next"><div class="c-next-t">'+(plan?'Next: add another question':'Next: declare how you will analyse the data')+'</div>'
     +'<button type="button" class="btn sf-secondary" id="cStepGo" onclick="'+(plan?"event.stopPropagation();closeCfgMenu();openMenu('fabMenu','fabMoreBtn')":'openPlan()')+'">'+(plan?'Add a question':'Open Plan')+'</button></div>';
 }
 // Plan: in Studio its sidebar entry picks the mode, so ask Studio.
 function openPlan(){if(typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST&&!STUDIO_TAB){studioPost({type:'goto',screen:'plan'});return;}setMode('analyse');}
 function uid(){return Math.random().toString(36).slice(2,9);}
-function ra(){renderItemList();renderAnalyse();updSave();document.getElementById('sbTitle').textContent=S.meta.title||'Untitled Survey';updDoc();renderPrompt();recSame();}
+function ra(){renderItemList();renderAnalyse();updSave();document.getElementById('sbTitle').textContent=S.meta.title||'Untitled survey';updDoc();renderPrompt();recSame();}
 // The header row's document line: the title and the version.
-function updDoc(){var d=document.getElementById('tbDoc');if(d)d.textContent=(S.meta.title||'Untitled Survey')+(S.meta.version?' ('+S.meta.version+')':'');}
+function updDoc(){var d=document.getElementById('tbDoc');if(d)d.textContent=(S.meta.title||'Untitled survey')+(S.meta.version?' ('+S.meta.version+')':'');}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 // "1 scale", "0 scales": a count and its noun, singular for 1 only.
 function countNoun(n,one,many){return n+' '+(Number(n)===1?one:(many||one+'s'));}
@@ -4570,7 +4570,7 @@ function recSame(){
   if(!b||b.hidden||!window._as)return;
   try{if(JSON.stringify(window._as)===JSON.stringify(S))dismissRec();}catch(e){}
 }
-function restoreAuto(){if(window._as){S=window._as;settingsSaved=!!window._asSettings;updPanelLead();ra();setDirty();toast('Session restored','ok');}dismissRec();}
+function restoreAuto(){if(window._as){S=window._as;settingsSaved=!!window._asSettings;updPanelLead();ra();setDirty();toast('Session restored.','ok');}dismissRec();}
 // A save holds this session's work, so its own autosave restores nothing and
 // goes. A reload, or the editor opened in its own tab, offered it as an
 // Autosaved session from 0 min ago (finding 90). An older session still
@@ -4666,7 +4666,7 @@ function closeModal(id){
   if(back&&back.focus)back.focus();
 }
 
-// -- Animated sample placeholders (Add Analysis Plan modal) -----------------
+// -- Animated sample placeholders (Add research question modal) -----------------
 // The Research question and Planned decision rule placeholders cycle
 // through several method-appropriate samples with a typewriter effect, so
 // the fields read as a living prompt rather than one static example.
@@ -4801,7 +4801,7 @@ function saveSettings(){
   if(stChanged){var sp=studyProblems(st);if(sp.length){showST('study');toast(sp[0],'err');return;}}
   var au=authRead(),auChanged=JSON.stringify(authRows)!==authShown;
   if(auChanged){var ap=authProblems();if(ap.length){showST('meta');toast(ap[0],'err');return;}}
-  if(!stChanged&&!auChanged&&!SETTINGS_TEXT.concat(SETTINGS_CHECK).some(changed)){closeModal('m-settings');settingsDone();toast('No settings changed','inf');return;}
+  if(!stChanged&&!auChanged&&!SETTINGS_TEXT.concat(SETTINGS_CHECK).some(changed)){closeModal('m-settings');settingsDone();toast('No settings changed.','inf');return;}
   snap();
   // The study is written only when its fields changed, so a study the user
   // left alone keeps its exact form and the content hash it had.
@@ -4812,7 +4812,7 @@ function saveSettings(){
   function part(k){if(!R[k]||typeof R[k]!=='object')R[k]={};return R[k];}
   // An emptied author list or description is absent, as R writes it.
   function orNull(v){v=v.trim();return v?v:null;}
-  if(changed('s-title'))S.meta.title=now['s-title']||'Untitled Survey';
+  if(changed('s-title'))S.meta.title=now['s-title']||'Untitled survey';
   if(changed('s-ver'))S.meta.version=now['s-ver']||'1.0.0';
   if(changed('s-lang'))S.meta.languages=now['s-lang']||'en';
   if(auChanged){if(au==null)delete S.meta.authors;else S.meta.authors=au;authShown=JSON.stringify(authRows);}
@@ -4839,7 +4839,7 @@ function saveSettings(){
   if(changed('s-gsep'))R.google_sheets_endpoint=now['s-gsep'];
   settingsShown=now;
   langPlaceholders(S.meta.languages);
-  closeModal('m-settings');settingsSaved=true;updPanelLead();ra();toast('Settings saved','ok');
+  closeModal('m-settings');settingsSaved=true;updPanelLead();ra();toast('Settings saved.','ok');
 }
 
 // -- Study ----------------------------------------------------------------
@@ -4935,7 +4935,7 @@ function orcidFetch(i){
     if(!full){toast('ORCID shows no public name for this iD. Type the name instead.','err');return false;}
     if(!row.name.trim())row.name=full;
     if(aff&&!row.affiliation.trim())row.affiliation=aff;
-    renderAuths();toast('Filled from ORCID: '+row.name+(aff?', '+aff:''),'ok');return true;
+    renderAuths();toast('Filled from ORCID: '+row.name+(aff?', '+aff:'')+'.','ok');return true;
   }).catch(function(){toast('Could not reach ORCID for this iD. Check it, or type the name instead.','err');return false;});
 }
 function authAdd(){
@@ -5158,15 +5158,15 @@ function toggleCite(i,v,on){
   snap();var list=refsList().slice(),r=list[i];if(!r)return;var c=(r.cited_by||[]).filter(function(x){return x!==v;});if(on)c.push(v);
   r=Object.assign({},r);if(c.length)r.cited_by=c;else delete r.cited_by;list[i]=r;refsCommit(list);renderRefs();
 }
-function removeRef(i){snap();var list=refsList().slice();list.splice(i,1);refsCommit(list);renderRefs();toast('Reference removed','ok');}
+function removeRef(i){snap();var list=refsList().slice();list.splice(i,1);refsCommit(list);renderRefs();toast('Reference removed.','ok');}
 function chosenTargets(){
   var sel=document.getElementById('r-cite');if(!sel)return [];
   return Array.prototype.filter.call(sel.options,function(o){return o.selected;}).map(function(o){return o.value;});
 }
 function addRef(r){
-  if(!REF_ID.test(r.id||'')){toast('Citation key \''+(r.id||'')+'\' is not valid. Use letters, digits and _ : . -','err');return false;}
-  if(!r.title){toast('Reference '+r.id+' needs a title','err');return false;}
-  if(refsList().some(function(x){return x.id===r.id;})){toast('A reference with key '+r.id+' is already here','err');return false;}
+  if(!REF_ID.test(r.id||'')){toast('Citation key \''+(r.id||'')+'\' is not valid. Use letters, digits and _ : . - only.','err');return false;}
+  if(!r.title){toast('Reference '+r.id+' needs a title.','err');return false;}
+  if(refsList().some(function(x){return x.id===r.id;})){toast('A reference with key '+r.id+' is already here.','err');return false;}
   // No target chosen cites it from the instrument as a whole, so it reaches
   // the report. An unlinked reference would never be cited, so never listed.
   var c=chosenTargets();r.cited_by=c.length?c:["instrument"];
@@ -5189,7 +5189,7 @@ function addRefFromForm(){
     'container-title':gv('r-cont').trim(),volume:gv('r-vol').trim(),issue:gv('r-iss').trim(),
     page:gv('r-pg').trim(),publisher:gv('r-pub').trim(),DOI:gv('r-doi').trim().replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i,'')};
   if(!r.author.length)delete r.author;
-  if(addRef(r)){['r-id','r-year','r-auth','r-title','r-cont','r-vol','r-iss','r-pg','r-pub','r-doi'].forEach(function(k){sv(k,'');});renderRefs();toast('Reference '+r.id+' added','ok');}
+  if(addRef(r)){['r-id','r-year','r-auth','r-title','r-cont','r-vol','r-iss','r-pg','r-pub','r-doi'].forEach(function(k){sv(k,'');});renderRefs();toast('Reference '+r.id+' added.','ok');}
 }
 // BibTeX to CSL-JSON, matching read_bibtex() in R: brace-aware fields, names
 // split on " and " outside braces, the common LaTeX accents, protective
@@ -5243,11 +5243,11 @@ function parseBib(text){
   return out;
 }
 function addRefsFromBib(){
-  var t=gv('r-bib');if(!t.trim()){toast('Paste a BibTeX entry first','err');return;}
+  var t=gv('r-bib');if(!t.trim()){toast('Paste a BibTeX entry first.','err');return;}
   var found=parseBib(t),added=0;
   found.forEach(function(r){if(!r.author||!r.author.length)delete r.author;if(!r.editor||!r.editor.length)delete r.editor;if(addRef(r))added++;});
-  if(!found.length){toast('No BibTeX entry was found in that text','err');return;}
-  sv('r-bib','');renderRefs();toast(added+' of '+found.length+' reference'+(found.length===1?'':'s')+' added',added?'ok':'err');
+  if(!found.length){toast('No BibTeX entry was found in that text.','err');return;}
+  sv('r-bib','');renderRefs();toast(added+' of '+found.length+' reference'+(found.length===1?'':'s')+' added.',added?'ok':'err');
 }
 function loadLogo(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){var dataUrl=ev.target.result;var mimeMatch=dataUrl.match(/^data:([^;]+);base64,/);var mtype=mimeMatch?mimeMatch[1]:'image/png';var b64=dataUrl.split(',')[1];if(!S.render.header)S.render.header={};S.render.header.logo_base64=b64;S.render.header.logo_media_type=mtype;var lp=document.getElementById('logoPrev');if(lp){lp.src='data:'+mtype+';base64,'+b64;lp.style.display='block';}document.getElementById('logoName').textContent=f.name;var rb=document.getElementById('logoRmBtn');if(rb)rb.style.display='inline-flex';};r.readAsDataURL(f);e.target.value='';}
 function removeLogo(){if(S.render.header)S.render.header.logo_base64='';var lp=document.getElementById('logoPrev');if(lp)lp.style.display='none';document.getElementById('logoName').textContent='No logo';var rb=document.getElementById('logoRmBtn');if(rb)rb.style.display='none';}
@@ -5269,13 +5269,13 @@ function loadFile(e){
 function openSframeText(text){
   try{
     var escBad=sframeEscapeProblem(text);
-    if(escBad){toast(escBad==='nul'?'Invalid .sframe file: it holds the escaped character U+0000, which R cannot read':'Invalid .sframe file: it holds a lone surrogate escape, which R cannot read','err');return;}
+    if(escBad){toast(escBad==='nul'?'Invalid .sframe file: it holds the escaped character U+0000, which R cannot read.':'Invalid .sframe file: it holds a lone surrogate escape, which R cannot read.','err');return;}
     var dupKey=sframeDuplicateKey(text);
-    if(dupKey!==null){toast('Invalid .sframe file: the key "'+dupKey+'" appears more than once','err');return;}
+    if(dupKey!==null){toast('Invalid .sframe file: the key "'+dupKey+'" appears more than once.','err');return;}
     var p=JSON.parse(text),src=p.meta?p:(p.items?p:null);
     var hc=sframeHashCanonical(p.hash);
-    if(hc.form==='unknown'){toast('This file names its hash\'s canonical form as '+hc.value+', which this builder does not know. The file needs a newer surveyframe','err');return;}
-    if(!src){toast('Invalid .sframe file','err');return;}
+    if(hc.form==='unknown'){toast('This file names its hash\'s canonical form as '+hc.value+', which this builder does not know. The file needs a newer surveyframe.','err');return;}
+    if(!src){toast('Invalid .sframe file.','err');return;}
     S.meta=src.meta||S.meta;S.choices=src.choices||[];S.items=src.items||[];
     S.scales=src.scales||[];S.branching=src.branching||[];S.checks=src.checks||[];
     S.analysis_plan=src.analysis_plan||[];S.models=src.models||[];
@@ -5311,12 +5311,12 @@ function openSframeText(text){
         var old=hc.form==='absent'&&(h===fileHash||window.sha256pure(sframeDevStr(vp))===fileHash);
         // No file vouches for this content, so no amendment can start from it.
         if(h!==fileHash&&!old&&S._origin){S._origin.baseline='';S._origin.anchor='';}
-        if(old)toast('Loaded: '+S.meta.title+'. Integrity verified in an earlier hash form. Save it again to update the hash','ok');
-        else if(h===fileHash&&hc.form===SFRAME_CANONICAL)toast('Loaded: '+S.meta.title+', integrity verified (sha256 '+fileHash.slice(0,8)+')','ok');
-        else toast('Loaded: '+S.meta.title+', with an integrity hash mismatch: the file was changed outside surveyframe','err');
+        if(old)toast('Loaded: '+S.meta.title+'. Integrity verified in an earlier hash form. Save it again to update the hash.','ok');
+        else if(h===fileHash&&hc.form===SFRAME_CANONICAL)toast('Loaded: '+S.meta.title+', integrity verified (sha256 '+fileHash.slice(0,8)+').','ok');
+        else toast('Loaded: '+S.meta.title+', with an integrity hash mismatch: the file was changed outside surveyframe.','err');
       });
     }else{
-      toast('Loaded: '+S.meta.title+' (no integrity hash in this file)','inf');
+      toast('Loaded: '+S.meta.title+' (no integrity hash in this file).','inf');
     }
   }catch(err){toast('Could not parse: '+err.message,'err');}
 }
@@ -5679,14 +5679,14 @@ async function saveSframe(){
     if(document.getElementById('saveBtn').disabled){toast('Studio cannot take a save of this survey now. See the message above the builder.','err');return;}
     studioPendingOrigin=sframeOriginOf(payload);
     if(!studioPost({type:'sframe',text:JSON.stringify(payload,null,2)})){studioPendingOrigin=null;return;}
-    toast('Saving to Studio','ok');return;
+    toast('Saving to Studio.','ok');return;
   }
   // The saved file is now the instrument this builder holds.
   S._origin=sframeOriginOf(payload);
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=(S.meta.title||'survey').replace(/[^a-zA-Z0-9]/g,'_')+'.sframe';a.click();
-  dirty=false;lastSaved=Date.now();updSave();clearOwnAutoSave();toast('Saved as '+a.download,'ok');
+  dirty=false;lastSaved=Date.now();updSave();clearOwnAutoSave();toast('Saved as '+a.download+'.','ok');
 }
 
 // Export a deployable, self-contained survey HTML. Mirrors export_survey()
@@ -5694,23 +5694,23 @@ async function saveSframe(){
 // four placeholders from the in-memory instrument.
 function sub(str,ph,val){return str.split(ph).join(val);}
 function exportSurveyHtml(){
-  if(!S.items||!S.items.length){toast('Add at least one item before exporting a survey','err');return;}
+  if(!S.items||!S.items.length){toast('Add at least one item before exporting a survey.','err');return;}
   var critProblem=critLimitProblem();
   if(critProblem){toast(critProblem,'err',12000);return;}
   var html=surveyHtml(false);
-  if(html===null){toast('Survey template unavailable in this build','err');return;}
+  if(html===null){toast('Survey template unavailable in this build.','err');return;}
   var blob=new Blob([html],{type:'text/html'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=(S.meta.title||'survey').replace(/[^a-zA-Z0-9]/g,'_')+'.html';a.click();
-  toast('Exported survey as '+a.download,'ok');
+  toast('Exported survey as '+a.download+'.','ok');
 }
 
 // Export the Google Sheets Apps Script collector. Mirrors export_google_sheet()
 // in R, sharing the same inlined template (collector_template.gs).
 function exportSheetsCollector(){
-  if(!S.items||!S.items.length){toast('Add at least one item before exporting the collector','err');return;}
+  if(!S.items||!S.items.length){toast('Add at least one item before exporting the collector.','err');return;}
   var tplEl=document.getElementById('collectorTpl');
-  if(!tplEl||!tplEl.textContent.trim()){toast('Collector template unavailable in this build','err');return;}
+  if(!tplEl||!tplEl.textContent.trim()){toast('Collector template unavailable in this build.','err');return;}
   var tpl=tplEl.textContent.trim().split('<\\/script>').join('<\/script>');
   var cols=['respondent_id','started_at','submitted_at'];
   S.items.forEach(function(i){
@@ -5732,7 +5732,7 @@ function exportSheetsCollector(){
   var blob=new Blob([gs],{type:'text/plain'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='surveyframe_collector.gs';a.click();
-  toast('Exported Apps Script collector ('+cols.length+' columns)','ok');
+  toast('Exported Apps Script collector ('+cols.length+' columns).','ok');
 }
 
 // -- Item list --------------------------------------------------------------
@@ -6139,13 +6139,13 @@ function applyCsTemplate(name){
   if(prior.ordered)cs.ordered=true;
   if(ex>=0)S.choices[ex]=cs;else S.choices.push(cs);
   setDirty();renderItemList();renderInspBody(item);
-  toast('Template applied','ok');
+  toast('Template applied.','ok');
 }
 function saveItemChoices(){
   if(!selId)return;
   var idx=S.items.findIndex(function(i){return i.id===selId;});if(idx<0)return;
   var parsed=parseChoiceLines(gv('fi-choice-lines'));
-  if(parsed.values.length<1){toast('Add at least one choice label','err');return;}
+  if(parsed.values.length<1){toast('Add at least one choice label.','err');return;}
   snap();
   var item=S.items[idx],id=item.choice_set||safeId(item.id+'_choices');
   // Choice-based questions fork a shared set before editing, so changing
@@ -6161,7 +6161,7 @@ function saveItemChoices(){
   if(prior.ordered)cs.ordered=true;
   if(ex>=0)S.choices[ex]=cs;else S.choices.push(cs);
   renderItemList();renderInspBody(item);
-  toast('Choices updated','ok');
+  toast('Choices updated.','ok');
 }
 function renderInspBody(item){
   var isSec=item.type==='section_break',isTxt=item.type==='text_block';
@@ -6209,7 +6209,7 @@ function renderInspBody(item){
     (item.type==='pairwise_comparison'?fld('Comparison scale',
       sel('fi-cmpscale',[['saaty','Saaty 1-9 ratio (AHP, ANP)'],['influence','Influence 0-4 directed (DEMATEL)']],item.comparison_scale||'saaty'),
       'Saaty compares each pair once. Influence asks both directions separately.'):'') +
-    (item.type==='numeric'?'<div class="frow">'+fld('Lowest accepted value',inp('fi-nmin',item.slider_min==null?'':String(item.slider_min),'No limit','number'))+fld('Highest accepted value',inp('fi-nmax',item.slider_max==null?'':String(item.slider_max),'No limit','number'))+'</div><span class="fhint">Optional. The survey page refuses an answer outside these, and the Check screen flags one that arrives anyway.</span>':'') +
+    (item.type==='numeric'?'<div class="frow">'+fld('Lowest accepted value',inp('fi-nmin',item.slider_min==null?'':String(item.slider_min),'No limit','number'))+fld('Highest accepted value',inp('fi-nmax',item.slider_max==null?'':String(item.slider_max),'No limit','number'))+'</div><span class="fhint">Optional. The survey page refuses an answer outside these, and the Quality screen flags one that arrives anyway.</span>':'') +
     (item.type==='slider'?'<div class="frow">'+fld('Min',inp('fi-smin',item.slider_min||0,'','number'))+fld('Max',inp('fi-smax',item.slider_max||100,'','number'))+fld('Step',inp('fi-sstep',item.slider_step||1,'','number'))+'</div>':'') +
     (item.type==='rating'?'<div class="frow">'+fld('Max stars',inp('fi-rmax',item.rating_max||5,'','number'))+fld('Icon',sel('fi-ricon',[['star','Star ★'],['heart','Heart ♥']],item.rating_icon||'star'))+'</div>':'') +
     (item.type==='date'?'<div class="frow">'+fld('Earliest date',inp('fi-dmin',item.date_min||'','','date'))+fld('Latest date',inp('fi-dmax',item.date_max||'','','date'))+'</div>':'') +
@@ -6478,9 +6478,9 @@ function qAdd(type,variant){
   S.items.push(item);
   selId=nid;renderItemList();openInsp(nid);
 }
-function dupItem(id){var item=S.items.find(function(i){return i.id===id;});if(!item)return;snap();var copy=JSON.parse(JSON.stringify(item));copy.id=id+'_copy';var idx=S.items.findIndex(function(i){return i.id===id;});S.items.splice(idx+1,0,copy);renderItemList();toast('Duplicated','ok');}
+function dupItem(id){var item=S.items.find(function(i){return i.id===id;});if(!item)return;snap();var copy=JSON.parse(JSON.stringify(item));copy.id=id+'_copy';var idx=S.items.findIndex(function(i){return i.id===id;});S.items.splice(idx+1,0,copy);renderItemList();toast('Duplicated.','ok');}
 function dupSelItem(){if(selId)dupItem(selId);}
-function delItem(id){conf2('Delete item','This removes the item from all scales, branches, and checks.').then(function(ok){if(!ok)return;snap();rmItem(id);if(selId===id){selId=null;closeInsp();}renderItemList();toast('Deleted','inf');});}
+function delItem(id){conf2('Delete item','This removes the item from all scales, branches, and checks.').then(function(ok){if(!ok)return;snap();rmItem(id);if(selId===id){selId=null;closeInsp();}renderItemList();toast('Deleted.','inf');});}
 function delSelItem(){if(selId)delItem(selId);}
 function rmItem(id){
   // A scale lists a matrix by its row columns, so those leave with it.
@@ -6508,11 +6508,11 @@ function choiceOrdSync(){
   if(h)h.hidden=!on;
 }
 function saveChoice(){
-  var id=gv('c-id').trim();if(!id){toast('Answer option set ID required','err');return;}
+  var id=gv('c-id').trim();if(!id){toast('Answer option set ID is required.','err');return;}
   var rows=Array.from(document.querySelectorAll('#cRows .crow'));
   var vals=[],lbls=[];
   rows.forEach(function(r){var ins=r.querySelectorAll('input');var v=ins[0].value.trim(),l=ins[1].value.trim();if(v&&l){vals.push(isNaN(v)?v:Number(v));lbls.push(l);}});
-  if(!vals.length){toast('Add at least one option','err');return;}
+  if(!vals.length){toast('Add at least one option.','err');return;}
   snap();
   var cs={id:id,values:vals,labels:lbls,allow_other:document.getElementById('c-other').checked&&!document.getElementById('c-ord').checked,randomise:document.getElementById('c-rand').checked};
   // Written only when set, as sframe_choice_set() writes it, so a set without it
@@ -6520,7 +6520,7 @@ function saveChoice(){
   if(document.getElementById('c-ord').checked)cs.ordered=true;
   var ex=S.choices.findIndex(function(c){return c.id===id;});
   if(ex>=0)S.choices[ex]=cs;else S.choices.push(cs);
-  closeModal('m-choice');toast('Answer options saved','ok');
+  closeModal('m-choice');toast('Answer options saved.','ok');
 }
 
 // -- Scales -----------------------------------------------------------------
@@ -6532,7 +6532,7 @@ var scEditId=null;
 function openScaleModal(id){
   var cur=id?S.scales.find(function(s){return s.id===id;}):null;
   scEditId=cur?cur.id:null;
-  document.getElementById('sc-title').textContent=cur?'Edit Scale':'Define Scale';
+  document.getElementById('sc-title').textContent=cur?'Edit scale':'Define scale';
   var idEl=document.getElementById('sc-id');idEl.readOnly=!!cur;
   document.getElementById('sc-id-h').hidden=!cur;
   document.getElementById('sc-new').hidden=!cur;
@@ -6561,10 +6561,10 @@ function updRevCBs(sel,rev){
   rv.innerHTML=scaleEntries().filter(function(e){return sel.includes(e.id);}).map(function(e){return'<label class="fcheck"><input type="checkbox" id="'+esc('rev_'+e.id)+'" value="'+esc(e.id)+'"'+(rev.includes(e.id)?' checked':'')+'><span>'+esc(e.id)+': '+esc(e.label)+'</span></label>';}).join('');
 }
 function saveScale(){
-  var id=gv('sc-id').trim(),lbl=gv('sc-lbl').trim();if(!id||!lbl){toast('Scale ID and label required','err');return;}
+  var id=gv('sc-id').trim(),lbl=gv('sc-lbl').trim();if(!id||!lbl){toast('Scale ID and label are required.','err');return;}
   var items=Array.from(document.querySelectorAll('#scItemCBs input:checked')).map(function(c){return c.value;});
   var rev=Array.from(document.querySelectorAll('#scRevCBs input:checked')).map(function(c){return c.value;});
-  if(!items.length){toast('Select at least one item','err');return;}
+  if(!items.length){toast('Select at least one item.','err');return;}
   var mv=parseInt(gv('sc-minv')),src=gv('sc-src'),meth=document.getElementById('sc-meth').value;
   var ex=S.scales.findIndex(function(s){return s.id===id;});
   // A scale edited keeps its weights. A new scale under an ID in use
@@ -6575,7 +6575,7 @@ function saveScale(){
     if(ex>=0)S.scales[ex]=sc;else S.scales.push(sc);
     S.items=S.items.map(function(item){return Object.assign({},item,{scale_id:items.includes(item.id)?id:(item.scale_id===id?null:item.scale_id),reverse:items.includes(item.id)?rev.includes(item.id):item.reverse});});
     scaleSourceSet(id,src);scEditId=null;
-    closeModal('m-scale');renderItemList();toast('Scale saved','ok');if(selId)openInsp(selId);
+    closeModal('m-scale');renderItemList();toast('Scale saved.','ok');if(selId)openInsp(selId);
   };
   if(ex>=0&&scEditId!==id){
     conf2('Replace scale','The scale "'+id+'" already exists. Saving replaces its label, items and minimum valid items. To change it, choose Edit beside it.','Replace').then(function(ok){if(ok)commit();});
@@ -6604,14 +6604,14 @@ function openBranchModal(){
   document.getElementById('br-tgt').innerHTML=opts;document.getElementById('br-dep').innerHTML=opts;sv('br-val','');openModal('m-branch');
 }
 function saveBranch(){
-  var t=gv('br-tgt'),d=gv('br-dep');if(t===d){toast('Choose a different controlling item','err');return;}
-  var v=gv('br-val').trim();if(!v){toast('Enter a match value','err');return;}
+  var t=gv('br-tgt'),d=gv('br-dep');if(t===d){toast('Choose a different controlling item.','err');return;}
+  var v=gv('br-val').trim();if(!v){toast('Enter a match value.','err');return;}
   // A rule that closes a cycle leaves each item waiting on an answer that
   // waits on its own, which validate_sframe() notes.
   var loop=branchPath(d,t);
   if(loop){toast('This rule would close a cycle: '+[t].concat(loop).join(' depends on ')+'. Choose another controlling item.','err');return;}
   snap();S.branching.push({id:uid(),item_id:t,depends_on:d,operator:gv('br-op'),value:v,action:gv('br-act')});
-  closeModal('m-branch');toast('Branching rule added','ok');
+  closeModal('m-branch');toast('Branching rule added.','ok');
 }
 // The chain of controlling items from `from` to `to` through the rules, as a
 // list starting at `from`, or null when the rules do not lead there.
@@ -6634,7 +6634,7 @@ function openCheckModal(){
   document.getElementById('ck-item').innerHTML=opts;openModal('m-check');
 }
 function saveCheck(){
-  var id=gv('ck-id').trim();if(!id){toast('Check ID required','err');return;}
+  var id=gv('ck-id').trim();if(!id){toast('Check ID is required.','err');return;}
   var pv=gv('ck-pass').trim();var pvArr=pv?pv.split(',').map(function(x){return x.trim();}).map(function(x){return isNaN(x)?x:Number(x);}):null;
   // A pass value that is no code of the item's choice set can never be
   // answered, so the check would flag every respondent. Items with no choice
@@ -6647,7 +6647,7 @@ function saveCheck(){
     if(stray.length){toast('Pass '+(stray.length===1?'value ':'values ')+stray.join(', ')+(stray.length===1?' is no code':' are no codes')+' of '+ckItem.id+"'s answer options "+ckSet.id+', whose codes are '+codes.join(', ')+'.','err');return;}
   }
   snap();S.checks.push({id:id,item_id:gv('ck-item'),type:gv('ck-type'),pass_values:pvArr,fail_action:gv('ck-fail'),label:gv('ck-lbl')||null,notes:null});
-  closeModal('m-check');toast('Attention check added','ok');
+  closeModal('m-check');toast('Attention check added.','ok');
 }
 
 // Analyse registry and role-based plan editor
@@ -6659,12 +6659,12 @@ missing_data:{family:'data_quality',label:'Missing values',roles:[{id:'variables
 quality:{family:'data_quality',label:'Quality report',roles:[{id:'variables',label:'Variables',min:0,max:99,levels:['any']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:[],output:'Attention checks, response quality flags, and quality summary.',refs:[]},
 scale_descriptives:{family:'descriptive',label:'Scale descriptives',roles:[{id:'scales',label:'Scale scores',min:0,max:99,levels:['scale']}],showAlpha:false,showHypotheses:false,showEffectSize:false,assumptions:[],output:'Scale means, variability, missingness, and confidence intervals.',refs:[]},
 crosstab:{family:'categorical',label:'Cross-tab',roles:[{id:'row',label:'Row variable',min:1,max:1,levels:['nominal','ordinal']},{id:'column',label:'Column variable',min:1,max:1,levels:['nominal','ordinal']}],showAlpha:false,showHypotheses:false,showEffectSize:true,assumptions:['Expected cell counts'],output:'Cross-tabulation with association measures when run.',refs:['field_2018']},
-chi_square:{family:'categorical',label:'Chi-square',roles:[{id:'row',label:'Variable X',min:1,max:1,levels:['nominal','ordinal']},{id:'column',label:'Variable Y',min:1,max:1,levels:['nominal','ordinal']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Expected-count check'],output:'Chi-square, p value, Cramer V or phi.',refs:['field_2018','cohen_1988']},
+chi_square:{family:'categorical',label:'Chi-square',roles:[{id:'row',label:'Variable X',min:1,max:1,levels:['nominal','ordinal']},{id:'column',label:'Variable Y',min:1,max:1,levels:['nominal','ordinal']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Expected-count check'],output:'Chi-square, p value, Cramér\'s V or phi.',refs:['field_2018','cohen_1988']},
 fisher_exact:{family:'categorical',label:"Fisher's exact",roles:[{id:'row',label:'Variable X',min:1,max:1,levels:['nominal','ordinal']},{id:'column',label:'Variable Y',min:1,max:1,levels:['nominal','ordinal']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Sparse-table handling'],output:"Fisher's exact p value and odds ratio for 2 x 2 tables.",refs:['field_2018']},
 mcnemar:{family:'related_samples',label:'McNemar',roles:[{id:'before',label:'Before/condition 1',min:1,max:1,levels:['nominal']},{id:'after',label:'After/condition 2',min:1,max:1,levels:['nominal']}],showAlpha:true,showHypotheses:true,showEffectSize:false,assumptions:['Paired binary categories'],output:'McNemar chi-square and p value.',refs:['field_2018']},
 cochran_q:{family:'related_samples',label:"Cochran's Q",roles:[{id:'measures',label:'Binary repeated measures',min:2,max:99,levels:['nominal']}],showAlpha:true,showHypotheses:true,showEffectSize:false,assumptions:['Related binary measures'],output:"Cochran's Q and pairwise McNemar plan.",refs:['field_2018']},
 mann_whitney:{family:'group_comparison',label:'Mann-Whitney U',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Exactly two groups'],output:'U statistic, p value, rank-biserial effect size.',refs:['mann_1947','cohen_1988']},
-t_test_ind:{family:'group_comparison',label:'Independent t-test',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality','Equal variance'],output:'t, df, p value, Cohen d.',refs:['field_2018','cohen_1988']},
+t_test_ind:{family:'group_comparison',label:'Independent t-test',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality','Equal variance'],output:'t, df, p value, Cohen\'s d.',refs:['field_2018','cohen_1988']},
 t_test_pair:{family:'related_samples',label:'Paired t-test',roles:[{id:'before',label:'Measure 1',min:1,max:1,levels:['continuous','scale']},{id:'after',label:'Measure 2',min:1,max:1,levels:['continuous','scale']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Normality of differences'],output:'Paired t, df, p value, dz.',refs:['field_2018']},
 wilcoxon_pair:{family:'related_samples',label:'Wilcoxon signed-rank',roles:[{id:'before',label:'Measure 1',min:1,max:1,levels:['ordinal','continuous','scale','likert']},{id:'after',label:'Measure 2',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Paired ordinal or continuous measures'],output:'V, p value, r effect size.',refs:['cohen_1988']},
 kruskal_wallis:{family:'group_comparison',label:'Kruskal-Wallis',roles:[{id:'group',label:'Grouping variable',min:1,max:1,levels:['nominal','ordinal']},{id:'outcome',label:'Outcome variable',min:1,max:1,levels:['ordinal','continuous','scale','likert']}],showAlpha:true,showHypotheses:true,showEffectSize:true,assumptions:['Independent groups'],output:'H, p value, eta-squared.',refs:['kruskal_1952','cohen_1988']},
@@ -6739,7 +6739,7 @@ function setCsOrdered(on){
   var item=S.items.find(function(x){return x.id===selId;});if(!item||!item.choice_set)return;
   var ex=S.choices.findIndex(function(c){return c.id===item.choice_set;});if(ex<0)return;
   snap();var cs=Object.assign({},S.choices[ex]);if(on)cs.ordered=true;else delete cs.ordered;S.choices[ex]=cs;
-  ra();toast(on?'Answer options '+cs.id+' marked as ordered':'Answer options '+cs.id+' marked as unordered','ok');
+  ra();toast(on?'Answer options '+cs.id+' marked as ordered.':'Answer options '+cs.id+' marked as unordered.','ok');
 }
 function varLevel(id){
   var sc=S.scales.find(function(s){return s.id===id;});if(sc)return{level:'scale',code:'SCL',cls:'scl',type:'scale score'};
@@ -6866,7 +6866,7 @@ function openRQModal(id){
   // Mann-Whitney U stood here as a placeholder, and a plan saved without
   // touching the list was preregistered as a test nobody chose.
   var method=rq?(rq.method||rq.test||''):'';if(method==='efa')method='efa_readiness';if(method==='cfa')method='cfa_lavaan_syntax';if(method==='pls_sem')method='seminr_syntax';
-  document.getElementById('rq-modal-title').textContent=id?'Edit Analysis Plan':'Add Analysis Plan';
+  document.getElementById('rq-modal-title').textContent=id?'Edit research question':'Add research question';
   sv('rq-q',rq?rq.research_question||'':'');sv('rq-interp',rq?ruleOf(rq):'');
   sv('rq-h0',rq&&rq.hypotheses?writtenHyp(rq.hypotheses.null):'');sv('rq-h1',rq&&rq.hypotheses?writtenHyp(rq.hypotheses.alternative):'');
   document.getElementById('rq-test').value=method;
@@ -6980,7 +6980,7 @@ function rqSizeShow(r){
 function rqSizeUse(n){
   S._carry=S._carry||{};S._carry.study=S._carry.study||{};var st=S._carry.study;st.sampling=st.sampling||{};
   var cur=Number(st.sampling.planned_n)||0;st.sampling.planned_n=Math.max(cur,n);setDirty();
-  toast('Planned sample size: '+st.sampling.planned_n+(cur>n?' (another research question needs more)':''),'ok');
+  toast('Planned sample size: '+st.sampling.planned_n+(cur>n?' (another research question needs more)':'')+'.','ok');
 }
 function planOptsRender(){
   var box=document.getElementById('rqOptFields');if(!box)return;
@@ -7052,10 +7052,10 @@ function validatePlanRoles(){
     frequency:'Select one variable for the frequency table.',
     mann_whitney:'Mann-Whitney U requires one grouping variable with exactly two groups and one ordinal or continuous outcome.',
     chi_square:'Chi-square requires categorical variables.',
-    fisher_exact:'Fisher exact test requires categorical variables and is useful for sparse tables.',
+    fisher_exact:'Fisher\'s exact test requires categorical variables and is useful for sparse tables.',
     correlation_pearson:'Pearson correlation requires continuous or scale-score variables.',
     correlation_spearman:'Spearman or Kendall is safer for ordinal or Likert variables.',
-    correlation_kendall:'Spearman or Kendall is safer for ordinal or Likert variables.',
+    correlation_kendall:'Kendall\'s tau is safer for ordinal or Likert variables.',
     regression_linear:'Regression requires one dependent variable and at least one predictor.',
     reliability_alpha:'Reliability requires at least two items in a scale.',
     cfa_lavaan_syntax:'CFA requires at least one construct with two or more indicators. Justify any construct with fewer than three.',
@@ -7118,7 +7118,7 @@ function hasTextItems(){return S.items.some(function(i){return i.type==='text'||
 // 3 or more; 2 grouping items a chi-square; 2 numeric ones Pearson; a text
 // item term frequency. The suggestion fills the method's roles with the 2.
 /* METHOD_TREE_START: generated by data-raw/inline_method_tree.R from inst/extdata/method_tree.json, do not edit by hand */
-var METHOD_TREE={"about":"The method chooser: from a research question to the plan method that answers it. Read by pkgdown/method_chooser/chooser.js for the flowcharts, by the test pages and by tests/testthat/test-method-tree.R. Each run node's id is a plan method, and its slug names its page at surveyframe.org/articles/tests/<slug>.html.","version":1,"charts":[{"id":"start","title":"What does your research question ask?","desc":"The first question: what the research question asks, which leads to 1 of the 8 charts.","links":[],"root":{"t":"What does your research question ask?","k":"root","c":[{"t":"Difference between groups or conditions","k":"goto","to":"difference"},{"t":"Relationship between variables","k":"goto","to":"relationship"},{"t":"Predict an outcome","k":"goto","to":"prediction"},{"t":"Measure a construct","k":"goto","to":"measurement"},{"t":"Descriptive statistics","k":"goto","to":"describe"},{"t":"Weight the criteria","k":"goto","to":"weights"},{"t":"Rank the alternatives","k":"goto","to":"rank"},{"t":"Text analysis","k":"goto","to":"text"}]}},{"id":"difference","title":"Difference between groups or conditions","desc":"By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from several items leads to the Measurement chart first, to check its reliability.","links":[["a","ord","No, or n < 30"]],"root":{"t":"Difference","k":"root","c":[{"t":"What kind of answer is the outcome?","k":"ask","c":[{"t":"Scale","k":"kind","c":[{"t":"Score from several items? Check its reliability first","k":"goto","to":"measurement"},{"t":"Normal distribution expected?","hint":"You answer this before collecting data, from what you expect: a mean or sum of several items, or a measurement such as age or minutes, is usually roughly normal; a single rating item, a count with many zeros or a very skewed answer is not. With fewer than 30 per group, plan the rank test. Your answer only picks the planned test. When the responses arrive, surveyframe tests normality on the data. If it fails, the rank test is reported as the main result, with the check that failed, and the planned test is shown beside it, so no result rests on an assumption the data broke.","k":"ask","key":"a","c":[{"t":"Related samples","k":"design","el":"Yes, n ≥ 30","c":[{"t":"Paired t test","k":"run","id":"t_test_pair","slug":"paired-samples-t-test","c":[{"t":"Repeated-measures ANOVA","k":"run","id":"repeated_anova","slug":"repeated-measures-anova","el":"3 or more conditions"}]}]},{"t":"Independent samples","k":"design","el":"Yes, n ≥ 30","c":[{"t":"Independent t test","k":"run","id":"t_test_ind","slug":"independent-samples-t-test","c":[{"t":"One-way ANOVA","k":"run","id":"anova_one","slug":"one-way-anova","el":"3 or more groups","c":[{"t":"Two-way ANOVA","k":"run","id":"anova_two","slug":"two-way-anova","el":"2 factors"},{"t":"ANCOVA","k":"run","id":"ancova","slug":"ancova","el":"covariate"}],"ex":"+ Tukey or Games-Howell"}],"ex":"(Welch)"}]}]}],"ex":"(a score from several items, age)"},{"t":"Ordinal","k":"kind","skip":1,"key":"ord","c":[{"t":"Related samples","k":"design","c":[{"t":"Wilcoxon signed-rank","k":"run","id":"wilcoxon_pair","slug":"wilcoxon-signed-rank-test","c":[{"t":"Friedman","k":"run","id":"friedman","slug":"friedman-test","el":"3 or more conditions"}]}]},{"t":"Independent samples","k":"design","c":[{"t":"Mann-Whitney U","k":"run","id":"mann_whitney","slug":"mann-whitney-u-test","c":[{"t":"Kruskal-Wallis","k":"run","id":"kruskal_wallis","slug":"kruskal-wallis-test","el":"3 or more groups"}]}]}],"ex":"(1 Likert item, a ranking)"},{"t":"Nominal","k":"kind","skip":1,"c":[{"t":"Related samples","k":"design","c":[{"t":"McNemar","k":"run","id":"mcnemar","slug":"mcnemar-test","c":[{"t":"Cochran's Q","k":"run","id":"cochran_q","slug":"cochrans-q-test","el":"3 or more conditions"}]}]},{"t":"Independent samples","k":"design","c":[{"t":"Chi-squared","k":"run","id":"chi_square","slug":"chi-squared-test","c":[{"t":"Fisher's exact","k":"run","id":"fisher_exact","slug":"fishers-exact-test","el":"Any expected cell count below 5?"}]}]}],"ex":"(gender, yes or no, 1 option of a multi-select)"}]}]},"geom":{"COL":128}},{"id":"relationship","title":"Relationship between variables","desc":"By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart.","links":[["a","ord","No, or n < 30"]],"root":{"t":"Relationship","k":"root","c":[{"t":"What kind of answers do they give?","k":"ask","c":[{"t":"Scale","k":"kind","c":[{"t":"Score from several items? Check its reliability first","k":"goto","to":"measurement"},{"t":"Linear and normal expected?","hint":"You answer this before collecting data, from what you expect: a straight-line relationship between 2 roughly normal scores, with at least 30 respondents. If you expect a curve, outliers or a single rating item, plan Spearman's rho. Your answer only picks the planned test. When the responses arrive, surveyframe checks linearity, normality and outliers on the data. If a check fails, Spearman's rho is reported as the main result, with the check that failed, and Pearson's r is shown beside it.","k":"ask","key":"a","c":[{"t":"Pearson correlation","k":"run","id":"correlation_pearson","slug":"pearson-correlation","el":"Yes, n ≥ 30","c":[{"t":"Partial correlation","k":"run","id":"partial_correlation","slug":"partial-correlation","el":"controlling"}]}]}],"ex":"(a score from several items, age)"},{"t":"Ordinal","k":"kind","skip":1,"key":"ord","c":[{"t":"Spearman correlation","k":"run","id":"correlation_spearman","slug":"spearman-correlation","c":[{"t":"Kendall's tau","k":"run","id":"correlation_kendall","slug":"kendalls-tau","el":"small n, ties"}]}],"ex":"(1 Likert item, a ranking)"},{"t":"Nominal","k":"kind","skip":1,"c":[{"t":"Chi-squared","k":"run","id":"chi_square","slug":"chi-squared-test","c":[{"t":"Fisher's exact","k":"run","id":"fisher_exact","slug":"fishers-exact-test","el":"Any expected cell count below 5?"}]}],"ex":"(gender, yes or no, 1 option of a multi-select)"},{"t":"1 grouping variable and 1 score","k":"goto","to":"difference"}]}]}},{"id":"prediction","title":"Predict an outcome","desc":"One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run.","links":[],"root":{"t":"Prediction","k":"root","c":[{"t":"1 outcome","k":"kind","c":[{"t":"What kind of answer is the outcome?","k":"ask","c":[{"t":"Scale","k":"design","skip":1,"c":[{"t":"Score from several items? Check its reliability first","k":"goto","to":"measurement"},{"t":"Linear regression","k":"run","id":"regression_linear","slug":"linear-regression"}],"ex":"(a score from several items, age)"},{"t":"Binary","k":"design","c":[{"t":"Rare outcome or small n expected?","hint":"You answer this before collecting data. Plan Firth's regression when you expect a rare outcome (fewer than about 10 cases per predictor in the smaller outcome group), a small sample, or a predictor that may separate the outcome completely. Your answer only picks the planned model. When the responses arrive, surveyframe checks for separation. If it finds it, Firth's regression is reported as the main result, with the reason, and the planned model is shown beside it.","k":"ask","c":[{"t":"Binary logistic","k":"run","id":"regression_logistic_binary","slug":"binary-logistic-regression","el":"No"},{"t":"Firth logistic","k":"run","id":"firth_logistic","slug":"firth-logistic-regression","el":"Yes"}]}],"ex":"(yes or no)"},{"t":"Ordinal","k":"design","skip":1,"c":[{"t":"Ordinal logistic","k":"run","id":"regression_logistic_ordinal","slug":"ordinal-logistic-regression"}],"ex":"(1 Likert item, a ranking)"},{"t":"Nominal","k":"design","skip":1,"c":[{"t":"Multinomial logistic","k":"run","id":"regression_logistic_multinomial","slug":"multinomial-logistic-regression"}],"ex":"(3 or more options, unordered)"}]}]},{"t":"Third variable","k":"kind","skip":1,"c":[{"t":"Moderator","k":"design","skip":1,"c":[{"t":"Moderation","k":"run","id":"moderation","slug":"moderation-analysis"}]},{"t":"Mediator","k":"design","skip":1,"c":[{"t":"Mediation","k":"run","id":"mediation","slug":"mediation-analysis"}]}]},{"t":"Panel waves or nested respondents","k":"kind","skip":1,"c":[{"t":"Mixed-effects model","k":"outside"}]}]}},{"id":"measurement","title":"Measure a construct","desc":"Internal consistency with alpha, omega and item diagnostics. An exploratory structure goes to the sampling adequacy check, then exploratory factor analysis. A confirmatory structure goes to CFA, CB-SEM or PLS-SEM syntax.","links":[],"root":{"t":"Measurement","k":"root","c":[{"t":"Internal consistency","k":"kind","skip":1,"c":[{"t":"Cronbach's alpha","k":"run","id":"reliability_alpha","slug":"cronbachs-alpha"},{"t":"McDonald's omega","k":"run","id":"reliability_omega","slug":"mcdonalds-omega"},{"t":"Item diagnostics","k":"run","id":"item_diagnostics","slug":"item-analysis"}]},{"t":"Exploratory","k":"kind","skip":1,"c":[{"t":"Sampling adequacy (KMO, Bartlett)","k":"run","id":"efa_readiness","slug":"kmo-and-bartletts-test","c":[{"t":"Exploratory factor analysis","k":"run","id":"efa_solution","slug":"exploratory-factor-analysis","el":"then"}]}]},{"t":"Confirmatory","k":"kind","c":[{"t":"Structural paths?","k":"ask","c":[{"t":"CFA syntax","k":"run","id":"cfa_lavaan_syntax","slug":"confirmatory-factor-analysis","el":"No"},{"t":"CB-SEM syntax","k":"run","id":"sem_lavaan_syntax","slug":"structural-equation-modelling","el":"Yes"},{"t":"PLS-SEM syntax","k":"run","id":"seminr_syntax","slug":"pls-sem","el":"Yes, predictive"}]}]}]}},{"id":"describe","title":"Descriptive statistics","desc":"Univariate: nominal or ordinal variables go to a frequency table, scale variables to descriptives. A multi-item scale goes to scale descriptives, 2 nominal variables to a cross-tab, and data screening to missing values and the quality report.","links":[],"root":{"t":"Descriptive statistics","k":"root","c":[{"t":"Univariate","k":"kind","c":[{"t":"Nominal or ordinal","k":"design","c":[{"t":"Frequency table","k":"run","id":"frequency","slug":"frequency-table"}]},{"t":"Scale","k":"design","c":[{"t":"Descriptives","k":"run","id":"descriptives","slug":"descriptive-statistics"}]}]},{"t":"Multi-item scale","k":"kind","skip":1,"c":[{"t":"Scale descriptives","k":"run","id":"scale_descriptives","slug":"scale-descriptives"}]},{"t":"Bivariate nominal","k":"kind","skip":1,"c":[{"t":"Cross-tab","k":"run","id":"crosstab","slug":"cross-tabulation"}]},{"t":"Data screening","k":"kind","skip":1,"c":[{"t":"Missing values","k":"run","id":"missing_data","slug":"missing-data-analysis"},{"t":"Quality report","k":"run","id":"quality","slug":"data-quality-checks"}]}]}},{"id":"weights","title":"Weight the criteria","desc":"Pairwise comparison of criteria goes to AHP, or to ANP when the criteria are interdependent. Causal relations among criteria go to DEMATEL.","links":[],"root":{"t":"Weight the criteria","k":"root","c":[{"t":"Pairwise comparison","k":"kind","c":[{"t":"Criteria interdependent?","k":"ask","c":[{"t":"AHP","k":"run","id":"ahp","slug":"analytic-hierarchy-process","el":"No"},{"t":"ANP","k":"run","id":"anp","slug":"analytic-network-process","el":"Yes"}]}]},{"t":"Causal relations among criteria","k":"kind","skip":1,"c":[{"t":"DEMATEL","k":"run","id":"dematel","slug":"dematel"}]}]}},{"id":"rank","title":"Rank the alternatives","desc":"Compensatory methods: weighted scoring (SMART, WASPAS), distance to a reference (TOPSIS, VIKOR) or a ratio system (MOORA). Non-compensatory outranking: PROMETHEE II for a complete ranking, ELECTRE I for a kernel.","geom":{"BW":112,"COL":120},"links":[],"root":{"t":"Rank the alternatives","k":"root","c":[{"t":"Compensatory","k":"kind","c":[{"t":"Aggregation?","k":"ask","c":[{"t":"Weighted scoring","k":"design","c":[{"t":"SMART","k":"run","id":"smart","slug":"smart-method","el":"additive"},{"t":"WASPAS","k":"run","id":"waspas","slug":"waspas","el":"sum, product"}]},{"t":"Distance to reference","k":"design","c":[{"t":"TOPSIS","k":"run","id":"topsis","slug":"topsis","el":"ideal"},{"t":"VIKOR","k":"run","id":"vikor","slug":"vikor","el":"compromise"}]},{"t":"Ratio system","k":"design","c":[{"t":"MOORA","k":"run","id":"moora","slug":"moora"}]}]}]},{"t":"Outranking (non-compensatory)","k":"kind","skip":2,"c":[{"t":"PROMETHEE II","k":"run","id":"promethee","slug":"promethee-ii","el":"complete"},{"t":"ELECTRE I","k":"run","id":"electre","slug":"electre-i","el":"kernel"}]}]}},{"id":"text","title":"Text analysis","desc":"Word frequency, concordance (keyword in context), collocation with its network, sentiment, topic modelling (LDA, or STM with document covariates) and the document-feature matrix.","links":[],"root":{"t":"Text analysis","k":"root","c":[{"t":"Word frequency","k":"kind","skip":1,"c":[{"t":"Term frequency","k":"run","id":"term_freq","slug":"term-frequency"},{"t":"N-gram frequency","k":"run","id":"ngram_freq","slug":"n-gram-frequency"}]},{"t":"Concordance (KWIC)","k":"kind","skip":1,"c":[{"t":"Keyword in context","k":"run","id":"term_context","slug":"keyword-in-context"}]},{"t":"Collocation","k":"kind","skip":1,"c":[{"t":"Co-occurrence","k":"run","id":"co_occurrence","slug":"word-co-occurrence","c":[{"t":"Co-occurrence network","k":"run","id":"co_occurrence_network","slug":"co-occurrence-network","el":"as a network"}]}]},{"t":"Sentiment","k":"kind","skip":1,"c":[{"t":"Sentiment analysis","k":"run","id":"tidy_sentiment","slug":"sentiment-analysis"}]},{"t":"Topic modelling","k":"kind","c":[{"t":"Document covariates?","k":"ask","c":[{"t":"Topic model (LDA)","k":"run","id":"topic_model_lda","slug":"lda-topic-model","el":"No"},{"t":"Topic model (STM)","k":"run","id":"stm_topics","slug":"structural-topic-model","el":"Yes"}]}]},{"t":"Text representation","k":"kind","skip":1,"c":[{"t":"Document-feature matrix","k":"run","id":"quanteda_dfm","slug":"document-feature-matrix"}]}]}}]};
+var METHOD_TREE={"about":"The method chooser: from a research question to the plan method that answers it. Read by pkgdown/method_chooser/chooser.js for the flowcharts, by the test pages and by tests/testthat/test-method-tree.R. Each run node's id is a plan method, its name is how its page names it mid-sentence, with its article, and its slug names its page at surveyframe.org/articles/tests/<slug>.html.","version":1,"charts":[{"id":"start","title":"What does your research question ask?","desc":"The first question: what the research question asks, which leads to 1 of the 8 charts.","links":[],"root":{"t":"What does your research question ask?","k":"root","c":[{"t":"Difference between groups or conditions","k":"goto","to":"difference"},{"t":"Relationship between variables","k":"goto","to":"relationship"},{"t":"Predict an outcome","k":"goto","to":"prediction"},{"t":"Measure a construct","k":"goto","to":"measurement"},{"t":"Descriptive statistics","k":"goto","to":"describe"},{"t":"Weight the criteria","k":"goto","to":"weights"},{"t":"Rank the alternatives","k":"goto","to":"rank"},{"t":"Text analysis","k":"goto","to":"text"}]}},{"id":"difference","title":"Difference between groups or conditions","desc":"By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from 2 or more items leads to the Measurement chart first, to check its reliability.","links":[["a","ord","No, or n < 30"]],"root":{"t":"Difference","k":"root","c":[{"t":"What kind of answer is the outcome?","k":"ask","c":[{"t":"Scale","k":"kind","c":[{"t":"Score from 2 or more items? Check its reliability first","k":"goto","to":"measurement"},{"t":"Normal distribution expected?","hint":"You answer this before collecting data, from what you expect: a mean or sum of 2 or more items, or a measurement such as age or minutes, is usually roughly normal. A single rating item, a count with many zeros or a very skewed answer is not. With fewer than 30 per group, plan the rank test. Your answer only picks the planned test. When the responses arrive, surveyframe tests normality on the data. If it fails, the rank test is reported as the main result, with the check that failed, and the planned test is shown beside it, so no result rests on an assumption the data broke.","k":"ask","key":"a","c":[{"t":"Related samples","k":"design","el":"Yes, n ≥ 30","c":[{"t":"Paired t test","k":"run","id":"t_test_pair","name":"the paired t test","slug":"paired-samples-t-test","c":[{"t":"Repeated-measures ANOVA","k":"run","id":"repeated_anova","name":"repeated-measures ANOVA","slug":"repeated-measures-anova","el":"3 or more conditions"}]}]},{"t":"Independent samples","k":"design","el":"Yes, n ≥ 30","c":[{"t":"Independent t test","k":"run","id":"t_test_ind","name":"the independent t test","slug":"independent-samples-t-test","c":[{"t":"One-way ANOVA","k":"run","id":"anova_one","name":"one-way ANOVA","slug":"one-way-anova","el":"3 or more groups","c":[{"t":"Two-way ANOVA","k":"run","id":"anova_two","name":"two-way ANOVA","slug":"two-way-anova","el":"2 factors"},{"t":"ANCOVA","k":"run","id":"ancova","name":"ANCOVA","slug":"ancova","el":"Covariate"}],"ex":"+ Tukey or Games-Howell"}],"ex":"(Welch)"}]}]}],"ex":"(a score from 2 or more items, age)"},{"t":"Ordinal","k":"kind","skip":1,"key":"ord","c":[{"t":"Related samples","k":"design","c":[{"t":"Wilcoxon signed-rank","k":"run","id":"wilcoxon_pair","name":"the Wilcoxon signed-rank test","slug":"wilcoxon-signed-rank-test","c":[{"t":"Friedman","k":"run","id":"friedman","name":"the Friedman test","slug":"friedman-test","el":"3 or more conditions"}]}]},{"t":"Independent samples","k":"design","c":[{"t":"Mann-Whitney U","k":"run","id":"mann_whitney","name":"the Mann-Whitney U test","slug":"mann-whitney-u-test","c":[{"t":"Kruskal-Wallis","k":"run","id":"kruskal_wallis","name":"the Kruskal-Wallis test","slug":"kruskal-wallis-test","el":"3 or more groups"}]}]}],"ex":"(1 Likert item, a ranking)"},{"t":"Nominal","k":"kind","skip":1,"c":[{"t":"Related samples","k":"design","c":[{"t":"McNemar","k":"run","id":"mcnemar","name":"McNemar's test","slug":"mcnemar-test","c":[{"t":"Cochran's Q","k":"run","id":"cochran_q","name":"Cochran's Q test","slug":"cochrans-q-test","el":"3 or more conditions"}]}]},{"t":"Independent samples","k":"design","c":[{"t":"Chi-squared","k":"run","id":"chi_square","name":"the chi-squared test","slug":"chi-squared-test","c":[{"t":"Fisher's exact","k":"run","id":"fisher_exact","name":"Fisher's exact test","slug":"fishers-exact-test","el":"Yes, expected count below 5"}]}]}],"ex":"(gender, yes or no, 1 option of a multi-select)"}]}]},"geom":{"COL":128}},{"id":"relationship","title":"Relationship between variables","desc":"By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman. Nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart.","links":[["a","ord","No, or n < 30"]],"root":{"t":"Relationship","k":"root","c":[{"t":"What kind of answers do they give?","k":"ask","c":[{"t":"Scale","k":"kind","c":[{"t":"Score from 2 or more items? Check its reliability first","k":"goto","to":"measurement"},{"t":"Linear and normal expected?","hint":"You answer this before collecting data, from what you expect: a straight-line relationship between 2 roughly normal scores, with at least 30 respondents. If you expect a curve, outliers or a single rating item, plan Spearman's rho. Your answer only picks the planned test. When the responses arrive, surveyframe checks linearity, normality and outliers on the data. If a check fails, Spearman's rho is reported as the main result, with the check that failed, and Pearson's r is shown beside it.","k":"ask","key":"a","c":[{"t":"Pearson correlation","k":"run","id":"correlation_pearson","name":"Pearson correlation","slug":"pearson-correlation","el":"Yes, n ≥ 30","c":[{"t":"Partial correlation","k":"run","id":"partial_correlation","name":"partial correlation","slug":"partial-correlation","el":"Controlling for a third variable"}]}]}],"ex":"(a score from 2 or more items, age)"},{"t":"Ordinal","k":"kind","skip":1,"key":"ord","c":[{"t":"Spearman correlation","k":"run","id":"correlation_spearman","name":"Spearman correlation","slug":"spearman-correlation","c":[{"t":"Kendall's tau","k":"run","id":"correlation_kendall","name":"Kendall's tau","slug":"kendalls-tau","el":"Small n or ties"}]}],"ex":"(1 Likert item, a ranking)"},{"t":"Nominal","k":"kind","skip":1,"c":[{"t":"Chi-squared","k":"run","id":"chi_square","name":"the chi-squared test","slug":"chi-squared-test","c":[{"t":"Fisher's exact","k":"run","id":"fisher_exact","name":"Fisher's exact test","slug":"fishers-exact-test","el":"Yes, expected count below 5"}]}],"ex":"(gender, yes or no, 1 option of a multi-select)"},{"t":"1 grouping variable and 1 score","k":"goto","to":"difference"}]}]}},{"id":"prediction","title":"Predict an outcome","desc":"One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator. One that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run.","links":[],"root":{"t":"Prediction","k":"root","c":[{"t":"1 outcome","k":"kind","c":[{"t":"What kind of answer is the outcome?","k":"ask","c":[{"t":"Scale","k":"design","skip":1,"c":[{"t":"Score from 2 or more items? Check its reliability first","k":"goto","to":"measurement"},{"t":"Linear regression","k":"run","id":"regression_linear","name":"linear regression","slug":"linear-regression"}],"ex":"(a score from 2 or more items, age)"},{"t":"Binary","k":"design","c":[{"t":"Rare outcome or small n expected?","hint":"You answer this before collecting data. Plan Firth's regression when you expect a rare outcome (fewer than about 10 cases per predictor in the smaller outcome group), a small sample, or a predictor that may separate the outcome completely. Your answer only picks the planned model. When the responses arrive, surveyframe checks for separation. If it finds it, Firth's regression is reported as the main result, with the reason, and the planned model is shown beside it.","k":"ask","c":[{"t":"Binary logistic","k":"run","id":"regression_logistic_binary","name":"binary logistic regression","slug":"binary-logistic-regression","el":"No"},{"t":"Firth logistic","k":"run","id":"firth_logistic","name":"Firth logistic regression","slug":"firth-logistic-regression","el":"Yes"}]}],"ex":"(yes or no)"},{"t":"Ordinal","k":"design","skip":1,"c":[{"t":"Ordinal logistic","k":"run","id":"regression_logistic_ordinal","name":"ordinal logistic regression","slug":"ordinal-logistic-regression"}],"ex":"(1 Likert item, a ranking)"},{"t":"Nominal","k":"design","skip":1,"c":[{"t":"Multinomial logistic","k":"run","id":"regression_logistic_multinomial","name":"multinomial logistic regression","slug":"multinomial-logistic-regression"}],"ex":"(3 or more options, unordered)"}]}]},{"t":"Third variable","k":"kind","skip":1,"c":[{"t":"Moderator","k":"design","skip":1,"c":[{"t":"Moderation","k":"run","id":"moderation","name":"moderation analysis","slug":"moderation-analysis"}]},{"t":"Mediator","k":"design","skip":1,"c":[{"t":"Mediation","k":"run","id":"mediation","name":"mediation analysis","slug":"mediation-analysis"}]}]},{"t":"Panel waves or nested respondents","k":"kind","skip":1,"c":[{"t":"Mixed-effects model","k":"outside"}]}]}},{"id":"measurement","title":"Measure a construct","desc":"Internal consistency with alpha, omega and item diagnostics. An exploratory structure goes to the sampling adequacy check, then exploratory factor analysis. A confirmatory structure goes to CFA, CB-SEM or PLS-SEM syntax.","links":[],"root":{"t":"Measurement","k":"root","c":[{"t":"Internal consistency","k":"kind","skip":1,"c":[{"t":"Cronbach's alpha","k":"run","id":"reliability_alpha","name":"Cronbach's alpha","slug":"cronbachs-alpha"},{"t":"McDonald's omega","k":"run","id":"reliability_omega","name":"McDonald's omega","slug":"mcdonalds-omega"},{"t":"Item diagnostics","k":"run","id":"item_diagnostics","name":"item analysis","slug":"item-analysis"}]},{"t":"Exploratory","k":"kind","skip":1,"c":[{"t":"Sampling adequacy (KMO, Bartlett)","k":"run","id":"efa_readiness","name":"the KMO measure and Bartlett's test","slug":"kmo-and-bartletts-test","c":[{"t":"Exploratory factor analysis","k":"run","id":"efa_solution","name":"exploratory factor analysis","slug":"exploratory-factor-analysis","el":"Then"}]}]},{"t":"Confirmatory","k":"kind","c":[{"t":"Structural paths?","k":"ask","c":[{"t":"CFA syntax","k":"run","id":"cfa_lavaan_syntax","name":"confirmatory factor analysis syntax","slug":"confirmatory-factor-analysis","el":"No"},{"t":"CB-SEM syntax","k":"run","id":"sem_lavaan_syntax","name":"structural equation modelling syntax","slug":"structural-equation-modelling","el":"Yes"},{"t":"PLS-SEM syntax","k":"run","id":"seminr_syntax","name":"PLS-SEM syntax","slug":"pls-sem","el":"Yes, predictive"}]}]}]}},{"id":"describe","title":"Descriptive statistics","desc":"Univariate: nominal or ordinal variables go to a frequency table, scale variables to descriptives. A multi-item scale goes to scale descriptives, 2 nominal variables to a cross-tab, and data screening to missing values and the quality report.","links":[],"root":{"t":"Descriptive statistics","k":"root","c":[{"t":"Univariate","k":"kind","c":[{"t":"Nominal or ordinal","k":"design","c":[{"t":"Frequency table","k":"run","id":"frequency","name":"a frequency table","slug":"frequency-table"}]},{"t":"Scale","k":"design","c":[{"t":"Descriptives","k":"run","id":"descriptives","name":"descriptive statistics","slug":"descriptive-statistics"}]}]},{"t":"Multi-item scale","k":"kind","skip":1,"c":[{"t":"Scale descriptives","k":"run","id":"scale_descriptives","name":"scale descriptives","slug":"scale-descriptives"}]},{"t":"Bivariate nominal","k":"kind","skip":1,"c":[{"t":"Cross-tab","k":"run","id":"crosstab","name":"a cross-tabulation","slug":"cross-tabulation"}]},{"t":"Data screening","k":"kind","skip":1,"c":[{"t":"Missing values","k":"run","id":"missing_data","name":"missing-data analysis","slug":"missing-data-analysis"},{"t":"Quality report","k":"run","id":"quality","name":"data quality checks","slug":"data-quality-checks"}]}]}},{"id":"weights","title":"Weight the criteria","desc":"Pairwise comparison of criteria goes to AHP, or to ANP when the criteria are interdependent. Causal relations among criteria go to DEMATEL.","links":[],"root":{"t":"Weight the criteria","k":"root","c":[{"t":"Pairwise comparison","k":"kind","c":[{"t":"Criteria interdependent?","k":"ask","c":[{"t":"AHP","k":"run","id":"ahp","name":"the AHP","slug":"analytic-hierarchy-process","el":"No"},{"t":"ANP","k":"run","id":"anp","name":"the ANP","slug":"analytic-network-process","el":"Yes"}]}]},{"t":"Causal relations among criteria","k":"kind","skip":1,"c":[{"t":"DEMATEL","k":"run","id":"dematel","name":"the DEMATEL method","slug":"dematel"}]}]}},{"id":"rank","title":"Rank the alternatives","desc":"Compensatory methods: weighted scoring (SMART, WASPAS), distance to a reference (TOPSIS, VIKOR) or a ratio system (MOORA). Non-compensatory outranking: PROMETHEE II for a complete ranking, ELECTRE I for a kernel.","geom":{"BW":112,"COL":120},"links":[],"root":{"t":"Rank the alternatives","k":"root","c":[{"t":"Compensatory","k":"kind","c":[{"t":"Aggregation?","k":"ask","c":[{"t":"Weighted scoring","k":"design","c":[{"t":"SMART","k":"run","id":"smart","name":"the SMART method","slug":"smart-method","el":"Additive"},{"t":"WASPAS","k":"run","id":"waspas","name":"the WASPAS method","slug":"waspas","el":"Sum and product"}]},{"t":"Distance to reference","k":"design","c":[{"t":"TOPSIS","k":"run","id":"topsis","name":"the TOPSIS method","slug":"topsis","el":"Ideal point"},{"t":"VIKOR","k":"run","id":"vikor","name":"the VIKOR method","slug":"vikor","el":"Compromise"}]},{"t":"Ratio system","k":"design","c":[{"t":"MOORA","k":"run","id":"moora","name":"the MOORA method","slug":"moora"}]}]}]},{"t":"Outranking (non-compensatory)","k":"kind","skip":2,"c":[{"t":"PROMETHEE II","k":"run","id":"promethee","name":"the PROMETHEE II method","slug":"promethee-ii","el":"Complete ranking"},{"t":"ELECTRE I","k":"run","id":"electre","name":"the ELECTRE I method","slug":"electre-i","el":"Kernel"}]}]}},{"id":"text","title":"Text analysis","desc":"Word frequency, concordance (keyword in context), collocation with its network, sentiment, topic modelling (LDA, or STM with document covariates) and the document-feature matrix.","links":[],"root":{"t":"Text analysis","k":"root","c":[{"t":"Word frequency","k":"kind","skip":1,"c":[{"t":"Term frequency","k":"run","id":"term_freq","name":"term frequency","slug":"term-frequency"},{"t":"N-gram frequency","k":"run","id":"ngram_freq","name":"n-gram frequency","slug":"n-gram-frequency"}]},{"t":"Concordance (KWIC)","k":"kind","skip":1,"c":[{"t":"Keyword in context","k":"run","id":"term_context","name":"keyword in context","slug":"keyword-in-context"}]},{"t":"Collocation","k":"kind","skip":1,"c":[{"t":"Co-occurrence","k":"run","id":"co_occurrence","name":"word co-occurrence","slug":"word-co-occurrence","c":[{"t":"Co-occurrence network","k":"run","id":"co_occurrence_network","name":"a co-occurrence network","slug":"co-occurrence-network","el":"As a network"}]}]},{"t":"Sentiment","k":"kind","skip":1,"c":[{"t":"Sentiment analysis","k":"run","id":"tidy_sentiment","name":"sentiment analysis","slug":"sentiment-analysis"}]},{"t":"Topic modelling","k":"kind","c":[{"t":"Document covariates?","k":"ask","c":[{"t":"Topic model (LDA)","k":"run","id":"topic_model_lda","name":"an LDA topic model","slug":"lda-topic-model","el":"No"},{"t":"Topic model (STM)","k":"run","id":"stm_topics","name":"a structural topic model","slug":"structural-topic-model","el":"Yes"}]}]},{"t":"Text representation","k":"kind","skip":1,"c":[{"t":"Document-feature matrix","k":"run","id":"quanteda_dfm","name":"a document-feature matrix","slug":"document-feature-matrix"}]}]}}]};
 /* METHOD_TREE_END */
 chooserLabels();
 // "Help me choose" walks METHOD_TREE 1 question at a time. A question node
@@ -7282,14 +7282,14 @@ function suggestTest(){
   box.style.display='none';
 }
 function saveRQ(){
-  var q=gv('rq-q').trim();if(!q){toast('Research question text required','err');return;}
+  var q=gv('rq-q').trim();if(!q){toast('Research question text is required.','err');return;}
   var t=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[t]||{},roles=collectRoles(),vars=flattenRoles(roles);
   // The route not taken is left out, so the saved block names 1 route only.
   if(reg.oneOf)reg.oneOf.forEach(function(id){var v=roles[id];if(Array.isArray(v)?!v.filter(Boolean).length:!v)delete roles[id];});
-  if(!ANALYSIS_REGISTRY[t]){toast('Choose an analysis method, or use Help me choose','err');document.getElementById('rq-test').focus();return;}
+  if(!ANALYSIS_REGISTRY[t]){toast('Choose an analysis method, or use Help me choose.','err');document.getElementById('rq-test').focus();return;}
   var of=document.getElementById('rq-obj-field');
-  if(of&&!of.hidden&&!gv('rq-obj')){toast('Choose the objective this research question serves, or None of the objectives','err');document.getElementById('rq-obj').focus();return;}
-  if(reg.showTerm&&!gv('rq-term').trim()){toast('Keyword is required for this method','err');return;}
+  if(of&&!of.hidden&&!gv('rq-obj')){toast('Choose the objective this research question serves, or None of the objectives.','err');document.getElementById('rq-obj').focus();return;}
+  if(reg.showTerm&&!gv('rq-term').trim()){toast('Keyword is required for this method.','err');return;}
   // Options the dialog does not show are kept when the method is unchanged:
   // the options were rebuilt from the dialog's fields alone, so editing a plan
   // here dropped an alternative, a sphericity rule or a seed declared in R, or
@@ -7319,11 +7319,11 @@ function saveRQ(){
   snap();
   if(editRqId){var i=S.analysis_plan.findIndex(function(r){return r.id===editRqId;});if(i>=0)S.analysis_plan[i]=rq;}
   else S.analysis_plan.push(rq);
-  editRqId=null;closeModal('m-rq');renderAnalyse();toast('Analysis plan saved','ok');
+  editRqId=null;closeModal('m-rq');renderAnalyse();toast('Research question saved.','ok');
 }
 function deleteRQ(){
   if(!editRqId)return;
-  conf2('Delete research question','This permanently removes this research question.').then(function(ok){if(!ok)return;snap();S.analysis_plan=S.analysis_plan.filter(function(r){return r.id!==editRqId;});editRqId=null;closeModal('m-rq');renderAnalyse();toast('Research question deleted','inf');});
+  conf2('Delete research question','This permanently removes this research question.').then(function(ok){if(!ok)return;snap();S.analysis_plan=S.analysis_plan.filter(function(r){return r.id!==editRqId;});editRqId=null;closeModal('m-rq');renderAnalyse();toast('Research question deleted.','inf');});
 }
 
 // -- Preview ----------------------------------------------------------------
@@ -7435,10 +7435,10 @@ function updatePlanInterp(id,val){
 function reportSkeletonHtml(plans){
   var phRow='<tr><td><div class="rs-ph"></div></td><td><div class="rs-ph" style="width:45%"></div></td><td><div class="rs-ph" style="width:55%"></div></td></tr>';
   var out='<div class="rs-doc">';
-  out+='<div class="rs-title">'+esc(S.meta.title||'Untitled Survey')+'</div>';
+  out+='<div class="rs-title">'+esc(S.meta.title||'Untitled survey')+'</div>';
   out+='<div class="rs-meta">Version '+esc(S.meta.version||'1.0.0')+(authNames(S.meta.authors)?' · '+esc(authNames(S.meta.authors)):'')+' · generated by <code>render_report()</code> in R</div>';
   out+='<div class="rs-h2">1. Data quality</div><div class="rs-p">Completion, straight-lining, attention checks, and missingness summaries appear here once responses are collected.</div>';
-  out+='<div class="rs-h2">2. Descriptives and reliability</div><div class="rs-p">'+(S.scales.length?countNoun(S.scales.length,'scale')+': scale descriptives, Cronbach alpha, and McDonald omega tables with their charts.':'No scales defined yet. Scale descriptives and reliability appear here once items are grouped into scales.')+'</div>';
+  out+='<div class="rs-h2">2. Descriptives and reliability</div><div class="rs-p">'+(S.scales.length?countNoun(S.scales.length,'scale')+': scale descriptives, Cronbach\'s alpha and McDonald\'s omega tables with their charts.':'No scales defined yet. Scale descriptives and reliability appear here once items are grouped into scales.')+'</div>';
   out+='<div class="rs-h2">3. Analysis plan results</div>';
   plans.forEach(function(rq,i){
     var method=rq.method||rq.test;
@@ -7457,7 +7457,7 @@ function reportSkeletonHtml(plans){
   });
   out+='<div class="rs-h2">4. Measurement models</div>';
   if(S.models&&S.models.length){S.models.forEach(function(m){out+='<div class="rs-p"><strong>'+esc(m.id||m.label||'Model')+'</strong> ('+esc(m.type||'model')+', '+countNoun((m.measurement&&m.measurement.constructs)?m.measurement.constructs.length:0,'construct')+'): generated lavaan/seminr syntax is printed in this section.</div>';});}
-  else{out+='<div class="rs-p">No models saved yet. Use the Model Builder on the right to add a CFA or SEM model.</div>';}
+  else{out+='<div class="rs-p">No models saved yet. Use the Model builder under Variables and model to add a CFA or SEM model.</div>';}
   var refs={};plans.forEach(function(rq){asArr(rq.reporting_references).concat(asArr(rq.citations)).forEach(function(k){if(CSHORT[k])refs[k]=CSHORT[k];});});
   var refKeys=Object.keys(refs);
   out+='<div class="rs-h2">5. References</div>';
@@ -7471,13 +7471,13 @@ function renderAnalyse(){
   var vars=getAllVars();
   vl.innerHTML=vars.length?vars.map(function(v){var i=v.item||{},m=v.meta||varLevel(v.id),cs=i.choice_set||'',sc=i.scale_id||'';return'<div class="vmeta"><div class="vmeta-id">'+esc(v.id)+'</div><div class="vmeta-lbl">'+esc((i.label||v.label||'').slice(0,90))+'</div><div class="vmeta-badges"><span class="vbadge '+esc(m.cls)+'">'+esc(m.code)+'</span><span class="vbadge">'+esc(m.type||v.kind)+'</span>'+(cs?'<span class="vbadge">choice: '+esc(cs)+'</span>':'')+(sc?'<span class="vbadge">scale: '+esc(sc)+'</span>':'')+(i.required?'<span class="vbadge">required</span>':'<span class="vbadge">missing allowed</span>')+'</div></div>';}).join(''):'<p style="font-size:11px;color:var(--t3);padding:8px">Define items and scales to see variables here.</p>';
   var rb=document.getElementById('rqsBody');if(!rb)return;
-  document.getElementById('anMidTitle').textContent=anTab==='plan'?'Analysis plans':anTab==='run'?'Declared analyses':'Expected outputs';
-  var capEl=document.getElementById('anMidCaption');if(capEl){capEl.innerHTML=anTab==='plan'?'Design stage. Declare each analysis before collecting data. Plans are saved into the <code>.sframe</code> file.':anTab==='run'?'The analyses that need data, declared before any is collected. Nothing runs in this browser: they run in R via <code>run_analysis_plan(instr, responses)</code> once responses are collected.':'The sections <code>render_report()</code> will produce in R, and where each analysis puts its table, chart and interpretation. No report is made in this browser.';}
+  document.getElementById('anMidTitle').textContent=anTab==='plan'?'Research questions':anTab==='run'?'Declared analyses':'Expected outputs';
+  var capEl=document.getElementById('anMidCaption');if(capEl){capEl.innerHTML=anTab==='plan'?'Plan stage. Declare each analysis before collecting data. Plans are saved in the <code>.sframe</code> file.':anTab==='run'?'The analyses that need data, declared before any is collected. Nothing runs in this browser: they run in R via <code>run_analysis_plan(instr, responses)</code> once responses are collected.':'The sections <code>render_report()</code> will produce in R, and where each analysis puts its table, chart and interpretation. No report is made in this browser.';}
   var allPlans=S.analysis_plan;
   var runPlans=allPlans.filter(function(r){return r.requires_data!==false;});
   var syntaxOnly=allPlans.filter(function(r){return r.requires_data===false;});
   var displayPlans=anTab==='run'?runPlans:allPlans;
-  if(!allPlans.length){rb.innerHTML='<div class="an-empty"><div class="an-empty-ic">&#128300;</div><div class="an-empty-t">No analysis plans yet</div><div class="an-empty-b">Declare each analysis before collecting data: method, roles, assumptions, and planned outputs.</div><div style="margin-top:14px"><button type="button" class="btn sf-primary" onclick="openRQModal()">+ Add plan</button></div></div>';return;}
+  if(!allPlans.length){rb.innerHTML='<div class="an-empty"><div class="an-empty-ic">&#128300;</div><div class="an-empty-t">No research questions yet</div><div class="an-empty-b">Declare each analysis before collecting data: method, roles, assumptions, and planned outputs.</div><div style="margin-top:14px"><button type="button" class="btn sf-primary" onclick="openRQModal()">+ Add research question</button></div></div>';return;}
   // Plan and Declared analyses both show draggable plan cards. Declared analyses is the
   // execution queue: the same cards, minus syntax-only methods, reorderable
   // in place (drag order writes back to S.analysis_plan by id).
@@ -7500,22 +7500,22 @@ function renderAnalyse(){
 }
 
 function modelFromScales(){
-  if(!S.scales.length){toast('Define scales before creating a model','err');return;}
+  if(!S.scales.length){toast('Define scales before creating a model.','err');return;}
   var type=gv('mb-type')||'cfa',engine=type==='pls_sem'?'seminr':'lavaan',id='model_'+((S.models||[]).length+1);
   var constructs=S.scales.map(function(s){return{id:s.id,label:s.label,mode:type==='pls_sem'?'composite':'reflective',items:s.items||[]};});
   var model={id:id,label:S.meta.title+' model',type:type,engine:engine,measurement:{constructs:constructs},structural:{paths:[],covariances:[],indirect:[]},options:{estimator:'MLR',standardised:true,bootstrap:5000,missing:'fiml'}};
-  if(!S.models)S.models=[];S.models.push(model);setDirty();renderAnalyse();document.getElementById('modelSyntaxOut').value=JSON.stringify(model,null,2);toast('Model saved into .sframe','ok');
+  if(!S.models)S.models=[];S.models.push(model);setDirty();renderAnalyse();document.getElementById('modelSyntaxOut').value=JSON.stringify(model,null,2);toast('Model saved into .sframe.','ok');
 }
 function addModelPath(){
-  var model=currentModel();if(!model){toast('Create or load a model first','err');return;}
-  var from=gv('mb-from'),to=gv('mb-to');if(!from||!to||from===to){toast('Choose two different constructs','err');return;}
+  var model=currentModel();if(!model){toast('Create or load a model first.','err');return;}
+  var from=gv('mb-from'),to=gv('mb-to');if(!from||!to||from===to){toast('Choose two different constructs.','err');return;}
   if(!model.structural)model.structural={paths:[],covariances:[],indirect:[]};
   if(!model.structural.paths)model.structural.paths=[];
-  if(model.structural.paths.some(function(p){return p.from===from&&p.to===to;})){toast('Path already exists','err');return;}
-  snap();model.structural.paths.push({from:from,to:to});setDirty();renderAnalyse();toast('Path added','ok');
+  if(model.structural.paths.some(function(p){return p.from===from&&p.to===to;})){toast('Path already exists.','err');return;}
+  snap();model.structural.paths.push({from:from,to:to});setDirty();renderAnalyse();toast('Path added.','ok');
 }
 function exportModelSyntax(){
-  var model=currentModel();if(!model){toast('Create or load a model first','err');return;}
+  var model=currentModel();if(!model){toast('Create or load a model first.','err');return;}
   var lines=[];
   if(model.type==='pls_sem'){
     lines.push('measurement_model <- constructs(');
@@ -7602,7 +7602,7 @@ function studioAmendAsk(info){
     if(!studioAmendOpen)return;
     studioAmendOpen=false;
     studioPost({type:'sframe-amend',answer:ans||null});
-    if(ans)toast('Recording the amendment in Studio','ok');
+    if(ans)toast('Recording the amendment in Studio.','ok');
   });
 }
 function studioHostInit(){

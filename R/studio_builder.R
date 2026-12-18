@@ -121,7 +121,7 @@ sframe_builder_as_check <- function(check) {
 sframe_builder_empty_state <- function() {
   list(
     meta = list(
-      title = "Untitled Survey",
+      title = "Untitled survey",
       version = "0.1.0",
       description = NULL,
       authors = NULL,
@@ -162,7 +162,7 @@ sframe_builder_state_from_instrument <- function(instrument = NULL) {
 
   list(
     meta = list(
-      title = instrument$meta$title %||% "Untitled Survey",
+      title = instrument$meta$title %||% "Untitled survey",
       version = instrument$meta$version %||% "0.1.0",
       description = instrument$meta$description %||% NULL,
       authors = instrument$meta$authors %||% NULL,
@@ -250,7 +250,7 @@ sframe_builder_compose_instrument <- function(
   }
 
   instrument <- sframe_instrument(
-    title = meta$title %||% "Untitled Survey",
+    title = meta$title %||% "Untitled survey",
     version = meta$version %||% "0.1.0",
     description = meta$description %||% NULL,
     authors = meta$authors %||% NULL,

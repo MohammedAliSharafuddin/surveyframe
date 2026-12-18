@@ -325,8 +325,8 @@ sframe_result_small_sample_advisory <- function(result) {
     regression_logistic_ordinal = "merging sparse outcome categories",
     regression_logistic_multinomial = "merging sparse outcome categories")
   suited <- c(
-    mann_whitney = "The Mann-Whitney U test", wilcoxon_pair = "The Wilcoxon signed-rank test",
-    kruskal_wallis = "The Kruskal-Wallis test", friedman = "The Friedman test",
+    mann_whitney = "the Mann-Whitney U test", wilcoxon_pair = "the Wilcoxon signed-rank test",
+    kruskal_wallis = "the Kruskal-Wallis test", friedman = "the Friedman test",
     fisher_exact = "Fisher's exact test", mcnemar = "McNemar's test",
     correlation_spearman = "Spearman's rho", correlation_kendall = "Kendall's tau",
     firth_logistic = "Firth's penalised logistic regression")
@@ -338,9 +338,15 @@ sframe_result_small_sample_advisory <- function(result) {
   } else NA_real_
   if (length(n) != 1 || !is.finite(n) || n >= 30) return(NULL)
   if (test %in% names(alternative)) {
+    # A cross-tabulation carries its chi-squared test, and an ordinal or
+    # multinomial model's remedy is to merge categories, not a second test.
+    label <- if (identical(test, "crosstab")) "cross-tabulation's chi-squared test" else sframe_method_label(test)
+    remedy <- if (test %in% c("regression_logistic_ordinal", "regression_logistic_multinomial")) {
+      "merge sparse outcome categories and check that the result holds"
+    } else paste("check it against", alternative[[test]])
     sprintf(paste0("Small sample (N = %d): the p value of this %s rests on ",
-                   "large-sample assumptions, so check it against %s."),
-            as.integer(n), sframe_method_label(test), alternative[[test]])
+                   "large-sample assumptions, so %s."),
+            as.integer(n), label, remedy)
   } else {
     sprintf(paste0("Small sample (N = %d): %s suits a sample this size, and ",
                    "its power is low, so read the effect size and its ",
@@ -373,7 +379,7 @@ sframe_group_noun <- function(x, noun = NULL) {
 # sds, when given, adds each group's SD.
 sframe_group_values <- function(effect, groups, values, p = NA_real_,
                                 alpha = sframe_alpha(), symbol = "M", sds = NULL,
-                                noun = NULL) {
+                                noun = NULL, paired = FALSE) {
   if (length(groups) < 2 || length(values) < 2) return("")
   num <- function(v) sframe_apa_number(v, 2, count = FALSE)
   part <- vapply(1:2, function(k) {
@@ -390,9 +396,19 @@ sframe_group_values <- function(effect, groups, values, p = NA_real_,
     named <- vapply(1:2, function(k) {
       if (is.null(noun)) part[k] else sub(groups[k], sframe_group_noun(groups[k], noun), part[k], fixed = TRUE)
     }, character(1))
+    # A paired measure is higher itself: "with confidence after (M = 65.08)
+    # higher than confidence before (M = 56.42)".
+    if (paired) return(sprintf(", with %s higher than %s", named[first], named[3L - first]))
     return(sprintf(", higher in %s than %s", named[first], named[3L - first]))
   }
   sprintf("; %s, %s", part[1], part[2])
+}
+
+# The subtraction order of a paired difference, which sets the sign of t,
+# z and the effect: "confidence before minus confidence after".
+sframe_paired_order <- function(vars) {
+  v <- sframe_short_var(vars)
+  paste(v[1], "minus", v[2])
 }
 
 # A paired measure as the "higher in" phrase names it: its label when that is
@@ -1283,9 +1299,10 @@ sframe_run_anova_one <- function(data, vars, options = list()) {
     effect_label = sframe_effect_label(eta2, "eta2"),
     p_note = trimws(paste(bf_text, decision)),
     apa = sprintf(
-      "%sF(%s, %s) = %.2f, p %s, \u03b7\u00b2 = %.3f%s",
+      "%sF(%s, %s) = %.2f, p %s, \u03b7\u00b2 %s%s",
       if (use_welch) "Welch's " else "",
-      sprintf("%d", as.integer(round(df1))), df_text(df2), F_stat, sframe_p_string(p_val), eta2,
+      sprintf("%d", as.integer(round(df1))), df_text(df2), F_stat, sframe_p_string(p_val),
+      sframe_apa_bounded_relation(eta2),
       sframe_ci_string(eta_ci)
     ),
     prompt = sprintf(
@@ -1349,11 +1366,12 @@ sframe_run_t_test_pair <- function(data, vars, options = list()) {
     d_ci = d_ci,
     effect_label = sframe_effect_label(abs(dz), "d"),
     apa = sprintf(
-      "t(%d) = %.2f, p %s, d_z = %.2f%s%s",
-      unname(tt$parameter), unname(tt$statistic),
+      "t(%d) = %.2f (%s), p %s, d_z = %.2f%s%s",
+      unname(tt$parameter), unname(tt$statistic), sframe_paired_order(vars),
       sframe_p_string(tt$p.value), dz, sframe_ci_string(d_ci),
       sframe_group_values(dz, sframe_short_var(vars), c(mean(x), mean(y)),
-                          tt$p.value, alpha, sds = c(stats::sd(x), stats::sd(y)))
+                          tt$p.value, alpha, sds = c(stats::sd(x), stats::sd(y)),
+                          paired = TRUE)
     ),
     prompt = sprintf(
       "The paired-samples t-test %s a significant mean difference between %s (M = %.2f) and %s (M = %.2f), t(%d) = %.2f, p %s, d_z = %.2f%s (%s effect%s). Interpret the direction and practical significance of the change.",
@@ -1423,15 +1441,16 @@ sframe_run_wilcoxon_pair <- function(data, vars, options = list()) {
     pseudomedian_conf_int = pseudomedian_conf_int,
     effect_label = sframe_effect_label(r, "r"),
     apa = sprintf(
-      "V = %.0f, z = %.2f, p %s%s, r = %.2f%s, pseudomedian = %.2f%s%s",
-      V, z, sframe_p_string(p), if (identical(wt$p_method, "exact")) " (exact)" else "", r,
+      "T = %.0f, z = %.2f (%s), p %s%s, r = %.2f%s, pseudomedian = %.2f%s%s",
+      V, z, sframe_paired_order(vars), sframe_p_string(p),
+      if (identical(wt$p_method, "exact")) " (exact)" else "", r,
       sframe_ci_string(r_ci), pseudomedian, sframe_ci_string(pm_ci_named),
       sframe_group_values(r, sframe_short_var(vars),
                           c(stats::median(x), stats::median(y)), p, alpha,
-                          symbol = "Mdn")
+                          symbol = "Mdn", paired = TRUE)
     ),
     prompt = sprintf(
-      "The Wilcoxon signed-rank test %s a significant difference between %s (Mdn = %.2f) and %s (Mdn = %.2f), V = %.0f, z = %.2f, p %s, r = %.2f%s (%s effect%s). Discuss the direction and practical significance.",
+      "The Wilcoxon signed-rank test %s a significant difference between %s (Mdn = %.2f) and %s (Mdn = %.2f), T = %.0f, z = %.2f, p %s, r = %.2f%s (%s effect%s). Discuss the direction and practical significance.",
       if (p < alpha) "revealed" else "did not reveal",
       sframe_text_var(vars[1]), stats::median(x),
       sframe_text_var(vars[2]), stats::median(y),
@@ -1471,8 +1490,8 @@ sframe_run_kruskal <- function(data, vars) {
     eta_ci   = eta_ci,
     effect_label = sframe_effect_label(eta2, "eta2"),
     apa      = sprintf(
-      "H(%d) = %.2f, p %s, \u03b7\u00b2 = %.3f%s",
-      kt$parameter, kt$statistic, sframe_p_string(kt$p.value), eta2,
+      "H(%d) = %.2f, p %s, \u03b7\u00b2 %s%s",
+      kt$parameter, kt$statistic, sframe_p_string(kt$p.value), sframe_apa_bounded_relation(eta2),
       sframe_ci_string(eta_ci)
     ),
     prompt   = sprintf(
@@ -1775,8 +1794,8 @@ sframe_run_logistic_binary <- function(data, vars, options = list()) {
     reference_level = coded$reference,
     predictor_coding = coding,
     apa = sframe_with_coding(paste0(sprintf(
-      "\u03c7\u00b2(%d) = %.2f, p %s, McFadden R\u00b2 = %.3f. ",
-      chi_df, chi_val, sframe_p_string(chi_p), mcfadden_r2
+      "\u03c7\u00b2(%d) = %.2f, p %s, McFadden R\u00b2 %s. ",
+      chi_df, chi_val, sframe_p_string(chi_p), sframe_apa_bounded_relation(mcfadden_r2)
     ), sframe_event_sentence(outcome_col, coded)), coding),
     prompt = sprintf(
       "The binary logistic regression model was %s overall, \u03c7\u00b2(%d) = %.2f, p %s, McFadden R\u00b2 = %.3f. Interpret the direction and odds ratio for each significant predictor.",
@@ -1891,7 +1910,21 @@ sframe_method_label <- function(test) {
     regression_logistic_multinomial = "multinomial logistic regression",
     firth_logistic = "Firth logistic regression", moderation = "moderation model",
     mediation = "mediation model", efa_readiness = "EFA readiness check",
-    efa_solution = "exploratory factor analysis"
+    efa_solution = "exploratory factor analysis",
+    reliability_alpha = "Cronbach's alpha", reliability_omega = "McDonald's omega",
+    item_diagnostics = "item analysis", cfa_lavaan_syntax = "CFA syntax",
+    sem_lavaan_syntax = "CB-SEM syntax", seminr_syntax = "PLS-SEM syntax",
+    frequency = "frequency table", descriptives = "descriptive statistics",
+    scale_descriptives = "scale descriptives", missing_data = "missing-data analysis",
+    quality = "data quality checks",
+    ahp = "AHP", anp = "ANP", dematel = "DEMATEL method", smart = "SMART method",
+    waspas = "WASPAS method", topsis = "TOPSIS method", vikor = "VIKOR method",
+    moora = "MOORA method", promethee = "PROMETHEE II method", electre = "ELECTRE I method",
+    term_freq = "term frequency", ngram_freq = "n-gram frequency",
+    term_context = "keyword in context", co_occurrence = "word co-occurrence",
+    co_occurrence_network = "co-occurrence network", tidy_sentiment = "sentiment analysis",
+    topic_model_lda = "LDA topic model", stm_topics = "structural topic model",
+    quanteda_dfm = "document-feature matrix"
   )
   if (test %in% names(known)) known[[test]] else gsub("_", " ", test)
 }
@@ -2062,7 +2095,7 @@ sframe_plain <- function(x) {
 #' ))
 #' sframe_plan(instr) <- list(list(
 #'   id = "RQ1", research_question = "Does w moderate x?",
-#'   family = "inferential", method = "moderation",
+#'   family = "regression", method = "moderation",
 #'   roles = list(outcome = "y", predictor = "x", moderator = "w")
 #' ))
 #'
@@ -2340,8 +2373,14 @@ sframe_result_table <- function(result) {
       g <- expand.grid(i = seq_along(cats), j = seq_along(terms))
       b <- co[cbind(g$i, g$j)]
       s <- se[cbind(g$i, g$j)]
+      lab <- function(k) {
+        l <- result$outcome_labels
+        if (is.null(l)) return(k)
+        v <- unname(l[k])
+        ifelse(is.na(v), k, v)
+      }
       data.frame(
-        Outcome = paste(cats[g$i], "vs", ref),
+        Outcome = paste(lab(cats[g$i]), "vs", lab(ref)),
         Term = terms[g$j],
         B = b, SE = s, z = b / s,
         p = 2 * stats::pnorm(-abs(b / s)),
@@ -3002,7 +3041,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
 #'
 #' Executes every research question defined in the instrument's `analysis_plan`
 #' slot against the supplied response data, one research question at a time,
-#' as they were planned in SurveyBuilder or in R.
+#' as they were planned in SurveyStudio's Plan stage, in SurveyBuilder or in R.
 #' Results include APA-formatted statistics, effect sizes, interpretation
 #' prompts and reporting references.
 #'
@@ -3104,7 +3143,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
 #' value, numbers by value and other text in code point order. A category
 #' nobody chose is dropped before a model is fitted.
 #' * McNemar's test lays both items out on that order, so each category is
-#'   paired with itself. 2 items with different choice sets are refused.
+#'   paired with itself. Two items with different choice sets are refused.
 #' * An ordinal logistic outcome is ordered as its choice set declares. The
 #'   result's `$outcome_levels` and its sentence give the order.
 #' * In every model (linear, binary, ordinal, multinomial and Firth logistic
@@ -3206,7 +3245,7 @@ sframe_plan_start <- function(data, instrument, scored = TRUE, plots = FALSE,
   plan <- instrument$analysis_plan
   if (is.null(plan) || length(plan) == 0) {
     rlang::abort(
-      "No analysis plan found in this instrument. Add research questions to instrument$analysis_plan, or use the SurveyBuilder Analyse menu to build the plan visually.",
+      "No analysis plan found in this instrument. Add research questions to instrument$analysis_plan, or declare them in SurveyBuilder's Plan mode (Plan in SurveyStudio).",
       class = "sframe_error"
     )
   }
@@ -3418,12 +3457,12 @@ sframe_md_em <- function(x) {
 #'   the only one the report writes. `"ama"` and `"vancouver"` were accepted
 #'   before 0.4.3 and never applied, so they are refused with a message.
 #' @param title Character or NULL. Report title. Defaults to the instrument
-#'   title with `" -- Results"` appended.
+#'   title with `": Results"` appended.
 #' @param interpretations Named list or NULL. Written interpretations keyed
 #'   by research question id, added after the results are known. A research question
 #'   with an entry shows that text in its Interpretation section, labelled
-#'   as written after the results. The hypotheses and planned decision rule
-#'   a research question declared print before its result, with or without an entry.
+#'   as written after the results. A research question's declared hypotheses
+#'   and planned decision rule are printed before its result, with or without an entry.
 #'   Interpretations are
 #'   report content only and are never written into the instrument.
 #'
@@ -3484,7 +3523,7 @@ render_results <- function(
   }
 
   stopifnot(inherits(results, "sframe_analysis_results"))
-  report_title <- title %||% paste0(instrument$meta$title, " -- Results")
+  report_title <- title %||% paste0(instrument$meta$title, ": Results")
   report_title_html <- htmltools_escape(report_title)
   instrument_title_html <- htmltools_escape(instrument$meta$title)
   instrument_version_html <- htmltools_escape(instrument$meta$version)
@@ -3682,7 +3721,7 @@ render_results <- function(
 </div>
 %s
 %s
-<div class="sf-foot">Built with <a href="https://cran.r-project.org/package=surveyframe" target="_blank" rel="noopener">surveyframe</a></div>
+<div class="sf-foot">Built with <a href="https://CRAN.R-project.org/package=surveyframe" target="_blank" rel="noopener">surveyframe</a></div>
 </body>
 </html>',
     report_title_html, report_title_html,

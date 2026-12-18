@@ -30,7 +30,8 @@ codebooks, plans and reports. A list may hold \code{\link[=sframe_author]{sframe
 which add an optional ORCID iD and affiliation to a name.}
 
 \item{languages}{Character vector. Language codes for the instrument.
-Defaults to \code{"en"}. Multi-language support is planned for a later release.}
+Defaults to \code{"en"}. The rendered page takes its language and text direction
+from the first code, so \code{"ar"} gives a right-to-left page.}
 
 \item{components}{List. A list of component objects created by the
 constructor family: \code{\link[=sframe_item]{sframe_item()}}, \code{\link[=sframe_choice_set]{sframe_choice_set()}}, \code{\link[=sframe_scale]{sframe_scale()}},
@@ -41,8 +42,9 @@ sorted by class automatically, so they can be supplied in any order.}
 \item{render}{List or NULL. Optional rendering hints passed to
 \code{\link[=run_survey]{run_survey()}}, such as theme colour or progress bar visibility.}
 
-\item{analysis_plan}{List. Optional pre-planned research questions created in
-the HTML SurveyBuilder Plan mode.}
+\item{analysis_plan}{List. Optional research questions planned in
+SurveyStudio's Plan stage or SurveyBuilder's Plan mode, or with
+\code{\link[=sframe_plan]{sframe_plan()}}.}
 
 \item{models}{List. Optional model specifications created with \code{\link[=sframe_model_spec]{sframe_model_spec()}}
 or imported from a \code{.sframe} file.}
@@ -56,8 +58,9 @@ and its \code{text}), \code{sampling} (\code{population}, \code{method} from
 text). Never shown to respondents. See \code{\link[=sframe_get_study]{sframe_get_study()}}.}
 }
 \value{
-An object of class \code{sframe} with slots \code{meta}, \code{items}, \code{choices},
-\code{scales}, \code{branching}, \code{checks}, \code{analysis_plan}, \code{models} and \code{render}.
+An object of class \code{sframe}, a list with elements \code{meta}, \code{items},
+\code{choices}, \code{scales}, \code{branching}, \code{checks}, \code{designs}, \code{analysis_plan},
+\code{models}, \code{render}, \code{references} and \code{study}.
 }
 \description{
 Assembles a survey instrument from its component objects. This is

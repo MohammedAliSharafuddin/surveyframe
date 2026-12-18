@@ -1,5 +1,5 @@
 "block","method","quantity","value"
-"RQ1","regression_logistic_binary","apa","χ²(1) = 40.18, p < .001, McFadden R² = .362. The odds are of ""Will you use the service again in the next 12 months?"" being Yes, against No. (demonstration data)"
+"RQ1","regression_logistic_binary","apa","χ²(1) = 40.18, p < .001, McFadden R² = .36. The odds compare Yes with No on ""Will you use the service again in the next 12 months?"". (demonstration data)"
 "RQ1","regression_logistic_binary","B [1]","-4.9663"
 "RQ1","regression_logistic_binary","B [2]","0.841114"
 "RQ1","regression_logistic_binary","SE [1]","1.08572"

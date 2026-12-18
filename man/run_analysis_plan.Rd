@@ -75,7 +75,7 @@ report.
 \description{
 Executes every research question defined in the instrument's \code{analysis_plan}
 slot against the supplied response data, one research question at a time,
-as they were planned in SurveyBuilder or in R.
+as they were planned in SurveyStudio's Plan stage, in SurveyBuilder or in R.
 Results include APA-formatted statistics, effect sizes, interpretation
 prompts and reporting references.
 }
@@ -140,7 +140,7 @@ value, numbers by value and other text in code point order. A category
 nobody chose is dropped before a model is fitted.
 \itemize{
 \item McNemar's test lays both items out on that order, so each category is
-paired with itself. 2 items with different choice sets are refused.
+paired with itself. Two items with different choice sets are refused.
 \item An ordinal logistic outcome is ordered as its choice set declares. The
 result's \verb{$outcome_levels} and its sentence give the order.
 \item In every model (linear, binary, ordinal, multinomial and Firth logistic

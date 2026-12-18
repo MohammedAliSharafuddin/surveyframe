@@ -5,13 +5,13 @@ description: "Compare a numeric outcome between 2 independent groups of responde
 
 Compare a numeric outcome between 2 independent groups of respondents.
 
-The example in this guide is *In person or online?* A comparison of engagement between people who attended an event in person and those who attended online, measured by the number of sessions each attended.
+The example in this guide is *In person or online?*: a comparison of engagement between people who attended an event in person and those who attended online, measured by the number of sessions each attended.
 
 ## In SurveyStudio
 
 1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `two_group`.
-2. On **Design**, choose **Plan** and open RQ1. The outcome is the number of sessions and the group is the attendance format.
-3. Compare RQ1 with RQ2: the t-test compares means, and the Mann-Whitney test compares ranks for an outcome far from normal.
+2. Open **Plan**, then open RQ1. The outcome is the number of sessions and the group is the attendance format.
+3. Compare RQ1 with RQ2: the t test compares means, and the Mann-Whitney test compares ranks for an outcome far from normal.
 4. On **Analyse**, run both and check the assumption notes before choosing which to report.
 
 ## In R

@@ -58,7 +58,7 @@ demo_parity_mismatches <- function(keep) {
     # aside for this method on R 4.7.0 and later.
     if (getRversion() >= "4.7.0" && "method" %in% names(s)) {
       wsr <- s$method[match(both, key(s))] %in% "wilcoxon_pair"
-      drop_v <- function(x) gsub("V = [0-9.]+", "V = (R version)", x)
+      drop_v <- function(x) gsub("[TV] = [0-9.]+", "T = (R version)", x)
       shipped_value[wsr] <- drop_v(shipped_value[wsr])
       current_value[wsr] <- drop_v(current_value[wsr])
       v_rows <- wsr & s$quantity[match(both, key(s))] %in% "V"

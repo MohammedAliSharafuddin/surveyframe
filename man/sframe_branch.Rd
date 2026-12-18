@@ -33,9 +33,8 @@ An object of class \code{sf_branch} (a named list).
 }
 \description{
 Creates a single-condition branching rule that shows or hides a survey item
-depending on the value of a preceding item. Only single-condition
-rules are supported. Multi-condition AND/OR logic is planned for a later
-release.
+depending on the value of a preceding item. Each rule takes a single
+condition. Multi-condition AND/OR logic is not supported.
 }
 \examples{
 # Show an open-text follow-up only when the respondent selects "Other"

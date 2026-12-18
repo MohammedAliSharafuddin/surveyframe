@@ -5,7 +5,7 @@ description: "Present your survey 1 question at a time, with a progress bar."
 
 Present your survey 1 question at a time, with a progress bar.
 
-The example in this guide is *Event feedback, one question at a time*. The event feedback survey shown one question at a time, for respondents on a phone.
+The example in this guide is *Event feedback, 1 question at a time*: the event feedback survey shown 1 question at a time, for respondents on a phone.
 
 ## In SurveyStudio
 

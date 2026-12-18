@@ -16,7 +16,7 @@ Design, collect and analyse in SurveyStudio, where you point and click through e
 
 <p align="center">
   <a href="https://CRAN.R-project.org/package=surveyframe"><img src="https://www.r-pkg.org/badges/version/surveyframe" alt="CRAN version" /></a>
-  <a href="https://cran.r-project.org/package=surveyframe"><img src="https://cranlogs.r-pkg.org/badges/grand-total/surveyframe" alt="CRAN downloads" /></a>
+  <a href="https://CRAN.R-project.org/package=surveyframe"><img src="https://cranlogs.r-pkg.org/badges/grand-total/surveyframe" alt="CRAN downloads" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-0a6f6d.svg" alt="MIT licence" /></a>
   <a href="https://github.com/MohammedAliSharafuddin/surveyframe"><img src="https://img.shields.io/github/stars/MohammedAliSharafuddin/surveyframe?style=flat&color=0a6f6d" alt="GitHub stars" /></a>
   <a href="https://github.com/MohammedAliSharafuddin/surveyframe/actions/workflows/R-CMD-check.yaml"><img src="https://github.com/MohammedAliSharafuddin/surveyframe/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check" /></a>
@@ -52,8 +52,8 @@ You write your analysis plan with your questions. When the answers arrive, surve
 
 - SurveyStudio lets you build, preview and run a whole study by point and click. Open it in any browser at [studio.surveyframe.org](https://studio.surveyframe.org/), or from 1 line of R or the RStudio Addins menu.
 - Each research question is tied to its test and its variables at design time, so the plan is ready to preregister before the data arrive.
-- Reports follow APA 7, with tables, figures, effect sizes and references in HTML, Word, PDF or Quarto.
-- Psychometric tools run reliability, item analysis and EFA, and 1 model writes CFA, SEM and PLS-SEM syntax.
+- Reports follow APA 7, with tables, figures, effect sizes and references as HTML, Word, PDF or OpenDocument, or as a Quarto source file.
+- Psychometric tools run reliability, item analysis and EFA, and a single model declaration writes the CFA, SEM and PLS-SEM syntax.
 - Small samples get exact tests and Firth regression, and decisions get 10 multi-criteria methods.
 - Every questionnaire file carries a hash of its contents and an amendment log that anyone can verify.
 
@@ -64,11 +64,12 @@ The analysis runs on your computer, and you choose where responses are collected
 
 | Stage | In SurveyStudio | In R |
 |---|---|---|
-| **Build** | Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before any answer arrives | `sframe_instrument()`, `sframe_plan()` |
-| **Collect** | Export the survey as 1 web page, collect into your own Google Sheet or any survey tool, then load the responses | `export_survey()`, `read_responses()` |
-| **Analyse** | Look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `sframe_quality_results()`, `run_analysis_plan()` |
-| **Report** | Write the APA 7 report as HTML, Word, PDF or OpenDocument | `render_report()` |
-| **Record** | Keep the references and every amendment, each with its reason, inside the file | `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
+| **Design** | Write the questions and preview the survey as respondents see it | `sframe_instrument()`, `preview_survey()` |
+| **Plan** | Tie each research question to its test, variables, hypotheses and decision rule, before any answer arrives | `sframe_plan()` |
+| **Host** | Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer | `export_google_sheet()` |
+| **Collect** | Download the survey as 1 web page and share its link | `export_survey()` |
+| **Responses** | Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
+| **Report** | Write the APA 7 report, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
 [Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html) shows each stage by point and click, and [Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html) shows the same stages in code.
 
@@ -107,7 +108,7 @@ Already have data from Google Forms, Qualtrics or REDCap? Describe the questions
 
 ## Which statistical test should I use?
 
-Start from what your research question asks: a difference, a relationship, a prediction or a measurement. Then follow the level of measurement of your answers (scale, ordinal or nominal) and the design. In SurveyStudio, **Help me choose** in the Plan dialog asks these questions and sets the test.
+Start from what your research question asks: a difference, a relationship, a prediction or a measurement. Then follow the level of measurement of your answers (scale, ordinal or nominal) and the design. In SurveyStudio, **Help me choose a method** on the Plan screen asks these questions and sets the test.
 
 Every test has its own page with the plan in SurveyStudio and in R, the sample size, the assumption check and an APA report: see [Which statistical test should I use?](https://surveyframe.org/articles/docs/methods/choose-a-method.html), with charts for relationships, predictions, measurement, descriptive statistics, decision analysis and text analysis.
 
@@ -124,7 +125,7 @@ Every test has its own page with the plan in SurveyStudio and in R, the sample s
 </tr>
 </table>
 
-Report, Reproduce and register writes the answers each registry asks for, from the same file: the OSF Preregistration, AsPredicted or a generic form. Each question carries the registry's number, the questionnaire, the indices and the tests are set as tables, and the questions the registry answers from its own lists are gathered in one box.
+The Reproduce and register tab on the Report screen writes the answers each registry asks for, from the same file: the OSF Preregistration, AsPredicted or a generic form. Each answer carries the registry's question number. The questionnaire, the indices and the tests are set out as tables, and the questions that the registry answers from its own lists are gathered in one box.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/registration-answers.png" width="700" alt="The first page of the OSF Preregistration answers: a cover table with the study, the author with ORCID and CRediT roles, the questionnaire version, its SHA-256 hash, the registry and the date, then a box listing the questions to choose on the OSF form" />
@@ -141,13 +142,13 @@ Use surveyframe when:
 Another tool fits better when:
 
 - you only need to collect responses, with no plan up front (Google Forms, Qualtrics, REDCap, [surveydown](https://github.com/surveydown-dev/surveydown)). surveyframe can read their exported data later.
-- you need weighting or complex-sample variance ([survey](https://cran.r-project.org/package=survey), [srvyr](https://cran.r-project.org/package=srvyr)). surveyframe works alongside them.
+- you need weighting or complex-sample variance ([survey](https://CRAN.R-project.org/package=survey), [srvyr](https://CRAN.R-project.org/package=srvyr)). surveyframe works alongside them.
 
 ## FAQ
 
 **Do I need to know R?** You can work without R. SurveyStudio covers every stage, and each stage also has an R function for when you want to script it.
 
-**Which statistical test should I use?** It depends on what your question asks, the level of measurement of your answers and the design. The [method chooser](https://surveyframe.org/articles/docs/methods/choose-a-method.html) walks through it, and Help me choose in the Plan dialog does the same.
+**Which statistical test should I use?** It depends on what your question asks, the level of measurement of your answers and the design. The [method chooser](https://surveyframe.org/articles/docs/methods/choose-a-method.html) walks through it, and **Help me choose a method** on the Plan screen does the same.
 
 **Can I use data I have already collected?** Collected data works too: describe the questions, then load the CSV with `read_responses()`.
 

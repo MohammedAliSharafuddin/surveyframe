@@ -475,7 +475,7 @@ analysis_registry <- local({
       ),
       show_alpha = TRUE, show_hypotheses = TRUE, show_effect_size = TRUE,
       assumptions = "Expected-count check",
-      output = "Chi-square, p value, Cramer's V or phi.",
+      output = "Chi-square, p value, Cram\u00e9r's V or phi.",
       refs = c("field_2018", "cohen_1988")
     ),
     fisher_exact = list(
@@ -1152,7 +1152,7 @@ studio_validate_plan_roles <- function(method, roles) {
     fisher_exact = "Fisher's exact test is intended for sparse categorical tables.",
     correlation_pearson = "Pearson correlation requires continuous or scale-score variables.",
     correlation_spearman = "Spearman is safer for ordinal or Likert variables.",
-    correlation_kendall = "Kendall tau is safer for ordinal or Likert variables.",
+    correlation_kendall = "Kendall's tau is safer for ordinal or Likert variables.",
     regression_linear = "Regression requires one dependent variable and at least one predictor.",
     reliability_alpha = "Reliability requires at least two items in a scale.",
     efa_readiness = "EFA readiness usually requires at least three indicators.",
@@ -1492,8 +1492,8 @@ studio_host_verdict <- function(res) {
       ". Use a new Sheet for this version of the survey, or add these columns at the right of the header.")))
   }
   list(pass = TRUE, text = paste(
-    "The test passed. The answer is on the Sheet's Test tab, and the link to",
-    "share is on the Collect screen."))
+    "The test passed. The answer is on the Sheet's Test tab. Collect now offers",
+    "the survey file to host and a box for its link."))
 }
 
 # A Copy button. It copies the value of a text field, or the text of the
@@ -1745,7 +1745,7 @@ studio_schema_status <- function(instr) {
 studio_nav_heading <- function(label) {
   # A group heading folds its entries (item 12a), so it is a button.
   # No whitespace around the button, so the heading's text is its label.
-  tags$li(class = "studio-nav-heading", `data-group` = tolower(label),
+  tags$li(class = "studio-nav-heading", `data-group` = gsub("[^a-z]+", "-", tolower(label)),
     tags$button(type = "button", class = "studio-nav-fold", `aria-expanded` = "true", label), .noWS = c("after-begin", "before-end"))
 }
 
@@ -2443,18 +2443,18 @@ ui <- fluidPage(
       # its Plan mode. The screen ids stay as they were for launch_studio().
       tags$nav(class = "studio-nav-wrap", `aria-label` = "Studio screens",
       tags$ul(class = "studio-nav",
+        studio_nav_heading("Design and Plan"),
         studio_nav_entry("open", "Open Questionnaire"),
-        studio_nav_heading("Build"),
         studio_nav_entry("design", "Design"),
         tags$li(class = "studio-nav-item",
           tags$a(href = "#plan", `data-nav` = "plan", title = "Plan",
                  studio_icon("plan"), tags$span(class = "nav-label", "Plan"))),
-        studio_nav_heading("Collect"),
+        studio_nav_heading("Host and Collect"),
         studio_nav_entry("host", "Host"),
         studio_nav_entry("collect", "Collect"),
+        studio_nav_heading("Responses"),
         studio_nav_entry("responses", "Responses"),
         studio_nav_entry("codebook", "Codebook"),
-        studio_nav_heading("Analyse"),
         studio_nav_entry("quality", "Quality"),
         studio_nav_entry("missing", "Missing data"),
         studio_nav_entry("dashboard", "Explore"),
@@ -2462,7 +2462,6 @@ ui <- fluidPage(
         studio_nav_entry("analysis", "Analyse"),
         studio_nav_heading("Report"),
         studio_nav_entry("export", "Report"),
-        studio_nav_heading("Record"),
         studio_nav_entry("references", "References"),
         studio_nav_entry("amendments", "Amendments")
       )),
@@ -3190,7 +3189,7 @@ ui <- fluidPage(
               // questionnaire reads No changes there too, never Saved.
               $('#design_saved').attr('data-short', d.label === 'No changes' ? 'No changes' : 'Saved');
             }
-          } else if (d.type === 'goto' && (d.screen === 'collect' || d.screen === 'references')) {
+          } else if (d.type === 'goto' && (d.screen === 'host' || d.screen === 'collect' || d.screen === 'references')) {
             // The builder's Google Sheets and References tabs and the picker's
             // Manage references open Studio's own screen.
             studioPicked = true;
@@ -3420,8 +3419,8 @@ ui <- fluidPage(
             # The builder as a page of its own, which a screen reader or a
             # browser automation tool reads without entering a frame.
             tags$button(type = "button", id = "design_newtab", class = "btn sf-tertiary design-newtab",
-              title = "Open in own tab: the editor in a browser tab of its own. Save to Studio first.",
-              "Open in own tab"),
+              title = "Open the editor in a new browser tab. Save to Studio first.",
+              "Open in new tab"),
             tags$button(type = "button", id = "design_undo", class = "btn sf-tertiary design-hist",
               title = "Undo (Ctrl+Z)", `aria-label` = "Undo", disabled = NA, HTML("&#8630;")),
             tags$button(type = "button", id = "design_redo", class = "btn sf-tertiary design-hist",
@@ -3491,7 +3490,7 @@ ui <- fluidPage(
         tags$div(class = "card",
           tags$div(class = "card-title", "Change the questionnaire"),
           tags$p(class = "hint",
-            "Studio keeps the open questionnaire as the version before. Edit it in Design and save, and Studio asks what changed and why before it records the amendment."),
+            "Studio keeps the open questionnaire as the earlier version. Edit it in Design and save, and Studio asks what changed and why before it records the amendment."),
           actionButton("amend_edit_design", "Edit in Design", class = "btn-primary sf-primary"),
           tags$details(class = "amend-import",
             tags$summary("Import an externally revised version"),
@@ -3507,7 +3506,7 @@ ui <- fluidPage(
           tags$div(class = "card-title", "Amendment log"),
           uiOutput("amendment_version_line"),
           tags$p(class = "hint",
-            "Every amendment to this questionnaire, oldest first. It is saved in the questionnaire file (.sframe) when you export it."),
+            "Every amendment to this questionnaire, oldest first. It is saved in the questionnaire file when you download the .sframe."),
           tags$p(class = "hint", id = "amend_fingerprint_note",
             "A content fingerprint leaves out the file hash, the amendments and the references, so it never equals the file hash of the questionnaire."),
           tags$p(class = "hint", id = "amend_put_back_note",
@@ -3525,12 +3524,12 @@ ui <- fluidPage(
         tags$div(class = "card",
           tags$div(class = "card-title", "Add references"),
           tags$p(class = "hint",
-            "Paste BibTeX from Google Scholar (Cite, then BibTeX), Zotero, Mendeley or a journal page. Citing a source needs no amendment, and each change applies to the open questionnaire at once. Export it to keep the references in the .sframe file."),
+            "Paste BibTeX from Google Scholar (Cite, then BibTeX), Zotero, Mendeley or a journal page. Citing a source needs no amendment, and each change applies to the open questionnaire at once. Download the .sframe to keep the references in the file."),
           textAreaInput("refs_bibtex", "BibTeX", rows = 6, width = "100%",
             placeholder = "@article{key, author = {Family, Given}, title = {...}, journal = {...}, year = {...}}"),
           selectizeInput("refs_cited_by", "Where is this source used?", choices = NULL, multiple = TRUE,
             options = list(placeholder = "The questionnaire as a whole")),
-          tags$p(class = "hint", "Stored as the reference's cited by list in the .sframe file."),
+          tags$p(class = "hint", "Stored in the reference's cited_by field in the .sframe file."),
           actionButton("refs_add_btn", "Add to the questionnaire", class = "btn-primary sf-primary")
         ),
         # Only an added reference can be removed. The list searches key,
@@ -3566,7 +3565,7 @@ ui <- fluidPage(
           # meets with no other guidance.
           tags$ol(class = "sf-stepper",
             studio_collect_step(1,
-              "Create a Google Sheet, paste its address here and download the Apps Script.",
+              "Create a Google Sheet, paste its URL here and download the Apps Script.",
               # No Copy button: the address was just pasted from Google,
               # so copying it back would do nothing useful.
               textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
@@ -3586,13 +3585,13 @@ ui <- fluidPage(
                     "Google warns that it has not verified the app, because you wrote it yourself.",
                     "Choose Advanced, then Go to the project, then Allow.")),
             studio_collect_step(7,
-              "Copy the Web app URL and paste it here.",
+              "Copy the web app URL and paste it here.",
               tags$div(class = "sf-copy-row",
-                textInput("collect_endpoint", "Web app address that receives the responses", width = "100%",
+                textInput("collect_endpoint", "Web app URL that receives the responses", width = "100%",
                           placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
-                studio_copy_button("Copy the web app address", input = "collect_endpoint"))),
+                studio_copy_button("Copy the web app URL", input = "collect_endpoint"))),
             studio_collect_step(8,
-              "Send a test answer. The collector writes the survey's columns as the header, files the answer on a Test tab and replies. Collect shows the link to share once the test passes.",
+              "Send a test answer. The collector writes the survey's columns as the header, files the answer on a Test tab and replies. Once the test passes, Collect unlocks the survey file and a box for the link to share.",
               shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== ''",
                 actionButton("host_test_btn", "Send a test answer", class = "btn-primary sf-primary",
                              `data-dock` = "first")),
@@ -3619,7 +3618,7 @@ ui <- fluidPage(
           tags$div(class = "card sf-test-first",
             tags$div(class = "card-title", "Send a test answer on Host"),
             tags$p(class = "hint",
-              "The link to share and the survey file show here once a test answer reaches the Sheet through this web app address."),
+              "The link to share and the survey file show here once a test answer reaches the Sheet through this web app URL."),
             tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
         tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
@@ -3633,7 +3632,7 @@ ui <- fluidPage(
           shiny::conditionalPanel("output.host_passed",
             tags$div(class = "sf-share-link",
               tags$p(class = "hint",
-                "The web app address receives the responses. Respondents open the page where you put the survey file, so paste that page's address here and share it."),
+                "The web app URL receives the responses. Respondents open the page where you put the survey file, so paste that page's address here and share it."),
               tags$div(class = "sf-copy-row",
                 textInput("collect_survey_link", "Survey link to share", width = "100%",
                           placeholder = "https://YOUR_HOST/survey.html"),
@@ -3668,10 +3667,10 @@ ui <- fluidPage(
           # secondary before then, when Open Host is.
           shiny::conditionalPanel("output.host_passed",
             tags$a(href = "#", `data-tab` = "responses", class = "btn btn-primary sf-primary",
-                   if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet")),
+                   "Open Responses")),
           shiny::conditionalPanel("!output.host_passed",
             tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
-                   if (sframe_in_webr()) "Load the responses" else "Read from Google Sheet"))
+                   "Open Responses"))
         )))
       ),
 
@@ -3691,7 +3690,7 @@ ui <- fluidPage(
                       placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
             fluidRow(
               column(4, textInput("sheet_tab", "Sheet tab", value = "Responses")),
-              column(4, textInput("sheet_id_col", "Column holding each response's ID", value = "respondent_id")),
+              column(4, textInput("sheet_id_col", "Column holding each respondent's ID", value = "respondent_id")),
               column(4, textInput("sheet_time_col", "Column holding the time of each response", value = "submitted_at"))
             ),
             actionButton("load_sheet_btn", "Read from Google Sheet", class = "btn-primary sf-primary")
@@ -3707,7 +3706,7 @@ ui <- fluidPage(
                     buttonLabel = "Browse CSV file",
                     placeholder = "No file selected"),
           fluidRow(
-            column(4, textInput("resp_id_col", "Column holding each response's ID", placeholder = "e.g. id")),
+            column(4, textInput("resp_id_col", "Column holding each respondent's ID", placeholder = "e.g. id")),
             column(4, textInput("resp_time_col", "Column holding the time of each response", placeholder = "e.g. submitted_at")),
             column(4, checkboxInput("resp_strict", "Refuse a file with missing or unexpected columns (strict column check)", value = TRUE))
           ),
@@ -3864,7 +3863,7 @@ ui <- fluidPage(
             tags$div(class = "opt-grid",
               checkboxInput("rpt_study", "Study: problem, sample, objectives and research questions", value = TRUE),
               checkboxInput("rpt_quality", "Quality report", value = FALSE),
-              checkboxInput("rpt_missing", "Missing-data report", value = FALSE),
+              checkboxInput("rpt_missing", "Missing data", value = FALSE),
               checkboxInput("rpt_descriptives", "Descriptives", value = TRUE),
               checkboxInput("rpt_distributions", "Response distributions", value = FALSE),
               checkboxInput("rpt_reliability", "Reliability and validity", value = TRUE),
@@ -4002,7 +4001,7 @@ server <- function(input, output, session) {
     if (isTRUE(input$studio_quit$unwritten)) {
       showModal(modalDialog(
         title = "Quit SurveyStudio?",
-        tags$p("Some changes are in no file yet. Save to Studio or download the .sframe first to keep them."),
+        tags$p("Some changes are not saved to a file yet. Save to Studio or download the .sframe first to keep them."),
         footer = tagList(
           modalButton("Keep working"),
           actionButton("studio_quit_confirm", "Quit and lose the changes", class = "btn-danger"))))
@@ -4096,7 +4095,7 @@ server <- function(input, output, session) {
       why <- if (identical(out$reason, "webr")) {
         "This browser has no folder to write to."
       } else if (identical(out$reason, "folder")) {
-        paste0("The folder ", STUDIO_PATH, " takes no writes.")
+        paste0("Studio cannot write to the folder ", STUDIO_PATH, ".")
       } else {
         paste0("The file could not be written: ", out$reason)
       }
@@ -4127,7 +4126,7 @@ server <- function(input, output, session) {
   }, ignoreInit = TRUE)
 
   sync_builder_inputs <- function(state) {
-    updateTextInput(session, "draft_title", value = state$meta$title %||% "Untitled Survey")
+    updateTextInput(session, "draft_title", value = state$meta$title %||% "Untitled survey")
     updateTextInput(session, "draft_version", value = state$meta$version %||% "0.1.0")
     updateTextAreaInput(session, "draft_description", value = state$meta$description %||% "")
     updateTextInput(session, "draft_authors", value = format_value(state$meta$authors))
@@ -4141,7 +4140,7 @@ server <- function(input, output, session) {
     m <- rv$builder$meta %||% list()
     languages <- parse_csv(input$draft_languages %||% "")
     list(
-      title = trimws(input$draft_title %||% m$title %||% "Untitled Survey"),
+      title = trimws(input$draft_title %||% m$title %||% "Untitled survey"),
       version = trimws(input$draft_version %||% m$version %||% "0.1.0"),
       description = trim_or_null(input$draft_description) %||% (m$description %||% NULL),
       authors = {
@@ -4305,7 +4304,7 @@ server <- function(input, output, session) {
       title = "Open the demo?",
       tags$p(if (edits) {
         paste("The demo takes the place of the open questionnaire, and some",
-              "changes are in no file yet. Save to Studio or download the",
+              "changes are not saved to a file yet. Save to Studio or download the",
               ".sframe first to keep them.")
       } else {
         paste("The demo takes the place of the open questionnaire. Its saved",
@@ -4333,7 +4332,7 @@ server <- function(input, output, session) {
       title = "Start a new questionnaire?",
       tags$p(if (edits) {
         paste("A new questionnaire takes the place of the open one, and some",
-              "changes are in no file yet. Save to Studio or download the",
+              "changes are not saved to a file yet. Save to Studio or download the",
               ".sframe first to keep them.")
       } else {
         paste("A new questionnaire takes the place of the open one. Its saved",
@@ -4750,7 +4749,7 @@ server <- function(input, output, session) {
         }
       }
       # A locked questionnaire that changed goes through the amendment
-      # dialog. Studio keeps the open instrument as the version before.
+      # dialog. Studio keeps the open instrument as the earlier version.
       tracked <- locked && !is.null(before)
       # A plan change once responses are loaded is a design amendment,
       # with the blocks it changed in the deviation report.
@@ -4758,7 +4757,7 @@ server <- function(input, output, session) {
         sframe_studio_plan_change_report(before, loaded)
       if (tracked && !identical(sframe_content_hash(loaded), sframe_content_hash(before))) {
         amend_dlg$open(before, loaded,
-          start_label = if (is.null(plan_report)) "Saved from Design. The open questionnaire is the version before."
+          start_label = if (is.null(plan_report)) "Saved from Design. The questionnaire open before this save is kept as the earlier version."
             else "The plan changed after the responses were loaded, so this is a design amendment.",
           defaults = if (is.null(plan_report)) list() else
             list(reason_code = "model_respecification", deviation_report = plan_report),
@@ -5100,8 +5099,8 @@ server <- function(input, output, session) {
   output$amend_gate <- renderUI({
     if (is.null(rv$instrument)) {
       studio_next_stage(paste(
-        "Open the questionnaire to amend first. It becomes the version",
-        "before the amendment."), c("open", "design"), primary = "open")
+        "Open the questionnaire to amend first. It is kept as the earlier",
+        "version that the amendment starts from."), c("open", "design"), primary = "open")
     }
   })
 
@@ -5123,7 +5122,7 @@ server <- function(input, output, session) {
     sync_builder_inputs(rv$builder)
     msg <- if (identical(how, "amendment")) {
       n <- length(new$amendments)
-      sprintf("Amendment %d recorded. Version %s. Export the .sframe to keep it on disk.",
+      sprintf("Amendment %d recorded. Version %s. Download the .sframe to keep it on disk.",
               n, new$meta$version %||% "")
     } else {
       sprintf("Saved as a new questionnaire, version %s, with no amendment log.",
@@ -5166,7 +5165,7 @@ server <- function(input, output, session) {
     tags$div(class = "card", id = "remove-response-card",
       tags$div(class = "card-title", "Remove a response"),
       tags$p(class = "hint",
-        "Leaves 1 response out of every analysis: Quality, Reliability, Analyse and Report. The response file is not changed. The removal is recorded as an amendment that names the respondent and the reason, and Put back undoes it the same way."),
+        "Leaves 1 response out of every analysis: Quality, Reliability and validity, Analyse and Report. The response file is not changed. The removal is recorded as an amendment that names the respondent and the reason, and Put back undoes it the same way."),
       if (is.null(col)) {
         tags$p(class = "hint",
           "These responses have no respondent ID column that the plan reads, so a single response cannot be named. Load responses with a respondent_id column.")
@@ -5225,7 +5224,7 @@ server <- function(input, output, session) {
       rev <- suppressWarnings(read_sframe(path), classes = "sframe_amendment_warning")
       amend_dlg$open(rv$instrument, rev,
         start_label = paste0("Imported from ", input$amend_revised_file$name,
-                             ". The open questionnaire is the version before."),
+                             ". Studio keeps the open questionnaire as the earlier version."),
         on_apply = function(new, how) studio_apply_amended(new, how))
     }, error = function(e) {
       showNotification(paste("Error:", conditionMessage(e)), type = "error")
@@ -5312,13 +5311,13 @@ server <- function(input, output, session) {
       rv$demo <- "input_types"
       sync_builder_inputs(rv$builder)
       showNotification(
-        paste0("Sample loaded: ", nrow(demo$responses),
-               " responses. Open Quality, Explore, Reliability and Analyse."),
+        paste0("Demo loaded: ", nrow(demo$responses),
+               " responses. Open Quality, Explore, Reliability and validity, and Analyse."),
         type = "message"
       )
       switch_tab("dashboard")
     }, error = function(e) {
-      showNotification(paste("Could not load sample:", conditionMessage(e)), type = "error")
+      showNotification(paste("Could not open the demo:", conditionMessage(e)), type = "error")
     })
   }
   observeEvent(input$load_sample_btn, {
@@ -6377,10 +6376,10 @@ server <- function(input, output, session) {
 
   output$dashboard_gate <- renderUI({
     if (is.null(rv$instrument)) {
-      return(no_instrument_next("open the dashboard"))
+      return(no_instrument_next("explore the responses"))
     }
     if (is.null(rv$responses)) {
-      return(no_responses_next("open the dashboard"))
+      return(no_responses_next("explore the responses"))
     }
     NULL
   })

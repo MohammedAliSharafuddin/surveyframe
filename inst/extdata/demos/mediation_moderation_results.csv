@@ -1,5 +1,5 @@
 "block","method","quantity","value"
-"RQ1","mediation","apa","Indirect effect = -0.291, 95% bootstrap CI [-0.403, -0.196], from 5000 of 5000 resamples. (demonstration data)"
+"RQ1","mediation","apa","Indirect effect = -0.291, 95% bootstrap CI [-0.403, -0.196], from 5,000 of 5,000 resamples. (demonstration data)"
 "RQ1","mediation","B [1]","0.50088"
 "RQ1","mediation","B [2]","-0.580003"
 "RQ1","mediation","B [3]","0.15068"

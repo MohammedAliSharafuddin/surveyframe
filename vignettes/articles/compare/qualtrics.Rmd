@@ -22,16 +22,11 @@ surveyframe is a free R package (MIT, on CRAN) for the whole research workflow a
 You can collect responses with Qualtrics and analyse them with surveyframe. Describe the questionnaire as a surveyframe instrument, then prepare the export so that `read_responses()` can check it against the instrument:
 
 1. Export the responses as a CSV file. Use numeric values, and give each choice the value of its code in the instrument, or change the values after export.
-2. Keep the header row and remove the descriptive rows below it, such as the row of full question text, so the first data row is the first respondent.
-3. Name each column by the matching item id.
-4. Declare any column outside the instrument, such as the response id or the time of submission, in `meta_cols`.
+2. Keep the export as it comes. `read_responses()` recognises a Qualtrics export, drops the 2 rows under the column names and keeps Qualtrics's own columns, such as `StartDate` and `ResponseId`, as metadata. Give each Qualtrics question the item's ID as its export tag.
+3. Declare any other column outside the instrument, such as embedded data, in `meta_cols`.
 
 ```r
-raw <- read.csv("answers.csv", check.names = FALSE)
-raw <- raw[-(1:2), ]  # the descriptive rows below the header: count them in your own export
-names(raw) <- c("submitted", "visit_type", "satisfaction")  # each column named by its item id, in order
-raw$visit_type <- c("First visit" = "first", "Returning" = "returning")[raw$visit_type]  # answer text to choice codes, where needed
-responses <- read_responses(raw, instrument, meta_cols = c("submitted"))
+responses <- read_responses("answers.csv", instrument)
 results <- run_analysis_plan(responses, instrument)
 ```
 

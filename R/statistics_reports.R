@@ -144,14 +144,14 @@ sframe_run_quality <- function(data, instrument, roles, options) {
   qr
 }
 
-#' The quality screen the plan declares
+#' The quality screening rules the plan declares
 #'
 #' Runs [sframe_quality_results()] with the settings of the plan's data
 #' quality question: its speed cut-off, missing threshold, duplicate window
 #' and the flags that exclude. Without such a question it runs the defaults.
 #' The respondent id and timestamp columns are found by their standard names.
-#' SurveyStudio's Quality screen, the report and [run_analysis_plan()] read
-#' the same screen, so they agree on who is excluded. This is the function
+#' SurveyStudio's Quality screen, the report and [run_analysis_plan()] apply
+#' the same rules, so they agree on who is excluded. This is the function
 #' that gives the numbers on SurveyStudio's Quality screen.
 #' [sframe_quality_results()] called on its own ignores the plan and uses its
 #' defaults, which flag no one as too fast and exclude no one.
@@ -772,11 +772,11 @@ sframe_respondent_missing_summary <- function(mr) {
 #'   `NULL`, all numeric columns are used.
 #' @param method Outlier rule. `"zscore"` flags absolute z scores above
 #'   `z_cut`, `"iqr"` flags values outside Tukey fences and `"mahalanobis"`
-#'   flags rows above the chi-square cutoff for the selected variables.
-#' @param z_cut Numeric cutoff for `"zscore"`. Defaults to `3`.
+#'   flags rows above the chi-square cut-off for the selected variables.
+#' @param z_cut Numeric cut-off for `"zscore"`. Defaults to `3`.
 #' @param iqr_multiplier Numeric multiplier for `"iqr"` fences. Defaults to
 #'   `1.5`.
-#' @param p_cut Probability cutoff for `"mahalanobis"`. Defaults to `0.975`.
+#' @param p_cut Probability cut-off for `"mahalanobis"`. Defaults to `0.975`.
 #'
 #' @return An object of class `sframe_outlier_report` with the method, screened
 #'   variables, a result table, flagged row numbers and a reporting prompt.
@@ -1262,7 +1262,7 @@ sframe_posthoc_results <- function(
     tables$pairwise_wilcox <- stats::pairwise.wilcox.test(x[ok], g[ok],
                                                           p.adjust.method = correction)
     warnings <- c(warnings,
-      "Dunn post-hoc tests require an optional package; surveyframe skips them by default.")
+      "Dunn post-hoc tests require an optional package, so surveyframe skips them by default.")
   }
   if (method == "chi_square" && length(table_vars %||% character(0)) >= 2) {
     tbl <- table(data[[table_vars[1]]], data[[table_vars[2]]])
@@ -1741,8 +1741,8 @@ sframe_binary_outcome <- function(x, column, event = NULL) {
 
 # The sentence naming the level a binary model gives the odds of.
 sframe_event_sentence <- function(column, outcome) {
-  sprintf("The odds are of %s being %s, against %s.", sframe_text_var(column),
-          sframe_text_value(column, outcome$event), sframe_text_value(column, outcome$reference))
+  sprintf("The odds compare %s with %s on %s.", sframe_text_value(column, outcome$event),
+          sframe_text_value(column, outcome$reference), sframe_text_var(column))
 }
 
 # McNemar's test compares 1 question asked twice, so the 2 items must share
@@ -1825,7 +1825,13 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
     apa = sprintf("McNemar's \u03c7\u00b2(%d) = %.2f, p %s%s%s",
                   unname(mt$parameter), unname(mt$statistic), sframe_p_string(p),
                   if (exact) " (exact)" else "",
-                  if (length(or_mc) && !anyNA(or_mc))
+                  if (length(or_mc) && !anyNA(or_mc) && is.infinite(or_mc[["estimate"]]))
+                    # No pair changed the other way, so the ratio has no
+                    # finite value: say why, and give the lower limit.
+                    sprintf(". The odds ratio cannot be estimated, since no respondent changed from %s to %s (95%% CI lower bound %s).",
+                            sframe_text_value(vars[1], lev[2]), sframe_text_value(vars[2], lev[1]),
+                            sframe_or_text(or_mc[["lower"]]))
+                  else if (length(or_mc) && !anyNA(or_mc))
                     sprintf(", OR = %s, 95%% CI [%s, %s]", sframe_or_text(or_mc[["estimate"]]),
                             sframe_or_text(or_mc[["lower"]]), sframe_or_text(or_mc[["upper"]]))
                   else ""),
@@ -1996,7 +2002,7 @@ sframe_run_repeated_anova <- function(data, roles, options = list()) {
       test = "repeated_anova", vars = vars, n = length(unique(long$.subject)),
       n_excluded_incomplete = n_excluded_incomplete,
       fit_summary = fit_summary,
-      apa = "Repeated-measures ANOVA was estimated; inspect `fit_summary` for the within-subject effect.",
+      apa = "Repeated-measures ANOVA was estimated. Inspect `fit_summary` for the within-subject effect.",
       prompt = "Report the within-subject effect, degrees of freedom, p value, effect size where available, and sphericity limitations."
     ))
   }
@@ -2069,8 +2075,9 @@ sframe_run_repeated_anova <- function(data, roles, options = list()) {
     descriptives = sframe_condition_descriptives(mat[, vars, drop = FALSE]),
     fit_summary = fit_summary,
     apa = paste0(
-      sprintf("F(%s, %s) = %.2f, p %s, partial \u03B7\u00B2 = %.3f",
-              df_text(df1_used), df_text(df2_used), F_stat, sframe_p_string(p), partial_eta2),
+      sprintf("F(%s, %s) = %.2f, p %s, partial \u03B7\u00B2 %s",
+              df_text(df1_used), df_text(df2_used), F_stat, sframe_p_string(p),
+              sframe_apa_bounded_relation(partial_eta2)),
       if (correction != "none") sprintf(", %s corrected (\u03B5 = %.2f)", corr_label, eps) else ""),
     # How p was found; the dispatcher adds it to the result's advisory.
     p_note = trimws(paste(sph_text, decision)),
@@ -2273,11 +2280,11 @@ sframe_run_anova_two <- function(data, roles) {
     ss_type = "Type III",
     apa = paste0(
       paste(vapply(seq_along(terms), function(i) {
-        sprintf("%s, F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 = %s",
+        sprintf("For %s, F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 %s",
                 sframe_anova_effect_text(terms[i]), as.integer(term_df[i]),
                 as.integer(res_df), table$F[i],
-                sframe_p_string(table$p[i]), sframe_apa_bounded_number(partial_eta[i]))
-      }, character(1)), collapse = "; "),
+                sframe_p_string(table$p[i]), sframe_apa_bounded_relation(partial_eta[i]))
+      }, character(1)), collapse = ". "),
       ". Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."),
     prompt = "Report both main effects and the interaction before interpreting simple effects."
   )
@@ -2356,9 +2363,9 @@ sframe_run_ancova <- function(data, roles) {
     slope_warning = slope_warning,
     slope_model_summary = if (!is.null(slope_fit)) utils::capture.output(summary(slope_fit)) else NULL,
     predictor_coding = coding,
-    apa = sframe_with_coding(sprintf("Adjusted for %s, the group effect was F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 = %s.",
+    apa = sframe_with_coding(sprintf("Adjusted for %s, the group effect was F(%d, %d) = %.2f, p %s, partial \u03b7\u00b2 %s.",
                   paste(sframe_text_var(covariates), collapse = " and "), as.integer(g$df), as.integer(res_df),
-                  g$F, sframe_p_string(g$p), sframe_apa_bounded_number(g$partial_eta_sq)), coding),
+                  g$F, sframe_p_string(g$p), sframe_apa_bounded_relation(g$partial_eta_sq)), coding),
     prompt = "Report adjusted group effects and state whether homogeneity of regression slopes was checked."
   )
 }
@@ -2644,6 +2651,10 @@ sframe_run_multinomial_logistic <- function(data, roles, options = list()) {
     n = nrow(df),
     reference = reference,
     outcome_levels = levels(df[[outcome]]),
+    # The categories' answer labels, which the coefficient table names, as
+    # the sentence does.
+    outcome_labels = stats::setNames(sframe_text_value(outcome, levels(df[[outcome]])),
+                                     levels(df[[outcome]])),
     predictor_coding = coding,
     coefficients = co,
     std_errors = se,
@@ -2727,7 +2738,7 @@ sframe_run_moderation <- function(data, roles) {
       sprintf("The interaction of %s and %s on %s was b = %.2f, 95%% CI [%.2f, %.2f], t(%d) = %.2f, p %s.",
               sframe_text_var(predictor), sframe_text_var(moderator), sframe_text_var(outcome),
               ir[[1]], ir$ci_low, ir$ci_high, as.integer(rdf), ir[[3]], sframe_p_string(ir[[4]]))
-    } else "Moderation was tested with a linear interaction model; the interaction could not be estimated.",
+    } else "Moderation was tested with a linear interaction model. The interaction could not be estimated.",
     prompt = "Report the interaction coefficient and conditional effects at low, mean, and high moderator values."
   )
 }
@@ -2785,9 +2796,10 @@ sframe_run_mediation <- function(data, roles, options = list()) {
     indirect_ci = ci,
     bootstrap = nboot,
     apa = if (is.null(attr(ci, "reason"))) {
-      sprintf("Indirect effect = %.3f, 95%% bootstrap CI [%.3f, %.3f], from %d of %d resamples.",
+      sprintf("Indirect effect = %.3f, 95%% bootstrap CI [%.3f, %.3f], from %s of %s resamples.",
               indirect, ci[["lower"]], ci[["upper"]],
-              attr(ci, "valid_resamples"), attr(ci, "resamples"))
+              format(attr(ci, "valid_resamples"), big.mark = ","),
+              format(attr(ci, "resamples"), big.mark = ","))
     } else {
       sprintf("Indirect effect = %.3f, with no bootstrap interval: %s.",
               indirect, attr(ci, "reason"))
@@ -3134,7 +3146,7 @@ sframe_sample_size_plan <- function(
   warnings <- switch(
     type,
     regression = if (is.null(f2)) "Regression rule of thumb only, which ignores alpha and power. Supply f2 for a power calculation." else character(0),
-    sem = "SEM sample-size planning is design-dependent; use at least 200 cases or 10-20 cases per free parameter as a preliminary warning only.",
+    sem = "SEM sample-size planning is design-dependent. Use at least 200 cases or 10-20 cases per free parameter as a preliminary warning only.",
     character(0)
   )
   advisory <- sframe_small_sample_advisory(

@@ -5,15 +5,15 @@ description: "Choose and run a model for an outcome that is a yes or no, an orde
 
 Choose and run a model for an outcome that is a yes or no, an ordered rating or a choice between categories.
 
-The example in this guide is *Will they come back?* A customer return-intention study: whether more use of a service predicts that customers return, how satisfied they are and which offer they prefer.
+The example in this guide is *Will they come back?*, a customer return-intention study: whether more use of a service predicts that customers return, how satisfied they are and which offer they prefer.
 
 ## In SurveyStudio
 
 1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `logistic`.
-2. On **Design**, choose **Plan**. RQ1 predicts returning, a yes or no (binary logistic). RQ2 predicts satisfaction, an ordered rating (ordinal logistic). RQ3 predicts the preferred session type, a choice (multinomial logistic).
+2. Open **Plan**. RQ1 predicts returning, a yes or no (binary logistic). RQ2 predicts satisfaction, an ordered rating (ordinal logistic). RQ3 predicts the preferred session type, a choice (multinomial logistic).
 3. On **Analyse**, run the plan and report the odds ratios with their intervals.
 
-![The Design screen with the Will they come back? study open.](../../templates/logistic/design.png){width=100%}
+![SurveyStudio's Design screen with the study "Will they come back?" open.](../../templates/logistic/design.png){width=100%}
 
 ## In R
 

@@ -18,7 +18,7 @@ read_responses(
 \arguments{
 \item{x}{A file path to a delimited text file, a \code{data.frame} or a \code{tibble}.
 An SPSS, Stata, SAS or Excel file is read with haven or readxl first and
-passed in as a data frame; a path to one is refused with that advice.}
+passed in as a data frame. A path to one is refused with that advice.}
 
 \item{instrument}{An \code{sframe} object created by \code{\link[=sframe_instrument]{sframe_instrument()}}.}
 
@@ -27,12 +27,7 @@ unique respondent identifiers. If NULL, no respondent ID column is
 expected.}
 
 \item{submitted_at}{Character or NULL. The name of the column containing
-submission timestamps.
-The metadata columns surveyframe's own collectors write, \code{respondent_id},
-\code{response_id}, \code{started_at} and \code{submitted_at}, are recognised without being
-declared: a file this package collected reads back without naming the columns
-it wrote. Anything else outside the instrument still has to be declared, or
-\code{strict = FALSE} used.}
+submission timestamps.}
 
 \item{meta_cols}{Character vector or NULL. Additional column names, outside
 the item IDs, to retain (for example, condition assignment or
@@ -93,6 +88,12 @@ message, and Qualtrics's own columns, such as \code{StartDate} and
 \code{ResponseId}, are kept as metadata. Give each Qualtrics question the
 item's ID as its export tag and export numeric values, so the columns
 and codes match the instrument.
+
+The metadata columns surveyframe's own collectors write, \code{respondent_id},
+\code{response_id}, \code{started_at} and \code{submitted_at}, are recognised without being
+declared: a file this package collected reads back without naming the columns
+it wrote. Anything else outside the instrument still has to be declared, or
+\code{strict = FALSE} used.
 }
 
 \section{Records}{

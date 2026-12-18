@@ -60,11 +60,11 @@ sframe_studio_amend_summary <- function(preview) {
 # summary would list as a changed research question.
 sframe_studio_removal_summary <- function(id, restore = FALSE) {
   c(if (restore) {
-      paste0("Respondent ", id, " comes back into every analysis: Quality, Reliability, ",
-             "Analyse and Report.")
+      paste0("Respondent ", id, " comes back into every analysis: Quality, Reliability ",
+             "and validity, Analyse and Report.")
     } else {
-      paste0("Respondent ", id, " is left out of every analysis: Quality, Reliability, ",
-             "Analyse and Report.")
+      paste0("Respondent ", id, " is left out of every analysis: Quality, Reliability ",
+             "and validity, Analyse and Report.")
     },
     "The response file is not changed.",
     paste0("Recording this adds an entry to the amendment log that names the respondent and ",

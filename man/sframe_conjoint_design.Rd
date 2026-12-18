@@ -72,8 +72,9 @@ random subset of \code{n_profiles} of them. \code{"balanced"} samples repeatedly
 subset with the most even level spread and the weakest association between
 attributes.
 
-\code{"balanced"} uses a search. A catalogued orthogonal fractional factorial
-provides different guarantees. The achieved balance is reported in
+\code{"balanced"} uses a search, so it aims for balance but does not guarantee
+orthogonality the way a catalogued orthogonal fractional factorial does.
+The achieved balance is reported in
 \verb{$balance} for inspection. A study needing a specific
 D-optimal or orthogonal design should generate it elsewhere and pass it in
 through \code{profiles}, which keeps the declaration in the contract either way.

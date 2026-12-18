@@ -80,7 +80,7 @@ The thank-you screen states delivery itself, one line for each outcome:
 recorded, sent but unconfirmed, not sent or failed. Write
 \code{render$thankyou$message} as thanks, a debrief or contact details, and do
 not state delivery in it. It appears below the status line in every case
-except a failed send, and defaults to "Thank you for participating." in the
+except a failed send, and defaults to "Thank you for taking part." in the
 page's language.
 
 Two settings in the instrument's \code{render} block suit a host too.

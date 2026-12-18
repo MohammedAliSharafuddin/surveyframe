@@ -1,5 +1,5 @@
 "block","method","quantity","value"
-"RQ1","repeated_anova","apa","F(2, 98) = 14.51, p < .001, partial η² = .228 (demonstration data)"
+"RQ1","repeated_anova","apa","F(2, 98) = 14.51, p < .001, partial η² = .23 (demonstration data)"
 "RQ1","repeated_anova","df1","2"
 "RQ1","repeated_anova","df2","98"
 "RQ1","repeated_anova","F","14.5086"

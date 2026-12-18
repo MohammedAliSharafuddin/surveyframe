@@ -11,15 +11,16 @@
 #'
 #' ## Start here
 #'
-#' [launch_studio()] opens SurveyStudio, which takes a study through 5
-#' stages in the order its left menu lists them: Build, Collect, Analyse,
-#' Report and Record. `launch_studio(demo = "first_survey")` opens it on a
+#' [launch_studio()] opens SurveyStudio. On a phone it takes a study through
+#' 6 stages: Design, Plan, Host, Collect, Responses and Report. On a wider
+#' screen the left menu groups the same screens as Design and Plan, Host and
+#' Collect, Responses, and Report. `launch_studio(demo = "first_survey")` opens it on a
 #' whole survey to try, and in RStudio the Addins menu opens the same
 #' screens. In code, `sframe_demo("first_survey")` loads the same survey,
 #' and [sframe_list_demos()] lists 25 teaching demos.
 #'
-#' The functions fall into the 5 stage groups below, in the order of the
-#' stages: Design, Plan, Collect, Analyse and Report. Design covers
+#' The functions below are grouped by stage: Design, Plan, Collect, Analyse
+#' and Report. Design covers
 #' previews and amendments, Plan covers references, and Collect covers
 #' reading the responses back. Each group names its SurveyStudio screen and
 #' the functions that do it in code.

@@ -39,7 +39,7 @@ The planned analyses and the report then run on these responses.
 
 Checked on 15 November 2026 against surveydown's own documentation:
 
-- [surveydown on CRAN](https://cran.r-project.org/package=surveydown)
+- [surveydown on CRAN](https://CRAN.R-project.org/package=surveydown)
 - [Storing data (surveydown documentation)](https://surveydown.org/docs/storing-data)
 - [surveydown.org](https://surveydown.org/)
 

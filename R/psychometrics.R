@@ -223,9 +223,10 @@ print.sframe_reliability_report <- function(x, ...) {
 #' @return An object of class `sframe_item_report`: a named list with one
 #'   element per scale, each a list holding `scale_id`, `label` and
 #'   `diagnostics`, a data frame with one row per item and columns `item_id`,
-#'   `mean`, `sd`, `item_rest_r`, `floor_prop`, `ceiling_prop` and `n_missing`. The floor and ceiling
-#'   shares are proportions. `floor_pct` and `ceiling_pct` give the same
-#'   shares as percentages from 0 to 100.
+#'   `mean`, `sd`, `item_rest_r`, `floor_prop`, `ceiling_prop`, `floor_pct`,
+#'   `ceiling_pct` and `n_missing`. `floor_prop` and `ceiling_prop` are
+#'   proportions, and `floor_pct` and `ceiling_pct` give the same shares as
+#'   percentages from 0 to 100.
 #'   `as.data.frame()` stacks every scale's diagnostics into one table.
 #' @export
 #' @seealso [sframe_reliability_results()], [sframe_scale()]
@@ -315,8 +316,8 @@ print.sframe_item_report <- function(x, ...) {
 #' parallel analysis scree plot to inform factor number selection. The
 #' suggested number of factors from parallel analysis is returned in
 #' `$suggested_nfactors`. The report
-#' prepares the researcher to estimate an EFA solution with a separate package
-#' such as `psych` or `lavaan`.
+#' prepares the researcher to fit an EFA solution with [sframe_efa_solution()]
+#' (see Fitting the solution below).
 #'
 #' @param data A `tibble` or `data.frame` of responses.
 #' @param instrument An `sframe` object.

@@ -70,6 +70,21 @@ sframe_apa_bounded_number <- function(x, digits = 2) {
   sub("^(-?)0\\.", "\\1.", s)
 }
 
+# An effect size bounded by 1 (eta squared, McFadden's R squared) with its
+# relation sign, for a result sentence: "= .17" to 2 decimals, and "< .01"
+# for a value that is not 0 but rounds to it, which ".000" reported as
+# exactly zero.
+sframe_apa_bounded_relation <- function(x, digits = 2) {
+  x <- as.numeric(x)
+  if (length(x) != 1 || is.na(x)) return("= NA")
+  if (x != 0 && round(abs(x), digits) == 0) {
+    return(paste("<", sub("^0", "", formatC(10^-digits, digits = digits, format = "f"))))
+  }
+  s <- formatC(x, digits = digits, format = "f")
+  s <- sub("^-(0\\.0+)$", "\\1", s)
+  paste("=", sub("^(-?)0\\.", "\\1.", s))
+}
+
 # Column names whose values cannot exceed 1, matched without case.
 .sframe_apa_bounded_cols <- c(
   "r", "r_s", "rs", "rho", "tau", "phi", "cramer_v", "cramers_v", "cramer's v",
@@ -144,9 +159,9 @@ sframe_apa_number <- function(v, digits = 2, bounded = FALSE, count = NULL, fixe
 #' [sframe_format_result()] print them, so a table shows the same numbers wherever it
 #' appears. A p value column shows 3 decimals with the APA 7 form `.032`, or
 #' `<.001`. A column bounded by 1, such as `r`, `tau` or `alpha`, drops
-#' its leading zero. Other numbers show 2 decimals, and whole numbers in an
-#' integer column, a column of counts (n, df, Frequency) or a percent column
-#' none. A p value
+#' its leading zero. Other numbers show 2 decimals. Whole numbers in an
+#' integer column, a column of counts (n, df, Frequency) or a percentage column
+#' show no decimals. A p value
 #' above .999 shows `>.999`. A missing value is a blank cell.
 #'
 #' Both are exported for code that writes its own tables in the same style,
@@ -307,7 +322,9 @@ sframe_apa_html <- function(x) {
             "<em>\\1</em><sub>\\2</sub>", x, perl = TRUE)
   x <- gsub(paste0(before, "R(?=\u00b2", substring(follows, 4)),
             "<em>R</em>", x, perl = TRUE)
-  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
+  # A ranking's score named before its value: "the lowest Q of .000".
+  x <- gsub(paste0(before, "Q(?= of -?[0-9.])"), "<em>Q</em>", x, perl = TRUE)
+  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|T|z|M|N|n|Q|b|k|v)", follows),
        "<em>\\1</em>", x, perl = TRUE)
 }
 
@@ -328,7 +345,9 @@ sframe_apa_markdown <- function(x) {
             "*\\1*~\\2~", x, perl = TRUE)
   x <- gsub(paste0(before, "R(?=\u00b2", substring(follows, 4)),
             "*R*", x, perl = TRUE)
-  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
+  # A ranking's score named before its value: "the lowest Q of .000".
+  x <- gsub(paste0(before, "Q(?= of -?[0-9.])"), "*Q*", x, perl = TRUE)
+  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|T|z|M|N|n|Q|b|k|v)", follows),
        "*\\1*", x, perl = TRUE)
 }
 

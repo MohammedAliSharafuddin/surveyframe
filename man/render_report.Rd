@@ -99,7 +99,7 @@ missing-data report. Requires \code{data}. \code{NULL} (default) follows
 descriptive statistics. Requires \code{data}. \code{NULL} (default): on. In
 standard, the table leaves out the items a descriptive or frequency
 research question already reports, and names those research
-questions; when nothing is left the section is left out.}
+questions. When nothing is left, the section is left out.}
 
 \item{include_analysis}{Logical or NULL. Whether to include
 analysis-plan results when \code{data} are supplied and the instrument has
@@ -162,7 +162,7 @@ in text as \verb{[@id]}. The instrument's own references
 (Cite Them Right), \code{"ieee"} or \code{"mla"}, or the path to a Citation
 Style Language (\code{.csl}) file, such as one saved from
 https://www.zotero.org/styles. Styles are never fetched from the network.
-The style's name and sha256 go into the results record and the
+The style's name and SHA-256 go into the results record and the
 manifest, and a \code{.qmd} report folder holds a copy named for it, so a
 rerun uses that copy. The built-in engine formats APA 7 only and says so
 when another style is asked for. An unknown name stops with a message
@@ -213,7 +213,7 @@ research question, the codebook and the references, with a record of the
 files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links to
-the Quarto installation page; the full report needs Quarto.
+the Quarto installation page. The full report needs Quarto.
 Quarto renders in a fresh R session, which loads the installed surveyframe.
 Where that session cannot load it, as after \code{devtools::load_all()} alone,
 the HTML page says so and Word, OpenDocument and PDF stop with a message
@@ -257,13 +257,13 @@ Beside every report \code{render_report()} writes 2 files named after it. For
 \code{report.html} they are \code{report_results.json}, the plan results as
 canonical JSON (sorted keys, full precision, no timestamp, so the same
 instrument and responses give the same file), and \code{report_manifest.json},
-the sha256 of the instrument content, the responses, the results record and
+the SHA-256 of the instrument content, the responses, the results record and
 the report as generated, with the surveyframe and R versions and the time.
 A report edited later, as a Word copy is meant to be, no longer matches
 its recorded hash, while the results record still does. The Provenance
 section at the top of the report gives the instrument hash and whether
-\code{\link[=read_sframe]{read_sframe()}} verified it, the number of amendments, the responses sha256
-and the results record's sha256. The responses are hashed as JSON by
+\code{\link[=read_sframe]{read_sframe()}} verified it, the number of amendments, the responses SHA-256
+and the results record's SHA-256. The responses are hashed as JSON by
 column, so the same values give the same hash in any file format.
 }
 

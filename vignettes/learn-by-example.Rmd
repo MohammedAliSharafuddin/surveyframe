@@ -109,6 +109,8 @@ Choose by the data you have, and let the name of the test follow from it.
 | A decision between options on 4 criteria | MCDA | `mcdm_choice` |
 | Fewer than 30 respondents | Small-sample methods | `small_sample` |
 | Tick-all-that-apply, or a ranking | Items that expand | `multi_response` |
+| A sample whose groups differ from the population's | Design weights | `weighted_survey` |
+| An effect that may pass through or depend on a third variable | Mediation and moderation | `mediation_moderation` |
 
 The 6 demos below teach presentation and provenance, and each reuses a
 method from the tables above:
@@ -145,10 +147,12 @@ Report    render_report()
 Record    amend_sframe(), sframe_get_amendments()
 ```
 
-The 5 stages are the groups in SurveyStudio's left menu.
+The 5 stages are the groups in SurveyStudio's side menu on a wide screen. On
+a phone, the same screens sit under 6 stages: Design, Plan, Host, Collect,
+Responses and Report.
 
 The step that matters is the first one. The analysis plan is declared
-**inside the instrument, before any data exists**, so running it later is the
+**inside the instrument, before any data exist**, so running it later is the
 execution of a contract, which is what separates it from a search for
 something significant.
 
@@ -159,8 +163,8 @@ demo <- sframe_demo("first_survey")
 demo$instrument
 ```
 
-5 questions, 1 of them an attention check, a section break and a plan with
-4 research questions. This is what a
+The demo has 5 questions, 1 of them an attention check, a section break and
+a plan with 4 research questions. This is what a
 respondent sees:
 
 ```{r first-survey-shot, echo = FALSE, results = "markup", fig.show = "asis", out.width = "100%", fig.alt = "The Event feedback survey as a respondent sees it: a required question on whether they attended before, age, the day attended, an attention check that asks for Agree, then an optional section asking what to do differently next year."}
@@ -249,12 +253,12 @@ rel <- sframe_reliability_results(ls_demo$responses, ls_demo$instrument)
 as.data.frame(rel)[, c("scale_id", "n_items", "alpha")]
 ```
 
-One item is reverse worded and declared with `reverse = TRUE`, so scoring
-handles it and remembers for you.
+One item is reverse worded and declared with `reverse = TRUE`, so every
+scoring of the scale reverses it without further code.
 
 ### Factor structure, and a path model
 
-`factor_structure` asks whether the data supports the factors you assumed.
+`factor_structure` asks whether the data support the factors you assumed.
 `sem_pls` declares 3 constructs and a path model, and generates the
 syntax for both lavaan and seminr, which you then fit in those packages.
 The model type decides which: asking for
@@ -305,8 +309,8 @@ br <- sframe_demo("branching")
 sframe_get_branches(br$instrument)[[1]]
 ```
 
-A blank left by skip logic is **structural**, not missing data. The
-respondent was never asked. That distinction matters when you report
+A blank left by skip logic is **structural**: the respondent was never
+asked. That distinction matters when you report
 completeness.
 
 ### Free text
@@ -370,7 +374,7 @@ knitr::include_graphics("figures/presentation-conversational-branching.png")
 
 ## Collect responses, and share the results
 
-3 routes, and the same instrument serves all 3.
+There are 3 routes, and the same instrument serves all 3.
 
 ```{r routes, eval = FALSE}
 # 1. One self-contained HTML file you can host or email
@@ -456,7 +460,8 @@ export_responses(d$responses, d$instrument, "two_group.sav")
 The `.sav` arrives with the question wording and the response options already
 attached, so your variables read "The event ran to time." and "Strongly
 disagree" in place of `org_1` and `1`. **The plain CSV carries codes**, and
-the codebook is what gives them meaning, so use one or the other.
+the codebook gives them meaning, so use the labelled `.sav` or the CSV with
+its codebook.
 
 **If a number comes out differently, we want to hear about it.** [Open an
 issue](https://github.com/MohammedAliSharafuddin/surveyframe/issues) with the

@@ -52,7 +52,7 @@ sframe_check_dematel_input <- function(x) {
 
 #' The DEMATEL total-relation classification
 #'
-#' Normalises the direct-influence matrix `X` by the larger of its greatest
+#' Normalises the direct-influence matrix `x` by the larger of its greatest
 #' row sum and its greatest column sum (the standard DEMATEL normalisation,
 #' which keeps the Neumann series `N + N^2 + N^3 + ...` convergent), then
 #' solves the total-relation matrix `T = N(I - N)^-1` in closed form. This
@@ -77,13 +77,6 @@ sframe_check_dematel_input <- function(x) {
 #'   `role` (a character vector, `"cause"` where relation > 0, else
 #'   `"effect"`).
 #' @keywords internal
-#' @examples
-#' influence <- matrix(c(0, 2, 1, 0), nrow = 2, byrow = TRUE,
-#'                     dimnames = list(c("cost", "quality"),
-#'                                     c("cost", "quality")))
-#' compute <- getFromNamespace("sframe_dematel_compute", "surveyframe")
-#' result <- compute(influence)
-#' result[c("prominence", "relation", "role")]
 sframe_dematel_compute <- function(x) {
   n <- nrow(x)
   max_sum <- max(max(rowSums(x)), max(colSums(x)))

@@ -53,9 +53,8 @@ must have before it is checked for straight-lining. Defaults to \code{4}. A
 respondent who gives the identical response to every item in a 2-item
 scale has done exactly what a genuinely consistent respondent does, so
 this is not evidence of inattention on its own. Checking scales that
-short flags a large share of honest respondents (see the worked
-example in \code{vignette("surveyframe")}, where 3 scales of 2 items alone
-drove a 91 percent flag rate before this threshold existed). Set to
+short flags a large share of honest respondents (3 scales of 2 items
+each can flag most honest respondents without this threshold). Set to
 \code{2} to restore the previous, more permissive behaviour.
 Many published scales have 3 items, and the default leaves them
 unchecked. Set \code{3} to check them, and read a flag on a 3-item scale as a
@@ -117,8 +116,8 @@ its \code{slider_min} and \code{slider_max}), \code{problems} (every value the c
 does not accept, as \code{\link[=sframe_response_problems]{sframe_response_problems()}} lists them, taken from
 \code{attr(data, "sframe_problems")} when \code{\link[=read_responses]{read_responses()}} read the data),
 \code{nonsubstantive} (each scale choice labelled as a non-substantive answer,
-such as "Don't know", with whether \code{\link[=score_scales]{score_scales()}} scores its code; see
-that function's help for the labels),
+such as "Don't know", with whether \code{\link[=score_scales]{score_scales()}} scores its code (see
+that function's help for the labels)),
 \code{screening} (1 entry per question named in \code{exclude_answers}, with the
 rows that gave an excluding answer),
 \code{removed} (the ids in \code{exclude_respondents}, the rows they match and

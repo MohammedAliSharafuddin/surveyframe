@@ -12,7 +12,7 @@ sframe_registration_answers(
 )
 }
 \arguments{
-\item{instrument}{An \code{sframe_instrument} object.}
+\item{instrument}{An \code{sframe} object.}
 
 \item{registry}{\code{"generic"} (the default), \code{"osf"} or \code{"aspredicted"}.}
 
