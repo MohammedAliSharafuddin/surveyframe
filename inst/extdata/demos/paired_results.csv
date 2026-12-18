@@ -11,7 +11,7 @@
 "RQ2","wilcoxon_pair","n [2]","50"
 "RQ2","wilcoxon_pair","Median [1]","56"
 "RQ2","wilcoxon_pair","Median [2]","64.5"
-"RQ3","mcnemar","apa","McNemar's χ²(1) = 13.00, p < .001 (exact). The odds ratio cannot be estimated, since no respondent changed from Yes to No (95% CI lower bound 3.05). (demonstration data)"
+"RQ3","mcnemar","apa","McNemar's χ²(1) = 13.00, p < .001 (exact), OR = ∞, 95% CI [3.05, ∞]. The odds ratio has no finite value, since no respondent changed from Yes to No. (demonstration data)"
 "RQ3","mcnemar","No: No","14"
 "RQ3","mcnemar","Yes: No","0"
 "RQ3","mcnemar","No: Yes","13"
