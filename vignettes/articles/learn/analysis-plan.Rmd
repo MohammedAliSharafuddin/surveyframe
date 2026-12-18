@@ -17,7 +17,7 @@ Each research question records 7 things.
 - The hypotheses. The null hypothesis (H0) states that there is no difference
   or relation, and the alternative hypothesis (H1) states what you expect to
   find.
-- The method, such as an independent samples t-test or a binary logistic
+- The method, such as an independent samples t test or a binary logistic
   regression.
 - The variables, each in its role, such as the outcome you measure, the group
   you compare or the predictors you use.
@@ -25,7 +25,7 @@ Each research question records 7 things.
 - The decision rule, which says what result will count as support.
 - The objective of the study that the question serves.
 
-Depending on the method, the Plan dialog also records 4 more choices.
+Depending on the method, the Plan dialog also does 4 more things.
 
 - It records the direction of the test, 2-sided, or 1-sided when you expect a
   direction.

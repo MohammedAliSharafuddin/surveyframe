@@ -19,8 +19,9 @@ surveyframe does for each.
 | Can I run it by point and click? | Yes, in SurveyStudio. Everything is also open to R code. |
 | What does it cost? | Nothing. It is free and open source (MIT), on CRAN. |
 
-surveyframe does not host surveys for you. It writes 1 HTML file that you put
-on any web host, and collects with a sheet you own.
+surveyframe runs no survey server of its own. It writes 1 HTML file that you
+put on any web host, and its Host screen connects a Google Sheet you own to
+receive the answers.
 
 ## surveyframe beside other tools
 

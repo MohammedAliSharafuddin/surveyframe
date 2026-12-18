@@ -87,7 +87,7 @@ your own study.
 
 ## How a study runs
 
-| Stage | What you do | In R |
+| Step | What you do | In R |
 |---|---|---|
 | **Build** | Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses | `sframe_instrument()`, `sframe_plan()` |
 | **Collect** | Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them | `export_survey()`, `read_responses()` |
@@ -113,7 +113,7 @@ sets the test.
 <details>
 <summary>Show the chart for differences between groups or conditions</summary>
 
-<img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from several items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5.">
+<img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from 2 or more items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5.">
 
 </details>
 
@@ -160,8 +160,9 @@ describe the questions, then load the CSV with `read_responses()`.
 tied to a test and its variables, written before any response arrives.
 
 **Can I preregister the plan on OSF?** `render_report()` without data writes
-the pre-analysis plan with the file's hash, ready to upload to OSF or
-AsPredicted, and [Register on OSF](articles/learn/register-on-osf.html) shows
+the pre-analysis plan with the file's hash, ready to upload to OSF, and
+`sframe_registration_answers()` fills AsPredicted's 8 questions.
+[Register on OSF](articles/learn/register-on-osf.html) shows
 each step.
 
 **How long will it be available?** The GitHub repository is the canonical
