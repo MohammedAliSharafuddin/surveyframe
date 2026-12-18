@@ -315,7 +315,7 @@ test_that("the thank-you page is the last entry, with its own editor", {
   js(s, "selItem('__thankyou');1")
   expect_identical(js(s, "document.getElementById('inspTypeLbl').textContent"), "Thank-you page")
   expect_identical(js(s, "document.getElementById('s-tym').value"), "")
-  expect_identical(js(s, "document.getElementById('s-tym').placeholder"), "Thank you for participating.")
+  expect_identical(js(s, "document.getElementById('s-tym').placeholder"), "Thank you for taking part.")
   js(s, "var e=document.getElementById('s-tydl');e.click();1")
   expect_true(js(s, "sframePayload().render.thankyou.show_download"))
 })

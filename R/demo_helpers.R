@@ -28,7 +28,7 @@ sframe_builder_demo_html <- function(name) {
         intro_text       = "Thank you for taking part.",
         consent_text     = "I understand and agree to participate.",
         consent_required = FALSE,
-        start_label      = "Start Survey"
+        start_label      = "Start survey"
       ),
       thankyou        = list(
         message      = "Thank you for participating.",

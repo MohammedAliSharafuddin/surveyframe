@@ -426,7 +426,7 @@ sframe_run_promethee <- function(data, roles, options, instrument) {
     ),
     prompt         = paste0(
       "Report the full ranking, not the winner alone. Net flow near zero ",
-      "for several alternatives means the outranking relation barely ",
+      "for 2 or more alternatives means the outranking relation barely ",
       "separates them, so state where the weights and any preference ",
       "thresholds came from and check how far the ranking moves when they ",
       "are perturbed."

@@ -13,7 +13,7 @@ description: "Decision flowcharts for survey data: find the statistical test for
 
 ## Which test compares groups or conditions?
 
-<p><img src="../../../docs/methods/choose-difference.svg" alt="By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from several items leads to the Measurement chart first, to check its reliability." style="max-width:100%;height:auto"></p>
+<p><img src="../../../docs/methods/choose-difference.svg" alt="By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from 2 or more items leads to the Measurement chart first, to check its reliability." style="max-width:100%;height:auto"></p>
 
 | Your answers | Test |
 |---|---|

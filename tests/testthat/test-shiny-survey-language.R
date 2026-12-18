@@ -78,7 +78,7 @@ test_that("the Shiny wording comes from the exported page's own table", {
   expect_setequal(names(en), en_keys)
   expect_setequal(names(ar), names(en))
   expect_identical(en[["submit"]], "Submit")
-  expect_identical(en[["start"]], "Start Survey")
+  expect_identical(en[["start"]], "Start survey")
   expect_identical(ar[["submit"]], ar_submit)
   expect_identical(ar[["start"]], ar_start)
   expect_true(all(Encoding(ar[non_ascii(ar)]) == "UTF-8"))
@@ -120,7 +120,7 @@ test_that("run_survey() shows an Arabic survey's own wording in Arabic", {
   expect_match(s$welcome, 'dir="rtl"', fixed = TRUE)
   expect_true(grepl(ar_start, s$welcome, fixed = TRUE))
   expect_true(grepl(ar_consent, s$welcome, fixed = TRUE))
-  expect_false(grepl("Start Survey", s$welcome, fixed = TRUE))
+  expect_false(grepl("Start survey", s$welcome, fixed = TRUE))
 
   expect_match(s$survey, 'dir="rtl"', fixed = TRUE)
   expect_true(grepl(ar_submit, s$survey, fixed = TRUE))
@@ -136,12 +136,12 @@ test_that("run_survey() shows an Arabic survey's own wording in Arabic", {
 test_that("run_survey() keeps its English wording for an English survey", {
   s <- app_screens(lang_instrument("en"))
   expect_match(s$welcome, 'dir="ltr"', fixed = TRUE)
-  expect_match(s$welcome, "Start Survey", fixed = TRUE)
+  expect_match(s$welcome, "Start survey", fixed = TRUE)
   expect_match(s$welcome, "I have read and consent to participate.", fixed = TRUE)
   expect_match(s$survey, ">Submit<", fixed = TRUE)
   expect_match(s$progress, "0 of 2 answered", fixed = TRUE)
   expect_match(s$thankyou, ">Thank you<", fixed = TRUE)
-  expect_match(s$thankyou, "Thank you for participating.", fixed = TRUE)
+  expect_match(s$thankyou, "Thank you for taking part.", fixed = TRUE)
 })
 
 test_that("wording the researcher set wins in Arabic", {

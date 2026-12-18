@@ -1262,7 +1262,7 @@ sframe_posthoc_results <- function(
     tables$pairwise_wilcox <- stats::pairwise.wilcox.test(x[ok], g[ok],
                                                           p.adjust.method = correction)
     warnings <- c(warnings,
-      "Dunn post-hoc tests require an optional package; surveyframe skips them by default.")
+      "Dunn post-hoc tests require an optional package, so surveyframe skips them by default.")
   }
   if (method == "chi_square" && length(table_vars %||% character(0)) >= 2) {
     tbl <- table(data[[table_vars[1]]], data[[table_vars[2]]])
@@ -1996,7 +1996,7 @@ sframe_run_repeated_anova <- function(data, roles, options = list()) {
       test = "repeated_anova", vars = vars, n = length(unique(long$.subject)),
       n_excluded_incomplete = n_excluded_incomplete,
       fit_summary = fit_summary,
-      apa = "Repeated-measures ANOVA was estimated; inspect `fit_summary` for the within-subject effect.",
+      apa = "Repeated-measures ANOVA was estimated. Inspect `fit_summary` for the within-subject effect.",
       prompt = "Report the within-subject effect, degrees of freedom, p value, effect size where available, and sphericity limitations."
     ))
   }
@@ -2727,7 +2727,7 @@ sframe_run_moderation <- function(data, roles) {
       sprintf("The interaction of %s and %s on %s was b = %.2f, 95%% CI [%.2f, %.2f], t(%d) = %.2f, p %s.",
               sframe_text_var(predictor), sframe_text_var(moderator), sframe_text_var(outcome),
               ir[[1]], ir$ci_low, ir$ci_high, as.integer(rdf), ir[[3]], sframe_p_string(ir[[4]]))
-    } else "Moderation was tested with a linear interaction model; the interaction could not be estimated.",
+    } else "Moderation was tested with a linear interaction model. The interaction could not be estimated.",
     prompt = "Report the interaction coefficient and conditional effects at low, mean, and high moderator values."
   )
 }
@@ -3134,7 +3134,7 @@ sframe_sample_size_plan <- function(
   warnings <- switch(
     type,
     regression = if (is.null(f2)) "Regression rule of thumb only, which ignores alpha and power. Supply f2 for a power calculation." else character(0),
-    sem = "SEM sample-size planning is design-dependent; use at least 200 cases or 10-20 cases per free parameter as a preliminary warning only.",
+    sem = "SEM sample-size planning is design-dependent. Use at least 200 cases or 10-20 cases per free parameter as a preliminary warning only.",
     character(0)
   )
   advisory <- sframe_small_sample_advisory(

@@ -22,9 +22,9 @@ test_that("Host has a step for Google's unverified app warning", {
   warn <- grep("not verified the app", steps, fixed = TRUE)
   expect_length(warn, 1)
   expect_match(steps[warn], "Choose Advanced, then Go to the project, then Allow.", fixed = TRUE)
-  # It comes after Who has access and before the web app address is copied.
+  # It comes after Who has access and before the web app URL is copied.
   expect_lt(grep("Who has access", steps, fixed = TRUE), warn)
-  expect_lt(warn, grep("Copy the Web app URL", steps, fixed = TRUE))
+  expect_lt(warn, grep("Copy the web app URL", steps, fixed = TRUE))
   host <- xml2::xml_text(xml2::xml_find_first(page, "//div[@id='screen-host']"))
   expect_match(host, "A computer is easiest for these steps", fixed = TRUE)
 })

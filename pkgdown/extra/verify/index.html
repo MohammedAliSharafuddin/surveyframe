@@ -479,7 +479,7 @@ async function verify(text){
   var TIER_LABELS={pipeline:'Correction',design:'Design amendment'};
   if(amendments.length>0){
     html+='<table><caption>Amendment log ('+amendments.length+')</caption>';
-    html+='<thead><tr><th>#</th><th>Timestamp (UTC)</th><th>Reason</th><th>Kind</th>'+
+    html+='<thead><tr><th>#</th><th>Timestamp (UTC)</th><th>Reason</th><th>Type of change</th>'+
       '<th>Explanation</th><th>Deviation report</th><th>Signed off by</th><th>Changed fields</th></tr></thead><tbody>';
     amendments.forEach(function(a,i){
       var tierBadge='<span class="badge-tier '+esc(a.tier||'')+'">'+esc(TIER_LABELS[a.tier]||a.tier||'-')+'</span>';

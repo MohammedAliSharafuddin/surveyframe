@@ -31,12 +31,14 @@ sframe_studio_screen <- function(screen) {
 #' Launch the SurveyStudio interface
 #'
 #' Opens the SurveyStudio Shiny application, the visual interface for working
-#' with an instrument. Its sidebar follows the study: open an instrument,
-#' then Build (design it, plan its analysis and preview it), Collect (host
-#' the Google Sheet, share the survey and load the responses), Analyse (check their quality, explore
-#' them, check reliability and validity and run the plan), Report and Record (its
-#' references and amendments). On a phone, a tab bar shows 6 stages instead:
-#' Design, Plan, Host, Collect, Responses and Report.
+#' with an instrument. It follows the study in 6 stages: Design (open or
+#' build the questionnaire, and try it), Plan (declare its analyses), Host
+#' (connect the Google Sheet), Collect (share the survey), Responses (load the
+#' responses, check their quality, explore them, check reliability and
+#' validity, and run the plan) and Report (the report, its references and the
+#' amendment log). On a phone a tab bar shows the 6 stages. On a wider screen
+#' the sidebar groups them under Design and Plan, Host and Collect, Responses
+#' and Report.
 #'
 #' The Design screen holds the SurveyBuilder. Save to Studio makes the survey
 #' the questionnaire Studio has open and writes it to `path` as
@@ -78,7 +80,7 @@ sframe_studio_screen <- function(screen) {
 #'   starts. A save replaces the file it wrote earlier in the same session
 #'   for the same questionnaire. Any other file of that name keeps its
 #'   content, and the save takes the next numbered name, such as
-#'   `<title> (2).sframe`. When the folder takes no writes, or under webR,
+#'   `<title> (2).sframe`. When Studio cannot write to the folder, or under webR,
 #'   the save stays in the session and Download .sframe writes the file.
 #'
 #' @return Called for its side effect of running the app. When the app
