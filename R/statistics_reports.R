@@ -1827,10 +1827,10 @@ sframe_run_mcnemar <- function(data, roles, options = list()) {
                   if (exact) " (exact)" else "",
                   if (length(or_mc) && !anyNA(or_mc) && is.infinite(or_mc[["estimate"]]))
                     # No pair changed the other way, so the ratio has no
-                    # finite value: say why, and give the lower limit.
-                    sprintf(". The odds ratio cannot be estimated, since no respondent changed from %s to %s (95%% CI lower bound %s).",
-                            sframe_text_value(vars[1], lev[2]), sframe_text_value(vars[2], lev[1]),
-                            sframe_or_text(or_mc[["lower"]]))
+                    # finite value: report it as APA writes it, then say why.
+                    sprintf(", OR = \u221e, 95%% CI [%s, \u221e]. The odds ratio has no finite value, since no respondent changed from %s to %s.",
+                            sframe_or_text(or_mc[["lower"]]),
+                            sframe_text_value(vars[1], lev[2]), sframe_text_value(vars[2], lev[1]))
                   else if (length(or_mc) && !anyNA(or_mc))
                     sprintf(", OR = %s, 95%% CI [%s, %s]", sframe_or_text(or_mc[["estimate"]]),
                             sframe_or_text(or_mc[["lower"]]), sframe_or_text(or_mc[["upper"]]))

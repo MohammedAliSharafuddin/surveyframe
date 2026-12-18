@@ -52,7 +52,7 @@ APA_EL <- list(
   p        = "\\bp\\s*(=\\s*\\.\\d{2,3}\\b|=\\s*1\\.0{2,3}\\b|<\\s*\\.001\\b|>\\s*\\.999\\b)",
   d        = "\\b(d|g|dz|d_z|d\u2093|d\u2090\u1d65)\\s*=",
   r_es     = "\\br\\s*=",
-  eta      = "(\u03b7\u00b2|\u03b7p\u00b2|\u03b7\u209a\u00b2|partial \u03b7\u00b2|\u03c9\u00b2|\u03b5\u00b2)\\s*=",
+  eta      = "(\u03b7\u00b2|\u03b7p\u00b2|\u03b7\u209a\u00b2|partial \u03b7\u00b2|\u03c9\u00b2|\u03b5\u00b2)\\s*[=<]",
   R2       = "R\u00b2\\s*=",
   V        = "(\\bV|\u03c6|\\bphi)\\s*=",
   V_or_OR  = "(\\bV|\u03c6|\\bphi|\\bOR)\\s*=",  # phi is not a word character, so no word boundary before it, as for V
