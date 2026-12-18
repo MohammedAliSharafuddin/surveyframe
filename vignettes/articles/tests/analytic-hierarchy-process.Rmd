@@ -45,7 +45,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> AHP derived priority weights for 4 criteria from the cell-by-cell geometric mean of the pairwise judgements of 12 respondents to the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10. (demonstration data)
+> AHP (Saaty, 1980) derived priority weights for 4 criteria from the geometric mean of the judgements of 12 respondents on the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10. (demonstration data)
 
 | Criterion | Weight | Rank |
 |---|---|---|
@@ -60,11 +60,11 @@ AHP's weights are the principal eigenvector of the judgement matrix (T. L. Saaty
 
 <h3 data-toc-skip>How do I report the AHP?</h3>
 
-In APA 7 style, for example: AHP derived priority weights for 4 criteria from the cell-by-cell geometric mean of the pairwise judgements of 12 respondents to the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10.
+In APA 7 style, for example: AHP (Saaty, 1980) derived priority weights for 4 criteria from the geometric mean of the judgements of 12 respondents on the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the AHP?","acceptedAnswer":{"@type":"Answer","text":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? No → AHP."}},{"@type":"Question","name":"How do I report the AHP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: AHP derived priority weights for 4 criteria from the cell-by-cell geometric mean of the pairwise judgements of 12 respondents to the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the AHP?","acceptedAnswer":{"@type":"Answer","text":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? No → AHP."}},{"@type":"Question","name":"How do I report the AHP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: AHP (Saaty, 1980) derived priority weights for 4 criteria from the geometric mean of the judgements of 12 respondents on the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"AHP","about":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? No → AHP.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

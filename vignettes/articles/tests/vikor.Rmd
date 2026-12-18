@@ -48,7 +48,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> VIKOR ranked 5 alternatives on 4 criteria (*v* = 0.50). Harbour Suite ranked first with the lowest *Q* of .000. Both acceptance conditions held, so it is the compromise solution. (demonstration data)
+> VIKOR (Opricovic & Tzeng, 2004) ranked 5 alternatives on 4 criteria (*v* = 0.50). Harbour Suite ranked first with the lowest *Q* of .000. Both acceptance conditions held, so it is the compromise solution. (demonstration data)
 
 | Alternative | *S* | *R* | *Q* | Rank |
 |---|---|---|---|---|
@@ -64,11 +64,11 @@ VIKOR ranks by Q, which blends group utility S and individual regret R with *v* 
 
 <h3 data-toc-skip>How do I report the VIKOR method?</h3>
 
-In APA 7 style, for example: VIKOR ranked 5 alternatives on 4 criteria (*v* = 0.50). Harbour Suite ranked first with the lowest *Q* of .000. Both acceptance conditions held, so it is the compromise solution.
+In APA 7 style, for example: VIKOR (Opricovic & Tzeng, 2004) ranked 5 alternatives on 4 criteria (*v* = 0.50). Harbour Suite ranked first with the lowest *Q* of .000. Both acceptance conditions held, so it is the compromise solution.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the VIKOR method?","acceptedAnswer":{"@type":"Answer","text":"Use the VIKOR method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Distance to reference → Compromise → VIKOR."}},{"@type":"Question","name":"How do I report the VIKOR method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: VIKOR ranked 5 alternatives on 4 criteria (v = 0.50). Harbour Suite ranked first with the lowest Q of .000. Both acceptance conditions held, so it is the compromise solution."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the VIKOR method?","acceptedAnswer":{"@type":"Answer","text":"Use the VIKOR method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Distance to reference → Compromise → VIKOR."}},{"@type":"Question","name":"How do I report the VIKOR method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: VIKOR (Opricovic & Tzeng, 2004) ranked 5 alternatives on 4 criteria (v = 0.50). Harbour Suite ranked first with the lowest Q of .000. Both acceptance conditions held, so it is the compromise solution."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"VIKOR method","about":"Use the VIKOR method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Distance to reference → Compromise → VIKOR.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

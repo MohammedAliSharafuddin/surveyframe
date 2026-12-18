@@ -48,7 +48,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> WASPAS ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion *Q* of .823. (demonstration data)
+> WASPAS (Zavadskas et al., 2012) ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion *Q* of .823. (demonstration data)
 
 | Alternative | WSM | WPM | *Q* | Rank |
 |---|---|---|---|---|
@@ -64,11 +64,11 @@ WASPAS normalises a benefit criterion as x / max and a cost criterion as min / x
 
 <h3 data-toc-skip>How do I report the WASPAS method?</h3>
 
-In APA 7 style, for example: WASPAS ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion *Q* of .823.
+In APA 7 style, for example: WASPAS (Zavadskas et al., 2012) ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion *Q* of .823.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the WASPAS method?","acceptedAnswer":{"@type":"Answer","text":"Use the WASPAS method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Weighted scoring → Sum and product → WASPAS."}},{"@type":"Question","name":"How do I report the WASPAS method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: WASPAS ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion Q of .823."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the WASPAS method?","acceptedAnswer":{"@type":"Answer","text":"Use the WASPAS method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Weighted scoring → Sum and product → WASPAS."}},{"@type":"Question","name":"How do I report the WASPAS method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: WASPAS (Zavadskas et al., 2012) ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion Q of .823."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"WASPAS method","about":"Use the WASPAS method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Weighted scoring → Sum and product → WASPAS.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

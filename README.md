@@ -2,17 +2,17 @@
   <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/wordmark.svg" width="520" alt="surveyframe: From research design to reporting" />
 </p>
 
-<h1 align="center">Your analysis starts before the data arrive</h1>
+<h1 align="center">Analysis begins before data collection</h1>
 
 <p align="center">
-<strong>One study. One connected plan.</strong><br/>
-surveyframe is an R package for questionnaire design, a pre-declared analysis plan, statistical tests chosen before the data, and APA 7 reports.<br/>
-Your supervisor can review what was planned, see what changed and reproduce how the results were produced, all from the study's files.<br/>
-Design, collect and analyse in SurveyStudio, where you point and click through every step, or script every step in R.
+<strong>A unified study plan.</strong><br/>
+surveyframe is an R package for questionnaire design, pre-declared analysis plans, predetermined statistical tests and APA 7 reports.<br/>
+Supervisors can review the initial plan, track changes and reproduce the results directly from the study files.<br/>
+Design, collect and analyse in SurveyStudio using a point-and-click interface, or script each step in R.
 </p>
 
-<h3 align="center"><a href="https://studio.surveyframe.org/">Open SurveyStudio in your browser at studio.surveyframe.org</a></h3>
-<p align="center">No install and no account.</p>
+<h3 align="center"><a href="https://studio.surveyframe.org/">Open SurveyStudio in your browser</a></h3>
+<p align="center">No installation or account required.</p>
 
 <p align="center">
   <a href="https://CRAN.R-project.org/package=surveyframe"><img src="https://www.r-pkg.org/badges/version/surveyframe" alt="CRAN version" /></a>
@@ -46,36 +46,36 @@ Design, collect and analyse in SurveyStudio, where you point and click through e
 </tr>
 </table>
 
-## What you get
+## Features
 
-You write your analysis plan with your questions. When the answers arrive, surveyframe runs that plan and writes the report.
+You write the analysis plan alongside the questionnaire. When responses arrive, surveyframe executes the plan and generates the report.
 
-- SurveyStudio lets you build, preview and run a whole study by point and click. Open it in any browser at [studio.surveyframe.org](https://studio.surveyframe.org/), or from 1 line of R or the RStudio Addins menu.
-- Each research question is tied to its test and its variables at design time, so the plan is ready to preregister before the data arrive.
-- Reports follow APA 7, with tables, figures, effect sizes and references as HTML, Word, PDF or OpenDocument, or as a Quarto source file.
-- Psychometric tools run reliability, item analysis and EFA, and a single model declaration writes the CFA, SEM and PLS-SEM syntax.
-- Small samples get exact tests and Firth regression, and decisions get 10 multi-criteria methods.
-- Every questionnaire file carries a hash of its contents and an amendment log that anyone can verify.
+- SurveyStudio allows you to build, preview and run a complete study using a point-and-click interface. Access it in any browser at [studio.surveyframe.org](https://studio.surveyframe.org/), via a single line of R code or through the RStudio Addins menu.
+- Each research question links to its statistical test and variables during the design phase, making the plan ready for preregistration before data collection.
+- Reports adhere to APA 7 guidelines, generating tables, figures, effect sizes and references in HTML, Word, PDF, OpenDocument or Quarto source formats.
+- Psychometric tools perform reliability checks, item analysis and exploratory factor analysis (EFA). A single model declaration generates confirmatory factor analysis (CFA), structural equation modelling (SEM) and partial least squares SEM (PLS-SEM) syntax.
+- For small samples, surveyframe offers exact tests and Firth regression, while decision-making incorporates 10 multi-criteria methods.
+- Every questionnaire file includes a content hash and a verifiable amendment log.
 
-surveyframe is free and open source under the MIT licence, and it needs no account.
-The analysis runs on your computer, and you choose where responses are collected and stored.
+surveyframe is free and open source under the MIT licence, requiring no user account.
+The analysis runs locally on your computer, and you retain control over where responses are collected and stored.
 
 ## How it works
 
 | Stage | In SurveyStudio | In R |
 |---|---|---|
-| **Design** | Write the questions and preview the survey as respondents see it | `sframe_instrument()`, `preview_survey()` |
-| **Plan** | Tie each research question to its test, variables, hypotheses and decision rule, before any answer arrives | `sframe_plan()` |
-| **Host** | Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer | `export_google_sheet()` |
-| **Collect** | Download the survey as 1 web page and share its link | `export_survey()` |
-| **Responses** | Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
+| **Design** | Write the questions and preview the survey as respondents will see it | `sframe_instrument()`, `preview_survey()` |
+| **Plan** | Link each research question to its test, variables, hypotheses and decision rule before any data collection | `sframe_plan()` |
+| **Host** | Set up a Google Sheet or another survey tool to receive responses, and submit a test response | `export_google_sheet()` |
+| **Collect** | Download the survey as a single web page and share its link | `export_survey()` |
+| **Responses** | Load the responses, identify failed attention checks, response speeding, identical answers across a scale and missing data, then execute the analysis plan | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
 | **Report** | Write the APA 7 report, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
-[Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html) shows each stage by point and click, and [Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html) shows the same stages in code.
+The "[Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html)" guide demonstrates each stage via the point-and-click interface, while the "[Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html)" guide illustrates the same stages using code.
 
 ## Get started
 
-In your browser, open [studio.surveyframe.org](https://studio.surveyframe.org/). Nothing to install.
+Open [studio.surveyframe.org](https://studio.surveyframe.org/) in your browser. No installation is required.
 
 In R:
 
@@ -84,7 +84,7 @@ install.packages("surveyframe")
 surveyframe::launch_studio()
 ```
 
-Or open RStudio's **Addins** menu, choose **surveyframe: Try a demo** and pick a study. It opens in SurveyStudio with its questionnaire, plan and demonstration responses.
+Alternatively, open the RStudio **Addins** menu, select **surveyframe: Try a demo** and choose a study. This opens the study in SurveyStudio, complete with its questionnaire, analysis plan and demonstration responses.
 
 To get the newest features before they reach CRAN, install the development version:
 
@@ -95,7 +95,7 @@ remotes::install_github("MohammedAliSharafuddin/surveyframe")
 
 ## The same study in R
 
-Every step in SurveyStudio has an R function, and both write the same `.sframe` file, so you can switch between them at any point.
+Every step in SurveyStudio corresponds to an R function. Both interfaces write to the same `.sframe` file, allowing you to switch between them at any stage.
 
 ```r
 library(surveyframe)
@@ -104,13 +104,13 @@ results <- run_analysis_plan(demo$responses, demo$instrument)
 render_report(demo$instrument, data = demo$responses)
 ```
 
-Already have data from Google Forms, Qualtrics or REDCap? Describe the questions, then load the CSV with `read_responses()`. The [how-to guides](https://surveyframe.org/articles/guides.html) show each analysis step by step.
+If you already have data from Google Forms, Qualtrics or REDCap, describe the questions and load the CSV file using `read_responses()`. The [guides](https://surveyframe.org/articles/guides.html) detail each analysis step.
 
-## Which statistical test should I use?
+## Selecting a statistical test
 
-Start from what your research question asks: a difference, a relationship, a prediction or a measurement. Then follow the level of measurement of your answers (scale, ordinal or nominal) and the design. In SurveyStudio, **Help me choose a method** on the Plan screen asks these questions and sets the test.
+Begin by identifying what your research question asks, such as a difference, relationship, prediction or measurement. Next, consider the level of measurement of your variables (scale, ordinal or nominal) and the study design. In SurveyStudio, the **Help me choose a method** option on the Plan screen guides you through these considerations and configures the test.
 
-Every test has its own page with the plan in SurveyStudio and in R, the sample size, the assumption check and an APA report: see [Which statistical test should I use?](https://surveyframe.org/articles/docs/methods/choose-a-method.html), with charts for relationships, predictions, measurement, descriptive statistics, decision analysis and text analysis.
+Each test has a dedicated page detailing the plan in both SurveyStudio and R, the required sample size, assumption checks and an APA formatted report. Refer to the [statistical test selection guide](https://surveyframe.org/articles/docs/methods/choose-a-method.html) for charts covering relationships, predictions, measurement, descriptive statistics, decision analysis and text analysis.
 
 ## From plan to preregistration
 
@@ -120,43 +120,49 @@ Every test has its own page with the plan in SurveyStudio and in R, the sample s
 <td width="50%"><img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/plan-document.png" alt="Page 1 of the pre-analysis plan document written by render_report() before any data: the instrument hash, the study purpose, and a table of objectives and research questions" /></td>
 </tr>
 <tr>
-<td>Each research question is tied to its test and variables in the Plan dialog.</td>
+<td>Each research question is linked to its test and variables in the Plan dialog.</td>
 <td>The plan document, with the file's hash, is ready to upload to OSF before data collection.</td>
 </tr>
 </table>
 
-The Reproduce and register tab on the Report screen writes the answers each registry asks for, from the same file: the OSF Preregistration, AsPredicted or a generic form. Each answer carries the registry's question number. The questionnaire, the indices and the tests are set out as tables, and the questions that the registry answers from its own lists are gathered in one box.
+The Reproduce and register tab on the Report screen generates the answers required by each registry from the same file, supporting OSF Preregistration, AsPredicted or a generic form. Each answer includes the corresponding registry question number. The questionnaire, indices and tests are presented as tables, and questions requiring selection from registry-specific lists are grouped in a single section.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/registration-answers.png" width="700" alt="The first page of the OSF Preregistration answers: a cover table with the study, the author with ORCID and CRediT roles, the questionnaire version, its SHA-256 hash, the registry and the date, then a box listing the questions to choose on the OSF form" />
 </p>
 
-## Is it the right tool?
+## Is this the right tool?
 
 Use surveyframe when:
 
-- you want the questionnaire and its analysis plan kept together, planned before collection or added to data you already have
+- You want to keep the questionnaire and analysis plan together, either planned before data collection or applied to existing data.
 - you are validating a scale or fitting a measurement model
-- you need an audit trail showing the plan did not change after the results
+- You require an audit trail demonstrating that the analysis plan remained unchanged after viewing the results.
 
-Another tool fits better when:
+Consider alternative tools when:
 
-- you only need to collect responses, with no plan up front (Google Forms, Qualtrics, REDCap, [surveydown](https://github.com/surveydown-dev/surveydown)). surveyframe can read their exported data later.
-- you need weighting or complex-sample variance ([survey](https://CRAN.R-project.org/package=survey), [srvyr](https://CRAN.R-project.org/package=srvyr)). surveyframe works alongside them.
+- You only need to collect responses without an upfront analysis plan (such as Google Forms, Qualtrics, REDCap, [surveydown](https://github.com/surveydown-dev/surveydown)). Note that surveyframe can import their exported data later.
+- You require weighting or complex-sample variance estimation (such as [survey](https://CRAN.R-project.org/package=survey), [srvyr](https://CRAN.R-project.org/package=srvyr)). surveyframe is designed to work alongside these packages.
 
 ## FAQ
 
-**Do I need to know R?** You can work without R. SurveyStudio covers every stage, and each stage also has an R function for when you want to script it.
+**Do I need to know R?**  
+No. SurveyStudio covers every stage of the process. Each stage also has a corresponding R function for users who prefer scripting.
 
-**Which statistical test should I use?** It depends on what your question asks, the level of measurement of your answers and the design. The [method chooser](https://surveyframe.org/articles/docs/methods/choose-a-method.html) walks through it, and **Help me choose a method** on the Plan screen does the same.
+**Which statistical test should I use?**  
+The choice depends on the research question, the level of measurement of the variables and the study design. The [method chooser](https://surveyframe.org/articles/docs/methods/choose-a-method.html) guides you through this process, as does the **Help me choose a method** feature on the Plan screen.
 
-**Can I use data I have already collected?** Collected data works too: describe the questions, then load the CSV with `read_responses()`.
+**Can I use data I have already collected?**  
+Yes. Describe the questions and load the existing CSV file using `read_responses()`.
 
-**What is a pre-declared analysis plan?** It is your research questions, each tied to a test and its variables, written before any response arrives.
+**What is a pre-declared analysis plan?**  
+It is a document outlining your research questions, each linked to a specific statistical test and its variables, written before data collection begins.
 
-**Can I preregister the plan on OSF?** `render_report()` without data writes the pre-analysis plan with the file's hash, ready to upload to OSF or AsPredicted, and [Register on OSF](https://surveyframe.org/articles/learn/register-on-osf.html) shows each step.
+**Can I preregister the plan on OSF?**  
+Yes. Running `render_report()` without data generates the pre-analysis plan, including the file hash, ready for upload to OSF or AsPredicted. The [Register on OSF](https://surveyframe.org/articles/learn/register-on-osf.html) guide details each step.
 
-**How long will it be available?** The GitHub repository is the canonical source, and every CRAN release is deposited on Zenodo with its own DOI.
+**How long will it be available?**  
+The GitHub repository serves as the canonical source. Every CRAN release is permanently archived on Zenodo with a dedicated DOI.
 
 <h2 id="cite">Cite</h2>
 
@@ -167,12 +173,12 @@ citation("surveyframe")
 ## Learn more
 
 - [Quantitative Analysis with Small Samples](https://doi.org/10.5281/zenodo.20221929), a companion textbook on the small-sample methods in surveyframe.
-- [Website](https://surveyframe.org/), [questionnaire templates](https://surveyframe.org/articles/templates.html), [how-to guides](https://surveyframe.org/articles/guides.html) and [changelog](https://surveyframe.org/news/index.html).
+- The official [website](https://surveyframe.org/), which hosts [questionnaire templates](https://surveyframe.org/articles/templates.html), [guides](https://surveyframe.org/articles/guides.html) and the [changelog](https://surveyframe.org/news/index.html).
 
 ## Contributing
 
-Questions and bug reports are welcome in [issues](https://github.com/MohammedAliSharafuddin/surveyframe/issues).
+Questions and bug reports are welcome in the [GitHub issues](https://github.com/MohammedAliSharafuddin/surveyframe/issues) section.
 
 ## Licence
 
-MIT, copyright 2026 Mohammed Ali Sharafuddin. See [LICENSE](LICENSE).
+MIT licence. Copyright 2026 Mohammed Ali Sharafuddin. See the [LICENSE](LICENSE) file.
