@@ -123,7 +123,7 @@ link_to <- function(id, text = c("bare", "label", "name")) {
   text <- match.arg(text)
   l <- leaves[[id]]
   if (is.null(l)) return(sframe_method_label(id))
-  # "name" keeps the article outside the link: "the [Mann-Whitney U test](...)".
+  # "name" keeps the article outside the link: "the [Mann-Whitney U test](mann-whitney-u-test.html)".
   if (text == "name") return(sprintf("%s[%s](%s.html)", substr(l$name, 1, nchar(l$name) - nchar(l$bare)), l$bare, l$slug))
   sprintf("[%s](%s.html)", l[[text]], l$slug)
 }

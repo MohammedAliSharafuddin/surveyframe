@@ -396,8 +396,8 @@ sframe_group_values <- function(effect, groups, values, p = NA_real_,
     named <- vapply(1:2, function(k) {
       if (is.null(noun)) part[k] else sub(groups[k], sframe_group_noun(groups[k], noun), part[k], fixed = TRUE)
     }, character(1))
-    # A paired measure is higher itself: "with confidence after (M = ...)
-    # higher than confidence before (M = ...)".
+    # A paired measure is higher itself: "with confidence after (M = 65.08)
+    # higher than confidence before (M = 56.42)".
     if (paired) return(sprintf(", with %s higher than %s", named[first], named[3L - first]))
     return(sprintf(", higher in %s than %s", named[first], named[3L - first]))
   }
