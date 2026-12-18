@@ -45,7 +45,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> ANP resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009). (demonstration data)
+> ANP (Saaty, 1996) resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009). (demonstration data)
 
 | Criterion | Weight | Rank |
 |---|---|---|
@@ -60,11 +60,11 @@ ANP normalises each column of the supermatrix to sum to 1 and takes its limit (S
 
 <h3 data-toc-skip>How do I report the ANP?</h3>
 
-In APA 7 style, for example: ANP resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009).
+In APA 7 style, for example: ANP (Saaty, 1996) resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009).
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ANP?","acceptedAnswer":{"@type":"Answer","text":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? Yes → ANP."}},{"@type":"Question","name":"How do I report the ANP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ANP resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009)."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ANP?","acceptedAnswer":{"@type":"Answer","text":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? Yes → ANP."}},{"@type":"Question","name":"How do I report the ANP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ANP (Saaty, 1996) resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009)."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"ANP","about":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? Yes → ANP.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

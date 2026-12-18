@@ -41,7 +41,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix. (demonstration data)
+> DEMATEL (Gabus & Fontela, 1972) classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix. (demonstration data)
 
 | Criterion | *D* | *R* | *D* + *R* | *D* − *R* | Role |
 |---|---|---|---|---|---|
@@ -54,11 +54,11 @@ From the `mcdm_choice` demo, in APA 7 style:
 
 <h3 data-toc-skip>How do I report the DEMATEL method?</h3>
 
-In APA 7 style, for example: DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix.
+In APA 7 style, for example: DEMATEL (Gabus & Fontela, 1972) classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the DEMATEL method?","acceptedAnswer":{"@type":"Answer","text":"Use the DEMATEL method when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL."}},{"@type":"Question","name":"How do I report the DEMATEL method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the DEMATEL method?","acceptedAnswer":{"@type":"Answer","text":"Use the DEMATEL method when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL."}},{"@type":"Question","name":"How do I report the DEMATEL method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: DEMATEL (Gabus & Fontela, 1972) classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"DEMATEL method","about":"Use the DEMATEL method when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

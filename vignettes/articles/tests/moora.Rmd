@@ -47,7 +47,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> MOORA (ratio system) ranked 5 alternatives on 4 criteria. Harbour Suite ranked first with a ratio-system score of .154. (demonstration data)
+> MOORA (ratio system) ranked 5 alternatives on 4 criteria (Brauers & Zavadskas, 2006). Harbour Suite ranked first with a ratio-system score of .154. (demonstration data)
 
 | Alternative | Ratio system | Rank | Reference point | Reference-point rank |
 |---|---|---|---|---|
@@ -63,11 +63,11 @@ MOORA's ranking is the ratio system: each criterion divided by its vector norm a
 
 <h3 data-toc-skip>How do I report the MOORA method?</h3>
 
-In APA 7 style, for example: MOORA (ratio system) ranked 5 alternatives on 4 criteria. Harbour Suite ranked first with a ratio-system score of .154.
+In APA 7 style, for example: MOORA (ratio system) ranked 5 alternatives on 4 criteria (Brauers & Zavadskas, 2006). Harbour Suite ranked first with a ratio-system score of .154.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the MOORA method?","acceptedAnswer":{"@type":"Answer","text":"Use the MOORA method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Ratio system → MOORA."}},{"@type":"Question","name":"How do I report the MOORA method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: MOORA (ratio system) ranked 5 alternatives on 4 criteria. Harbour Suite ranked first with a ratio-system score of .154."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the MOORA method?","acceptedAnswer":{"@type":"Answer","text":"Use the MOORA method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Ratio system → MOORA."}},{"@type":"Question","name":"How do I report the MOORA method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: MOORA (ratio system) ranked 5 alternatives on 4 criteria (Brauers & Zavadskas, 2006). Harbour Suite ranked first with a ratio-system score of .154."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"MOORA method","about":"Use the MOORA method when your research question and data follow this path on the method chooser: Rank the alternatives → Compensatory → Ratio system → MOORA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

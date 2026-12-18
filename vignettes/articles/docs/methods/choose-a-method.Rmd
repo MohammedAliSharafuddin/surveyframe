@@ -39,7 +39,7 @@ description: "Decision flowcharts for survey data: find the statistical test for
 | Your answers | Test |
 |---|---|
 | Scale → Yes, n ≥ 30 | [Pearson correlation](../../tests/pearson-correlation.html) |
-| Scale → Yes, n ≥ 30 → Controlling for a third variable | [Partial correlation](../../tests/partial-correlation.html) |
+| Scale → Yes, n ≥ 30 → Controlling | [Partial correlation](../../tests/partial-correlation.html) |
 | Ordinal, or Scale with No, or n < 30 | [Spearman correlation](../../tests/spearman-correlation.html) |
 | Ordinal, or Scale with No, or n < 30 → Small n or ties | [Kendall's tau](../../tests/kendalls-tau.html) |
 | Nominal | [Chi-squared](../../tests/chi-squared-test.html) |

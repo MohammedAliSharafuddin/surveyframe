@@ -48,7 +48,7 @@ surveyframe checks this method's assumptions when the responses arrive and lists
 
 From the `mcdm_choice` demo, in APA 7 style:
 
-> ELECTRE I built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance divides each criterion's largest gap by that criterion's observed range across the alternatives, a common generalisation of Roy (1968), who divides by the extent of the scale. (demonstration data)
+> ELECTRE I (Roy, 1968) built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance used each criterion's observed range, after Roy (1968). (demonstration data)
 
 | Alternative | Outranks | Outranked by | Net outranking | In kernel | Rank |
 |---|---|---|---|---|---|
@@ -64,11 +64,11 @@ ELECTRE I divides each criterion's largest gap in the discordance index by that 
 
 <h3 data-toc-skip>How do I report the ELECTRE I method?</h3>
 
-In APA 7 style, for example: ELECTRE I built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance divides each criterion's largest gap by that criterion's observed range across the alternatives, a common generalisation of Roy (1968), who divides by the extent of the scale.
+In APA 7 style, for example: ELECTRE I (Roy, 1968) built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance used each criterion's observed range, after Roy (1968).
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ELECTRE I method?","acceptedAnswer":{"@type":"Answer","text":"Use the ELECTRE I method when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → Kernel → ELECTRE I."}},{"@type":"Question","name":"How do I report the ELECTRE I method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ELECTRE I built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance divides each criterion's largest gap by that criterion's observed range across the alternatives, a common generalisation of Roy (1968), who divides by the extent of the scale."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ELECTRE I method?","acceptedAnswer":{"@type":"Answer","text":"Use the ELECTRE I method when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → Kernel → ELECTRE I."}},{"@type":"Question","name":"How do I report the ELECTRE I method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ELECTRE I (Roy, 1968) built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance used each criterion's observed range, after Roy (1968)."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"ELECTRE I method","about":"Use the ELECTRE I method when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → Kernel → ELECTRE I.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
