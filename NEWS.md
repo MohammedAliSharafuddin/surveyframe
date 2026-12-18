@@ -6,6 +6,27 @@ also prints the plan on A4, writes a decision line above each block of
 generated R code, and draws its charts correctly with ggplot2 versions
 earlier than 3.5.2.
 
+## Highlights
+
+* Save to Studio now writes the questionnaire to disk, so closing
+  SurveyStudio no longer loses a survey built in Design.
+* SurveyStudio fits phones, tablets and large screens, and on a phone its
+  6 stages, Design, Plan, Host, Collect, Responses and Report, sit in a bar
+  at the bottom of the window.
+* Host is a new stage that connects your Google Sheet and sends a test
+  answer, and Collect shares the survey's link only once that test passes.
+* Each MCDA result now shows its calculation steps in SurveyStudio and in
+  a report appendix, and DEMATEL reads one matrix question per factor.
+* `read_responses()` reads a Qualtrics CSV export as it comes, and reads
+  Arabic and other UTF-8 text correctly in a C or Windows-1252 locale.
+* A survey page follows the questionnaire's first language, reading right
+  to left where that language is written that way, with Arabic as the
+  first wording set beside English.
+* The plan and the registration answers print on A4, and the first Report
+  run is faster.
+* `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
+  now need their folder argument, as Upgrading from 0.4.3 explains.
+
 ## Upgrading from 0.4.3
 
 Code written for 0.4.3 may stop running, or read a column differently,
