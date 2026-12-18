@@ -144,10 +144,10 @@ test_that("decisions read as plain questions and level boxes give examples", {
   diff_nodes <- method_tree_nodes(method_tree_chart(tree, "difference"))
   ex <- vapply(Filter(function(n) identical(n$parent_k, "ask") && n$t %in% c("Scale", "Ordinal", "Nominal"), diff_nodes),
                `[[`, "", "ex")
-  expect_identical(ex, c("(a score from several items, age)", "(1 Likert item, a ranking)",
+  expect_identical(ex, c("(a multi-item score, age)", "(1 Likert item, a ranking)",
                          "(gender, yes or no, 1 option of a multi-select)"))
   els <- vapply(diff_nodes, function(n) n$el %||% "", "")
-  expect_true(all(c("3 or more groups", "3 or more conditions", "Any expected cell count below 5?") %in% els))
+  expect_true(all(c("3 or more groups", "3 or more conditions", "Yes, expected count below 5") %in% els))
   asks <- vapply(Filter(function(n) identical(n$k, "ask"), diff_nodes), `[[`, "", "t")
   expect_true("What kind of answer is the outcome?" %in% asks)
 })
@@ -160,7 +160,7 @@ test_that("a scale box points to the Measurement chart for its reliability", {
     gotos <- Filter(function(n) identical(n$k, "goto"), scale$c)
     expect_length(gotos, 1)
     expect_identical(gotos[[1]]$to, "measurement")
-    expect_identical(gotos[[1]]$t, "Score from several items? Check its reliability first")
+    expect_identical(gotos[[1]]$t, "Score from 2 or more items? Check its reliability first")
   }
 })
 
