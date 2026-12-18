@@ -1,24 +1,24 @@
 ---
-title: "Chi-squared"
-description: "When to use the Chi-squared in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+title: "Chi-squared test"
+description: "When to use the chi-squared test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
 ---
 
-[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Chi-squared
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Chi-squared test
 
-**When do I use the Chi-squared?** Use the Chi-squared when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared.
+**When do I use the chi-squared test?** Use the chi-squared test when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for difference between groups or conditions](../docs/methods/choose-a-method.html).
-It extends to [Fisher's exact](fishers-exact-test.html), [Fisher's exact](fishers-exact-test.html).
+Check the path on the [Difference between groups or conditions chart](../docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions).
+It extends to [Fisher's exact test](fishers-exact-test.html).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
-![SurveyStudio's Plan dialog with the Chi-squared planned.](../../docs/methods/chi_square.png){width=90%}
+![SurveyStudio's Plan dialog with the chi-squared test planned.](../../docs/methods/chi_square.png){width=90%}
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("categorical")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ```r
 sframe_plan(instrument) <- list(list(
@@ -32,11 +32,11 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for chi-squared test. Use G*Power or the pwr package, and enter the planned size in Study settings.
+surveyframe has no built-in sample-size calculation for the chi-squared test. Use G*Power or the pwr package, and enter the planned size in Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe checks the Chi-squared's assumptions when the responses arrive and names any that fail in the result. A plan can declare the alternative before the data, [Fisher's exact](fishers-exact-test.html), which is then reported instead, with the planned result beside it.
+surveyframe checks the assumptions of the chi-squared test when the responses arrive and names any that fail in the result. A plan can declare the alternative before the data, [Fisher's exact test](fishers-exact-test.html), which is then reported instead, with the planned result beside it.
 
 ## What if my sample is small?
 
@@ -48,26 +48,26 @@ From the `categorical` demo, in APA 7 style:
 
 > χ²(2, *N* = 60) = 16.89, *p* \< .001, *V* = .53, 95% CI \[.26, .77\] (demonstration data)
 
-| Workshops | Keynotes | Panel discussions |
-|---|---|---|
-| 19 |  7 | 4 |
-|  4 | 21 | 5 |
+| How did you attend? | Workshops | Keynotes | Panel discussions |
+|---|---|---|---|
+| In person | 19 | 7 | 4 |
+| Online | 4 | 21 | 5 |
 
 ## FAQ
 
-<h3 data-toc-skip>What if the assumptions of the Chi-squared are not met?</h3>
+<h3 data-toc-skip>What if the assumptions of the chi-squared test are not met?</h3>
 
-surveyframe checks them when the responses arrive and names any that fail. Declare Fisher's exact as the alternative before the data, and it is reported instead, with the planned Chi-squared beside it.
+surveyframe checks them when the responses arrive and names any that fail. Declare Fisher's exact test as the alternative before the data, and it is reported instead, with the planned chi-squared test beside it.
 
-<h3 data-toc-skip>How do I report the Chi-squared?</h3>
+<h3 data-toc-skip>How do I report the chi-squared test?</h3>
 
 In APA 7 style, for example: χ²(2, *N* = 60) = 16.89, *p* \< .001, *V* = .53, 95% CI \[.26, .77\].
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Chi-squared?","acceptedAnswer":{"@type":"Answer","text":"Use the Chi-squared when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared."}},{"@type":"Question","name":"What if the assumptions of the Chi-squared are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Fisher's exact as the alternative before the data, and it is reported instead, with the planned Chi-squared beside it."}},{"@type":"Question","name":"How do I report the Chi-squared?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: χ²(2, N = 60) = 16.89, p < .001, V = .53, 95% CI [.26, .77]."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the chi-squared test?","acceptedAnswer":{"@type":"Answer","text":"Use the chi-squared test when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared."}},{"@type":"Question","name":"What if the assumptions of the chi-squared test are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Fisher's exact test as the alternative before the data, and it is reported instead, with the planned chi-squared test beside it."}},{"@type":"Question","name":"How do I report the chi-squared test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: χ²(2, N = 60) = 16.89, p < .001, V = .53, 95% CI [.26, .77]."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Chi-squared","about":"Use the Chi-squared when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Chi-squared test","about":"Use the chi-squared test when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

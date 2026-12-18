@@ -22,17 +22,17 @@ families <- list(
   "group-comparisons" = list(title = "Compare groups",
     plan = "Set the outcome, a numeric answer, and the grouping variable, a single-choice answer. Two-way ANOVA takes a second grouping variable, and ANCOVA a numeric covariate.",
     answers = "These methods test whether an outcome differs between 2 or more groups of respondents.",
-    assumptions = "Use responses from independent respondents. The t-test and ANOVA assume a roughly normal outcome in each group and similar spread, the rank-based tests do not. ANCOVA adds a straight-line relation with the covariate.",
+    assumptions = "Use responses from independent respondents. The t test and ANOVA assume a roughly normal outcome in each group and similar spread. The rank-based tests make neither assumption. ANCOVA adds a straight-line relation with the covariate.",
     methods = c("t_test_ind", "mann_whitney", "anova_one", "kruskal_wallis", "anova_two", "ancova")),
   "repeated-measures" = list(title = "Compare the same people over time",
     plan = "Set 2 or more measurements of the same respondents, each its own question, such as a rating before and after.",
     answers = "These methods test whether answers change between 2 or more measurements of the same respondents.",
-    assumptions = "Measure each respondent every time. The paired t-test and repeated measures ANOVA assume roughly normal differences, the rank-based tests do not. McNemar and Cochran's Q take yes or no answers.",
+    assumptions = "Measure each respondent every time. The paired t test and repeated-measures ANOVA assume roughly normal differences. The rank-based tests make no such assumption. McNemar and Cochran's Q take yes or no answers.",
     methods = c("t_test_pair", "wilcoxon_pair", "mcnemar", "repeated_anova", "friedman", "cochran_q")),
   "associations" = list(title = "Test an association between categories",
     plan = "Set 2 single-choice answers, 1 for the rows of the table and 1 for its columns.",
     answers = "These methods test whether 2 categorical answers go together.",
-    assumptions = "Use responses from independent respondents. The chi-square test needs expected counts of about 5 or more per cell, Fisher's exact test does not.",
+    assumptions = "Use responses from independent respondents. The chi-squared test needs expected counts of about 5 or more per cell. Fisher's exact test has no such limit.",
     methods = c("crosstab", "chi_square", "fisher_exact")),
   "correlations" = list(title = "Measure how answers go together",
     plan = "Set 2 numeric or ordered answers. Partial correlation takes a third answer to hold constant.",
@@ -48,18 +48,18 @@ families <- list(
   "scales-reliability" = list(title = "Score a scale and check its reliability",
     plan = "Choose the scale. Its items, shared answer set and reverse-scored items come from the scale defined on the Design screen.",
     answers = "These methods give a scale's score and test whether its items hold together.",
-    assumptions = "Use items that measure 1 idea, with reverse-worded items scored back. Alpha assumes items contribute equally, omega does not.",
+    assumptions = "Use items that measure 1 idea, with reverse-worded items scored back. Alpha assumes items contribute equally. Omega allows them to differ.",
     methods = c("scale_descriptives", "reliability_alpha", "reliability_omega", "item_diagnostics")),
   "factor-models" = list(title = "Check structure and write model syntax",
     plan = "For factor analysis, set the items. For model syntax, choose the saved model. For mediation and moderation, set the predictor, the mediator or moderator, and the outcome.",
     answers = "These methods check whether items measure the factors assumed, write the lavaan or seminr syntax for a declared model, and estimate mediation and moderation.",
-    assumptions = "Use enough respondents for the number of items, and use items that correlate. surveyframe writes the CFA, SEM and PLS-SEM syntax, and you fit it in lavaan or seminr. It estimates factor analysis, mediation and moderation itself.",
+    assumptions = "Use enough respondents for the number of items, and use items that correlate. surveyframe writes the CFA, CB-SEM and PLS-SEM syntax, and you fit it in lavaan or seminr. It estimates factor analysis, mediation and moderation itself.",
     methods = c("efa_readiness", "efa_solution", "cfa_lavaan_syntax", "sem_lavaan_syntax", "seminr_syntax",
                 "mediation", "moderation")),
   "describing-data" = list(title = "Describe the answers and their quality",
     plan = "Set the answers to describe. Missing data and quality checks cover the whole response set.",
     answers = "These methods describe who answered what, how complete the answers are, and which responses the quality checks flag.",
-    assumptions = "None beyond the data: these describe, they do not test.",
+    assumptions = "None beyond the data: these methods describe the answers and run no test.",
     methods = c("frequency", "descriptives", "missing_data", "quality")),
   "text-analysis" = list(title = "Analyse open answers",
     plan = "Set the text question. A comparison of groups takes a grouping variable, and keyword in context a key word.",
@@ -70,7 +70,7 @@ families <- list(
   "decisions" = list(title = "Choose between options",
     plan = "Set the criteria weight or pairwise comparison question for the weights, and each option\x27s score on each criterion for the ranking.",
     answers = "These methods weigh each criterion and rank the options.",
-    assumptions = "Use consistent pairwise judgements, with a consistency ratio below .10, and give each option a performance score on each criterion.",
+    assumptions = "Use consistent pairwise judgements, with a consistency ratio below 0.10, and give each option a performance score on each criterion.",
     methods = c("ahp", "anp", "dematel", "topsis", "vikor", "moora", "smart", "waspas", "promethee", "electre"))
 )
 
@@ -138,7 +138,7 @@ for (fam in names(families)) {
       out <- file.path(shot_dir, paste0(m, ".png"))
       s$b$screenshot(filename = out, cliprect = c(0, 0, STUDIO_W, PLAN_H))
       studio_shrink(out, colors = 128L)
-      shot_md <- c(sprintf("![SurveyStudio's Plan screen with the Edit Analysis Plan dialog for a %s research question, from the `%s` demo.](../../../docs/methods/%s.png){width=90%%}",
+      shot_md <- c(sprintf("![SurveyStudio's Plan dialog for a %s research question, from the `%s` demo.](../../../docs/methods/%s.png){width=90%%}",
                            words, w$demo, m), "")
       d <- sframe_plan_declaration(w$block)
       excerpt <- c(sprintf("> **%s:** %s", w$block$id, w$block$research_question),
@@ -156,7 +156,7 @@ for (fam in names(families)) {
            "[Documentation](../../docs.html) / [Methods](../../docs.html#methods)", "",
            f$answers, "",
            paste0("**Assumptions:** ", lc_first(f$assumptions)), "",
-           paste("In SurveyStudio, open **Plan** on the Design screen, add a research question and choose the method.", f$plan, "Declare the hypotheses and the decision rule before collecting responses."), "",
+           paste("In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then choose the method.", f$plan, "Declare the hypotheses and the decision rule before collecting responses."), "",
            sections)
   writeLines(rmd, file.path(page_dir, paste0(fam, ".Rmd")))
 }

@@ -147,7 +147,7 @@ test_that("decisions read as plain questions and level boxes give examples", {
   expect_identical(ex, c("(a score from 2 or more items, age)", "(1 Likert item, a ranking)",
                          "(gender, yes or no, 1 option of a multi-select)"))
   els <- vapply(diff_nodes, function(n) n$el %||% "", "")
-  expect_true(all(c("3 or more groups", "3 or more conditions", "Any expected cell count below 5?") %in% els))
+  expect_true(all(c("3 or more groups", "3 or more conditions", "Yes, expected count below 5") %in% els))
   asks <- vapply(Filter(function(n) identical(n$k, "ask"), diff_nodes), `[[`, "", "t")
   expect_true("What kind of answer is the outcome?" %in% asks)
 })

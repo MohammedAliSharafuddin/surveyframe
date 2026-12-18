@@ -70,6 +70,21 @@ sframe_apa_bounded_number <- function(x, digits = 2) {
   sub("^(-?)0\\.", "\\1.", s)
 }
 
+# An effect size bounded by 1 (eta squared, McFadden's R squared) with its
+# relation sign, for a result sentence: "= .17" to 2 decimals, and "< .01"
+# for a value that is not 0 but rounds to it, which ".000" reported as
+# exactly zero.
+sframe_apa_bounded_relation <- function(x, digits = 2) {
+  x <- as.numeric(x)
+  if (length(x) != 1 || is.na(x)) return("= NA")
+  if (x != 0 && round(abs(x), digits) == 0) {
+    return(paste("<", sub("^0", "", formatC(10^-digits, digits = digits, format = "f"))))
+  }
+  s <- formatC(x, digits = digits, format = "f")
+  s <- sub("^-(0\\.0+)$", "\\1", s)
+  paste("=", sub("^(-?)0\\.", "\\1.", s))
+}
+
 # Column names whose values cannot exceed 1, matched without case.
 .sframe_apa_bounded_cols <- c(
   "r", "r_s", "rs", "rho", "tau", "phi", "cramer_v", "cramers_v", "cramer's v",
@@ -307,7 +322,9 @@ sframe_apa_html <- function(x) {
             "<em>\\1</em><sub>\\2</sub>", x, perl = TRUE)
   x <- gsub(paste0(before, "R(?=\u00b2", substring(follows, 4)),
             "<em>R</em>", x, perl = TRUE)
-  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
+  # A ranking's score named before its value: "the lowest Q of .000".
+  x <- gsub(paste0(before, "Q(?= of -?[0-9.])"), "<em>Q</em>", x, perl = TRUE)
+  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|T|z|M|N|n|Q|b|k|v)", follows),
        "<em>\\1</em>", x, perl = TRUE)
 }
 
@@ -328,7 +345,9 @@ sframe_apa_markdown <- function(x) {
             "*\\1*~\\2~", x, perl = TRUE)
   x <- gsub(paste0(before, "R(?=\u00b2", substring(follows, 4)),
             "*R*", x, perl = TRUE)
-  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|z|M|N|n|Q|b|k)", follows),
+  # A ranking's score named before its value: "the lowest Q of .000".
+  x <- gsub(paste0(before, "Q(?= of -?[0-9.])"), "*Q*", x, perl = TRUE)
+  gsub(paste0(before, "(Mdn|SD|SE|t|F|p|r|d|U|V|W|H|T|z|M|N|n|Q|b|k|v)", follows),
        "*\\1*", x, perl = TRUE)
 }
 

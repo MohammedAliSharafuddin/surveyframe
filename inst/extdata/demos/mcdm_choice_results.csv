@@ -108,7 +108,7 @@
 "RQ7","smart","Rank [3]","3"
 "RQ7","smart","Rank [4]","4"
 "RQ7","smart","Rank [5]","5"
-"RQ8","waspas","apa","WASPAS (Zavadskas et al., 2012) ranked 5 alternatives on 4 criteria (lambda = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion Q of .823. (demonstration data)"
+"RQ8","waspas","apa","WASPAS (Zavadskas et al., 2012) ranked 5 alternatives on 4 criteria (λ = 0.50, blending the weighted sum and weighted product models). Harbour Suite ranked first with a joint criterion Q of .823. (demonstration data)"
 "RQ8","waspas","WSM [1]","0.82581"
 "RQ8","waspas","WSM [2]","0.800315"
 "RQ8","waspas","WSM [3]","0.792892"

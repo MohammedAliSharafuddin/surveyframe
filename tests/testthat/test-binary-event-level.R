@@ -25,7 +25,7 @@ test_that("the slope and the event are the same in the C and an English collatio
   expect_identical(c_run$event, en_run$event)
   # With no choice set, radix order: "Yes" (Y is 89) before "no" (n is 110).
   expect_identical(c_run$event, "no")
-  expect_match(c_run$apa, "The odds are of \"Outcome\" being no, against Yes.", fixed = TRUE)
+  expect_match(c_run$apa, "The odds compare no with Yes on \"Outcome\".", fixed = TRUE)
 })
 
 test_that("the event is the last declared code, and options$event names another", {
@@ -38,7 +38,7 @@ test_that("the event is the last declared code, and options$event names another"
   expect_identical(r$event, "Yes")
   expect_identical(r$reference_level, "no")
   expect_equal(r$coefficients["x", "Estimate"], unname(coef(ref)["x"]), tolerance = 1e-6)
-  expect_match(r$apa, "being Yes, against No", fixed = TRUE)
+  expect_match(r$apa, "The odds compare Yes with No on \"Outcome\".", fixed = TRUE)
   r2 <- cfb_block(d, "regression_logistic_binary", list(predictors = "x", dependent = "out"),
                   cs, it, cfb_num("x"), options = list(event = "no"))
   expect_identical(r2$event, "no")

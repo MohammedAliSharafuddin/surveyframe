@@ -22,7 +22,7 @@ description: "Decision flowcharts for survey data: find the statistical test for
 | Scale → Yes, n ≥ 30 → Independent samples | [Independent t test](../../tests/independent-samples-t-test.html) |
 | Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups | [One-way ANOVA](../../tests/one-way-anova.html) |
 | Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → 2 factors | [Two-way ANOVA](../../tests/two-way-anova.html) |
-| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → covariate | [ANCOVA](../../tests/ancova.html) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → Covariate | [ANCOVA](../../tests/ancova.html) |
 | Ordinal, or Scale with No, or n < 30 → Related samples | [Wilcoxon signed-rank](../../tests/wilcoxon-signed-rank-test.html) |
 | Ordinal, or Scale with No, or n < 30 → Related samples → 3 or more conditions | [Friedman](../../tests/friedman-test.html) |
 | Ordinal, or Scale with No, or n < 30 → Independent samples | [Mann-Whitney U](../../tests/mann-whitney-u-test.html) |
@@ -30,24 +30,24 @@ description: "Decision flowcharts for survey data: find the statistical test for
 | Nominal → Related samples | [McNemar](../../tests/mcnemar-test.html) |
 | Nominal → Related samples → 3 or more conditions | [Cochran's Q](../../tests/cochrans-q-test.html) |
 | Nominal → Independent samples | [Chi-squared](../../tests/chi-squared-test.html) |
-| Nominal → Independent samples → Any expected cell count below 5? | [Fisher's exact](../../tests/fishers-exact-test.html) |
+| Nominal → Independent samples → Yes, expected count below 5 | [Fisher's exact](../../tests/fishers-exact-test.html) |
 
 ## Which test measures a relationship?
 
-<p><img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart." style="max-width:100%;height:auto"></p>
+<p><img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman. Nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart." style="max-width:100%;height:auto"></p>
 
 | Your answers | Test |
 |---|---|
 | Scale → Yes, n ≥ 30 | [Pearson correlation](../../tests/pearson-correlation.html) |
-| Scale → Yes, n ≥ 30 → controlling | [Partial correlation](../../tests/partial-correlation.html) |
+| Scale → Yes, n ≥ 30 → Controlling for a third variable | [Partial correlation](../../tests/partial-correlation.html) |
 | Ordinal, or Scale with No, or n < 30 | [Spearman correlation](../../tests/spearman-correlation.html) |
-| Ordinal, or Scale with No, or n < 30 → small n, ties | [Kendall's tau](../../tests/kendalls-tau.html) |
+| Ordinal, or Scale with No, or n < 30 → Small n or ties | [Kendall's tau](../../tests/kendalls-tau.html) |
 | Nominal | [Chi-squared](../../tests/chi-squared-test.html) |
-| Nominal → Any expected cell count below 5? | [Fisher's exact](../../tests/fishers-exact-test.html) |
+| Nominal → Yes, expected count below 5 | [Fisher's exact](../../tests/fishers-exact-test.html) |
 
 ## Which model predicts an outcome?
 
-<p><img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run." style="max-width:100%;height:auto"></p>
+<p><img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator. One that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run." style="max-width:100%;height:auto"></p>
 
 | Your answers | Test |
 |---|---|
@@ -69,7 +69,7 @@ description: "Decision flowcharts for survey data: find the statistical test for
 | Internal consistency | [McDonald's omega](../../tests/mcdonalds-omega.html) |
 | Internal consistency | [Item diagnostics](../../tests/item-analysis.html) |
 | Exploratory | [Sampling adequacy (KMO, Bartlett)](../../tests/kmo-and-bartletts-test.html) |
-| Exploratory → then | [Exploratory factor analysis](../../tests/exploratory-factor-analysis.html) |
+| Exploratory → Then | [Exploratory factor analysis](../../tests/exploratory-factor-analysis.html) |
 | Confirmatory → No | [CFA syntax](../../tests/confirmatory-factor-analysis.html) |
 | Confirmatory → Yes | [CB-SEM syntax](../../tests/structural-equation-modelling.html) |
 | Confirmatory → Yes, predictive | [PLS-SEM syntax](../../tests/pls-sem.html) |
@@ -103,13 +103,13 @@ description: "Decision flowcharts for survey data: find the statistical test for
 
 | Your answers | Test |
 |---|---|
-| Compensatory → Weighted scoring → additive | [SMART](../../tests/smart-method.html) |
-| Compensatory → Weighted scoring → sum, product | [WASPAS](../../tests/waspas.html) |
-| Compensatory → Distance to reference → ideal | [TOPSIS](../../tests/topsis.html) |
-| Compensatory → Distance to reference → compromise | [VIKOR](../../tests/vikor.html) |
+| Compensatory → Weighted scoring → Additive | [SMART](../../tests/smart-method.html) |
+| Compensatory → Weighted scoring → Sum and product | [WASPAS](../../tests/waspas.html) |
+| Compensatory → Distance to reference → Ideal point | [TOPSIS](../../tests/topsis.html) |
+| Compensatory → Distance to reference → Compromise | [VIKOR](../../tests/vikor.html) |
 | Compensatory → Ratio system | [MOORA](../../tests/moora.html) |
-| Outranking (non-compensatory) → complete | [PROMETHEE II](../../tests/promethee-ii.html) |
-| Outranking (non-compensatory) → kernel | [ELECTRE I](../../tests/electre-i.html) |
+| Outranking (non-compensatory) → Complete ranking | [PROMETHEE II](../../tests/promethee-ii.html) |
+| Outranking (non-compensatory) → Kernel | [ELECTRE I](../../tests/electre-i.html) |
 
 ## How do I analyse open answers?
 
@@ -121,7 +121,7 @@ description: "Decision flowcharts for survey data: find the statistical test for
 | Word frequency | [N-gram frequency](../../tests/n-gram-frequency.html) |
 | Concordance (KWIC) | [Keyword in context](../../tests/keyword-in-context.html) |
 | Collocation | [Co-occurrence](../../tests/word-co-occurrence.html) |
-| Collocation → as a network | [Co-occurrence network](../../tests/co-occurrence-network.html) |
+| Collocation → As a network | [Co-occurrence network](../../tests/co-occurrence-network.html) |
 | Sentiment | [Sentiment analysis](../../tests/sentiment-analysis.html) |
 | Topic modelling → No | [Topic model (LDA)](../../tests/lda-topic-model.html) |
 | Topic modelling → Yes | [Topic model (STM)](../../tests/structural-topic-model.html) |
@@ -135,7 +135,7 @@ An independent t test suits a roughly normal scale score with at least 30 per gr
 
 <h3 data-toc-skip>Can I use a t test on Likert items?</h3>
 
-A single Likert item is ordinal, so plan a rank test such as Mann-Whitney U. A mean of several Likert items is usually roughly normal and suits a t test.
+A single Likert item is ordinal, so plan a rank test such as Mann-Whitney U. A mean of 3 or more Likert items is usually roughly normal and suits a t test.
 
 <h3 data-toc-skip>Pearson or Spearman correlation?</h3>
 
@@ -147,6 +147,6 @@ surveyframe checks them when the responses arrive and names any that fail. If th
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which test compares 2 groups?","acceptedAnswer":{"@type":"Answer","text":"An independent t test suits a roughly normal scale score with at least 30 per group. A smaller group or an ordinal answer calls for the Mann-Whitney U test. For the same people measured twice, use the paired t test or the Wilcoxon signed-rank test."}},{"@type":"Question","name":"Can I use a t test on Likert items?","acceptedAnswer":{"@type":"Answer","text":"A single Likert item is ordinal, so plan a rank test such as Mann-Whitney U. A mean of several Likert items is usually roughly normal and suits a t test."}},{"@type":"Question","name":"Pearson or Spearman correlation?","acceptedAnswer":{"@type":"Answer","text":"Pearson's r suits a straight-line relationship between roughly normal scale scores. Spearman's rho suits ordinal answers, a curve or outliers. surveyframe reports rho beside r and says when they differ by more than .10."}},{"@type":"Question","name":"What happens if the assumptions fail?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. If the plan declared an alternative before the data, that test is reported instead, with the planned result beside it."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which test compares 2 groups?","acceptedAnswer":{"@type":"Answer","text":"An independent t test suits a roughly normal scale score with at least 30 per group. A smaller group or an ordinal answer calls for the Mann-Whitney U test. For the same people measured twice, use the paired t test or the Wilcoxon signed-rank test."}},{"@type":"Question","name":"Can I use a t test on Likert items?","acceptedAnswer":{"@type":"Answer","text":"A single Likert item is ordinal, so plan a rank test such as Mann-Whitney U. A mean of 3 or more Likert items is usually roughly normal and suits a t test."}},{"@type":"Question","name":"Pearson or Spearman correlation?","acceptedAnswer":{"@type":"Answer","text":"Pearson's r suits a straight-line relationship between roughly normal scale scores. Spearman's rho suits ordinal answers, a curve or outliers. surveyframe reports rho beside r and says when they differ by more than .10."}},{"@type":"Question","name":"What happens if the assumptions fail?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. If the plan declared an alternative before the data, that test is reported instead, with the planned result beside it."}}]}
 </script>
 ```
