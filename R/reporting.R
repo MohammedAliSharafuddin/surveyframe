@@ -1768,7 +1768,7 @@ sframe_clean_interpretations <- function(interpretations) {
       "<p class=\"meta\">%s</p>",
       "%s",
       "%s",
-      "<div class=\"sf-foot\">Built with <a href=\"https://cran.r-project.org/package=surveyframe\" target=\"_blank\" rel=\"noopener\">surveyframe</a></div>",
+      "<div class=\"sf-foot\">Built with <a href=\"https://CRAN.R-project.org/package=surveyframe\" target=\"_blank\" rel=\"noopener\">surveyframe</a></div>",
       "</body>",
       "</html>",
       sep = "\n"
