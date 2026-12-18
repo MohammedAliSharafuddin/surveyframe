@@ -1,23 +1,23 @@
 ---
 title: "Repeated-measures ANOVA"
-description: "When to use the Repeated-measures ANOVA in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+description: "When to use repeated-measures ANOVA in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
 ---
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Repeated-measures ANOVA
 
-**When do I use the Repeated-measures ANOVA?** Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA.
+**When do I use repeated-measures ANOVA?** Use repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for difference between groups or conditions](../docs/methods/choose-a-method.html).
+Check the path on the [Difference between groups or conditions chart](../docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
-![SurveyStudio's Plan dialog with the Repeated-measures ANOVA planned.](../../docs/methods/repeated_anova.png){width=90%}
+![SurveyStudio's Plan dialog with repeated-measures ANOVA planned.](../../docs/methods/repeated_anova.png){width=90%}
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("repeated")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ```r
 sframe_plan(instrument) <- list(list(
@@ -31,11 +31,11 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for repeated-measures ANOVA. Use G*Power or the pwr package, and enter the planned size in Study settings.
+surveyframe has no built-in sample-size calculation for the repeated-measures ANOVA. Use G*Power or the pwr package, and enter the planned size in Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe checks the Repeated-measures ANOVA's assumptions when the responses arrive and names any that fail in the result. A plan can declare the alternative before the data, [Friedman](friedman-test.html), which is then reported instead, with the planned result beside it.
+surveyframe checks the assumptions of repeated-measures ANOVA when the responses arrive and names any that fail in the result. A plan can declare the alternative before the data, the [Friedman test](friedman-test.html), which is then reported instead, with the planned result beside it.
 
 ## What if my sample is small?
 
@@ -45,27 +45,27 @@ Small sample (N = 20): the p value of this repeated-measures ANOVA rests on larg
 
 From the `repeated` demo, in APA 7 style:
 
-> *F*(2, 98) = 14.51, *p* \< .001, partial η² = .228 (demonstration data)
+> *F*(2, 98) = 14.51, *p* \< .001, partial η² = .23 (demonstration data)
 
-| Statistic | Correction | df1 | df2 | F | p | partial_eta2 |
+| Statistic | Correction | *df*~1~ | *df*~2~ | *F* | *p* | Partial η² |
 |---|---|---|---|---|---|---|
-| F | None (sphericity assumed) | 2 | 98 | 14.50858 | 3.025661e-06 | 0.2284507 |
+| F | None (sphericity assumed) | 2 | 98 | 14.51 | <.001 | .23 |
 
 ## FAQ
 
-<h3 data-toc-skip>What if the assumptions of the Repeated-measures ANOVA are not met?</h3>
+<h3 data-toc-skip>What if the assumptions of repeated-measures ANOVA are not met?</h3>
 
-surveyframe checks them when the responses arrive and names any that fail. Declare Friedman as the alternative before the data, and it is reported instead, with the planned Repeated-measures ANOVA beside it.
+surveyframe checks them when the responses arrive and names any that fail. Declare the Friedman test as the alternative before the data, and it is reported instead, with the planned repeated-measures ANOVA beside it.
 
-<h3 data-toc-skip>How do I report the Repeated-measures ANOVA?</h3>
+<h3 data-toc-skip>How do I report repeated-measures ANOVA?</h3>
 
-In APA 7 style, for example: *F*(2, 98) = 14.51, *p* \< .001, partial η² = .228.
+In APA 7 style, for example: *F*(2, 98) = 14.51, *p* \< .001, partial η² = .23.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA."}},{"@type":"Question","name":"What if the assumptions of the Repeated-measures ANOVA are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Friedman as the alternative before the data, and it is reported instead, with the planned Repeated-measures ANOVA beside it."}},{"@type":"Question","name":"How do I report the Repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: F(2, 98) = 14.51, p < .001, partial η² = .228."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA."}},{"@type":"Question","name":"What if the assumptions of repeated-measures ANOVA are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare the Friedman test as the alternative before the data, and it is reported instead, with the planned repeated-measures ANOVA beside it."}},{"@type":"Question","name":"How do I report repeated-measures ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: F(2, 98) = 14.51, p < .001, partial η² = .23."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Repeated-measures ANOVA","about":"Use the Repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Repeated-measures ANOVA","about":"Use repeated-measures ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Related samples → Paired t test → 3 or more conditions → Repeated-measures ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

@@ -1,23 +1,23 @@
 ---
-title: "DEMATEL"
-description: "When to use the DEMATEL in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+title: "DEMATEL method"
+description: "When to use the DEMATEL method in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
 ---
 
-[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / DEMATEL
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / DEMATEL method
 
-**When do I use the DEMATEL?** Use the DEMATEL when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL.
+**When do I use the DEMATEL method?** Use the DEMATEL method when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for weight the criteria](../docs/methods/choose-a-method.html).
+Check the path on the [Weight the criteria chart](../docs/methods/choose-a-method.html#how-do-i-weight-decision-criteria).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
-![SurveyStudio's Plan dialog with the DEMATEL planned.](../../docs/methods/dematel.png){width=90%}
+![SurveyStudio's Plan dialog with the DEMATEL method planned.](../../docs/methods/dematel.png){width=90%}
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("mcdm_choice")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ```r
 sframe_plan(instrument) <- list(list(
@@ -31,11 +31,11 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for dematel. Use G*Power or the pwr package, and enter the planned size in Study settings.
+The DEMATEL method needs a panel of expert judges, and the study design sets its size. Enter the planned number in Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+surveyframe checks this method's assumptions when the responses arrive and lists each check in the result's notes.
 
 ## How do I read and report it?
 
@@ -43,24 +43,24 @@ From the `mcdm_choice` demo, in APA 7 style:
 
 > DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix. (demonstration data)
 
-| Criterion | D | R | D + R | D − R | Role |
+| Criterion | *D* | *R* | *D* + *R* | *D* − *R* | Role |
 |---|---|---|---|---|---|
-| cost      | 2.231677 | 1.338632 | 3.570309 |  0.893045347 | cause  |
-| catering  | 1.260230 | 1.776511 | 3.036741 | -0.516280676 | effect |
-| transport | 1.151980 | 1.535700 | 2.687680 | -0.383719885 | effect |
-| capacity  | 1.316225 | 1.309270 | 2.625495 |  0.006955214 | cause  |
+| cost | 2.232 | 1.339 | 3.570 | 0.893 | cause |
+| catering | 1.260 | 1.777 | 3.037 | −0.516 | effect |
+| transport | 1.152 | 1.536 | 2.688 | −0.384 | effect |
+| capacity | 1.316 | 1.309 | 2.625 | 0.007 | cause |
 
 ## FAQ
 
-<h3 data-toc-skip>How do I report the DEMATEL?</h3>
+<h3 data-toc-skip>How do I report the DEMATEL method?</h3>
 
 In APA 7 style, for example: DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix.
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the DEMATEL?","acceptedAnswer":{"@type":"Answer","text":"Use the DEMATEL when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL."}},{"@type":"Question","name":"How do I report the DEMATEL?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the DEMATEL method?","acceptedAnswer":{"@type":"Answer","text":"Use the DEMATEL method when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL."}},{"@type":"Question","name":"How do I report the DEMATEL method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: DEMATEL classified 4 criteria by total relation. Of these, cost had the strongest net causal role (D − R = 0.893), and 2 of 4 criteria were net causes overall. Of the 12 relations between criteria, 5 were at or above the threshold of 0.373, the mean of the total-relation matrix."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"DEMATEL","about":"Use the DEMATEL when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"DEMATEL method","about":"Use the DEMATEL method when your research question and data follow this path on the method chooser: Weight the criteria → Causal relations among criteria → DEMATEL.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

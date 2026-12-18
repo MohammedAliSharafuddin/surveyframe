@@ -1,23 +1,23 @@
 ---
 title: "Document-feature matrix"
-description: "When to use the Document-feature matrix in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+description: "When to use a document-feature matrix in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
 ---
 
 [Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Document-feature matrix
 
-**When do I use the Document-feature matrix?** Use the Document-feature matrix when your research question and data follow this path on the method chooser: Text analysis → Text representation → Document-feature matrix.
+**When do I use a document-feature matrix?** Use a document-feature matrix when your research question and data follow this path on the method chooser: Text analysis → Text representation → Document-feature matrix.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for text analysis](../docs/methods/choose-a-method.html).
+Check the path on the [Text analysis chart](../docs/methods/choose-a-method.html#how-do-i-analyse-open-answers).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add plan**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
-![SurveyStudio's Plan dialog with the Document-feature matrix planned.](../../docs/methods/quanteda_dfm.png){width=90%}
+![SurveyStudio's Plan dialog with a document-feature matrix planned.](../../docs/methods/quanteda_dfm.png){width=90%}
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("open_text")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ```r
 sframe_plan(instrument) <- list(list(
@@ -31,11 +31,7 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for quanteda dfm. Use G*Power or the pwr package, and enter the planned size in Study settings.
-
-## What if the assumptions fail?
-
-surveyframe reports the result with its advisory. The result's notes name each assumption it checked.
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
 
 ## How do I read and report it?
 
@@ -43,21 +39,21 @@ From the `open_text` demo, in APA 7 style:
 
 > Document-feature matrix for "What worked well?" (*N* = 60 responses, 22 features, sparsity = 0.800). (demonstration data)
 
-| n_responses | n_features | sparsity |
+| N responses | N features | Sparsity |
 |---|---|---|
-| 60 | 22 | 0.8 |
+| 60 | 22 | 0.80 |
 
 ## FAQ
 
-<h3 data-toc-skip>How do I report the Document-feature matrix?</h3>
+<h3 data-toc-skip>How do I report a document-feature matrix?</h3>
 
 In APA 7 style, for example: Document-feature matrix for "What worked well?" (*N* = 60 responses, 22 features, sparsity = 0.800).
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Document-feature matrix?","acceptedAnswer":{"@type":"Answer","text":"Use the Document-feature matrix when your research question and data follow this path on the method chooser: Text analysis → Text representation → Document-feature matrix."}},{"@type":"Question","name":"How do I report the Document-feature matrix?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Document-feature matrix for \"What worked well?\" (N = 60 responses, 22 features, sparsity = 0.800)."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a document-feature matrix?","acceptedAnswer":{"@type":"Answer","text":"Use a document-feature matrix when your research question and data follow this path on the method chooser: Text analysis → Text representation → Document-feature matrix."}},{"@type":"Question","name":"How do I report a document-feature matrix?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Document-feature matrix for \"What worked well?\" (N = 60 responses, 22 features, sparsity = 0.800)."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Document-feature matrix","about":"Use the Document-feature matrix when your research question and data follow this path on the method chooser: Text analysis → Text representation → Document-feature matrix.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Document-feature matrix","about":"Use a document-feature matrix when your research question and data follow this path on the method chooser: Text analysis → Text representation → Document-feature matrix.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```
