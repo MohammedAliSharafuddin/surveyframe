@@ -36,12 +36,4 @@ influence each other in a closed group with equal totals. That case returns
 an \code{error} explaining it. The function returns that error in place of a
 truncated series.
 }
-\examples{
-influence <- matrix(c(0, 2, 1, 0), nrow = 2, byrow = TRUE,
-                    dimnames = list(c("cost", "quality"),
-                                    c("cost", "quality")))
-compute <- getFromNamespace("sframe_dematel_compute", "surveyframe")
-result <- compute(influence)
-result[c("prominence", "relation", "role")]
-}
 \keyword{internal}
