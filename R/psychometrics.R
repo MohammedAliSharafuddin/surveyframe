@@ -315,8 +315,8 @@ print.sframe_item_report <- function(x, ...) {
 #' parallel analysis scree plot to inform factor number selection. The
 #' suggested number of factors from parallel analysis is returned in
 #' `$suggested_nfactors`. The report
-#' prepares the researcher to estimate an EFA solution with a separate package
-#' such as `psych` or `lavaan`.
+#' prepares the researcher to fit an EFA solution with [sframe_efa_solution()]
+#' (see Fitting the solution below).
 #'
 #' @param data A `tibble` or `data.frame` of responses.
 #' @param instrument An `sframe` object.

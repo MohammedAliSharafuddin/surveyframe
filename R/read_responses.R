@@ -27,6 +27,12 @@
 #' item's ID as its export tag and export numeric values, so the columns
 #' and codes match the instrument.
 #'
+#' The metadata columns surveyframe's own collectors write, `respondent_id`,
+#' `response_id`, `started_at` and `submitted_at`, are recognised without being
+#' declared: a file this package collected reads back without naming the columns
+#' it wrote. Anything else outside the instrument still has to be declared, or
+#' `strict = FALSE` used.
+#'
 #' # Records
 #'
 #' Every row of a file must have as many fields as its header. When every
@@ -86,12 +92,6 @@
 #'   expected.
 #' @param submitted_at Character or NULL. The name of the column containing
 #'   submission timestamps.
-#' The metadata columns surveyframe's own collectors write, `respondent_id`,
-#' `response_id`, `started_at` and `submitted_at`, are recognised without being
-#' declared: a file this package collected reads back without naming the columns
-#' it wrote. Anything else outside the instrument still has to be declared, or
-#' `strict = FALSE` used.
-#'
 #' @param meta_cols Character vector or NULL. Additional column names, outside
 #'   the item IDs, to retain (for example, condition assignment or
 #'   source URL).

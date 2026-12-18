@@ -41,8 +41,8 @@ and is refused, with its rows named.
 
 A code declared in a scale's choices is scored as a value. Leave
 non-substantive answers out of the scale's choices, or treat them as
-missing before scoring. See \code{\link[=score_scales]{score_scales()}} for the labels the Check
-screen looks for.}
+missing before scoring. See \code{\link[=score_scales]{score_scales()}} for the labels SurveyStudio's
+Quality screen looks for.}
 
 \item{method}{Character. Scoring method. Either \code{"mean"} (default) or
 \code{"sum"}.}

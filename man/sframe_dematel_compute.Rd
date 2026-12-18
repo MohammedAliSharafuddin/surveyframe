@@ -16,7 +16,7 @@ A list with \code{normalised} (N), \code{total_relation} (T), \code{D}, \code{R}
 \code{"effect"}).
 }
 \description{
-Normalises the direct-influence matrix \code{X} by the larger of its greatest
+Normalises the direct-influence matrix \code{x} by the larger of its greatest
 row sum and its greatest column sum (the standard DEMATEL normalisation,
 which keeps the Neumann series \code{N + N^2 + N^3 + ...} convergent), then
 solves the total-relation matrix \code{T = N(I - N)^-1} in closed form. This

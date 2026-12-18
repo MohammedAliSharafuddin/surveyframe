@@ -15,7 +15,8 @@
 #'   codebooks, plans and reports. A list may hold [sframe_author()] entries,
 #'   which add an optional ORCID iD and affiliation to a name.
 #' @param languages Character vector. Language codes for the instrument.
-#'   Defaults to `"en"`. Multi-language support is planned for a later release.
+#'   Defaults to `"en"`. The rendered page takes its language and text direction
+#'   from the first code, so `"ar"` gives a right-to-left page.
 #' @param components List. A list of component objects created by the
 #'   constructor family: [sframe_item()], [sframe_choice_set()], [sframe_scale()],
 #'   [sframe_branch()], [sframe_attention_check()], [sframe_conjoint_design()] and [sframe_reference()].
@@ -35,8 +36,9 @@
 #'   `secondary_outcomes`, `multiplicity` and `contingency`, each optional
 #'   text). Never shown to respondents. See [sframe_get_study()].
 #'
-#' @return An object of class `sframe` with slots `meta`, `items`, `choices`,
-#'   `scales`, `branching`, `checks`, `analysis_plan`, `models` and `render`.
+#' @return An object of class `sframe`, a list with elements `meta`, `items`,
+#'   `choices`, `scales`, `branching`, `checks`, `designs`, `analysis_plan`,
+#'   `models`, `render`, `references` and `study`.
 #' @export
 #' @seealso [sframe_item()], [sframe_choice_set()], [sframe_scale()], [sframe_branch()],
 #'   [sframe_attention_check()], [validate_sframe()], [write_sframe()]

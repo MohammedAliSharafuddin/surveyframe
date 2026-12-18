@@ -4,7 +4,7 @@
 \alias{sframe_plots}
 \title{Choosing a plot}
 \description{
-surveyframe draws in 3 ways, and which one fits depends on what you already
+surveyframe draws in 2 ways, and which one fits depends on what you already
 hold.
 }
 \section{From a report or a set of results}{

@@ -1,6 +1,6 @@
 #' Choosing a plot
 #'
-#' surveyframe draws in 3 ways, and which one fits depends on what you already
+#' surveyframe draws in 2 ways, and which one fits depends on what you already
 #' hold.
 #'
 #' # From a report or a set of results

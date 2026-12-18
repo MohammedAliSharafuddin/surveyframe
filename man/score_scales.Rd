@@ -50,8 +50,8 @@ point moved to 1 + 99 and a 99 entered the mean.
 
 A code declared in a scale's choices is scored as a value. Leave
 non-substantive answers out of the scale's choices, or treat them as
-missing before scoring. \code{\link[=sframe_quality_results]{sframe_quality_results()}} and the Check screen
-name each scale whose choices carry one, by its label, compared without
+missing before scoring. \code{\link[=sframe_quality_results]{sframe_quality_results()}} and SurveyStudio's
+Quality screen name each scale whose choices carry one, by its label, compared without
 regard to case: "Don't know", "Do not know", "Prefer not to say",
 "Prefer not to answer", "Rather not say", "Not applicable", "N/A",
 "Refused", "No opinion", "Can't say" and "Cannot say".
