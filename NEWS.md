@@ -924,8 +924,8 @@ after these changes.
 ## Documentation
 
 * The help pages, the reference index and `?surveyframe` now group the
-  functions in the 5 stages SurveyStudio uses: Design, Plan, Collect,
-  Analyse and Report. Preview and amendment functions sit under Design, the
+  functions in 5 families that follow SurveyStudio's stages: Design, Plan,
+  Collect, Analyse and Report. Preview and amendment functions sit under Design, the
   reference functions under Plan, and the response functions under Collect.
   The chart pages now link to 3 smaller families, item and scale charts,
   model and decision charts, and text charts, so their link lists fit the
