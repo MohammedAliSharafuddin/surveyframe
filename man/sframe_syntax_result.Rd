@@ -50,7 +50,7 @@ instr <- sframe_instrument("Syntax demo", components = list(
 ))
 sframe_plan(instr) <- list(list(
   id = "RQ1", research_question = "Do the arms differ?",
-  family = "inferential", method = "t_test_ind",
+  family = "group_comparison", method = "t_test_ind",
   roles = list(group = "arm", outcome = "score")
 ))
 

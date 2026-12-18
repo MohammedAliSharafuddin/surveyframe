@@ -24,7 +24,7 @@ template:
         "@context": "https://schema.org",
         "@type": "SoftwareSourceCode",
         "name": "surveyframe",
-        "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+        "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
         "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
         "programmingLanguage": "R",
         "license": "https://opensource.org/licenses/MIT",
@@ -217,9 +217,10 @@ articles:
 reference:
   - title: "Start here"
     desc: >
-      SurveyStudio takes a questionnaire through 5 stages by point and click:
-      Design, Plan, Collect, Analyse and Report. The groups below follow
-      them. ?surveyframe is the map of the package, and
+      SurveyStudio takes a questionnaire through 6 stages by point and click:
+      Design, Plan, Host, Collect, Responses and Report. The groups below
+      are 5 families of functions that follow those stages: Design, Plan,
+      Collect, Analyse and Report. ?surveyframe is the map of the package, and
       sframe_demo("first_survey") is a whole survey to start from.
     contents:
       - surveyframe-package

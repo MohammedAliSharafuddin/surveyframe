@@ -7,13 +7,13 @@
 test_that("paired t names the higher measure in the APA line and prompt", {
   d <- data.frame(pre = c(1, 2, 3, 4, 5, 6), post = c(2, 4, 4, 6, 8, 7))
   r <- sframe_run_t_test_pair(d, c("pre", "post"))
-  expect_match(r$apa, ", higher in post \\(M = 5\\.17, SD = 2\\.23\\) than pre \\(M = 3\\.50, SD = 1\\.87\\)$")
+  expect_match(r$apa, ", with post \\(M = 5\\.17, SD = 2\\.23\\) higher than pre \\(M = 3\\.50, SD = 1\\.87\\)$")
   expect_match(r$prompt, "higher in post")
   r2 <- sframe_run_t_test_pair(d, c("post", "pre"))
-  expect_match(r2$apa, ", higher in post \\(M = 5\\.17")
+  expect_match(r2$apa, ", with post \\(M = 5\\.17, SD = 2\\.23\\) higher than pre")
   w <- suppressWarnings(sframe_run_wilcoxon_pair(d, c("pre", "post")))
   expect_lt(w$p, 0.05)
-  expect_match(w$apa, ", higher in post \\(Mdn = 5\\.00\\) than pre \\(Mdn = 3\\.50\\)$")
+  expect_match(w$apa, ", with post \\(Mdn = 5\\.00\\) higher than pre \\(Mdn = 3\\.50\\)$")
 })
 
 test_that("a non-significant two-group result names no direction", {
@@ -33,11 +33,11 @@ test_that("a non-significant two-group result names no direction", {
   d <- data.frame(pre = c(3, 5, 4, 6, 5, 4, 3, 6), post = c(4, 4, 5, 5, 6, 3, 4, 5))
   pt <- sframe_run_t_test_pair(d, c("pre", "post"))
   expect_gte(pt$p, 0.05)
-  expect_false(grepl("higher in", pt$apa, fixed = TRUE))
+  expect_false(grepl("higher than", pt$apa, fixed = TRUE))
   expect_match(pt$apa, "; pre \\(M = [0-9.]+, SD = [0-9.]+\\), post \\(M = [0-9.]+, SD = [0-9.]+\\)$")
   w <- suppressWarnings(sframe_run_wilcoxon_pair(d, c("pre", "post")))
   expect_gte(w$p, 0.05)
-  expect_false(grepl("higher in", w$apa, fixed = TRUE))
+  expect_false(grepl("higher than", w$apa, fixed = TRUE))
   expect_match(w$apa, "; pre \\(Mdn = [0-9.]+\\), post \\(Mdn = [0-9.]+\\)$")
 })
 

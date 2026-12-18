@@ -1,24 +1,24 @@
 # tests/testthat/test-studio-sidebar-order-browser.R
 #
-# The SurveyStudio sidebar follows the study's order: Open Questionnaire, then
-# Build, Collect, Analyse, Report and Record groups under headings that cannot
-# be clicked. Plan is an entry, not a screen: it opens Design with the builder
+# The SurveyStudio sidebar follows the study's order in groups that pair up
+# the 6 stages: Design and Plan, Host and Collect, Responses and Report, under
+# headings that cannot be clicked. Plan is an entry, not a screen: it opens Design with the builder
 # in its Plan mode and is the entry marked active. The screen ids are kept, so
 # launch_studio(screen =) works.
 
 studio_sidebar <- list(
-  list(heading = NULL,      entries = c("Open Questionnaire" = "open")),
   # Preview is Design's Try it. The screen id
   # stays for launch_studio(screen = "preview").
-  list(heading = "Build",   entries = c(Design = "design", Plan = "design")),
-  list(heading = "Collect", entries = c(Host = "host", Collect = "collect", Responses = "responses",
-                                        Codebook = "codebook")),
-  list(heading = "Analyse", entries = c(Quality = "quality", "Missing data" = "missing",
-                                        Explore = "dashboard",
-                                        "Reliability and validity" = "reliability",
-                                        Analyse = "analysis")),
-  list(heading = "Report",  entries = c(Report = "export")),
-  list(heading = "Record",  entries = c(References = "references", Amendments = "amendments"))
+  list(heading = "Design and Plan", entries = c("Open Questionnaire" = "open", Design = "design",
+                                                Plan = "design")),
+  list(heading = "Host and Collect", entries = c(Host = "host", Collect = "collect")),
+  list(heading = "Responses", entries = c(Responses = "responses", Codebook = "codebook",
+                                          Quality = "quality", "Missing data" = "missing",
+                                          Explore = "dashboard",
+                                          "Reliability and validity" = "reliability",
+                                          Analyse = "analysis")),
+  list(heading = "Report",  entries = c(Report = "export", References = "references",
+                                        Amendments = "amendments"))
 )
 
 test_that("sframe_studio_screens() lists the screens in sidebar order", {

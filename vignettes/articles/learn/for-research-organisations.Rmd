@@ -18,9 +18,9 @@ for stakeholders in 1 connected record.
    measurements and the method on the Plan screen, then export the plan from
    the Report screen. [The analysis plan](analysis-plan.html) explains each
    part.
-4. Collect responses your way. The Collect screen gives you a survey web
-   page to host, and an optional collector that stores each response in a
-   Google Sheet your organisation owns.
+4. Collect responses. The Host screen connects a Google Sheet your
+   organisation owns, and once its test answer passes, the Collect screen
+   gives you the survey web page to host.
 5. Record each decision. A change to the plan after collection starts is
    recorded as an amendment with its reason.
 6. Export the APA 7 report for your stakeholders as HTML, Word, PDF or

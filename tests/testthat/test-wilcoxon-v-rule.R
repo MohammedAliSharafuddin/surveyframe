@@ -11,7 +11,7 @@ v_and_p <- function(before, after) {
   ref <- suppressWarnings(wilcox.test(before, after, paired = TRUE, conf.int = TRUE))
   expect_equal(res$V, unname(ref$statistic))
   expect_equal(res$p, ref$p.value)
-  expect_match(res$apa, sprintf("V = %.0f,", unname(ref$statistic)), fixed = TRUE)
+  expect_match(res$apa, sprintf("T = %.0f,", unname(ref$statistic)), fixed = TRUE)
   res
 }
 

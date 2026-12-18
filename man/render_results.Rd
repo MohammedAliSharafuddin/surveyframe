@@ -29,13 +29,13 @@ the only one the report writes. \code{"ama"} and \code{"vancouver"} were accepte
 before 0.4.3 and never applied, so they are refused with a message.}
 
 \item{title}{Character or NULL. Report title. Defaults to the instrument
-title with \code{" -- Results"} appended.}
+title with \code{": Results"} appended.}
 
 \item{interpretations}{Named list or NULL. Written interpretations keyed
 by research question id, added after the results are known. A research question
 with an entry shows that text in its Interpretation section, labelled
-as written after the results. The hypotheses and planned decision rule
-a research question declared print before its result, with or without an entry.
+as written after the results. A research question's declared hypotheses
+and planned decision rule are printed before its result, with or without an entry.
 Interpretations are
 report content only and are never written into the instrument.}
 }

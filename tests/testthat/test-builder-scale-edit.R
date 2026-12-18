@@ -32,7 +32,7 @@ test_that("the scale dialog lists the scales already defined, each with Edit", {
   expect_false(ctx$get(V8::JS("document.getElementById('scListF').hidden")))
   # A new scale still opens blank.
   expect_identical(ctx$eval("document.getElementById('sc-id').value"), "")
-  expect_identical(ctx$eval("document.getElementById('sc-title').textContent"), "Define Scale")
+  expect_identical(ctx$eval("document.getElementById('sc-title').textContent"), "Define scale")
 })
 
 test_that("Edit fills the dialog with the scale, its items and reverse items", {
@@ -40,7 +40,7 @@ test_that("Edit fills the dialog with the scale, its items and reverse items", {
   builder_open(ctx, sframe_demo("collected_elsewhere")$instrument)
   ctx$eval("S.scales.find(function(s){ return s.id === 'conscientious'; }).min_valid = 4;")
   ctx$call("openScaleModal", "conscientious")
-  expect_identical(ctx$eval("document.getElementById('sc-title').textContent"), "Edit Scale")
+  expect_identical(ctx$eval("document.getElementById('sc-title').textContent"), "Edit scale")
   expect_identical(ctx$eval("document.getElementById('sc-id').value"), "conscientious")
   expect_identical(ctx$eval("document.getElementById('sc-lbl').value"), "Conscientiousness")
   expect_identical(ctx$eval("document.getElementById('sc-minv').value"), "4")

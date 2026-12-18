@@ -15,9 +15,9 @@ sframe_plan(x) <- value
 The updated \code{sframe} object.
 }
 \description{
-The replacement counterpart to \code{\link[=sframe_plan]{sframe_plan()}}. Declaring the plan is the step
-the whole workflow turns on, so a named function provides
-assignment into the object's internals.
+The replacement counterpart to \code{\link[=sframe_plan]{sframe_plan()}}. Declaring the plan is the
+central step of the workflow, so it has its own replacement function instead
+of direct assignment into the object.
 }
 \examples{
 item  <- sframe_item("q1", "How satisfied are you?", type = "numeric")

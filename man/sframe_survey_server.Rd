@@ -69,8 +69,19 @@ answer given to the previous instrument carries into the new one.
 }
 
 \examples{
-\donttest{
-# sframe_survey_ui() has a complete example, including on_submit.
+if (interactive()) {
+cs    <- sframe_choice_set("ag5", 1:5, c("SD", "D", "N", "A", "SA"))
+item  <- sframe_item("q1", "Rate your experience.", type = "likert",
+                     choice_set = "ag5", required = TRUE)
+instr <- sframe_instrument("Quick Survey", components = list(cs, item))
+store <- file.path(tempdir(), "response.rds")
+
+ui <- shiny::fluidPage(sframe_survey_ui("demo"))
+server <- function(input, output, session) {
+  sframe_survey_server("demo", instrument = instr,
+                       on_submit = function(response) saveRDS(response, store))
+}
+shiny::shinyApp(ui, server)
 }
 }
 \seealso{

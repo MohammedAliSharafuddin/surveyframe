@@ -13,14 +13,14 @@ test_that("the anova_two result line gives F, df, p and partial eta squared per 
   r <- two_way_result()$result
   terms <- r$table$effect[r$table$effect != "Residuals"]
   expect_length(terms, 3)
-  pieces <- strsplit(r$apa, "; ", fixed = TRUE)[[1]]
+  pieces <- strsplit(sub("^For ", "", r$apa), ". For ", fixed = TRUE)[[1]]
   expect_length(pieces, 3)
   res_df <- r$table$df[r$table$effect == "Residuals"]
   for (k in seq_along(terms)) {
     expect_match(pieces[k], sprintf("F\\(%d, %d\\) = %.2f", as.integer(r$table$df[k]),
                                     as.integer(res_df), r$table$F[k]))
     expect_match(pieces[k], "p [=<] ")
-    expect_match(pieces[k], "partial \u03b7\u00b2 = ", fixed = TRUE)
+    expect_match(pieces[k], "partial \u03b7\u00b2 [=<] ")
   }
   expect_match(r$apa, "Type III, with sum-to-zero contrasts", fixed = TRUE)
 })

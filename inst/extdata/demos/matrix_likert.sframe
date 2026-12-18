@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "5fabb9a20d644275c10e8a0fd7207ec39f6270bc991eef32dc0b69acfd8b94e4",
+    "value": "c87d2f3864917a97bd1ef9a12c0a53ed99bd5af97bbca41d21ec26b80713cb8d",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Rate each part of the course",
     "version": "1.0.0",
-    "description": "A course evaluation in which students rate each part of a course on one grid, compared across students who attended in person and online.",
+    "description": "A course evaluation in which students rate each part of a course on 1 grid, compared across students who attended in person and online.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

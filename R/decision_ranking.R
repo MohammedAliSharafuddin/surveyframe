@@ -383,7 +383,7 @@ sframe_run_moora <- function(data, roles, options, instrument) {
     ),
     prompt         = paste0(
       "Report the full ranking alongside the reference-point variant's ",
-      "ranking; the two agreeing is a useful robustness check on the ratio ",
+      "ranking. The two agreeing is a useful robustness check on the ratio ",
       "system, and a disagreement is worth naming explicitly rather than ",
       "picking whichever ranking favours the expected answer."
     ),
@@ -530,7 +530,7 @@ sframe_run_waspas <- function(data, roles, options, instrument, lambda = 0.5) {
     decision_matrix = checked$matrix,
     test           = "waspas",
     apa            = sprintf(
-      paste0("WASPAS ranked %d alternatives on %d criteria (lambda = %.2f, ",
+      paste0("WASPAS ranked %d alternatives on %d criteria (\u03bb = %.2f, ",
              "blending the weighted sum and weighted product models). %s."),
       length(alternatives), ncol(checked$matrix), lambda,
       sframe_first_place_text(alternatives, fit$ranks, fit$scores, "a joint criterion Q")

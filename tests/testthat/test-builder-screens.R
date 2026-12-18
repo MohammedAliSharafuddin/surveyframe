@@ -61,7 +61,7 @@ test_that("Survey settings has no Welcome or Thank You tab", {
   expect_false(grepl('id="st-welcome"', src, fixed = TRUE))
   expect_false(grepl('id="st-thankyou"', src, fixed = TRUE))
   expect_false(grepl('id="sp-welcome"', src, fixed = TRUE))
-  # Inside Studio, its Collect and References screens take those tabs' place.
-  expect_match(src, "studioGoto('collect')", fixed = TRUE)
+  # Inside Studio, its Host and References screens take those tabs' place.
+  expect_match(src, "studioGoto('host')", fixed = TRUE)
   expect_match(src, "studioGoto('references')", fixed = TRUE)
 })

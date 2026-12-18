@@ -5,13 +5,13 @@ description: "Summarise questions where respondents tick any options or put opti
 
 Summarise questions where respondents tick any options or put options in order.
 
-The example in this guide is *Which sessions, and why come at all?* A study of which sessions attendees chose and why they came, from a choose-any item and a ranking.
+The example in this guide is *Which sessions, and why come at all?*: a study of which sessions attendees chose and why they came, from a choose-any item and a ranking.
 
 ## In SurveyStudio
 
 1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `multi_response`.
-2. On **Design**, see the choose-any question, stored as 1 column per option, and the ranking question, stored as the order given.
-3. On **Design**, choose **Plan**. RQ1 counts each option ticked, RQ2 tests whether the options differ in how often they were chosen (Cochran's Q), and RQ3 summarises the ranks.
+2. On **Design**, see the choose-any question, stored as 1 column per option, and the ranking question, stored as 1 column per option holding its position.
+3. Open **Plan**. RQ1 counts each option ticked, RQ2 tests whether the options differ in how often they were chosen (Cochran's Q), and RQ3 summarises the ranks.
 4. On **Analyse**, run the plan.
 
 ## In R

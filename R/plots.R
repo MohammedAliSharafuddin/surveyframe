@@ -1,6 +1,6 @@
 #' Choosing a plot
 #'
-#' surveyframe draws in 3 ways, and which one fits depends on what you already
+#' surveyframe draws in 2 ways, and which one fits depends on what you already
 #' hold.
 #'
 #' # From a report or a set of results
@@ -9,7 +9,8 @@
 #' report draws without naming a helper:
 #'
 #' * `plot(sframe_reliability_results(...))` draws one report.
-#' * `plot(results)` draws each research question of an analysis that has a chart.
+#' * `plot(results)` draws each research question that has a chart, when
+#'   [run_analysis_plan()] ran with `plots = TRUE`.
 #' * `plot(results, which = "RQ1")` selects one research question by its ID.
 #'
 #' This is the shortest route, and it is the one to reach for first.
@@ -1047,7 +1048,7 @@ sframe_draw_likert_diverging <- function(counts, theme_color = "#16B3B1",
 #' way a Likert matrix is reported. It follows the single-item chart's
 #' diverging-stack convention: the
 #' middle category of an odd-length scale is neutral and split evenly
-#' across the zero line, and colour saturation increases toward each pole.
+#' across the zero line, and colour saturation increases towards each pole.
 #'
 #' @param item A `"matrix"` sframe item, with `matrix_items` (the row
 #'   labels) and a `choice_set` naming the shared response scale.
@@ -1347,7 +1348,7 @@ sframe_plot_decision_ranking <- function(result, palette = c("web", "print")) {
 
 #' Outranking graph for an ELECTRE I result
 #'
-#' ELECTRE I's result is a relation, not a score, so it is drawn as Roy
+#' ELECTRE I's result is an outranking relation, so it is drawn as Roy
 #' (1968) draws it: 1 point per alternative, an arrow from each alternative
 #' to every alternative it outranks, and the kernel marked by filled points.
 #' Alternatives sit on a circle in rank order, clockwise from the top.
@@ -2029,7 +2030,7 @@ plot.sframe_missing_data_report <- function(x, ..., palette = c("web", "print"))
 #'
 #' Draws the charts that [run_analysis_plan()] attaches when called with
 #' `plots = TRUE`. With `which` supplied, returns that single chart. With
-#' `which` omitted, prints every attached chart in queue order and returns
+#' `which` omitted, prints every attached chart in plan order and returns
 #' the list invisibly. Regression diagnostic panels stay on the result's
 #' `diagnostic_plots` element and are not drawn here.
 #'
@@ -2213,7 +2214,7 @@ sframe_plot_scale_chart <- function(scores, label, palette = c("web", "print")) 
 #' skewness and kurtosis numbers summarise: asymmetry, multimodality and
 #' tails. When the variables sit on different original scales (a 5-point
 #' Likert item next to a 0-100 slider), each is standardised (z-scored) so
-#' they share one comparable y-axis. A single variable, or several on the same
+#' they share one comparable y-axis. A single variable, or more than one on the same
 #' scale, is plotted in its own units. Standardising is a linear transform and
 #' does not change skewness. Each variable's axis label gives its skewness.
 #' Grouped `sframe_descriptives_results()`
@@ -2795,7 +2796,7 @@ sframe_plot_item_diagnostics <- function(result, palette = c("web", "print")) {
 #' Raw-variable distribution panels: histogram, boxplot and Q-Q
 #'
 #' Draws a histogram, a boxplot and a normal Q-Q plot of one variable's raw
-#' values. [sframe_plot_descriptives()] compares the shape of several
+#' values. [sframe_plot_descriptives()] compares the shape of 2 or more
 #' variables from a descriptives report, and this looks at one variable in
 #' detail, from the response data itself.
 #'
@@ -3004,7 +3005,7 @@ sframe_plot_topics <- function(result, palette = c("web", "print")) {
 #' `cluster`, `x`, `y`) as a network diagram: edges (from `result$edges`) as
 #' line segments underneath, nodes as points sized by term frequency and
 #' coloured by Louvain cluster, with term labels on the larger points only.
-#' Labelling every point on a dense network risks overlap chaos, so only
+#' Labelling every point on a dense network makes the labels overlap, so only
 #' the top 15 nodes by frequency are labelled, and the full term list stays
 #' available in `result[["table"]]`.
 #'
@@ -3148,7 +3149,7 @@ sframe_plot_cooccurrence_network <- function(result, palette = c("web", "print")
 #' A ggplot2 diverging bar for a `tidy_sentiment` result by default:
 #' positive counts extend one direction and negative counts the other, so bar
 #' position carries the polarity and the chart reads without colour. Likert
-#' charts follow the same convention, with a darker shade toward each pole.
+#' charts follow the same convention, with a darker shade towards each pole.
 #' Facets by group when `result[["table"]]` carries a
 #' `group` column, mirroring [sframe_plot_term_frequency()]'s grouped
 #' branch.
@@ -3159,8 +3160,8 @@ sframe_plot_cooccurrence_network <- function(result, palette = c("web", "print")
 #' centre line, positive-sentiment words below it, each word sized by how
 #' often it occurred, from the word-by-sentiment counts the result holds in
 #' `$word_sentiment`. Answers a different
-#' question from the diverging bar: not "how many responses leaned
-#' positive," but "which *words* drove that."
+#' question from the diverging bar: which *words* drove the lean towards
+#' positive or negative.
 #'
 #' @param result A `tidy_sentiment` result list from [run_analysis_plan()].
 #' @param palette One of `"web"` (brand colours) or `"print"` (black, grey and

@@ -114,8 +114,8 @@ sframe_scale_item_type_problems <- function(scales, items) {
 #'
 #'   A code declared in a scale's choices is scored as a value. Leave
 #'   non-substantive answers out of the scale's choices, or treat them as
-#'   missing before scoring. See [score_scales()] for the labels the Check
-#'   screen looks for.
+#'   missing before scoring. See [score_scales()] for the labels SurveyStudio's
+#'   Quality screen looks for.
 #' @param method Character. Scoring method. Either `"mean"` (default) or
 #'   `"sum"`.
 #' @param min_valid Integer or NULL. The minimum number of answered items

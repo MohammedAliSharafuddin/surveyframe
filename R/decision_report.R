@@ -160,7 +160,7 @@ sframe_decision_about <- function(test) {
   switch(as.character(test %||% ""),
     ahp = "AHP derives criterion weights from pairwise judgements on Saaty's 1 to 9 scale, as the principal eigenvector of the judgement matrix, and checks their consistency with the consistency ratio.",
     anp = "ANP extends AHP to criteria that influence each other. It weights a supermatrix of priorities and raises it to its limit, whose columns give the weights.",
-    dematel = "DEMATEL turns judgements of how strongly each factor influences each other into a total-relation matrix. Prominence (D + R) shows how central a factor is and relation (D \u2212 R) whether it is a cause or an effect.",
+    dematel = "DEMATEL turns judgements of how strongly each factor influences every other factor into a total-relation matrix. Prominence (D + R) shows how central a factor is and relation (D \u2212 R) whether it is a cause or an effect.",
     topsis = "TOPSIS ranks alternatives by their distance from an ideal and an anti-ideal alternative. The closeness coefficient is higher for an alternative nearer the ideal.",
     vikor = "VIKOR ranks alternatives by a compromise between group utility (S) and the largest individual regret (R). Lower Q is better, and 2 acceptance conditions decide whether the first alternative stands alone.",
     moora = "MOORA ranks alternatives on ratio-normalised scores, benefit criteria minus cost criteria, and checks the ranking against the distance from a reference point.",
@@ -368,7 +368,7 @@ sframe_steps_topsis <- function(result, fit) {
     sframe_step_decision_matrix(result),
     sframe_step("normalised", "Vector-normalised matrix",
       sframe_step_matrix(fit$normalised, "Alternative"),
-      sprintf("Each criterion's values now have squares that sum to 1 across the %d alternatives.",
+      sprintf("Each value is divided by its criterion's Euclidean norm, so the %d squares of each criterion sum to 1.",
               nrow(fit$normalised))),
     sframe_step("weighted", "Weighted normalised matrix",
       sframe_step_matrix(fit$weighted, "Alternative"), sframe_step_weights_note(result)),
@@ -414,7 +414,7 @@ sframe_steps_vikor <- function(result, fit) {
     sframe_step("conditions", "Acceptance conditions", cond,
       if (isTRUE(fit$acceptable_advantage) && isTRUE(fit$acceptable_stability))
         sprintf("Both conditions hold, so %s is the compromise solution.", sframe_decision_names(best))
-      else sprintf("Not both conditions hold, so the compromise set is %s.",
+      else sprintf("At least 1 condition fails, so the compromise set is %s.",
                    sframe_and_list(sframe_decision_names(fit$compromise))))
   )
 }
@@ -468,7 +468,7 @@ sframe_steps_waspas <- function(result, fit) {
     sframe_step_decision_matrix(result),
     sframe_step("normalised", "Normalised matrix",
       sframe_step_matrix(fit$normalised, "Alternative"),
-      sprintf("Benefit values are divided by their maximum on %d criteria, and the minimum is divided by cost values on %d.",
+      sprintf("On %d benefit criteria, each value is divided by its criterion's maximum. On %d cost criteria, its criterion's minimum is divided by each value.",
               sum(result$criteria_types == "benefit"), sum(result$criteria_types != "benefit"))),
     sframe_step("wsm", "Weighted sum model",
       sframe_step_columns(alts, "Alternative", list(WSM = fit$wsm_scores)),
@@ -591,7 +591,7 @@ sframe_steps_anp <- function(result, fit) {
       sframe_step_matrix(name(fit$limit), "Node"),
       if (identical(fit$limit_method, "cesaro"))
         "A periodic network: the limit is its stationary vector."
-      else sprintf("The powers settled after %s.", sframe_count_noun(fit$iterations, "iteration"))),
+      else sprintf("The supermatrix powers converged after %s.", sframe_count_noun(fit$iterations, "iteration"))),
     sframe_step("weights", "Weights",
       sframe_step_columns(nodes, "Node", list(Weight = fit$weights)),
       sprintf("%s has the largest limiting weight, %s.",
@@ -622,7 +622,7 @@ sframe_steps_dematel <- function(result, fit) {
     if (is.matrix(fit$direct)) sframe_step("direct", "Direct-influence matrix A",
       sframe_step_matrix(name(fit$direct), "Factor"),
       if (length(result$n_respondents) && !is.na(result$n_respondents))
-        sprintf("The mean of %s, %d factors each.",
+        sprintf("The mean of %s, each covering %d factors.",
                 sframe_count_noun(result$n_respondents, "respondent matrix", "respondent matrices"), n)
       else sprintf("%d factors, each row's influence on each column.", n)),
     sframe_step("normalised", "Normalised matrix X",
@@ -647,13 +647,13 @@ sframe_steps_dematel <- function(result, fit) {
       else sprintf("%d relations pass the mean threshold of %s.", sum(above_mean),
                    sframe_step_num(fit$threshold))),
     if (is.data.frame(loo) && nrow(loo) > 0) sframe_step("leave_one_out",
-      "Leaving out 1 respondent at a time", loo,
-      sprintf("Kendall's \u03c4 on prominence runs from %s to %s, and at most %s.",
+      "Leaving out one respondent at a time", loo,
+      sprintf("Kendall's \u03c4 on prominence runs from %s to %s, and %s.",
               sframe_step_num(min(loo[["Kendall's \u03c4"]], na.rm = TRUE)),
               sframe_step_num(max(loo[["Kendall's \u03c4"]], na.rm = TRUE)),
               if (max(loo[["Roles changed"]], na.rm = TRUE) == 0) "no factor changes role"
-              else if (max(loo[["Roles changed"]], na.rm = TRUE) == 1) "1 factor changes role"
-              else sprintf("%d factors change role", max(loo[["Roles changed"]], na.rm = TRUE))))
+              else if (max(loo[["Roles changed"]], na.rm = TRUE) == 1) "at most 1 factor changes role"
+              else sprintf("at most %d factors change role", max(loo[["Roles changed"]], na.rm = TRUE))))
   )
 }
 

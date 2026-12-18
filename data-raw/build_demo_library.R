@@ -1432,7 +1432,7 @@ write_demo("branded_survey",
   fs, reuse_responses = "first_survey")
 
 write_demo("conversational_survey",
-  presentation_of("Event feedback, one question at a time",
+  presentation_of("Event feedback, 1 question at a time",
     "The same instrument in conversational mode, for comparison with 18.",
     sframe_demo_branding_block("conversational")),
   fs, reuse_responses = "first_survey")
@@ -1441,7 +1441,7 @@ write_demo("conversational_survey",
 # advances past hidden questions, so the 2 features interact directly, and
 # that interaction has no other coverage.
 conversational_branching <- sf_instrument(
-  title = "One question at a time, with skip logic", version = "1.0.0",
+  title = "1 question at a time, with skip logic", version = "1.0.0",
   description = "Conversational mode and a multi-value skip rule together.",
   components = c(branching$items, branching$choices, branching$branching),
   render = sframe_demo_branding_block("conversational"),

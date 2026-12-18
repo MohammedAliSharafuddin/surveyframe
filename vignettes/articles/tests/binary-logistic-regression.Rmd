@@ -1,24 +1,24 @@
 ---
-title: "Binary logistic"
-description: "When to use the Binary logistic in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+title: "Binary logistic regression"
+description: "When to use binary logistic regression in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
 ---
 
-[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Binary logistic
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Binary logistic regression
 
-**When do I use the Binary logistic?** Use the Binary logistic when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Binary → No → Binary logistic.
+**When do I use binary logistic regression?** Use binary logistic regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Binary → Rare outcome or small n expected? No → Binary logistic.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for predict an outcome](../docs/methods/choose-a-method.html).
-Alternatives on the same branch: [Firth logistic](firth-logistic-regression.html).
+Check the path on the [Predict an outcome chart](../docs/methods/choose-a-method.html#which-model-predicts-an-outcome).
+Alternatives on the same branch: [Firth logistic regression](firth-logistic-regression.html).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research question and use **Help me choose a method**, or pick the method from the list. Then set each role to its question.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
 
-![SurveyStudio's Plan dialog with the Binary logistic planned.](../../docs/methods/regression_logistic_binary.png){width=90%}
+![SurveyStudio's Plan dialog with binary logistic regression planned.](../../docs/methods/regression_logistic_binary.png){width=90%}
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("logistic")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ```r
 sframe_plan(instrument) <- list(list(
@@ -32,11 +32,11 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for binary logistic regression. Use G*Power or the pwr package, and enter the planned size in Study settings.
+surveyframe has no built-in sample-size calculation for the binary logistic regression. Use G*Power or the pwr package, and enter the planned size in Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe checks the Binary logistic's assumptions when the responses arrive and names any that fail in the result. A plan can declare the alternative before the data, [Firth logistic](firth-logistic-regression.html), which is then reported instead, with the planned result beside it.
+surveyframe checks the assumptions of binary logistic regression when the responses arrive and names any that fail in the result. A plan can declare the alternative before the data, [Firth logistic regression](firth-logistic-regression.html), which is then reported instead, with the planned result beside it.
 
 ## What if my sample is small?
 
@@ -46,28 +46,28 @@ Small sample (N = 20): the p value of this binary logistic regression rests on l
 
 From the `logistic` demo, in APA 7 style:
 
-> χ²(1) = 40.18, *p* \< .001, McFadden *R*² = .362. The odds are of "Will you use the service again in the next 12 months?" being Yes, against No. (demonstration data)
+> χ²(1) = 40.18, *p* \< .001, McFadden *R*² = .36. The odds compare Yes with No on "Will you use the service again in the next 12 months?". (demonstration data)
 
-| Term | B | SE | z | p | OR | 95% CI LL | 95% CI UL |
+| Term | *B* | *SE* | *z* | *p* | *OR* | 95% CI *LL* | 95% CI *UL* |
 |---|---|---|---|---|---|---|---|
-| (Intercept)                                                   | -4.9662954 | 1.0857240 | -4.574178 | 4.780922e-06 | 0.01 | <0.001 | 0.06 |
-| How many times did you use the service in the last 12 months? |  0.8411144 | 0.1791316 |  4.695511 | 2.659417e-06 | 2.32 | 1.63   | 3.29 |
+| (Intercept) | −4.97 | 1.09 | −4.57 | <.001 | 0.01 | <0.001 | 0.06 |
+| How many times did you use the service in the last 12 months? | 0.84 | 0.18 | 4.70 | <.001 | 2.32 | 1.63 | 3.29 |
 
 ## FAQ
 
-<h3 data-toc-skip>What if the assumptions of the Binary logistic are not met?</h3>
+<h3 data-toc-skip>What if the assumptions of binary logistic regression are not met?</h3>
 
-surveyframe checks them when the responses arrive and names any that fail. Declare Firth logistic as the alternative before the data, and it is reported instead, with the planned Binary logistic beside it.
+surveyframe checks them when the responses arrive and names any that fail. Declare Firth logistic regression as the alternative before the data, and it is reported instead, with the planned binary logistic regression beside it.
 
-<h3 data-toc-skip>How do I report the Binary logistic?</h3>
+<h3 data-toc-skip>How do I report binary logistic regression?</h3>
 
-In APA 7 style, for example: χ²(1) = 40.18, *p* \< .001, McFadden *R*² = .362. The odds are of "Will you use the service again in the next 12 months?" being Yes, against No.
+In APA 7 style, for example: χ²(1) = 40.18, *p* \< .001, McFadden *R*² = .36. The odds compare Yes with No on "Will you use the service again in the next 12 months?".
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Binary logistic?","acceptedAnswer":{"@type":"Answer","text":"Use the Binary logistic when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Binary → No → Binary logistic."}},{"@type":"Question","name":"What if the assumptions of the Binary logistic are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Firth logistic as the alternative before the data, and it is reported instead, with the planned Binary logistic beside it."}},{"@type":"Question","name":"How do I report the Binary logistic?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: χ²(1) = 40.18, p < .001, McFadden R² = .362. The odds are of \"Will you use the service again in the next 12 months?\" being Yes, against No."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use binary logistic regression?","acceptedAnswer":{"@type":"Answer","text":"Use binary logistic regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Binary → Rare outcome or small n expected? No → Binary logistic."}},{"@type":"Question","name":"What if the assumptions of binary logistic regression are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Firth logistic regression as the alternative before the data, and it is reported instead, with the planned binary logistic regression beside it."}},{"@type":"Question","name":"How do I report binary logistic regression?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: χ²(1) = 40.18, p < .001, McFadden R² = .36. The odds compare Yes with No on \"Will you use the service again in the next 12 months?\"."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary logistic","about":"Use the Binary logistic when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Binary → No → Binary logistic.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary logistic regression","about":"Use binary logistic regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Binary → Rare outcome or small n expected? No → Binary logistic.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 ```

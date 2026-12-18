@@ -20,6 +20,8 @@ sa_sentence_numbers <- function(s) {
   s <- gsub("\u2212", "-", s)
   s <- gsub("95% (bootstrap )?CI", "", s)
   s <- gsub("p [<>] \\.(001|999)", "", s)
+  # An effect size that rounds to 0 reads "< .01", a bound and not a value.
+  s <- gsub("< \\.0*1(?![0-9])", "", s, perl = TRUE)
   s <- gsub("\\(([A-Z][a-z]+( & [A-Z][a-z]+)?|[A-Z][a-z]+ et al\\.), [0-9]{4}\\)", "", s)
   s <- gsub("[A-Z][a-z]+ \\([0-9]{4}\\)", "", s)
   regmatches(s, gregexpr("(?<![A-Za-z0-9_])-?[0-9]*\\.?[0-9]+(?![0-9])", s, perl = TRUE))[[1]]

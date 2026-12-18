@@ -8,21 +8,22 @@
 \description{
 \if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
-Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan. The questionnaire, the analysis plan declared before data collection and any measurement or structural model are held in one typed object (the 'sframe'), saved with a SHA-256 hash so that a change made after collection starts is recorded as an amendment. Questionnaires are built in a browser-based builder, in a 'Shiny' studio or in code, and are exported as self-contained HTML surveys or as an embeddable 'Shiny' module. The package checks response quality, scores scales, runs psychometric diagnostics, carries out the declared plan and writes codebooks and reproducible reports through 'Quarto'. The plan covers group comparisons, regression, factor analysis, structural equation model syntax, multi-criteria decision analysis, small-sample methods and open-ended text analysis.
+Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan. The questionnaire, the analysis plan declared before data collection and any measurement or structural model are held in one typed object (the 'sframe'), saved with a SHA-256 hash so that a change made after collection starts is recorded as an amendment. Questionnaires are built in a browser-based builder (SurveyBuilder), in a 'Shiny' app (SurveyStudio) or in code, and are exported as self-contained HTML surveys or as an embeddable 'Shiny' module. The package checks response quality, scores scales, runs psychometric diagnostics, carries out the declared plan and writes codebooks and reproducible reports through 'Quarto'. The plan covers group comparisons, regression, factor analysis, structural equation model syntax, multi-criteria decision analysis, small-sample methods and open-ended text analysis.
 }
 \details{
 \if{latex}{\out{\global\emergencystretch=3em\global\tolerance=3000\global\hbadness=10000}}
 \subsection{Start here}{
 
-\code{\link[=launch_studio]{launch_studio()}} opens SurveyStudio, which takes a study through 5
-stages in the order its left menu lists them: Build, Collect, Analyse,
-Report and Record. \code{launch_studio(demo = "first_survey")} opens it on a
+\code{\link[=launch_studio]{launch_studio()}} opens SurveyStudio. On a phone it takes a study through
+6 stages: Design, Plan, Host, Collect, Responses and Report. On a wider
+screen the left menu groups the same screens as Design and Plan, Host and
+Collect, Responses, and Report. \code{launch_studio(demo = "first_survey")} opens it on a
 whole survey to try, and in RStudio the Addins menu opens the same
 screens. In code, \code{sframe_demo("first_survey")} loads the same survey,
 and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 25 teaching demos.
 
-The functions fall into the 5 stage groups below, in the order of the
-stages: Design, Plan, Collect, Analyse and Report. Design covers
+The functions below are grouped by stage: Design, Plan, Collect, Analyse
+and Report. Design covers
 previews and amendments, Plan covers references, and Collect covers
 reading the responses back. Each group names its SurveyStudio screen and
 the functions that do it in code.

@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5",
+    "value": "83c93f2ec34278650cea92303d126103ee7f784c24ff39c12322d9a2112ee112",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Event feedback",
     "version": "1.0.0",
-    "description": "A short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
+    "description": "A short feedback survey for a 3-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

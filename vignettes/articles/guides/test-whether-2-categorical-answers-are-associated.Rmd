@@ -5,12 +5,12 @@ description: "Test whether 2 categorical answers are associated."
 
 Test whether 2 categorical answers are associated.
 
-The example in this guide is *What do attendees prefer?* A study of whether attendance format is associated with the session type attendees value most, among the programme's workshops, keynotes and panel discussions.
+The example in this guide is *What do attendees prefer?*: a study of whether attendance format is associated with the session type attendees value most, among the programme's workshops, keynotes and panel discussions.
 
 ## In SurveyStudio
 
 1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `categorical`.
-2. On **Design**, choose **Plan**. RQ1 cross-tabulates format and preference, RQ2 tests the association with chi-square, and RQ3 uses Fisher's exact test for small cell counts.
+2. Open **Plan**. RQ1 cross-tabulates format and preference, RQ2 tests the association with chi-squared, and RQ3 uses Fisher's exact test for small cell counts.
 3. On **Analyse**, run the plan and read the assumption notes before choosing the test to report.
 
 ## In R

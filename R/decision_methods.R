@@ -823,7 +823,7 @@ sframe_anp_compute <- function(m, max_iter = 1000, tol = 1e-8) {
     return(list(error = sprintf(
       paste0("ANP's limiting supermatrix did not converge within %d ",
              "iterations. The network of comparisons may be cyclical in a ",
-             "way that never settles; check the supplied matrix."),
+             "way that never settles. Check the supplied matrix."),
       max_iter
     )))
   }

@@ -68,8 +68,12 @@ for (k in seq_len(nrow(idx_df))) {
   d <- sframe_demo(nm, preview = FALSE)
   ins <- d$instrument
   plan <- ins$analysis_plan %||% list()
+  # The description is a noun phrase, so it follows the title after a colon,
+  # or after a comma when it holds a colon of its own, its first letter in
+  # lower case unless it starts an abbreviation.
   example <- sprintf("The example in this guide is *%s*%s %s", ins$meta$title,
-                     if (grepl("[?!.]$", ins$meta$title)) "" else ".", ins$meta$description)
+                     if (grepl(":", ins$meta$description, fixed = TRUE)) "," else ":",
+                     sub("^([A-Z])(?=[a-z ])", "\\L\\1", ins$meta$description, perl = TRUE))
   # The result shell: each research question and what it reports, no values.
   shell <- NULL
   if (identical(idx_df$focus[k], "analysis") && file.exists(d$results_path %||% "")) {
@@ -92,7 +96,7 @@ for (k in seq_len(nrow(idx_df))) {
     sp$outcome, "", example, "",
     "## In SurveyStudio", "",
     paste0(seq_along(sp$studio), ". ", sp$studio), "",
-    if (file.exists(shot)) c(sprintf("![The Design screen with the %s study open.](../../templates/%s/design.png){width=100%%}", ins$meta$title, nm), ""),
+    if (file.exists(shot)) c(sprintf("![SurveyStudio's Design screen with the study \"%s\" open.](../../templates/%s/design.png){width=100%%}", ins$meta$title, nm), ""),
     "## In R", "",
     "```r", sp$r, "```", "",
     if (length(shell)) c("## The research questions and what the report gives", "", shell, "",

@@ -30,9 +30,9 @@ The cells of a table from \code{\link[=run_analysis_plan]{run_analysis_plan()}} 
 \code{\link[=sframe_format_result]{sframe_format_result()}} print them, so a table shows the same numbers wherever it
 appears. A p value column shows 3 decimals with the APA 7 form \code{.032}, or
 \verb{<.001}. A column bounded by 1, such as \code{r}, \code{tau} or \code{alpha}, drops
-its leading zero. Other numbers show 2 decimals, and whole numbers in an
-integer column, a column of counts (n, df, Frequency) or a percent column
-none. A p value
+its leading zero. Other numbers show 2 decimals. Whole numbers in an
+integer column, a column of counts (n, df, Frequency) or a percentage column
+show no decimals. A p value
 above .999 shows \verb{>.999}. A missing value is a blank cell.
 }
 \details{

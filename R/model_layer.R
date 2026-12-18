@@ -1346,7 +1346,7 @@ sframe_bullets <- function(...) paste0("- ", c(...))
 #' the model's JSON when `include_json = TRUE`.
 #'
 #' @param model An [sframe_model_spec()] object.
-#' @param include_json Logical. Whether to include the JSON schema block.
+#' @param include_json Logical. Whether to include the model specification as a JSON block.
 #'   Defaults to `TRUE`.
 #'
 #' @return A character string.

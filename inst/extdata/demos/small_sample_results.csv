@@ -9,7 +9,7 @@
 "RQ2","fisher_exact","Online: No","2"
 "RQ2","fisher_exact","In person: Yes","8"
 "RQ2","fisher_exact","Online: Yes","7"
-"RQ3","firth_logistic","apa","Firth logistic regression, likelihood-ratio χ²(1, N = 18) = 0.00, p = .947. The odds are of ""Will you attend next year?"" being Yes, against No. (demonstration data)"
+"RQ3","firth_logistic","apa","Firth logistic regression, likelihood-ratio χ²(1, N = 18) = 0.00, p = .947. The odds compare Yes with No on ""Will you attend next year?"". (demonstration data)"
 "RQ3","firth_logistic","B [1]","1.24797"
 "RQ3","firth_logistic","B [2]","0.0201776"
 "RQ3","firth_logistic","p [1]","0.565914"

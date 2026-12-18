@@ -24,10 +24,11 @@ collected, and the completed report with its recorded changes afterwards.
    characters of the questionnaire's hash, and the full report's Provenance
    section gives the whole hash. [Verify a `.sframe` file](https://surveyframe.org/verify/)
    to see whether it matches the version you approved.
-2. Review the recorded changes. The full report's Reproducibility section
-   (`sections = "full"`, or Full in SurveyStudio's Sections choice) lists each
-   amendment the researcher recorded, with its reason and date. Compare it
-   with the version you approved to see what was recorded.
+2. Review the recorded changes. The report's Amendments section, after the
+   study, lists each amendment the researcher recorded, with its reason and
+   its deviation from the plan. The full report also lists them under
+   Reproducibility, with their dates. Compare them with the version you
+   approved to see what was recorded.
 
 ## Further guidance
 
