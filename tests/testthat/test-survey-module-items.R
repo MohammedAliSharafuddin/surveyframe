@@ -190,7 +190,7 @@ test_that("F4: a new instrument resets the survey and carries no answers over", 
 
     current(second)
     session$flushReact()
-    expect_match(as.character(output$survey_ui$html), "Start Survey", fixed = TRUE)
+    expect_match(as.character(output$survey_ui$html), "Start survey", fixed = TRUE)
 
     session$setInputs(sf_start = 2)
     session$setInputs(sf_next = 2)

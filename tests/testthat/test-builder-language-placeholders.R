@@ -62,7 +62,7 @@ test_that("an English survey shows empty boxes with English placeholders", {
   ctx$call("openSettings")
   expect_identical(ph_field(ctx, "s-submit"), list(value = "", placeholder = "Submit"))
   ctx$call("selItem", "__welcome")
-  expect_identical(ph_field(ctx, "s-wsl"), list(value = "", placeholder = "Start Survey"))
+  expect_identical(ph_field(ctx, "s-wsl"), list(value = "", placeholder = "Start survey"))
   expect_identical(ph_field(ctx, "s-wc"),
                    list(value = "", placeholder = "I have read and consent to participate."))
   # The welcome title falls back to the survey title on the page.
@@ -71,7 +71,7 @@ test_that("an English survey shows empty boxes with English placeholders", {
   expect_true(nzchar(ph_field(ctx, "s-wi")$placeholder))
   ctx$call("selItem", "__thankyou")
   expect_identical(ph_field(ctx, "s-tym"),
-                   list(value = "", placeholder = "Thank you for participating."))
+                   list(value = "", placeholder = "Thank you for taking part."))
 })
 
 test_that("an Arabic survey shows its placeholders in Arabic", {
@@ -109,7 +109,7 @@ test_that("an open welcome page rewords when the language is saved", {
   ctx <- ph_builder()
   builder_open(ctx, ph_instrument("en"))
   ctx$call("selItem", "__welcome")
-  expect_identical(ph_field(ctx, "s-wsl")$placeholder, "Start Survey")
+  expect_identical(ph_field(ctx, "s-wsl")$placeholder, "Start survey")
   ctx$call("openSettings")
   ctx$eval("document.getElementById('s-lang').value = 'ar';")
   ctx$call("saveSettings")
@@ -156,8 +156,8 @@ test_that("boxes left empty store nothing, and saved text stays as it was", {
 test_that("the builder fills no English default into the boxes", {
   src <- sframe_installed_text("inst", "builder", "survey_builder.html")
   expect_false(grepl("r.submit_label||'Submit'", src, fixed = TRUE))
-  expect_false(grepl("w.start_label||'Start Survey'", src, fixed = TRUE))
-  expect_false(grepl("ty.message||'Thank you for participating.'", src, fixed = TRUE))
-  expect_false(grepl("return v||'Start Survey';", src, fixed = TRUE))
+  expect_false(grepl("w.start_label||'Start survey'", src, fixed = TRUE))
+  expect_false(grepl("ty.message||'Thank you for taking part.'", src, fixed = TRUE))
+  expect_false(grepl("return v||'Start survey';", src, fixed = TRUE))
   expect_false(grepl("title:'Welcome to this survey'", src, fixed = TRUE))
 })

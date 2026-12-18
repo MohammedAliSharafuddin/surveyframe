@@ -25,7 +25,7 @@ test_that("No collector and no message claims nothing was recorded", {
   html <- voices_html(ctx)
   expect_no_match(html, "recorded", fixed = TRUE)
   expect_match(html, "has not been sent", fixed = TRUE)
-  expect_match(html, "Thank you for participating.", fixed = TRUE)
+  expect_match(html, "Thank you for taking part.", fixed = TRUE)
 })
 
 test_that("A custom message shows in the local state", {

@@ -49,7 +49,7 @@ test_that("a module that stores nothing says so, above the researcher's message"
 test_that("a module with on_submit says the response was handed on", {
   html <- module_thankyou(on_submit = function(r) NULL)
   expect_match(html, "Your answers were submitted.", fixed = TRUE)
-  expect_match(html, "Thank you for participating.", fixed = TRUE)
+  expect_match(html, "Thank you for taking part.", fixed = TRUE)
 })
 
 app_thankyou <- function(...) {

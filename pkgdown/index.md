@@ -113,7 +113,7 @@ sets the test.
 <details>
 <summary>Show the chart for differences between groups or conditions</summary>
 
-<img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from several items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5.">
+<img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from 2 or more items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5.">
 
 </details>
 

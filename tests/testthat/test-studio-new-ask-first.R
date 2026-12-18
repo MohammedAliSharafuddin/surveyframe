@@ -82,7 +82,7 @@ test_that("the builder's blank start drops the survey, its history and its autos
   expect_false(is.null(ctx$eval("localStorage.getItem('sf_as')")))
   ctx$call("studioBlank")
   expect_identical(ctx$get("S.items.length"), 0L)
-  expect_identical(ctx$get("S.meta.title"), "Untitled Survey")
+  expect_identical(ctx$get("S.meta.title"), "Untitled survey")
   expect_identical(ctx$get("hist.length"), 0L)
   expect_false(ctx$get("dirty"))
   expect_identical(ctx$eval("String(localStorage.getItem('sf_as'))"), "null")
