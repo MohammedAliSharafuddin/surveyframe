@@ -2,14 +2,20 @@
   <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/wordmark.svg" width="520" alt="surveyframe: From research design to reporting" />
 </p>
 
-<h1 align="center">Analysis begins before data collection</h1>
+<h1 align="center">Plan the analysis before data collection. Run it as planned.</h1>
 
 <p align="center">
-<strong>A unified study plan.</strong><br/>
-surveyframe is an R package for questionnaire design, pre-declared analysis plans, predetermined statistical tests and APA 7 reports.<br/>
-Supervisors can review the initial plan, track changes and reproduce the results directly from the study files.<br/>
-Design, collect and analyse in SurveyStudio using a point-and-click interface, or script each step in R.
+<strong>One file carries your survey study from the first question to the final report.</strong><br/>
+In most survey projects the questionnaire, the analysis plan and the results live in separate tools, and the link between what was planned and what was run is easy to lose.
+surveyframe keeps them together in one <code>.sframe</code> file. You write the questions, tie each research question to its test before any response arrives, and surveyframe runs that plan and writes the APA 7 report.
+The file's hash and amendment log let a supervisor or reviewer see what was planned, what changed and how each result was produced.
 </p>
+
+**Work the way that suits you:**
+
+- **SurveyStudio** in your browser, point and click, with no installation
+- **R**, with a function for every step
+- **[surveyframe skills](https://github.com/MohammedAliSharafuddin/surveyframe-skills)** in your AI assistant. Start from a topic and find your next step. Turn a published scale into items, with each item traced to its source paper. Check a survey export or the numbers in your draft results.
 
 <h3 align="center"><a href="https://studio.surveyframe.org/">Open SurveyStudio in your browser</a></h3>
 <p align="center">No installation or account required.</p>
@@ -75,9 +81,13 @@ The "[Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-
 
 ## Get started
 
+Choose any of 3 routes. SurveyStudio and R write the same `.sframe` file, so you can move between them at any stage, and the skills work alongside both.
+
+### In your browser
+
 Open [studio.surveyframe.org](https://studio.surveyframe.org/) in your browser. No installation is required.
 
-In R:
+### In R
 
 ```r
 install.packages("surveyframe")
@@ -92,6 +102,20 @@ To get the newest features before they reach CRAN, install the development versi
 # install.packages("remotes")
 remotes::install_github("MohammedAliSharafuddin/surveyframe")
 ```
+
+### With an AI assistant
+
+The [surveyframe skills](https://github.com/MohammedAliSharafuddin/surveyframe-skills) take you through a survey study in 5 steps. Each step stops for you to review and approve its result before the next one starts.
+
+1. **Start** (`surveyframe-start`): from a topic to research questions, a method check and the constructs to measure.
+2. **Design** (`surveyframe-design`): turn the paper that published a scale into items, each traced to its source, and build the questionnaire.
+3. **Bring in data** (`surveyframe-bridge`): map responses exported from another survey platform onto your questionnaire, with a column map you approve.
+4. **Analyse** (`surveyframe-analyse`): run the declared plan and keep a dated record of the evidence.
+5. **Report** (`surveyframe-report`): write the report and check every number in it against the results.
+
+In a browser chat, upload the browser skill to review a questionnaire, check item sources, inspect an export or check the numbers in a draft. It computes no statistics. In an AI coding assistant on your computer, install the full skills, which run surveyframe in R. The skills repository gives the install steps for each assistant.
+
+> **Use AI output with care:** AI assistants make mistakes, even with these skills. They can misread a source, cite a paper that does not exist or report a number wrongly. You are responsible for every item, decision and result in your study, so check each one against its source and against surveyframe's own output before you use it. The skills cannot establish permission to reuse a scale, ethics approval or the validity of your measures.
 
 ## The same study in R
 
