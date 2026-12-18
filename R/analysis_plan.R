@@ -2062,7 +2062,7 @@ sframe_plain <- function(x) {
 #' ))
 #' sframe_plan(instr) <- list(list(
 #'   id = "RQ1", research_question = "Does w moderate x?",
-#'   family = "inferential", method = "moderation",
+#'   family = "regression", method = "moderation",
 #'   roles = list(outcome = "y", predictor = "x", moderator = "w")
 #' ))
 #'
@@ -3002,7 +3002,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
 #'
 #' Executes every research question defined in the instrument's `analysis_plan`
 #' slot against the supplied response data, one research question at a time,
-#' as they were planned in SurveyBuilder or in R.
+#' as they were planned in SurveyStudio's Plan stage, in SurveyBuilder or in R.
 #' Results include APA-formatted statistics, effect sizes, interpretation
 #' prompts and reporting references.
 #'

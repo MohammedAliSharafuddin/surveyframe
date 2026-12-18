@@ -21,14 +21,14 @@ sframe_outlier_results(
 
 \item{method}{Outlier rule. \code{"zscore"} flags absolute z scores above
 \code{z_cut}, \code{"iqr"} flags values outside Tukey fences and \code{"mahalanobis"}
-flags rows above the chi-square cutoff for the selected variables.}
+flags rows above the chi-square cut-off for the selected variables.}
 
-\item{z_cut}{Numeric cutoff for \code{"zscore"}. Defaults to \code{3}.}
+\item{z_cut}{Numeric cut-off for \code{"zscore"}. Defaults to \code{3}.}
 
 \item{iqr_multiplier}{Numeric multiplier for \code{"iqr"} fences. Defaults to
 \code{1.5}.}
 
-\item{p_cut}{Probability cutoff for \code{"mahalanobis"}. Defaults to \code{0.975}.}
+\item{p_cut}{Probability cut-off for \code{"mahalanobis"}. Defaults to \code{0.975}.}
 }
 \value{
 An object of class \code{sframe_outlier_report} with the method, screened

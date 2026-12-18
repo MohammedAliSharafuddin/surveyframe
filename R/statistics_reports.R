@@ -772,11 +772,11 @@ sframe_respondent_missing_summary <- function(mr) {
 #'   `NULL`, all numeric columns are used.
 #' @param method Outlier rule. `"zscore"` flags absolute z scores above
 #'   `z_cut`, `"iqr"` flags values outside Tukey fences and `"mahalanobis"`
-#'   flags rows above the chi-square cutoff for the selected variables.
-#' @param z_cut Numeric cutoff for `"zscore"`. Defaults to `3`.
+#'   flags rows above the chi-square cut-off for the selected variables.
+#' @param z_cut Numeric cut-off for `"zscore"`. Defaults to `3`.
 #' @param iqr_multiplier Numeric multiplier for `"iqr"` fences. Defaults to
 #'   `1.5`.
-#' @param p_cut Probability cutoff for `"mahalanobis"`. Defaults to `0.975`.
+#' @param p_cut Probability cut-off for `"mahalanobis"`. Defaults to `0.975`.
 #'
 #' @return An object of class `sframe_outlier_report` with the method, screened
 #'   variables, a result table, flagged row numbers and a reporting prompt.

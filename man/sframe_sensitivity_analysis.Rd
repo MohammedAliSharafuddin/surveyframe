@@ -61,7 +61,7 @@ Perturbs each criterion weight up and down by \code{delta}, renormalises the
 weight vector to sum to 1, reruns the same ranking method and compares
 the perturbed ranking against the base ranking. A ranking that survives
 this unchanged is one a reviewer can be told is robust to the weights. A
-ranking whose leader changes under a 5 percent nudge is not.
+ranking whose leader changes under a 5 per cent nudge is not.
 }
 \examples{
 x <- matrix(c(4.1, 3.0, 210, 3.6, 4.5, 180, 4.8, 2.5, 260),

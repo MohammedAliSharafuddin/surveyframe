@@ -24,8 +24,9 @@
 #'   sorted by class automatically, so they can be supplied in any order.
 #' @param render List or NULL. Optional rendering hints passed to
 #'   [run_survey()], such as theme colour or progress bar visibility.
-#' @param analysis_plan List. Optional pre-planned research questions created in
-#'   the HTML SurveyBuilder Plan mode.
+#' @param analysis_plan List. Optional research questions planned in
+#'   SurveyStudio's Plan stage or SurveyBuilder's Plan mode, or with
+#'   [sframe_plan()].
 #' @param models List. Optional model specifications created with [sframe_model_spec()]
 #'   or imported from a `.sframe` file.
 #' @param study List or `NULL`. The study the instrument serves: `problem` (1

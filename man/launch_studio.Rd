@@ -44,7 +44,9 @@ with its canvas in Try it, the whole survey working),
 (Codebook), \code{"quality"} (Quality), \code{"missing"} (Missing data),
 \code{"dashboard"} (Explore), \code{"reliability"} (Reliability and validity), \code{"analysis"}
 (Analyse), \code{"export"} (Report), \code{"references"} (References) or
-\code{"amendments"} (Amendments). \code{"data"} is accepted for \code{"responses"}.}
+\code{"amendments"} (Amendments). \code{"data"} is accepted for \code{"responses"}.
+Plan has no screen value of its own: open \code{"design"} and switch the
+builder to Plan.}
 
 \item{port}{TCP port for the Shiny server.}
 
@@ -78,7 +80,8 @@ with an instrument. Its sidebar follows the study: open an instrument,
 then Build (design it, plan its analysis and preview it), Collect (host
 the Google Sheet, share the survey and load the responses), Analyse (check their quality, explore
 them, check reliability and validity and run the plan), Report and Record (its
-references and amendments).
+references and amendments). On a phone, a tab bar shows 6 stages instead:
+Design, Plan, Host, Collect, Responses and Report.
 }
 \details{
 The Design screen holds the SurveyBuilder. Save to Studio makes the survey

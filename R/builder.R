@@ -1,6 +1,6 @@
 # builder.R
 
-#' Launch the surveyframe visual survey builder
+#' Launch SurveyBuilder
 #'
 #' Opens the SurveyBuilder, a self-contained HTML application for visual survey
 #' design. The builder runs client-side without an R session or Shiny server.

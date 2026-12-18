@@ -738,7 +738,7 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
 #'   demo <- sframe_demo("open_text")
 #'   sframe_plan(demo$instrument) <- list(list(
 #'     id = "RQ1", research_question = "What themes appear in what worked?",
-#'     family = "text_analysis", method = "stm_topics",
+#'     family = "text", method = "stm_topics",
 #'     roles = list(item = "what_worked"), options = list(k = 3, seed = 42)
 #'   ))
 #'   res <- run_analysis_plan(demo$responses, demo$instrument)

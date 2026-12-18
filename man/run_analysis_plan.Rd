@@ -75,7 +75,7 @@ report.
 \description{
 Executes every research question defined in the instrument's \code{analysis_plan}
 slot against the supplied response data, one research question at a time,
-as they were planned in SurveyBuilder or in R.
+as they were planned in SurveyStudio's Plan stage, in SurveyBuilder or in R.
 Results include APA-formatted statistics, effect sizes, interpretation
 prompts and reporting references.
 }
