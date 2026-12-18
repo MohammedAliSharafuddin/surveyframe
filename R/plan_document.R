@@ -9,7 +9,7 @@
 #   words  5 scales and scoring  6 the pre-declared analyses  7 models and
 #   amendments  8 references  9 to complete before submission.
 
-sframe_verify_url <- "https://surveyframe.org/verify"
+sframe_verify_url <- "https://surveyframe.org/verify/"
 
 # Item types in words.
 sframe_type_words <- c(
