@@ -8,7 +8,7 @@ as HTML or Markdown."><meta property="og:image" content="https://surveyframe.org
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -121,7 +121,9 @@ With <code>"md"</code>, the codebook also carries itself as Markdown text, in
 <code>accepted_range</code>, the accepted values of a numeric or slider question
 such as <code>"18 to 99"</code>),
 <code>choices_table</code>, <code>scales_table</code>,
-<code>plan_table</code>, <code>models_table</code> and <code>format</code>, and with <code>format = "md"</code>,
+<code>plan_table</code>, <code>models_table</code>, <code>matrix_rows</code> (the data column of each
+matrix row: <code>item_id</code>, <code>column</code> and <code>row_label</code>) and <code>format</code>, and with
+<code>format = "md"</code>,
 <code>markdown</code>: one character string holding the whole codebook as Markdown,
 with a pipe table per component. Save it with
 <code>writeLines(cb$markdown, "codebook.md")</code>. With <code>"html"</code>, <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>

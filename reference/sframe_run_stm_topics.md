@@ -30,9 +30,9 @@ sframe_run_stm_topics(data, roles, options, instrument)
 - options:
 
   A list with `k` (topic count, default `4L`, which is a demonstration
-  value to tune for real data: see
-  [`vignette("text-analysis")`](https://surveyframe.org/articles/text-analysis.md)'s
-  topic- modelling section for
+  value to tune for real data: see the topic modelling section of
+  [`vignette("text-analysis")`](https://surveyframe.org/articles/text-analysis.md)
+  for
   [`topicmodels::perplexity()`](https://rdrr.io/pkg/topicmodels/man/perplexity.html)-based
   selection), `seed` (default `42L`), `stop_words` (passed through to
   the tokeniser).

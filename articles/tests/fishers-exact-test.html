@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Fisher's exact: surveyframe</title>
+<title>Fisher's exact test: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Fisher's exact: surveyframe">
-<meta name="description" content="When to use the Fisher's exact in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Fisher's exact in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Fisher's exact test: surveyframe">
+<meta name="description" content="When to use Fisher's exact test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use Fisher's exact test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>Fisher's exact</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>Fisher's exact test</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/fishers-exact-test.Rmd" class="external-link"><code>vignettes/articles/tests/fishers-exact-test.Rmd</code></a></small>
@@ -127,28 +127,32 @@
     
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-Fisher’s exact</p>
-<p><strong>When do I use the Fisher’s exact?</strong> Use the Fisher’s
-exact when your research question and data follow this path on the
+Fisher’s exact test</p>
+<p><strong>When do I use Fisher’s exact test?</strong> Use Fisher’s
+exact test when your research question and data follow this path on the
 method chooser: Difference → Nominal → Independent samples → Chi-squared
-→ Any expected cell count below 5? → Fisher’s exact.</p>
+→ Yes, expected count below 5 → Fisher’s exact.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for difference between
-groups or conditions</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions">Difference
+between groups or conditions chart</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/fisher_exact.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Fisher’s exact planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Fisher’s
-exact planned.</div>
+<img src="../../docs/methods/fisher_exact.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with Fisher’s exact test planned."><div class="figcaption">SurveyStudio’s Plan dialog with Fisher’s exact
+test planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("categorical")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ3"</span>,</span>
@@ -161,15 +165,15 @@ exact planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for Fisher’s exact test. Use
-G*Power or the pwr package, and enter the planned size in Study
-settings.</p>
+<p>surveyframe has no built-in sample-size calculation for Fisher’s
+exact test. Use G*Power or the pwr package, and enter the planned size
+in Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-my-sample-is-small">What if my sample is small?<a class="anchor" aria-label="anchor" href="#what-if-my-sample-is-small"></a>
@@ -188,17 +192,20 @@ the p value.</p>
 </blockquote>
 <table class="table">
 <thead><tr class="header">
+<th>How did you attend?</th>
 <th>Workshops</th>
 <th>Keynotes</th>
 <th>Panel discussions</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td>In person</td>
 <td>19</td>
 <td>7</td>
 <td>4</td>
 </tr>
 <tr class="even">
+<td>Online</td>
 <td>4</td>
 <td>21</td>
 <td>5</td>
@@ -210,15 +217,15 @@ the p value.</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Fisher’s exact?
+How do I report Fisher’s exact test?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: Fisher’s exact test, <em>p</em> &lt;
 .001, Cramér’s <em>V</em> = .53.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Fisher's exact?","acceptedAnswer":{"@type":"Answer","text":"Use the Fisher's exact when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared → Any expected cell count below 5? → Fisher's exact."}},{"@type":"Question","name":"How do I report the Fisher's exact?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Fisher's exact test, p < .001, Cramér's V = .53."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use Fisher's exact test?","acceptedAnswer":{"@type":"Answer","text":"Use Fisher's exact test when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared → Yes, expected count below 5 → Fisher's exact."}},{"@type":"Question","name":"How do I report Fisher's exact test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Fisher's exact test, p < .001, Cramér's V = .53."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Fisher's exact","about":"Use the Fisher's exact when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared → Any expected cell count below 5? → Fisher's exact.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Fisher's exact test","about":"Use Fisher's exact test when your research question and data follow this path on the method chooser: Difference → Nominal → Independent samples → Chi-squared → Yes, expected count below 5 → Fisher's exact.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

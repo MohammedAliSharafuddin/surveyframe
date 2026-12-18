@@ -27,8 +27,8 @@ percentages, Cross-tabulation, Response quality checks.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check,
-analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality,
+Analyse and Report.
 
 ![The Course evaluation survey study on the Design screen, with its
 questions listed.](../../templates/matrix_likert/design.png)![The Course
@@ -50,8 +50,8 @@ report.](../../templates/matrix_likert/report.png)
     pick `matrix_likert`, which opens this template’s study.
 3.  To make it your own study, download the questionnaire file above,
     choose **surveyframe: Open a questionnaire** from the **Addins**
-    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
-    select the file.
+    menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse
+    .sframe file** and select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
     **Download .sframe** on the **Report** screen to save your study.
@@ -71,8 +71,9 @@ study’s privacy arrangements.
 
 ### How do I collect the answers?
 
-Download the survey as 1 HTML file from the Collect screen and share it,
-with a free Google Sheet collecting the answers.
+Connect a free Google Sheet on the Host screen and send a test answer,
+then download the survey as 1 HTML file from the Collect screen and
+share it.
 
 ## Optional R code
 

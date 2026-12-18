@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>CB-SEM syntax: surveyframe</title>
+<title>Structural equation modelling syntax: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="CB-SEM syntax: surveyframe">
-<meta name="description" content="When to use the CB-SEM syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the CB-SEM syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Structural equation modelling syntax: surveyframe">
+<meta name="description" content="When to use structural equation modelling syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use structural equation modelling syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>CB-SEM syntax</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>Structural equation modelling syntax</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/structural-equation-modelling.Rmd" class="external-link"><code>vignettes/articles/tests/structural-equation-modelling.Rmd</code></a></small>
@@ -126,28 +126,34 @@
 
     
     
-<p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> / CB-SEM
-syntax</p>
-<p><strong>When do I use the CB-SEM syntax?</strong> Use the CB-SEM
-syntax when your research question and data follow this path on the
-method chooser: Measurement → Confirmatory → Yes → CB-SEM syntax.</p>
+<p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
+Structural equation modelling syntax</p>
+<p><strong>When do I use structural equation modelling syntax?</strong>
+Use structural equation modelling syntax when your research question and
+data follow this path on the method chooser: Measurement → Confirmatory
+→ Structural paths? Yes → CB-SEM syntax.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for measure a
-construct</a>. Alternatives on the same branch: <a href="confirmatory-factor-analysis.html">CFA syntax</a>, <a href="pls-sem.html">PLS-SEM syntax</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model">Measure
+a construct chart</a>. Alternatives on the same branch: <a href="confirmatory-factor-analysis.html">confirmatory factor analysis
+syntax</a>, <a href="pls-sem.html">PLS-SEM syntax</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/sem_lavaan_syntax.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the CB-SEM syntax planned."><div class="figcaption">SurveyStudio’s Plan dialog with the CB-SEM
-syntax planned.</div>
+<img src="../../docs/methods/sem_lavaan_syntax.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with structural equation modelling syntax planned."><div class="figcaption">SurveyStudio’s Plan dialog with structural
+equation modelling syntax planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("sem_pls")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ1"</span>,</span>
@@ -160,36 +166,34 @@ syntax planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for sem lavaan syntax. Use
-G*Power or the pwr package, and enter the planned size in Study
-settings.</p>
-</div>
-<div class="section level2">
-<h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
-</h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>This method has no power calculation. Enter the planned size in
+Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
 </h2>
-<p>From the <code>sem_pls</code> demo, in APA 7 style:</p>
-<blockquote>
-<p>CB-SEM lavaan syntax generated. (demonstration data)</p>
-</blockquote>
-</div>
-<div class="section level2">
-<h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
-</h2>
-<h3 data-toc-skip id="faq-1">
-How do I report the CB-SEM syntax?
-<a class="anchor" aria-label="anchor" href="#faq-1"></a>
-</h3>
-<p>In APA 7 style, for example: CB-SEM lavaan syntax generated.</p>
+<p>From the <code>sem_pls</code> demo, surveyframe writes this lavaan
+syntax for you to fit in lavaan:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># lavaan CB-SEM syntax generated by surveyframe</span></span>
+<span><span class="co"># Model: Content quality to intention</span></span>
+<span><span class="co"># Recommended summary option: standardized = TRUE</span></span>
+<span></span>
+<span><span class="va">content_quality</span> <span class="op">=</span><span class="op">~</span> <span class="va">cq_1</span> <span class="op">+</span> <span class="va">cq_2</span> <span class="op">+</span> <span class="va">cq_3</span></span>
+<span><span class="va">satisfaction</span> <span class="op">=</span><span class="op">~</span> <span class="va">sa_1</span> <span class="op">+</span> <span class="va">sa_2</span> <span class="op">+</span> <span class="va">sa_3</span></span>
+<span><span class="va">intention</span> <span class="op">=</span><span class="op">~</span> <span class="va">it_1</span> <span class="op">+</span> <span class="va">it_2</span> <span class="op">+</span> <span class="va">it_3</span></span>
+<span></span>
+<span><span class="co"># Structural paths</span></span>
+<span><span class="va">intention</span> <span class="op">~</span> <span class="va">satisfaction__intention</span><span class="op">*</span><span class="va">satisfaction</span> <span class="op">+</span> <span class="va">content_quality__intention</span><span class="op">*</span><span class="va">content_quality</span></span>
+<span><span class="va">satisfaction</span> <span class="op">~</span> <span class="va">content_quality__satisfaction</span><span class="op">*</span><span class="va">content_quality</span></span>
+<span></span>
+<span><span class="co"># Indirect and total effects</span></span>
+<span><span class="va">indirect_content_quality_satisfaction_intention</span> <span class="op">:=</span> <span class="va">content_quality__satisfaction</span><span class="op">*</span><span class="va">satisfaction__intention</span></span>
+<span><span class="va">total_content_quality_intention</span> <span class="op">:=</span> <span class="va">content_quality__intention</span> <span class="op">+</span> <span class="va">indirect_content_quality_satisfaction_intention</span></span></code></pre></div>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the CB-SEM syntax?","acceptedAnswer":{"@type":"Answer","text":"Use the CB-SEM syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Yes → CB-SEM syntax."}},{"@type":"Question","name":"How do I report the CB-SEM syntax?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: CB-SEM lavaan syntax generated."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use structural equation modelling syntax?","acceptedAnswer":{"@type":"Answer","text":"Use structural equation modelling syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes → CB-SEM syntax."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"CB-SEM syntax","about":"Use the CB-SEM syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Yes → CB-SEM syntax.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Structural equation modelling syntax","about":"Use structural equation modelling syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes → CB-SEM syntax.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

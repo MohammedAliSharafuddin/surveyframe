@@ -99,8 +99,8 @@ The thank-you screen states delivery itself, one line for each outcome:
 recorded, sent but unconfirmed, not sent or failed. Write
 `render$thankyou$message` as thanks, a debrief or contact details, and
 do not state delivery in it. It appears below the status line in every
-case except a failed send, and defaults to "Thank you for
-participating."
+case except a failed send, and defaults to "Thank you for taking part."
+in the page's language.
 
 Two settings in the instrument's `render` block suit a host too.
 `render$thankyou$show_restart = FALSE` hides "Submit another response".
@@ -113,6 +113,15 @@ when delivery fails.
 The exported file works offline. It can be hosted on GitHub Pages,
 Netlify, any static file server or e-mailed as an attachment for opening
 directly from disk.
+
+## The page's language
+
+The page's own wording, such as the consent box, the progress line, the
+buttons, the error messages and the thank-you screen, follows the first
+code in `meta$languages`. Arabic (`"ar"`) has its own wording and reads
+right to left. Any other language reads English. Wording set in the
+instrument, such as `render$submit_label`, `render$welcome$start_label`,
+the consent text or the thank-you message, is shown as written.
 
 ## See also
 

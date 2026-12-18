@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -148,7 +148,7 @@ instead, with the planned result beside it.</p>
 <h2 id="which-test-compares-groups-or-conditions">Which test compares groups or conditions?<a class="anchor" aria-label="anchor" href="#which-test-compares-groups-or-conditions"></a>
 </h2>
 <p>
-<img src="../../../docs/methods/choose-difference.svg" alt="By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from several items leads to the Measurement chart first, to check its reliability." style="max-width:100%;height:auto"></p>
+<img src="../../../docs/methods/choose-difference.svg" alt="By the kind of answer the outcome gives (its level of measurement), then related or independent samples, then the test. A third group or condition leads to the test below each two-sample test. A score from 2 or more items leads to the Measurement chart first, to check its reliability." style="max-width:100%;height:auto"></p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -185,7 +185,7 @@ factors</td>
 </tr>
 <tr class="even">
 <td>Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups →
-covariate</td>
+Covariate</td>
 <td><a href="../../tests/ancova.html">ANCOVA</a></td>
 </tr>
 <tr class="odd">
@@ -221,8 +221,7 @@ more groups</td>
 <td><a href="../../tests/chi-squared-test.html">Chi-squared</a></td>
 </tr>
 <tr class="even">
-<td>Nominal → Independent samples → Any expected cell count below
-5?</td>
+<td>Nominal → Independent samples → Yes, expected count below 5</td>
 <td><a href="../../tests/fishers-exact-test.html">Fisher’s
 exact</a></td>
 </tr>
@@ -233,7 +232,7 @@ exact</a></td>
 <h2 id="which-test-measures-a-relationship">Which test measures a relationship?<a class="anchor" aria-label="anchor" href="#which-test-measures-a-relationship"></a>
 </h2>
 <p>
-<img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman; nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart." style="max-width:100%;height:auto"></p>
+<img src="../../../docs/methods/choose-relationship.svg" alt="By level of measurement: scale variables that are linear and normal go to Pearson correlation, otherwise to Spearman. Nominal variables go to the chi-squared test. A grouping variable with a score leads to the Difference chart." style="max-width:100%;height:auto"></p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -250,7 +249,7 @@ exact</a></td>
 correlation</a></td>
 </tr>
 <tr class="even">
-<td>Scale → Yes, n ≥ 30 → controlling</td>
+<td>Scale → Yes, n ≥ 30 → Controlling for a third variable</td>
 <td><a href="../../tests/partial-correlation.html">Partial
 correlation</a></td>
 </tr>
@@ -260,7 +259,7 @@ correlation</a></td>
 correlation</a></td>
 </tr>
 <tr class="even">
-<td>Ordinal, or Scale with No, or n &lt; 30 → small n, ties</td>
+<td>Ordinal, or Scale with No, or n &lt; 30 → Small n or ties</td>
 <td><a href="../../tests/kendalls-tau.html">Kendall’s tau</a></td>
 </tr>
 <tr class="odd">
@@ -268,7 +267,7 @@ correlation</a></td>
 <td><a href="../../tests/chi-squared-test.html">Chi-squared</a></td>
 </tr>
 <tr class="even">
-<td>Nominal → Any expected cell count below 5?</td>
+<td>Nominal → Yes, expected count below 5</td>
 <td><a href="../../tests/fishers-exact-test.html">Fisher’s
 exact</a></td>
 </tr>
@@ -279,7 +278,7 @@ exact</a></td>
 <h2 id="which-model-predicts-an-outcome">Which model predicts an outcome?<a class="anchor" aria-label="anchor" href="#which-model-predicts-an-outcome"></a>
 </h2>
 <p>
-<img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator; one that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run." style="max-width:100%;height:auto"></p>
+<img src="../../../docs/methods/choose-prediction.svg" alt="One outcome: its level of measurement picks the regression model. A third variable that changes an effect is a moderator. One that carries it is a mediator. Panel waves or nested respondents need a mixed-effects model, which surveyframe does not run." style="max-width:100%;height:auto"></p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -359,7 +358,7 @@ logistic</a></td>
 (KMO, Bartlett)</a></td>
 </tr>
 <tr class="odd">
-<td>Exploratory → then</td>
+<td>Exploratory → Then</td>
 <td><a href="../../tests/exploratory-factor-analysis.html">Exploratory
 factor analysis</a></td>
 </tr>
@@ -471,19 +470,19 @@ report</a></td>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Compensatory → Weighted scoring → additive</td>
+<td>Compensatory → Weighted scoring → Additive</td>
 <td><a href="../../tests/smart-method.html">SMART</a></td>
 </tr>
 <tr class="even">
-<td>Compensatory → Weighted scoring → sum, product</td>
+<td>Compensatory → Weighted scoring → Sum and product</td>
 <td><a href="../../tests/waspas.html">WASPAS</a></td>
 </tr>
 <tr class="odd">
-<td>Compensatory → Distance to reference → ideal</td>
+<td>Compensatory → Distance to reference → Ideal point</td>
 <td><a href="../../tests/topsis.html">TOPSIS</a></td>
 </tr>
 <tr class="even">
-<td>Compensatory → Distance to reference → compromise</td>
+<td>Compensatory → Distance to reference → Compromise</td>
 <td><a href="../../tests/vikor.html">VIKOR</a></td>
 </tr>
 <tr class="odd">
@@ -491,11 +490,11 @@ report</a></td>
 <td><a href="../../tests/moora.html">MOORA</a></td>
 </tr>
 <tr class="even">
-<td>Outranking (non-compensatory) → complete</td>
+<td>Outranking (non-compensatory) → Complete ranking</td>
 <td><a href="../../tests/promethee-ii.html">PROMETHEE II</a></td>
 </tr>
 <tr class="odd">
-<td>Outranking (non-compensatory) → kernel</td>
+<td>Outranking (non-compensatory) → Kernel</td>
 <td><a href="../../tests/electre-i.html">ELECTRE I</a></td>
 </tr>
 </tbody>
@@ -535,7 +534,7 @@ context</a></td>
 <td><a href="../../tests/word-co-occurrence.html">Co-occurrence</a></td>
 </tr>
 <tr class="odd">
-<td>Collocation → as a network</td>
+<td>Collocation → As a network</td>
 <td><a href="../../tests/co-occurrence-network.html">Co-occurrence
 network</a></td>
 </tr>
@@ -578,8 +577,8 @@ Can I use a t test on Likert items?
 <a class="anchor" aria-label="anchor" href="#faq-2"></a>
 </h3>
 <p>A single Likert item is ordinal, so plan a rank test such as
-Mann-Whitney U. A mean of several Likert items is usually roughly normal
-and suits a t test.</p>
+Mann-Whitney U. A mean of 3 or more Likert items is usually roughly
+normal and suits a t test.</p>
 <h3 data-toc-skip id="faq-3">
 Pearson or Spearman correlation?
 <a class="anchor" aria-label="anchor" href="#faq-3"></a>
@@ -596,7 +595,7 @@ What happens if the assumptions fail?
 fail. If the plan declared an alternative before the data, that test is
 reported instead, with the planned result beside it.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which test compares 2 groups?","acceptedAnswer":{"@type":"Answer","text":"An independent t test suits a roughly normal scale score with at least 30 per group. A smaller group or an ordinal answer calls for the Mann-Whitney U test. For the same people measured twice, use the paired t test or the Wilcoxon signed-rank test."}},{"@type":"Question","name":"Can I use a t test on Likert items?","acceptedAnswer":{"@type":"Answer","text":"A single Likert item is ordinal, so plan a rank test such as Mann-Whitney U. A mean of several Likert items is usually roughly normal and suits a t test."}},{"@type":"Question","name":"Pearson or Spearman correlation?","acceptedAnswer":{"@type":"Answer","text":"Pearson's r suits a straight-line relationship between roughly normal scale scores. Spearman's rho suits ordinal answers, a curve or outliers. surveyframe reports rho beside r and says when they differ by more than .10."}},{"@type":"Question","name":"What happens if the assumptions fail?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. If the plan declared an alternative before the data, that test is reported instead, with the planned result beside it."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which test compares 2 groups?","acceptedAnswer":{"@type":"Answer","text":"An independent t test suits a roughly normal scale score with at least 30 per group. A smaller group or an ordinal answer calls for the Mann-Whitney U test. For the same people measured twice, use the paired t test or the Wilcoxon signed-rank test."}},{"@type":"Question","name":"Can I use a t test on Likert items?","acceptedAnswer":{"@type":"Answer","text":"A single Likert item is ordinal, so plan a rank test such as Mann-Whitney U. A mean of 3 or more Likert items is usually roughly normal and suits a t test."}},{"@type":"Question","name":"Pearson or Spearman correlation?","acceptedAnswer":{"@type":"Answer","text":"Pearson's r suits a straight-line relationship between roughly normal scale scores. Spearman's rho suits ordinal answers, a curve or outliers. surveyframe reports rho beside r and says when they differ by more than .10."}},{"@type":"Question","name":"What happens if the assumptions fail?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. If the plan declared an alternative before the data, that test is reported instead, with the planned result beside it."}}]}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

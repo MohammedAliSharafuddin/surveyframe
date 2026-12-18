@@ -129,7 +129,7 @@ range (its choice set's codes, slider limits or rating maximum), and an
 analysis stops when a criterion declares none, as a supplied matrix
 does. The APA sentence and the table note name the rule used.
 
-2 alternatives with identical scores outrank each other, since a tie
+Two alternatives with identical scores outrank each other, since a tie
 counts as at least as good, so they form a cycle and ELECTRE reports no
 kernel. Roy (1968, p. 72) contracts such circuits into 1 node before
 taking the kernel. surveyframe does not, and says that no unique kernel
@@ -148,6 +148,7 @@ Other Decision analysis functions:
 [`sframe_aggregate_judgements()`](https://surveyframe.org/reference/sframe_aggregate_judgements.md),
 [`sframe_assemble_pairwise()`](https://surveyframe.org/reference/sframe_assemble_pairwise.md),
 [`sframe_collected_weights()`](https://surveyframe.org/reference/sframe_collected_weights.md),
+[`sframe_influence_matrix()`](https://surveyframe.org/reference/sframe_influence_matrix.md),
 [`sframe_rated_matrix()`](https://surveyframe.org/reference/sframe_rated_matrix.md),
 [`sframe_sensitivity_analysis()`](https://surveyframe.org/reference/sframe_sensitivity_analysis.md)
 

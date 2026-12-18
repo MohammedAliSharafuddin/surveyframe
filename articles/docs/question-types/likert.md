@@ -13,9 +13,9 @@ outlined.](../../../docs/question-types/likert-editor.png)
 SurveyStudio’s Design screen with the Likert question selected and its
 settings panel outlined.
 
-## Questions, response options and scales
+## Questions, answer options and scales
 
-A **question** asks 1 thing and is stored as 1 column. Its **response
+A **question** asks 1 thing and is stored as 1 column. Its **answer
 options** are the labelled choices it offers, such as Strongly disagree
 to Strongly agree, and related questions share 1 set of options. A
 **scored scale** combines a group of related questions into 1 score, and
@@ -26,7 +26,8 @@ To build a scored scale:
 1.  Add 1 Likert question for each item of the scale, each with 1 idea.
 2.  Give every item the same answer options.
 3.  In Scale, assign each item to the scale it scores into.
-4.  Tick Reverse-scored for each item worded against the others.
+4.  Tick Reverse code within scale for each item worded against the
+    others.
 5.  In the analysis plan, declare the scale’s reliability and the
     analyses that use its score.
 
@@ -44,8 +45,8 @@ The Likert question as the respondent sees it.
   of 1 scale the same answer options.
 - **Scale:** assign the item to its scored scale, so the items combine
   into 1 score and their reliability is checked together.
-- **Reverse-scored:** tick it for an item worded against the others, so
-  a high answer means the same on every item.
+- **Reverse code within scale:** tick it for an item worded against the
+  others, so a high answer means the same on every item.
 
 ## Best practices for research
 

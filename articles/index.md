@@ -283,7 +283,7 @@ screenshots of SurveyStudio.
 - [Add a criteria weighting
   question](https://surveyframe.org/articles/docs/question-types/criteria-weights.md):
 
-  Add a question, choose Criteria weight, and list the criteria to
+  Add a question, choose Criteria weights, and list the criteria to
   divide 100 points across.
 
 - [Add a date
@@ -420,321 +420,333 @@ and how to report it.
 
 - [ANCOVA](https://surveyframe.org/articles/tests/ancova.md):
 
-  When to use the ANCOVA in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use ANCOVA in survey research, how to plan it in SurveyStudio
+  or R, sample size, assumptions and reporting.
 
-- [Binary
-  logistic](https://surveyframe.org/articles/tests/binary-logistic-regression.md):
+- [Binary logistic
+  regression](https://surveyframe.org/articles/tests/binary-logistic-regression.md):
 
-  When to use the Binary logistic in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use binary logistic regression in survey research, how to plan
+  it in SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Chi-squared](https://surveyframe.org/articles/tests/chi-squared-test.md):
+- [Chi-squared
+  test](https://surveyframe.org/articles/tests/chi-squared-test.md):
 
-  When to use the Chi-squared in survey research, how to plan it in
+  When to use the chi-squared test in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Co-occurrence
   network](https://surveyframe.org/articles/tests/co-occurrence-network.md):
 
-  When to use the Co-occurrence network in survey research, how to plan
-  it in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use a co-occurrence network in survey research, how to plan it
+  in SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Cochran's
-  Q](https://surveyframe.org/articles/tests/cochrans-q-test.md):
+- [Cochran's Q
+  test](https://surveyframe.org/articles/tests/cochrans-q-test.md):
 
-  When to use the Cochran’s Q in survey research, how to plan it in
+  When to use Cochran’s Q test in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [CFA
+- [Confirmatory factor analysis
   syntax](https://surveyframe.org/articles/tests/confirmatory-factor-analysis.md):
 
-  When to use the CFA syntax in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use confirmatory factor analysis syntax in survey research,
+  how to plan it in SurveyStudio or R, sample size, assumptions and
+  reporting.
 
 - [Cronbach's
   alpha](https://surveyframe.org/articles/tests/cronbachs-alpha.md):
 
-  When to use the Cronbach’s alpha in survey research, how to plan it in
+  When to use Cronbach’s alpha in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Cross-tab](https://surveyframe.org/articles/tests/cross-tabulation.md):
+- [Cross-tabulation](https://surveyframe.org/articles/tests/cross-tabulation.md):
 
-  When to use the Cross-tab in survey research, how to plan it in
+  When to use a cross-tabulation in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Quality
-  report](https://surveyframe.org/articles/tests/data-quality-checks.md):
+- [Data quality
+  checks](https://surveyframe.org/articles/tests/data-quality-checks.md):
 
-  When to use the Quality report in survey research, how to plan it in
+  When to use data quality checks in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [DEMATEL](https://surveyframe.org/articles/tests/dematel.md):
+- [DEMATEL method](https://surveyframe.org/articles/tests/dematel.md):
 
-  When to use the DEMATEL in survey research, how to plan it in
+  When to use the DEMATEL method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Descriptives](https://surveyframe.org/articles/tests/descriptive-statistics.md):
+- [Descriptive
+  statistics](https://surveyframe.org/articles/tests/descriptive-statistics.md):
 
-  When to use the Descriptives in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use descriptive statistics in survey research, how to plan it
+  in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Document-feature
   matrix](https://surveyframe.org/articles/tests/document-feature-matrix.md):
 
-  When to use the Document-feature matrix in survey research, how to
-  plan it in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use a document-feature matrix in survey research, how to plan
+  it in SurveyStudio or R, sample size, assumptions and reporting.
 
-- [ELECTRE I](https://surveyframe.org/articles/tests/electre-i.md):
+- [ELECTRE I
+  method](https://surveyframe.org/articles/tests/electre-i.md):
 
-  When to use the ELECTRE I in survey research, how to plan it in
+  When to use the ELECTRE I method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Exploratory factor
   analysis](https://surveyframe.org/articles/tests/exploratory-factor-analysis.md):
 
-  When to use the Exploratory factor analysis in survey research, how to
+  When to use exploratory factor analysis in survey research, how to
   plan it in SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Firth
-  logistic](https://surveyframe.org/articles/tests/firth-logistic-regression.md):
+- [Firth logistic
+  regression](https://surveyframe.org/articles/tests/firth-logistic-regression.md):
 
-  When to use the Firth logistic in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use Firth logistic regression in survey research, how to plan
+  it in SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Fisher's
-  exact](https://surveyframe.org/articles/tests/fishers-exact-test.md):
+- [Fisher's exact
+  test](https://surveyframe.org/articles/tests/fishers-exact-test.md):
 
-  When to use the Fisher’s exact in survey research, how to plan it in
+  When to use Fisher’s exact test in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Frequency
   table](https://surveyframe.org/articles/tests/frequency-table.md):
 
-  When to use the Frequency table in survey research, how to plan it in
+  When to use a frequency table in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Friedman](https://surveyframe.org/articles/tests/friedman-test.md):
+- [Friedman
+  test](https://surveyframe.org/articles/tests/friedman-test.md):
 
-  When to use the Friedman in survey research, how to plan it in
+  When to use the Friedman test in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Independent t
   test](https://surveyframe.org/articles/tests/independent-samples-t-test.md):
 
-  When to use the Independent t test in survey research, how to plan it
+  When to use the independent t test in survey research, how to plan it
   in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Item
-  diagnostics](https://surveyframe.org/articles/tests/item-analysis.md):
+  analysis](https://surveyframe.org/articles/tests/item-analysis.md):
 
-  When to use the Item diagnostics in survey research, how to plan it in
+  When to use item analysis in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Kendall's
   tau](https://surveyframe.org/articles/tests/kendalls-tau.md):
 
-  When to use the Kendall’s tau in survey research, how to plan it in
+  When to use Kendall’s tau in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Keyword in
   context](https://surveyframe.org/articles/tests/keyword-in-context.md):
 
-  When to use the Keyword in context in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use keyword in context in survey research, how to plan it in
+  SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Sampling adequacy (KMO,
-  Bartlett)](https://surveyframe.org/articles/tests/kmo-and-bartletts-test.md):
+- [KMO measure and Bartlett's
+  test](https://surveyframe.org/articles/tests/kmo-and-bartletts-test.md):
 
-  When to use the Sampling adequacy (KMO, Bartlett) in survey research,
+  When to use the KMO measure and Bartlett’s test in survey research,
   how to plan it in SurveyStudio or R, sample size, assumptions and
   reporting.
 
-- [Kruskal-Wallis](https://surveyframe.org/articles/tests/kruskal-wallis-test.md):
+- [Kruskal-Wallis
+  test](https://surveyframe.org/articles/tests/kruskal-wallis-test.md):
 
-  When to use the Kruskal-Wallis in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
-
-- [Topic model
-  (LDA)](https://surveyframe.org/articles/tests/lda-topic-model.md):
-
-  When to use the Topic model (LDA) in survey research, how to plan it
+  When to use the Kruskal-Wallis test in survey research, how to plan it
   in SurveyStudio or R, sample size, assumptions and reporting.
+
+- [LDA topic
+  model](https://surveyframe.org/articles/tests/lda-topic-model.md):
+
+  When to use an LDA topic model in survey research, how to plan it in
+  SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Linear
   regression](https://surveyframe.org/articles/tests/linear-regression.md):
 
-  When to use the Linear regression in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
-
-- [Mann-Whitney
-  U](https://surveyframe.org/articles/tests/mann-whitney-u-test.md):
-
-  When to use the Mann-Whitney U in survey research, how to plan it in
+  When to use linear regression in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
+
+- [Mann-Whitney U
+  test](https://surveyframe.org/articles/tests/mann-whitney-u-test.md):
+
+  When to use the Mann-Whitney U test in survey research, how to plan it
+  in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [McDonald's
   omega](https://surveyframe.org/articles/tests/mcdonalds-omega.md):
 
-  When to use the McDonald’s omega in survey research, how to plan it in
+  When to use McDonald’s omega in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [McNemar](https://surveyframe.org/articles/tests/mcnemar-test.md):
+- [McNemar's
+  test](https://surveyframe.org/articles/tests/mcnemar-test.md):
 
-  When to use the McNemar in survey research, how to plan it in
+  When to use McNemar’s test in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Mediation](https://surveyframe.org/articles/tests/mediation-analysis.md):
+- [Mediation
+  analysis](https://surveyframe.org/articles/tests/mediation-analysis.md):
 
-  When to use the Mediation in survey research, how to plan it in
+  When to use mediation analysis in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Missing
-  values](https://surveyframe.org/articles/tests/missing-data-analysis.md):
+- [Missing-data
+  analysis](https://surveyframe.org/articles/tests/missing-data-analysis.md):
 
-  When to use the Missing values in survey research, how to plan it in
+  When to use missing-data analysis in survey research, how to plan it
+  in SurveyStudio or R, sample size, assumptions and reporting.
+
+- [Moderation
+  analysis](https://surveyframe.org/articles/tests/moderation-analysis.md):
+
+  When to use moderation analysis in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Moderation](https://surveyframe.org/articles/tests/moderation-analysis.md):
+- [MOORA method](https://surveyframe.org/articles/tests/moora.md):
 
-  When to use the Moderation in survey research, how to plan it in
+  When to use the MOORA method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [MOORA](https://surveyframe.org/articles/tests/moora.md):
+- [Multinomial logistic
+  regression](https://surveyframe.org/articles/tests/multinomial-logistic-regression.md):
 
-  When to use the MOORA in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
-
-- [Multinomial
-  logistic](https://surveyframe.org/articles/tests/multinomial-logistic-regression.md):
-
-  When to use the Multinomial logistic in survey research, how to plan
-  it in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use multinomial logistic regression in survey research, how to
+  plan it in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [N-gram
   frequency](https://surveyframe.org/articles/tests/n-gram-frequency.md):
 
-  When to use the N-gram frequency in survey research, how to plan it in
+  When to use n-gram frequency in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [One-way
   ANOVA](https://surveyframe.org/articles/tests/one-way-anova.md):
 
-  When to use the One-way ANOVA in survey research, how to plan it in
+  When to use one-way ANOVA in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Ordinal
-  logistic](https://surveyframe.org/articles/tests/ordinal-logistic-regression.md):
+- [Ordinal logistic
+  regression](https://surveyframe.org/articles/tests/ordinal-logistic-regression.md):
 
-  When to use the Ordinal logistic in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use ordinal logistic regression in survey research, how to
+  plan it in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Paired t
   test](https://surveyframe.org/articles/tests/paired-samples-t-test.md):
 
-  When to use the Paired t test in survey research, how to plan it in
+  When to use the paired t test in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Partial
   correlation](https://surveyframe.org/articles/tests/partial-correlation.md):
 
-  When to use the Partial correlation in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use partial correlation in survey research, how to plan it in
+  SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Pearson
   correlation](https://surveyframe.org/articles/tests/pearson-correlation.md):
 
-  When to use the Pearson correlation in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use Pearson correlation in survey research, how to plan it in
+  SurveyStudio or R, sample size, assumptions and reporting.
 
 - [PLS-SEM syntax](https://surveyframe.org/articles/tests/pls-sem.md):
 
-  When to use the PLS-SEM syntax in survey research, how to plan it in
+  When to use PLS-SEM syntax in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [PROMETHEE
-  II](https://surveyframe.org/articles/tests/promethee-ii.md):
+- [PROMETHEE II
+  method](https://surveyframe.org/articles/tests/promethee-ii.md):
 
-  When to use the PROMETHEE II in survey research, how to plan it in
-  SurveyStudio or R, sample size, assumptions and reporting.
+  When to use the PROMETHEE II method in survey research, how to plan it
+  in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Repeated-measures
   ANOVA](https://surveyframe.org/articles/tests/repeated-measures-anova.md):
 
-  When to use the Repeated-measures ANOVA in survey research, how to
-  plan it in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use repeated-measures ANOVA in survey research, how to plan it
+  in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Scale
   descriptives](https://surveyframe.org/articles/tests/scale-descriptives.md):
 
-  When to use the Scale descriptives in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use scale descriptives in survey research, how to plan it in
+  SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Sentiment
   analysis](https://surveyframe.org/articles/tests/sentiment-analysis.md):
 
-  When to use the Sentiment analysis in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use sentiment analysis in survey research, how to plan it in
+  SurveyStudio or R, sample size, assumptions and reporting.
 
-- [SMART](https://surveyframe.org/articles/tests/smart-method.md):
+- [SMART
+  method](https://surveyframe.org/articles/tests/smart-method.md):
 
-  When to use the SMART in survey research, how to plan it in
+  When to use the SMART method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Spearman
   correlation](https://surveyframe.org/articles/tests/spearman-correlation.md):
 
-  When to use the Spearman correlation in survey research, how to plan
-  it in SurveyStudio or R, sample size, assumptions and reporting.
-
-- [CB-SEM
-  syntax](https://surveyframe.org/articles/tests/structural-equation-modelling.md):
-
-  When to use the CB-SEM syntax in survey research, how to plan it in
+  When to use Spearman correlation in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Topic model
-  (STM)](https://surveyframe.org/articles/tests/structural-topic-model.md):
+- [Structural equation modelling
+  syntax](https://surveyframe.org/articles/tests/structural-equation-modelling.md):
 
-  When to use the Topic model (STM) in survey research, how to plan it
-  in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use structural equation modelling syntax in survey research,
+  how to plan it in SurveyStudio or R, sample size, assumptions and
+  reporting.
+
+- [Structural topic
+  model](https://surveyframe.org/articles/tests/structural-topic-model.md):
+
+  When to use a structural topic model in survey research, how to plan
+  it in SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Term
   frequency](https://surveyframe.org/articles/tests/term-frequency.md):
 
-  When to use the Term frequency in survey research, how to plan it in
+  When to use term frequency in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [TOPSIS](https://surveyframe.org/articles/tests/topsis.md):
+- [TOPSIS method](https://surveyframe.org/articles/tests/topsis.md):
 
-  When to use the TOPSIS in survey research, how to plan it in
+  When to use the TOPSIS method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 - [Two-way
   ANOVA](https://surveyframe.org/articles/tests/two-way-anova.md):
 
-  When to use the Two-way ANOVA in survey research, how to plan it in
+  When to use two-way ANOVA in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [VIKOR](https://surveyframe.org/articles/tests/vikor.md):
+- [VIKOR method](https://surveyframe.org/articles/tests/vikor.md):
 
-  When to use the VIKOR in survey research, how to plan it in
+  When to use the VIKOR method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [WASPAS](https://surveyframe.org/articles/tests/waspas.md):
+- [WASPAS method](https://surveyframe.org/articles/tests/waspas.md):
 
-  When to use the WASPAS in survey research, how to plan it in
+  When to use the WASPAS method in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Wilcoxon
-  signed-rank](https://surveyframe.org/articles/tests/wilcoxon-signed-rank-test.md):
+- [Wilcoxon signed-rank
+  test](https://surveyframe.org/articles/tests/wilcoxon-signed-rank-test.md):
 
-  When to use the Wilcoxon signed-rank in survey research, how to plan
-  it in SurveyStudio or R, sample size, assumptions and reporting.
+  When to use the Wilcoxon signed-rank test in survey research, how to
+  plan it in SurveyStudio or R, sample size, assumptions and reporting.
 
-- [Co-occurrence](https://surveyframe.org/articles/tests/word-co-occurrence.md):
+- [Word
+  co-occurrence](https://surveyframe.org/articles/tests/word-co-occurrence.md):
 
-  When to use the Co-occurrence in survey research, how to plan it in
+  When to use word co-occurrence in survey research, how to plan it in
   SurveyStudio or R, sample size, assumptions and reporting.
 
 ## Get started and learn
@@ -884,8 +896,8 @@ model syntax, and finish with the visual tools.
   validity](https://surveyframe.org/articles/scale-reliability-validity.md):
 - [EFA, CFA, CB-SEM, and PLS-SEM syntax
   generation](https://surveyframe.org/articles/efa-cfa-sem-pls-syntax.md):
-- [The visual workflow: SurveyBuilder, SurveyStudio, and the
-  dashboard](https://surveyframe.org/articles/surveybuilder-gui-overview.md):
+- [The visual workflow: SurveyBuilder, SurveyStudio, and the Explore
+  screen](https://surveyframe.org/articles/surveybuilder-gui-overview.md):
 
 ## Specialised analyses
 

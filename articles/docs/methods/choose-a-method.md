@@ -27,8 +27,8 @@ of the 8 charts.](../../../docs/methods/choose-start.svg)
 
 ![By the kind of answer the outcome gives (its level of measurement),
 then related or independent samples, then the test. A third group or
-condition leads to the test below each two-sample test. A score from
-several items leads to the Measurement chart first, to check its
+condition leads to the test below each two-sample test. A score from 2
+or more items leads to the Measurement chart first, to check its
 reliability.](../../../docs/methods/choose-difference.svg)
 
 | Your answers | Test |
@@ -38,7 +38,7 @@ reliability.](../../../docs/methods/choose-difference.svg)
 | Scale → Yes, n ≥ 30 → Independent samples | [Independent t test](https://surveyframe.org/articles/tests/independent-samples-t-test.md) |
 | Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups | [One-way ANOVA](https://surveyframe.org/articles/tests/one-way-anova.md) |
 | Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → 2 factors | [Two-way ANOVA](https://surveyframe.org/articles/tests/two-way-anova.md) |
-| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → covariate | [ANCOVA](https://surveyframe.org/articles/tests/ancova.md) |
+| Scale → Yes, n ≥ 30 → Independent samples → 3 or more groups → Covariate | [ANCOVA](https://surveyframe.org/articles/tests/ancova.md) |
 | Ordinal, or Scale with No, or n \< 30 → Related samples | [Wilcoxon signed-rank](https://surveyframe.org/articles/tests/wilcoxon-signed-rank-test.md) |
 | Ordinal, or Scale with No, or n \< 30 → Related samples → 3 or more conditions | [Friedman](https://surveyframe.org/articles/tests/friedman-test.md) |
 | Ordinal, or Scale with No, or n \< 30 → Independent samples | [Mann-Whitney U](https://surveyframe.org/articles/tests/mann-whitney-u-test.md) |
@@ -46,28 +46,28 @@ reliability.](../../../docs/methods/choose-difference.svg)
 | Nominal → Related samples | [McNemar](https://surveyframe.org/articles/tests/mcnemar-test.md) |
 | Nominal → Related samples → 3 or more conditions | [Cochran’s Q](https://surveyframe.org/articles/tests/cochrans-q-test.md) |
 | Nominal → Independent samples | [Chi-squared](https://surveyframe.org/articles/tests/chi-squared-test.md) |
-| Nominal → Independent samples → Any expected cell count below 5? | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
+| Nominal → Independent samples → Yes, expected count below 5 | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
 
 ## Which test measures a relationship?
 
 ![By level of measurement: scale variables that are linear and normal go
-to Pearson correlation, otherwise to Spearman; nominal variables go to
+to Pearson correlation, otherwise to Spearman. Nominal variables go to
 the chi-squared test. A grouping variable with a score leads to the
 Difference chart.](../../../docs/methods/choose-relationship.svg)
 
 | Your answers | Test |
 |----|----|
 | Scale → Yes, n ≥ 30 | [Pearson correlation](https://surveyframe.org/articles/tests/pearson-correlation.md) |
-| Scale → Yes, n ≥ 30 → controlling | [Partial correlation](https://surveyframe.org/articles/tests/partial-correlation.md) |
+| Scale → Yes, n ≥ 30 → Controlling for a third variable | [Partial correlation](https://surveyframe.org/articles/tests/partial-correlation.md) |
 | Ordinal, or Scale with No, or n \< 30 | [Spearman correlation](https://surveyframe.org/articles/tests/spearman-correlation.md) |
-| Ordinal, or Scale with No, or n \< 30 → small n, ties | [Kendall’s tau](https://surveyframe.org/articles/tests/kendalls-tau.md) |
+| Ordinal, or Scale with No, or n \< 30 → Small n or ties | [Kendall’s tau](https://surveyframe.org/articles/tests/kendalls-tau.md) |
 | Nominal | [Chi-squared](https://surveyframe.org/articles/tests/chi-squared-test.md) |
-| Nominal → Any expected cell count below 5? | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
+| Nominal → Yes, expected count below 5 | [Fisher’s exact](https://surveyframe.org/articles/tests/fishers-exact-test.md) |
 
 ## Which model predicts an outcome?
 
 ![One outcome: its level of measurement picks the regression model. A
-third variable that changes an effect is a moderator; one that carries
+third variable that changes an effect is a moderator. One that carries
 it is a mediator. Panel waves or nested respondents need a mixed-effects
 model, which surveyframe does not
 run.](../../../docs/methods/choose-prediction.svg)
@@ -95,7 +95,7 @@ CB-SEM or PLS-SEM syntax.](../../../docs/methods/choose-measurement.svg)
 | Internal consistency | [McDonald’s omega](https://surveyframe.org/articles/tests/mcdonalds-omega.md) |
 | Internal consistency | [Item diagnostics](https://surveyframe.org/articles/tests/item-analysis.md) |
 | Exploratory | [Sampling adequacy (KMO, Bartlett)](https://surveyframe.org/articles/tests/kmo-and-bartletts-test.md) |
-| Exploratory → then | [Exploratory factor analysis](https://surveyframe.org/articles/tests/exploratory-factor-analysis.md) |
+| Exploratory → Then | [Exploratory factor analysis](https://surveyframe.org/articles/tests/exploratory-factor-analysis.md) |
 | Confirmatory → No | [CFA syntax](https://surveyframe.org/articles/tests/confirmatory-factor-analysis.md) |
 | Confirmatory → Yes | [CB-SEM syntax](https://surveyframe.org/articles/tests/structural-equation-modelling.md) |
 | Confirmatory → Yes, predictive | [PLS-SEM syntax](https://surveyframe.org/articles/tests/pls-sem.md) |
@@ -138,13 +138,13 @@ kernel.](../../../docs/methods/choose-rank.svg)
 
 | Your answers | Test |
 |----|----|
-| Compensatory → Weighted scoring → additive | [SMART](https://surveyframe.org/articles/tests/smart-method.md) |
-| Compensatory → Weighted scoring → sum, product | [WASPAS](https://surveyframe.org/articles/tests/waspas.md) |
-| Compensatory → Distance to reference → ideal | [TOPSIS](https://surveyframe.org/articles/tests/topsis.md) |
-| Compensatory → Distance to reference → compromise | [VIKOR](https://surveyframe.org/articles/tests/vikor.md) |
+| Compensatory → Weighted scoring → Additive | [SMART](https://surveyframe.org/articles/tests/smart-method.md) |
+| Compensatory → Weighted scoring → Sum and product | [WASPAS](https://surveyframe.org/articles/tests/waspas.md) |
+| Compensatory → Distance to reference → Ideal point | [TOPSIS](https://surveyframe.org/articles/tests/topsis.md) |
+| Compensatory → Distance to reference → Compromise | [VIKOR](https://surveyframe.org/articles/tests/vikor.md) |
 | Compensatory → Ratio system | [MOORA](https://surveyframe.org/articles/tests/moora.md) |
-| Outranking (non-compensatory) → complete | [PROMETHEE II](https://surveyframe.org/articles/tests/promethee-ii.md) |
-| Outranking (non-compensatory) → kernel | [ELECTRE I](https://surveyframe.org/articles/tests/electre-i.md) |
+| Outranking (non-compensatory) → Complete ranking | [PROMETHEE II](https://surveyframe.org/articles/tests/promethee-ii.md) |
+| Outranking (non-compensatory) → Kernel | [ELECTRE I](https://surveyframe.org/articles/tests/electre-i.md) |
 
 ## How do I analyse open answers?
 
@@ -159,7 +159,7 @@ matrix.](../../../docs/methods/choose-text.svg)
 | Word frequency | [N-gram frequency](https://surveyframe.org/articles/tests/n-gram-frequency.md) |
 | Concordance (KWIC) | [Keyword in context](https://surveyframe.org/articles/tests/keyword-in-context.md) |
 | Collocation | [Co-occurrence](https://surveyframe.org/articles/tests/word-co-occurrence.md) |
-| Collocation → as a network | [Co-occurrence network](https://surveyframe.org/articles/tests/co-occurrence-network.md) |
+| Collocation → As a network | [Co-occurrence network](https://surveyframe.org/articles/tests/co-occurrence-network.md) |
 | Sentiment | [Sentiment analysis](https://surveyframe.org/articles/tests/sentiment-analysis.md) |
 | Topic modelling → No | [Topic model (LDA)](https://surveyframe.org/articles/tests/lda-topic-model.md) |
 | Topic modelling → Yes | [Topic model (STM)](https://surveyframe.org/articles/tests/structural-topic-model.md) |
@@ -177,8 +177,8 @@ t test or the Wilcoxon signed-rank test.
 ### Can I use a t test on Likert items?
 
 A single Likert item is ordinal, so plan a rank test such as
-Mann-Whitney U. A mean of several Likert items is usually roughly normal
-and suits a t test.
+Mann-Whitney U. A mean of 3 or more Likert items is usually roughly
+normal and suits a t test.
 
 ### Pearson or Spearman correlation?
 

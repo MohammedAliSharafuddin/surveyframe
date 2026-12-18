@@ -1,4 +1,4 @@
-# The visual workflow: SurveyBuilder, SurveyStudio, and the dashboard
+# The visual workflow: SurveyBuilder, SurveyStudio, and the Explore screen
 
 `surveyframe` has 3 graphical entry points, kept separate on purpose,
 each mapping onto a part of the research-design workflow.
@@ -12,7 +12,8 @@ each mapping onto a part of the research-design workflow.
   designed instrument, previews it exactly as deployed, uploads
   responses, runs quality and reliability checks, runs the analysis
   plan, and exports the report, the deployable survey, and the Sheets
-  collector. Survey design itself stays in the SurveyBuilder.
+  collector. SurveyStudio designs the survey through SurveyBuilder,
+  which its Design screen holds.
 - `launch_studio(screen = "dashboard")` opens the Explore screen, a
   response explorer with filters, for an instrument and response data
   that already exist.
@@ -22,8 +23,10 @@ each mapping onto a part of the research-design workflow.
 The input-types demo covers the main controls available in SurveyBuilder
 and SurveyStudio. The 2 decision item types, `pairwise_comparison` and
 `criteria_weight`, sit outside this demo. They get their own worked
-example in the MCDM vignette, because they only make sense alongside a
-declared decision method and a set of alternatives.
+example in the [multi-criteria decision
+analysis](https://surveyframe.org/articles/mcdm-analysis.md) vignette,
+because they only make sense alongside a declared decision method and a
+set of alternatives.
 
 ``` r
 
@@ -37,18 +40,19 @@ dim(responses)
 
 ## SurveyBuilder: the Plan mode
 
-SurveyBuilder runs entirely in the browser, so it is an authoring tool.
-Its Plan mode has 3 tabs, Plan, Declared analyses and Expected outputs,
-with a 3-panel layout underneath: a list of variables and constructs on
-the left, the analysis plans in the middle, and an output preview with
+SurveyBuilder runs entirely in the browser, with no R behind it, so it
+authors the design and leaves the computing to R or SurveyStudio. Its
+Plan mode has 3 tabs, Plan, Declared analyses and Expected outputs, with
+a 3-panel layout underneath: a list of variables and constructs on the
+left, the research questions in the middle, and an output preview with
 the model builder on the right.
 
-The Plan tab is where the research design is written. The “+ Add plan”
-button opens a form that records the research question, the family and
-method, the significance level, the variables that fill each role, and
-the decision rule. The form offers only the role set a method needs and
-reads the measurement level of each variable, so a saved plan is
-coherent.
+The Plan tab is where the research design is written. The “+ Add
+research question” button opens a form that records the research
+question, the family and method, the significance level, the variables
+that fill each role, and the decision rule. The form offers only the
+role set a method needs and reads the measurement level of each
+variable, so a saved plan is coherent.
 
 ![SurveyBuilder in Plan mode with the Edit Analysis Plan dialog open.
 The dialog shows the research question, Variable X and Variable Y role
@@ -70,19 +74,22 @@ number of saved models.
 The model builder, also on the right, creates constructs from the scales
 and adds structural paths. The `.sframe` stores that model
 specification, and surveyframe can generate lavaan or seminr syntax from
-it. The Google Sheet panel does not collect data on its own. It explains
-that, after saving the `.sframe` file, you run
-`export_google_sheet(instr, sheet_url = "...", output_dir = ".")` in R
-to generate the Apps Script collector.
+it. The Google Sheets tab of Survey settings does not collect data on
+its own. It downloads the Apps Script collector with **Generate
+collector (.gs)** and lists the steps to deploy it. In R,
+`export_google_sheet(instr, sheet_url = "...", output_dir = ".")` writes
+the same collector.
 
 ## SurveyStudio: the screens
 
 SurveyStudio is a Shiny application, so it can run R. Its left
-navigation follows the study. Open Questionnaire comes first, then 5
-groups: Build (Design and Plan), Collect (Collect and Responses),
-Analyse (Quality, Explore, Reliability and Analyse), Report, and Record
-(References and Amendments). Design holds the SurveyBuilder, and Plan
-opens it in its Plan mode.
+navigation follows the study in 4 groups: Design and Plan (Open
+Questionnaire, Design and Plan), Host and Collect (Host and Collect),
+Responses (Responses, Codebook, Quality, Missing data, Explore,
+Reliability and validity, and Analyse) and Report (Report, References
+and Amendments). Below 900 px the same screens sit under a bar of 6
+stages: Design, Plan, Host, Collect, Responses and Report. Design holds
+SurveyBuilder, and Plan opens it in its Plan mode.
 
 ![SurveyStudio's Responses screen. The left navigation lists the screens
 in their groups. The main panel reads responses from a deployed Google
@@ -170,22 +177,25 @@ the deviation report.
 
 The Report screen produces the written report through
 [`render_report()`](https://surveyframe.org/reference/render_report.md),
-in 4 tabs: Interpret (read each result and write what it means),
-Configure (the report’s options, including the reference style), Export
-report and Reproduce. A choice made in 1 tab stays when you switch to
-another, and “Download .sframe” beside the title saves the `.sframe`
-file. Its options include the codebook, quality, missing data,
-descriptives, reliability, the saved analysis-plan results, and the
-model appendices. The per-question report produced by
+in 5 tabs: Interpret (read each result and write what it means),
+Configure (the report’s options, including the reference style), Report
+preview, Export report, and Reproduce and register. A choice made in one
+tab stays when you switch to another, and “Download .sframe” beside the
+title saves the `.sframe` file. Its options include the codebook,
+quality, missing data, descriptives, reliability, the saved
+analysis-plan results, and the model appendices. The per-question report
+produced by
 [`render_results()`](https://surveyframe.org/reference/render_results.md)
 in an R session is a separate route to a written report and is covered
-in the main vignette. The screen makes 2 products. Export report writes
-the finished report, in HTML or PDF, and in Word or OpenDocument when
-Quarto is found. Reproduce writes the reproducible source: a zipped
-folder holding `report.qmd`, the `.sframe` file, the responses, the
-references and a manifest, from `render_report(format = "qmd")`. Open
-`report.qmd` in RStudio or Positron and render it, and it recomputes
-every number and checks it.
+in [Survey design and live
+results](https://surveyframe.org/articles/surveyframe.md). The screen
+makes 2 products. Export report writes the finished report, in HTML or
+PDF, and in Word or OpenDocument when Quarto is found. Reproduce and
+register writes the reproducible source: a zipped folder holding
+`report.qmd`, the `.sframe` file, the responses, the references and a
+manifest, from `render_report(format = "qmd")`. Open `report.qmd` in
+RStudio or Positron and render it, and it recomputes every number and
+checks it.
 
 ## Recommended workflow
 
@@ -226,8 +236,8 @@ questionnaire.](figures/gui-rstudio-addins.png)
 | surveyframe: Analyse a saved questionnaire | SurveyStudio, on Responses, with the questionnaire loaded | a `.sframe` file, chosen in a dialog |
 | surveyframe: Insert starter questionnaire | a template in the active R script, at the cursor | an open R script |
 
-The commands follow SurveyStudio’s 5 stages, Build, Collect, Analyse,
-Report and Record:
+The commands follow the groups of SurveyStudio’s side menu, from Design
+and Plan to Responses and Report:
 
 ``` text
 Build a new questionnaire -> design and plan -> save .sframe ->
@@ -263,9 +273,9 @@ launch_studio(demo = "first_survey", screen = "dashboard")
 `launch_builder(demo = "input_types")` injects the demo state into a
 temporary copy of `survey_builder.html` and opens it, so the demo
 questions, scales, and analysis plan are visible at once.
-`launch_studio(demo = "first_survey", screen = "preview")` opens the
-studio with a short instrument and its response data already loaded. Any
-name from
+`launch_studio(demo = "first_survey", screen = "preview")` opens
+SurveyStudio with a short instrument and its response data already
+loaded. Any name from
 [`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md)
 works as `demo`. Setting `screen = "dashboard"` opens the Explore screen
 with the same demo data.
@@ -345,5 +355,5 @@ in one file.
     [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md).
 4.  Import responses with
     [`read_responses()`](https://surveyframe.org/reference/read_responses.md).
-5.  Use SurveyStudio or the dashboard for response checking and
-    reporting.
+5.  Use SurveyStudio’s Explore and Quality screens for response checking
+    and reporting.

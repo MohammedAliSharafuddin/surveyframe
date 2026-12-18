@@ -21,8 +21,8 @@ The star rating as the respondent sees it.
 
 ## Settings
 
-- **Number of stars:** set the top of the scale. The answer is the
-  number of stars given.
+- **Max stars:** set the top of the scale. The answer is the number of
+  stars given.
 
 ## Best practices for research
 

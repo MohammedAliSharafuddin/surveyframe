@@ -5,7 +5,7 @@
 Multi-criteria decision analysis ranks a set of alternatives against
 multiple criteria that pull in different directions. surveyframe treats
 it the same way it treats any other analysis: the method, its inputs,
-and the roles they play are declared in the instrument before data is
+and the roles they play are declared in the instrument before data are
 collected, and the analysis is the execution of that declaration.
 
 The worked example is a hotel choosing between 5 suppliers on 4
@@ -27,13 +27,13 @@ c(respondents = nrow(responses), criteria = 4, suppliers = 5)
 
 ## Where the numbers come from
 
-An MCDM result needs 2 things: a performance matrix saying how each
+An MCDA result needs 2 things: a performance matrix saying how each
 alternative scores on each criterion, and a weight vector saying how
 much each criterion matters. They can come from different places, and
 being explicit about which is the difference between a defensible result
 and a plausible-looking one.
 
-This instrument declares 3 sources at once, so the example exercises all
+This instrument declares 4 sources at once, so the example exercises all
 of them.
 
 Each result records which source it used, so a report can say where its
@@ -66,8 +66,9 @@ round(ahp$cr, 4)
 
 Saaty’s convention treats a consistency ratio below 0.10 as acceptable,
 and surveyframe flags a ratio of 0.10 or more. This one is well inside
-it. A flagged ratio should be reported alongside the result, since it
-still yields a usable weight set. `options$cr_filter = TRUE` will drop
+it. Report a flagged ratio alongside the result. surveyframe still
+returns the weight set, and the reader judges whether inconsistent
+judgements make it usable. `options$cr_filter = TRUE` will drop
 individual respondents above the threshold before aggregation if a study
 has pre-declared that rule.
 
@@ -104,10 +105,10 @@ it and surveyframe reads it from there.
 ## Ranking suppliers on collected ratings
 
 The third research question answers a different question with the same
-method: which supplier the staff rate best, where the first asked which
-one the audited figures favour. The performance matrix is built from
+method: which supplier the staff rate best, where RQ2 asked which one
+the audited figures favour. The performance matrix is built from
 respondents’ ratings, and the weights come from the constant-sum
-question this time, where the first ranking used the pairwise one.
+question this time, where RQ2 used the pairwise one.
 
 ``` r
 
@@ -159,7 +160,7 @@ sens <- sframe_sensitivity_analysis(
 sens
 ```
 
-Each criterion’s weight is nudged up and down by 5 percent,
+Each criterion’s weight is nudged up and down by 5 per cent,
 renormalised, and the ranking is recomputed. `rho` is the rank
 correlation with the original ranking, and `top_changed` records whether
 the leading alternative changed.
@@ -167,7 +168,7 @@ the leading alternative changed.
 ``` r
 
 kable(as.data.frame(sens), row.names = FALSE,
-      caption = "Ranking stability under a 5 percent change in each weight.")
+      caption = "Ranking stability under a 5 per cent change in each weight.")
 ```
 
 ``` r
@@ -175,17 +176,17 @@ kable(as.data.frame(sens), row.names = FALSE,
 plot(sens)
 ```
 
-This example is worth reading closely, because it is the awkward case. 4
-of the 8 perturbations changed the ranking, so `stable` is `FALSE`. But
-`top_changed` is `FALSE` throughout: the order shuffles among the middle
-suppliers while Equator stays first under every nudge.
+This example is worth reading closely, because it is the awkward case.
+Of the 8 perturbations, 4 changed the ranking, so `stable` is `FALSE`.
+But `top_changed` is `FALSE` throughout: the order shuffles among the
+middle suppliers while Equator stays first under every nudge.
 
 That distinction is the whole point of running this. “Equator ranks
-first, and that holds under a 5 percent change in any single weight” is
+first, and that holds under a 5 per cent change in any single weight” is
 a defensible claim. “The ranking is Equator, Coral, Basilica, Alpha,
 Dhoni” is not, because positions 2 to 5 move. Reporting the full ranking
 as though it were as solid as the winner would overstate what the data
-supports.
+support.
 
 A result where `top_changed` is `TRUE` anywhere deserves a stronger
 caveat still, and one where `stable` is `TRUE` throughout can be
@@ -235,14 +236,14 @@ The decision family ranks and weights. The choice of method stays with
 the researcher, and it matters: the 10 available methods encode
 different assumptions about how criteria trade off against one another.
 
-2 limits are worth stating plainly. surveyframe does not estimate choice
-models, so
+surveyframe has 2 limits worth stating plainly. It does not estimate
+choice models, so
 [`sframe_conjoint_design()`](https://surveyframe.org/reference/sframe_conjoint_design.md)
-declares a conjoint design without analysing its responses. And
-PROMETHEE defaults to Brans and Vincke’s type I step function, where
-some implementations default to the linear function, because the linear
-function needs thresholds that are commonly derived from the data range,
-which makes a result depend on a choice nobody declared. See
+declares a conjoint design without analysing its responses. PROMETHEE
+defaults to Brans and Vincke’s type I step function. Some
+implementations default to the linear function, which needs thresholds,
+and those are commonly derived from the data range, so the result
+depends on a choice nobody declared. See
 [`?sframe_decision_options`](https://surveyframe.org/reference/sframe_decision_options.md)
 for the detail, including how far rankings move between the 2.
 
@@ -259,9 +260,10 @@ consistency ratio from the random index R. W. Saaty (1987, p. 171)
 gives, so a ratio can differ by a few per cent from software that uses
 its own simulated values. A ratio below 0.10 passes. AHP compares at
 most 10 criteria, since R. W. Saaty (1987, p. 172) keeps the elements
-compared below 10, so that each priority stays above about 10 per cent.
-ANP takes the limit of the column-normalised supermatrix (Saaty, 1996)
-and refuses a reducible network, so a plain hierarchy goes to AHP.
+compared to about 10 or fewer, so that each priority stays above about
+10 per cent. ANP takes the limit of the column-normalised supermatrix
+(T. L. Saaty, 1996) and refuses a reducible network, so a plain
+hierarchy goes to AHP.
 [`?sframe_decision_options`](https://surveyframe.org/reference/sframe_decision_options.md)
 gives the detail.
 
@@ -276,11 +278,12 @@ applies Roy’s rule, and the result names the rule it used.
 ## How each method was checked
 
 A ranking is only as trustworthy as the arithmetic under it, so the
-evidence behind each method is recorded here in full. 2 kinds appear. An
-*oracle* check computes the same method on the same matrix with RMCDA,
-an independent package, and compares the numbers. A *derived* check
-compares against values worked out by hand from the published formula,
-or against a worked example printed in the source paper.
+evidence behind each method is recorded here in full. The table shows 2
+kinds of check. An *oracle* check computes the same method on the same
+matrix with RMCDA, an independent package, and compares the numbers. A
+*derived* check compares against values worked out by hand from the
+published formula, or against a worked example printed in the source
+paper.
 
 | Method | Evidence behind it |
 |----|----|
@@ -304,10 +307,12 @@ different norm, and the test says so where it derives the expected
 matrix instead.
 
 Reading a citation is a separate check from reproducing a method. The
-registry behind `?sframe_decision_methods` records which publications
-were read directly, and names the 1 case, DEMATEL’s originating 1972
-report, where a later paper’s statement of the same equations stood in
-for a source that stayed out of reach.
+package’s method registry records which publications were read directly,
+and names the 1 case, DEMATEL’s originating 1972 report, where a later
+paper’s statement of the same equations stood in for a source that
+stayed out of reach.
+[`?sframe_decision_options`](https://surveyframe.org/reference/sframe_decision_options.md)
+lists the references for each method.
 
 ## References
 
@@ -333,9 +338,9 @@ methods: A comparative analysis of VIKOR and TOPSIS. *European Journal
 of Operational Research*, *156*(2), 445-455.
 <https://doi.org/10.1016/S0377-2217(03)00020-1>
 
-Roy, B. (1968). Classement et choix en presence de points de vue
-multiples (la methode ELECTRE). *Revue Francaise d’Informatique et de
-Recherche Operationnelle*, *2*(1), 57-75.
+Roy, B. (1968). Classement et choix en présence de points de vue
+multiples (la méthode ELECTRE). *Revue Française d’Informatique et de
+Recherche Opérationnelle*, *2*(1), 57-75.
 <https://www.numdam.org/item/RO_1968__2_1_57_0/>
 
 Saaty, R. W. (1987). The analytic hierarchy process: What it is and how

@@ -3,8 +3,11 @@
 The notes
 [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
 makes without failing the instrument: an objective no research question
-serves, a research question that names no objective, and a problem
-statement over 150 words.
+serves, a research question that names no objective, a problem statement
+over 150 words, exclusion rules written in the preregistration with no
+data quality question in the plan to apply them and a missing data
+answer in the preregistration that states a different number of answered
+items from a scale's own rule.
 
 ## Usage
 

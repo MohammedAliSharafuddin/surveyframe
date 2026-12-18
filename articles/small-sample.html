@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -154,7 +154,7 @@ pre.sourceCode a:empty { display: none; }
 specialised populations, classroom studies, and early-stage
 organisational diagnostics may land at n = 10 to 25. Adequacy depends
 jointly on the design, group balance, outcome distribution, model,
-effect size, and estimand, so a single word count answers little on its
+effect size, and estimand, so a single head count answers little on its
 own. With limited data, estimates are often imprecise and assumptions
 are harder to assess, so an isolated p-value carries limited
 information.</p>
@@ -221,7 +221,7 @@ checks.</p>
 <div class="section level2">
 <h2 id="mann-whitney-with-the-hodges-lehmann-estimate">Mann-Whitney with the Hodges-Lehmann estimate<a class="anchor" aria-label="anchor" href="#mann-whitney-with-the-hodges-lehmann-estimate"></a>
 </h2>
-<p>The Mann-Whitney runner now reports the Hodges-Lehmann shift estimate
+<p>The Mann-Whitney runner reports the Hodges-Lehmann shift estimate
 alongside the rank-biserial effect size, with a confidence interval on
 the shift, which a point estimate alone leaves out.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -294,8 +294,8 @@ p-value or the interval.</p>
 </h2>
 <p><code><a href="../reference/sframe_bootstrap_ci.html">sframe_bootstrap_ci()</a></code> computes a bootstrap interval for
 an arbitrary statistic, useful when no exact interval exists for the
-estimator you need. It is already exported and used elsewhere in the
-package, applied here to the median of the pilot outcome scores.</p>
+estimator you need. Here it is applied to the median of the pilot
+outcome scores.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sframe_bootstrap_ci.html">sframe_bootstrap_ci</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">$</span><span class="va">outcome</span>, FUN <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span>, R <span class="op">=</span> <span class="fl">999</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -339,13 +339,19 @@ explicit, where a single point estimate leaves it implicit.</p>
 <p>The small-sample methods demonstrated in this vignette are described
 in full, with guidance on when to prefer each one, in:</p>
 <blockquote>
-<p>Sharafuddin, M. A., Jaleel, A. A., and Madhavan, M. (2026).
+<p>Sharafuddin, M. A., Jaleel, A. A., &amp; Madhavan, M. (2026).
 <em>Quantitative Analysis with Small Samples: A Practical Guide for
 Students and Early-Career Researchers</em> (Version 0.1.0) [Book].
 Zenodo. <a href="https://doi.org/10.5281/zenodo.20221929" class="external-link uri">https://doi.org/10.5281/zenodo.20221929</a></p>
 </blockquote>
 <p>A companion preprint validating these method choices by simulation is
 in preparation and will be added here once posted.</p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+<em>Biometrika</em>, <em>80</em>(1), 27-38.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

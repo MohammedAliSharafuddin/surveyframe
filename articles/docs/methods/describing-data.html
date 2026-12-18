@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -129,19 +129,20 @@
 <p><a href="../../docs.html">Documentation</a> / <a href="../../docs.html#methods">Methods</a></p>
 <p>These methods describe who answered what, how complete the answers
 are, and which responses the quality checks flag.</p>
-<p><strong>Assumptions:</strong> none beyond the data: these describe,
-they do not test.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set the answers to describe.
-Missing data and quality checks cover the whole response set. Declare
-the hypotheses and the decision rule before collecting responses.</p>
+<p><strong>Assumptions:</strong> none beyond the data. These methods
+describe and test nothing.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set the answers
+to describe. Missing data and quality checks cover the whole response
+set. Declare the research question and any decision rule before
+collecting responses.</p>
 <div class="section level2">
 <h2 id="frequencies-and-percentages">Frequencies and percentages<a class="anchor" aria-label="anchor" href="#frequencies-and-percentages"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/frequency.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Frequencies and percentages research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Frequencies and percentages research
-question, from the <code>first_survey</code> demo.</div>
+<img src="../../../docs/methods/frequency.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Frequencies and percentages research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Frequencies
+and percentages research question, from the <code>first_survey</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -155,9 +156,9 @@ method has one, each titled with the research question.</p>
 <h2 id="descriptive-statistics">Descriptive statistics<a class="anchor" aria-label="anchor" href="#descriptive-statistics"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/descriptives.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Descriptive statistics research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Descriptive statistics research question,
-from the <code>first_survey</code> demo.</div>
+<img src="../../../docs/methods/descriptives.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Descriptive statistics research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Descriptive
+statistics research question, from the <code>first_survey</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -170,15 +171,14 @@ method has one, each titled with the research question.</p>
 <h2 id="missing-data-summary">Missing-data summary<a class="anchor" aria-label="anchor" href="#missing-data-summary"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/missing_data.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Missing-data summary research question, from the branching demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Missing-data summary research question, from
-the <code>branching</code> demo.</div>
+<img src="../../../docs/methods/missing_data.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Missing-data summary research question, from the branching demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Missing-data
+summary research question, from the <code>branching</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ3:</strong> How many of those asked left a question
-unanswered? <strong>Planned decision rule:</strong> Report a question as
-a problem when more than 10% of the respondents it was shown to left it
+unanswered?<br><strong>Planned decision rule:</strong> Report a question as a problem
+when more than 10% of the respondents it was shown to left it
 unanswered.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -188,15 +188,15 @@ method has one, each titled with the research question.</p>
 <h2 id="response-quality-checks">Response quality checks<a class="anchor" aria-label="anchor" href="#response-quality-checks"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/quality.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Response quality checks research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Response quality checks research question,
-from the <code>first_survey</code> demo.</div>
+<img src="../../../docs/methods/quality.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Response quality checks research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Response
+quality checks research question, from the <code>first_survey</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ4:</strong> Which respondents does the plan exclude, and
-why? <strong>Planned decision rule:</strong> Exclude a respondent who
-took less than a third of the median time, left more than 20% of the
+why?<br><strong>Planned decision rule:</strong> Exclude a respondent who took
+less than a third of the median time, left more than 20% of the
 questions shown unanswered, or sent an earlier respondent’s answers
 again within an hour (the later copy). A failed attention check is
 reported and excludes no one on its own.</p>

@@ -10,7 +10,7 @@ independently at any point during instrument construction."><meta property="og:i
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -134,12 +134,15 @@ in a column named by its ID, so a shared name would overwrite data</p></li>
 <li><p>Items with missing labels</p></li>
 <li><p>Items referencing a missing <code>choice_set</code> in the instrument</p></li>
 <li><p>A scale listing an item it cannot score: a text, long-text, date,
-multiple-choice, ranking, matrix or comparison item. A scale scores
-<code>likert</code>, <code>single_choice</code>, <code>numeric</code>, <code>slider</code> and <code>rating</code> items.</p></li>
+multiple-choice, ranking or comparison item, or a matrix item by its own
+ID. A scale scores <code>likert</code>, <code>single_choice</code>, <code>numeric</code>, <code>slider</code> and
+<code>rating</code> items, and a matrix item through its rows, listed by the
+columns <code>&lt;matrix id&gt;__&lt;row&gt;</code> that hold their answers.</p></li>
 <li><p>Items referencing a missing <code>scale_id</code> in the instrument</p></li>
 <li><p>Items marked <code>reverse = TRUE</code> without a <code>scale_id</code></p></li>
 <li><p>Choice sets referenced by items but not present in the instrument</p></li>
-<li><p>Scale <code>items</code> vectors containing IDs not present in the instrument</p></li>
+<li><p>Scale <code>items</code> vectors containing IDs not present in the instrument, or
+a matrix row column for a row the matrix does not have</p></li>
 <li><p>Scale scoring parameters: repeated items, a <code>min_valid</code> outside 1 to the
 number of items, and weights that are not positive finite numbers</p></li>
 <li><p>Reverse coding declared for an item outside the scale that declares it</p></li>
@@ -160,6 +163,9 @@ not codes of its item's choice set, an item whose <code>scale_id</code> names a
 scale that does not list it, and a scale item's choice set with numeric
 codes outside 1 evenly spaced run (1 to 5 and 99 for "do not know"), which
 <code><a href="score_scales.html">score_scales()</a></code> reads as missing.</p>
+<p>Two more notes name what a respondent may skip: an instrument with no
+required question, which lets a respondent submit nothing, and an optional
+screening question, one whose answer a branching rule reads.</p>
     </div>
     <div class="section level2">
     <h2 id="changed-in-">Changed in 0.4.0<a class="anchor" aria-label="anchor" href="#changed-in-"></a></h2>

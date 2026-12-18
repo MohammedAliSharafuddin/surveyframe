@@ -1,31 +1,32 @@
-# Friedman
+# Friedman test
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Friedman
+/ Friedman test
 
-**When do I use the Friedman?** Use the Friedman when your research
-question and data follow this path on the method chooser: Difference →
-Ordinal → Related samples → Wilcoxon signed-rank → 3 or more conditions
-→ Friedman.
+**When do I use the Friedman test?** Use the Friedman test when your
+research question and data follow this path on the method chooser:
+Difference → Ordinal → Related samples → Wilcoxon signed-rank → 3 or
+more conditions → Friedman.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for difference between groups or
-conditions](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Difference between groups or conditions
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Friedman
+![SurveyStudio’s Plan dialog with the Friedman test
 planned.](../../docs/methods/friedman.png)
 
-SurveyStudio’s Plan dialog with the Friedman planned.
+SurveyStudio’s Plan dialog with the Friedman test planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("repeated")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -40,17 +41,18 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for Friedman test. Use G\*Power
-or the pwr package, and enter the planned size in Study settings.
+surveyframe has no built-in sample-size calculation for the Friedman
+test. Use G\*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+surveyframe checks this method’s assumptions when the responses arrive
+and lists each check in the result’s notes.
 
 ## What if my sample is small?
 
-Small sample (N = 20): The Friedman test suits a sample this size, and
+Small sample (N = 20): the Friedman test suits a sample this size, and
 its power is low, so read the effect size and its interval beside the p
 value.
 
@@ -61,13 +63,13 @@ From the `repeated` demo, in APA 7 style:
 > Friedman χ²(2, *N* = 50) = 22.90, *p* \< .001, Kendall’s *W* = .23
 > (demonstration data)
 
-| Statistic   | df  | n   | chi2     | p           | W         |
-|-------------|-----|-----|----------|-------------|-----------|
-| Friedman χ² | 2   | 50  | 22.89922 | 1.06536e-05 | 0.2289922 |
+| Statistic   | *df* | *n* | χ²    | *p*    | *W* |
+|-------------|------|-----|-------|--------|-----|
+| Friedman χ² | 2    | 50  | 22.90 | \<.001 | .23 |
 
 ## FAQ
 
-### How do I report the Friedman?
+### How do I report the Friedman test?
 
 In APA 7 style, for example: Friedman χ²(2, *N* = 50) = 22.90, *p* \<
 .001, Kendall’s *W* = .23.

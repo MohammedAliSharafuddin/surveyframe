@@ -3,8 +3,8 @@
 Summarise the ratings for each row of a grid question and compare them
 between groups.
 
-The example in this guide is *Rate each part of the course*. A course
-evaluation in which students rate each part of a course on one grid,
+The example in this guide is *Rate each part of the course*: a course
+evaluation in which students rate each part of a course on 1 grid,
 compared across students who attended in person and online.
 
 ## In SurveyStudio
@@ -17,10 +17,11 @@ compared across students who attended in person and online.
 4.  On **Analyse**, run the descriptives for every row and the
     cross-tabulation of 1 row by attendance format.
 
-![The Design screen with the Rate each part of the course study
-open.](../../templates/matrix_likert/design.png)
+![SurveyStudio’s Design screen with the study “Rate each part of the
+course” open.](../../templates/matrix_likert/design.png)
 
-The Design screen with the Rate each part of the course study open.
+SurveyStudio’s Design screen with the study “Rate each part of the
+course” open.
 
 ## In R
 

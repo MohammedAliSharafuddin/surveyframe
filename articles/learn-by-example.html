@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -300,6 +300,16 @@ it.</p>
 <td>Items that expand</td>
 <td><code>multi_response</code></td>
 </tr>
+<tr class="even">
+<td>A sample whose groups differ from the population’s</td>
+<td>Design weights</td>
+<td><code>weighted_survey</code></td>
+</tr>
+<tr class="odd">
+<td>An effect that may pass through or depend on a third variable</td>
+<td>Mediation and moderation</td>
+<td><code>mediation_moderation</code></td>
+</tr>
 </tbody>
 </table>
 <p>The 6 demos below teach presentation and provenance, and each reuses
@@ -362,9 +372,11 @@ Analyse   sframe_quality_results(), run_analysis_plan()
 Report    render_report()
    |
 Record    amend_sframe(), sframe_get_amendments()</code></pre>
-<p>The 5 stages are the groups in SurveyStudio’s left menu.</p>
+<p>The 5 stages are the groups in SurveyStudio’s side menu on a wide
+screen. On a phone, the same screens sit under 6 stages: Design, Plan,
+Host, Collect, Responses and Report.</p>
 <p>The step that matters is the first one. The analysis plan is declared
-<strong>inside the instrument, before any data exists</strong>, so
+<strong>inside the instrument, before any data exist</strong>, so
 running it later is the execution of a contract, which is what separates
 it from a search for something significant.</p>
 </div>
@@ -374,8 +386,9 @@ it from a search for something significant.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"first_survey"</span><span class="op">)</span></span>
 <span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span></span></code></pre></div>
-<p>5 questions, 1 of them an attention check, a section break and a plan
-with 4 research questions. This is what a respondent sees:</p>
+<p>The demo has 5 questions, 1 of them an attention check, a section
+break and a plan with 4 research questions. This is what a respondent
+sees:</p>
 <p><img src="figures/survey-first-survey.png" class="r-plt" alt="The Event feedback survey as a respondent sees it: a required question on whether they attended before, age, the day attended, an attention check that asks for Agree, then an optional section asking what to do differently next year." width="100%"></p>
 <p>The plan was written at design time:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -445,13 +458,13 @@ shape. See <code>sframe_demo("repeated")</code> and
 <span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_reliability_results.html">sframe_reliability_results</a></span><span class="op">(</span><span class="va">ls_demo</span><span class="op">$</span><span class="va">responses</span>, <span class="va">ls_demo</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">rel</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scale_id"</span>, <span class="st">"n_items"</span>, <span class="st">"alpha"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p>One item is reverse worded and declared with
-<code>reverse = TRUE</code>, so scoring handles it and remembers for
-you.</p>
+<code>reverse = TRUE</code>, so every scoring of the scale reverses it
+without further code.</p>
 </div>
 <div class="section level3">
 <h3 id="factor-structure-and-a-path-model">Factor structure, and a path model<a class="anchor" aria-label="anchor" href="#factor-structure-and-a-path-model"></a>
 </h3>
-<p><code>factor_structure</code> asks whether the data supports the
+<p><code>factor_structure</code> asks whether the data support the
 factors you assumed. <code>sem_pls</code> declares 3 constructs and a
 path model, and generates the syntax for both lavaan and seminr, which
 you then fit in those packages. The model type decides which: asking for
@@ -477,11 +490,15 @@ estimate a different model from the one you declared.</p>
 <p><code>multiple_choice</code> and <code>ranking</code> expand the same
 way, one column per option. See
 <code>sframe_demo("multi_response")</code>.</p>
-<p><strong>A trap worth knowing:</strong> when a matrix row label
-contains a space, the column does too, and <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code> will
-quietly rewrite <code>session__Reading materials</code> as
+<p>The fourth row is keyed <code>reading</code>, so its column is
+<code>session__reading</code>, and the item’s <code>row_labels</code>
+shows it to respondents as Reading materials.</p>
+<p><strong>A trap worth knowing:</strong> when a matrix row key contains
+a space, the column does too, and <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code> will quietly
+rewrite <code>session__Reading materials</code> as
 <code>session__Reading.materials</code>, which no longer matches the
-contract the instrument declares. Read with
+contract the instrument declares. Key rows without spaces and show the
+text through <code>row_labels</code>, or read with
 <code>check.names = FALSE</code>.</p>
 </div>
 <div class="section level3">
@@ -491,9 +508,9 @@ contract the instrument declares. Read with
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">br</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"branching"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sframe_get_branches.html">sframe_get_branches</a></span><span class="op">(</span><span class="va">br</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
-<p>A blank left by skip logic is <strong>structural</strong>, not
-missing data. The respondent was never asked. That distinction matters
-when you report completeness.</p>
+<p>A blank left by skip logic is <strong>structural</strong>: the
+respondent was never asked. That distinction matters when you report
+completeness.</p>
 </div>
 <div class="section level3">
 <h3 id="free-text">Free text<a class="anchor" aria-label="anchor" href="#free-text"></a>
@@ -542,7 +559,7 @@ leaving the respondent on a blank card.</p>
 <div class="section level2">
 <h2 id="collect-responses-and-share-the-results">Collect responses, and share the results<a class="anchor" aria-label="anchor" href="#collect-responses-and-share-the-results"></a>
 </h2>
-<p>3 routes, and the same instrument serves all 3.</p>
+<p>There are 3 routes, and the same instrument serves all 3.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. One self-contained HTML file you can host or email</span></span>
 <span><span class="fu"><a href="../reference/export_survey.html">export_survey</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span>, <span class="st">"survey.html"</span><span class="op">)</span></span>
@@ -596,8 +613,8 @@ left alone:</p>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Integrity check failed for:</span></span>
 <span><span class="co">#&gt; /home/runner/work/_temp/Library/surveyframe/extdata/demos/verification_tampered.sframe</span></span>
 <span><span class="co">#&gt; The file may have been modified after it was written.</span></span>
-<span><span class="co">#&gt; Expected hash: ef5bdc06dbcb59bf55bac2db447d16de40b62e4c5bb2e479ee8b462e4ba95b37</span></span>
-<span><span class="co">#&gt; Stored hash:   8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5</span></span></code></pre></div>
+<span><span class="co">#&gt; Hash of the content now:   ef5bdc06dbcb59bf55bac2db447d16de40b62e4c5bb2e479ee8b462e4ba95b37</span></span>
+<span><span class="co">#&gt; Hash stored in the file:   8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5</span></span></code></pre></div>
 <p>The altered file refuses to load because its content no longer
 matches its stored digest. This detects an unrecorded change to the
 content alone: authorship, research quality, and full amendment
@@ -626,7 +643,8 @@ the same test, and compare.</p>
 response options already attached, so your variables read “The event ran
 to time.” and “Strongly disagree” in place of <code>org_1</code> and
 <code>1</code>. <strong>The plain CSV carries codes</strong>, and the
-codebook is what gives them meaning, so use one or the other.</p>
+codebook gives them meaning, so use the labelled <code>.sav</code> or
+the CSV with its codebook.</p>
 <p><strong>If a number comes out differently, we want to hear about
 it.</strong> <a href="https://github.com/MohammedAliSharafuddin/surveyframe/issues" class="external-link">Open
 an issue</a> with the demo name, the software you used, and both

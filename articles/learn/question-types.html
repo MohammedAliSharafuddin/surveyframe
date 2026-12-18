@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -132,9 +132,9 @@ type below links to a page that shows how to add it. The
 <code>input_types</code> demo holds all 13: open it from RStudio’s
 Addins menu with <strong>surveyframe: Try a demo</strong>.</p>
 <div class="section level2">
-<h2 id="questions-response-options-and-scales">Questions, response options and scales<a class="anchor" aria-label="anchor" href="#questions-response-options-and-scales"></a>
+<h2 id="questions-answer-options-and-scales">Questions, answer options and scales<a class="anchor" aria-label="anchor" href="#questions-answer-options-and-scales"></a>
 </h2>
-<p>A <strong>question</strong> asks 1 thing. Its <strong>response
+<p>A <strong>question</strong> asks 1 thing. Its <strong>answer
 options</strong> are the labelled choices it offers, such as Strongly
 disagree to Strongly agree, and related questions can share 1 set of
 options. A <strong>scored scale</strong> combines a group of related
@@ -177,7 +177,7 @@ choice</a></td>
 <tr class="even">
 <td><a href="../docs/question-types/numeric.html">Numeric</a></td>
 <td>Types a number</td>
-<td>Descriptives, t-tests, regression</td>
+<td>Descriptives, t tests, regression</td>
 </tr>
 <tr class="odd">
 <td><a href="../docs/question-types/short-text.html">Short text</a></td>
@@ -246,7 +246,8 @@ slider, star rating and numeric questions store 1 value. A multiple
 choice question stores 1 column per option, a grid 1 column per row, a
 pairwise comparison 1 column per pair compared, and criteria weights 1
 column per criterion. Text and date questions store the text or date
-given, and a ranking stores the order.</p>
+given, and a ranking stores 1 column per option, holding its
+position.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

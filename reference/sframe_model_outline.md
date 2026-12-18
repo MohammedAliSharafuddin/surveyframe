@@ -20,7 +20,8 @@ sframe_model_outline(model, include_json = TRUE)
 
 - include_json:
 
-  Logical. Whether to include the JSON schema block. Defaults to `TRUE`.
+  Logical. Whether to include the model specification as a JSON block.
+  Defaults to `TRUE`.
 
 ## Value
 

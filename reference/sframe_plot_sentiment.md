@@ -3,7 +3,7 @@
 A ggplot2 diverging bar for a `tidy_sentiment` result by default:
 positive counts extend one direction and negative counts the other, so
 bar position carries the polarity and the chart reads without colour.
-Likert charts follow the same convention, with a darker shade toward
+Likert charts follow the same convention, with a darker shade towards
 each pole. Facets by group when `result[["table"]]` carries a `group`
 column, mirroring
 [`sframe_plot_term_frequency()`](https://surveyframe.org/reference/sframe_plot_term_frequency.md)'s
@@ -41,8 +41,8 @@ own word-cloud toggle), draws a comparison cloud instead:
 negative-sentiment words above the centre line, positive-sentiment words
 below it, each word sized by how often it occurred, from the
 word-by-sentiment counts the result holds in `$word_sentiment`. Answers
-a different question from the diverging bar: not "how many responses
-leaned positive," but "which *words* drove that."
+a different question from the diverging bar: which *words* drove the
+lean towards positive or negative.
 
 ## See also
 

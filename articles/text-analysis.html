@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -157,10 +157,10 @@ directly. surveyframe treats analysing that text the same way it treats
 every other analysis: a research question, a technique, and the roles
 that fill it, declared in the instrument’s analysis plan before the
 numbers exist.</p>
-<p>9 methods are available, from plain term counting through to topic
-modelling. The base path (<code>term_freq</code>,
+<p>The package offers 9 methods, from plain term counting through to
+topic modelling. The base path (<code>term_freq</code>,
 <code>ngram_freq</code>, <code>term_context</code>,
-<code>co_occurrence</code>) runs on the package alone. 5 more
+<code>co_occurrence</code>) runs on the package alone. The other 5
 (<code>co_occurrence_network</code>, <code>tidy_sentiment</code>,
 <code>quanteda_dfm</code>, <code>topic_model_lda</code>,
 <code>stm_topics</code>) need one or more Suggests-only packages,
@@ -192,7 +192,7 @@ open-ended comments item asking what stood out about their visit.</p>
 <span>    <span class="fu"><a href="../reference/sframe_item.html">sframe_item</a></span><span class="op">(</span><span class="st">"satisfaction"</span>, <span class="st">"Overall, I was satisfied with my visit."</span>,</span>
 <span>            type <span class="op">=</span> <span class="st">"likert"</span>, choice_set <span class="op">=</span> <span class="st">"agree5"</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="../reference/sframe_item.html">sframe_item</a></span><span class="op">(</span><span class="st">"branch"</span>, <span class="st">"Which branch did you visit?"</span>,</span>
-<span>            type <span class="op">=</span> <span class="st">"single_choice"</span>, choice_set <span class="op">=</span> <span class="st">"branch_cs"</span><span class="op">)</span>,</span>
+<span>            type <span class="op">=</span> <span class="st">"single_choice"</span>, choice_set <span class="op">=</span> <span class="st">"branch"</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="../reference/sframe_item.html">sframe_item</a></span><span class="op">(</span><span class="st">"comments"</span>, <span class="st">"What stood out about your visit, good or bad?"</span>,</span>
 <span>            type <span class="op">=</span> <span class="st">"textarea"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -327,11 +327,11 @@ drawing a single panel.</p>
 <span>      caption <span class="op">=</span> <span class="st">"Term frequency split by branch."</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span><span class="op">[[</span><span class="st">"RQ2"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
-<p>North’s simulated comments lean toward “friendly”, “helpful”, and
-“clean”. South’s lean toward “wait”, “slow”, and “staff” in a different
-sense, the complaint sense of the word, where the North uses the
-compliment. A group split like this is what turns “the comments mention
-staff a lot” into a specific, actionable finding.</p>
+<p>North’s simulated comments lean towards “friendly”, “helpful”, and
+“clean”. South’s lean towards “wait” and “slow”, and use “staff” in
+complaints, where north uses it in compliments. A group split like this
+is what turns “the comments mention staff a lot” into a specific,
+actionable finding.</p>
 <p>The <code>group</code> role applies the same minimum-response guard
 per group as it does overall: a branch with too few usable responses is
 flagged in the table’s <code>note</code> column, which keeps a handful
@@ -463,21 +463,20 @@ a heavier method.</p>
 </h2>
 <p><code>stm_topics</code> fits a structural topic model via the
 optional <code>stm</code> package (tokenising uses
-<code>tidytext</code>, so both are needed). A small <code>k</code> keeps
-this example fast. A real study would try 3 to 6 values of
-<code>k</code> and compare fit. <code>k = 3</code> (or
+<code>tidytext</code>, so both are needed). <code>k = 3</code> (or
 <code>topic_model_lda</code>’s default <code>k = 4</code>) is a
-demonstration value chosen to keep the example fast, with a fit
-criterion left out of it. The accepted way to choose <code>k</code> is
-to fit a range of candidate values and compare them on held-out
-likelihood or a coherence metric: <code><a href="https://rdrr.io/pkg/stm/man/searchK.html" class="external-link">stm::searchK()</a></code> does this
-directly for <code>stm_topics</code>’s underlying model (pass it the
-same <code>documents</code>/<code>vocab</code>
+demonstration value chosen to keep the example fast. A real study would
+fit 3 to 6 values of <code>k</code> and compare them. The accepted way
+to choose <code>k</code> is to fit a range of candidate values and
+compare them on held-out likelihood or a coherence metric:
+<code><a href="https://rdrr.io/pkg/stm/man/searchK.html" class="external-link">stm::searchK()</a></code> does this directly for
+<code>stm_topics</code>’s underlying model (pass it the same
+<code>documents</code>/<code>vocab</code>
 <code><a href="https://rdrr.io/pkg/stm/man/prepDocuments.html" class="external-link">stm::prepDocuments()</a></code> would produce), and
 <code><a href="https://rdrr.io/pkg/topicmodels/man/perplexity.html" class="external-link">topicmodels::perplexity()</a></code> on a held-out split serves the
 same purpose for <code>topic_model_lda</code>. Both stay in their own
 packages. <code>k</code> selection is a modelling decision for the
-researcher to make and report, not a default to trust unexamined.</p>
+researcher to make, examine and report.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instr</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instr</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ7"</span>,</span>
@@ -495,9 +494,8 @@ researcher to make and report, not a default to trust unexamined.</p>
 <code class="sourceCode R"><span><span class="va">results</span><span class="op">[[</span><span class="st">"RQ7"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <p><code><a href="../reference/sframe_extract_quotes.html">sframe_extract_quotes()</a></code> reads the fitted model back off
 the result and returns the most representative response for each topic,
-with the <strong>original</strong> respondent index (not a document or
-matrix row number), so a quote can be traced back to the response that
-produced it.</p>
+with the <strong>original</strong> respondent index, so a quote can be
+traced back to the response that produced it.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">quotes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_extract_quotes.html">sframe_extract_quotes</a></span><span class="op">(</span><span class="va">results</span><span class="op">[[</span><span class="st">"RQ7"</span><span class="op">]</span><span class="op">]</span>, text <span class="op">=</span> <span class="va">cleaned</span>, n_quotes <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu">kable</span><span class="op">(</span><span class="va">quotes</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -519,10 +517,10 @@ uses.</p>
 <div class="section level2">
 <h2 id="what-surveyframe-does-not-do-here">What surveyframe does not do here<a class="anchor" aria-label="anchor" href="#what-surveyframe-does-not-do-here"></a>
 </h2>
-<p>This is algorithmic counting and clustering, not interpretation. Term
-frequency, co-occurrence, and topic modelling surface <em>candidate</em>
-themes. A human reader still decides what they mean and whether they
-answer the research question.</p>
+<p>This is algorithmic counting and clustering. Interpretation stays
+with the reader. Term frequency, co-occurrence, and topic modelling
+surface <em>candidate</em> themes. A human reader still decides what
+they mean and whether they answer the research question.</p>
 <p>surveyframe also does not build a qualitative coding interface.
 Manual, inductive coding (code-and-retrieve, memos, a hierarchical code
 scheme, the qcoder or RQDA style of analysis) is a different paradigm

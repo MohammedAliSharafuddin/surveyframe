@@ -1,4 +1,4 @@
-# The quality screen the plan declares
+# The quality screening rules the plan declares
 
 Runs
 [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
@@ -8,7 +8,11 @@ Without such a question it runs the defaults. The respondent id and
 timestamp columns are found by their standard names. SurveyStudio's
 Quality screen, the report and
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
-read the same screen, so they agree on who is excluded.
+apply the same rules, so they agree on who is excluded. This is the
+function that gives the numbers on SurveyStudio's Quality screen.
+[`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+called on its own ignores the plan and uses its defaults, which flag no
+one as too fast and exclude no one.
 
 ## Usage
 

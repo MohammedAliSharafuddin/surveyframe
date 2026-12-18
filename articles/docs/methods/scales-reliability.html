@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -131,19 +131,19 @@
 together.</p>
 <p><strong>Assumptions:</strong> use items that measure 1 idea, with
 reverse-worded items scored back. Alpha assumes items contribute
-equally, omega does not.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Choose the scale. Its items,
-shared answer set and reverse-scored items come from the scale defined
-on the Design screen. Declare the hypotheses and the decision rule
-before collecting responses.</p>
+equally. Omega allows items to contribute unequally.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Choose the
+scale. Its items, shared answer set and reverse-scored items come from
+the scale defined on the Design screen. Declare the hypotheses and the
+decision rule before collecting responses.</p>
 <div class="section level2">
 <h2 id="scale-score-descriptive-statistics">Scale score descriptive statistics<a class="anchor" aria-label="anchor" href="#scale-score-descriptive-statistics"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/scale_descriptives.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Scale score descriptive statistics research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Scale score descriptive statistics research
-question, from the <code>likert_scale</code> demo.</div>
+<img src="../../../docs/methods/scale_descriptives.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Scale score descriptive statistics research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Scale score
+descriptive statistics research question, from the
+<code>likert_scale</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -156,14 +156,13 @@ method has one, each titled with the research question.</p>
 <h2 id="cronbachs-alpha-internal-consistency">Cronbach’s alpha (internal consistency)<a class="anchor" aria-label="anchor" href="#cronbachs-alpha-internal-consistency"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/reliability_alpha.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Cronbach’s alpha (internal consistency) research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Cronbach’s alpha (internal consistency)
-research question, from the <code>likert_scale</code> demo.</div>
+<img src="../../../docs/methods/reliability_alpha.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Cronbach’s alpha (internal consistency) research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Cronbach’s
+alpha (internal consistency) research question, from the
+<code>likert_scale</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ2:</strong> Is the scale internally consistent?
-<strong>Planned decision rule:</strong> Treat the scale as reliable when
+<p><strong>RQ2:</strong> Is the scale internally consistent?<br><strong>Planned decision rule:</strong> Treat the scale as reliable when
 Cronbach’s alpha is .70 or above.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -176,15 +175,15 @@ internal structure of tests. <em>Psychometrika</em>, <em>16</em>(3),
 <h2 id="mcdonalds-omega-internal-consistency">McDonald’s omega (internal consistency)<a class="anchor" aria-label="anchor" href="#mcdonalds-omega-internal-consistency"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/reliability_omega.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a McDonald’s omega (internal consistency) research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a McDonald’s omega (internal consistency)
-research question, from the <code>likert_scale</code> demo.</div>
+<img src="../../../docs/methods/reliability_omega.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the McDonald’s omega (internal consistency) research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan dialog for the McDonald’s
+omega (internal consistency) research question, from the
+<code>likert_scale</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ3:</strong> Is the scale internally consistent according to
-omega? <strong>Planned decision rule:</strong> Treat the scale as
-reliable when omega is .70 or above.</p>
+omega?<br><strong>Planned decision rule:</strong> Treat the scale as reliable when
+omega is .70 or above.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -197,14 +196,13 @@ treatment</em>. Lawrence Erlbaum.</p>
 <h2 id="item-diagnostics">Item diagnostics<a class="anchor" aria-label="anchor" href="#item-diagnostics"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/item_diagnostics.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Item diagnostics research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Item diagnostics research question, from the
-<code>likert_scale</code> demo.</div>
+<img src="../../../docs/methods/item_diagnostics.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Item diagnostics research question, from the likert_scale demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Item
+diagnostics research question, from the <code>likert_scale</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ4:</strong> Does any item sit poorly with the rest?
-<strong>Planned decision rule:</strong> Review any item whose corrected
+<p><strong>RQ4:</strong> Does any item sit poorly with the rest?<br><strong>Planned decision rule:</strong> Review any item whose corrected
 item-total correlation is below .30.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the

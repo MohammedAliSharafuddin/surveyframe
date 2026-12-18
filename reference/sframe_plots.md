@@ -1,6 +1,6 @@
 # Choosing a plot
 
-surveyframe draws in 3 ways, and which one fits depends on what you
+surveyframe draws in 2 ways, and which one fits depends on what you
 already hold.
 
 ## From a report or a set of results
@@ -11,8 +11,9 @@ report draws without naming a helper:
 
 - `plot(sframe_reliability_results(...))` draws one report.
 
-- `plot(results)` draws each research question of an analysis that has a
-  chart.
+- `plot(results)` draws each research question that has a chart, when
+  [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
+  ran with `plots = TRUE`.
 
 - `plot(results, which = "RQ1")` selects one research question by its
   ID.

@@ -10,7 +10,7 @@ browser's own JavaScript."><meta property="og:image" content="https://surveyfram
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -185,7 +185,8 @@ and unconfirmed, and a rejection shows the failure screen with a retry.</p>
 recorded, sent but unconfirmed, not sent or failed. Write
 <code>render$thankyou$message</code> as thanks, a debrief or contact details, and do
 not state delivery in it. It appears below the status line in every case
-except a failed send, and defaults to "Thank you for participating."</p>
+except a failed send, and defaults to "Thank you for taking part." in the
+page's language.</p>
 <p>Two settings in the instrument's <code>render</code> block suit a host too.
 <code>render$thankyou$show_restart = FALSE</code> hides "Submit another response".
 <code>render$save_draft = TRUE</code> keeps the answers in the browser's local storage
@@ -195,6 +196,15 @@ is cleared once the response is submitted, and kept when delivery fails.</p>
 <p>The exported file works offline. It can be hosted on GitHub Pages,
 Netlify, any static file server or e-mailed as an attachment for
 opening directly from disk.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="the-page-s-language">The page's language<a class="anchor" aria-label="anchor" href="#the-page-s-language"></a></h2>
+    <p>The page's own wording, such as the consent box, the progress line, the
+buttons, the error messages and the thank-you screen, follows the first
+code in <code>meta$languages</code>. Arabic (<code>"ar"</code>) has its own wording and reads
+right to left. Any other language reads English. Wording set in the
+instrument, such as <code>render$submit_label</code>, <code>render$welcome$start_label</code>,
+the consent text or the thank-you message, is shown as written.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

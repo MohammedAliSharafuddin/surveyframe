@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -130,44 +130,52 @@
 AHP</p>
 <p><strong>When do I use the AHP?</strong> Use the AHP when your
 research question and data follow this path on the method chooser:
-Weight the criteria → Pairwise comparison → No → AHP.</p>
+Weight the criteria → Pairwise comparison → Criteria interdependent? No
+→ AHP.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for weight the
-criteria</a>. Alternatives on the same branch: <a href="analytic-network-process.html">ANP</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-weight-decision-criteria">Weight
+the criteria chart</a>. Alternatives on the same branch: <a href="analytic-network-process.html">ANP</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
 <img src="../../docs/methods/ahp.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the AHP planned."><div class="figcaption">SurveyStudio’s Plan dialog with the AHP
 planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("mcdm_choice")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ1"</span>,</span>
 <span>  research_question <span class="op">=</span> <span class="st">"What weight does each criterion carry?"</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"ahp"</span>,</span>
-<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pairwise <span class="op">=</span> <span class="st">"crit_pairs"</span><span class="op">)</span></span>
+<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pairwise <span class="op">=</span> <span class="st">"crit_pairs"</span><span class="op">)</span>,</span>
+<span>  options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    cr_filter <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for ahp. Use G*Power or the
-pwr package, and enter the planned size in Study settings.</p>
+<p>The AHP needs a panel of expert judges, and the study design sets its
+size. Enter the planned number in Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -190,22 +198,22 @@ ratio at or above 0.10. (demonstration data)</p>
 <tbody>
 <tr class="odd">
 <td>cost</td>
-<td>0.3930548</td>
+<td>.393</td>
 <td>1</td>
 </tr>
 <tr class="even">
 <td>capacity</td>
-<td>0.2489511</td>
+<td>.249</td>
 <td>2</td>
 </tr>
 <tr class="odd">
 <td>transport</td>
-<td>0.2104574</td>
+<td>.210</td>
 <td>3</td>
 </tr>
 <tr class="even">
 <td>catering</td>
-<td>0.1475366</td>
+<td>.148</td>
 <td>4</td>
 </tr>
 </tbody>
@@ -224,11 +232,12 @@ so a ratio just above it is a prompt to look at the judgements again.
 <code>cr_filter = TRUE</code> keeps the matrices below 0.10. AHP
 compares at most 10 criteria: R. W. Saaty (1987, p. 172) keeps the
 elements compared below 10, so that each priority stays above about 10
-per cent, and the random index table ends at 10. SurveyBuilder, Studio
-and <code><a href="../../reference/validate_sframe.html">validate_sframe()</a></code> refuse an 11th criterion in an item
-and say why, and warn about a research question that brings more than 10
-in its options. If a matrix with more reaches the runner, the weights
-are reported with the consistency ratio not available and a note.</p>
+per cent, and the random index table ends at 10. SurveyBuilder,
+SurveyStudio and <code><a href="../../reference/validate_sframe.html">validate_sframe()</a></code> refuse an 11th criterion
+in an item and say why, and warn about a research question that brings
+more than 10 in its options. If a matrix with more reaches the runner,
+the weights are reported with the consistency ratio not available and a
+note.</p>
 </div>
 <div class="section level2">
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
@@ -244,9 +253,9 @@ of criteria”. Of these, cost carried the highest weight (.393), with a
 consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent
 matrices, 1 had a consistency ratio at or above 0.10.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the AHP?","acceptedAnswer":{"@type":"Answer","text":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → No → AHP."}},{"@type":"Question","name":"How do I report the AHP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: AHP derived priority weights for 4 criteria from the cell-by-cell geometric mean of the pairwise judgements of 12 respondents to the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the AHP?","acceptedAnswer":{"@type":"Answer","text":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? No → AHP."}},{"@type":"Question","name":"How do I report the AHP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: AHP derived priority weights for 4 criteria from the cell-by-cell geometric mean of the pairwise judgements of 12 respondents to the question “Compare the importance of each pair of criteria”. Of these, cost carried the highest weight (.393), with a consistency ratio of CR = 0.003 (λmax = 4.009). Of the 12 respondent matrices, 1 had a consistency ratio at or above 0.10."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"AHP","about":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → No → AHP.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"AHP","about":"Use the AHP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? No → AHP.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

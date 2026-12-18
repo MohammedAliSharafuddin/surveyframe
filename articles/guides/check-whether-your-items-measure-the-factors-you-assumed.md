@@ -2,7 +2,7 @@
 
 Explore whether your items group into the factors you expected.
 
-The example in this guide is *Employee engagement at work*. An employee
+The example in this guide is *Employee engagement at work*, an employee
 engagement survey of 8 items, written to measure 2 things employees
 judge: how their work is organised, and the content of their work.
 
@@ -11,16 +11,16 @@ judge: how their work is organised, and the content of their work.
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `factor_structure`.
 2.  On **Design**, see the 8 items written for 2 constructs.
-3.  On **Design**, choose **Plan**. RQ1 checks whether the data suit
-    factor analysis, and RQ2 estimates the factors and the items that
-    load on each.
+3.  Open **Plan**. RQ1 checks whether the data suit factor analysis, and
+    RQ2 estimates the factors and the items that load on each.
 4.  On **Analyse**, run the plan and compare the loadings with the
     structure you expected.
 
-![The Design screen with the Employee engagement at work study
-open.](../../templates/factor_structure/design.png)
+![SurveyStudio’s Design screen with the study “Employee engagement at
+work” open.](../../templates/factor_structure/design.png)
 
-The Design screen with the Employee engagement at work study open.
+SurveyStudio’s Design screen with the study “Employee engagement at
+work” open.
 
 ## In R
 

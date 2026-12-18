@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>ELECTRE I: surveyframe</title>
+<title>ELECTRE I method: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="ELECTRE I: surveyframe">
-<meta name="description" content="When to use the ELECTRE I in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the ELECTRE I in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="ELECTRE I method: surveyframe">
+<meta name="description" content="When to use the ELECTRE I method in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use the ELECTRE I method in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>ELECTRE I</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>ELECTRE I method</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/electre-i.Rmd" class="external-link"><code>vignettes/articles/tests/electre-i.Rmd</code></a></small>
@@ -127,48 +127,59 @@
     
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-ELECTRE I</p>
-<p><strong>When do I use the ELECTRE I?</strong> Use the ELECTRE I when
-your research question and data follow this path on the method chooser:
-Rank the alternatives → Outranking (non-compensatory) → kernel → ELECTRE
-I.</p>
+ELECTRE I method</p>
+<p><strong>When do I use the ELECTRE I method?</strong> Use the ELECTRE
+I method when your research question and data follow this path on the
+method chooser: Rank the alternatives → Outranking (non-compensatory) →
+Kernel → ELECTRE I.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for rank the
-alternatives</a>. Alternatives on the same branch: <a href="promethee-ii.html">PROMETHEE II</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-rank-alternatives">Rank
+the alternatives chart</a>. Alternatives on the same branch: <a href="promethee-ii.html">PROMETHEE II method</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/electre.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the ELECTRE I planned."><div class="figcaption">SurveyStudio’s Plan dialog with the ELECTRE I
-planned.</div>
+<img src="../../docs/methods/electre.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the ELECTRE I method planned."><div class="figcaption">SurveyStudio’s Plan dialog with the ELECTRE I
+method planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("mcdm_choice")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ10"</span>,</span>
 <span>  research_question <span class="op">=</span> <span class="st">"Which venue ranks highest by outranking with thresholds?"</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"electre"</span>,</span>
-<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>weights_item <span class="op">=</span> <span class="st">"crit_pairs"</span><span class="op">)</span></span>
+<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>weights_item <span class="op">=</span> <span class="st">"crit_pairs"</span><span class="op">)</span>,</span>
+<span>  options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">4.1</span>, <span class="fl">3</span>, <span class="fl">210</span>, <span class="fl">36</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">3.6</span>, <span class="fl">4.5</span>, <span class="fl">180</span>, <span class="fl">48</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">4.8</span>, <span class="fl">2.5</span>, <span class="fl">260</span>, <span class="fl">24</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">3.9</span>, <span class="fl">4</span>, <span class="fl">150</span>, <span class="fl">72</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">4.4</span>, <span class="fl">3.8</span>, <span class="fl">230</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    alternatives <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"Riverside"</span>, <span class="st">"Old Mill"</span>, <span class="st">"Civic Hall"</span>, <span class="st">"Parkview"</span>, <span class="st">"Harbour Suite"</span><span class="op">)</span>,</span>
+<span>    criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"cost"</span>, <span class="st">"capacity"</span>, <span class="st">"transport"</span>, <span class="st">"catering"</span><span class="op">)</span>,</span>
+<span>    criteria_types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"benefit"</span>, <span class="st">"benefit"</span>, <span class="st">"cost"</span>, <span class="st">"cost"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for electre. Use G*Power or
-the pwr package, and enter the planned size in Study settings.</p>
+<p>The ELECTRE I method needs a panel of expert judges, and the study
+design sets its size. Enter the planned number in Survey settings, under
+Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -237,7 +248,7 @@ extent of the scale. (demonstration data)</p>
 <td>Riverside</td>
 <td>0</td>
 <td>1</td>
-<td>-1</td>
+<td>−1</td>
 <td>No</td>
 <td>5</td>
 </tr>
@@ -259,7 +270,7 @@ circuits into 1 node first, which surveyframe does not.</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the ELECTRE I?
+How do I report the ELECTRE I method?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: ELECTRE I built the outranking relation
@@ -271,9 +282,9 @@ criterion’s observed range across the alternatives, a common
 generalisation of Roy (1968), who divides by the extent of the
 scale.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ELECTRE I?","acceptedAnswer":{"@type":"Answer","text":"Use the ELECTRE I when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → kernel → ELECTRE I."}},{"@type":"Question","name":"How do I report the ELECTRE I?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ELECTRE I built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance divides each criterion's largest gap by that criterion's observed range across the alternatives, a common generalisation of Roy (1968), who divides by the extent of the scale."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ELECTRE I method?","acceptedAnswer":{"@type":"Answer","text":"Use the ELECTRE I method when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → Kernel → ELECTRE I."}},{"@type":"Question","name":"How do I report the ELECTRE I method?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ELECTRE I built the outranking relation for 5 alternatives on 4 criteria (concordance threshold 0.70, discordance threshold 0.30). The kernel contains 4 alternatives, listed by net outranking count: Harbour Suite, Old Mill, Civic Hall and Parkview. Discordance divides each criterion's largest gap by that criterion's observed range across the alternatives, a common generalisation of Roy (1968), who divides by the extent of the scale."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"ELECTRE I","about":"Use the ELECTRE I when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → kernel → ELECTRE I.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"ELECTRE I method","about":"Use the ELECTRE I method when your research question and data follow this path on the method chooser: Rank the alternatives → Outranking (non-compensatory) → Kernel → ELECTRE I.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

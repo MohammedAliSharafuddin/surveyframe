@@ -2,7 +2,7 @@
 
 Measurement quality is part of the research design. This vignette works
 through the reliability and validity evidence from the published
-Thailand digital marketing study (Sharafuddin, Madhavan, and Wangtueai
+Thailand digital marketing study (Sharafuddin, Madhavan, & Wangtueai,
 2024). The reliability and item reports read scale definitions from an
 instrument, so they are shown on the bundled tourism demo, a synthetic
 companion to the study. The validity summary runs on the loadings the
@@ -76,8 +76,8 @@ This step runs on the loadings alone.
 [`sframe_validity_results()`](https://surveyframe.org/reference/sframe_validity_results.md)
 computes composite reliability and average variance extracted from
 standardised loadings. Feeding the outer loadings reported in the paper
-reproduces its convergent validity, which is a direct check of the
-measurement model.
+reproduces its convergent validity figures, which checks the arithmetic
+behind them.
 
 ``` r
 
@@ -112,7 +112,7 @@ correlations with the others. The square roots, 0.810 for digital
 marketing effectiveness, 0.910 for service quality, 0.726 for
 sustainability quality, 0.911 for satisfaction, and 0.930 for
 behavioural intention, each exceeded the off-diagonal correlations. The
-Heterotrait-Monotrait ratios were all below the 0.90 threshold, the
+heterotrait-monotrait ratios were all below the 0.90 threshold, the
 highest being 0.766 between ease of use and accessibility. Both results
 support discriminant validity.
 
@@ -163,11 +163,13 @@ HTMT entries come back `NA`.
 The study reported variance inflation factors below 5 for every
 indicator, which indicates multicollinearity mild enough to proceed.
 [`sframe_assumption_results()`](https://surveyframe.org/reference/sframe_assumption_results.md)
-returns variance inflation factors when a regression is specified, which
-is shown in the “Analysing survey responses” vignette.
+returns variance inflation factors when a regression is specified, as
+[Analysing survey
+responses](https://surveyframe.org/articles/analysing-survey-responses.md)
+shows.
 
 ## Cautious interpretation
 
-Reliability and validity summaries are diagnostics, not automatic
-decisions. Read them with the questionnaire wording, the sampling
-context, the construct definitions, and the planned model in view.
+Reliability and validity summaries are diagnostics for the researcher to
+weigh. Read them with the questionnaire wording, the sampling context,
+the construct definitions, and the planned model in view.

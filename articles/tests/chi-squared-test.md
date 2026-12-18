@@ -1,34 +1,33 @@
-# Chi-squared
+# Chi-squared test
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Chi-squared
+/ Chi-squared test
 
-**When do I use the Chi-squared?** Use the Chi-squared when your
-research question and data follow this path on the method chooser:
+**When do I use the chi-squared test?** Use the chi-squared test when
+your research question and data follow this path on the method chooser:
 Difference → Nominal → Independent samples → Chi-squared.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for difference between groups or
-conditions](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
-It extends to [Fisher’s
-exact](https://surveyframe.org/articles/tests/fishers-exact-test.md),
-[Fisher’s
-exact](https://surveyframe.org/articles/tests/fishers-exact-test.md).
+Check the path on the [Difference between groups or conditions
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions).
+It extends to [Fisher’s exact
+test](https://surveyframe.org/articles/tests/fishers-exact-test.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Chi-squared
+![SurveyStudio’s Plan dialog with the chi-squared test
 planned.](../../docs/methods/chi_square.png)
 
-SurveyStudio’s Plan dialog with the Chi-squared planned.
+SurveyStudio’s Plan dialog with the chi-squared test planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("categorical")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -43,16 +42,16 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for chi-squared test. Use
-G\*Power or the pwr package, and enter the planned size in Study
-settings.
+surveyframe has no built-in sample-size calculation for the chi-squared
+test. Use G\*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe checks the Chi-squared’s assumptions when the responses
-arrive and names any that fail in the result. A plan can declare the
-alternative before the data, [Fisher’s
-exact](https://surveyframe.org/articles/tests/fishers-exact-test.md),
+surveyframe checks the assumptions of the chi-squared test when the
+responses arrive and names any that fail in the result. A plan can
+declare the alternative before the data, [Fisher’s exact
+test](https://surveyframe.org/articles/tests/fishers-exact-test.md),
 which is then reported instead, with the planned result beside it.
 
 ## What if my sample is small?
@@ -70,20 +69,20 @@ From the `categorical` demo, in APA 7 style:
 > ```
 > (demonstration data)
 
-| Workshops | Keynotes | Panel discussions |
-|-----------|----------|-------------------|
-| 19        | 7        | 4                 |
-| 4         | 21       | 5                 |
+| How did you attend? | Workshops | Keynotes | Panel discussions |
+|---------------------|-----------|----------|-------------------|
+| In person           | 19        | 7        | 4                 |
+| Online              | 4         | 21       | 5                 |
 
 ## FAQ
 
-### What if the assumptions of the Chi-squared are not met?
+### What if the assumptions of the chi-squared test are not met?
 
 surveyframe checks them when the responses arrive and names any that
-fail. Declare Fisher’s exact as the alternative before the data, and it
-is reported instead, with the planned Chi-squared beside it.
+fail. Declare Fisher’s exact test as the alternative before the data,
+and it is reported instead, with the planned chi-squared test beside it.
 
-### How do I report the Chi-squared?
+### How do I report the chi-squared test?
 
 In APA 7 style, for example: χ²(2, *N* = 60) = 16.89, *p* \< .001, *V* =
 .53, 95% CI

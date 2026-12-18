@@ -5,7 +5,7 @@ writes 2 documents for it from your `.sframe` file: the **pre-analysis
 plan**, and the **registration answers**, which put the same content in
 the order of the registry’s own questions. You review both, complete
 what is missing, and register. This walkthrough uses the `first_survey`
-demo, a short event feedback survey with 3 research questions.
+demo, a short event feedback survey with 4 research questions.
 
 ## 1. Open the study
 
@@ -33,7 +33,7 @@ Each is optional, and each serves any registry. For this study, write 3:
 - **Data collection:** Every registered attendee receives the link by
   email the day after the event. The survey closes 14 days later.
 - **Exclusion rules:** Responses that do not answer both attendee type
-  and age are left out of RQ 3.
+  and age are left out of RQ3.
 
 ![The Study tab’s preregistration fields, with Existing data written
 in.](figures/osf-2-study.png)
@@ -46,14 +46,14 @@ it as a link. Click **Save settings**.
 
 ## 3. Check the hypotheses
 
-Open **Plan** and choose RQ 3, which compares the age of first-time and
+Open **Plan** and choose RQ3, which compares the age of first-time and
 returning attendees with a t test. Its null and alternative hypotheses,
 its significance level and what happens if an assumption fails are all
 declared here, before the data.
 
-![RQ 3’s plan, with its hypotheses.](figures/osf-3-hypotheses.png)
+![RQ3’s plan, with its hypotheses.](figures/osf-3-hypotheses.png)
 
-RQ 3’s plan, with its hypotheses.
+RQ3’s plan, with its hypotheses.
 
 Click **Save to Studio** at the top of the Design screen when you are
 done.
@@ -85,23 +85,25 @@ ins <- sframe_demo("first_survey", preview = FALSE)$instrument
 ins$study$preregistration <- list(
   existing_data = "No responses have been collected. The survey opens after this registration.",
   data_collection = "Every registered attendee receives the link by email the day after the event. The survey closes 14 days later.",
-  exclusion_rules = "Responses that do not answer both attendee type and age are left out of RQ 3.")
+  exclusion_rules = "Responses that do not answer both attendee type and age are left out of RQ3.")
 osf <- sframe_registration_answers(ins, "osf")
 cat(paste0(osf$question, ":\n", osf$answer)[c(8, 23, 26)], sep = "\n\n")
 #> Foreknowledge of data or evidence:
 #> The questionnaire says: No responses have been collected. The survey opens after this registration.
 #> 
 #> Statistical models:
-#> RQ 1: Frequencies and percentages; variables: attendee_type (Have you attended this event before?).
+#> RQ 1: Frequencies and percentages. Variables: attendee_type (Have you attended this event before?).
 #> 
-#> RQ 2: Descriptive statistics; variables: age (How old are you?).
+#> RQ 2: Descriptive statistics. Variables: age (How old are you?).
 #> 
-#> RQ 3: Independent samples t-test; group: attendee_type (Have you attended this event before?); outcome: age (How old are you?).
+#> RQ 3: Welch's t test (independent samples). Group: attendee_type (Have you attended this event before?). Outcome: age (How old are you?).
 #> 
 #> RQ 4: Response quality checks.
 #> 
 #> Data inclusion and exclusion:
-#> Responses that do not answer both attendee type and age are left out of RQ 3.
+#> Responses that do not answer both attendee type and age are left out of RQ3.
+#> 
+#> A respondent who takes less than a third of the median completion time is excluded. A respondent who leaves more than 20% of the questions shown unanswered is excluded. A respondent who gives the same answer to every item of a scale or grid of 4 or more items is flagged, and kept. A repeated respondent id, or a submission with the same answers as an earlier one started within 60 minutes of it, is excluded, keeping the first.
 #> 
 #> Attention check read_check on attention: a respondent who fails it is flagged, and kept.
 ```
@@ -125,7 +127,7 @@ registration starts in Registries, outside any OSF project.
     “Do you have content for registration in an existing OSF project?”,
     choose **OSF Preregistration** and select **Create draft**. OSF
     saves the draft as you go and emails you its link.
-3.  Fill in the metadata (title, description, contributors, license,
+3.  Fill in the metadata (title, description, contributors, licence,
     subjects), then paste each answer into its question, section by
     section. For the questions OSF answers with a choice, such as study
     type and foreknowledge of the data, choose the option that fits what
@@ -160,4 +162,5 @@ pre-analysis plan is that document.
 
 Make every later change to the questionnaire or the plan as an
 amendment. surveyframe records it with its reason, the top of the report
-counts the amendments, and the full report lists them.
+counts the amendments, and the report lists each one after the study
+with its reason and its deviation from the plan.

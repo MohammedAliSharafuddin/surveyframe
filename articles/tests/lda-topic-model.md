@@ -1,32 +1,34 @@
-# Topic model (LDA)
+# LDA topic model
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Topic model (LDA)
+/ LDA topic model
 
-**When do I use the Topic model (LDA)?** Use the Topic model (LDA) when
-your research question and data follow this path on the method chooser:
-Text analysis → Topic modelling → No → Topic model (LDA).
+**When do I use an LDA topic model?** Use an LDA topic model when your
+research question and data follow this path on the method chooser: Text
+analysis → Topic modelling → Document covariates? No → Topic model
+(LDA).
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for text
-analysis](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
-Alternatives on the same branch: [Topic model
-(STM)](https://surveyframe.org/articles/tests/structural-topic-model.md).
+Check the path on the [Text analysis
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-analyse-open-answers).
+Alternatives on the same branch: [structural topic
+model](https://surveyframe.org/articles/tests/structural-topic-model.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Topic model (LDA)
+![SurveyStudio’s Plan dialog with an LDA topic model
 planned.](../../docs/methods/topic_model_lda.png)
 
-SurveyStudio’s Plan dialog with the Topic model (LDA) planned.
+SurveyStudio’s Plan dialog with an LDA topic model planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("open_text")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -34,20 +36,18 @@ sframe_plan(instrument) <- list(list(
   id = "RQ9",
   research_question = "What topics are people writing about?",
   method = "topic_model_lda",
-  roles = list(item = "what_to_improve")
+  roles = list(item = "what_to_improve"),
+  options = list(
+    k = 2
+  )
 ))
 results <- run_analysis_plan(responses, instrument)
 ```
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for topic model lda. Use G\*Power
-or the pwr package, and enter the planned size in Study settings.
-
-## What if the assumptions fail?
-
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+This method has no power calculation. Enter the planned size in Survey
+settings, under Study.
 
 ## How do I read and report it?
 
@@ -56,20 +56,20 @@ From the `open_text` demo, in APA 7 style:
 > LDA topic model (*k* = 2, *N* = 60 documents). Topic 1 top terms:
 > crowded, rooms, breaks, hard, find. (demonstration data)
 
-| topic | term      | beta       | rank |
-|-------|-----------|------------|------|
-| 1     | crowded   | 0.13591071 | 1    |
-| 1     | rooms     | 0.11414546 | 2    |
-| 1     | breaks    | 0.09905491 | 3    |
-| 1     | hard      | 0.08482715 | 4    |
-| 1     | find      | 0.07040409 | 5    |
-| 1     | confusing | 0.06576114 | 6    |
-| 1     | poor      | 0.05655013 | 7    |
-| 1     | catering  | 0.05532200 | 8    |
+| Topic | Term      | Beta | Rank |
+|-------|-----------|------|------|
+| 1     | crowded   | 0.14 | 1    |
+| 1     | rooms     | 0.11 | 2    |
+| 1     | breaks    | 0.10 | 3    |
+| 1     | hard      | 0.08 | 4    |
+| 1     | find      | 0.07 | 5    |
+| 1     | confusing | 0.07 | 6    |
+| 1     | poor      | 0.06 | 7    |
+| 1     | catering  | 0.06 | 8    |
 
 ## FAQ
 
-### How do I report the Topic model (LDA)?
+### How do I report an LDA topic model?
 
 In APA 7 style, for example: LDA topic model (*k* = 2, *N* = 60
 documents). Topic 1 top terms: crowded, rooms, breaks, hard, find.

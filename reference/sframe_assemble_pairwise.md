@@ -51,6 +51,7 @@ Other Decision analysis functions:
 [`sframe_aggregate_judgements()`](https://surveyframe.org/reference/sframe_aggregate_judgements.md),
 [`sframe_collected_weights()`](https://surveyframe.org/reference/sframe_collected_weights.md),
 [`sframe_decision_options()`](https://surveyframe.org/reference/sframe_decision_options.md),
+[`sframe_influence_matrix()`](https://surveyframe.org/reference/sframe_influence_matrix.md),
 [`sframe_rated_matrix()`](https://surveyframe.org/reference/sframe_rated_matrix.md),
 [`sframe_sensitivity_analysis()`](https://surveyframe.org/reference/sframe_sensitivity_analysis.md)
 

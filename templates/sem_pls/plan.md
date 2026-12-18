@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-16 December 2026
+18 December 2026
 
 **Questionnaire:** Does content quality bring people back?
 
@@ -16,24 +16,24 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 16 December 2026
+**Date:** 18 December 2026
 
 **Questionnaire hash (SHA-256):**
 
-`2f46579740798cf5d6cfe749243a24ab52197e17b526103160d48d74e088253c`
+`7ab9a7b07b01163977fa5e412e619b257018071dbc562d966ba81e0d1e2eb59c`
 
 This plan was written by Demo author using surveyframe (Sharafuddin,
 2026) in R (R Core Team, 2026). It describes the questionnaire file with
 the SHA-256 hash above: a .sframe file with this hash holds exactly
 these questions, scales and planned analyses, and can be checked at
-https://surveyframe.org/verify or with read_sframe() in R.
+https://surveyframe.org/verify/ or with read_sframe() in R.
 
 ## Study
 
 **Purpose:** A measurement and structural model study: whether the
 quality of a programme’s content builds satisfaction, and satisfaction
 the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax
-to fit in lavaan and seminr; the mediation and moderation are estimated
+to fit in lavaan and seminr. The mediation and moderation are estimated
 directly.
 
 **Research problem:** A provider believes content quality drives return
@@ -125,9 +125,10 @@ is .95 or above and RMSEA is .06 or below.
 **Method:** Structural equation model (lavaan syntax)
 
 **Model:** Content quality to intention (covariance-based SEM).
-Constructs: content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2,
-sa_3; intention: it_1, it_2, it_3. Paths: content_quality -\>
-satisfaction, satisfaction -\> intention, content_quality -\> intention.
+Constructs: content_quality (cq_1, cq_2 and cq_3), satisfaction (sa_1,
+sa_2 and sa_3) and intention (it_1, it_2 and it_3). Paths:
+content_quality -\> satisfaction, satisfaction -\> intention,
+content_quality -\> intention.
 
 **Significance level:** alpha = .05, the package default
 
@@ -136,9 +137,9 @@ satisfaction, satisfaction -\> intention, content_quality -\> intention.
 **Method:** PLS structural equation model (seminr syntax)
 
 **Model:** The same paths, as PLS-SEM syntax (PLS-SEM). Constructs:
-content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
-intention: it_1, it_2, it_3. Paths: content_quality -\> satisfaction,
-satisfaction -\> intention, content_quality -\> intention.
+content_quality (cq_1, cq_2 and cq_3), satisfaction (sa_1, sa_2 and
+sa_3) and intention (it_1, it_2 and it_3). Paths: content_quality -\>
+satisfaction, satisfaction -\> intention, content_quality -\> intention.
 
 ### RQ 3: Does satisfaction carry content quality through to intention?
 
@@ -163,8 +164,8 @@ of content quality to intention.
 **Method:** Confirmatory factor analysis (lavaan syntax)
 
 **Model:** Measurement model only (confirmatory factor analysis).
-Constructs: content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2,
-sa_3; intention: it_1, it_2, it_3.
+Constructs: content_quality (cq_1, cq_2 and cq_3), satisfaction (sa_1,
+sa_2 and sa_3) and intention (it_1, it_2 and it_3).
 
 ### RQ 5: Does satisfaction change how much content quality matters to intention?
 
@@ -189,16 +190,18 @@ size with its 95% confidence interval.
 ## Models
 
 - Content quality to intention (covariance-based SEM). Constructs:
-  content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
-  intention: it_1, it_2, it_3. Paths: content_quality -\> satisfaction,
-  satisfaction -\> intention, content_quality -\> intention.
+  content_quality (cq_1, cq_2 and cq_3), satisfaction (sa_1, sa_2 and
+  sa_3) and intention (it_1, it_2 and it_3). Paths: content_quality -\>
+  satisfaction, satisfaction -\> intention, content_quality -\>
+  intention.
 - The same paths, as PLS-SEM syntax (PLS-SEM). Constructs:
-  content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
-  intention: it_1, it_2, it_3. Paths: content_quality -\> satisfaction,
-  satisfaction -\> intention, content_quality -\> intention.
+  content_quality (cq_1, cq_2 and cq_3), satisfaction (sa_1, sa_2 and
+  sa_3) and intention (it_1, it_2 and it_3). Paths: content_quality -\>
+  satisfaction, satisfaction -\> intention, content_quality -\>
+  intention.
 - Measurement model only (confirmatory factor analysis). Constructs:
-  content_quality: cq_1, cq_2, cq_3; satisfaction: sa_1, sa_2, sa_3;
-  intention: it_1, it_2, it_3.
+  content_quality (cq_1, cq_2 and cq_3), satisfaction (sa_1, sa_2 and
+  sa_3) and intention (it_1, it_2 and it_3).
 
 ## Amendments
 

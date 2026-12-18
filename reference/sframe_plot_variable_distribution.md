@@ -3,8 +3,8 @@
 Draws a histogram, a boxplot and a normal Q-Q plot of one variable's raw
 values.
 [`sframe_plot_descriptives()`](https://surveyframe.org/reference/sframe_plot_descriptives.md)
-compares the shape of several variables from a descriptives report, and
-this looks at one variable in detail, from the response data itself.
+compares the shape of 2 or more variables from a descriptives report,
+and this looks at one variable in detail, from the response data itself.
 
 ## Usage
 

@@ -6,30 +6,29 @@
 These methods weigh each criterion and rank the options.
 
 **Assumptions:** use consistent pairwise judgements, with a consistency
-ratio below .10, and give each option a performance score on each
+ratio below 0.10, and give each option a performance score on each
 criterion.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and choose the method. Set the criteria weight or pairwise
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then choose the method. Set the criteria weight or pairwise
 comparison question for the weights, and each option’s score on each
 criterion for the ranking. Declare the hypotheses and the decision rule
 before collecting responses.
 
 ## Analytic hierarchy process (AHP)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Analytic hierarchy process (AHP) research question, from the mcdm_choice
+![SurveyStudio’s Plan dialog for the Analytic hierarchy process (AHP)
+research question, from the mcdm_choice
 demo.](../../../docs/methods/ahp.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Analytic hierarchy process (AHP) research question, from the
-`mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the Analytic hierarchy process (AHP)
+research question, from the `mcdm_choice` demo.
 
 In the pre-analysis plan:
 
-> **RQ1:** What weight does each criterion carry? **Planned decision
-> rule:** Accept the pairwise judgements when the consistency ratio is
-> below .10.
+> **RQ1:** What weight does each criterion carry?  
+> **Planned decision rule:** Accept the pairwise judgements when the
+> consistency ratio is below .10.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -48,7 +47,7 @@ so a ratio just above it is a prompt to look at the judgements again.
 `cr_filter = TRUE` keeps the matrices below 0.10. AHP compares at most
 10 criteria: R. W. Saaty (1987, p. 172) keeps the elements compared
 below 10, so that each priority stays above about 10 per cent, and the
-random index table ends at 10. SurveyBuilder, Studio and
+random index table ends at 10. SurveyBuilder, SurveyStudio and
 [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
 refuse an 11th criterion in an item and say why, and warn about a
 research question that brings more than 10 in its options. If a matrix
@@ -62,13 +61,12 @@ it is and how it is used. *Mathematical Modelling*, *9*(3-5), 161-176.
 
 ## Analytic network process (ANP)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Analytic network process (ANP) research question, from the mcdm_choice
+![SurveyStudio’s Plan dialog for the Analytic network process (ANP)
+research question, from the mcdm_choice
 demo.](../../../docs/methods/anp.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Analytic network process (ANP) research question, from the `mcdm_choice`
-demo.
+SurveyStudio’s Plan dialog for the Analytic network process (ANP)
+research question, from the `mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -90,12 +88,11 @@ feedback: The analytic network process*. RWS Publications.
 
 ## DEMATEL
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-DEMATEL research question, from the mcdm_choice
-demo.](../../../docs/methods/dematel.png)
+![SurveyStudio’s Plan dialog for the DEMATEL research question, from the
+mcdm_choice demo.](../../../docs/methods/dematel.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-DEMATEL research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the DEMATEL research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -113,12 +110,11 @@ Engineering*, *2018*, 3696457. <https://doi.org/10.1155/2018/3696457>
 
 ## TOPSIS
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-TOPSIS research question, from the mcdm_choice
-demo.](../../../docs/methods/topsis.png)
+![SurveyStudio’s Plan dialog for the TOPSIS research question, from the
+mcdm_choice demo.](../../../docs/methods/topsis.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-TOPSIS research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the TOPSIS research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -136,12 +132,11 @@ decision making: Methods and applications*. Springer.
 
 ## VIKOR
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-VIKOR research question, from the mcdm_choice
-demo.](../../../docs/methods/vikor.png)
+![SurveyStudio’s Plan dialog for the VIKOR research question, from the
+mcdm_choice demo.](../../../docs/methods/vikor.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-VIKOR research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the VIKOR research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -151,7 +146,7 @@ In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
 
 VIKOR ranks by Q, which blends group utility S and individual regret R
-with v = 0.5 by default, and checks Opricovic and Tzeng’s (2004) 2
+with *v* = 0.50 by default, and checks Opricovic and Tzeng’s (2004) 2
 acceptance conditions: acceptable advantage and acceptable stability. A
 lower Q ranks higher.
 
@@ -162,12 +157,11 @@ Journal of Operational Research*, *156*(2), 445-455.
 
 ## MOORA
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-MOORA research question, from the mcdm_choice
-demo.](../../../docs/methods/moora.png)
+![SurveyStudio’s Plan dialog for the MOORA research question, from the
+mcdm_choice demo.](../../../docs/methods/moora.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-MOORA research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the MOORA research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -187,12 +181,11 @@ method and its application to privatization in a transition economy.
 
 ## SMART
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-SMART research question, from the mcdm_choice
-demo.](../../../docs/methods/smart.png)
+![SurveyStudio’s Plan dialog for the SMART research question, from the
+mcdm_choice demo.](../../../docs/methods/smart.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-SMART research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the SMART research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -213,12 +206,11 @@ Man, and Cybernetics*, *7*(5), 326-340.
 
 ## WASPAS
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-WASPAS research question, from the mcdm_choice
-demo.](../../../docs/methods/waspas.png)
+![SurveyStudio’s Plan dialog for the WASPAS research question, from the
+mcdm_choice demo.](../../../docs/methods/waspas.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-WASPAS research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the WASPAS research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -228,22 +220,21 @@ In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
 
 WASPAS normalises a benefit criterion as x / max and a cost criterion as
-min / x, then blends the weighted sum and the weighted product with
-lambda = 0.5 by default (Zavadskas et al., 2012).
+min / x, then blends the weighted sum and the weighted product with λ =
+0.50 by default (Zavadskas et al., 2012).
 
 References: Zavadskas, E. K., Turskis, Z., Antucheviciene, J., &
 Zakarevicius, A. (2012). Optimization of weighted aggregated sum product
 assessment. *Elektronika ir Elektrotechnika*, *122*(6), 3-6.
 <https://doi.org/10.5755/j01.eee.122.6.1810>
 
-## PROMETHEE
+## PROMETHEE II
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-PROMETHEE research question, from the mcdm_choice
-demo.](../../../docs/methods/promethee.png)
+![SurveyStudio’s Plan dialog for the PROMETHEE II research question,
+from the mcdm_choice demo.](../../../docs/methods/promethee.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-PROMETHEE research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the PROMETHEE II research question, from
+the `mcdm_choice` demo.
 
 In the pre-analysis plan:
 
@@ -264,14 +255,13 @@ organisation method (The PROMETHEE method for multiple criteria
 decision-making). *Management Science*, *31*(6), 647-656.
 <https://doi.org/10.1287/mnsc.31.6.647>
 
-## ELECTRE
+## ELECTRE I
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-ELECTRE research question, from the mcdm_choice
-demo.](../../../docs/methods/electre.png)
+![SurveyStudio’s Plan dialog for the ELECTRE I research question, from
+the mcdm_choice demo.](../../../docs/methods/electre.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-ELECTRE research question, from the `mcdm_choice` demo.
+SurveyStudio’s Plan dialog for the ELECTRE I research question, from the
+`mcdm_choice` demo.
 
 In the pre-analysis plan:
 

@@ -6,7 +6,11 @@ research question, the codebook and the references, with a record of the
 files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links
-to the Quarto installation page; the full report needs Quarto.
+to the Quarto installation page. The full report needs Quarto. Quarto
+renders in a fresh R session, which loads the installed surveyframe.
+Where that session cannot load it, as after `devtools::load_all()`
+alone, the HTML page says so and Word, OpenDocument and PDF stop with a
+message that says so.
 
 ## Usage
 
@@ -72,7 +76,9 @@ render_report(
 
 - output_path:
 
-  Character or NULL. Alias for `output_file`. If both are supplied,
+  Character or NULL. Alias for `output_file`. When `output_file` is a
+  bare file name and `output_path` a folder, the report is written as
+  that file in that folder. Otherwise, if both are supplied,
   `output_file` takes precedence.
 
 - format:
@@ -81,21 +87,24 @@ render_report(
   (Word), `"odt"` (OpenDocument) or `"qmd"` (the Quarto source). Word
   and OpenDocument go through Quarto, styled by bundled APA 7 reference
   documents (Times New Roman 12, double spacing, APA headings), and stop
-  with a message when Quarto is not found. PDF goes through Quarto and
-  LaTeX when a LaTeX engine is found (TinyTeX, or xelatex or lualatex on
-  the PATH), through the Typst Quarto bundles otherwise, and without
-  Quarto prints the built-in HTML page through
+  with a message when Quarto is not found. In the browser build (webR),
+  where Quarto cannot run, Word is written by surveyframe from the
+  built-in HTML page. PDF goes through Quarto and LaTeX when a LaTeX
+  engine is found (TinyTeX, or xelatex or lualatex on the PATH), through
+  the Typst Quarto bundles otherwise, and without Quarto prints the
+  built-in HTML page through
   [`pagedown::chrome_print()`](https://rdrr.io/pkg/pagedown/man/chrome_print.html),
   which needs the pagedown package (in Suggests) and a local Chrome or
   Chromium. The returned path's `"converter"` attribute names the route:
   `"quarto-latex"`, `"quarto-typst"`, `"pagedown"` or `"quarto"` for
-  Word and OpenDocument. Every route renders offline. `"qmd"` writes the
-  Quarto source of the report as a folder, named by `output_file` (a
-  trailing `.qmd` is dropped), which must be new or empty: `report.qmd`,
-  the `.sframe`, `responses.csv`, the bibliography and its style, the
-  results record and `manifest.json`, and no `_quarto.yml`. Open
-  `report.qmd` in RStudio or Positron and render it. It recomputes every
-  number from the folder's files and checks them, through
+  Word and OpenDocument, and `"surveyframe-docx"` for Word in the
+  browser. Every route renders offline. `"qmd"` writes the Quarto source
+  of the report as a folder, named by `output_file` (a trailing `.qmd`
+  is dropped), which must be new or empty: `report.qmd`, the `.sframe`,
+  `responses.csv`, the bibliography and its style, the results record
+  and `manifest.json`, and no `_quarto.yml`. Open `report.qmd` in
+  RStudio or Positron and render it. It recomputes every number from the
+  folder's files and checks them, through
   [`sframe_report_source()`](https://surveyframe.org/reference/sframe_report_source.md).
   Writing the folder needs no Quarto.
 
@@ -125,7 +134,7 @@ render_report(
   Logical or NULL. Whether to include descriptive statistics. Requires
   `data`. `NULL` (default): on. In standard, the table leaves out the
   items a descriptive or frequency research question already reports,
-  and names those research questions; when nothing is left the section
+  and names those research questions. When nothing is left, the section
   is left out.
 
 - include_analysis:
@@ -215,12 +224,12 @@ render_report(
   (APA 7, the default), `"chicago-author-date"`, `"harvard"` (Cite Them
   Right), `"ieee"` or `"mla"`, or the path to a Citation Style Language
   (`.csl`) file, such as one saved from https://www.zotero.org/styles.
-  Styles are never fetched from the network. The style's name and sha256
-  go into the results record and the manifest, and a `.qmd` report
-  folder holds a copy named for it, so a rerun uses that copy. The
-  built-in engine formats APA 7 only and says so when another style is
-  asked for. An unknown name stops with a message listing the 5 bundled
-  names.
+  Styles are never fetched from the network. The style's name and
+  SHA-256 go into the results record and the manifest, and a `.qmd`
+  report folder holds a copy named for it, so a rerun uses that copy.
+  The built-in engine formats APA 7 only and says so when another style
+  is asked for. An unknown name stops with a message listing the 5
+  bundled names.
 
 - title:
 
@@ -263,7 +272,8 @@ render_report(
 
   `"standard"` (default) or `"full"`: which sections a report has when
   their `include_*` argument is left `NULL`. Standard is the report a
-  student writes: the study, descriptives, reliability and validity, the
+  student writes: the study, each amendment with its reason and
+  deviation from the plan, descriptives, reliability and validity, the
   results and the references. Full adds the quality and missing-data
   reports, the response distributions, the codebook, the saved models,
   and the provenance and reproducibility appendices. An `include_*`
@@ -313,15 +323,15 @@ Beside every report `render_report()` writes 2 files named after it. For
 `report.html` they are `report_results.json`, the plan results as
 canonical JSON (sorted keys, full precision, no timestamp, so the same
 instrument and responses give the same file), and
-`report_manifest.json`, the sha256 of the instrument content, the
+`report_manifest.json`, the SHA-256 of the instrument content, the
 responses, the results record and the report as generated, with the
 surveyframe and R versions and the time. A report edited later, as a
 Word copy is meant to be, no longer matches its recorded hash, while the
 results record still does. The Provenance section at the top of the
 report gives the instrument hash and whether
 [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md)
-verified it, the number of amendments, the responses sha256 and the
-results record's sha256. The responses are hashed as JSON by column, so
+verified it, the number of amendments, the responses SHA-256 and the
+results record's SHA-256. The responses are hashed as JSON by column, so
 the same values give the same hash in any file format.
 
 ## References

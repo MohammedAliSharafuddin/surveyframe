@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -152,9 +152,9 @@ endpoint.</li>
 to it.</li>
 <li>A free static host serves the HTML file to respondents.</li>
 </ol>
-<p>You can do all of this on SurveyStudio’s Collect screen without
-writing R, or from R with 2 function calls. Both routes produce the same
-files.</p>
+<p>You can do all of this on SurveyStudio’s Host and Collect screens
+without writing R, or from R with 2 function calls. Both routes produce
+the same files.</p>
 <div class="section level2">
 <h2 id="what-you-need">What you need<a class="anchor" aria-label="anchor" href="#what-you-need"></a>
 </h2>
@@ -162,8 +162,9 @@ files.</p>
 <li>A Google account, for the Sheet and the Apps Script collector.</li>
 <li>A finished instrument, either an <code>.sframe</code> file from
 SurveyStudio or an <code>sframe</code> object in R.</li>
-<li>A free static host. This guide covers GitHub Pages and Blogger.
-Netlify Drop and Google Sites work the same way.</li>
+<li>A free static host. This guide covers GitHub Pages and Netlify Drop,
+which serve the file, and Blogger and Google Sites, which show it from
+one of those hosts.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -172,7 +173,7 @@ Netlify Drop and Google Sites work the same way.</li>
 <p>Create an empty Google Sheet. The collector adds a
 <code>Responses</code> tab with the correct column headers on the first
 submission, so you do not prepare the sheet by hand.</p>
-<p>Generate the Apps Script collector. On SurveyStudio’s Collect screen,
+<p>Generate the Apps Script collector. On SurveyStudio’s Host screen,
 paste your Sheet URL under Google Sheet URL and click <strong>Download
 Apps Script (.gs)</strong>. From R, call
 <code><a href="../reference/export_google_sheet.html">export_google_sheet()</a></code>.</p>
@@ -212,7 +213,7 @@ yourself and did not submit it for Google’s review. Choose
 <strong>Advanced</strong>, then <strong>Go to</strong> your project,
 check that it asks for your spreadsheets and for connecting to an
 external service, and click <strong>Allow</strong>.</li>
-<li>Copy the Web App URL. It ends in <code>/exec</code>.</li>
+<li>Copy the Web app URL. It ends in <code>/exec</code>.</li>
 </ol>
 <p>This URL is your collection endpoint. Keep it for the next step.</p>
 <p>The endpoint accepts a response from anyone who has its address, as
@@ -231,10 +232,11 @@ checks.</p>
 </h2>
 <p>The exported survey posts each response to whatever endpoint it
 carries. Set the endpoint before you export.</p>
-<p>On SurveyStudio’s Collect screen, paste the Web App URL into Web app
-address that receives the responses, then click <strong>Download survey
-(.html)</strong>. From R, store the URL on the instrument and call
-<code><a href="../reference/export_survey.html">export_survey()</a></code>.</p>
+<p>On SurveyStudio’s Host screen, paste the Web app URL into Web app
+address that receives the responses and click <strong>Send a test
+answer</strong>. Once the test passes, click <strong>Download survey
+(.html)</strong> on Collect. From R, store the URL on the instrument and
+call <code><a href="../reference/export_survey.html">export_survey()</a></code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">study</span><span class="op">$</span><span class="va">render</span><span class="op">$</span><span class="va">google_sheets_endpoint</span> <span class="op">&lt;-</span></span>
 <span>  <span class="st">"https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"</span></span>
@@ -277,9 +279,9 @@ it again over the old file.</p>
 <div class="section level2">
 <h2 id="step-4b-host-on-blogger">Step 4b: Host on Blogger<a class="anchor" aria-label="anchor" href="#step-4b-host-on-blogger"></a>
 </h2>
-<p>Blogger can serve a survey inside a page.</p>
+<p>Blogger can show a survey hosted elsewhere inside a page.</p>
 <ol style="list-style-type: decimal">
-<li>In Blogger, create a new Page, not a Post.</li>
+<li>In Blogger, create a new Page (a Post will not do).</li>
 <li>Switch the editor from Compose to HTML view.</li>
 <li>The exported survey is a full HTML document, so embed it in an
 iframe rather than pasting the whole file. Upload
@@ -427,11 +429,11 @@ and <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a><
 <h2 id="updating-a-live-survey">Updating a live survey<a class="anchor" aria-label="anchor" href="#updating-a-live-survey"></a>
 </h2>
 <p>Editing the instrument changes what respondents see and may change
-the column set. Keep one instrument version per study: record the change
-with <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>, retain the earlier instrument, and
-identify which version each respondent received. Prefer a new response
-tab or Sheet for a materially changed instrument. When you add, remove,
-or rename questions:</p>
+the column set. Keep every version of a study’s instrument: record the
+change with <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>, retain the earlier instrument,
+and identify which version each respondent received. Prefer a new
+response tab or Sheet for a materially changed instrument. When you add,
+remove, or rename questions:</p>
 <ol style="list-style-type: decimal">
 <li>Re-export and re-deploy the collector so the headers match.</li>
 <li>Re-export the survey HTML and upload it over the hosted file.</li>
@@ -449,7 +451,7 @@ stored values before reopening it.</p>
 Anyone.</li>
 <li>Google Sheets API advanced service enabled with the identifier
 <code>Sheets</code>.</li>
-<li>Web App URL copied and stored on the instrument.</li>
+<li>Web app URL copied and stored on the instrument.</li>
 <li>Survey exported with the endpoint embedded.</li>
 <li>HTML uploaded to a static host and confirmed live.</li>
 <li>A test submission appears as a new row in the Sheet.</li>

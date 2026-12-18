@@ -3,7 +3,7 @@
 Change a questionnaire during a study and record the change with its
 reason.
 
-The example in this guide is *Event feedback*. A short feedback survey
+The example in this guide is *Event feedback*: a short feedback survey
 for a three-day professional event, run to find what share of attendees
 came for the first time and whether first-time attendees are a different
 age from returning ones, before the programme is planned again.
@@ -18,7 +18,8 @@ age from returning ones, before the programme is planned again.
     **Amendments**, make the change, and give the amendment details
     SurveyStudio asks for. A revised file made outside SurveyStudio
     comes in through **Import an externally revised version**.
-4.  The report lists every recorded amendment under Reproducibility.
+4.  The report lists every recorded amendment under Amendments, after
+    the study, with its reason and its deviation from the plan.
 
 ## In R
 

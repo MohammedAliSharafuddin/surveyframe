@@ -3,7 +3,7 @@
 Check whether the items of a Likert scale measure 1 thing well enough to
 combine into a score.
 
-The example in this guide is *Was the event well organised?* A thesis
+The example in this guide is *Was the event well organised?*: a thesis
 questionnaire measuring how well organised attendees found an event, on
 a 4-item Likert scale with 1 reverse-worded item.
 
@@ -11,18 +11,19 @@ a 4-item Likert scale with 1 reverse-worded item.
 
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `likert_scale`.
-2.  On **Design**, select an item and check its **Scale** and
-    **Reverse-scored** settings. Every item of the scale uses the same
+2.  On **Design**, select an item and check its **Scale** and **Reverse
+    code within scale** settings. Every item of the scale uses the same
     answer options.
-3.  Open **Reliability** to see the scale’s reliability and how each
-    item relates to the rest.
+3.  Open **Reliability and validity** to see the scale’s reliability and
+    how each item relates to the rest.
 4.  On **Analyse**, read the item diagnostics before reporting the scale
     score.
 
-![The Design screen with the Was the event well organised? study
-open.](../../templates/likert_scale/design.png)
+![SurveyStudio’s Design screen with the study “Was the event well
+organised?” open.](../../templates/likert_scale/design.png)
 
-The Design screen with the Was the event well organised? study open.
+SurveyStudio’s Design screen with the study “Was the event well
+organised?” open.
 
 ## In R
 

@@ -1,30 +1,31 @@
-# Ordinal logistic
+# Ordinal logistic regression
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Ordinal logistic
+/ Ordinal logistic regression
 
-**When do I use the Ordinal logistic?** Use the Ordinal logistic when
-your research question and data follow this path on the method chooser:
-Prediction → 1 outcome → Ordinal → Ordinal logistic.
+**When do I use ordinal logistic regression?** Use ordinal logistic
+regression when your research question and data follow this path on the
+method chooser: Prediction → 1 outcome → Ordinal → Ordinal logistic.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for predict an
-outcome](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Predict an outcome
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-model-predicts-an-outcome).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Ordinal logistic
+![SurveyStudio’s Plan dialog with ordinal logistic regression
 planned.](../../docs/methods/regression_logistic_ordinal.png)
 
-SurveyStudio’s Plan dialog with the Ordinal logistic planned.
+SurveyStudio’s Plan dialog with ordinal logistic regression planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("logistic")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -39,20 +40,20 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for ordinal logistic regression.
-Use G\*Power or the pwr package, and enter the planned size in Study
-settings.
+surveyframe has no built-in sample-size calculation for the ordinal
+logistic regression. Use G\*Power or the pwr package, and enter the
+planned size in Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+surveyframe checks this method’s assumptions when the responses arrive
+and lists each check in the result’s notes.
 
 ## What if my sample is small?
 
 Small sample (N = 20): the p value of this ordinal logistic regression
-rests on large-sample assumptions, so check it against merging sparse
-outcome categories.
+rests on large-sample assumptions, so merge sparse outcome categories
+and check that the result holds.
 
 ## How do I read and report it?
 
@@ -64,17 +65,17 @@ From the `logistic` demo, in APA 7 style:
 > *N* = 80) = 48.76, *p* \< .001, McFadden *R*² = .21. (demonstration
 > data)
 
-| Term | B | SE | p | OR | 95% CI LL | 95% CI UL |
+| Term | *B* | *SE* | *p* | *OR* | 95% CI *LL* | 95% CI *UL* |
 |----|----|----|----|----|----|----|
-| How many times did you use the service in the last 12 months? | 0.7327182 | 0.1208052 | 1.317186e-09 | 2.08 | 1.64 | 2.64 |
-| 1/2 | 1.1828571 | 0.6704725 | 7.769592e-02 |  |  |  |
-| 2/3 | 2.2560064 | 0.6469540 | 4.882515e-04 |  |  |  |
-| 3/4 | 4.4534496 | 0.7816613 | 1.216368e-08 |  |  |  |
-| 4/5 | 6.7506285 | 0.9861626 | 7.628895e-12 |  |  |  |
+| How many times did you use the service in the last 12 months? | 0.73 | 0.12 | \<.001 | 2.08 | 1.64 | 2.64 |
+| 1\|2 | 1.18 | 0.67 | .078 |  |  |  |
+| 2\|3 | 2.26 | 0.65 | \<.001 |  |  |  |
+| 3\|4 | 4.45 | 0.78 | \<.001 |  |  |  |
+| 4\|5 | 6.75 | 0.99 | \<.001 |  |  |  |
 
 ## FAQ
 
-### How do I report the Ordinal logistic?
+### How do I report ordinal logistic regression?
 
 In APA 7 style, for example: Ordinal logistic regression of “I was
 satisfied with the service.”, ordered Strongly disagree \< Disagree \<

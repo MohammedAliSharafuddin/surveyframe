@@ -10,7 +10,7 @@ produce components that are passed into this function via components."><meta pro
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -138,7 +138,8 @@ which add an optional ORCID iD and affiliation to a name.</p></dd>
 
 <dt id="arg-languages">languages<a class="anchor" aria-label="anchor" href="#arg-languages"></a></dt>
 <dd><p>Character vector. Language codes for the instrument.
-Defaults to <code>"en"</code>. Multi-language support is planned for a later release.</p></dd>
+Defaults to <code>"en"</code>. The rendered page takes its language and text direction
+from the first code, so <code>"ar"</code> gives a right-to-left page.</p></dd>
 
 
 <dt id="arg-components">components<a class="anchor" aria-label="anchor" href="#arg-components"></a></dt>
@@ -155,8 +156,9 @@ sorted by class automatically, so they can be supplied in any order.</p></dd>
 
 
 <dt id="arg-analysis-plan">analysis_plan<a class="anchor" aria-label="anchor" href="#arg-analysis-plan"></a></dt>
-<dd><p>List. Optional pre-planned research questions created in
-the HTML SurveyBuilder Plan mode.</p></dd>
+<dd><p>List. Optional research questions planned in
+SurveyStudio's Plan stage or SurveyBuilder's Plan mode, or with
+<code><a href="sframe_plan.html">sframe_plan()</a></code>.</p></dd>
 
 
 <dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
@@ -176,8 +178,9 @@ text). Never shown to respondents. See <code><a href="sframe_get_study.html">sfr
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of class <code>sframe</code> with slots <code>meta</code>, <code>items</code>, <code>choices</code>,
-<code>scales</code>, <code>branching</code>, <code>checks</code>, <code>analysis_plan</code>, <code>models</code> and <code>render</code>.</p>
+    <p>An object of class <code>sframe</code>, a list with elements <code>meta</code>, <code>items</code>,
+<code>choices</code>, <code>scales</code>, <code>branching</code>, <code>checks</code>, <code>designs</code>, <code>analysis_plan</code>,
+<code>models</code>, <code>render</code>, <code>references</code> and <code>study</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

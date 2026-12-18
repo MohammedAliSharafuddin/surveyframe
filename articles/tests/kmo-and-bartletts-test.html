@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Sampling adequacy (KMO, Bartlett): surveyframe</title>
+<title>KMO measure and Bartlett's test: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Sampling adequacy (KMO, Bartlett): surveyframe">
-<meta name="description" content="When to use the Sampling adequacy (KMO, Bartlett) in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Sampling adequacy (KMO, Bartlett) in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="KMO measure and Bartlett's test: surveyframe">
+<meta name="description" content="When to use the KMO measure and Bartlett's test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use the KMO measure and Bartlett's test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>Sampling adequacy (KMO, Bartlett)</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>KMO measure and Bartlett's test</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/kmo-and-bartletts-test.Rmd" class="external-link"><code>vignettes/articles/tests/kmo-and-bartletts-test.Rmd</code></a></small>
@@ -126,51 +126,55 @@
 
     
     
-<p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-Sampling adequacy (KMO, Bartlett)</p>
-<p><strong>When do I use the Sampling adequacy (KMO, Bartlett)?</strong>
-Use the Sampling adequacy (KMO, Bartlett) when your research question
-and data follow this path on the method chooser: Measurement →
-Exploratory → Sampling adequacy (KMO, Bartlett).</p>
+<p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> / KMO
+measure and Bartlett’s test</p>
+<p><strong>When do I use the KMO measure and Bartlett’s test?</strong>
+Use the KMO measure and Bartlett’s test when your research question and
+data follow this path on the method chooser: Measurement → Exploratory →
+Sampling adequacy (KMO, Bartlett).</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for measure a
-construct</a>. It extends to <a href="exploratory-factor-analysis.html">Exploratory factor
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model">Measure
+a construct chart</a>. It extends to <a href="exploratory-factor-analysis.html">exploratory factor
 analysis</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/efa_readiness.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Sampling adequacy (KMO, Bartlett) planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Sampling
-adequacy (KMO, Bartlett) planned.</div>
+<img src="../../docs/methods/efa_readiness.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the KMO measure and Bartlett’s test planned."><div class="figcaption">SurveyStudio’s Plan dialog with the KMO measure
+and Bartlett’s test planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("factor_structure")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ1"</span>,</span>
 <span>  research_question <span class="op">=</span> <span class="st">"Is this data suitable for factor analysis?"</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"efa_readiness"</span>,</span>
-<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"org_1"</span>, <span class="st">"org_2"</span>, <span class="st">"org_3"</span>, <span class="st">"org_4"</span>, <span class="st">"con_1"</span>, <span class="st">"con_2"</span>, <span class="st">"con_3"</span>,     <span class="st">"con_4"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"org_1"</span>, <span class="st">"org_2"</span>, <span class="st">"org_3"</span>, <span class="st">"org_4"</span>, <span class="st">"con_1"</span>, <span class="st">"con_2"</span>, <span class="st">"con_3"</span>, <span class="st">"con_4"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for EFA readiness check. Use
-G*Power or the pwr package, and enter the planned size in Study
-settings.</p>
+<p>surveyframe has no built-in sample-size calculation for the EFA
+readiness check. Use G*Power or the pwr package, and enter the planned
+size in Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -184,16 +188,16 @@ name each assumption it checked.</p>
 <table class="table">
 <thead><tr class="header">
 <th>KMO</th>
-<th>chi2</th>
-<th>df</th>
-<th>p</th>
+<th>χ²</th>
+<th><em>df</em></th>
+<th><em>p</em></th>
 <th>Suggested factors</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td>0.7185528</td>
-<td>245.8436</td>
+<td>.72</td>
+<td>245.84</td>
 <td>28</td>
-<td>1.083235e-36</td>
+<td>&lt;.001</td>
 <td>2</td>
 </tr></tbody>
 </table>
@@ -202,16 +206,16 @@ name each assumption it checked.</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Sampling adequacy (KMO, Bartlett)?
+How do I report the KMO measure and Bartlett’s test?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: Sampling adequacy was measured by the
 Kaiser-Meyer-Olkin statistic (KMO = .72), and Bartlett’s test of
 sphericity was significant, χ²(28) = 245.84, <em>p</em> &lt; .001.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Sampling adequacy (KMO, Bartlett)?","acceptedAnswer":{"@type":"Answer","text":"Use the Sampling adequacy (KMO, Bartlett) when your research question and data follow this path on the method chooser: Measurement → Exploratory → Sampling adequacy (KMO, Bartlett)."}},{"@type":"Question","name":"How do I report the Sampling adequacy (KMO, Bartlett)?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Sampling adequacy was measured by the Kaiser-Meyer-Olkin statistic (KMO = .72), and Bartlett's test of sphericity was significant, χ²(28) = 245.84, p < .001."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the KMO measure and Bartlett's test?","acceptedAnswer":{"@type":"Answer","text":"Use the KMO measure and Bartlett's test when your research question and data follow this path on the method chooser: Measurement → Exploratory → Sampling adequacy (KMO, Bartlett)."}},{"@type":"Question","name":"How do I report the KMO measure and Bartlett's test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Sampling adequacy was measured by the Kaiser-Meyer-Olkin statistic (KMO = .72), and Bartlett's test of sphericity was significant, χ²(28) = 245.84, p < .001."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Sampling adequacy (KMO, Bartlett)","about":"Use the Sampling adequacy (KMO, Bartlett) when your research question and data follow this path on the method chooser: Measurement → Exploratory → Sampling adequacy (KMO, Bartlett).","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"KMO measure and Bartlett's test","about":"Use the KMO measure and Bartlett's test when your research question and data follow this path on the method chooser: Measurement → Exploratory → Sampling adequacy (KMO, Bartlett).","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

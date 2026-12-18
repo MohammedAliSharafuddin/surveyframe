@@ -4,7 +4,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -85,7 +85,7 @@
     <div class="section level2">
       <h2 id="start-here">Start here<a class="anchor" aria-label="anchor" href="#start-here"></a></h2>
 
-      <div class="section-desc"><p>SurveyStudio takes a questionnaire through 5 stages by point and click: Design, Plan, Collect, Analyse and Report. The groups below follow them. ?surveyframe is the map of the package, and sframe_demo(“first_survey”) is a whole survey to start from.</p></div>
+      <div class="section-desc"><p>SurveyStudio takes a questionnaire through 6 stages by point and click: Design, Plan, Host, Collect, Responses and Report. The groups below are 5 families of functions that follow those stages: Design, Plan, Collect, Analyse and Report. ?surveyframe is the map of the package, and sframe_demo(“first_survey”) is a whole survey to start from.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -120,7 +120,7 @@
           <code><a href="launch_builder.html">launch_builder()</a></code>
 
         </dt>
-        <dd>Launch the surveyframe visual survey builder</dd>
+        <dd>Launch SurveyBuilder</dd>
 
         <dt>
 
@@ -418,7 +418,7 @@
           <code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code>
 
         </dt>
-        <dd>The quality screen the plan declares</dd>
+        <dd>The quality screening rules the plan declares</dd>
 
         <dt>
 
@@ -1243,6 +1243,13 @@
 
         </dt>
         <dd>Build a performance matrix from rated matrix items</dd>
+
+        <dt>
+
+          <code><a href="sframe_influence_matrix.html">sframe_influence_matrix()</a></code>
+
+        </dt>
+        <dd>Build a DEMATEL direct influence matrix from 1 matrix item per factor</dd>
 
         <dt>
 

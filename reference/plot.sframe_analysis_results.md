@@ -4,7 +4,7 @@ Draws the charts that
 [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md)
 attaches when called with `plots = TRUE`. With `which` supplied, returns
 that single chart. With `which` omitted, prints every attached chart in
-queue order and returns the list invisibly. Regression diagnostic panels
+plan order and returns the list invisibly. Regression diagnostic panels
 stay on the result's `diagnostic_plots` element and are not drawn here.
 
 ## Usage

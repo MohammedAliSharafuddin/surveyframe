@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-16 December 2026
+18 December 2026
 
 **Questionnaire:** Before and after the workshop
 
@@ -16,24 +16,24 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 16 December 2026
+**Date:** 18 December 2026
 
 **Questionnaire hash (SHA-256):**
 
-`27bf8a418f96a03574531b6be650cf1b6f15d8cb21ea0890caabf236d9e712b9`
+`9a5a50e6857ecd68a4e72539acea25ca6f583b475591a0a9f099d68bb3673510`
 
 This plan was written by Demo author using surveyframe (Sharafuddin,
 2026) in R (R Core Team, 2026). It describes the questionnaire file with
 the SHA-256 hash above: a .sframe file with this hash holds exactly
 these questions, scales and planned analyses, and can be checked at
-https://surveyframe.org/verify or with read_sframe() in R.
+https://surveyframe.org/verify/ or with read_sframe() in R.
 
 ## Study
 
-**Purpose:** A training evaluation taken at the end of a one-day
-workshop: in one sitting, participants rate their confidence and say
-whether they would recommend the training, as they recall it before the
-workshop and as it is now.
+**Purpose:** A training evaluation taken at the end of a 1-day workshop:
+in 1 sitting, participants rate their confidence and say whether they
+would recommend the training, as they recall it before the workshop and
+as it is now.
 
 **Research problem:** A training unit needs evidence that a one-day
 workshop changes participants’ confidence, not only that they enjoyed
@@ -105,7 +105,7 @@ after the training.
 **Planned decision rule:** Reject H0 if p \< .05, and report the effect
 size with its 95% confidence interval.
 
-**Method:** Paired samples t-test
+**Method:** Paired samples t test
 
 **Variables:** Before the training, how confident were you applying this
 skill? (0 to 100) (confidence_before); After the training, how confident

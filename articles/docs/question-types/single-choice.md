@@ -24,10 +24,12 @@ The single-choice question as the respondent sees it.
 
 - **Answer options:** add the answer options, each with the label
   respondents see and the code stored in the data.
-- **Other, please specify:** tick it to add a text box for an answer the
-  options miss, kept beside the code.
-- **Ordered:** tick it when the options follow a meaningful sequence,
-  such as low, medium and high, so the analysis treats them as ranked.
+- **Include “Other, please specify”:** in the Define Answer Options
+  dialog, tick it to add a text box for an answer the options miss, kept
+  beside the code.
+- **Options run in order (ordinal):** tick it when the options follow a
+  meaningful sequence, such as low, medium and high, so the analysis
+  treats them as ranked.
 
 ## Best practices for research
 

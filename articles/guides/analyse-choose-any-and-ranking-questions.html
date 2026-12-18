@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -129,7 +129,7 @@
 <p>Summarise questions where respondents tick any options or put options
 in order.</p>
 <p>The example in this guide is <em>Which sessions, and why come at
-all?</em> A study of which sessions attendees chose and why they came,
+all?</em>: a study of which sessions attendees chose and why they came,
 from a choose-any item and a ranking.</p>
 <div class="section level2">
 <h2 id="in-surveystudio">In SurveyStudio<a class="anchor" aria-label="anchor" href="#in-surveystudio"></a>
@@ -139,11 +139,11 @@ from a choose-any item and a ranking.</p>
 <strong>surveyframe: Try a demo</strong> and pick
 <code>multi_response</code>.</li>
 <li>On <strong>Design</strong>, see the choose-any question, stored as 1
-column per option, and the ranking question, stored as the order
-given.</li>
-<li>On <strong>Design</strong>, choose <strong>Plan</strong>. RQ1 counts
-each option ticked, RQ2 tests whether the options differ in how often
-they were chosen (Cochran’s Q), and RQ3 summarises the ranks.</li>
+column per option, and the ranking question, stored as 1 column per
+option holding its position.</li>
+<li>Open <strong>Plan</strong>. RQ1 counts each option ticked, RQ2 tests
+whether the options differ in how often they were chosen (Cochran’s Q),
+and RQ3 summarises the ranks.</li>
 <li>On <strong>Analyse</strong>, run the plan.</li>
 </ol>
 </div>

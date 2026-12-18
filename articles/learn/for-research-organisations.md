@@ -17,15 +17,15 @@ report for stakeholders in 1 connected record.
     analysis
     plan](https://surveyframe.org/articles/learn/analysis-plan.md)
     explains each part.
-4.  Collect responses your way. The Collect screen gives you a survey
-    web page to host, and an optional collector that stores each
-    response in a Google Sheet your organisation owns.
+4.  Collect responses. The Host screen connects a Google Sheet your
+    organisation owns, and once its test answer passes, the Collect
+    screen gives you the survey web page to host.
 5.  Record each decision. A change to the plan after collection starts
     is recorded as an amendment with its reason.
 6.  Export the APA 7 report for your stakeholders as HTML, Word, PDF or
     OpenDocument. It presents the planned analyses, the results, your
-    interpretation and the number of recorded amendments, and the full
-    report lists each amendment with its reason.
+    interpretation and each recorded amendment with its reason and its
+    deviation from the plan.
 
 ## Further guidance
 

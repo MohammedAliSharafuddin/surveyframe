@@ -17,8 +17,8 @@
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Cronbach's alpha: surveyframe">
-<meta name="description" content="When to use the Cronbach's alpha in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Cronbach's alpha in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta name="description" content="When to use Cronbach's alpha in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use Cronbach's alpha in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -128,27 +128,30 @@
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
 Cronbach’s alpha</p>
-<p><strong>When do I use the Cronbach’s alpha?</strong> Use the
-Cronbach’s alpha when your research question and data follow this path
-on the method chooser: Measurement → Internal consistency → Cronbach’s
-alpha.</p>
+<p><strong>When do I use Cronbach’s alpha?</strong> Use Cronbach’s alpha
+when your research question and data follow this path on the method
+chooser: Measurement → Internal consistency → Cronbach’s alpha.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for measure a
-construct</a>. Alternatives on the same branch: <a href="mcdonalds-omega.html">McDonald’s omega</a>, <a href="item-analysis.html">Item diagnostics</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model">Measure
+a construct chart</a>. Alternatives on the same branch: <a href="mcdonalds-omega.html">McDonald’s omega</a>, <a href="item-analysis.html">item analysis</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/reliability_alpha.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Cronbach’s alpha planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Cronbach’s
-alpha planned.</div>
+<img src="../../docs/methods/reliability_alpha.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with Cronbach’s alpha planned."><div class="figcaption">SurveyStudio’s Plan dialog with Cronbach’s alpha
+planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("likert_scale")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ2"</span>,</span>
@@ -161,15 +164,15 @@ alpha planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for reliability alpha. Use
-G*Power or the pwr package, and enter the planned size in Study
-settings.</p>
+<p>surveyframe has no built-in sample-size calculation for Cronbach’s
+alpha. Use G*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -184,17 +187,17 @@ data)</p>
 <table class="table">
 <thead><tr class="header">
 <th>Scale</th>
-<th>N items</th>
-<th>N</th>
-<th>Alpha</th>
-<th>Alpha (std.)</th>
+<th>Items</th>
+<th><em>N</em></th>
+<th>α</th>
+<th>Standardised α</th>
 </tr></thead>
 <tbody><tr class="odd">
 <td>Perceived organisation</td>
 <td>4</td>
 <td>41</td>
-<td>0.7249523</td>
-<td>0.7355499</td>
+<td>.72</td>
+<td>.74</td>
 </tr></tbody>
 </table>
 </div>
@@ -202,16 +205,16 @@ data)</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Cronbach’s alpha?
+How do I report Cronbach’s alpha?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: Cronbach’s α = .72, 95% CI
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.56</mn><mo>,</mo><mn>.84</mn></mrow><annotation encoding="application/x-tex">.56, .84</annotation></semantics></math>,
 for Perceived organisation (4 items, <em>N</em> = 41).</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Cronbach's alpha?","acceptedAnswer":{"@type":"Answer","text":"Use the Cronbach's alpha when your research question and data follow this path on the method chooser: Measurement → Internal consistency → Cronbach's alpha."}},{"@type":"Question","name":"How do I report the Cronbach's alpha?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Cronbach's α = .72, 95% CI [.56, .84], for Perceived organisation (4 items, N = 41)."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use Cronbach's alpha?","acceptedAnswer":{"@type":"Answer","text":"Use Cronbach's alpha when your research question and data follow this path on the method chooser: Measurement → Internal consistency → Cronbach's alpha."}},{"@type":"Question","name":"How do I report Cronbach's alpha?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Cronbach's α = .72, 95% CI [.56, .84], for Perceived organisation (4 items, N = 41)."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Cronbach's alpha","about":"Use the Cronbach's alpha when your research question and data follow this path on the method chooser: Measurement → Internal consistency → Cronbach's alpha.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Cronbach's alpha","about":"Use Cronbach's alpha when your research question and data follow this path on the method chooser: Measurement → Internal consistency → Cronbach's alpha.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

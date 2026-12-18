@@ -4,8 +4,8 @@ The model is the third part of the research design. surveyframe stores
 the measurement and structural specification and writes the syntax for
 the modelling stage, and you fit the models with lavaan or seminr. This
 vignette builds the 3 models from the published Thailand study
-(Sharafuddin, Madhavan, and Wangtueai 2024). The syntax steps need no
-raw data, so every chunk below runs as written.
+(Sharafuddin, Madhavan, & Wangtueai, 2024). The syntax steps need no raw
+data, so every chunk below runs as written.
 
 There are 5 constructs. Digital marketing effectiveness (DME) is built
 from relevance and engagement (DMRE), accessibility and usefulness
@@ -166,7 +166,7 @@ cat(sframe_syntax_sem(sem_model))
 #> total_DME_BI := h4 + h12 + h13
 ```
 
-## PLS-SEM syntax: the two-stage higher-order model
+## PLS-SEM syntax: the 2-stage higher-order model
 
 The published study used PLS-SEM with a 2-stage treatment of the
 higher-order constructs. The second stage models digital marketing
@@ -180,7 +180,7 @@ HTMT calls.
 
 pls_model <- sframe_model_spec(
   id    = "tourism_pls",
-  label = "Two-stage higher-order PLS model",
+  label = "2-stage higher-order PLS model",
   type  = "pls_sem",
   constructs = list(
     sframe_construct("DME",  "Digital marketing effectiveness",
@@ -315,4 +315,4 @@ choosing the estimator, ordered-item handling, and missing-data
 treatment. The generated seminr syntax is copied into a script where
 seminr is installed and the bootstrap settings and construct modes are
 set. The published study fitted the 2-stage PLS model in seminr with
-1000 bootstrap resamples.
+1,000 bootstrap resamples.

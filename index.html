@@ -28,7 +28,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -213,41 +213,44 @@
 </colgroup>
 <thead><tr>
 <th>Stage</th>
-<th>What you do</th>
+<th>In SurveyStudio</th>
 <th>In R</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><strong>Build</strong></td>
-<td>Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses</td>
+<td><strong>Design</strong></td>
+<td>Write the questions and preview the survey as respondents see it</td>
 <td>
-<code><a href="reference/sframe_instrument.html">sframe_instrument()</a></code>, <code><a href="reference/sframe_plan.html">sframe_plan()</a></code>
+<code><a href="reference/sframe_instrument.html">sframe_instrument()</a></code>, <code><a href="reference/preview_survey.html">preview_survey()</a></code>
 </td>
+</tr>
+<tr>
+<td><strong>Plan</strong></td>
+<td>Tie each research question to its test, variables, hypotheses and decision rule, before any answer arrives</td>
+<td><code><a href="reference/sframe_plan.html">sframe_plan()</a></code></td>
+</tr>
+<tr>
+<td><strong>Host</strong></td>
+<td>Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer</td>
+<td><code><a href="reference/export_google_sheet.html">export_google_sheet()</a></code></td>
 </tr>
 <tr>
 <td><strong>Collect</strong></td>
-<td>Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them</td>
-<td>
-<code><a href="reference/export_survey.html">export_survey()</a></code>, <code><a href="reference/read_responses.html">read_responses()</a></code>
-</td>
+<td>Download the survey as 1 web page and share its link</td>
+<td><code><a href="reference/export_survey.html">export_survey()</a></code></td>
 </tr>
 <tr>
-<td><strong>Analyse</strong></td>
-<td>Look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written</td>
+<td><strong>Responses</strong></td>
+<td>Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written</td>
 <td>
-<code><a href="reference/sframe_quality_results.html">sframe_quality_results()</a></code>, <code><a href="reference/run_analysis_plan.html">run_analysis_plan()</a></code>
+<code><a href="reference/read_responses.html">read_responses()</a></code>, <code><a href="reference/sframe_quality_results.html">sframe_quality_results()</a></code>, <code><a href="reference/run_analysis_plan.html">run_analysis_plan()</a></code>
 </td>
 </tr>
 <tr>
 <td><strong>Report</strong></td>
-<td>Write the report in APA 7, as HTML, Word, PDF or OpenDocument</td>
-<td><code><a href="reference/render_report.html">render_report()</a></code></td>
-</tr>
-<tr>
-<td><strong>Record</strong></td>
-<td>Keep the references and every amendment, each with its reason, inside the file</td>
+<td>Write the APA 7 report, with the references and every amendment kept in the file</td>
 <td>
-<code><a href="reference/sframe_get_references.html">sframe_get_references()</a></code>, <code><a href="reference/amend_sframe.html">amend_sframe()</a></code>, <code><a href="reference/sframe_get_amendments.html">sframe_get_amendments()</a></code>
+<code><a href="reference/render_report.html">render_report()</a></code>, <code><a href="reference/sframe_get_references.html">sframe_get_references()</a></code>, <code><a href="reference/amend_sframe.html">amend_sframe()</a></code>, <code><a href="reference/sframe_get_amendments.html">sframe_get_amendments()</a></code>
 </td>
 </tr>
 </tbody>
@@ -257,11 +260,11 @@
 <div class="section level2">
 <h2 id="which-statistical-test-should-i-use">Which statistical test should I use?<a class="anchor" aria-label="anchor" href="#which-statistical-test-should-i-use"></a>
 </h2>
-<p>It depends on what the research question asks, the level of measurement of the answers (scale, ordinal or nominal) and the design. <a href="articles/docs/methods/choose-a-method.html">Which statistical test should I use?</a> walks through 8 charts to the right test, and each of the 58 tests has its own page. In SurveyStudio, <strong>Help me choose</strong> in the Plan dialog asks the same questions and sets the test.</p>
+<p>It depends on what the research question asks, the level of measurement of the answers (scale, ordinal or nominal) and the design. <a href="articles/docs/methods/choose-a-method.html">Which statistical test should I use?</a> walks through 8 charts to the right test, and each of the 58 tests has its own page. In SurveyStudio, <strong>Help me choose a method</strong> on the Plan screen asks the same questions and sets the test.</p>
 <p><img src="docs/methods/choose-start.svg" class="img-fluid" alt="Flowchart that starts from what the research question asks and leads to 1 of 8 charts: a difference between groups or conditions, a relationship between variables, predicting an outcome, measuring a construct, descriptive statistics, weighting criteria, ranking alternatives or text analysis."></p>
 <details><summary>
 Show the chart for differences between groups or conditions
-</summary><p><img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from several items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5."></p>
+</summary><p><img src="docs/methods/choose-difference.svg" class="img-fluid" alt="Flowchart for a difference between groups or conditions, by the kind of answer the outcome gives. Scale, such as a score from 2 or more items or age: check the score's reliability first, then, if normality is expected and n is at least 30, the paired t test or the independent t test with Welch's correction, then repeated-measures ANOVA, or one-way ANOVA with Tukey or Games-Howell, two-way ANOVA or ANCOVA, for 3 or more groups or conditions. Otherwise the rank tests. Ordinal, such as 1 Likert item: Wilcoxon signed-rank or Mann-Whitney U, then Friedman or Kruskal-Wallis. Nominal, such as gender: McNemar or chi-squared, then Cochran's Q, or Fisher's exact test when any expected cell count is below 5."></p>
 </details>
 </div>
 <div class="section level2">
@@ -296,10 +299,10 @@ The plan document, with the file’s hash, is ready to upload to OSF before data
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <p><strong>Do I need to know R?</strong> You can work without R. SurveyStudio covers every stage, and each stage also has an R function for when you want to script it.</p>
-<p><strong>Which statistical test should I use?</strong> It depends on what your question asks, the level of measurement of your answers and the design. The <a href="articles/docs/methods/choose-a-method.html">method chooser</a> walks through it, and Help me choose in the Plan dialog does the same.</p>
+<p><strong>Which statistical test should I use?</strong> It depends on what your question asks, the level of measurement of your answers and the design. The <a href="articles/docs/methods/choose-a-method.html">method chooser</a> walks through it, and <strong>Help me choose a method</strong> on the Plan screen does the same.</p>
 <p><strong>Can I use data I have already collected?</strong> Collected data works too: describe the questions, then load the CSV with <code><a href="reference/read_responses.html">read_responses()</a></code>.</p>
 <p><strong>What is a pre-declared analysis plan?</strong> It is your research questions, each tied to a test and its variables, written before any response arrives.</p>
-<p><strong>Can I preregister the plan on OSF?</strong> <code><a href="reference/render_report.html">render_report()</a></code> without data writes the pre-analysis plan with the file’s hash, ready to upload to OSF or AsPredicted, and <a href="articles/learn/register-on-osf.html">Register on OSF</a> shows each step.</p>
+<p><strong>Can I preregister the plan on OSF?</strong> <code><a href="reference/render_report.html">render_report()</a></code> without data writes the pre-analysis plan with the file’s hash, ready to upload to OSF, and <code><a href="reference/sframe_registration_answers.html">sframe_registration_answers()</a></code> fills AsPredicted’s 8 questions. <a href="articles/learn/register-on-osf.html">Register on OSF</a> shows each step.</p>
 <p><strong>How long will it be available?</strong> The GitHub repository is the canonical source, and every CRAN release is deposited on Zenodo with its own DOI.</p>
 </div>
 </div>

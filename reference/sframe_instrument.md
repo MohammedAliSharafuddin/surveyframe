@@ -51,7 +51,8 @@ sframe_instrument(
 - languages:
 
   Character vector. Language codes for the instrument. Defaults to
-  `"en"`. Multi-language support is planned for a later release.
+  `"en"`. The rendered page takes its language and text direction from
+  the first code, so `"ar"` gives a right-to-left page.
 
 - components:
 
@@ -75,8 +76,9 @@ sframe_instrument(
 
 - analysis_plan:
 
-  List. Optional pre-planned research questions created in the HTML
-  SurveyBuilder Plan mode.
+  List. Optional research questions planned in SurveyStudio's Plan stage
+  or SurveyBuilder's Plan mode, or with
+  [`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md).
 
 - models:
 
@@ -98,8 +100,9 @@ sframe_instrument(
 
 ## Value
 
-An object of class `sframe` with slots `meta`, `items`, `choices`,
-`scales`, `branching`, `checks`, `analysis_plan`, `models` and `render`.
+An object of class `sframe`, a list with elements `meta`, `items`,
+`choices`, `scales`, `branching`, `checks`, `designs`, `analysis_plan`,
+`models`, `render`, `references` and `study`.
 
 ## See also
 

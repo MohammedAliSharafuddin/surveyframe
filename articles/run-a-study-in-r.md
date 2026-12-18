@@ -1,17 +1,18 @@
 # Run a study in R
 
-A study in surveyframe passes through 5 stages, the same 5 that
-SurveyStudio’s left menu lists. Build writes the questionnaire and its
-analysis plan, Collect gathers the answers, Analyse checks them and runs
-the plan, Report writes the APA 7 report, and Record keeps the
-references and every amendment. This page runs each stage in R. The
-`.sframe` file it writes opens in SurveyStudio too, so a study can move
-between the 2. This page is for readers who keep their analysis in R
-scripts.
+A study in surveyframe passes through the same 6 stages as SurveyStudio.
+Design and Plan write the questionnaire and its analysis plan, Host and
+Collect publish the survey and gather the answers, Responses checks them
+and runs the plan, and Report writes the APA 7 report and keeps the
+references and every amendment. This page runs each stage in R, in
+sections that follow the 5 groups of SurveyStudio’s side menu: Build,
+Collect, Analyse, Report and Record. The `.sframe` file it writes opens
+in SurveyStudio too, so a study can move between the 2. This page is for
+readers who keep their analysis in R scripts.
 
 The examples use the `paired` demo, a training evaluation measured
-before and after. Its data is demonstration data, not collected from
-participants, and every output made from it says so.
+before and after. Its data are demonstration data, made up for teaching,
+and every output made from them says so.
 
 For a guided tour at the R console, run
 `demo("tour", package = "surveyframe")`. The `verify` guided tour saves
@@ -54,11 +55,11 @@ write_sframe(d$instrument, "paired.sframe")
 
 ### Plan the analysis
 
-The plan is a list of research questions, each built with
-[`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md) and
-passed to `sframe_instrument(analysis_plan = )`. Each records the
-question, the objective it serves, the variables in their roles, the
-method, the hypotheses and the decision rule.
+The plan is a list of research questions, each a plain list, passed to
+`sframe_instrument(analysis_plan = )` or set later with
+`sframe_plan(ins) <- plan`. Each records the question, the objective it
+serves, the variables in their roles, the method, the hypotheses and the
+decision rule.
 
 ``` r
 
@@ -139,7 +140,7 @@ sframe_get_amendments(d$instrument)
 
 ## Prefer to point and click?
 
-The same 5 stages run in SurveyStudio. See [Run a study in
+The same 6 stages run in SurveyStudio. See [Run a study in
 SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.md).
 
 To practise on a study close to yours, [Learn by

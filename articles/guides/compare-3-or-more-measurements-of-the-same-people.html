@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -128,7 +128,7 @@
     
 <p>Compare 3 or more measurements taken from the same respondents.</p>
 <p>The example in this guide is <em>Rating each day of a 3-day
-course</em>. A training evaluation over 3 days: the same participants
+course</em>, a training evaluation over 3 days: the same participants
 rate each day of a training course.</p>
 <div class="section level2">
 <h2 id="in-surveystudio">In SurveyStudio<a class="anchor" aria-label="anchor" href="#in-surveystudio"></a>
@@ -139,9 +139,8 @@ rate each day of a training course.</p>
 <code>repeated</code>.</li>
 <li>On <strong>Design</strong>, see the 3 daily ratings. Each respondent
 rates every day, so the ratings stay in 1 row.</li>
-<li>On <strong>Design</strong>, choose <strong>Plan</strong>:
-repeated-measures ANOVA compares the means, and the Friedman test
-compares ranks.</li>
+<li>Open <strong>Plan</strong>: repeated-measures ANOVA compares the
+means, and the Friedman test compares ranks.</li>
 <li>On <strong>Analyse</strong>, run the plan and read the assumption
 notes before choosing which test to report.</li>
 </ol>
@@ -170,7 +169,7 @@ notes before choosing which test to report.</li>
 <tbody>
 <tr class="odd">
 <td>Did ratings change across the 3 days?</td>
-<td>Repeated measures ANOVA</td>
+<td>Repeated-measures ANOVA</td>
 <td>The APA 7 sentence and a table, with a chart where the method has
 one</td>
 </tr>

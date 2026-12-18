@@ -3,7 +3,7 @@
 Plan and review an analysis for a survey with a small sample, such as a
 pilot.
 
-The example in this guide is *A pilot with 18 attendees*. A pilot study
+The example in this guide is *A pilot with 18 attendees*: a pilot study
 with 18 participants, answering the main study’s questions with methods
 suited to a small sample.
 
@@ -11,18 +11,19 @@ suited to a small sample.
 
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `small_sample`.
-2.  On **Design**, choose **Plan**. The example plan uses methods often
-    considered for small samples: a rank test, an exact test and
-    logistic regression with Firth’s correction.
+2.  Open **Plan**. The example plan uses methods often considered for
+    small samples: a rank test, an exact test and logistic regression
+    with Firth’s correction.
 3.  Choose methods that fit your own design, measurements and
     assumptions, and record the reason in each research question.
 4.  On **Analyse**, run the plan and report the intervals beside each
     estimate.
 
-![The Design screen with the A pilot with 18 attendees study
-open.](../../templates/small_sample/design.png)
+![SurveyStudio’s Design screen with the study “A pilot with 18
+attendees” open.](../../templates/small_sample/design.png)
 
-The Design screen with the A pilot with 18 attendees study open.
+SurveyStudio’s Design screen with the study “A pilot with 18 attendees”
+open.
 
 ## In R
 

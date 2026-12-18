@@ -12,16 +12,18 @@ The deployment has 3 parts.
     to it.
 3.  A free static host serves the HTML file to respondents.
 
-You can do all of this on SurveyStudio’s Collect screen without writing
-R, or from R with 2 function calls. Both routes produce the same files.
+You can do all of this on SurveyStudio’s Host and Collect screens
+without writing R, or from R with 2 function calls. Both routes produce
+the same files.
 
 ## What you need
 
 - A Google account, for the Sheet and the Apps Script collector.
 - A finished instrument, either an `.sframe` file from SurveyStudio or
   an `sframe` object in R.
-- A free static host. This guide covers GitHub Pages and Blogger.
-  Netlify Drop and Google Sites work the same way.
+- A free static host. This guide covers GitHub Pages and Netlify Drop,
+  which serve the file, and Blogger and Google Sites, which show it from
+  one of those hosts.
 
 ## Step 1: Create the Google Sheet and the collector
 
@@ -29,9 +31,9 @@ Create an empty Google Sheet. The collector adds a `Responses` tab with
 the correct column headers on the first submission, so you do not
 prepare the sheet by hand.
 
-Generate the Apps Script collector. On SurveyStudio’s Collect screen,
-paste your Sheet URL under Google Sheet URL and click **Download Apps
-Script (.gs)**. From R, call
+Generate the Apps Script collector. On SurveyStudio’s Host screen, paste
+your Sheet URL under Google Sheet URL and click **Download Apps Script
+(.gs)**. From R, call
 [`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md).
 
 ``` r
@@ -70,7 +72,7 @@ question gets one column per option holding its rank.
     **Advanced**, then **Go to** your project, check that it asks for
     your spreadsheets and for connecting to an external service, and
     click **Allow**.
-8.  Copy the Web App URL. It ends in `/exec`.
+8.  Copy the Web app URL. It ends in `/exec`.
 
 This URL is your collection endpoint. Keep it for the next step.
 
@@ -90,9 +92,10 @@ completions and failed attention checks.
 The exported survey posts each response to whatever endpoint it carries.
 Set the endpoint before you export.
 
-On SurveyStudio’s Collect screen, paste the Web App URL into Web app
-address that receives the responses, then click **Download survey
-(.html)**. From R, store the URL on the instrument and call
+On SurveyStudio’s Host screen, paste the Web app URL into Web app
+address that receives the responses and click **Send a test answer**.
+Once the test passes, click **Download survey (.html)** on Collect. From
+R, store the URL on the instrument and call
 [`export_survey()`](https://surveyframe.org/reference/export_survey.md).
 
 ``` r
@@ -137,9 +140,9 @@ again over the old file.
 
 ## Step 4b: Host on Blogger
 
-Blogger can serve a survey inside a page.
+Blogger can show a survey hosted elsewhere inside a page.
 
-1.  In Blogger, create a new Page, not a Post.
+1.  In Blogger, create a new Page (a Post will not do).
 2.  Switch the editor from Compose to HTML view.
 3.  The exported survey is a full HTML document, so embed it in an
     iframe rather than pasting the whole file. Upload `index.html` to
@@ -249,8 +252,8 @@ and
 ## Updating a live survey
 
 Editing the instrument changes what respondents see and may change the
-column set. Keep one instrument version per study: record the change
-with
+column set. Keep every version of a study’s instrument: record the
+change with
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md),
 retain the earlier instrument, and identify which version each
 respondent received. Prefer a new response tab or Sheet for a materially
@@ -269,7 +272,7 @@ stored values before reopening it.
 - Sheet created and collector deployed as a web app set to Anyone.
 - Google Sheets API advanced service enabled with the identifier
   `Sheets`.
-- Web App URL copied and stored on the instrument.
+- Web app URL copied and stored on the instrument.
 - Survey exported with the endpoint embedded.
 - HTML uploaded to a static host and confirmed live.
 - A test submission appears as a new row in the Sheet.

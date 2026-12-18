@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -144,8 +144,8 @@ pre.sourceCode a:empty { display: none; }
 stores the measurement and structural specification and writes the
 syntax for the modelling stage, and you fit the models with lavaan or
 seminr. This vignette builds the 3 models from the published Thailand
-study (Sharafuddin, Madhavan, and Wangtueai 2024). The syntax steps need
-no raw data, so every chunk below runs as written.</p>
+study (Sharafuddin, Madhavan, &amp; Wangtueai, 2024). The syntax steps
+need no raw data, so every chunk below runs as written.</p>
 <p>There are 5 constructs. Digital marketing effectiveness (DME) is
 built from relevance and engagement (DMRE), accessibility and usefulness
 (DMAU), ease of use (DMEU), and perceived value (DMPV). Destination
@@ -294,7 +294,7 @@ indirect-effect lines.</p>
 <span><span class="co">#&gt; total_DME_BI := h4 + h12 + h13</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="pls-sem-syntax-the-two-stage-higher-order-model">PLS-SEM syntax: the two-stage higher-order model<a class="anchor" aria-label="anchor" href="#pls-sem-syntax-the-two-stage-higher-order-model"></a>
+<h2 id="pls-sem-syntax-the-2-stage-higher-order-model">PLS-SEM syntax: the 2-stage higher-order model<a class="anchor" aria-label="anchor" href="#pls-sem-syntax-the-2-stage-higher-order-model"></a>
 </h2>
 <p>The published study used PLS-SEM with a 2-stage treatment of the
 higher-order constructs. The second stage models digital marketing
@@ -305,7 +305,7 @@ bootstrap, reliability, AVE, and HTMT calls.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pls_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_model_spec.html">sframe_model_spec</a></span><span class="op">(</span></span>
 <span>  id    <span class="op">=</span> <span class="st">"tourism_pls"</span>,</span>
-<span>  label <span class="op">=</span> <span class="st">"Two-stage higher-order PLS model"</span>,</span>
+<span>  label <span class="op">=</span> <span class="st">"2-stage higher-order PLS model"</span>,</span>
 <span>  type  <span class="op">=</span> <span class="st">"pls_sem"</span>,</span>
 <span>  constructs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/sframe_construct.html">sframe_construct</a></span><span class="op">(</span><span class="st">"DME"</span>,  <span class="st">"Digital marketing effectiveness"</span>,</span>
@@ -438,7 +438,7 @@ or <code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link"
 handling, and missing-data treatment. The generated seminr syntax is
 copied into a script where seminr is installed and the bootstrap
 settings and construct modes are set. The published study fitted the
-2-stage PLS model in seminr with 1000 bootstrap resamples.</p>
+2-stage PLS model in seminr with 1,000 bootstrap resamples.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

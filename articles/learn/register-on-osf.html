@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -132,7 +132,7 @@ file: the <strong>pre-analysis plan</strong>, and the
 <strong>registration answers</strong>, which put the same content in the
 order of the registry’s own questions. You review both, complete what is
 missing, and register. This walkthrough uses the
-<code>first_survey</code> demo, a short event feedback survey with 3
+<code>first_survey</code> demo, a short event feedback survey with 4
 research questions.</p>
 <div class="section level2">
 <h2 id="open-the-study">1. Open the study<a class="anchor" aria-label="anchor" href="#open-the-study"></a>
@@ -163,7 +163,7 @@ the link by email the day after the event. The survey closes 14 days
 later.</li>
 <li>
 <strong>Exclusion rules:</strong> Responses that do not answer both
-attendee type and age are left out of RQ 3.</li>
+attendee type and age are left out of RQ3.</li>
 </ul>
 <div class="float">
 <img src="figures/osf-2-study.png" alt="The Study tab’s preregistration fields, with Existing data written in."><div class="figcaption">The Study tab’s preregistration fields, with
@@ -177,12 +177,12 @@ settings</strong>.</p>
 <div class="section level2">
 <h2 id="check-the-hypotheses">3. Check the hypotheses<a class="anchor" aria-label="anchor" href="#check-the-hypotheses"></a>
 </h2>
-<p>Open <strong>Plan</strong> and choose RQ 3, which compares the age of
+<p>Open <strong>Plan</strong> and choose RQ3, which compares the age of
 first-time and returning attendees with a t test. Its null and
 alternative hypotheses, its significance level and what happens if an
 assumption fails are all declared here, before the data.</p>
 <div class="float">
-<img src="figures/osf-3-hypotheses.png" alt="RQ 3’s plan, with its hypotheses."><div class="figcaption">RQ 3’s plan, with its hypotheses.</div>
+<img src="figures/osf-3-hypotheses.png" alt="RQ3’s plan, with its hypotheses."><div class="figcaption">RQ3’s plan, with its hypotheses.</div>
 </div>
 <p>Click <strong>Save to Studio</strong> at the top of the Design screen
 when you are done.</p>
@@ -211,23 +211,25 @@ and names where to add it. A few of them:</p>
 <span><span class="va">ins</span><span class="op">$</span><span class="va">study</span><span class="op">$</span><span class="va">preregistration</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  existing_data <span class="op">=</span> <span class="st">"No responses have been collected. The survey opens after this registration."</span>,</span>
 <span>  data_collection <span class="op">=</span> <span class="st">"Every registered attendee receives the link by email the day after the event. The survey closes 14 days later."</span>,</span>
-<span>  exclusion_rules <span class="op">=</span> <span class="st">"Responses that do not answer both attendee type and age are left out of RQ 3."</span><span class="op">)</span></span>
+<span>  exclusion_rules <span class="op">=</span> <span class="st">"Responses that do not answer both attendee type and age are left out of RQ3."</span><span class="op">)</span></span>
 <span><span class="va">osf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/sframe_registration_answers.html">sframe_registration_answers</a></span><span class="op">(</span><span class="va">ins</span>, <span class="st">"osf"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">osf</span><span class="op">$</span><span class="va">question</span>, <span class="st">":\n"</span>, <span class="va">osf</span><span class="op">$</span><span class="va">answer</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">23</span>, <span class="fl">26</span><span class="op">)</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Foreknowledge of data or evidence:</span></span>
 <span><span class="co">#&gt; The questionnaire says: No responses have been collected. The survey opens after this registration.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Statistical models:</span></span>
-<span><span class="co">#&gt; RQ 1: Frequencies and percentages; variables: attendee_type (Have you attended this event before?).</span></span>
+<span><span class="co">#&gt; RQ 1: Frequencies and percentages. Variables: attendee_type (Have you attended this event before?).</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; RQ 2: Descriptive statistics; variables: age (How old are you?).</span></span>
+<span><span class="co">#&gt; RQ 2: Descriptive statistics. Variables: age (How old are you?).</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; RQ 3: Independent samples t-test; group: attendee_type (Have you attended this event before?); outcome: age (How old are you?).</span></span>
+<span><span class="co">#&gt; RQ 3: Welch's t test (independent samples). Group: attendee_type (Have you attended this event before?). Outcome: age (How old are you?).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; RQ 4: Response quality checks.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Data inclusion and exclusion:</span></span>
-<span><span class="co">#&gt; Responses that do not answer both attendee type and age are left out of RQ 3.</span></span>
+<span><span class="co">#&gt; Responses that do not answer both attendee type and age are left out of RQ3.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; A respondent who takes less than a third of the median completion time is excluded. A respondent who leaves more than 20% of the questions shown unanswered is excluded. A respondent who gives the same answer to every item of a scale or grid of 4 or more items is flagged, and kept. A repeated respondent id, or a submission with the same answers as an earlier one started within 60 minutes of it, is excluded, keeping the first.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attention check read_check on attention: a respondent who fails it is flagged, and kept.</span></span></code></pre></div>
 <p>The same in R, with the plan:</p>
@@ -249,7 +251,7 @@ Registration</strong>.</li>
 existing OSF project?”, choose <strong>OSF Preregistration</strong> and
 select <strong>Create draft</strong>. OSF saves the draft as you go and
 emails you its link.</li>
-<li>Fill in the metadata (title, description, contributors, license,
+<li>Fill in the metadata (title, description, contributors, licence,
 subjects), then paste each answer into its question, section by section.
 For the questions OSF answers with a choice, such as study type and
 foreknowledge of the data, choose the option that fits what the answer
@@ -287,7 +289,8 @@ pre-analysis plan is that document.</p>
 </h2>
 <p>Make every later change to the questionnaire or the plan as an
 amendment. surveyframe records it with its reason, the top of the report
-counts the amendments, and the full report lists them.</p>
+counts the amendments, and the report lists each one after the study
+with its reason and its deviation from the plan.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

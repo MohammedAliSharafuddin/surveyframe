@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -150,7 +150,7 @@ pre.sourceCode a:empty { display: none; }
 <div class="section level2">
 <h2 id="about-this-vignette">About this vignette<a class="anchor" aria-label="anchor" href="#about-this-vignette"></a>
 </h2>
-<p>This vignette is for readers who want the complete workflow in R on 1
+<p>This vignette is for readers who want the complete workflow in R on a
 real questionnaire. It follows a single instrument through every stage:
 design the questionnaire, export it as a hosted survey with a Google
 Sheets backend, collect responses, clean and score them, run the
@@ -481,11 +481,11 @@ items)<a class="anchor" aria-label="anchor" href="#tourist-satisfaction-ts-3-ite
 <h2 id="validate-and-serialise">Validate and serialise<a class="anchor" aria-label="anchor" href="#validate-and-serialise"></a>
 </h2>
 <p><code><a href="../reference/validate_sframe.html">validate_sframe()</a></code> checks every item ID, choice set
-reference, and scale membership before any data is collected. It returns
-a diagnostic that prints what it found, so printing the call is enough
-to read the result. <code><a href="../reference/write_sframe.html">write_sframe()</a></code> saves the validated
-instrument with a SHA-256 hash so any post-collection edits are
-detectable.</p>
+reference, and scale membership before any data are collected. It
+returns a diagnostic that prints what it found, so printing the call is
+enough to read the result. <code><a href="../reference/write_sframe.html">write_sframe()</a></code> saves the
+validated instrument with a SHA-256 hash so any post-collection edits
+are detectable.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/validate_sframe.html">validate_sframe</a></span><span class="op">(</span><span class="va">study</span>, strict <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>Read the parts of the diagnostic with the accessors, which saves
@@ -524,13 +524,13 @@ time, before data arrive, and <code><a href="../reference/run_analysis_plan.html
 executes that recorded plan in one pass. This makes prior decisions
 easier to audit, and it shows that a recorded plan predates a given run.
 Establishing when a researcher first considered an analysis, or
-compelling disclosure, each needs separate evidence: “this content
-matches its stored digest” and “this analysis was declared before seeing
-the data” rest on different evidence, each standing on its own.</p>
+compelling disclosure, needs other evidence. “This content matches its
+stored digest” and “this analysis was declared before seeing the data”
+are separate claims, and each needs its own proof.</p>
 </div>
 <div class="section level3">
-<h3 id="sframe-is-plain-json-not-a-proprietary-format">
-<code>.sframe</code> is plain JSON, not a proprietary format<a class="anchor" aria-label="anchor" href="#sframe-is-plain-json-not-a-proprietary-format"></a>
+<h3 id="sframe-is-plain-open-json">
+<code>.sframe</code> is plain, open JSON<a class="anchor" aria-label="anchor" href="#sframe-is-plain-open-json"></a>
 </h3>
 <p>A <code>.sframe</code> file is ordinary, git-diffable, UTF-8 JSON,
 readable in any text editor. Any tool that reads JSON can open one, and
@@ -548,8 +548,8 @@ package and the published format describe the same file.
 <p>Because the file is plain text, 2 versions of it diff the same way
 any source file does. If <code>tourism_services_v1.sframe</code> were
 committed to a Git repository, revising it and running
-<code>git diff</code> on the file would show exactly which lines, which
-item, which choice, which research question, changed, alongside Git’s
+<code>git diff</code> on the file would show exactly which lines
+changed, and so which item, choice or research question, alongside Git’s
 own commit history for who changed it and when. That diff is Git’s job,
 and the next section shows how the 2 connect.</p>
 </div>
@@ -577,13 +577,14 @@ explanation are enough.</li>
 anything touching the analysis plan or a model,
 <code>model_respecification</code>, or
 <code>instrument_revision</code>/<code>other</code> by default) are
-exactly the kind of post-hoc change a plan fixed before the data exists
-to guard against. They require a <code>deviation_report</code>
+exactly the post-hoc changes that a plan fixed before data collection is
+meant to guard against. They require a <code>deviation_report</code>
 describing what changed in the research question, method, or model and
-why, and record <code>signoff</code> explicitly, as a reviewer’s name or
-the literal value <code>"none"</code> when no second sign-off was given,
-so an unreviewed design change stays visible to an auditor, where an
-empty field would read as a sign-off.</li>
+why, and record <code>signoff</code> explicitly: the name given in
+<code>second_signoff</code>, or the literal value <code>"none"</code>
+when no second sign-off was given, so an unreviewed design change stays
+visible to an auditor, where an empty field would read as a
+sign-off.</li>
 </ul>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Suppose a pilot round surfaces an ambiguous item and it needs rewording.</span></span>
@@ -678,8 +679,8 @@ shared by email, or opened directly from disk.</p>
 <span>  output_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"tourism_services_survey.html"</span><span class="op">)</span>,</span>
 <span>  open        <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Static survey written (107 KB):</span></span>
-<span><span class="co">#&gt; /tmp/RtmpNU1AzG/tourism_services_survey.html</span></span>
+<span><span class="co">#&gt; Static survey written (121.7 KB):</span></span>
+<span><span class="co">#&gt; /tmp/Rtmp1VDbu7/tourism_services_survey.html</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">html_path</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -694,14 +695,16 @@ the instrument’s single theme colour, so the line below re-skins the
 whole survey on its own.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">study</span><span class="op">$</span><span class="va">render</span><span class="op">$</span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="st">"#0f766e"</span></span></code></pre></div>
-<p>2 things about the export matter for planning a real deployment.</p>
+<p>The export has 2 features that matter for planning a real
+deployment.</p>
 <ul>
 <li>
 <strong>It is designed for a phone first:</strong> option cards and
 touch targets meet a 44 pixel minimum, and a matrix question (see the
-input-types demo in the SurveyBuilder vignette) reflows from a table
-into stacked, labelled cards below 600 pixels of width, so every
-question completes on a small screen within its width.</li>
+input-types demo in <a href="surveybuilder-gui-overview.html">The visual
+workflow</a>) reflows from a table into stacked, labelled cards below
+600 pixels of width, so every question completes on a small screen
+within its width.</li>
 <li>
 <strong>It meets WCAG 2.2 AA:</strong> every control carries an
 accessible name, keyboard focus is visible on option cards, a validation
@@ -730,7 +733,7 @@ the splitting already done.</p>
 <span>  output_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Apps Script written:</span></span>
-<span><span class="co">#&gt; /tmp/RtmpNU1AzG/surveyframe_collector.gs</span></span>
+<span><span class="co">#&gt; /tmp/Rtmp1VDbu7/surveyframe_collector.gs</span></span>
 <span><span class="co">#&gt; Follow the setup instructions inside the file to deploy it.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">script_path</span><span class="op">)</span></span></code></pre></div>
 <p><strong>To deploy the script:</strong></p>
@@ -745,7 +748,13 @@ the collector refuses the response rather than risk storing an altered
 value.</li>
 <li>Click Deploy, then New deployment. Set type to Web app.</li>
 <li>Set “Who has access” to Anyone.</li>
-<li>Copy the Web App URL.</li>
+<li>Click Deploy and authorise the script when Google prompts you.
+Google warns that the app has not been verified, because you wrote it
+yourself and did not submit it for Google’s review. Choose
+<strong>Advanced</strong>, then <strong>Go to</strong> your project,
+check that it asks for your spreadsheets and for connecting to an
+external service, and click <strong>Allow</strong>.</li>
+<li>Copy the Web app URL.</li>
 <li>Paste the URL into <code>study$render$google_sheets_endpoint</code>
 above and re-export the survey.</li>
 </ol>
@@ -886,7 +895,7 @@ onward to use real data.</p>
 <p>The flagged count reflects straight-lining detection on simulated
 data, where random responses often repeat values. With real survey
 responses the flagging rate is typically much lower. The flag marks
-respondents for researcher review, not automatic exclusion.</p>
+respondents for the researcher to review.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_missing_data_results.html">sframe_missing_data_results</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">study</span><span class="op">)</span></span>
 <span><span class="co"># as.data.frame() returns the item-level table, which is what the report is</span></span>
@@ -973,7 +982,7 @@ analysis to suggest the number of factors.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">er</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>A KMO value and Bartlett’s test provide preliminary screening
-evidence, one input among a few toward judging whether a particular
+evidence, one input among a few towards judging whether a particular
 factor model is appropriate. Treat 0.60 as a rough, informal KMO
 convention. The factor count from parallel analysis is also a guide to
 interpret with theory, design, loadings, residuals, and model fit.</p>
@@ -983,12 +992,14 @@ interpret with theory, design, loadings, residuals, and model fit.</p>
 </h2>
 <p><code><a href="../reference/sframe_validity_results.html">sframe_validity_results()</a></code> computes composite reliability
 (CR) and average variance extracted (AVE) from supplied factor loadings.
-Discriminant validity is assessed via the Fornell-Larcker criterion and
-HTMT when construct scores are supplied.</p>
+Construct scores add the Fornell-Larcker criterion. The Henseler HTMT
+needs each construct’s item responses through
+<code>items_by_construct</code>, as the <a href="scale-reliability-validity.html">scale reliability and
+validity</a> vignette shows.</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Supply a named list of loadings (construct -&gt; item loadings vector)</span></span>
 <span><span class="va">loadings_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  DMRE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dm_1 <span class="op">=</span> <span class="fl">0.78</span>, dm_2 <span class="op">=</span> <span class="fl">0.82</span>, dm_3 <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span>,</span>
+<span>  DMRE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dmre_1 <span class="op">=</span> <span class="fl">0.78</span>, dmre_2 <span class="op">=</span> <span class="fl">0.82</span>, dmre_3 <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  TS   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ts_1 <span class="op">=</span> <span class="fl">0.84</span>, ts_2 <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">vr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_validity_results.html">sframe_validity_results</a></span><span class="op">(</span><span class="va">loadings_list</span><span class="op">)</span></span>
@@ -1058,18 +1069,20 @@ research question and returns one result per question.</p>
 </h2>
 <p>Before running the analysis plan, check statistical assumptions for
 the variables involved. <code><a href="../reference/sframe_assumption_results.html">sframe_assumption_results()</a></code> tests
-normality (Shapiro-Wilk for samples below 5,000), homogeneity of
-variance (Levene) for grouped tests, and linearity for regression
-pairs.</p>
+normality (Shapiro-Wilk for 3 to 5,000 values) and, when
+<code>group</code> is given, homogeneity of variance (Levene and
+Brown-Forsythe). Given <code>outcome</code> and <code>predictors</code>,
+it checks regression residuals, VIF and Cook’s distance.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"psych"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_assumption_results.html">sframe_assumption_results</a></span><span class="op">(</span><span class="va">scored</span>, variables <span class="op">=</span> <span class="va">scale_cols</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ar</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>Review the <code>$normality</code> and <code>$homogeneity</code>
-slots to decide whether parametric or non-parametric alternatives are
-appropriate. The analysis plan can override the test method per research
-question wherever the default fits the data poorly.</p>
+<p>The call above passes <code>variables</code> alone, so it fills
+<code>$normality</code>. Add <code>group</code> to fill
+<code>$homogeneity</code> before deciding between parametric and
+non-parametric tests. The analysis plan can override the test method per
+research question wherever the default fits the data poorly.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -1085,7 +1098,7 @@ chosen test.</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">results_table</span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <p>The full writing prompt for each result is available in
-<code>r$prompt</code>. The first one reads:</p>
+<code>results[[i]]$prompt</code>. The first one reads:</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">results</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">prompt</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>prompt</code> field is a sentence template for the methods
@@ -1097,10 +1110,10 @@ significance are distinct judgements.</p>
 <h3 id="plots-on-demand">Plots on demand<a class="anchor" aria-label="anchor" href="#plots-on-demand"></a>
 </h3>
 <p>When ggplot2 is installed, <code>plots = TRUE</code> attaches a
-brand-styled chart to every supported analysis: bar charts for frequency
-and chi-square analyses, and scatter plots with a regression overlay for
-correlation and regression analyses. Plotting stays opt-in, so an
-installation that skips ggplot2 keeps working as before.</p>
+brand-styled chart to every supported analysis, among them frequency,
+descriptive, chi-square, group comparison, correlation, regression and
+decision analyses. Plotting stays opt-in, so an installation that skips
+ggplot2 keeps working as before.</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">scored</span>, <span class="va">study</span>, plots <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Scale scoring failed before analysis, so blocks run on unscored data: The responses already hold a column named 'DMRE', 'DMAU', 'DMEU', 'DMPV', 'DSQA', 'DSQT', 'DSUQ', 'TS', 'BI', which is also a scale ID.</span></span>
@@ -1151,7 +1164,7 @@ where a plain frequency bar leaves it to be inferred.</p>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> score_scales() stores each score in a column named by its scale ID, so scoring would replace that data. Rename the scale, or drop the column first where it holds scores from an earlier run.</span></span>
 <span><span class="co">#&gt; Rendering the report with Quarto 1.11.9. This usually takes under a minute.</span></span>
 <span><span class="co">#&gt; Report rendered with the Quarto engine:</span></span>
-<span><span class="co">#&gt; /tmp/RtmpNU1AzG/tourism_report.html</span></span></code></pre></div>
+<span><span class="co">#&gt; /tmp/Rtmp1VDbu7/tourism_report.html</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">

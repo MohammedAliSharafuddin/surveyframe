@@ -2,7 +2,7 @@
 
 Compare a numeric outcome between 2 independent groups of respondents.
 
-The example in this guide is *In person or online?* A comparison of
+The example in this guide is *In person or online?*: a comparison of
 engagement between people who attended an event in person and those who
 attended online, measured by the number of sessions each attended.
 
@@ -10,9 +10,9 @@ attended online, measured by the number of sessions each attended.
 
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `two_group`.
-2.  On **Design**, choose **Plan** and open RQ1. The outcome is the
-    number of sessions and the group is the attendance format.
-3.  Compare RQ1 with RQ2: the t-test compares means, and the
+2.  Open **Plan**, then open RQ1. The outcome is the number of sessions
+    and the group is the attendance format.
+3.  Compare RQ1 with RQ2: the t test compares means, and the
     Mann-Whitney test compares ranks for an outcome far from normal.
 4.  On **Analyse**, run both and check the assumption notes before
     choosing which to report.
@@ -29,7 +29,7 @@ results <- run_analysis_plan(d$responses, d$instrument)
 
 | Research question | Method | What the report gives |
 |----|----|----|
-| Do in-person and online attendees reach a different number of sessions? | Independent samples t-test | The APA 7 sentence and a table, with a chart where the method has one |
+| Do in-person and online attendees reach a different number of sessions? | Welch’s t test (independent samples) | The APA 7 sentence and a table, with a chart where the method has one |
 | Do in-person and online attendees differ in sessions attended, without assuming normality? | Mann-Whitney U test | The APA 7 sentence and a table, with a chart where the method has one |
 
 Run the example in SurveyStudio or R to see the results, each marked as

@@ -51,13 +51,12 @@ The results read, and the rule applied to each:
 - a reliability result
   ([`sframe_reliability_results()`](https://surveyframe.org/reference/sframe_reliability_results.md)):
   alpha if the item is deleted above the scale's alpha. Alpha can rise
-  when a scale narrows, so the reason asks for the item-total
-  correlation and the wording to be checked too.
+  when a scale narrows, so the reason asks for the item-rest (corrected
+  item-total) correlation and the wording to be checked too.
 
 - an item result
   ([`sframe_item_results()`](https://surveyframe.org/reference/sframe_item_results.md)):
-  corrected item-total correlation below .30 (Nunnally and Bernstein,
-  1994).
+  item-rest correlation below .30 (Nunnally and Bernstein, 1994).
 
 - an EFA readiness result
   ([`sframe_efa_readiness_results()`](https://surveyframe.org/reference/sframe_efa_readiness_results.md)):

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Multinomial logistic: surveyframe</title>
+<title>Multinomial logistic regression: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Multinomial logistic: surveyframe">
-<meta name="description" content="When to use the Multinomial logistic in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Multinomial logistic in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Multinomial logistic regression: surveyframe">
+<meta name="description" content="When to use multinomial logistic regression in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use multinomial logistic regression in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>Multinomial logistic</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>Multinomial logistic regression</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/multinomial-logistic-regression.Rmd" class="external-link"><code>vignettes/articles/tests/multinomial-logistic-regression.Rmd</code></a></small>
@@ -127,28 +127,32 @@
     
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-Multinomial logistic</p>
-<p><strong>When do I use the Multinomial logistic?</strong> Use the
-Multinomial logistic when your research question and data follow this
-path on the method chooser: Prediction → 1 outcome → Nominal →
-Multinomial logistic.</p>
+Multinomial logistic regression</p>
+<p><strong>When do I use multinomial logistic regression?</strong> Use
+multinomial logistic regression when your research question and data
+follow this path on the method chooser: Prediction → 1 outcome → Nominal
+→ Multinomial logistic.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for predict an
-outcome</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#which-model-predicts-an-outcome">Predict
+an outcome chart</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/regression_logistic_multinomial.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Multinomial logistic planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Multinomial
-logistic planned.</div>
+<img src="../../docs/methods/regression_logistic_multinomial.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with multinomial logistic regression planned."><div class="figcaption">SurveyStudio’s Plan dialog with multinomial
+logistic regression planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("logistic")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ3"</span>,</span>
@@ -161,22 +165,22 @@ logistic planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for multinomial logistic
-regression. Use G*Power or the pwr package, and enter the planned size
-in Study settings.</p>
+<p>surveyframe has no built-in sample-size calculation for the
+multinomial logistic regression. Use G*Power or the pwr package, and
+enter the planned size in Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-my-sample-is-small">What if my sample is small?<a class="anchor" aria-label="anchor" href="#what-if-my-sample-is-small"></a>
 </h2>
 <p>Small sample (N = 20): the p value of this multinomial logistic
-regression rests on large-sample assumptions, so check it against
-merging sparse outcome categories.</p>
+regression rests on large-sample assumptions, so merge sparse outcome
+categories and check that the result holds.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -203,55 +207,57 @@ data)</p>
 <thead><tr class="header">
 <th>Outcome</th>
 <th>Term</th>
-<th>B</th>
-<th>SE</th>
-<th>z</th>
-<th>p</th>
-<th>OR</th>
-<th>95% CI LL</th>
-<th>95% CI UL</th>
+<th><em>B</em></th>
+<th><em>SE</em></th>
+<th><em>z</em></th>
+<th><em>p</em></th>
+<th><em>OR</em></th>
+<th>95% CI <em>LL</em>
+</th>
+<th>95% CI <em>UL</em>
+</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>keynote vs workshop</td>
+<td>Keynotes vs Workshops</td>
 <td>(Intercept)</td>
-<td>10.855873</td>
-<td>2.8692240</td>
-<td>3.783557</td>
-<td>1.546027e-04</td>
+<td>10.86</td>
+<td>2.87</td>
+<td>3.78</td>
+<td>&lt;.001</td>
 <td>&gt;999</td>
 <td>187.22</td>
 <td>&gt;999</td>
 </tr>
 <tr class="even">
-<td>panel vs workshop</td>
+<td>Panel discussions vs Workshops</td>
 <td>(Intercept)</td>
-<td>11.193499</td>
-<td>2.9897115</td>
-<td>3.744006</td>
-<td>1.811090e-04</td>
+<td>11.19</td>
+<td>2.99</td>
+<td>3.74</td>
+<td>&lt;.001</td>
 <td>&gt;999</td>
 <td>207.22</td>
 <td>&gt;999</td>
 </tr>
 <tr class="odd">
-<td>keynote vs workshop</td>
+<td>Keynotes vs Workshops</td>
 <td>How many times did you use the service in the last 12 months?</td>
-<td>-1.325894</td>
-<td>0.3563106</td>
-<td>-3.721176</td>
-<td>1.982973e-04</td>
+<td>−1.33</td>
+<td>0.36</td>
+<td>−3.72</td>
+<td>&lt;.001</td>
 <td>0.27</td>
 <td>0.13</td>
 <td>0.53</td>
 </tr>
 <tr class="even">
-<td>panel vs workshop</td>
+<td>Panel discussions vs Workshops</td>
 <td>How many times did you use the service in the last 12 months?</td>
-<td>-1.602586</td>
-<td>0.3925053</td>
-<td>-4.082966</td>
-<td>4.446444e-05</td>
+<td>−1.60</td>
+<td>0.39</td>
+<td>−4.08</td>
+<td>&lt;.001</td>
 <td>0.20</td>
 <td>0.09</td>
 <td>0.43</td>
@@ -263,7 +269,7 @@ data)</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Multinomial logistic?
+How do I report multinomial logistic regression?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: Multinomial logistic regression was
@@ -271,9 +277,9 @@ estimated with 80 complete cases, against the reference category
 Workshops: χ²(2, <em>N</em> = 80) = 49.09, <em>p</em> &lt; .001,
 McFadden <em>R</em>² = .31.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Multinomial logistic?","acceptedAnswer":{"@type":"Answer","text":"Use the Multinomial logistic when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Nominal → Multinomial logistic."}},{"@type":"Question","name":"How do I report the Multinomial logistic?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Multinomial logistic regression was estimated with 80 complete cases, against the reference category Workshops: χ²(2, N = 80) = 49.09, p < .001, McFadden R² = .31."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use multinomial logistic regression?","acceptedAnswer":{"@type":"Answer","text":"Use multinomial logistic regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Nominal → Multinomial logistic."}},{"@type":"Question","name":"How do I report multinomial logistic regression?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Multinomial logistic regression was estimated with 80 complete cases, against the reference category Workshops: χ²(2, N = 80) = 49.09, p < .001, McFadden R² = .31."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Multinomial logistic","about":"Use the Multinomial logistic when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Nominal → Multinomial logistic.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Multinomial logistic regression","about":"Use multinomial logistic regression when your research question and data follow this path on the method chooser: Prediction → 1 outcome → Nominal → Multinomial logistic.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

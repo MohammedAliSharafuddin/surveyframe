@@ -1,32 +1,34 @@
-# ELECTRE I
+# ELECTRE I method
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ ELECTRE I
+/ ELECTRE I method
 
-**When do I use the ELECTRE I?** Use the ELECTRE I when your research
-question and data follow this path on the method chooser: Rank the
-alternatives → Outranking (non-compensatory) → kernel → ELECTRE I.
+**When do I use the ELECTRE I method?** Use the ELECTRE I method when
+your research question and data follow this path on the method chooser:
+Rank the alternatives → Outranking (non-compensatory) → Kernel → ELECTRE
+I.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for rank the
-alternatives](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
-Alternatives on the same branch: [PROMETHEE
-II](https://surveyframe.org/articles/tests/promethee-ii.md).
+Check the path on the [Rank the alternatives
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-rank-alternatives).
+Alternatives on the same branch: [PROMETHEE II
+method](https://surveyframe.org/articles/tests/promethee-ii.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the ELECTRE I
+![SurveyStudio’s Plan dialog with the ELECTRE I method
 planned.](../../docs/methods/electre.png)
 
-SurveyStudio’s Plan dialog with the ELECTRE I planned.
+SurveyStudio’s Plan dialog with the ELECTRE I method planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("mcdm_choice")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -34,20 +36,27 @@ sframe_plan(instrument) <- list(list(
   id = "RQ10",
   research_question = "Which venue ranks highest by outranking with thresholds?",
   method = "electre",
-  roles = list(weights_item = "crit_pairs")
+  roles = list(weights_item = "crit_pairs"),
+  options = list(
+    matrix = list(list(4.1, 3, 210, 36), list(3.6, 4.5, 180, 48), list(4.8, 2.5, 260, 24), list(3.9, 4, 150, 72), list(4.4, 3.8, 230, 30)),
+    alternatives = list("Riverside", "Old Mill", "Civic Hall", "Parkview", "Harbour Suite"),
+    criteria = list("cost", "capacity", "transport", "catering"),
+    criteria_types = list("benefit", "benefit", "cost", "cost")
+  )
 ))
 results <- run_analysis_plan(responses, instrument)
 ```
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for electre. Use G\*Power or the
-pwr package, and enter the planned size in Study settings.
+The ELECTRE I method needs a panel of expert judges, and the study
+design sets its size. Enter the planned number in Survey settings, under
+Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+surveyframe checks this method’s assumptions when the responses arrive
+and lists each check in the result’s notes.
 
 ## How do I read and report it?
 
@@ -67,7 +76,7 @@ From the `mcdm_choice` demo, in APA 7 style:
 | Old Mill      | 0        | 0            | 0              | Yes       | 2    |
 | Civic Hall    | 0        | 0            | 0              | Yes       | 2    |
 | Parkview      | 0        | 0            | 0              | Yes       | 2    |
-| Riverside     | 0        | 1            | -1             | No        | 5    |
+| Riverside     | 0        | 1            | −1             | No        | 5    |
 
 ELECTRE I divides each criterion’s largest gap in the discordance index
 by that criterion’s observed range across the alternatives, a common
@@ -83,7 +92,7 @@ node first, which surveyframe does not.
 
 ## FAQ
 
-### How do I report the ELECTRE I?
+### How do I report the ELECTRE I method?
 
 In APA 7 style, for example: ELECTRE I built the outranking relation for
 5 alternatives on 4 criteria (concordance threshold 0.70, discordance

@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -149,11 +149,11 @@ pre.sourceCode a:empty { display: none; }
 </style>
 <p>Measurement quality is part of the research design. This vignette
 works through the reliability and validity evidence from the published
-Thailand digital marketing study (Sharafuddin, Madhavan, and Wangtueai
-2024). The reliability and item reports read scale definitions from an
-instrument, so they are shown on the bundled tourism demo, a synthetic
-companion to the study. The validity summary runs on the loadings the
-paper reported, which is all it needs.</p>
+Thailand digital marketing study (Sharafuddin, Madhavan, &amp;
+Wangtueai, 2024). The reliability and item reports read scale
+definitions from an instrument, so they are shown on the bundled tourism
+demo, a synthetic companion to the study. The validity summary runs on
+the loadings the paper reported, which is all it needs.</p>
 <div class="section level2">
 <h2 id="reliability-from-the-instrument">Reliability from the instrument<a class="anchor" aria-label="anchor" href="#reliability-from-the-instrument"></a>
 </h2>
@@ -216,8 +216,8 @@ before a confirmatory model.</p>
 <p>This step runs on the loadings alone.
 <code><a href="../reference/sframe_validity_results.html">sframe_validity_results()</a></code> computes composite reliability
 and average variance extracted from standardised loadings. Feeding the
-outer loadings reported in the paper reproduces its convergent validity,
-which is a direct check of the measurement model.</p>
+outer loadings reported in the paper reproduces its convergent validity
+figures, which checks the arithmetic behind them.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">published_loadings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  DMRE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dmre_1 <span class="op">=</span> <span class="fl">.815</span>, dmre_2 <span class="op">=</span> <span class="fl">.899</span>, dmre_3 <span class="op">=</span> <span class="fl">.668</span>, dmre_4 <span class="op">=</span> <span class="fl">.838</span><span class="op">)</span>,</span>
@@ -249,7 +249,7 @@ with its correlations with the others. The square roots, 0.810 for
 digital marketing effectiveness, 0.910 for service quality, 0.726 for
 sustainability quality, 0.911 for satisfaction, and 0.930 for
 behavioural intention, each exceeded the off-diagonal correlations. The
-Heterotrait-Monotrait ratios were all below the 0.90 threshold, the
+heterotrait-monotrait ratios were all below the 0.90 threshold, the
 highest being 0.766 between ease of use and accessibility. Both results
 support discriminant validity.</p>
 <p><code><a href="../reference/sframe_validity_results.html">sframe_validity_results()</a></code> computes both, and which one
@@ -292,14 +292,14 @@ HTMT entries come back <code>NA</code>.</p>
 <p>The study reported variance inflation factors below 5 for every
 indicator, which indicates multicollinearity mild enough to proceed.
 <code><a href="../reference/sframe_assumption_results.html">sframe_assumption_results()</a></code> returns variance inflation
-factors when a regression is specified, which is shown in the “Analysing
-survey responses” vignette.</p>
+factors when a regression is specified, as <a href="analysing-survey-responses.html">Analysing survey responses</a>
+shows.</p>
 </div>
 <div class="section level2">
 <h2 id="cautious-interpretation">Cautious interpretation<a class="anchor" aria-label="anchor" href="#cautious-interpretation"></a>
 </h2>
-<p>Reliability and validity summaries are diagnostics, not automatic
-decisions. Read them with the questionnaire wording, the sampling
+<p>Reliability and validity summaries are diagnostics for the researcher
+to weigh. Read them with the questionnaire wording, the sampling
 context, the construct definitions, and the planned model in view.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

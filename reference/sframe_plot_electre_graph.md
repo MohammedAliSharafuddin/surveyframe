@@ -1,6 +1,6 @@
 # Outranking graph for an ELECTRE I result
 
-ELECTRE I's result is a relation, not a score, so it is drawn as Roy
+ELECTRE I's result is an outranking relation, so it is drawn as Roy
 (1968) draws it: 1 point per alternative, an arrow from each alternative
 to every alternative it outranks, and the kernel marked by filled
 points. Alternatives sit on a circle in rank order, clockwise from the

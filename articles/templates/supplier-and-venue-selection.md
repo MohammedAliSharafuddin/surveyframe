@@ -26,13 +26,13 @@ questionnaire
 to adapt it.
 
 Methods it declares: Analytic hierarchy process (AHP), Analytic network
-process (ANP), DEMATEL, TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE,
-ELECTRE.
+process (ANP), DEMATEL, TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE
+II, ELECTRE I.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check,
-analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality,
+Analyse and Report.
 
 ![The Supplier and venue selection (decision making) study on the Design
 screen, with its questions
@@ -56,8 +56,8 @@ exports the report.](../../templates/mcdm_choice/report.png)
     pick `mcdm_choice`, which opens this template’s study.
 3.  To make it your own study, download the questionnaire file above,
     choose **surveyframe: Open a questionnaire** from the **Addins**
-    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
-    select the file.
+    menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse
+    .sframe file** and select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
     **Download .sframe** on the **Report** screen to save your study.
@@ -67,8 +67,8 @@ exports the report.](../../templates/mcdm_choice/report.png)
 ### Which methods rank the options?
 
 AHP and ANP weight the criteria, DEMATEL shows which drive the others,
-and TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE and ELECTRE rank the
-options.
+and TOPSIS, VIKOR, MOORA, SMART, WASPAS, PROMETHEE II and ELECTRE I rank
+the options.
 
 ### Are the judgements consistent?
 

@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-16 December 2026
+18 December 2026
 
 **Questionnaire:** Choosing next year’s venue
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 16 December 2026
+**Date:** 18 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -26,7 +26,7 @@ This plan was written by Demo author using surveyframe (Sharafuddin,
 2026) in R (R Core Team, 2026). It describes the questionnaire file with
 the SHA-256 hash above: a .sframe file with this hash holds exactly
 these questions, scales and planned analyses, and can be checked at
-https://surveyframe.org/verify or with read_sframe() in R.
+https://surveyframe.org/verify/ or with read_sframe() in R.
 
 ## Study
 
@@ -116,7 +116,8 @@ in the judgements do not change the order (Saaty, 1987, p. 172).
 **Variables:** How strongly does each criterion influence the others?
 (crit_influence)
 
-**Method references:** (Gabus & Fontela, 1972; Si et al., 2018)
+**Method references:** (Gabus & Fontela, 1972; Li & Tzeng, 2009; Si et
+al., 2018)
 
 ### RQ 4: Which venue ranks best overall?
 
@@ -164,7 +165,7 @@ in the judgements do not change the order (Saaty, 1987, p. 172).
 
 ### RQ 9: Which venue ranks highest by outranking flows?
 
-**Method:** PROMETHEE
+**Method:** PROMETHEE II
 
 **Variables:** Compare the importance of each pair of criteria
 (crit_pairs)
@@ -173,7 +174,7 @@ in the judgements do not change the order (Saaty, 1987, p. 172).
 
 ### RQ 10: Which venue ranks highest by outranking with thresholds?
 
-**Method:** ELECTRE
+**Method:** ELECTRE I
 
 **Variables:** Compare the importance of each pair of criteria
 (crit_pairs)
@@ -202,6 +203,11 @@ None. This is the questionnaire as first planned.
   Research Centre.
 - Hwang, C.-L., & Yoon, K. (1981). *Multiple attribute decision making:
   Methods and applications*. Springer.
+- Li, C.-W., & Tzeng, G.-H. (2009). Identification of a threshold value
+  for the DEMATEL method using the maximum mean de-entropy algorithm to
+  find critical services provided by a semiconductor intellectual
+  property mall. *Expert Systems with Applications*, *36*(6), 9891–9898.
+  https://doi.org/10.1016/j.eswa.2009.01.073
 - Opricovic, S., & Tzeng, G.-H. (2004). Compromise solution by MCDM
   methods: A comparative analysis of VIKOR and TOPSIS. *European Journal
   of Operational Research*, *156*(2), 445–455.

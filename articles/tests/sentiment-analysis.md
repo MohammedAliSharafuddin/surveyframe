@@ -4,27 +4,28 @@
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 / Sentiment analysis
 
-**When do I use the Sentiment analysis?** Use the Sentiment analysis
-when your research question and data follow this path on the method
-chooser: Text analysis → Sentiment → Sentiment analysis.
+**When do I use sentiment analysis?** Use sentiment analysis when your
+research question and data follow this path on the method chooser: Text
+analysis → Sentiment → Sentiment analysis.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for text
-analysis](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Text analysis
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-analyse-open-answers).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Sentiment analysis
+![SurveyStudio’s Plan dialog with sentiment analysis
 planned.](../../docs/methods/tidy_sentiment.png)
 
-SurveyStudio’s Plan dialog with the Sentiment analysis planned.
+SurveyStudio’s Plan dialog with sentiment analysis planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("open_text")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -39,13 +40,8 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for tidy sentiment. Use G\*Power
-or the pwr package, and enter the planned size in Study settings.
-
-## What if the assumptions fail?
-
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+This method has no power calculation. Enter the planned size in Survey
+settings, under Study.
 
 ## How do I read and report it?
 
@@ -54,15 +50,15 @@ From the `open_text` demo, in APA 7 style:
 > Sentiment for “What should we change?” (*N* = 60 responses, 10.0%
 > positive). (demonstration data)
 
-| sentiment | n   | prop |
-|-----------|-----|------|
-| positive  | 6   | 0.1  |
-| negative  | 54  | 0.9  |
-| neutral   | 0   | 0.0  |
+| Sentiment | *n* | Proportion |
+|-----------|-----|------------|
+| positive  | 6   | 0.10       |
+| negative  | 54  | 0.90       |
+| neutral   | 0   | 0.00       |
 
 ## FAQ
 
-### How do I report the Sentiment analysis?
+### How do I report sentiment analysis?
 
 In APA 7 style, for example: Sentiment for “What should we change?” (*N*
 = 60 responses, 10.0% positive).

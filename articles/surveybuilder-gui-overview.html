@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>The visual workflow: SurveyBuilder, SurveyStudio, and the dashboard: surveyframe</title>
+<title>The visual workflow: SurveyBuilder, SurveyStudio, and the Explore screen: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -16,13 +16,13 @@
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><script src="../extra.js"></script><meta property="og:title" content="The visual workflow: SurveyBuilder, SurveyStudio, and the dashboard: surveyframe">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><script src="../extra.js"></script><meta property="og:title" content="The visual workflow: SurveyBuilder, SurveyStudio, and the Explore screen: surveyframe">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -113,7 +113,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.svg" class="logo" alt=""><h1>The visual workflow: SurveyBuilder, SurveyStudio, and the dashboard</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>The visual workflow: SurveyBuilder, SurveyStudio, and the Explore screen</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/surveybuilder-gui-overview.Rmd" class="external-link"><code>vignettes/surveybuilder-gui-overview.Rmd</code></a></small>
@@ -154,8 +154,8 @@ Its statistics run in SurveyStudio or R.</li>
 With R behind it, it opens a designed instrument, previews it exactly as
 deployed, uploads responses, runs quality and reliability checks, runs
 the analysis plan, and exports the report, the deployable survey, and
-the Sheets collector. Survey design itself stays in the
-SurveyBuilder.</li>
+the Sheets collector. SurveyStudio designs the survey through
+SurveyBuilder, which its Design screen holds.</li>
 <li>
 <code>launch_studio(screen = "dashboard")</code> opens the Explore
 screen, a response explorer with filters, for an instrument and response
@@ -167,9 +167,9 @@ data that already exist.</li>
 <p>The input-types demo covers the main controls available in
 SurveyBuilder and SurveyStudio. The 2 decision item types,
 <code>pairwise_comparison</code> and <code>criteria_weight</code>, sit
-outside this demo. They get their own worked example in the MCDM
-vignette, because they only make sense alongside a declared decision
-method and a set of alternatives.</p>
+outside this demo. They get their own worked example in the <a href="mcdm-analysis.html">multi-criteria decision analysis</a> vignette,
+because they only make sense alongside a declared decision method and a
+set of alternatives.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">demo</span>      <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"input_types"</span><span class="op">)</span></span>
 <span><span class="va">instr</span>     <span class="op">&lt;-</span> <span class="va">demo</span><span class="op">$</span><span class="va">instrument</span></span>
@@ -181,17 +181,18 @@ method and a set of alternatives.</p>
 <div class="section level2">
 <h2 id="surveybuilder-the-plan-mode">SurveyBuilder: the Plan mode<a class="anchor" aria-label="anchor" href="#surveybuilder-the-plan-mode"></a>
 </h2>
-<p>SurveyBuilder runs entirely in the browser, so it is an authoring
-tool. Its Plan mode has 3 tabs, Plan, Declared analyses and Expected
-outputs, with a 3-panel layout underneath: a list of variables and
-constructs on the left, the analysis plans in the middle, and an output
-preview with the model builder on the right.</p>
+<p>SurveyBuilder runs entirely in the browser, with no R behind it, so
+it authors the design and leaves the computing to R or SurveyStudio. Its
+Plan mode has 3 tabs, Plan, Declared analyses and Expected outputs, with
+a 3-panel layout underneath: a list of variables and constructs on the
+left, the research questions in the middle, and an output preview with
+the model builder on the right.</p>
 <p>The Plan tab is where the research design is written. The “+ Add
-plan” button opens a form that records the research question, the family
-and method, the significance level, the variables that fill each role,
-and the decision rule. The form offers only the role set a method needs
-and reads the measurement level of each variable, so a saved plan is
-coherent.</p>
+research question” button opens a form that records the research
+question, the family and method, the significance level, the variables
+that fill each role, and the decision rule. The form offers only the
+role set a method needs and reads the measurement level of each
+variable, so a saved plan is coherent.</p>
 <p><img src="figures/gui-builder-analyse-plan.png" class="r-plt" alt="SurveyBuilder in Plan mode with the Edit Analysis Plan dialog open. The dialog shows the research question, Variable X and Variable Y role dropdowns, Pearson correlation as the method, a significance level of 0.05, the null and alternative hypotheses, the reporting references, the planned output and assumptions, and the decision rule." width="100%"></p>
 <p>The Declared analyses tab lists the plans that need data, and
 Expected outputs sketches the report they will fill. Neither computes
@@ -204,20 +205,24 @@ models.</p>
 <p>The model builder, also on the right, creates constructs from the
 scales and adds structural paths. The <code>.sframe</code> stores that
 model specification, and surveyframe can generate lavaan or seminr
-syntax from it. The Google Sheet panel does not collect data on its own.
-It explains that, after saving the <code>.sframe</code> file, you run
+syntax from it. The Google Sheets tab of Survey settings does not
+collect data on its own. It downloads the Apps Script collector with
+<strong>Generate collector (.gs)</strong> and lists the steps to deploy
+it. In R,
 <code>export_google_sheet(instr, sheet_url = "...", output_dir = ".")</code>
-in R to generate the Apps Script collector.</p>
+writes the same collector.</p>
 </div>
 <div class="section level2">
 <h2 id="surveystudio-the-screens">SurveyStudio: the screens<a class="anchor" aria-label="anchor" href="#surveystudio-the-screens"></a>
 </h2>
 <p>SurveyStudio is a Shiny application, so it can run R. Its left
-navigation follows the study. Open Questionnaire comes first, then 5
-groups: Build (Design and Plan), Collect (Collect and Responses),
-Analyse (Quality, Explore, Reliability and Analyse), Report, and Record
-(References and Amendments). Design holds the SurveyBuilder, and Plan
-opens it in its Plan mode.</p>
+navigation follows the study in 4 groups: Design and Plan (Open
+Questionnaire, Design and Plan), Host and Collect (Host and Collect),
+Responses (Responses, Codebook, Quality, Missing data, Explore,
+Reliability and validity, and Analyse) and Report (Report, References
+and Amendments). Below 900 px the same screens sit under a bar of 6
+stages: Design, Plan, Host, Collect, Responses and Report. Design holds
+SurveyBuilder, and Plan opens it in its Plan mode.</p>
 <p><img src="figures/gui-studio-responses.png" class="r-plt" alt="SurveyStudio's Responses screen. The left navigation lists the screens in their groups. The main panel reads responses from a deployed Google Sheet, with fields for the sheet's ID or URL, its tab and the response ID and time columns, and below it loads a CSV file, with fields for the respondent ID and submitted-at columns and a strict column check." width="100%"></p>
 <p>Every change Studio records as an amendment goes through 1 dialog. It
 shows the scales, models and research questions the change touches,
@@ -289,18 +294,18 @@ responses are loaded is a design amendment, so the save opens the
 amendment dialog with the changed research questions in the deviation
 report.</p>
 <p>The Report screen produces the written report through
-<code><a href="../reference/render_report.html">render_report()</a></code>, in 4 tabs: Interpret (read each result and
+<code><a href="../reference/render_report.html">render_report()</a></code>, in 5 tabs: Interpret (read each result and
 write what it means), Configure (the report’s options, including the
-reference style), Export report and Reproduce. A choice made in 1 tab
-stays when you switch to another, and “Download .sframe” beside the
-title saves the <code>.sframe</code> file. Its options include the
-codebook, quality, missing data, descriptives, reliability, the saved
-analysis-plan results, and the model appendices. The per-question report
-produced by <code><a href="../reference/render_results.html">render_results()</a></code> in an R session is a separate
-route to a written report and is covered in the main vignette. The
-screen makes 2 products. Export report writes the finished report, in
-HTML or PDF, and in Word or OpenDocument when Quarto is found. Reproduce
-writes the reproducible source: a zipped folder holding
+reference style), Report preview, Export report, and Reproduce and
+register. A choice made in one tab stays when you switch to another, and
+“Download .sframe” beside the title saves the <code>.sframe</code> file.
+Its options include the codebook, quality, missing data, descriptives,
+reliability, the saved analysis-plan results, and the model appendices.
+The per-question report produced by <code><a href="../reference/render_results.html">render_results()</a></code> in an
+R session is a separate route to a written report and is covered in <a href="surveyframe.html">Survey design and live results</a>. The screen
+makes 2 products. Export report writes the finished report, in HTML or
+PDF, and in Word or OpenDocument when Quarto is found. Reproduce and
+register writes the reproducible source: a zipped folder holding
 <code>report.qmd</code>, the <code>.sframe</code> file, the responses,
 the references and a manifest, from
 <code>render_report(format = "qmd")</code>. Open <code>report.qmd</code>
@@ -373,8 +378,8 @@ responses loaded</td>
 </tr>
 </tbody>
 </table>
-<p>The commands follow SurveyStudio’s 5 stages, Build, Collect, Analyse,
-Report and Record:</p>
+<p>The commands follow the groups of SurveyStudio’s side menu, from
+Design and Plan to Responses and Report:</p>
 <pre class="text"><code>Build a new questionnaire -&gt; design and plan -&gt; save .sframe -&gt;
 Analyse a saved questionnaire -&gt; upload responses -&gt; run the plan -&gt;
 export the report</code></pre>
@@ -403,7 +408,7 @@ state into a temporary copy of <code>survey_builder.html</code> and
 opens it, so the demo questions, scales, and analysis plan are visible
 at once.
 <code>launch_studio(demo = "first_survey", screen = "preview")</code>
-opens the studio with a short instrument and its response data already
+opens SurveyStudio with a short instrument and its response data already
 loaded. Any name from <code><a href="../reference/sframe_list_demos.html">sframe_list_demos()</a></code> works as
 <code>demo</code>. Setting <code>screen = "dashboard"</code> opens the
 Explore screen with the same demo data.</p>
@@ -474,8 +479,8 @@ SurveyBuilder.</li>
 <li>Save the <code>.sframe</code> file.</li>
 <li>Load it in R with <code><a href="../reference/read_sframe.html">read_sframe()</a></code>.</li>
 <li>Import responses with <code><a href="../reference/read_responses.html">read_responses()</a></code>.</li>
-<li>Use SurveyStudio or the dashboard for response checking and
-reporting.</li>
+<li>Use SurveyStudio’s Explore and Quality screens for response checking
+and reporting.</li>
 </ol>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

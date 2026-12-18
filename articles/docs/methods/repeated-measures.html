@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -130,29 +130,28 @@
 <p>These methods test whether answers change between 2 or more
 measurements of the same respondents.</p>
 <p><strong>Assumptions:</strong> measure each respondent every time. The
-paired t-test and repeated measures ANOVA assume roughly normal
-differences, the rank-based tests do not. McNemar and Cochran’s Q take
-yes or no answers.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set 2 or more measurements of
-the same respondents, each its own question, such as a rating before and
-after. Declare the hypotheses and the decision rule before collecting
-responses.</p>
+paired t test and repeated-measures ANOVA assume roughly normal
+differences. The rank-based tests make no such assumption. McNemar and
+Cochran’s Q take yes or no answers.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set 2 or more
+measurements of the same respondents, each its own question, such as a
+rating before and after. Declare the hypotheses and the decision rule
+before collecting responses.</p>
 <div class="section level2">
-<h2 id="paired-samples-t-test">Paired samples t-test<a class="anchor" aria-label="anchor" href="#paired-samples-t-test"></a>
+<h2 id="paired-samples-t-test">Paired samples t test<a class="anchor" aria-label="anchor" href="#paired-samples-t-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/t_test_pair.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Paired samples t-test research question, from the paired demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Paired samples t-test research question, from
-the <code>paired</code> demo.</div>
+<img src="../../../docs/methods/t_test_pair.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Paired samples t test research question, from the paired demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Paired
+samples t test research question, from the <code>paired</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ1:</strong> Did confidence change from before to after the
-training? <strong>Null hypothesis (H0):</strong> Mean confidence is the
-same before and after the training. <strong>Alternative hypothesis
-(H1):</strong> Mean confidence differs before and after the training.
-<strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+training?<br><strong>Null hypothesis (H0):</strong> Mean confidence is the same
+before and after the training.<br><strong>Alternative hypothesis (H1):</strong> Mean confidence differs
+before and after the training.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
 report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -169,19 +168,18 @@ workers</em>. Oliver &amp; Boyd. Shapiro, S. S., &amp; Wilk, M. B.
 <h2 id="wilcoxon-signed-rank-test">Wilcoxon signed-rank test<a class="anchor" aria-label="anchor" href="#wilcoxon-signed-rank-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/wilcoxon_pair.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Wilcoxon signed-rank test research question, from the paired demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Wilcoxon signed-rank test research question,
-from the <code>paired</code> demo.</div>
+<img src="../../../docs/methods/wilcoxon_pair.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Wilcoxon signed-rank test research question, from the paired demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Wilcoxon
+signed-rank test research question, from the <code>paired</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Did confidence change, without assuming
-normality? <strong>Null hypothesis (H0):</strong> Confidence ratings are
-not shifted from before to after the training. <strong>Alternative
-hypothesis (H1):</strong> Confidence ratings are shifted from before to
-after the training. <strong>Planned decision rule:</strong> Reject H0 if
-p &lt; .05 on this rank-based test, and report the effect size with its
-95% confidence interval.</p>
+normality?<br><strong>Null hypothesis (H0):</strong> Confidence ratings are not
+shifted from before to after the training.<br><strong>Alternative hypothesis (H1):</strong> Confidence ratings are
+shifted from before to after the training.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
+rank-based test, and report the effect size with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -194,38 +192,33 @@ behavioral sciences</em> (2nd ed.). Lawrence Erlbaum. Shapiro, S. S.,
 <h2 id="mcnemar-test">McNemar test<a class="anchor" aria-label="anchor" href="#mcnemar-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/mcnemar.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a McNemar test research question, from the paired demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a McNemar test research question, from the
-<code>paired</code> demo.</div>
+<img src="../../../docs/methods/mcnemar.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the McNemar test research question, from the paired demo."><div class="figcaption">SurveyStudio’s Plan dialog for the McNemar test
+research question, from the <code>paired</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ3:</strong> Did willingness to recommend change?
-<strong>Null hypothesis (H0):</strong> The share willing to recommend is
-the same before and after. <strong>Alternative hypothesis (H1):</strong>
-The share willing to recommend differs before and after. <strong>Planned
-decision rule:</strong> Reject H0 if p &lt; .05, and report the effect
-size with its 95% confidence interval.</p>
+<p><strong>RQ3:</strong> Did willingness to recommend change?<br><strong>Null hypothesis (H0):</strong> The share willing to recommend is
+the same before and after.<br><strong>Alternative hypothesis (H1):</strong> The share willing to
+recommend differs before and after.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
 </div>
 <div class="section level2">
-<h2 id="repeated-measures-anova">Repeated measures ANOVA<a class="anchor" aria-label="anchor" href="#repeated-measures-anova"></a>
+<h2 id="repeated-measures-anova">Repeated-measures ANOVA<a class="anchor" aria-label="anchor" href="#repeated-measures-anova"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/repeated_anova.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Repeated measures ANOVA research question, from the repeated demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Repeated measures ANOVA research question,
-from the <code>repeated</code> demo.</div>
+<img src="../../../docs/methods/repeated_anova.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Repeated-measures ANOVA research question, from the repeated demo."><div class="figcaption">SurveyStudio’s Plan dialog for the
+Repeated-measures ANOVA research question, from the
+<code>repeated</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1:</strong> Did ratings change across the 3 days?
-<strong>Null hypothesis (H0):</strong> Mean ratings are equal on the 3
-days. <strong>Alternative hypothesis (H1):</strong> Mean ratings differ
-on at least 1 day. <strong>Planned decision rule:</strong> Reject H0 if
-p &lt; .05, and report the effect size with its 95% confidence
-interval.</p>
+<p><strong>RQ1:</strong> Did ratings change across the 3 days?<br><strong>Null hypothesis (H0):</strong> Mean ratings are equal on the 3
+days.<br><strong>Alternative hypothesis (H1):</strong> Mean ratings differ on at
+least 1 day.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -238,17 +231,15 @@ Boyd.</p>
 <h2 id="friedman-test">Friedman test<a class="anchor" aria-label="anchor" href="#friedman-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/friedman.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Friedman test research question, from the repeated demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Friedman test research question, from the
-<code>repeated</code> demo.</div>
+<img src="../../../docs/methods/friedman.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Friedman test research question, from the repeated demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Friedman test
+research question, from the <code>repeated</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Did ratings change across the 3 days, without
-assuming normality? <strong>Null hypothesis (H0):</strong> Ratings have
-the same distribution on the 3 days. <strong>Alternative hypothesis
-(H1):</strong> Ratings differ in distribution on at least 1 day.
-<strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
+assuming normality?<br><strong>Null hypothesis (H0):</strong> Ratings have the same
+distribution on the 3 days.<br><strong>Alternative hypothesis (H1):</strong> Ratings differ in
+distribution on at least 1 day.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
 rank-based test, and report the effect size with its 95% confidence
 interval.</p>
 </blockquote>
@@ -259,18 +250,16 @@ method has one, each titled with the research question.</p>
 <h2 id="cochrans-q-test">Cochran’s Q test<a class="anchor" aria-label="anchor" href="#cochrans-q-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/cochran_q.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Cochran’s Q test research question, from the multi_response demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Cochran’s Q test research question, from the
-<code>multi_response</code> demo.</div>
+<img src="../../../docs/methods/cochran_q.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Cochran’s Q test research question, from the multi_response demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Cochran’s Q
+test research question, from the <code>multi_response</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Do the sessions differ in how often they were
-chosen? <strong>Null hypothesis (H0):</strong> Every session is chosen
-equally often. <strong>Alternative hypothesis (H1):</strong> At least 1
-session is chosen more or less often. <strong>Planned decision
-rule:</strong> Reject H0 if p &lt; .05, and report the effect size with
-its 95% confidence interval.</p>
+chosen?<br><strong>Null hypothesis (H0):</strong> Every session is chosen equally
+often.<br><strong>Alternative hypothesis (H1):</strong> At least 1 session is
+chosen more or less often.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>

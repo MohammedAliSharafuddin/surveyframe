@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -122,17 +122,19 @@
 
     
     
-<p>A study in surveyframe passes through 5 stages, the same 5 that
-SurveyStudio’s left menu lists. Build writes the questionnaire and its
-analysis plan, Collect gathers the answers, Analyse checks them and runs
-the plan, Report writes the APA 7 report, and Record keeps the
-references and every amendment. This page runs each stage in R. The
+<p>A study in surveyframe passes through the same 6 stages as
+SurveyStudio. Design and Plan write the questionnaire and its analysis
+plan, Host and Collect publish the survey and gather the answers,
+Responses checks them and runs the plan, and Report writes the APA 7
+report and keeps the references and every amendment. This page runs each
+stage in R, in sections that follow the 5 groups of SurveyStudio’s side
+menu: Build, Collect, Analyse, Report and Record. The
 <code>.sframe</code> file it writes opens in SurveyStudio too, so a
 study can move between the 2. This page is for readers who keep their
 analysis in R scripts.</p>
 <p>The examples use the <code>paired</code> demo, a training evaluation
-measured before and after. Its data is demonstration data, not collected
-from participants, and every output made from it says so.</p>
+measured before and after. Its data are demonstration data, made up for
+teaching, and every output made from them says so.</p>
 <p>For a guided tour at the R console, run
 <code>demo("tour", package = "surveyframe")</code>. The
 <code>verify</code> guided tour saves an instrument with its hash,
@@ -165,11 +167,11 @@ file with its integrity hash.</p>
 <div class="section level3">
 <h3 id="plan-the-analysis">Plan the analysis<a class="anchor" aria-label="anchor" href="#plan-the-analysis"></a>
 </h3>
-<p>The plan is a list of research questions, each built with
-<code><a href="../reference/sframe_plan.html">sframe_plan()</a></code> and passed to
-<code>sframe_instrument(analysis_plan = )</code>. Each records the
-question, the objective it serves, the variables in their roles, the
-method, the hypotheses and the decision rule.</p>
+<p>The plan is a list of research questions, each a plain list, passed
+to <code>sframe_instrument(analysis_plan = )</code> or set later with
+<code>sframe_plan(ins) &lt;- plan</code>. Each records the question, the
+objective it serves, the variables in their roles, the method, the
+hypotheses and the decision rule.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span><span class="op">$</span><span class="va">instrument</span><span class="op">$</span><span class="va">analysis_plan</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <p>Before collecting, write the plan down. <code><a href="../reference/render_report.html">render_report()</a></code>
@@ -234,7 +236,7 @@ through <code><a href="../reference/amend_sframe.html">amend_sframe()</a></code>
 <div class="section level2">
 <h2 id="prefer-to-point-and-click">Prefer to point and click?<a class="anchor" aria-label="anchor" href="#prefer-to-point-and-click"></a>
 </h2>
-<p>The same 5 stages run in SurveyStudio. See <a href="run-a-study-in-surveystudio.html">Run a study in
+<p>The same 6 stages run in SurveyStudio. See <a href="run-a-study-in-surveystudio.html">Run a study in
 SurveyStudio</a>.</p>
 <p>To practise on a study close to yours, <a href="learn-by-example.html">Learn by example</a> walks through 25
 teaching demos, from a first survey to models and provenance.</p>

@@ -10,7 +10,7 @@ respondent_id, submitted_at or meta_cols."><meta property="og:image" content="ht
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -118,7 +118,7 @@ in the instrument. Non-item columns are allowed only when declared through
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A file path to a delimited text file, a <code>data.frame</code> or a <code>tibble</code>.
 An SPSS, Stata, SAS or Excel file is read with haven or readxl first and
-passed in as a data frame; a path to one is refused with that advice.</p></dd>
+passed in as a data frame. A path to one is refused with that advice.</p></dd>
 
 
 <dt id="arg-instrument">instrument<a class="anchor" aria-label="anchor" href="#arg-instrument"></a></dt>
@@ -133,12 +133,7 @@ expected.</p></dd>
 
 <dt id="arg-submitted-at">submitted_at<a class="anchor" aria-label="anchor" href="#arg-submitted-at"></a></dt>
 <dd><p>Character or NULL. The name of the column containing
-submission timestamps.
-The metadata columns surveyframe's own collectors write, <code>respondent_id</code>,
-<code>response_id</code>, <code>started_at</code> and <code>submitted_at</code>, are recognised without being
-declared: a file this package collected reads back without naming the columns
-it wrote. Anything else outside the instrument still has to be declared, or
-<code>strict = FALSE</code> used.</p></dd>
+submission timestamps.</p></dd>
 
 
 <dt id="arg-meta-cols">meta_cols<a class="anchor" aria-label="anchor" href="#arg-meta-cols"></a></dt>
@@ -202,6 +197,11 @@ message, and Qualtrics's own columns, such as <code>StartDate</code> and
 <code>ResponseId</code>, are kept as metadata. Give each Qualtrics question the
 item's ID as its export tag and export numeric values, so the columns
 and codes match the instrument.</p>
+<p>The metadata columns surveyframe's own collectors write, <code>respondent_id</code>,
+<code>response_id</code>, <code>started_at</code> and <code>submitted_at</code>, are recognised without being
+declared: a file this package collected reads back without naming the columns
+it wrote. Anything else outside the instrument still has to be declared, or
+<code>strict = FALSE</code> used.</p>
     </div>
     <div class="section level2">
     <h2 id="records">Records<a class="anchor" aria-label="anchor" href="#records"></a></h2>

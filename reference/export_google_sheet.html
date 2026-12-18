@@ -10,7 +10,7 @@ sheet can be read back with read_sheet_responses()."><meta property="og:image" c
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -114,13 +114,14 @@ sheet can be read back with <code><a href="read_sheet_responses.html">read_sheet
 <dd><p>Character. The URL of an existing Google Sheet. The
 generated script records it as a comment and a constant, so the file
 identifies the sheet it was written for. The collector writes through
-the active spreadsheet it is bound to, so the sheet needs no change to
-its sharing settings.</p></dd>
+the spreadsheet it is bound to, so the sheet needs no change to its
+sharing settings. A script made outside the sheet is standalone and
+writes to the sheet at this URL.</p></dd>
 
 
 <dt id="arg-output-dir">output_dir<a class="anchor" aria-label="anchor" href="#arg-output-dir"></a></dt>
-<dd><p>Character. Directory to write the Apps Script file.
-Required: use <code>output_dir = "."</code> for the working directory or
+<dd><p>Character. Directory to write the Apps Script file,
+created when it does not exist. Required: use <code>output_dir = "."</code> for the working directory or
 <code>output_dir = tempdir()</code> for a temporary folder.</p></dd>
 
 </dl></div>

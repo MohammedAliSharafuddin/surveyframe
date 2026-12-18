@@ -62,8 +62,8 @@ study:
     your project folder.
 2.  In RStudio, open the **Addins** menu and choose **surveyframe: Open
     a questionnaire**.
-3.  In SurveyStudio’s left menu, choose **Open Questionnaire**, then
-    **Browse .sframe file**, and select the file.
+3.  SurveyStudio opens on **Open Questionnaire**: choose **Browse
+    .sframe file** and select the file.
 4.  On the Design screen, edit the title, the questions and the answer
     options for your study. Choose **Plan** to adapt the research
     questions, then press **Save to Studio**. Save to Studio keeps your
@@ -86,7 +86,8 @@ shows.
   field.
 - [Run a study in
   SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.md):
-  the 5 stages with screenshots, by point and click.
+  the 6 stages, Design, Plan, Host, Collect, Responses and Report, with
+  screenshots, by point and click.
 - [Run a study in
   R](https://surveyframe.org/articles/run-a-study-in-r.md): the same
   stages in R code.

@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -129,30 +129,30 @@
 <p><a href="../../docs.html">Documentation</a> / <a href="../../docs.html#methods">Methods</a></p>
 <p>These methods measure how strongly 2 numeric or ordered answers move
 together, and whether that holds with a third held constant.</p>
-<p><strong>Assumptions:</strong> pearson’s r assumes a straight-line
-relation, the rank correlations a steady direction. A correlation shows
-association, and a claim of cause needs a design that tests it.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set 2 numeric or ordered
-answers. Partial correlation takes a third answer to hold constant.
-Declare the hypotheses and the decision rule before collecting
+<p><strong>Assumptions:</strong> Pearson’s r assumes a straight-line
+relation. Rank correlations assume only a steady direction. A
+correlation shows association, and a claim of cause needs a design that
+tests it.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set 2 numeric or
+ordered answers. Partial correlation takes a third answer to hold
+constant. Declare the hypotheses and the decision rule before collecting
 responses.</p>
 <div class="section level2">
 <h2 id="pearson-correlation">Pearson correlation<a class="anchor" aria-label="anchor" href="#pearson-correlation"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/correlation_pearson.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Pearson correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Pearson correlation research question, from
-the <code>correlation_regression</code> demo.</div>
+<img src="../../../docs/methods/correlation_pearson.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Pearson correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Pearson
+correlation research question, from the
+<code>correlation_regression</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ1:</strong> Do use of the service and perceived value go
-together? <strong>Null hypothesis (H0):</strong> Use and perceived value
-are not correlated. <strong>Alternative hypothesis (H1):</strong> Use
-and perceived value are correlated. <strong>Planned decision
-rule:</strong> Reject H0 if p &lt; .05, and report the effect size with
-its 95% confidence interval.</p>
+together?<br><strong>Null hypothesis (H0):</strong> Use and perceived value are not
+correlated.<br><strong>Alternative hypothesis (H1):</strong> Use and perceived value
+are correlated.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -165,18 +165,18 @@ Erlbaum.</p>
 <h2 id="spearman-rank-correlation">Spearman rank correlation<a class="anchor" aria-label="anchor" href="#spearman-rank-correlation"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/correlation_spearman.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Spearman rank correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Spearman rank correlation research question,
-from the <code>correlation_regression</code> demo.</div>
+<img src="../../../docs/methods/correlation_spearman.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Spearman rank correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Spearman rank
+correlation research question, from the
+<code>correlation_regression</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Do use and perceived value go together on
-ranks? <strong>Null hypothesis (H0):</strong> Use and perceived value
-are not rank-correlated. <strong>Alternative hypothesis (H1):</strong>
-Use and perceived value are rank-correlated. <strong>Planned decision
-rule:</strong> Reject H0 if p &lt; .05 on this rank-based test, and
-report the effect size with its 95% confidence interval.</p>
+ranks?<br><strong>Null hypothesis (H0):</strong> Use and perceived value are not
+rank-correlated.<br><strong>Alternative hypothesis (H1):</strong> Use and perceived value
+are rank-correlated.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
+rank-based test, and report the effect size with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -189,19 +189,18 @@ behavioral sciences</em> (2nd ed.). Lawrence Erlbaum. Spearman, C.
 <h2 id="kendall-rank-correlation">Kendall rank correlation<a class="anchor" aria-label="anchor" href="#kendall-rank-correlation"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/correlation_kendall.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Kendall rank correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Kendall rank correlation research question,
-from the <code>correlation_regression</code> demo.</div>
+<img src="../../../docs/methods/correlation_kendall.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Kendall rank correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Kendall rank
+correlation research question, from the
+<code>correlation_regression</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ3:</strong> Do use and perceived value go together, by
-Kendall’s tau? <strong>Null hypothesis (H0):</strong> Use and perceived
-value are not associated by Kendall’s tau. <strong>Alternative
-hypothesis (H1):</strong> Use and perceived value are associated by
-Kendall’s tau. <strong>Planned decision rule:</strong> Reject H0 if p
-&lt; .05 on this rank-based test, and report the effect size with its
-95% confidence interval.</p>
+Kendall’s tau?<br><strong>Null hypothesis (H0):</strong> Use and perceived value are not
+associated by Kendall’s tau.<br><strong>Alternative hypothesis (H1):</strong> Use and perceived value
+are associated by Kendall’s tau.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
+rank-based test, and report the effect size with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -214,17 +213,16 @@ behavioral sciences</em> (2nd ed.). Lawrence Erlbaum. Kendall, M. G.
 <h2 id="partial-correlation">Partial correlation<a class="anchor" aria-label="anchor" href="#partial-correlation"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/partial_correlation.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Partial correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Partial correlation research question, from
-the <code>correlation_regression</code> demo.</div>
+<img src="../../../docs/methods/partial_correlation.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Partial correlation research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Partial
+correlation research question, from the
+<code>correlation_regression</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ4:</strong> Does the relationship hold once age is held
-constant? <strong>Null hypothesis (H0):</strong> Holding age constant,
-use and value are not correlated. <strong>Alternative hypothesis
-(H1):</strong> Holding age constant, use and value are correlated.
-<strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+constant?<br><strong>Null hypothesis (H0):</strong> Holding age constant, use and
+value are not correlated.<br><strong>Alternative hypothesis (H1):</strong> Holding age constant, use
+and value are correlated.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
 report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the

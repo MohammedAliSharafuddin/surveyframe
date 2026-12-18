@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Mediation: surveyframe</title>
+<title>Mediation analysis: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Mediation: surveyframe">
-<meta name="description" content="When to use the Mediation in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Mediation in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Mediation analysis: surveyframe">
+<meta name="description" content="When to use mediation analysis in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use mediation analysis in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>Mediation</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>Mediation analysis</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/mediation-analysis.Rmd" class="external-link"><code>vignettes/articles/tests/mediation-analysis.Rmd</code></a></small>
@@ -127,27 +127,31 @@
     
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-Mediation</p>
-<p><strong>When do I use the Mediation?</strong> Use the Mediation when
-your research question and data follow this path on the method chooser:
-Prediction → Third variable → Mediator → Mediation.</p>
+Mediation analysis</p>
+<p><strong>When do I use mediation analysis?</strong> Use mediation
+analysis when your research question and data follow this path on the
+method chooser: Prediction → Third variable → Mediator → Mediation.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for predict an
-outcome</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#which-model-predicts-an-outcome">Predict
+an outcome chart</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/mediation.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Mediation planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Mediation
-planned.</div>
+<img src="../../docs/methods/mediation.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with mediation analysis planned."><div class="figcaption">SurveyStudio’s Plan dialog with mediation
+analysis planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("sem_pls")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ3"</span>,</span>
@@ -160,15 +164,15 @@ planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for mediation model. Use
-G*Power or the pwr package, and enter the planned size in Study
-settings.</p>
+<p>surveyframe has no built-in sample-size calculation for the mediation
+model. Use G*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -177,7 +181,7 @@ name each assumption it checked.</p>
 <blockquote>
 <p>Indirect effect = 0.253, 95% bootstrap CI
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.074</mn><mo>,</mo><mn>0.444</mn></mrow><annotation encoding="application/x-tex">0.074, 0.444</annotation></semantics></math>,
-from 5000 of 5000 resamples. (demonstration data)</p>
+from 5,000 of 5,000 resamples. (demonstration data)</p>
 </blockquote>
 <table class="table">
 <colgroup>
@@ -188,41 +192,43 @@ from 5000 of 5000 resamples. (demonstration data)</p>
 </colgroup>
 <thead><tr class="header">
 <th>Effect</th>
-<th>B</th>
-<th>95% CI LL</th>
-<th>95% CI UL</th>
+<th><em>B</em></th>
+<th>95% CI <em>LL</em>
+</th>
+<th>95% CI <em>UL</em>
+</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>a (Content quality → Satisfaction)</td>
-<td>0.59448584</td>
-<td>NA</td>
-<td>NA</td>
+<td>0.59</td>
+<td></td>
+<td></td>
 </tr>
 <tr class="even">
 <td>b (Satisfaction → Intention to return)</td>
-<td>0.42525803</td>
-<td>NA</td>
-<td>NA</td>
+<td>0.43</td>
+<td></td>
+<td></td>
 </tr>
 <tr class="odd">
 <td>Direct (c’, Content quality → Intention to return)</td>
-<td>0.08953511</td>
-<td>NA</td>
-<td>NA</td>
+<td>0.09</td>
+<td></td>
+<td></td>
 </tr>
 <tr class="even">
 <td>Indirect (a×b, Content quality → Satisfaction → Intention to
 return)</td>
-<td>0.25280988</td>
-<td>0.07357421</td>
-<td>0.4441322</td>
+<td>0.25</td>
+<td>0.07</td>
+<td>0.44</td>
 </tr>
 <tr class="odd">
 <td>Total (c, Content quality → Intention to return)</td>
-<td>0.34234498</td>
-<td>NA</td>
-<td>NA</td>
+<td>0.34</td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
@@ -231,17 +237,17 @@ return)</td>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Mediation?
+How do I report mediation analysis?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: Indirect effect = 0.253, 95% bootstrap
 CI
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.074</mn><mo>,</mo><mn>0.444</mn></mrow><annotation encoding="application/x-tex">0.074, 0.444</annotation></semantics></math>,
-from 5000 of 5000 resamples.</p>
+from 5,000 of 5,000 resamples.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Mediation?","acceptedAnswer":{"@type":"Answer","text":"Use the Mediation when your research question and data follow this path on the method chooser: Prediction → Third variable → Mediator → Mediation."}},{"@type":"Question","name":"How do I report the Mediation?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Indirect effect = 0.253, 95% bootstrap CI [0.074, 0.444], from 5000 of 5000 resamples."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use mediation analysis?","acceptedAnswer":{"@type":"Answer","text":"Use mediation analysis when your research question and data follow this path on the method chooser: Prediction → Third variable → Mediator → Mediation."}},{"@type":"Question","name":"How do I report mediation analysis?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Indirect effect = 0.253, 95% bootstrap CI [0.074, 0.444], from 5,000 of 5,000 resamples."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Mediation","about":"Use the Mediation when your research question and data follow this path on the method chooser: Prediction → Third variable → Mediator → Mediation.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Mediation analysis","about":"Use mediation analysis when your research question and data follow this path on the method chooser: Prediction → Third variable → Mediator → Mediation.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

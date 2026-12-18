@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -153,11 +153,11 @@ approved with your decision.</li>
 characters of the questionnaire’s hash, and the full report’s Provenance
 section gives the whole hash. <a href="https://surveyframe.org/verify/">Verify a <code>.sframe</code>
 file</a> to see whether it matches the version you approved.</li>
-<li>Review the recorded changes. The full report’s Reproducibility
-section (<code>sections = "full"</code>, or Full in SurveyStudio’s
-Sections choice) lists each amendment the researcher recorded, with its
-reason and date. Compare it with the version you approved to see what
-was recorded.</li>
+<li>Review the recorded changes. The report’s Amendments section, after
+the study, lists each amendment the researcher recorded, with its reason
+and its deviation from the plan. The full report also lists them under
+Reproducibility, with their dates. Compare them with the version you
+approved to see what was recorded.</li>
 </ol>
 </div>
 <div class="section level2">

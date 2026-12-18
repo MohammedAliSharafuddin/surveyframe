@@ -1,44 +1,39 @@
 # surveyframe: Design, Plan, Seal and Report Questionnaire Studies
 
-Design a questionnaire, declare its analysis plan and seal both in 1
-verifiable file, then check the responses and report from that plan. The
-instrument, an analysis plan declared before data collection and a
-measurement or structural model are held in 1 typed, integrity-checked
-object (the 'sframe'), so a study's confirmatory tests are fixed before
-any response arrives. Includes visual instrument design in a
-browser-based builder or a 'Shiny' studio, export to a self-contained
-static HTML survey, an embeddable 'Shiny' module, SHA-256
-integrity-checked serialisation to the '.sframe' format, multi-page
-survey rendering with branching logic, response quality checks, scale
-scoring, psychometric diagnostics, analysis-plan execution, model syntax
-for EFA, CFA, CB-SEM and PLS-SEM, an interactive response dashboard,
-codebooks and reproducible reports. Also supports multi-criteria
-decision analysis (AHP, ANP, DEMATEL, TOPSIS, VIKOR, MOORA, SMART,
-WASPAS, PROMETHEE II and ELECTRE I) and small-sample methods
-(Hodges-Lehmann estimates, exact odds ratios and Firth logistic
-regression). Open-ended responses are analysed by term and n-gram
-frequency, keyword in context, co-occurrence networks, sentiment,
-document-feature matrices and topic models (LDA or structural topic
-models).
+Design a questionnaire, declare its analysis plan, seal both in a single
+verifiable file and report from that plan. The questionnaire, the
+analysis plan declared before data collection and any measurement or
+structural model are held in one typed object (the 'sframe'), saved with
+a SHA-256 hash so that a change made after collection starts is recorded
+as an amendment. Questionnaires are built in a browser-based builder
+(SurveyBuilder), in a 'Shiny' app (SurveyStudio) or in code, and are
+exported as self-contained HTML surveys or as an embeddable 'Shiny'
+module. The package checks response quality, scores scales, runs
+psychometric diagnostics, carries out the declared plan and writes
+codebooks and reproducible reports through 'Quarto'. The plan covers
+group comparisons, regression, factor analysis, structural equation
+model syntax, multi-criteria decision analysis, small-sample methods and
+open-ended text analysis.
 
 ## Details
 
 ### Start here
 
 [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md)
-opens SurveyStudio, which takes a study through 5 stages in the order
-its left menu lists them: Build, Collect, Analyse, Report and Record.
-`launch_studio(demo = "first_survey")` opens it on a whole survey to
-try, and in RStudio the Addins menu opens the same screens. In code,
-`sframe_demo("first_survey")` loads the same survey, and
+opens SurveyStudio. On a phone it takes a study through 6 stages:
+Design, Plan, Host, Collect, Responses and Report. On a wider screen the
+left menu groups the same screens as Design and Plan, Host and Collect,
+Responses, and Report. `launch_studio(demo = "first_survey")` opens it
+on a whole survey to try, and in RStudio the Addins menu opens the same
+screens. In code, `sframe_demo("first_survey")` loads the same survey,
+and
 [`sframe_list_demos()`](https://surveyframe.org/reference/sframe_list_demos.md)
 lists 25 teaching demos.
 
-The functions fall into the 5 stage groups below, in the order of the
-stages: Design, Plan, Collect, Analyse and Report. Design covers
-previews and amendments, Plan covers references, and Collect covers
-reading the responses back. Each group names its SurveyStudio screen and
-the functions that do it in code.
+The functions below are grouped by stage: Design, Plan, Collect, Analyse
+and Report. Design covers previews and amendments, Plan covers
+references, and Collect covers reading the responses back. Each group
+names its SurveyStudio screen and the functions that do it in code.
 
 ### Design
 

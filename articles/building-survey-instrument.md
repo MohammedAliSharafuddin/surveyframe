@@ -1,11 +1,12 @@
 # Building a survey instrument: questions, plan, and model
 
-An `sframe` instrument records the research design, not only the
-questions. This vignette builds a slice of the published Thailand
-digital marketing study (Sharafuddin, Madhavan, and Wangtueai 2024) with
-the constructors shown one at a time, then adds the analysis plan and a
-measurement model. The full study is assembled in the worked-study
-vignette.
+An `sframe` instrument records the research design as well as the
+questions. This vignette builds a shortened slice of the published
+Thailand digital marketing study (Sharafuddin, Madhavan, & Wangtueai,
+2024), with simplified item wording and the constructors shown one at a
+time, then adds the analysis plan and a measurement model. The full
+study is assembled in [Survey design and live
+results](https://surveyframe.org/articles/surveyframe.md).
 
 ## Choice sets
 
@@ -98,8 +99,8 @@ attention_check <- sframe_attention_check(
 ## Branching
 
 A branch shows or hides an item based on an earlier answer. Branch a
-dedicated follow-up, not an item from a shared scale, or groups may
-receive different versions of the scale being compared.
+dedicated follow-up and leave shared-scale items unbranched, or groups
+may receive different versions of the scale being compared.
 
 ``` r
 
@@ -259,9 +260,9 @@ published instrument directly.
 cites each work in text, as author and year, and lists every work once,
 in a References section at the end. That list holds the instrument’s own
 references and the references of every method the plan ran, formatted by
-pandoc in APA 7th edition, which ships with the package, or in any
-Citation Style Language file given as `csl =`. A written interpretation
-can cite a work as `[@key]`, and `references =` adds works cited there.
+pandoc in APA 7, which ships with the package, or in any Citation Style
+Language file given as `csl =`. A written interpretation can cite a work
+as `[@key]`, and `references =` adds works cited there.
 [`render_results()`](https://surveyframe.org/reference/render_results.md)
 lists its references once at the end in the same way. In SurveyBuilder,
 the References tab of Survey settings takes pasted BibTeX or a typed

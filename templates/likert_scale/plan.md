@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-16 December 2026
+18 December 2026
 
 **Questionnaire:** Was the event well organised?
 
@@ -16,7 +16,7 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 16 December 2026
+**Date:** 18 December 2026
 
 **Questionnaire hash (SHA-256):**
 
@@ -26,7 +26,7 @@ This plan was written by Demo author using surveyframe (Sharafuddin,
 2026) in R (R Core Team, 2026). It describes the questionnaire file with
 the SHA-256 hash above: a .sframe file with this hash holds exactly
 these questions, scales and planned analyses, and can be checked at
-https://surveyframe.org/verify or with read_sframe() in R.
+https://surveyframe.org/verify/ or with read_sframe() in R.
 
 ## Study
 
@@ -139,6 +139,14 @@ unanswered, or sent an earlier respondent’s answers again within an hour
 one on its own.
 
 **Method:** Response quality checks
+
+**Screening rules:** A respondent who takes less than a third of the
+median completion time is excluded. A respondent who leaves more than
+20% of the questions shown unanswered is excluded. A respondent who
+gives the same answer to every item of a scale or grid of 4 or more
+items is excluded. A repeated respondent id, or a submission with the
+same answers as an earlier one started within 60 minutes of it, is
+excluded, keeping the first.
 
 ## Preregistration
 

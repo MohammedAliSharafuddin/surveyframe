@@ -29,9 +29,10 @@ An object of class `sframe_codebook`, a list with elements
 `choice_set`, `scale_id`, `reverse`, `required`, `help` and
 `accepted_range`, the accepted values of a numeric or slider question
 such as `"18 to 99"`), `choices_table`, `scales_table`, `plan_table`,
-`models_table` and `format`, and with `format = "md"`, `markdown`: one
-character string holding the whole codebook as Markdown, with a pipe
-table per component. Save it with
+`models_table`, `matrix_rows` (the data column of each matrix row:
+`item_id`, `column` and `row_label`) and `format`, and with
+`format = "md"`, `markdown`: one character string holding the whole
+codebook as Markdown, with a pipe table per component. Save it with
 `writeLines(cb$markdown, "codebook.md")`. With `"html"`,
 [`print()`](https://rdrr.io/r/base/print.html) shows a compact summary,
 and

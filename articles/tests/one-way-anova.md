@@ -4,31 +4,32 @@
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 / One-way ANOVA
 
-**When do I use the One-way ANOVA?** Use the One-way ANOVA when your
-research question and data follow this path on the method chooser:
-Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t
-test → 3 or more groups → One-way ANOVA.
+**When do I use one-way ANOVA?** Use one-way ANOVA when your research
+question and data follow this path on the method chooser: Difference →
+Scale → Normal distribution expected? Yes, n ≥ 30 → Independent samples
+→ Independent t test → 3 or more groups → One-way ANOVA.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for difference between groups or
-conditions](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
-It extends to [Two-way
+Check the path on the [Difference between groups or conditions
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions).
+It extends to [two-way
 ANOVA](https://surveyframe.org/articles/tests/two-way-anova.md),
 [ANCOVA](https://surveyframe.org/articles/tests/ancova.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the One-way ANOVA
+![SurveyStudio’s Plan dialog with one-way ANOVA
 planned.](../../docs/methods/anova_one.png)
 
-SurveyStudio’s Plan dialog with the One-way ANOVA planned.
+SurveyStudio’s Plan dialog with one-way ANOVA planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("multi_group")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -43,16 +44,16 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-128 respondents in total, 64 per group. f = 0.25, power 0.8, alpha 0.05.
-The effect is the conventional medium one, a placeholder: enter the
-effect you expect from a pilot or prior studies.
+128 respondents in total, 64 per group, for *f* = 0.25, power = .80 and
+α = .05. The effect is the conventional medium one, a placeholder: enter
+the effect you expect from a pilot or prior studies.
 
 ## What if the assumptions fail?
 
-surveyframe checks the One-way ANOVA’s assumptions when the responses
+surveyframe checks the assumptions of one-way ANOVA when the responses
 arrive and names any that fail in the result. A plan can declare the
-alternative before the data,
-[Kruskal-Wallis](https://surveyframe.org/articles/tests/kruskal-wallis-test.md),
+alternative before the data, the [Kruskal-Wallis
+test](https://surveyframe.org/articles/tests/kruskal-wallis-test.md),
 which is then reported instead, with the planned result beside it.
 
 ## What if my sample is small?
@@ -64,33 +65,34 @@ large-sample assumptions, so check it against the Kruskal-Wallis test.
 
 From the `multi_group` demo, in APA 7 style:
 
-> *F*(2, 72) = 7.27, *p* = .001, η² = .168, 95% CI
+> *F*(2, 72) = 7.27, *p* = .001, η² = .17, 95% CI
 > ``` math
 > .03, .31
 > ```
 > (demonstration data)
 
-| Statistic | df1 | df2 | F        | p           | eta2      |
-|-----------|-----|-----|----------|-------------|-----------|
-| F         | 2   | 72  | 7.270983 | 0.001329862 | 0.1680337 |
+| Statistic | *df*₁ | *df*₂ | *F*  | *p*  | η²  |
+|-----------|-------|-------|------|------|-----|
+| F         | 2     | 72    | 7.27 | .001 | .17 |
 
 ## FAQ
 
-### What if the assumptions of the One-way ANOVA are not met?
+### What if the assumptions of one-way ANOVA are not met?
 
 surveyframe checks them when the responses arrive and names any that
-fail. Declare Kruskal-Wallis as the alternative before the data, and it
-is reported instead, with the planned One-way ANOVA beside it.
+fail. Declare the Kruskal-Wallis test as the alternative before the
+data, and it is reported instead, with the planned one-way ANOVA beside
+it.
 
-### How many respondents does the One-way ANOVA need?
+### How many respondents does one-way ANOVA need?
 
-128 respondents in total, 64 per group. f = 0.25, power 0.8, alpha 0.05.
-The effect is the conventional medium one, a placeholder: enter the
-effect you expect from a pilot or prior studies.
+128 respondents in total, 64 per group, for *f* = 0.25, power = .80 and
+α = .05. The effect is the conventional medium one, a placeholder: enter
+the effect you expect from a pilot or prior studies.
 
-### How do I report the One-way ANOVA?
+### How do I report one-way ANOVA?
 
-In APA 7 style, for example: *F*(2, 72) = 7.27, *p* = .001, η² = .168,
+In APA 7 style, for example: *F*(2, 72) = 7.27, *p* = .001, η² = .17,
 95% CI
 ``` math
 .03, .31

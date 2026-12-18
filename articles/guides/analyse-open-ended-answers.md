@@ -3,7 +3,7 @@
 Explore what respondents wrote in open-ended answers: the frequent
 words, how a word is used, the topics and the tone.
 
-The example in this guide is *What worked, and what to change*. An
+The example in this guide is *What worked, and what to change*, an
 open-ended feedback study: what attendees say worked and what to change,
 analysed as text.
 
@@ -11,16 +11,17 @@ analysed as text.
 
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `open_text`.
-2.  On **Design**, choose **Plan** and pick a text question for each
-    research question: word and word pair counts, a key word in context,
-    words that appear together, sentiment and topics.
+2.  Open **Plan** and pick a text question for each research question:
+    word and word pair counts, a keyword in context, words that appear
+    together, sentiment and topics.
 3.  On **Analyse**, run the plan and read each term in context before
     interpreting it.
 
-![The Design screen with the What worked, and what to change study
-open.](../../templates/open_text/design.png)
+![SurveyStudio’s Design screen with the study “What worked, and what to
+change” open.](../../templates/open_text/design.png)
 
-The Design screen with the What worked, and what to change study open.
+SurveyStudio’s Design screen with the study “What worked, and what to
+change” open.
 
 ## In R
 

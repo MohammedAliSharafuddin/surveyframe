@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -164,9 +164,8 @@ in <code>meta_cols</code>.</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"answers.csv"</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"submitted"</span>, <span class="st">"visit_type"</span>, <span class="st">"satisfaction"</span><span class="op">)</span>  <span class="co"># each column named by its item id, in order</span></span>
-<span><span class="va">raw</span><span class="op">$</span><span class="va">visit_type</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"First visit"</span> <span class="op">=</span> <span class="st">"first"</span>, <span class="st">"Returning"</span> <span class="op">=</span> <span class="st">"returning"</span><span class="op">)</span><span class="op">[</span><span class="va">raw</span><span class="op">$</span><span class="va">visit_type</span><span class="op">]</span>  <span class="co"># answer text to choice codes, where needed</span></span>
-<span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/read_responses.html">read_responses</a></span><span class="op">(</span><span class="va">raw</span>, <span class="va">instrument</span>, meta_cols <span class="op">=</span> <span class="st">"submitted"</span><span class="op">)</span></span>
+<span><span class="co"># Rename a column only where its question code differs from the item id.</span></span>
+<span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/read_responses.html">read_responses</a></span><span class="op">(</span><span class="va">raw</span>, <span class="va">instrument</span>, meta_cols <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span>  <span class="co"># LimeSurvey's response id column</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
 <p>The planned analyses and the report then run on these responses.</p>
 </div>

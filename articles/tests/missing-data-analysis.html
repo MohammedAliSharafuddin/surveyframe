@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Missing values: surveyframe</title>
+<title>Missing-data analysis: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Missing values: surveyframe">
-<meta name="description" content="When to use the Missing values in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Missing values in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Missing-data analysis: surveyframe">
+<meta name="description" content="When to use missing-data analysis in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use missing-data analysis in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>Missing values</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>Missing-data analysis</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/missing-data-analysis.Rmd" class="external-link"><code>vignettes/articles/tests/missing-data-analysis.Rmd</code></a></small>
@@ -127,28 +127,32 @@
     
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-Missing values</p>
-<p><strong>When do I use the Missing values?</strong> Use the Missing
-values when your research question and data follow this path on the
-method chooser: Descriptive statistics → Data screening → Missing
-values.</p>
+Missing-data analysis</p>
+<p><strong>When do I use missing-data analysis?</strong> Use
+missing-data analysis when your research question and data follow this
+path on the method chooser: Descriptive statistics → Data screening →
+Missing values.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for descriptive
-statistics</a>. Alternatives on the same branch: <a href="data-quality-checks.html">Quality report</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-describe-the-data-first">Descriptive
+statistics chart</a>. Alternatives on the same branch: <a href="data-quality-checks.html">data quality checks</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/missing_data.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Missing values planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Missing
-values planned.</div>
+<img src="../../docs/methods/missing_data.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with missing-data analysis planned."><div class="figcaption">SurveyStudio’s Plan dialog with missing-data
+analysis planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("branching")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ3"</span>,</span>
@@ -161,14 +165,8 @@ values planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for missing data. Use G*Power
-or the pwr package, and enter the planned size in Study settings.</p>
-</div>
-<div class="section level2">
-<h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
-</h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>This method has no power calculation. Enter the planned size in
+Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -178,39 +176,38 @@ name each assumption it checked.</p>
 <p>Missing-data diagnostics were computed for 2 variables.
 (demonstration data)</p>
 </blockquote>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
 </colgroup>
 <thead><tr class="header">
-<th>variable</th>
-<th>missing_n</th>
-<th>missing_prop</th>
-<th>valid_n</th>
-<th>not_shown_n</th>
-<th>missing_pct</th>
+<th>Variable</th>
+<th>Missing <em>n</em>
+</th>
+<th>Missing proportion</th>
+<th>Valid <em>n</em>
+</th>
+<th>Not shown <em>n</em>
+</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>How many sessions did you attend?</td>
 <td>0</td>
-<td>0.0000000</td>
+<td>.00</td>
 <td>38</td>
 <td>12</td>
-<td>0.00000</td>
 </tr>
 <tr class="even">
 <td>Anything you would change about the programme?</td>
 <td>13</td>
-<td>0.3421053</td>
+<td>.34</td>
 <td>25</td>
 <td>12</td>
-<td>34.21053</td>
 </tr>
 </tbody>
 </table>
@@ -219,15 +216,15 @@ name each assumption it checked.</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Missing values?
+How do I report missing-data analysis?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>In APA 7 style, for example: Missing-data diagnostics were computed
 for 2 variables.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Missing values?","acceptedAnswer":{"@type":"Answer","text":"Use the Missing values when your research question and data follow this path on the method chooser: Descriptive statistics → Data screening → Missing values."}},{"@type":"Question","name":"How do I report the Missing values?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Missing-data diagnostics were computed for 2 variables."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use missing-data analysis?","acceptedAnswer":{"@type":"Answer","text":"Use missing-data analysis when your research question and data follow this path on the method chooser: Descriptive statistics → Data screening → Missing values."}},{"@type":"Question","name":"How do I report missing-data analysis?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Missing-data diagnostics were computed for 2 variables."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Missing values","about":"Use the Missing values when your research question and data follow this path on the method chooser: Descriptive statistics → Data screening → Missing values.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Missing-data analysis","about":"Use missing-data analysis when your research question and data follow this path on the method chooser: Descriptive statistics → Data screening → Missing values.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

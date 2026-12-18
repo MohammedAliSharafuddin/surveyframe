@@ -4,7 +4,7 @@ Perturbs each criterion weight up and down by `delta`, renormalises the
 weight vector to sum to 1, reruns the same ranking method and compares
 the perturbed ranking against the base ranking. A ranking that survives
 this unchanged is one a reviewer can be told is robust to the weights. A
-ranking whose leader changes under a 5 percent nudge is not.
+ranking whose leader changes under a 5 per cent nudge is not.
 
 ## Usage
 
@@ -89,6 +89,7 @@ Other Decision analysis functions:
 [`sframe_assemble_pairwise()`](https://surveyframe.org/reference/sframe_assemble_pairwise.md),
 [`sframe_collected_weights()`](https://surveyframe.org/reference/sframe_collected_weights.md),
 [`sframe_decision_options()`](https://surveyframe.org/reference/sframe_decision_options.md),
+[`sframe_influence_matrix()`](https://surveyframe.org/reference/sframe_influence_matrix.md),
 [`sframe_rated_matrix()`](https://surveyframe.org/reference/sframe_rated_matrix.md)
 
 ## Examples

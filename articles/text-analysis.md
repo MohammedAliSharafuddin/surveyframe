@@ -10,9 +10,9 @@ every other analysis: a research question, a technique, and the roles
 that fill it, declared in the instrument’s analysis plan before the
 numbers exist.
 
-9 methods are available, from plain term counting through to topic
+The package offers 9 methods, from plain term counting through to topic
 modelling. The base path (`term_freq`, `ngram_freq`, `term_context`,
-`co_occurrence`) runs on the package alone. 5 more
+`co_occurrence`) runs on the package alone. The other 5
 (`co_occurrence_network`, `tidy_sentiment`, `quanteda_dfm`,
 `topic_model_lda`, `stm_topics`) need one or more Suggests-only
 packages, guarded with
@@ -45,7 +45,7 @@ instr <- sframe_instrument(
     sframe_item("satisfaction", "Overall, I was satisfied with my visit.",
             type = "likert", choice_set = "agree5"),
     sframe_item("branch", "Which branch did you visit?",
-            type = "single_choice", choice_set = "branch_cs"),
+            type = "single_choice", choice_set = "branch"),
     sframe_item("comments", "What stood out about your visit, good or bad?",
             type = "textarea")
   )
@@ -207,11 +207,11 @@ kable(results[["RQ2"]]$table, row.names = FALSE,
 results[["RQ2"]]$plot
 ```
 
-North’s simulated comments lean toward “friendly”, “helpful”, and
-“clean”. South’s lean toward “wait”, “slow”, and “staff” in a different
-sense, the complaint sense of the word, where the North uses the
-compliment. A group split like this is what turns “the comments mention
-staff a lot” into a specific, actionable finding.
+North’s simulated comments lean towards “friendly”, “helpful”, and
+“clean”. South’s lean towards “wait” and “slow”, and use “staff” in
+complaints, where north uses it in compliments. A group split like this
+is what turns “the comments mention staff a lot” into a specific,
+actionable finding.
 
 The `group` role applies the same minimum-response guard per group as it
 does overall: a branch with too few usable responses is flagged in the
@@ -362,22 +362,20 @@ kable(head(results[["RQ6"]]$top_features, 8), row.names = FALSE,
 ## Topic modelling and representative quotes
 
 `stm_topics` fits a structural topic model via the optional `stm`
-package (tokenising uses `tidytext`, so both are needed). A small `k`
-keeps this example fast. A real study would try 3 to 6 values of `k` and
-compare fit. `k = 3` (or `topic_model_lda`’s default `k = 4`) is a
-demonstration value chosen to keep the example fast, with a fit
-criterion left out of it. The accepted way to choose `k` is to fit a
-range of candidate values and compare them on held-out likelihood or a
-coherence metric:
-[`stm::searchK()`](https://rdrr.io/pkg/stm/man/searchK.html) does this
-directly for `stm_topics`’s underlying model (pass it the same
+package (tokenising uses `tidytext`, so both are needed). `k = 3` (or
+`topic_model_lda`’s default `k = 4`) is a demonstration value chosen to
+keep the example fast. A real study would fit 3 to 6 values of `k` and
+compare them. The accepted way to choose `k` is to fit a range of
+candidate values and compare them on held-out likelihood or a coherence
+metric: [`stm::searchK()`](https://rdrr.io/pkg/stm/man/searchK.html)
+does this directly for `stm_topics`’s underlying model (pass it the same
 `documents`/`vocab`
 [`stm::prepDocuments()`](https://rdrr.io/pkg/stm/man/prepDocuments.html)
 would produce), and
 [`topicmodels::perplexity()`](https://rdrr.io/pkg/topicmodels/man/perplexity.html)
 on a held-out split serves the same purpose for `topic_model_lda`. Both
 stay in their own packages. `k` selection is a modelling decision for
-the researcher to make and report, not a default to trust unexamined.
+the researcher to make, examine and report.
 
 ``` r
 
@@ -403,8 +401,7 @@ results[["RQ7"]]$plot
 [`sframe_extract_quotes()`](https://surveyframe.org/reference/sframe_extract_quotes.md)
 reads the fitted model back off the result and returns the most
 representative response for each topic, with the **original** respondent
-index (not a document or matrix row number), so a quote can be traced
-back to the response that produced it.
+index, so a quote can be traced back to the response that produced it.
 
 ``` r
 
@@ -429,10 +426,10 @@ render_report(instr, responses, output_file = "hospitality-feedback.html")
 
 ## What surveyframe does not do here
 
-This is algorithmic counting and clustering, not interpretation. Term
-frequency, co-occurrence, and topic modelling surface *candidate*
-themes. A human reader still decides what they mean and whether they
-answer the research question.
+This is algorithmic counting and clustering. Interpretation stays with
+the reader. Term frequency, co-occurrence, and topic modelling surface
+*candidate* themes. A human reader still decides what they mean and
+whether they answer the research question.
 
 surveyframe also does not build a qualitative coding interface. Manual,
 inductive coding (code-and-retrieve, memos, a hierarchical code scheme,

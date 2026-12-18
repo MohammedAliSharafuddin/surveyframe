@@ -14,7 +14,7 @@ an item with sframe_drop_items() and record it with amend_sframe()."><meta prope
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -142,9 +142,9 @@ scale, factor, construct or construct pair), <code>item</code>, <code>statistic<
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The results read, and the rule applied to each:</p><ul><li><p>a reliability result (<code><a href="sframe_reliability_results.html">sframe_reliability_results()</a></code>): alpha if the item
 is deleted above the scale's alpha. Alpha can rise when a scale narrows,
-so the reason asks for the item-total correlation and the wording to be
-checked too.</p></li>
-<li><p>an item result (<code><a href="sframe_item_results.html">sframe_item_results()</a></code>): corrected item-total
+so the reason asks for the item-rest (corrected item-total) correlation
+and the wording to be checked too.</p></li>
+<li><p>an item result (<code><a href="sframe_item_results.html">sframe_item_results()</a></code>): item-rest
 correlation below .30 (Nunnally and Bernstein, 1994).</p></li>
 <li><p>an EFA readiness result (<code><a href="sframe_efa_readiness_results.html">sframe_efa_readiness_results()</a></code>): item
 sampling adequacy (MSA) below .50 (Kaiser, 1974).</p></li>

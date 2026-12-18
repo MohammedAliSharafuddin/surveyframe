@@ -44,7 +44,7 @@ each `NULL` when not declared.
 refuses a malformed study, an objective id used twice and a research
 question naming an objective that does not exist. It notes, without
 failing, an objective no research question serves, a research question
-that names no objective, and a problem statement over 150 words.
+that names no objective and a problem statement over 150 words.
 
 ## See also
 

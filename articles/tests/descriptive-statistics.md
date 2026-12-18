@@ -1,30 +1,31 @@
-# Descriptives
+# Descriptive statistics
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Descriptives
+/ Descriptive statistics
 
-**When do I use the Descriptives?** Use the Descriptives when your
-research question and data follow this path on the method chooser:
-Descriptive statistics → Univariate → Scale → Descriptives.
+**When do I use descriptive statistics?** Use descriptive statistics
+when your research question and data follow this path on the method
+chooser: Descriptive statistics → Univariate → Scale → Descriptives.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for descriptive
-statistics](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Descriptive statistics
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-describe-the-data-first).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Descriptives
+![SurveyStudio’s Plan dialog with descriptive statistics
 planned.](../../docs/methods/descriptives.png)
 
-SurveyStudio’s Plan dialog with the Descriptives planned.
+SurveyStudio’s Plan dialog with descriptive statistics planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("first_survey")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -39,13 +40,8 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for descriptives. Use G\*Power or
-the pwr package, and enter the planned size in Study settings.
-
-## What if the assumptions fail?
-
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+This method has no power calculation. Enter the planned size in Survey
+settings, under Study.
 
 ## How do I read and report it?
 
@@ -54,13 +50,13 @@ From the `first_survey` demo, in APA 7 style:
 > For “How old are you?”, *M* = 39.35, *SD* = 10.78, *n* = 48.
 > (demonstration data)
 
-| Variable | N | Valid N | Missing | Mean | SD | Median | IQR | Min | Max | Skewness | Kurtosis | SE | 95% CI lower | 95% CI upper |
+| Variable | *N* | Valid *n* | Missing | *M* | *SD* | *Mdn* | IQR | Min | Max | Skewness | Kurtosis | *SE* | 95% CI *LL* | 95% CI *UL* |
 |----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
-| How old are you? | 50 | 48 | 2 | 39.35417 | 10.77722 | 41 | 15.5 | 18 | 60 | -0.122749 | -0.8012876 | 1.555558 | 36.22479 | 42.48355 |
+| How old are you? | 50 | 48 | 2 | 39.35 | 10.78 | 41.00 | 15.50 | 18.00 | 60.00 | −0.12 | −0.80 | 1.56 | 36.22 | 42.48 |
 
 ## FAQ
 
-### How do I report the Descriptives?
+### How do I report descriptive statistics?
 
 In APA 7 style, for example: For “How old are you?”, *M* = 39.35, *SD* =
 10.78, *n* = 48.

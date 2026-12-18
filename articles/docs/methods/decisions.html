@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -129,25 +129,24 @@
 <p><a href="../../docs.html">Documentation</a> / <a href="../../docs.html#methods">Methods</a></p>
 <p>These methods weigh each criterion and rank the options.</p>
 <p><strong>Assumptions:</strong> use consistent pairwise judgements,
-with a consistency ratio below .10, and give each option a performance
+with a consistency ratio below 0.10, and give each option a performance
 score on each criterion.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set the criteria weight or
-pairwise comparison question for the weights, and each option’s score on
-each criterion for the ranking. Declare the hypotheses and the decision
-rule before collecting responses.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set the criteria
+weight or pairwise comparison question for the weights, and each
+option’s score on each criterion for the ranking. Declare the hypotheses
+and the decision rule before collecting responses.</p>
 <div class="section level2">
 <h2 id="analytic-hierarchy-process-ahp">Analytic hierarchy process (AHP)<a class="anchor" aria-label="anchor" href="#analytic-hierarchy-process-ahp"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/ahp.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Analytic hierarchy process (AHP) research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Analytic hierarchy process (AHP) research
-question, from the <code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/ahp.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Analytic hierarchy process (AHP) research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Analytic
+hierarchy process (AHP) research question, from the
+<code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1:</strong> What weight does each criterion carry?
-<strong>Planned decision rule:</strong> Accept the pairwise judgements
+<p><strong>RQ1:</strong> What weight does each criterion carry?<br><strong>Planned decision rule:</strong> Accept the pairwise judgements
 when the consistency ratio is below .10.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -166,11 +165,12 @@ so a ratio just above it is a prompt to look at the judgements again.
 <code>cr_filter = TRUE</code> keeps the matrices below 0.10. AHP
 compares at most 10 criteria: R. W. Saaty (1987, p. 172) keeps the
 elements compared below 10, so that each priority stays above about 10
-per cent, and the random index table ends at 10. SurveyBuilder, Studio
-and <code><a href="../../../reference/validate_sframe.html">validate_sframe()</a></code> refuse an 11th criterion in an item
-and say why, and warn about a research question that brings more than 10
-in its options. If a matrix with more reaches the runner, the weights
-are reported with the consistency ratio not available and a note.</p>
+per cent, and the random index table ends at 10. SurveyBuilder,
+SurveyStudio and <code><a href="../../../reference/validate_sframe.html">validate_sframe()</a></code> refuse an 11th criterion
+in an item and say why, and warn about a research question that brings
+more than 10 in its options. If a matrix with more reaches the runner,
+the weights are reported with the consistency ratio not available and a
+note.</p>
 <p>References: Saaty, T. L. (1980). <em>The analytic hierarchy
 process</em>. McGraw-Hill. Saaty, R. W. (1987). The analytic hierarchy
 process: What it is and how it is used. <em>Mathematical Modelling</em>,
@@ -180,9 +180,9 @@ process: What it is and how it is used. <em>Mathematical Modelling</em>,
 <h2 id="analytic-network-process-anp">Analytic network process (ANP)<a class="anchor" aria-label="anchor" href="#analytic-network-process-anp"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/anp.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Analytic network process (ANP) research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Analytic network process (ANP) research
-question, from the <code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/anp.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Analytic network process (ANP) research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Analytic
+network process (ANP) research question, from the
+<code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -205,9 +205,8 @@ and feedback: The analytic network process</em>. RWS Publications.</p>
 <h2 id="dematel">DEMATEL<a class="anchor" aria-label="anchor" href="#dematel"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/dematel.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a DEMATEL research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a DEMATEL research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/dematel.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the DEMATEL research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the DEMATEL
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -227,9 +226,8 @@ state-of-the-art literature on methodologies and applications.
 <h2 id="topsis">TOPSIS<a class="anchor" aria-label="anchor" href="#topsis"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/topsis.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a TOPSIS research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a TOPSIS research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/topsis.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the TOPSIS research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the TOPSIS
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -247,9 +245,8 @@ attribute decision making: Methods and applications</em>. Springer.</p>
 <h2 id="vikor">VIKOR<a class="anchor" aria-label="anchor" href="#vikor"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/vikor.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a VIKOR research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a VIKOR research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/vikor.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the VIKOR research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the VIKOR
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -259,9 +256,9 @@ ranking?</p>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
 <p>VIKOR ranks by Q, which blends group utility S and individual regret
-R with v = 0.5 by default, and checks Opricovic and Tzeng’s (2004) 2
-acceptance conditions: acceptable advantage and acceptable stability. A
-lower Q ranks higher.</p>
+R with <em>v</em> = 0.50 by default, and checks Opricovic and Tzeng’s
+(2004) 2 acceptance conditions: acceptable advantage and acceptable
+stability. A lower Q ranks higher.</p>
 <p>References: Opricovic, S., &amp; Tzeng, G.-H. (2004). Compromise
 solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS.
 <em>European Journal of Operational Research</em>, <em>156</em>(2),
@@ -271,9 +268,8 @@ solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS.
 <h2 id="moora">MOORA<a class="anchor" aria-label="anchor" href="#moora"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/moora.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a MOORA research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a MOORA research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/moora.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the MOORA research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the MOORA
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -294,9 +290,8 @@ economy. <em>Control and Cybernetics</em>, <em>35</em>(2), 445-469.</p>
 <h2 id="smart">SMART<a class="anchor" aria-label="anchor" href="#smart"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/smart.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a SMART research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a SMART research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/smart.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the SMART research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the SMART
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -317,9 +312,8 @@ Man, and Cybernetics</em>, <em>7</em>(5), 326-340. <a href="https://doi.org/10.1
 <h2 id="waspas">WASPAS<a class="anchor" aria-label="anchor" href="#waspas"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/waspas.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a WASPAS research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a WASPAS research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/waspas.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the WASPAS research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the WASPAS
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -329,20 +323,19 @@ aggregated sum product?</p>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
 <p>WASPAS normalises a benefit criterion as x / max and a cost criterion
-as min / x, then blends the weighted sum and the weighted product with
-lambda = 0.5 by default (Zavadskas et al., 2012).</p>
+as min / x, then blends the weighted sum and the weighted product with λ
+= 0.50 by default (Zavadskas et al., 2012).</p>
 <p>References: Zavadskas, E. K., Turskis, Z., Antucheviciene, J., &amp;
 Zakarevicius, A. (2012). Optimization of weighted aggregated sum product
 assessment. <em>Elektronika ir Elektrotechnika</em>, <em>122</em>(6),
 3-6. <a href="https://doi.org/10.5755/j01.eee.122.6.1810" class="external-link uri">https://doi.org/10.5755/j01.eee.122.6.1810</a></p>
 </div>
 <div class="section level2">
-<h2 id="promethee">PROMETHEE<a class="anchor" aria-label="anchor" href="#promethee"></a>
+<h2 id="promethee-ii">PROMETHEE II<a class="anchor" aria-label="anchor" href="#promethee-ii"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/promethee.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a PROMETHEE research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a PROMETHEE research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/promethee.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the PROMETHEE II research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the PROMETHEE II
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -363,12 +356,11 @@ decision-making). <em>Management Science</em>, <em>31</em>(6), 647-656.
 <a href="https://doi.org/10.1287/mnsc.31.6.647" class="external-link uri">https://doi.org/10.1287/mnsc.31.6.647</a></p>
 </div>
 <div class="section level2">
-<h2 id="electre">ELECTRE<a class="anchor" aria-label="anchor" href="#electre"></a>
+<h2 id="electre-i">ELECTRE I<a class="anchor" aria-label="anchor" href="#electre-i"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/electre.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a ELECTRE research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a ELECTRE research question, from the
-<code>mcdm_choice</code> demo.</div>
+<img src="../../../docs/methods/electre.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the ELECTRE I research question, from the mcdm_choice demo."><div class="figcaption">SurveyStudio’s Plan dialog for the ELECTRE I
+research question, from the <code>mcdm_choice</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>

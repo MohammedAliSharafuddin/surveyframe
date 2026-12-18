@@ -57,8 +57,10 @@ The following checks are performed:
 - Items referencing a missing `choice_set` in the instrument
 
 - A scale listing an item it cannot score: a text, long-text, date,
-  multiple-choice, ranking, matrix or comparison item. A scale scores
-  `likert`, `single_choice`, `numeric`, `slider` and `rating` items.
+  multiple-choice, ranking or comparison item, or a matrix item by its
+  own ID. A scale scores `likert`, `single_choice`, `numeric`, `slider`
+  and `rating` items, and a matrix item through its rows, listed by the
+  columns `<matrix id>__<row>` that hold their answers.
 
 - Items referencing a missing `scale_id` in the instrument
 
@@ -66,7 +68,8 @@ The following checks are performed:
 
 - Choice sets referenced by items but not present in the instrument
 
-- Scale `items` vectors containing IDs not present in the instrument
+- Scale `items` vectors containing IDs not present in the instrument, or
+  a matrix row column for a row the matrix does not have
 
 - Scale scoring parameters: repeated items, a `min_valid` outside 1 to
   the number of items, and weights that are not positive finite numbers
@@ -101,6 +104,10 @@ item's choice set with numeric codes outside 1 evenly spaced run (1 to 5
 and 99 for "do not know"), which
 [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
 reads as missing.
+
+Two more notes name what a respondent may skip: an instrument with no
+required question, which lets a respondent submit nothing, and an
+optional screening question, one whose answer a branching rule reads.
 
 ## Changed in 0.4.0
 

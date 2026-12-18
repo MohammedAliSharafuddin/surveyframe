@@ -4,29 +4,32 @@
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 / Pearson correlation
 
-**When do I use the Pearson correlation?** Use the Pearson correlation
-when your research question and data follow this path on the method
-chooser: Relationship → Scale → Yes, n ≥ 30 → Pearson correlation.
+**When do I use Pearson correlation?** Use Pearson correlation when your
+research question and data follow this path on the method chooser:
+Relationship → Scale → Linear and normal expected? Yes, n ≥ 30 → Pearson
+correlation.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for relationship between
-variables](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
-It extends to [Partial
+Check the path on the [Relationship between variables
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-test-measures-a-relationship).
+It extends to [partial
 correlation](https://surveyframe.org/articles/tests/partial-correlation.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Pearson correlation
+![SurveyStudio’s Plan dialog with Pearson correlation
 planned.](../../docs/methods/correlation_pearson.png)
 
-SurveyStudio’s Plan dialog with the Pearson correlation planned.
+SurveyStudio’s Plan dialog with Pearson correlation planned.
 
-In R, the same plan:
+In R, the same plan, after
+`demo <- sframe_demo("correlation_regression")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -41,13 +44,13 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-85 respondents. r = 0.3, power 0.8, alpha 0.05. The effect is the
-conventional medium one, a placeholder: enter the effect you expect from
-a pilot or prior studies.
+85 respondents, for *r* = .30, power = .80 and α = .05. The effect is
+the conventional medium one, a placeholder: enter the effect you expect
+from a pilot or prior studies.
 
 ## What if the assumptions fail?
 
-surveyframe checks the Pearson correlation’s assumptions when the
+surveyframe checks the assumptions of Pearson correlation when the
 responses arrive and names any that fail in the result. A plan can
 declare the alternative before the data, [Spearman
 correlation](https://surveyframe.org/articles/tests/spearman-correlation.md),
@@ -69,26 +72,26 @@ From the `correlation_regression` demo, in APA 7 style:
 > ```
 > , *p* \< .001 (demonstration data)
 
-| Statistic | n   | df  | r         | p            | ci_low    | ci_high   | Effect size |
-|-----------|-----|-----|-----------|--------------|-----------|-----------|-------------|
-| Pearson r | 60  | 58  | 0.5315372 | 1.242505e-05 | 0.3209283 | 0.6920549 | large       |
+| Statistic | *n* | *df* | *r* | *p*    | 95% CI *LL* | 95% CI *UL* | Effect size |
+|-----------|-----|------|-----|--------|-------------|-------------|-------------|
+| Pearson r | 60  | 58   | .53 | \<.001 | .32         | .69         | large       |
 
 ## FAQ
 
-### What if the assumptions of the Pearson correlation are not met?
+### What if the assumptions of Pearson correlation are not met?
 
 surveyframe checks them when the responses arrive and names any that
 fail. Declare Spearman correlation as the alternative before the data,
 and it is reported instead, with the planned Pearson correlation beside
 it.
 
-### How many respondents does the Pearson correlation need?
+### How many respondents does Pearson correlation need?
 
-85 respondents. r = 0.3, power 0.8, alpha 0.05. The effect is the
-conventional medium one, a placeholder: enter the effect you expect from
-a pilot or prior studies.
+85 respondents, for *r* = .30, power = .80 and α = .05. The effect is
+the conventional medium one, a placeholder: enter the effect you expect
+from a pilot or prior studies.
 
-### How do I report the Pearson correlation?
+### How do I report Pearson correlation?
 
 In APA 7 style, for example: *r*(58) = .53, 95% CI
 ``` math

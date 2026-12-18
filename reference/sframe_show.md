@@ -22,7 +22,7 @@ sframe_show(path, quiet = FALSE, option = NULL)
 
 - quiet:
 
-  Logical. When `TRUE`, nothing is printed when the file is not opened.
+  Logical. When `TRUE`, no message is given when the file is not opened.
   Defaults to `FALSE`.
 
 - option:

@@ -6,8 +6,10 @@ instrument. Once responses are imported, scored, and checked,
 runs every research question in one pass and returns results formatted
 for reporting.
 
-The worked-study vignette uses a published study whose data is private.
-This vignette uses the bundled tourism demo, a synthetic dataset shaped
+The tourism services vignette, [Survey design and live
+results](https://surveyframe.org/articles/surveyframe.md), uses the
+published study’s questionnaire with 60 simulated responses. This
+vignette uses the bundled tourism demo, a synthetic dataset shaped
 around the same digital marketing and tourism constructs, so the
 analysis runs end to end without internet access or private data.
 
@@ -24,11 +26,11 @@ dim(responses)
 
 ## Import responses
 
-Response data uses instrument item IDs as column names. Metadata columns
+Response data use instrument item IDs as column names. Metadata columns
 are declared explicitly. With `strict = TRUE`, an undeclared column is
 an error. With `strict = FALSE`, it is retained with a warning. Strict
-mode therefore catches an unexpected export instead of silently
-discarding columns.
+mode therefore stops an unexpected export before any analysis runs on
+it.
 
 ``` r
 
@@ -155,9 +157,10 @@ results_table(results)
 ```
 
 Pass `plots = TRUE` to attach a brand-styled `ggplot2` chart to each
-result that supports one (descriptive, correlation, chi-square, and
-regression analyses). The chart sits in `$plot` alongside the existing
-`$table` and `$apa` elements.
+result that supports one, among them frequency, descriptive, chi-square,
+group comparison, correlation, regression and decision analyses. The
+chart sits in `$plot` alongside the existing `$table` and `$apa`
+elements.
 
 ``` r
 
@@ -196,10 +199,11 @@ render_results(results, instr, output_file = "results.html", citation_format = "
 
 ## In SurveyStudio
 
-SurveyStudio runs the same plan. Open it on the analysis screen, upload
-the responses, and the Analyse screen runs the saved plan and shows a
-table of each question with its method and APA result. The full report
-is produced on the Report screen.
+SurveyStudio runs the same plan. The call below opens it on the Analyse
+screen with the responses already loaded, and that screen runs the saved
+plan and shows a card for each research question, with the APA result,
+the effect size, a table and the chart. The full report is produced on
+the Report screen.
 
 ``` r
 
@@ -214,6 +218,7 @@ launch_studio(
 ## Next step
 
 You now have imported, screened, scored, and analysed responses.
-Continue with the scale reliability and validity vignette for
-measurement evidence, or copy an editable worked notebook with
+Continue with [Scale reliability and
+validity](https://surveyframe.org/articles/scale-reliability-validity.md)
+for measurement evidence, or copy an editable worked notebook with
 `sframe_demo_qmd("two_group", dir = ".")`.

@@ -6,7 +6,7 @@ floor and ceiling proportions and the item mean and standard deviation."><meta p
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -118,9 +118,10 @@ When NULL (default), all scales are included.</p></dd>
     <p>An object of class <code>sframe_item_report</code>: a named list with one
 element per scale, each a list holding <code>scale_id</code>, <code>label</code> and
 <code>diagnostics</code>, a data frame with one row per item and columns <code>item_id</code>,
-<code>mean</code>, <code>sd</code>, <code>item_rest_r</code>, <code>floor_prop</code>, <code>ceiling_prop</code> and <code>n_missing</code>. The floor and ceiling
-shares are proportions. <code>floor_pct</code> and <code>ceiling_pct</code> give the same
-shares as percentages from 0 to 100.
+<code>mean</code>, <code>sd</code>, <code>item_rest_r</code>, <code>floor_prop</code>, <code>ceiling_prop</code>, <code>floor_pct</code>,
+<code>ceiling_pct</code> and <code>n_missing</code>. <code>floor_prop</code> and <code>ceiling_prop</code> are
+proportions, and <code>floor_pct</code> and <code>ceiling_pct</code> give the same shares as
+percentages from 0 to 100.
 <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> stacks every scale's diagnostics into one table.</p>
     </div>
     <div class="section level2">

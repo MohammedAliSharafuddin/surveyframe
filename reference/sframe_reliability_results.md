@@ -53,8 +53,9 @@ hierarchical meaning and can come out a rounding step above `omega_t`.
 
 Alpha needs no optional package: with psych installed it comes from
 [`psych::alpha()`](https://rdrr.io/pkg/psych/man/alpha.html), and
-without it from the same formulas in base R. Omega needs psych and is
-left out with a note when psych is absent.
+without it from the same formulas in base R. Omega needs psych and
+GPArotation, and is left out with a note that names the missing package
+when either is absent.
 
 ## See also
 

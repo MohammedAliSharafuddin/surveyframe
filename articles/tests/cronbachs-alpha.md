@@ -4,30 +4,31 @@
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 / Cronbach’s alpha
 
-**When do I use the Cronbach’s alpha?** Use the Cronbach’s alpha when
-your research question and data follow this path on the method chooser:
+**When do I use Cronbach’s alpha?** Use Cronbach’s alpha when your
+research question and data follow this path on the method chooser:
 Measurement → Internal consistency → Cronbach’s alpha.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for measure a
-construct](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Measure a construct
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
 Alternatives on the same branch: [McDonald’s
-omega](https://surveyframe.org/articles/tests/mcdonalds-omega.md), [Item
-diagnostics](https://surveyframe.org/articles/tests/item-analysis.md).
+omega](https://surveyframe.org/articles/tests/mcdonalds-omega.md), [item
+analysis](https://surveyframe.org/articles/tests/item-analysis.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Cronbach’s alpha
+![SurveyStudio’s Plan dialog with Cronbach’s alpha
 planned.](../../docs/methods/reliability_alpha.png)
 
-SurveyStudio’s Plan dialog with the Cronbach’s alpha planned.
+SurveyStudio’s Plan dialog with Cronbach’s alpha planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("likert_scale")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -42,14 +43,14 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for reliability alpha. Use
-G\*Power or the pwr package, and enter the planned size in Study
-settings.
+surveyframe has no built-in sample-size calculation for Cronbach’s
+alpha. Use G\*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+surveyframe checks this method’s assumptions when the responses arrive
+and lists each check in the result’s notes.
 
 ## How do I read and report it?
 
@@ -61,13 +62,13 @@ From the `likert_scale` demo, in APA 7 style:
 > ```
 > , for Perceived organisation (4 items, *N* = 41). (demonstration data)
 
-| Scale                  | N items | N   | Alpha     | Alpha (std.) |
-|------------------------|---------|-----|-----------|--------------|
-| Perceived organisation | 4       | 41  | 0.7249523 | 0.7355499    |
+| Scale                  | Items | *N* | α   | Standardised α |
+|------------------------|-------|-----|-----|----------------|
+| Perceived organisation | 4     | 41  | .72 | .74            |
 
 ## FAQ
 
-### How do I report the Cronbach’s alpha?
+### How do I report Cronbach’s alpha?
 
 In APA 7 style, for example: Cronbach’s α = .72, 95% CI
 ``` math

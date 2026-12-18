@@ -7,24 +7,23 @@ These methods give a scale’s score and test whether its items hold
 together.
 
 **Assumptions:** use items that measure 1 idea, with reverse-worded
-items scored back. Alpha assumes items contribute equally, omega does
-not.
+items scored back. Alpha assumes items contribute equally. Omega allows
+items to contribute unequally.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and choose the method. Choose the scale. Its items, shared
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then choose the method. Choose the scale. Its items, shared
 answer set and reverse-scored items come from the scale defined on the
 Design screen. Declare the hypotheses and the decision rule before
 collecting responses.
 
 ## Scale score descriptive statistics
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Scale score descriptive statistics research question, from the
-likert_scale demo.](../../../docs/methods/scale_descriptives.png)
+![SurveyStudio’s Plan dialog for the Scale score descriptive statistics
+research question, from the likert_scale
+demo.](../../../docs/methods/scale_descriptives.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Scale score descriptive statistics research question, from the
-`likert_scale` demo.
+SurveyStudio’s Plan dialog for the Scale score descriptive statistics
+research question, from the `likert_scale` demo.
 
 In the pre-analysis plan:
 
@@ -35,19 +34,18 @@ method has one, each titled with the research question.
 
 ## Cronbach’s alpha (internal consistency)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Cronbach’s alpha (internal consistency) research question, from the
-likert_scale demo.](../../../docs/methods/reliability_alpha.png)
+![SurveyStudio’s Plan dialog for the Cronbach’s alpha (internal
+consistency) research question, from the likert_scale
+demo.](../../../docs/methods/reliability_alpha.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Cronbach’s alpha (internal consistency) research question, from the
-`likert_scale` demo.
+SurveyStudio’s Plan dialog for the Cronbach’s alpha (internal
+consistency) research question, from the `likert_scale` demo.
 
 In the pre-analysis plan:
 
-> **RQ2:** Is the scale internally consistent? **Planned decision
-> rule:** Treat the scale as reliable when Cronbach’s alpha is .70 or
-> above.
+> **RQ2:** Is the scale internally consistent?  
+> **Planned decision rule:** Treat the scale as reliable when Cronbach’s
+> alpha is .70 or above.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -57,17 +55,16 @@ structure of tests. *Psychometrika*, *16*(3), 297-334.
 
 ## McDonald’s omega (internal consistency)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-McDonald’s omega (internal consistency) research question, from the
-likert_scale demo.](../../../docs/methods/reliability_omega.png)
+![SurveyStudio’s Plan dialog for the McDonald’s omega (internal
+consistency) research question, from the likert_scale
+demo.](../../../docs/methods/reliability_omega.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-McDonald’s omega (internal consistency) research question, from the
-`likert_scale` demo.
+SurveyStudio’s Plan dialog for the McDonald’s omega (internal
+consistency) research question, from the `likert_scale` demo.
 
 In the pre-analysis plan:
 
-> **RQ3:** Is the scale internally consistent according to omega?
+> **RQ3:** Is the scale internally consistent according to omega?  
 > **Planned decision rule:** Treat the scale as reliable when omega is
 > .70 or above.
 
@@ -80,18 +77,17 @@ structure of tests. *Psychometrika*, *16*(3), 297-334. McDonald, R. P.
 
 ## Item diagnostics
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Item diagnostics research question, from the likert_scale
-demo.](../../../docs/methods/item_diagnostics.png)
+![SurveyStudio’s Plan dialog for the Item diagnostics research question,
+from the likert_scale demo.](../../../docs/methods/item_diagnostics.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Item
-diagnostics research question, from the `likert_scale` demo.
+SurveyStudio’s Plan dialog for the Item diagnostics research question,
+from the `likert_scale` demo.
 
 In the pre-analysis plan:
 
-> **RQ4:** Does any item sit poorly with the rest? **Planned decision
-> rule:** Review any item whose corrected item-total correlation is
-> below .30.
+> **RQ4:** Does any item sit poorly with the rest?  
+> **Planned decision rule:** Review any item whose corrected item-total
+> correlation is below .30.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.

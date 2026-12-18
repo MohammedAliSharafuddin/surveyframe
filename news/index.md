@@ -5,8 +5,35 @@
 This release fixes saving in SurveyStudio, makes the first Report run
 faster, and fits SurveyStudio to phones, tablets and large screens. It
 also prints the plan on A4, writes a decision line above each block of
-generated R code, and draws its charts with ggplot2 versions before
-3.5.2.
+generated R code, and draws its charts correctly with ggplot2 versions
+earlier than 3.5.2.
+
+### Highlights
+
+- Save to Studio now writes the questionnaire to disk, so closing
+  SurveyStudio no longer loses a survey built in Design.
+- SurveyStudio fits phones, tablets and large screens, and on a phone
+  its 6 stages, Design, Plan, Host, Collect, Responses and Report, sit
+  in a bar at the bottom of the window.
+- Host is a new stage that connects your Google Sheet and sends a test
+  answer, and Collect shares the survey’s link only once that test
+  passes.
+- Each MCDA result now shows its calculation steps in SurveyStudio and
+  in a report appendix, and DEMATEL reads one matrix question per
+  factor.
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  reads a Qualtrics CSV export as it comes, and reads Arabic and other
+  UTF-8 text correctly in a C or Windows-1252 locale.
+- A survey page follows the questionnaire’s first language, reading
+  right to left where that language is written that way, with Arabic as
+  the first wording set beside English.
+- The plan and the registration answers print on A4, and the first
+  Report run is faster.
+- [`sframe_demo_qmd()`](https://surveyframe.org/reference/sframe_demo_qmd.md),
+  [`sframe_analysis_qmd()`](https://surveyframe.org/reference/sframe_analysis_qmd.md)
+  and
+  [`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md)
+  now need their folder argument, as Upgrading from 0.4.3 explains.
 
 ### Upgrading from 0.4.3
 
@@ -38,6 +65,11 @@ after these changes.
 
 ### Saving in SurveyStudio
 
+- Save to Studio from the editor in its own tab now asks for the
+  amendment in that tab as well, when the questionnaire has a history.
+  The answer given there is recorded in SurveyStudio, so the user no
+  longer has to go back to SurveyStudio’s tab to finish the save.
+
 - Save to Studio now writes the questionnaire to disk. In 0.4.3 it
   handed the survey to the running SurveyStudio only, so closing
   SurveyStudio lost a survey built in Design. The save writes
@@ -50,23 +82,30 @@ after these changes.
   `<title> (2).sframe`. Under webR, or when the folder takes no writes,
   the Design screen reads “Saved in this session” and its Download
   .sframe button writes the file.
+
 - A questionnaire built from a blank start in Design saves again. In
   0.4.3 the second save failed, because the builder leaves the creation
   time empty and SurveyStudio stamped a new one on every rebuild, so the
   content moved away from the hash it was read with. SurveyStudio now
   stamps the creation time once, on the first save.
+
 - A draft saves freely until its plan is exported or responses are
   loaded. Before that point, Save to Studio writes each change directly
   to the file. The first Export pre-analysis plan or the first load of
   responses locks the questionnaire, and each later change goes through
   the amendment dialog as in 0.4.3. A file opened with an amendment log,
-  or opened together with responses, is locked from the start.
+  or opened together with responses, is locked from the start. The first
+  plan export asks first, in a dialog that says the export fixes the
+  questionnaire, with Export and Not yet. Later exports go straight
+  through.
+
 - Download .sframe names the file after the questionnaire’s title, as in
   `Visit study.sframe`, and replaces only the characters that file
   systems refuse. In 0.4.3 an unrecorded change made the download fail,
   and Chrome saved an error page as `download_sframe_btn.html`. The
   button now shows only when the file can be written, and the Design
   screen has the same button beside Save to Studio.
+
 - SurveyStudio asks before the page closes or reloads while changes are
   still unwritten. Quit SurveyStudio, under More actions in the head
   row, stops R serving the app, and SurveyStudio also stops 5 seconds
@@ -74,6 +113,62 @@ after these changes.
   sets that period in seconds.
 
 ### SurveyStudio
+
+- Under each MCDA result, Analyse and Report show a closed “Calculation
+  steps” panel with one tab per step and a “Download steps (.csv)”
+  button. The file is long, with the columns step, row, column and
+  value. An “About this method” hint carries a one-line explanation and
+  a link to the method’s page.
+
+- Explore’s Items view now shows a matrix question’s answers, as a chart
+  and a table of counts for each row. It showed “No data for this item”
+  before. The chart’s legend now sits in one row above the bars. Before,
+  it covered the first bar.
+
+- Quality and Missing data say they are working while they draw, which
+  takes a few seconds the first time in the browser version. The screens
+  were blank meanwhile.
+
+- In the browser version, Missing data says Little’s MCAR test runs in
+  SurveyStudio installed in R. It asked for
+  `install.packages("naniar")`, which the browser cannot do.
+
+- Quality’s summary counts “Answer columns”, where it said “Items”. A
+  matrix question gives 1 answer column per row, so the count differed
+  from the Items on Explore and Open Questionnaire.
+
+- The Codebook screen and the report’s codebook list each matrix row
+  under its question, with the data column it fills, and give Reverse
+  and Required as Yes or
+  No. [`sframe_codebook()`](https://surveyframe.org/reference/sframe_codebook.md)
+  returns the rows as `matrix_rows`. The Quarto report now gives Yes or
+  No too, where it used to print NA.
+
+- A download link that is not ready yet looks disabled, and Host’s
+  Download Apps Script (.gs) is ready as soon as Host opens. It kept the
+  look of an active button while it could not be pressed.
+
+- At laptop width the chosen file’s name on Open Questionnaire sits
+  under the Browse button, Explore’s item list shows a long question
+  whole and a date in the amendment log stays on 1 line. Each was cut
+  short or broken at 1366 px.
+
+- At 1366 by 768 the editor on Design keeps at least 420 px of height,
+  and the bar above a question’s preview keeps Desktop and Mobile on its
+  first row. That row was cut off at the foot of a short editor. A
+  shorter window, 573 px high on a laptop, keeps the editor inside it,
+  so the page does not scroll.
+
+- SurveyStudio has a Missing data screen and a Codebook screen in the
+  Responses stage. Missing data shows each item’s missingness, the
+  respondents by how many items they left unanswered, the missing-data
+  patterns, how many respondents listwise deletion keeps and Little’s
+  MCAR test, or a note that the test needs the naniar package. It uses
+  the respondents Analyse and Report use. Codebook shows the items, the
+  scales, the plan and the models as the report’s Codebook section
+  prints them. Quality had given 1 line on missingness, and the rest was
+  only in R or the report. `launch_studio(screen = "missing")` and
+  `launch_studio(screen = "codebook")` open them.
 
 - In the browser version of SurveyStudio, every download button now
   gives its file. The browser had cancelled each pressed download, so no
@@ -189,22 +284,271 @@ after these changes.
   browser zoom under 100%, the empty chart had stopped the screen with
   “invalid ‘height’ argument”.
 
+- The save state shows once, in the head row. The sidebar no longer
+  repeats it, and Design’s hint now says only “Download the .sframe to
+  keep it.” With nothing open, “No questionnaire open” shows in the head
+  row alone. After a save, Design’s own state reads “Saved”, and the
+  head row says where.
+
+- A demo reads “Demo, not saved” in the head row, as its banner says
+  that changes are not saved. On a phone the demo tag reads the same.
+  Design no longer shows “Saved” beside it in a demo.
+
+- Open the demo, and Or load the bundled demo on Responses, now ask
+  first when the open questionnaire has changes in no file yet or a
+  saved study is open. Keep working leaves it open. With a blank start,
+  or a demo with no changes, the demo still opens straight away.
+
+- New questionnaire and Start a new questionnaire ask first on the same
+  terms. Design then starts blank. Before, the builder kept the
+  questions of the questionnaire Studio had dropped, and Leave demo did
+  the same.
+
+- On a phone the Design save state reads No changes for a new
+  questionnaire with nothing in it. Before, it read Saved for work never
+  saved.
+
+- Role pickers list a variable by its label, with its id in brackets,
+  such as “Perceived Usefulness (pu)”. In 0.4.3 they read “pu -
+  Perceived Usefulness”.
+
+- Host now has 8 steps. The new step 6 says what Google’s warning that
+  the app is not verified means and how to go on: Advanced, then Go to
+  the project, then Allow. Host, the builder’s Google Sheets tab and the
+  .gs file’s header also say that a computer is easiest for these steps.
+  The getting started vignette’s collector steps now include the same
+  warning.
+
+- The Interpret help no longer speaks of a right-hand column, which a
+  phone does not have. It now reads “The box beside or below it shows
+  how the report reads it.”
+
+- Before any responses are loaded, the Report screen opens on Reproduce
+  and register, and Interpret says it needs response data, with links to
+  Collect and Responses. Report had opened on Interpret and asked for an
+  interpretation of results that did not exist. Report moves to
+  Interpret when responses load. Each Interpret card is now headed by
+  the plan’s own label, “RQ 1” or “Check 1”, as the plan and the report
+  name it. It had shown the block’s internal id, as in “RQ 1: mvws81x”.
+
+- The Questionnaire summary on Explore puts the title, the version and
+  the layout each on its own line. In 0.4.3 they were joined with pipes.
+
+- Explore’s Overview shows the responses so far against the study’s
+  planned sample size, as a count, a percentage and a bar, and the
+  stopping rule the preregistration declares. The count holds every
+  response received, before the plan’s exclusions and the filters. When
+  either is missing, it says to set it in Survey settings under Study.
+  In 0.4.3 the stopping rule lived only in the preregistration fields.
+
+- The Google Sheet URL on Host has no Copy button, since it only copied
+  back the address just pasted.
+
+- The sample size message reads “f² = 0.15, power .80, alpha .05”, as
+  the Plan dialog shows them. In 0.4.3 it read “f2 = 0.15, power 0.8,
+  alpha 0.05”.
+
+- The Quality screen gives an attention check’s type in words, such as
+  “Instructional”, and so does Design’s table of checks. In 0.4.3 it
+  showed the stored id, “instructional”.
+
+- The Quality screen’s 2 duplicate lines now say what each compared. “No
+  respondent ID appears on more than one row.” sits beside “1 submission
+  repeats the answers of an earlier one”, where 0.4.3 read “No duplicate
+  response rows.” beside it.
+
+- Record a change to the data opens with a plain note that the
+  questionnaire stays as it is and that the log records the change to
+  the data. In 0.4.3 it opened with a yellow warning, “Nothing recorded
+  in the questionnaire has changed”, which read as an error.
+
+- The amendment dialog suggests the next version in a sentence, as in
+  “Suggested version 1.1.0, for a design amendment.” In 0.4.3 it read
+  “Suggested, Design amendment: 1.1.0.”
+
+- The amendment log on the Amendments screen and in the report names
+  what changed in words, such as “Version number and questionnaire
+  details”. In 0.4.3 it printed the field names, “version, meta”. The
+  file keeps the field names, so
+  [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md)
+  returns them as before.
+
+- The Quality screen has a Remove a response card. Removing a response
+  leaves that respondent out of Quality, Reliability, Analyse and
+  Report, and records a correction that names the respondent and the
+  reason. Put back undoes it with its own amendment. The response file
+  is not changed. The removal is held on the plan’s data quality
+  question as `options = list(exclude_respondents = "DEMO-051")`, which
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  also takes as `exclude_respondents`, so it needs no deviation report.
+  In 0.4.3 Record a change to the data recorded words only, so the
+  respondent stayed in every analysis.
+
+- A flagged item under a result is named by its label, and so is its
+  scale, in the flag line, in Drop from scale, in Put back and in the
+  amendment text they fill in. In 0.4.3 they read “org_4” and
+  “organisation”. The deviation report keeps the item’s id in brackets.
+
+- A reliability result table shows each scale’s label once. In 0.4.3 the
+  label also stood in a first column with a blank heading.
+
+- Open Questionnaire’s summary counts research questions and checks
+  apart, as the plan labels them. A study with 2 research questions and
+  3 reliability checks read “Research questions 5”.
+
+- Studio’s amendment log labels its columns “Content fingerprint before”
+  and “Content fingerprint after”, and says why a fingerprint never
+  equals the file hash. The verifier page no longer calls them the
+  file’s hash.
+
+- Studio’s amendment log shows each amendment’s author and, under
+  “Signed off by”, the second reviewer’s sign-off typed in the amendment
+  dialog, as the verifier page does. In 0.4.3 Studio recorded both but
+  showed neither. An amendment with no sign-off reads “none”.
+
+- The Quality screen now says that
+  [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md)
+  gives its numbers in R.
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  on its own ignores the plan, so on the `likert_scale` demo it flagged
+  5 respondents and excluded none, where the screen, with the plan’s
+  speed cut-off of a third of the median time and its exclusions,
+  flagged 6 and excluded 6. The help for both functions says so, and a
+  printed
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
+  report notes when the plan sets cut-offs or exclusions it did not
+  apply.
+
+- Collect no longer offers the survey file as its main button before
+  Host is set up and tested, and no longer suggests sending the file
+  itself. A survey file from before the test had no web app address and
+  stored nothing, so the Host test could be walked round. The download
+  is now a secondary button, locked until a test answer passes on Host,
+  as the link to share is, and the server refuses it until then. Collect
+  says the file is for hosting the survey yourself or for an offline
+  preview. Open Host is the screen’s main button until the test passes,
+  and Read from Google Sheet after it.
+
+- On a phone, Design’s head row shows the save state as a dot and 1
+  word, Saved or Unsaved, so Save to Studio gives a sign it worked. It
+  was hidden. Screen readers and wider screens keep the full text.
+
+- On a phone, a row of tabs brings its open tab into view and fades at
+  an edge where more tabs lie. The Report tab “Reproduce and register”
+  had opened off screen, and the stage tab “Analyse” sat cut at the
+  edge.
+
+- On a phone, the docked button of a screen, such as Export or Download
+  CSV, no longer covers the end of the content. The page keeps space
+  below its content as tall as the button reaches. Explore’s figure
+  tiles sit 2 to a row in place of 1.
+
+- SurveyStudio’s result tables never break a number inside itself. At
+  1440 px the descriptives and regression tables had set “3.2” over “2”
+  and “\<.00” over “1”. A table too wide for its box scrolls sideways in
+  it. On a phone a result table keeps its rows and scrolls, with its
+  note at the full width, where it had shrunk to a column about 90 px
+  wide with the note 1 word to a line.
+
+- On a phone, a result table such as the moderation table breaks only
+  between words, where its first column had read “Beha viour al inten
+  tion”. The Declared plan table on Analyse scrolls sideways in its card
+  with room for a long list of variables, where its fourth column had
+  been cut at “Perce”. A greyed button in the bottom bar is opaque, so
+  the page no longer shows through it, and Browse CSV file on Responses
+  stays on 1 line. The Responses help names Open Questionnaire as an
+  entry in the More actions menu, and a line under Or load the bundled
+  demo says it opens the Visitor experience survey demo with its
+  responses.
+
+- Each card under Run results in SurveyStudio now lists the assumption
+  checks the plan ran, with the check, where it was run, its statistic,
+  p and verdict, and how equal variances were handled. When a check
+  fails and the plan declares an alternative, the card gives the reason
+  and sets the reported and the planned results side by side. Before, a
+  card showed no checks, and a t test that switched to the Mann-Whitney
+  test carried a Mann-Whitney badge with no reason and no t test result.
+
+- In the browser build of SurveyStudio, the Finished report now offers
+  Word (.docx) beside HTML and PDF. surveyframe writes the Word file
+  itself from the built-in report, with its headings, APA tables and
+  charts, since Quarto cannot run in the browser. A PDF choice builds a
+  print view of the report on A4, with each section on a new page and no
+  buttons or folded code, and a dialog opens it in a new tab with the
+  browser’s print dialog, where Save as PDF writes the file. The pane
+  lists the steps. Before, the PDF choice failed every time with an R
+  error naming pagedown, and a student on a phone could export HTML
+  only. `render_report(format = "docx")` writes the same Word file under
+  webR.
+
+- Export report and the PDF print view show a progress note while they
+  build. In the browser the print view takes about a minute, and before
+  nothing showed that it was under way.
+
 ### SurveyBuilder
+
+- In the plan editor, DEMATEL’s 2 sources of judgements are now one
+  choice, “Where the influence judgements come from”, each option with a
+  sentence, and only the chosen option’s picker shows.
+
+- After a save, the editor clears its own autosaved copy, so a reload or
+  the editor in its own tab no longer offers “Autosaved session found
+  from 0 min ago” for work that was just saved.
+
+- The “Autosaved session found” banner sits under an open dialog, so it
+  no longer covers the dialog’s Cancel and Save buttons.
+
+- Every SurveyBuilder control has an accessible name, so a screen reader
+  or a browser automation tool finds each field by what it is. The
+  Survey settings dialog, the Add question menu and the question editor
+  also give each control a stable `id` or `data-testid`. A question’s
+  Move, Duplicate and Delete buttons name the question, “Move lik_1 up”,
+  where every row read “Move question up”. The file pickers and the
+  model syntax box gain names they lacked, and Studio titles the Design
+  frame “SurveyBuilder: questionnaire editor”. A test reads Chrome’s
+  accessibility tree of a fresh Studio Design screen and fails on any
+  control without a name.
+
+- SurveyStudio’s Design head has “Open in own tab”, which opens the
+  SurveyBuilder as a page of its own. Browser automation tools such as
+  Claude in Chrome read a frame as 1 empty element, so this is the route
+  by which they list and fill the fields by name. Save to Studio in that
+  tab updates the questionnaire Studio has open, and “Back to
+  SurveyStudio” closes it. While it is open, the Design screen shows a
+  note in place of the frame, and the frame returns with the saved
+  questionnaire when the tab closes. The button waits until the frame’s
+  edits are saved, and a phone keeps the 1-row Design head without it.
+  If Studio’s own tab closes first, Save in the editor tab downloads the
+  `.sframe` file.
+
+- A question’s text, section introduction, help text and placeholder
+  update the preview as they are typed, after a short pause. Each pause
+  is 1 undo step. They applied only when the field lost focus.
 
 - Plan hides the question panel at every width. Variables and model
   already lists the questions, and survey settings open from the
   Preregistration fields tab, so the plans take the panel’s width.
+
 - The scale dialog has a Source field that cites the work a scale was
   adapted from, for example Davis (1989), from the questionnaire’s
   references. The link is the reference’s `scale:<id>` target, which the
   .sframe format already holds, so files keep their schema. The plan’s
   table of scales gains a Source column when a scale cites one, and the
   report already prints it with the scale.
+
+- The scale dialog lists the scales already defined, each with Edit.
+  Edit fills the dialog with the scale’s label, items, reverse-coded
+  items, minimum valid items and source. Saving a new scale under an ID
+  already in use asks before replacing that scale. In 0.4.3 the dialog
+  always opened blank, and such a save replaced the scale without a
+  word.
+
 - Each author row has a Fetch button beside the ORCID iD. It reads the
   author’s public ORCID record and fills the name and the current
   employer as the affiliation, keeping anything already typed. Pasting a
   valid iD into a row with no name fetches on its own. A request goes to
   ORCID only then. A wrong iD is named under its box as it is typed.
+
 - Each author can tick their CRediT roles (Contributor Roles Taxonomy,
   ANSI/NISO Z39.104-2022), such as Conceptualization or Methodology.
   [`sframe_author()`](https://surveyframe.org/reference/sframe_author.md)
@@ -213,16 +557,187 @@ after these changes.
   each author entry. This is the one schema change in 0.4.4, made in
   sframe-schema v0.4-draft. Files without roles are written and hashed
   as before.
+
 - A survey page reads right to left when the questionnaire’s first
   language is written that way: Arabic, Central Kurdish, Dhivehi,
   Hebrew, Pashto, Persian, Sindhi, Uyghur, Urdu or Yiddish. The page
   takes its `lang` and `dir` from `meta$languages` in
   [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
   and in SurveyBuilder’s Preview, and its borders, ticks and text
-  alignment follow the direction. The page’s own buttons and messages
-  stay in English.
+  alignment follow the direction.
+
+- A survey page’s own wording follows the questionnaire’s first language
+  too, with Arabic as the first set beside English: the consent box, the
+  buttons, the progress line, every error message and the thank-you
+  screen. Any other language reads English, as before. Wording the
+  researcher set, such as a submit label or a thank-you message, is
+  shown as written. A new survey in SurveyBuilder stores a button label
+  only when the researcher types one, so an Arabic survey shows Arabic
+  buttons.
+  [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
+  writes the page as UTF-8 whatever the R session’s locale.
+
+- SurveyBuilder leaves the boxes for the submit label, the start label,
+  the welcome page’s wording and the thank-you message empty when
+  nothing is set. Each shows as its placeholder the wording respondents
+  will see, in the survey’s language, and the placeholders change with
+  the Language setting. The boxes had shown “Submit”, “Start Survey” and
+  “Thank you for participating.” in English. A new survey stores none of
+  this wording until the researcher types it, so it opens at its first
+  question until an introduction or a consent statement is added. It had
+  started with an English welcome title, introduction and consent
+  statement. Wording a saved survey holds is kept.
+
+- Plan cards show a plan’s status in words, such as “Valid plan”. In
+  0.4.3 a card read “Valid_plan”.
+
+- The Survey settings row now reads “Title, authors, study, header and
+  references”, and “Title, authors, study and header” inside
+  SurveyStudio. In 0.4.3 it named pages, which are not set there. Its
+  first step no longer offers a welcome page or a thank-you page, and
+  inside SurveyStudio the References tab says that references are added
+  and edited on the References screen.
+
+- The effect box in the Plan dialog shows f² for a regression.
+
+- The sample size calculator in the Plan dialog starts with an empty
+  effect size each time a plan opens or its method changes. It kept the
+  value from the last plan, so a d of 0.5 from a t test plan was read as
+  f squared in a regression plan. A result now goes as soon as the
+  effect or the power changes, and a result that arrives after a change
+  is not shown. The effect field is labelled “Expected effect size”
+  under the heading “How many respondents?”.
+
+- On a phone, the Survey settings dialog’s tabs show in 1 row that
+  scrolls sideways, each tab full height, and the open tab scrolls into
+  view. The row had shrunk to a bar about 6 px high, so Study and the
+  other tabs could not be reached.
+
+- On Survey settings each author is a card of labelled fields, Name,
+  ORCID iD with Fetch, and Affiliation, styled like the dialog’s other
+  fields, with the CRediT roles under them. An objective’s id and text
+  sit in the same field boxes, and the text wraps in its box. On a phone
+  the author fields and roles stack, where the objective text had sat on
+  1 cut-off line. The Name box, the ORCID iD box and Fetch share one top
+  edge and one 44 px height. The ORCID iD box had sat about 8 px below
+  the Name box.
+
+- On a phone the question list has its own Try it, so the whole survey
+  can be tried without opening a question. Try it now takes the full
+  height of the pane, with the survey’s own page as the 1 scroll, and
+  Questions returns to the list. It had sat in a short box under a
+  question’s editor.
+
+### Survey pages
+
+- A matrix item takes `row_labels`, keyed by the row as `matrix_items`
+  names it, so a row shows in the survey’s language and keeps its key,
+  and so its column. A row’s text was also its column name, so
+  translating a row renamed its column, and 2 language versions of 1
+  instrument stored different columns.
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  names a label for a row the matrix does not have.
+
+- A matrix question can take a compact layout:
+  `render$matrix_style = "compact"` for the survey, or `matrix_style` on
+  1 matrix item, which wins. Each row shows a number button per answer
+  in place of a radio column, and on a phone the row label spans the
+  card with the buttons beneath it and a legend of the numbers stays in
+  view. The radio stays in the page, so keyboard use, screen readers and
+  required questions work as before. The numbers show in the page’s own
+  digits (Arabic-Indic for Arabic, Persian for Persian and Urdu) and the
+  stored answers stay the plain codes. A research team chose this layout
+  in a 2-language field test of a 10-factor DEMATEL panel: one factor
+  page on a phone is 1,667 px tall against 3,112 px in the standard
+  layout. The standard layout is the default and draws as before. Set it
+  in SurveyBuilder’s Survey settings (Matrix layout) or on a matrix
+  question.
+
+- The DEMATEL influence strip shows the study’s own anchors when the
+  item names a choice set with the values 0 to 4. It showed the built-in
+  None to Very high whatever the study had declared.
+
+- The response CSV a respondent downloads ends with a line break, so
+  every reader takes its last row as a complete line.
+
+- The thank-you page heading reads “Thank you” in sentence case, in the
+  static survey,
+  [`run_survey()`](https://surveyframe.org/reference/run_survey.md) and
+  the Shiny module.
+
+- Respondents now see the survey’s respondent title only: the welcome
+  page title, or the survey title when no welcome title is set. The
+  pages showed the survey title, often the study’s working title, above
+  the questions under another title from the welcome page, with the
+  study’s research description and its citations below it. This holds
+  for [`run_survey()`](https://surveyframe.org/reference/run_survey.md),
+  the survey module,
+  [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
+  and SurveyBuilder’s preview and exported survey. The description is no
+  longer written into the survey page at all. SurveyBuilder’s settings
+  now say which title respondents see and that they never see the
+  description.
+
+- The welcome page shows 1 consent statement. When the study sets its
+  own statement and consent is required, that statement labels the
+  checkbox. The page had shown the statement in a box and a fixed
+  checkbox “I have read and consent to participate.” under it. With no
+  statement the checkbox carries that default wording, in the page’s
+  language in the exported survey. A survey that requires consent with
+  no introduction and no statement now shows the welcome page with its
+  checkbox. The exported survey had opened on an empty page, and
+  [`run_survey()`](https://surveyframe.org/reference/run_survey.md) had
+  skipped consent. This holds for
+  [`run_survey()`](https://surveyframe.org/reference/run_survey.md), the
+  survey module,
+  [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
+  and SurveyBuilder’s preview and exported survey.
+
+- [`run_survey()`](https://surveyframe.org/reference/run_survey.md) and
+  the Shiny survey module show their own wording in the questionnaire’s
+  first language, from the wording table the exported page uses: the
+  start button, the consent checkbox, the progress line, Back, Next and
+  Submit, the ranking, slider and comparison controls, every message and
+  the thank-you screen. An Arabic survey reads in Arabic, right to left,
+  with `lang` and `dir` set on the page. Any other language reads
+  English, and wording the researcher set is shown as written. A few
+  English lines now read as on the exported page, such as “2 of 5
+  answered” for the progress line, “Thank you for participating.” as
+  [`run_survey()`](https://surveyframe.org/reference/run_survey.md)’s
+  default message and “9 (Price)” to “Equal” for the steps of a pairwise
+  comparison.
+
+- `run_survey(save_responses = "csv")` reads the response file’s header
+  as UTF-8 from the file’s bytes and writes each row as UTF-8, whatever
+  the R session’s locale. In a session that is not UTF-8, such as
+  `LC_ALL=C` or an older Windows R, an Arabic column name failed its
+  check against the instrument and stopped the survey, and an Arabic
+  answer reached the file as `<U+0646>` codes. “Download my response
+  (CSV)” writes UTF-8 too.
 
 ### Reading responses
+
+- The `matrix_likert` demo keys its fourth row `reading`, so its column
+  is `session__reading` and R users no longer quote it with backticks.
+  The item’s `row_labels` shows the row as Reading materials, and the R
+  survey, the codebook, the item labels, SurveyStudio’s Explore counts
+  and the matrix chart now show a matrix row’s `row_labels` text as the
+  builder already did.
+
+- The Google Sheets collector writes to the Sheet in `TARGET_SHEET_URL`
+  when its script is standalone. A script made at script.google.com in
+  place of the Sheet’s Extensions \> Apps Script has no Sheet of its
+  own, so every response was lost while the page still thanked the
+  respondent. A script bound to its Sheet writes there as before, and a
+  standalone script with no URL replies with an error that says what to
+  do.
+  [`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md)
+  fills the URL from `sheet_url`.
+
+- [`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md)
+  makes `output_dir` when it does not exist yet, as
+  [`export_survey()`](https://surveyframe.org/reference/export_survey.md)
+  does.
 
 - [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
   reads a Qualtrics CSV export as it comes, and so does the Responses
@@ -231,7 +746,80 @@ after these changes.
   message, and Qualtrics’s own columns, such as `StartDate` and
   `ResponseId`, count as metadata in a strict read.
 
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  reads Arabic and any other UTF-8 text correctly in an R session with a
+  C or Windows-1252 locale, such as `LC_ALL=C` on Linux or an older
+  Windows R. The encoding now comes from the file’s bytes. Those answers
+  had come back silently as raw bytes, and an Arabic choice answer was
+  listed as an undeclared code.
+
+- [`read_responses()`](https://surveyframe.org/reference/read_responses.md)
+  reads a Windows-1252 file, as Excel saves “CSV” on Windows, and
+  converts it to UTF-8 with a message naming the encoding. A file with
+  an accented letter in a column name had stopped with “invalid
+  multibyte string”, and accented answers came back as raw bytes. A file
+  whose bytes Windows-1252 cannot decode is read as Latin-1. A UTF-8
+  file reads as before, with no message.
+
+- A response file whose last line ends at its last character, as the
+  survey page’s own “Download my response (CSV)” file does, now reads
+  quietly. Base R’s “incomplete final line” warning about it is dropped.
+
 ### Analysis
+
+- DEMATEL reads 1 matrix question per factor. A panel that asks how
+  strongly each factor influences the others, 1 matrix question per
+  factor with the other factors as its rows, names those questions in
+  the new `influence_items` role.
+  [`sframe_influence_matrix()`](https://surveyframe.org/reference/sframe_influence_matrix.md)
+  builds each respondent’s influence matrix with a zero diagonal, drops
+  and counts a respondent with a missing or out of range answer, and
+  averages the rest. The DEMATEL step tries this role before a
+  `pairwise` item, and its note names the respondent count.
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  refuses rows that do not resolve to 1 question per factor, and
+  SurveyBuilder’s plan editor offers DEMATEL’s 2 routes, of which
+  exactly 1 is filled.
+
+- Each of the 10 MCDA methods returns its calculation steps as
+  `result$steps`, an ordered list of steps that each hold an id, a
+  title, a table of numbers and a one-line note built from the data. The
+  steps come from what the method already computed, so they always agree
+  with the result. TOPSIS shows its normalised and weighted matrices,
+  the ideal and anti-ideal, both distances and the closeness. VIKOR
+  shows S, R and Q and its 2 acceptance conditions. MOORA, SMART,
+  WASPAS, PROMETHEE II, ELECTRE I, AHP, ANP and DEMATEL show theirs in
+  the order they compute them. DEMATEL adds the MMDE threshold of Li and
+  Tzeng (2009) as a sensitivity check, marks the links that pass only 1
+  of the 2 thresholds and leaves out one respondent at a time, giving
+  Kendall’s tau on prominence and the number of factors whose role
+  changes. The DEMATEL total relation matrix and the ELECTRE pairs table
+  move into the steps, so each shows once.
+
+- An MCDA result’s sentence cites the method’s original source, and its
+  table and figure notes keep only the abbreviations, the threshold and
+  the notes on the data, with each range read from the results. The
+  generic explanation of each method moves to its page on
+  surveyframe.org, which the steps appendix links. The results page no
+  longer shows an MCDA method’s interpretation prompt, and no report
+  ever exported it.
+
+- A scale now scores the rows of a matrix question. Each row answers
+  with 1 number in its own column, `<matrix id>__<row>`, so a scale
+  lists the rows it scores by those names, such as
+  `"session__Lectures"`.
+  [`score_scales()`](https://surveyframe.org/reference/score_scales.md),
+  [`sframe_reliability_results()`](https://surveyframe.org/reference/sframe_reliability_results.md)
+  and
+  [`sframe_item_results()`](https://surveyframe.org/reference/sframe_item_results.md)
+  read each row on the matrix’s choice set, and `reverse_items` reverses
+  a row on it. In 0.4.3 a scale could not list a matrix at all. A scale
+  that lists the matrix’s own ID is still refused, and the message now
+  names the rows to list. SurveyBuilder’s scale dialog and
+  SurveyStudio’s scale editor offer each row of a matrix in place of the
+  matrix, and a row taken off the matrix, or the matrix deleted, leaves
+  the scale. The .sframe format already held these names, so files keep
+  their schema.
 
 - [`sframe_reliability_results()`](https://surveyframe.org/reference/sframe_reliability_results.md)
   gives Cronbach’s alpha and alpha with each item left out when psych is
@@ -241,18 +829,119 @@ after these changes.
   [`psych::alpha()`](https://rdrr.io/pkg/psych/man/alpha.html) on the
   bundled demos. Omega still needs psych, and without it the result
   carries a note that says so.
+
 - An attention check on an item that branching hides from some
   respondents now counts only the respondents who saw it. The rest are
   counted as not shown in
   [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
   the report and the Quality screen, and the pass rate is taken over the
   respondents who saw the item.
+
 - A group comparison with fewer than 2 respondents in a group now names
   the group and its n, for example “Too few responses in group ‘Never’
   (n = 1) for this test. Each group needs at least 2.” The 2-group
   tests, one-way ANOVA and the Kruskal-Wallis test give this message.
 
+- An assumption check no longer calls normality “met” beside a
+  Shapiro-Wilk p under .05. Where the skewness is under 1 the check
+  still keeps the planned test, and the sentence now says so: “Normality
+  is not met in In person (W = .93, skewness = 0.54, p = .040) and
+  Online (W = .92, skewness = -0.61, p = .023), but with a skewness
+  under 1 the departure is mild, so the planned test stands.” The
+  decision line above the generated R code leaves normality out of what
+  was met.
+
+- The reason a plan switched to its declared alternative joins its parts
+  with “and”, where 0.4.3 used a semicolon.
+
+- A linear regression’s APA line gives each predictor after R², F and p,
+  for example “For”How many times did you use the service in the last 12
+  months?“, β = 0.52, 95% CI \[0.33, 0.71\], t(57) = 5.39, p \< .001.” A
+  categorical predictor gives B with its 95% CI for each indicator term.
+  β’s 95% CI comes from the model refitted on the standardised outcome
+  and numeric predictors, which equals B’s interval times SD(x) / SD(y),
+  and the result keeps it in the `beta_ci_low` and `beta_ci_high`
+  columns of `coefficients`. In 0.4.3 the line gave only R², F and p,
+  and no result gave an interval for β, though a decision rule asked for
+  the effect size with its CI.
+
+- A linear regression’s assumption check adds VIF for each numeric
+  predictor, met under 10, and Cook’s distance, met when no case is over
+  1, beside residual normality. Its note gives the values, for example
+  “VIF is 1.00. The largest Cook’s distance is 0.14, with 1 case of 60
+  above 4/n = .067.” The method registry listed both checks, and 0.4.3
+  ran only residual normality. SurveyStudio now shows each result’s
+  assumption check under its table, as the report does.
+
+- A significant t test or Mann-Whitney result names each group as a
+  group, “higher in the In person group (M = 6.80, SD = 2.14) than the
+  Online group (M = 4.90, SD = 2.23)”. In 0.4.3 it read “higher in In
+  person”, with the label’s capital in the middle of the sentence. A
+  paired result names its measures as before. The shipped results of
+  `two_group` and `small_sample` and the 2 method pages carry the new
+  wording.
+
+- The item-rest r and the corrected item-total r drop their leading zero
+  in result tables, as APA 7 sets a correlation. In 0.4.3 they printed
+  “0.62” beside floor and ceiling proportions printed “.34”.
+
+- [`sframe_reliability_results()`](https://surveyframe.org/reference/sframe_reliability_results.md)
+  checks for GPArotation before it runs omega. Without it, omega is left
+  out with a note that names the package and how to install it, and the
+  APA line no longer carries psych’s own message, “I am sorry, you need
+  to have the GPArotation package installed”. GPArotation is now in
+  Suggests.
+
+- Little’s MCAR test says why it did not run. Without naniar the message
+  names the package and how to install it. In 0.4.3 it said only that
+  “an optional package” was needed, and gave the same words when the
+  items had nothing missing to test.
+
+- The plan’s data quality question can state a preregistration’s
+  exclusions in full. `straightline_scope = "survey"` flags a respondent
+  who gave the same answer to every rating question in the survey, and
+  `"both"` runs that check beside the check within each scale and grid.
+  `exclude_answers` names a question and the answers that exclude, such
+  as `list(student = "no")`, and a respondent who gave one is excluded
+  whatever else they answered. Both are options of the quality question
+  and arguments of
+  [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md),
+  and
+  [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  checks the question ids and codes. SurveyBuilder’s Plan dialog sets
+  the straight-lining scope.
+
+- The plan and the registration answers state the quality question’s
+  rules as the Quality screen runs them, with which exclude and which
+  only flag: the speed cut-off, missing answers, straight-lining,
+  duplicate submissions and the screening answers. In 0.4.3 they named
+  the method only.
+
+- Drop from scale says beside the flagged items, and in the amendment
+  dialog, that the items were flagged after the data were collected, so
+  a drop departs from the plan and is recorded as a design amendment
+  with a deviation report.
+
 ### Reports
+
+- A report with an MCDA result ends with an appendix of calculation
+  steps, with 1 section per result headed by its research question, such
+  as “Calculation steps for RQ1”. The HTML report puts each step in a
+  closed block that opens on a click, and Word and PDF number the step
+  tables in APA style. Each section gives the method’s equations in 1
+  block and links its page on surveyframe.org.
+
+- A result table that carries its labels as row names, such as a cross
+  table, now prints them as its first column in the browser report and
+  the Studio result, headed by the row question. The browser report
+  dropped them.
+
+- A frequency table names its missing answers “Missing”, and its chart
+  still shows the answers alone. The last row showed a count with no
+  label.
+
+- Skewness and kurtosis keep 2 decimals. A kurtosis near 0 widened the
+  column to 4 decimals.
 
 - A plan whose measurement checks serve no objective numbered its first
   research question after them, so it printed as “RQ 4: RQ1: To what
@@ -320,11 +1009,72 @@ after these changes.
   SurveyStudio’s Report screen says the same. Before, both asked the
   reader to install Quarto, which the browser version cannot use.
 
+- With Quarto installed and no copy of surveyframe its R session could
+  load, as after `devtools::load_all()` alone,
+  [`render_report()`](https://surveyframe.org/reference/render_report.md)
+  quietly wrote the short built-in page, whose banner asked the reader
+  to install Quarto. Word and PDF stopped with Quarto’s raw error. The
+  HTML page and a warning now say that Quarto is installed and could not
+  load the surveyframe package, and Word, OpenDocument and PDF stop with
+  the same message. Install the package and render again for the full
+  report.
+
 - The reproducible source of a plan with a design weight reads its
   responses back with the weight column. The weighted_survey demo’s
   Download source stopped with “1 undeclared column found in response
   data: survey_weight”. The R setup printed above each result declares
   the weight column too.
+
+- [`render_report()`](https://surveyframe.org/reference/render_report.md)
+  writes the file named in `output_file` into the folder given in
+  `output_path`, as its documentation describes `output_path`. In 0.4.3
+  that pair stopped with “`output_path` names a folder”. A folder named
+  alone still stops with that message.
+
+- Tied modes in the descriptives table are joined with “and”, as in “In
+  person and Online”, and the codebook lists a question’s options with
+  commas and “and”, as in “in_person = In person and online = Online”.
+  In 0.4.3 both used semicolons, and so did the table’s note.
+
+- The 2 CRediT writing roles read “Writing (original draft)” and
+  “Writing (review and editing)”, in reports and in the builder’s author
+  list. In 0.4.3 they read “Writing - original draft” and “Writing -
+  review & editing”. The ids in the file are unchanged.
+
+- The report’s provenance says “verified by read_sframe()” only while
+  the instrument still hashes to the content
+  [`read_sframe()`](https://surveyframe.org/reference/read_sframe.md)
+  verified. An instrument changed in memory after it was read now reads
+  “changed since it was read, so this content is not verified”.
+
+- Every research question with a planned decision rule now says what its
+  result means for that rule, in the HTML report, the Word, OpenDocument
+  and PDF reports and the Interpret card in SurveyStudio: “H0 rejected:
+  p = .001 is below .05.” or “H0 kept: p = .210 is not below .05.” A
+  regression, a factorial ANOVA or an ANCOVA says it for the whole model
+  and for each predictor or effect. A rule with no p threshold, such as
+  a confidence interval or a reliability cut-off, says to judge the
+  result against the rule as written. Before, the report printed the
+  rule and the result and never said which way the rule went.
+
+- Every report lists each amendment in its main text, in an Amendments
+  section after the study: its kind, its date, its reason, what it
+  changed and its deviation from the plan, with the version the latest
+  amendment left. A preregistered study reports these in the main text.
+  The standard report gave only the number of amendments and sent the
+  reader to the full report. The top of the report still counts them.
+
+- The full report’s missing-data section counts the respondents who left
+  0, 1, 2 or more items unanswered and says how many listwise deletion
+  keeps. It printed a row for every respondent, 3 pages of zeros for the
+  two_group demo.
+  [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md)
+  still returns that row for each respondent in `respondent_missing`.
+
+- The PDF report draws its charts 6.2 by 4.5 inches, the text width of
+  an A4 page. Quarto’s own 5.5 by 3.5 inches squeezed them, so the axis
+  title was cut off and the line above the chart lost its start. A size
+  given in `render_report(figures = )` still wins.
 
 ### Charts
 
@@ -335,8 +1085,23 @@ after these changes.
   hidden with
   [`guides()`](https://ggplot2.tidyverse.org/reference/guides.html)
   stays hidden.
+- The chart of a group comparison (t test, Mann-Whitney, one-way ANOVA,
+  Kruskal-Wallis, ANCOVA) and of a paired comparison no longer shows a
+  legend titled “group” or “condition” that repeated the x axis. Where a
+  legend shows, its title is the question’s wording.
+- The title of a chart’s upright axis now wraps to the figure’s height,
+  so a long question no longer runs past the plot and over the subtitle.
 
 ### Validation
+
+- [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  checks `render$matrix_style` and an item’s `matrix_style`, and names a
+  value other than “standard” or “compact”.
+
+- `write_sframe(new_instrument = TRUE)` writes a file built or edited by
+  hand and read with `verify = FALSE`, under its own title and version
+  and with a fresh hash. It was refused both ways: unverified without
+  the flag, and “Nothing changed” with it.
 
 - Messages call an analysis-plan entry a research question, as the help
   and the vignettes do. A plan entry that names an undeclared objective
@@ -345,16 +1110,75 @@ after these changes.
   [`sframe_drop_items()`](https://surveyframe.org/reference/sframe_drop_items.md)
   and the reference checks use the same term.
 
+- A scale of 2 items reads “both items needed” in the plan and “both
+  items” in the registration answers. In 0.4.3 they read “all 2 items
+  needed” and “all 2 items”.
+
+- The registration answers write each scale’s missing-answer rule, each
+  analysis role and each model’s constructs without semicolons. A model
+  now lists each construct with its items in brackets, such as
+  “intention (it_1, it_2 and it_3)”.
+
+- [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  no longer notes a reliability, item diagnostic or data quality check
+  as a research question that names no objective. A check serves no
+  objective by design.
+
+- The error for an edited .sframe file now names “Hash of the content
+  now” and “Hash stored in the file”. In 0.4.3 it read “Expected hash”
+  and “Stored hash”.
+
+- The plan, SurveyBuilder’s plan cards, Analyse’s Declared plan table
+  and the registration answers name Welch’s t test for an independent
+  samples t test, as it runs unless the plan sets `var_equal`. The Plan
+  dialog no longer lists equal variances as an assumption of Welch’s t
+  test. A declared fallback, such as the Mann-Whitney U test, prints
+  with the rule that switches to it in the plan, on the plan cards and
+  in the registration answers.
+
+- Before you register no longer says the plan states everything a
+  preregistration asks for. With every field filled it says a registry
+  may ask for more.
+
+- [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  notes exclusion rules written in the preregistration when the plan has
+  no data quality question to apply them, since the Quality screen then
+  excludes no one. Before you register lists the missing question too.
+
+- [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  notes an instrument with no required question, since a respondent
+  could then submit a blank response, and an optional screening
+  question, one whose answer a branching rule reads. SurveyStudio’s
+  Design screen shows the same notes under its head row once the survey
+  is saved to Studio. In 0.4.3 nothing said so.
+
+- [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
+  notes a scale whose own rule for missing answers disagrees with the
+  preregistration’s missing data answer, such as “all 3 items needed”
+  for the scale and “at least 2 answered items” in the text. The note
+  names the scale and both rules, and Before you register lists it. A
+  text that states no clear number of items gives no note.
+
+- An amendment that leaves a field empty, such as
+  `variables = character(0)` on a plan question, no longer breaks the
+  saved file. The amendment log recorded the empty field, while the file
+  read back without it, so the file warned that its log “does not end at
+  the content the file holds” and the next
+  [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
+  refused. An empty field now counts as the file reads it back, so the
+  file reads without the warning and writes again.
+
 ### Documentation
 
 - The help pages, the reference index and
   [`?surveyframe`](https://surveyframe.org/reference/surveyframe-package.md)
-  now group the functions in the 5 stages SurveyStudio uses: Design,
-  Plan, Collect, Analyse and Report. Preview and amendment functions sit
-  under Design, the reference functions under Plan, and the response
-  functions under Collect. The chart pages now link to 3 smaller
-  families, item and scale charts, model and decision charts, and text
-  charts, so their link lists fit the page of the PDF manual.
+  now group the functions in 5 families that follow SurveyStudio’s
+  stages: Design, Plan, Collect, Analyse and Report. Preview and
+  amendment functions sit under Design, the reference functions under
+  Plan, and the response functions under Collect. The chart pages now
+  link to 3 smaller families, item and scale charts, model and decision
+  charts, and text charts, so their link lists fit the page of the PDF
+  manual.
 - The examples of
   [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md),
   [`sframe_survey_ui()`](https://surveyframe.org/reference/sframe_survey_ui.md)
@@ -1815,7 +2639,9 @@ bibliography style.
 
 - The seminr script tests every declared indirect effect.
   [`seminr_syntax()`](https://surveyframe.org/reference/superseded.md)
-  writes one `specific_effect_significance()` call per
+  writes one
+  [`specific_effect_significance()`](https://rdrr.io/pkg/seminr/man/specific_effect_significance.html)
+  call per
   [`sf_indirect()`](https://surveyframe.org/reference/superseded.md), as
   the lavaan syntax already defined each one.
 
@@ -6117,10 +6943,9 @@ shows the user what it found.
   [`as_sframe()`](https://surveyframe.org/reference/as_sframe.md)
   immediately.
 
-Raised by a Journal of Statistical Software editor reviewing the code:
-“we would at least expect that the object is not silently returned and
-that the print method is adapted to allow the user to read directly the
-diagnostic”.
+Raised in an external code review: “we would at least expect that the
+object is not silently returned and that the print method is adapted to
+allow the user to read directly the diagnostic”.
 
 ### New: accessor and exploration methods for every class
 

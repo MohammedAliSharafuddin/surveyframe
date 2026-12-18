@@ -29,9 +29,9 @@ sframe_run_topic_model_lda(data, roles, options, instrument)
 - options:
 
   A list with `k` (topic count, default `4L`, which is a demonstration
-  value to tune for real data: see
-  [`vignette("text-analysis")`](https://surveyframe.org/articles/text-analysis.md)'s
-  topic- modelling section for
+  value to tune for real data: see the topic modelling section of
+  [`vignette("text-analysis")`](https://surveyframe.org/articles/text-analysis.md)
+  for
   [`topicmodels::perplexity()`](https://rdrr.io/pkg/topicmodels/man/perplexity.html)-based
   selection), `seed` (default `42L`), `stop_words` (passed through to
   the tokeniser).
@@ -46,8 +46,8 @@ sframe_run_topic_model_lda(data, roles, options, instrument)
 
 A runner-contract result list: `test = "topic_model_lda"`, `table`
 (topic/term/beta/rank, top 10 terms per topic), `fit` (a runtime-only
-list holding the LDA model object and the document-row-to- respondent
-mapping needed by
+list holding the LDA model object and the mapping from document rows to
+respondents needed by
 [`sframe_extract_quotes()`](https://surveyframe.org/reference/sframe_extract_quotes.md)),
 `apa`, `prompt`. On failure:
 `list(test = "topic_model_lda", error = <message>)`.

@@ -40,10 +40,10 @@ decisions, and writes the formatting and the codebook for you.
 
 ## How are answers collected?
 
-Export the questionnaire from SurveyStudio’s Collect screen as 1 HTML
-file, and choose how to host it, such as on your institution’s web
-space. To collect responses in a Google Sheet you own, configure the
-Apps Script collector, as the Collect screen’s steps show.
+On SurveyStudio’s Host screen, connect a Google Sheet you own through
+the Apps Script collector and send a test answer. Once the test passes,
+the Collect screen gives you the survey as 1 HTML file to put on a web
+host, such as your institution’s web space.
 
 ## How does a reader check which questionnaire was used?
 

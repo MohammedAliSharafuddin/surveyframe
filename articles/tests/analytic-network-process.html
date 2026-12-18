@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -130,44 +130,52 @@
 ANP</p>
 <p><strong>When do I use the ANP?</strong> Use the ANP when your
 research question and data follow this path on the method chooser:
-Weight the criteria → Pairwise comparison → Yes → ANP.</p>
+Weight the criteria → Pairwise comparison → Criteria interdependent? Yes
+→ ANP.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for weight the
-criteria</a>. Alternatives on the same branch: <a href="analytic-hierarchy-process.html">AHP</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-weight-decision-criteria">Weight
+the criteria chart</a>. Alternatives on the same branch: <a href="analytic-hierarchy-process.html">AHP</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
 <img src="../../docs/methods/anp.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the ANP planned."><div class="figcaption">SurveyStudio’s Plan dialog with the ANP
 planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("mcdm_choice")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ2"</span>,</span>
 <span>  research_question <span class="op">=</span> <span class="st">"What weight does each criterion carry when network dependence is allowed?"</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"anp"</span>,</span>
-<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pairwise <span class="op">=</span> <span class="st">"crit_pairs"</span><span class="op">)</span></span>
+<span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pairwise <span class="op">=</span> <span class="st">"crit_pairs"</span><span class="op">)</span>,</span>
+<span>  options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    cr_filter <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instrument</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for anp. Use G*Power or the
-pwr package, and enter the planned size in Study settings.</p>
+<p>The ANP needs a panel of expert judges, and the study design sets its
+size. Enter the planned number in Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -188,22 +196,22 @@ ratio of CR = 0.003 (λmax = 4.009). (demonstration data)</p>
 <tbody>
 <tr class="odd">
 <td>cost</td>
-<td>0.3892376</td>
+<td>.389</td>
 <td>1</td>
 </tr>
 <tr class="even">
 <td>capacity</td>
-<td>0.2540049</td>
+<td>.254</td>
 <td>2</td>
 </tr>
 <tr class="odd">
 <td>transport</td>
-<td>0.2108667</td>
+<td>.211</td>
 <td>3</td>
 </tr>
 <tr class="even">
 <td>catering</td>
-<td>0.1458908</td>
+<td>.146</td>
 <td>4</td>
 </tr>
 </tbody>
@@ -229,9 +237,9 @@ criteria, cost carried the highest limiting weight (.389). The
 comparison matrix had a consistency ratio of CR = 0.003 (λmax =
 4.009).</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ANP?","acceptedAnswer":{"@type":"Answer","text":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Yes → ANP."}},{"@type":"Question","name":"How do I report the ANP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ANP resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009)."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the ANP?","acceptedAnswer":{"@type":"Answer","text":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? Yes → ANP."}},{"@type":"Question","name":"How do I report the ANP?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: ANP resolved the limiting priorities of a 4-node comparison network after 7 power-iteration steps. Of the 4 criteria, cost carried the highest limiting weight (.389). The comparison matrix had a consistency ratio of CR = 0.003 (λmax = 4.009)."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"ANP","about":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Yes → ANP.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"ANP","about":"Use the ANP when your research question and data follow this path on the method chooser: Weight the criteria → Pairwise comparison → Criteria interdependent? Yes → ANP.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -151,11 +151,12 @@ pre.sourceCode a:empty { display: none; }
 instrument. Once responses are imported, scored, and checked,
 <code><a href="../reference/run_analysis_plan.html">run_analysis_plan()</a></code> runs every research question in one
 pass and returns results formatted for reporting.</p>
-<p>The worked-study vignette uses a published study whose data is
-private. This vignette uses the bundled tourism demo, a synthetic
-dataset shaped around the same digital marketing and tourism constructs,
-so the analysis runs end to end without internet access or private
-data.</p>
+<p>The tourism services vignette, <a href="surveyframe.html">Survey
+design and live results</a>, uses the published study’s questionnaire
+with 60 simulated responses. This vignette uses the bundled tourism
+demo, a synthetic dataset shaped around the same digital marketing and
+tourism constructs, so the analysis runs end to end without internet
+access or private data.</p>
 <div class="section level2">
 <h2 id="load-the-demo">Load the demo<a class="anchor" aria-label="anchor" href="#load-the-demo"></a>
 </h2>
@@ -169,11 +170,11 @@ data.</p>
 <div class="section level2">
 <h2 id="import-responses">Import responses<a class="anchor" aria-label="anchor" href="#import-responses"></a>
 </h2>
-<p>Response data uses instrument item IDs as column names. Metadata
+<p>Response data use instrument item IDs as column names. Metadata
 columns are declared explicitly. With <code>strict = TRUE</code>, an
 undeclared column is an error. With <code>strict = FALSE</code>, it is
-retained with a warning. Strict mode therefore catches an unexpected
-export instead of silently discarding columns.</p>
+retained with a warning. Strict mode therefore stops an unexpected
+export before any analysis runs on it.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_responses.html">read_responses</a></span><span class="op">(</span></span>
 <span>  <span class="va">demo</span><span class="op">$</span><span class="va">responses_path</span>,</span>
@@ -285,10 +286,11 @@ and <code>y</code>. A regression expects <code>predictors</code> and a
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instr</span><span class="op">)</span></span>
 <span><span class="fu">results_table</span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <p>Pass <code>plots = TRUE</code> to attach a brand-styled
-<code>ggplot2</code> chart to each result that supports one
-(descriptive, correlation, chi-square, and regression analyses). The
-chart sits in <code>$plot</code> alongside the existing
-<code>$table</code> and <code>$apa</code> elements.</p>
+<code>ggplot2</code> chart to each result that supports one, among them
+frequency, descriptive, chi-square, group comparison, correlation,
+regression and decision analyses. The chart sits in <code>$plot</code>
+alongside the existing <code>$table</code> and <code>$apa</code>
+elements.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">responses</span>, <span class="va">instr</span>, plots <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">results_plots</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
@@ -320,10 +322,11 @@ compiled from the techniques used.</p>
 <div class="section level2">
 <h2 id="in-surveystudio">In SurveyStudio<a class="anchor" aria-label="anchor" href="#in-surveystudio"></a>
 </h2>
-<p>SurveyStudio runs the same plan. Open it on the analysis screen,
-upload the responses, and the Analyse screen runs the saved plan and
-shows a table of each question with its method and APA result. The full
-report is produced on the Report screen.</p>
+<p>SurveyStudio runs the same plan. The call below opens it on the
+Analyse screen with the responses already loaded, and that screen runs
+the saved plan and shows a card for each research question, with the APA
+result, the effect size, a table and the chart. The full report is
+produced on the Report screen.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/launch_studio.html">launch_studio</a></span><span class="op">(</span></span>
 <span>  instrument     <span class="op">=</span> <span class="va">instr</span>,</span>
@@ -336,8 +339,9 @@ report is produced on the Report screen.</p>
 <h2 id="next-step">Next step<a class="anchor" aria-label="anchor" href="#next-step"></a>
 </h2>
 <p>You now have imported, screened, scored, and analysed responses.
-Continue with the scale reliability and validity vignette for
-measurement evidence, or copy an editable worked notebook with
+Continue with <a href="scale-reliability-validity.html">Scale
+reliability and validity</a> for measurement evidence, or copy an
+editable worked notebook with
 <code>sframe_demo_qmd("two_group", dir = ".")</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

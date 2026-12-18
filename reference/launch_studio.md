@@ -1,12 +1,14 @@
 # Launch the SurveyStudio interface
 
 Opens the SurveyStudio Shiny application, the visual interface for
-working with an instrument. Its sidebar follows the study: open an
-instrument, then Build (design it, plan its analysis and preview it),
-Collect (host the Google Sheet, share the survey and load the
-responses), Analyse (check their quality, explore them, check
-reliability and validity and run the plan), Report and Record (its
-references and amendments).
+working with an instrument. It follows the study in 6 stages: Design
+(open or build the questionnaire, and try it), Plan (declare its
+analyses), Host (connect the Google Sheet), Collect (share the survey),
+Responses (load the responses, check their quality, explore them, check
+reliability and validity, and run the plan) and Report (the report, its
+references and the amendment log). On a phone a tab bar shows the 6
+stages. On a wider screen the sidebar groups them under Design and Plan,
+Host and Collect, Responses, and Report.
 
 ## Usage
 
@@ -63,11 +65,13 @@ launch_studio(
   supply, or a screen name, given here with its sidebar label: `"open"`
   (Open Questionnaire), `"design"` (Design), `"preview"` (Design with
   its canvas in Try it, the whole survey working), `"host"` (Host),
-  `"collect"` (Collect), `"responses"` (Responses), `"quality"`
-  (Quality), `"dashboard"` (Explore), `"reliability"` (Reliability and
-  validity), `"analysis"` (Analyse), `"export"` (Report), `"references"`
+  `"collect"` (Collect), `"responses"` (Responses), `"codebook"`
+  (Codebook), `"quality"` (Quality), `"missing"` (Missing data),
+  `"dashboard"` (Explore), `"reliability"` (Reliability and validity),
+  `"analysis"` (Analyse), `"export"` (Report), `"references"`
   (References) or `"amendments"` (Amendments). `"data"` is accepted for
-  `"responses"`.
+  `"responses"`. Plan has no screen value of its own: open `"design"`
+  and switch the builder to Plan.
 
 - port:
 
@@ -100,8 +104,9 @@ launch_studio(
   starts. A save replaces the file it wrote earlier in the same session
   for the same questionnaire. Any other file of that name keeps its
   content, and the save takes the next numbered name, such as
-  `<title> (2).sframe`. When the folder takes no writes, or under webR,
-  the save stays in the session and Download .sframe writes the file.
+  `<title> (2).sframe`. When Studio cannot write to the folder, or under
+  webR, the save stays in the session and Download .sframe writes the
+  file.
 
 ## Value
 

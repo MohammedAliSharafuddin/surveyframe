@@ -1,9 +1,8 @@
 # Define a branching rule
 
 Creates a single-condition branching rule that shows or hides a survey
-item depending on the value of a preceding item. Only single-condition
-rules are supported. Multi-condition AND/OR logic is planned for a later
-release.
+item depending on the value of a preceding item. Each rule takes a
+single condition. Multi-condition AND/OR logic is not supported.
 
 ## Usage
 

@@ -24,13 +24,14 @@ named at each step.
 5.  Share the plan before you collect. On the Report screen, press
     **Export pre-analysis plan** and give it to your supervisor or
     ethics committee with the `.sframe` file.
-6.  Collect and check the responses. The Collect screen gives you the
-    survey web page, the Responses screen loads the answers and the
-    Quality screen reviews them.
+6.  Collect and check the responses. The Host screen connects your
+    Google Sheet, the Collect screen then gives you the survey web page,
+    the Responses screen loads the answers and the Quality screen
+    reviews them.
 7.  Run the planned analyses on the Analyse screen, then write your
     interpretation and export the APA 7 report on the Report screen. If
-    you changed the plan, the report gives the number of amendments, and
-    the full report lists each one with its reason.
+    you changed the plan, the report lists each amendment after the
+    study, with its reason and its deviation from the plan.
 
 ## Further guidance
 

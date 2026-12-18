@@ -27,11 +27,10 @@ the report afterwards.
     version you kept.
 2.  Compare each research question. The report prints each result beside
     the decision rule from the plan, with the student’s interpretation.
-3.  Inspect the amendments. The full report’s Reproducibility section
-    (`sections = "full"`, or Full in SurveyStudio’s Sections choice)
-    lists each recorded change to the plan with its reason. The list
-    holds the changes the student recorded, so compare it with the plan
-    you kept.
+3.  Inspect the amendments. The report’s Amendments section, after the
+    study, lists each recorded change to the plan with its reason and
+    its deviation from the plan. The list holds the changes the student
+    recorded, so compare it with the plan you kept.
 
 ## Further guidance
 

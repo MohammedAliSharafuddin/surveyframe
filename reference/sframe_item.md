@@ -105,8 +105,8 @@ sframe_item(
   item the reason is the consistency ratio: the random index table ends
   at 10 criteria (R. W. Saaty, 1987, p. 171), and R. W. Saaty
   (1987, p. 172) advises comparing fewer than 10 elements, so that each
-  priority stays above about 10% and small errors do not change the
-  order.
+  priority stays above about 10 per cent and small errors do not change
+  the order.
 
 - comparison_scale:
 

@@ -8,7 +8,7 @@ the researcher's decision."><meta property="og:image" content="https://surveyfra
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -122,11 +122,11 @@ the researcher's decision.</p>
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Outlier rule. <code>"zscore"</code> flags absolute z scores above
 <code>z_cut</code>, <code>"iqr"</code> flags values outside Tukey fences and <code>"mahalanobis"</code>
-flags rows above the chi-square cutoff for the selected variables.</p></dd>
+flags rows above the chi-square cut-off for the selected variables.</p></dd>
 
 
 <dt id="arg-z-cut">z_cut<a class="anchor" aria-label="anchor" href="#arg-z-cut"></a></dt>
-<dd><p>Numeric cutoff for <code>"zscore"</code>. Defaults to <code>3</code>.</p></dd>
+<dd><p>Numeric cut-off for <code>"zscore"</code>. Defaults to <code>3</code>.</p></dd>
 
 
 <dt id="arg-iqr-multiplier">iqr_multiplier<a class="anchor" aria-label="anchor" href="#arg-iqr-multiplier"></a></dt>
@@ -135,7 +135,7 @@ flags rows above the chi-square cutoff for the selected variables.</p></dd>
 
 
 <dt id="arg-p-cut">p_cut<a class="anchor" aria-label="anchor" href="#arg-p-cut"></a></dt>
-<dd><p>Probability cutoff for <code>"mahalanobis"</code>. Defaults to <code>0.975</code>.</p></dd>
+<dd><p>Probability cut-off for <code>"mahalanobis"</code>. Defaults to <code>0.975</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

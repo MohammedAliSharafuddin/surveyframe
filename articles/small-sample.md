@@ -6,7 +6,7 @@ Survey research often works with few observations: pilot studies,
 specialised populations, classroom studies, and early-stage
 organisational diagnostics may land at n = 10 to 25. Adequacy depends
 jointly on the design, group balance, outcome distribution, model,
-effect size, and estimand, so a single word count answers little on its
+effect size, and estimand, so a single head count answers little on its
 own. With limited data, estimates are often imprecise and assumptions
 are harder to assess, so an isolated p-value carries limited
 information.
@@ -83,7 +83,7 @@ is.null(ar_large$advisory)
 
 ## Mann-Whitney with the Hodges-Lehmann estimate
 
-The Mann-Whitney runner now reports the Hodges-Lehmann shift estimate
+The Mann-Whitney runner reports the Hodges-Lehmann shift estimate
 alongside the rank-biserial effect size, with a confidence interval on
 the shift, which a point estimate alone leaves out.
 
@@ -162,9 +162,8 @@ fe_results[[1]]$odds_ratio_conf_int
 
 [`sframe_bootstrap_ci()`](https://surveyframe.org/reference/sframe_bootstrap_ci.md)
 computes a bootstrap interval for an arbitrary statistic, useful when no
-exact interval exists for the estimator you need. It is already exported
-and used elsewhere in the package, applied here to the median of the
-pilot outcome scores.
+exact interval exists for the estimator you need. Here it is applied to
+the median of the pilot outcome scores.
 
 ``` r
 
@@ -218,10 +217,15 @@ citation("surveyframe")
 The small-sample methods demonstrated in this vignette are described in
 full, with guidance on when to prefer each one, in:
 
-> Sharafuddin, M. A., Jaleel, A. A., and Madhavan, M. (2026).
+> Sharafuddin, M. A., Jaleel, A. A., & Madhavan, M. (2026).
 > *Quantitative Analysis with Small Samples: A Practical Guide for
 > Students and Early-Career Researchers* (Version 0.1.0) \[Book\].
 > Zenodo. <https://doi.org/10.5281/zenodo.20221929>
 
 A companion preprint validating these method choices by simulation is in
 preparation and will be added here once posted.
+
+## References
+
+Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+*Biometrika*, *80*(1), 27-38.

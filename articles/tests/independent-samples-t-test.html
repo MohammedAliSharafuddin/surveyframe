@@ -17,8 +17,8 @@
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Independent t test: surveyframe">
-<meta name="description" content="When to use the Independent t test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Independent t test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta name="description" content="When to use the independent t test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use the independent t test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -128,27 +128,31 @@
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
 Independent t test</p>
-<p><strong>When do I use the Independent t test?</strong> Use the
-Independent t test when your research question and data follow this path
-on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent
-samples → Independent t test.</p>
+<p><strong>When do I use the independent t test?</strong> Use the
+independent t test when your research question and data follow this path
+on the method chooser: Difference → Scale → Normal distribution
+expected? Yes, n ≥ 30 → Independent samples → Independent t test.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for difference between
-groups or conditions</a>. It extends to <a href="one-way-anova.html">One-way ANOVA</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions">Difference
+between groups or conditions chart</a>. It extends to <a href="one-way-anova.html">one-way ANOVA</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/t_test_ind.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Independent t test planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Independent
+<img src="../../docs/methods/t_test_ind.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the independent t test planned."><div class="figcaption">SurveyStudio’s Plan dialog with the independent
 t test planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("two_group")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ1"</span>,</span>
@@ -161,16 +165,17 @@ t test planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>128 respondents in total, 64 per group. d = 0.5, power 0.8, alpha
-0.05. The effect is the conventional medium one, a placeholder: enter
-the effect you expect from a pilot or prior studies.</p>
+<p>128 respondents in total, 64 per group, for <em>d</em> = 0.50, power
+= .80 and α = .05. The effect is the conventional medium one, a
+placeholder: enter the effect you expect from a pilot or prior
+studies.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe checks the Independent t test’s assumptions when the
+<p>surveyframe checks the assumptions of the independent t test when the
 responses arrive and names any that fail in the result. A plan can
-declare the alternative before the data, <a href="mann-whitney-u-test.html">Mann-Whitney U</a>, which is then
+declare the alternative before the data, the <a href="mann-whitney-u-test.html">Mann-Whitney U test</a>, which is then
 reported instead, with the planned result beside it.</p>
 </div>
 <div class="section level2">
@@ -188,28 +193,29 @@ test.</p>
 <p><em>t</em>(57.89) = 3.36, <em>p</em> = .001, <em>d</em> = 0.87, 95%
 CI
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.42</mn><mo>,</mo><mn>1.36</mn></mrow><annotation encoding="application/x-tex">0.42, 1.36</annotation></semantics></math>,
-higher in In person (<em>M</em> = 6.80, <em>SD</em> = 2.14) than Online
-(<em>M</em> = 4.90, <em>SD</em> = 2.23) (demonstration data)</p>
+higher in the In person group (<em>M</em> = 6.80, <em>SD</em> = 2.14)
+than the Online group (<em>M</em> = 4.90, <em>SD</em> = 2.23)
+(demonstration data)</p>
 </blockquote>
 <table class="table">
 <thead><tr class="header">
 <th>Group</th>
-<th>n</th>
-<th>Mean</th>
-<th>SD</th>
+<th><em>n</em></th>
+<th><em>M</em></th>
+<th><em>SD</em></th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>In person</td>
 <td>30</td>
-<td>6.8</td>
-<td>2.139932</td>
+<td>6.80</td>
+<td>2.14</td>
 </tr>
 <tr class="even">
 <td>Online</td>
 <td>30</td>
-<td>4.9</td>
-<td>2.233754</td>
+<td>4.90</td>
+<td>2.23</td>
 </tr>
 </tbody>
 </table>
@@ -218,32 +224,34 @@ higher in In person (<em>M</em> = 6.80, <em>SD</em> = 2.14) than Online
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-What if the assumptions of the Independent t test are not met?
+What if the assumptions of the independent t test are not met?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>surveyframe checks them when the responses arrive and names any that
-fail. Declare Mann-Whitney U as the alternative before the data, and it
-is reported instead, with the planned Independent t test beside it.</p>
+fail. Declare the Mann-Whitney U test as the alternative before the
+data, and it is reported instead, with the planned independent t test
+beside it.</p>
 <h3 data-toc-skip id="faq-2">
-How many respondents does the Independent t test need?
+How many respondents does the independent t test need?
 <a class="anchor" aria-label="anchor" href="#faq-2"></a>
 </h3>
-<p>128 respondents in total, 64 per group. d = 0.5, power 0.8, alpha
-0.05. The effect is the conventional medium one, a placeholder: enter
-the effect you expect from a pilot or prior studies.</p>
+<p>128 respondents in total, 64 per group, for <em>d</em> = 0.50, power
+= .80 and α = .05. The effect is the conventional medium one, a
+placeholder: enter the effect you expect from a pilot or prior
+studies.</p>
 <h3 data-toc-skip id="faq-3">
-How do I report the Independent t test?
+How do I report the independent t test?
 <a class="anchor" aria-label="anchor" href="#faq-3"></a>
 </h3>
 <p>In APA 7 style, for example: <em>t</em>(57.89) = 3.36, <em>p</em> =
 .001, <em>d</em> = 0.87, 95% CI
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.42</mn><mo>,</mo><mn>1.36</mn></mrow><annotation encoding="application/x-tex">0.42, 1.36</annotation></semantics></math>,
-higher in In person (<em>M</em> = 6.80, <em>SD</em> = 2.14) than Online
-(<em>M</em> = 4.90, <em>SD</em> = 2.23).</p>
+higher in the In person group (<em>M</em> = 6.80, <em>SD</em> = 2.14)
+than the Online group (<em>M</em> = 4.90, <em>SD</em> = 2.23).</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Independent t test?","acceptedAnswer":{"@type":"Answer","text":"Use the Independent t test when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test."}},{"@type":"Question","name":"What if the assumptions of the Independent t test are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Mann-Whitney U as the alternative before the data, and it is reported instead, with the planned Independent t test beside it."}},{"@type":"Question","name":"How many respondents does the Independent t test need?","acceptedAnswer":{"@type":"Answer","text":"128 respondents in total, 64 per group. d = 0.5, power 0.8, alpha 0.05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the Independent t test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: t(57.89) = 3.36, p = .001, d = 0.87, 95% CI [0.42, 1.36], higher in In person (M = 6.80, SD = 2.14) than Online (M = 4.90, SD = 2.23)."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the independent t test?","acceptedAnswer":{"@type":"Answer","text":"Use the independent t test when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Independent samples → Independent t test."}},{"@type":"Question","name":"What if the assumptions of the independent t test are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare the Mann-Whitney U test as the alternative before the data, and it is reported instead, with the planned independent t test beside it."}},{"@type":"Question","name":"How many respondents does the independent t test need?","acceptedAnswer":{"@type":"Answer","text":"128 respondents in total, 64 per group, for d = 0.50, power = .80 and α = .05. The effect is the conventional medium one, a placeholder: enter the effect you expect from a pilot or prior studies."}},{"@type":"Question","name":"How do I report the independent t test?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: t(57.89) = 3.36, p = .001, d = 0.87, 95% CI [0.42, 1.36], higher in the In person group (M = 6.80, SD = 2.14) than the Online group (M = 4.90, SD = 2.23)."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Independent t test","about":"Use the Independent t test when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Independent t test","about":"Use the independent t test when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Independent samples → Independent t test.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -4,28 +4,30 @@
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 / Partial correlation
 
-**When do I use the Partial correlation?** Use the Partial correlation
-when your research question and data follow this path on the method
-chooser: Relationship → Scale → Yes, n ≥ 30 → Pearson correlation →
-controlling → Partial correlation.
+**When do I use partial correlation?** Use partial correlation when your
+research question and data follow this path on the method chooser:
+Relationship → Scale → Linear and normal expected? Yes, n ≥ 30 → Pearson
+correlation → Controlling for a third variable → Partial correlation.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for relationship between
-variables](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Relationship between variables
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-test-measures-a-relationship).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Partial correlation
+![SurveyStudio’s Plan dialog with partial correlation
 planned.](../../docs/methods/partial_correlation.png)
 
-SurveyStudio’s Plan dialog with the Partial correlation planned.
+SurveyStudio’s Plan dialog with partial correlation planned.
 
-In R, the same plan:
+In R, the same plan, after
+`demo <- sframe_demo("correlation_regression")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -40,14 +42,14 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for partial correlation. Use
-G\*Power or the pwr package, and enter the planned size in Study
-settings.
+surveyframe has no built-in sample-size calculation for the partial
+correlation. Use G\*Power or the pwr package, and enter the planned size
+in Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+surveyframe checks this method’s assumptions when the responses arrive
+and lists each check in the result’s notes.
 
 ## How do I read and report it?
 
@@ -59,13 +61,13 @@ From the `correlation_regression` demo, in APA 7 style:
 > ```
 > , *p* \< .001 (demonstration data)
 
-| Statistic | n   | r         | p            | ci_low    | ci_high   | Controls         |
-|-----------|-----|-----------|--------------|-----------|-----------|------------------|
-| Partial r | 60  | 0.5418775 | 9.318831e-06 | 0.3318436 | 0.7007237 | How old are you? |
+| Statistic | *n* | *r* | *p*    | 95% CI *LL* | 95% CI *UL* | Controls         |
+|-----------|-----|-----|--------|-------------|-------------|------------------|
+| Partial r | 60  | .54 | \<.001 | .33         | .70         | How old are you? |
 
 ## FAQ
 
-### How do I report the Partial correlation?
+### How do I report partial correlation?
 
 In APA 7 style, for example: partial *r*(57) = .54, 95% CI
 ``` math

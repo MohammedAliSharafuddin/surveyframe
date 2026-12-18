@@ -3,8 +3,10 @@
 Reports KMO sampling adequacy, Bartlett's test of sphericity and a
 parallel analysis scree plot to inform factor number selection. The
 suggested number of factors from parallel analysis is returned in
-`$suggested_nfactors`. The report prepares the researcher to estimate an
-EFA solution with a separate package such as `psych` or `lavaan`.
+`$suggested_nfactors`. The report prepares the researcher to fit an EFA
+solution with
+[`sframe_efa_solution()`](https://surveyframe.org/reference/sframe_efa_solution.md)
+(see Fitting the solution below).
 
 ## Usage
 

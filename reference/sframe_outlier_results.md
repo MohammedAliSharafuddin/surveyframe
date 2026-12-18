@@ -32,11 +32,11 @@ sframe_outlier_results(
 
   Outlier rule. `"zscore"` flags absolute z scores above `z_cut`,
   `"iqr"` flags values outside Tukey fences and `"mahalanobis"` flags
-  rows above the chi-square cutoff for the selected variables.
+  rows above the chi-square cut-off for the selected variables.
 
 - z_cut:
 
-  Numeric cutoff for `"zscore"`. Defaults to `3`.
+  Numeric cut-off for `"zscore"`. Defaults to `3`.
 
 - iqr_multiplier:
 
@@ -44,7 +44,7 @@ sframe_outlier_results(
 
 - p_cut:
 
-  Probability cutoff for `"mahalanobis"`. Defaults to `0.975`.
+  Probability cut-off for `"mahalanobis"`. Defaults to `0.975`.
 
 ## Value
 

@@ -6,7 +6,7 @@ reactive holding NULL until the survey has been submitted and saved."><meta prop
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -123,6 +123,12 @@ stays open for another attempt.</p></dd>
 response list.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The survey's own wording, such as its buttons, messages and thank-you
+screen, follows the first code in <code>meta$languages</code>, with the same wording
+as <code><a href="export_survey.html">export_survey()</a></code>. The module's own <code>lang</code> and <code>dir</code> are set to match.</p>
+    </div>
+    <div class="section level2">
     <h2 id="supported-item-types">Supported item types<a class="anchor" aria-label="anchor" href="#supported-item-types"></a></h2>
     <p>Every item type is supported, with the same controls <code><a href="run_survey.html">run_survey()</a></code>
 uses: likert, single choice, multiple choice, numeric, text, text area,
@@ -177,9 +183,20 @@ answer given to the previous instrument carries into the new one.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># \donttest{</span></span>
-<span><span class="co"># sframe_survey_ui() has a complete example, including on_submit.</span></span>
-<span><span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">cs</span>    <span class="op">&lt;-</span> <span class="fu"><a href="sframe_choice_set.html">sframe_choice_set</a></span><span class="op">(</span><span class="st">"ag5"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SD"</span>, <span class="st">"D"</span>, <span class="st">"N"</span>, <span class="st">"A"</span>, <span class="st">"SA"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">item</span>  <span class="op">&lt;-</span> <span class="fu"><a href="sframe_item.html">sframe_item</a></span><span class="op">(</span><span class="st">"q1"</span>, <span class="st">"Rate your experience."</span>, type <span class="op">=</span> <span class="st">"likert"</span>,</span>
+<span>                     choice_set <span class="op">=</span> <span class="st">"ag5"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">instr</span> <span class="op">&lt;-</span> <span class="fu"><a href="sframe_instrument.html">sframe_instrument</a></span><span class="op">(</span><span class="st">"Quick Survey"</span>, components <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">cs</span>, <span class="va">item</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">store</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"response.rds"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span><span class="fu"><a href="sframe_survey_ui.html">sframe_survey_ui</a></span><span class="op">(</span><span class="st">"demo"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">sframe_survey_server</span><span class="op">(</span><span class="st">"demo"</span>, instrument <span class="op">=</span> <span class="va">instr</span>,</span>
+<span>                       on_submit <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">response</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">response</span>, <span class="va">store</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

@@ -3,7 +3,7 @@
 Show a question only to respondents whose earlier answer makes it apply
 to them.
 
-The example in this guide is *Questions that depend on who you are*. A
+The example in this guide is *Questions that depend on who you are*: a
 survey with skip logic, asking about sessions only of those who attended
 them, to separate a skipped question from a missing answer.
 

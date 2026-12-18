@@ -5,18 +5,26 @@ research question, the codebook and the references, with a record of the
 files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links to
-the Quarto installation page; the full report needs Quarto."><meta property="og:description" content="Writes the study's report as HTML, Word, PDF or OpenDocument: the study,
+the Quarto installation page. The full report needs Quarto.
+Quarto renders in a fresh R session, which loads the installed surveyframe.
+Where that session cannot load it, as after devtools::load_all() alone,
+the HTML page says so and Word, OpenDocument and PDF stop with a message
+that says so."><meta property="og:description" content="Writes the study's report as HTML, Word, PDF or OpenDocument: the study,
 data quality, descriptives, reliability and validity, the result of each
 research question, the codebook and the references, with a record of the
 files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links to
-the Quarto installation page; the full report needs Quarto."><meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png"><meta property="og:image:alt" content="surveyframe: From research design to reporting"><script type="application/ld+json">
+the Quarto installation page. The full report needs Quarto.
+Quarto renders in a fresh R session, which loads the installed surveyframe.
+Where that session cannot load it, as after devtools::load_all() alone,
+the HTML page says so and Word, OpenDocument and PDF stop with a message
+that says so."><meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png"><meta property="og:image:alt" content="surveyframe: From research design to reporting"><script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -103,7 +111,11 @@ research question, the codebook and the references, with a record of the
 files it was made from. Quarto is the report engine. Where Quarto is not
 installed yet, surveyframe still writes a plain results page with the
 numbers, tables, charts and APA result lines, under a banner that links to
-the Quarto installation page; the full report needs Quarto.</p>
+the Quarto installation page. The full report needs Quarto.
+Quarto renders in a fresh R session, which loads the installed surveyframe.
+Where that session cannot load it, as after <code>devtools::load_all()</code> alone,
+the HTML page says so and Word, OpenDocument and PDF stop with a message
+that says so.</p>
     </div>
 
     <div class="section level2">
@@ -169,8 +181,10 @@ temporary file is written and its path returned.</p></dd>
 
 
 <dt id="arg-output-path">output_path<a class="anchor" aria-label="anchor" href="#arg-output-path"></a></dt>
-<dd><p>Character or NULL. Alias for <code>output_file</code>. If both are
-supplied, <code>output_file</code> takes precedence.</p></dd>
+<dd><p>Character or NULL. Alias for <code>output_file</code>. When
+<code>output_file</code> is a bare file name and <code>output_path</code> a folder, the report
+is written as that file in that folder. Otherwise, if both are supplied,
+<code>output_file</code> takes precedence.</p></dd>
 
 
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
@@ -178,14 +192,16 @@ supplied, <code>output_file</code> takes precedence.</p></dd>
 <code>"docx"</code> (Word), <code>"odt"</code> (OpenDocument) or <code>"qmd"</code> (the Quarto source). Word and OpenDocument go
 through Quarto, styled by bundled APA 7 reference documents (Times New
 Roman 12, double spacing, APA headings), and stop with a message when
-Quarto is not found. PDF goes through Quarto and LaTeX when a LaTeX
+Quarto is not found. In the browser build (webR), where Quarto cannot run,
+Word is written by surveyframe from the built-in HTML page. PDF goes through Quarto and LaTeX when a LaTeX
 engine is found (TinyTeX, or xelatex or lualatex on the PATH),
 through the Typst Quarto bundles otherwise, and without Quarto prints the
 built-in HTML page through <code><a href="https://rdrr.io/pkg/pagedown/man/chrome_print.html" class="external-link">pagedown::chrome_print()</a></code>, which needs the
 pagedown package (in Suggests) and a local Chrome or Chromium. The
 returned path's <code>"converter"</code> attribute names the route:
 <code>"quarto-latex"</code>, <code>"quarto-typst"</code>, <code>"pagedown"</code> or <code>"quarto"</code> for
-Word and OpenDocument. Every route renders offline.
+Word and OpenDocument, and <code>"surveyframe-docx"</code> for Word in the browser.
+Every route renders offline.
 <code>"qmd"</code> writes the Quarto source of the report as a folder, named by
 <code>output_file</code> (a trailing <code>.qmd</code> is dropped), which must be new or empty:
 <code>report.qmd</code>, the <code>.sframe</code>, <code>responses.csv</code>, the bibliography and its
@@ -222,7 +238,7 @@ missing-data report. Requires <code>data</code>. <code>NULL</code> (default) fol
 descriptive statistics. Requires <code>data</code>. <code>NULL</code> (default): on. In
 standard, the table leaves out the items a descriptive or frequency
 research question already reports, and names those research
-questions; when nothing is left the section is left out.</p></dd>
+questions. When nothing is left, the section is left out.</p></dd>
 
 
 <dt id="arg-include-analysis">include_analysis<a class="anchor" aria-label="anchor" href="#arg-include-analysis"></a></dt>
@@ -309,7 +325,7 @@ in text as <code>[@id]</code>. The instrument's own references
 (Cite Them Right), <code>"ieee"</code> or <code>"mla"</code>, or the path to a Citation
 Style Language (<code>.csl</code>) file, such as one saved from
 https://www.zotero.org/styles. Styles are never fetched from the network.
-The style's name and sha256 go into the results record and the
+The style's name and SHA-256 go into the results record and the
 manifest, and a <code>.qmd</code> report folder holds a copy named for it, so a
 rerun uses that copy. The built-in engine formats APA 7 only and says so
 when another style is asked for. An unknown name stops with a message
@@ -354,7 +370,8 @@ Nothing opens during a knitr or Quarto render.</p></dd>
 <dt id="arg-sections">sections<a class="anchor" aria-label="anchor" href="#arg-sections"></a></dt>
 <dd><p><code>"standard"</code> (default) or <code>"full"</code>: which sections a
 report has when their <code>include_*</code> argument is left <code>NULL</code>. Standard is
-the report a student writes: the study, descriptives, reliability and
+the report a student writes: the study, each amendment with its reason
+and deviation from the plan, descriptives, reliability and
 validity, the results and the references. Full adds the quality and
 missing-data reports, the response distributions, the codebook, the
 saved models, and the provenance and reproducibility appendices. An
@@ -408,13 +425,13 @@ when <code>word</code> is the key of a reference the report holds.</p>
 <code>report.html</code> they are <code>report_results.json</code>, the plan results as
 canonical JSON (sorted keys, full precision, no timestamp, so the same
 instrument and responses give the same file), and <code>report_manifest.json</code>,
-the sha256 of the instrument content, the responses, the results record and
+the SHA-256 of the instrument content, the responses, the results record and
 the report as generated, with the surveyframe and R versions and the time.
 A report edited later, as a Word copy is meant to be, no longer matches
 its recorded hash, while the results record still does. The Provenance
 section at the top of the report gives the instrument hash and whether
-<code><a href="read_sframe.html">read_sframe()</a></code> verified it, the number of amendments, the responses sha256
-and the results record's sha256. The responses are hashed as JSON by
+<code><a href="read_sframe.html">read_sframe()</a></code> verified it, the number of amendments, the responses SHA-256
+and the results record's SHA-256. The responses are hashed as JSON by
 column, so the same values give the same hash in any file format.</p>
     </div>
     <div class="section level2">

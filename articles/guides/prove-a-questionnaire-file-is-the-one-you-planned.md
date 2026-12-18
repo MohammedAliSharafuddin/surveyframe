@@ -3,7 +3,7 @@
 Check that a questionnaire file matches the hash recorded when it was
 saved.
 
-The example in this guide is *Event feedback*. A short feedback survey
+The example in this guide is *Event feedback*: a short feedback survey
 for a three-day professional event, run to find what share of attendees
 came for the first time and whether first-time attendees are a different
 age from returning ones, before the programme is planned again.
@@ -18,10 +18,10 @@ age from returning ones, before the programme is planned again.
 3.  To identify a registered version, compare the hash with the one in
     the plan you preserved, such as on OSF.
 
-![The Design screen with the Event feedback study
+![SurveyStudio’s Design screen with the study “Event feedback”
 open.](../../templates/verification/design.png)
 
-The Design screen with the Event feedback study open.
+SurveyStudio’s Design screen with the study “Event feedback” open.
 
 ## In R
 

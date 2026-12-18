@@ -10,7 +10,7 @@ estimator."><meta property="og:image" content="https://surveyframe.org/reference
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -188,8 +188,9 @@ attributes at 3 levels each is 81 profiles. <code>"random"</code> takes a seeded
 random subset of <code>n_profiles</code> of them. <code>"balanced"</code> samples repeatedly and keeps the
 subset with the most even level spread and the weakest association between
 attributes.</p>
-<p><code>"balanced"</code> uses a search. A catalogued orthogonal fractional factorial
-provides different guarantees. The achieved balance is reported in
+<p><code>"balanced"</code> uses a search, so it aims for balance but does not guarantee
+orthogonality the way a catalogued orthogonal fractional factorial does.
+The achieved balance is reported in
 <code>$balance</code> for inspection. A study needing a specific
 D-optimal or orthogonal design should generate it elsewhere and pass it in
 through <code>profiles</code>, which keeps the declaration in the contract either way.</p>

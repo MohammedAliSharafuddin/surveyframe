@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -131,18 +131,18 @@
 open answers.</p>
 <p><strong>Assumptions:</strong> use enough text per answer for the
 method. Topic models need many answers.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set the text question. A
-comparison of groups takes a grouping variable, and keyword in context a
-key word. Declare the hypotheses and the decision rule before collecting
-responses.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set the text
+question. A comparison of groups takes a grouping variable, and keyword
+in context a keyword. Declare the research question and any decision
+rule before collecting responses.</p>
 <div class="section level2">
 <h2 id="word-frequencies">Word frequencies<a class="anchor" aria-label="anchor" href="#word-frequencies"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/term_freq.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Word frequencies research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Word frequencies research question, from the
-<code>open_text</code> demo.</div>
+<img src="../../../docs/methods/term_freq.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Word frequencies research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Word
+frequencies research question, from the <code>open_text</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -155,9 +155,9 @@ method has one, each titled with the research question.</p>
 <h2 id="phrase-frequencies">Phrase frequencies<a class="anchor" aria-label="anchor" href="#phrase-frequencies"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/ngram_freq.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Phrase frequencies research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Phrase frequencies research question, from
-the <code>open_text</code> demo.</div>
+<img src="../../../docs/methods/ngram_freq.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Phrase frequencies research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Phrase
+frequencies research question, from the <code>open_text</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -170,9 +170,8 @@ method has one, each titled with the research question.</p>
 <h2 id="words-in-context">Words in context<a class="anchor" aria-label="anchor" href="#words-in-context"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/term_context.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Words in context research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Words in context research question, from the
-<code>open_text</code> demo.</div>
+<img src="../../../docs/methods/term_context.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Words in context research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Words in
+context research question, from the <code>open_text</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -185,9 +184,9 @@ method has one, each titled with the research question.</p>
 <h2 id="word-co-occurrence">Word co-occurrence<a class="anchor" aria-label="anchor" href="#word-co-occurrence"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/co_occurrence.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Word co-occurrence research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Word co-occurrence research question, from
-the <code>open_text</code> demo.</div>
+<img src="../../../docs/methods/co_occurrence.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Word co-occurrence research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Word
+co-occurrence research question, from the <code>open_text</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -200,9 +199,9 @@ method has one, each titled with the research question.</p>
 <h2 id="word-co-occurrence-network">Word co-occurrence network<a class="anchor" aria-label="anchor" href="#word-co-occurrence-network"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/co_occurrence_network.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Word co-occurrence network research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Word co-occurrence network research question,
-from the <code>open_text</code> demo.</div>
+<img src="../../../docs/methods/co_occurrence_network.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Word co-occurrence network research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Word
+co-occurrence network research question, from the <code>open_text</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -222,9 +221,8 @@ force-directed placement. <em>Software: Practice and Experience</em>,
 <h2 id="sentiment-analysis">Sentiment analysis<a class="anchor" aria-label="anchor" href="#sentiment-analysis"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/tidy_sentiment.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Sentiment analysis research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Sentiment analysis research question, from
-the <code>open_text</code> demo.</div>
+<img src="../../../docs/methods/tidy_sentiment.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Sentiment analysis research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Sentiment
+analysis research question, from the <code>open_text</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -240,9 +238,9 @@ Conference on Knowledge Discovery and Data Mining</em>, 168-177. <a href="https:
 <h2 id="document-feature-matrix">Document-feature matrix<a class="anchor" aria-label="anchor" href="#document-feature-matrix"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/quanteda_dfm.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Document-feature matrix research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Document-feature matrix research question,
-from the <code>open_text</code> demo.</div>
+<img src="../../../docs/methods/quanteda_dfm.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Document-feature matrix research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the
+Document-feature matrix research question, from the
+<code>open_text</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -255,9 +253,8 @@ method has one, each titled with the research question.</p>
 <h2 id="topic-model-lda">Topic model (LDA)<a class="anchor" aria-label="anchor" href="#topic-model-lda"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/topic_model_lda.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Topic model (LDA) research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Topic model (LDA) research question, from the
-<code>open_text</code> demo.</div>
+<img src="../../../docs/methods/topic_model_lda.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Topic model (LDA) research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Topic model
+(LDA) research question, from the <code>open_text</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
@@ -270,9 +267,9 @@ method has one, each titled with the research question.</p>
 <h2 id="structural-topic-model">Structural topic model<a class="anchor" aria-label="anchor" href="#structural-topic-model"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/stm_topics.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Structural topic model research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Structural topic model research question,
-from the <code>open_text</code> demo.</div>
+<img src="../../../docs/methods/stm_topics.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Structural topic model research question, from the open_text demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Structural
+topic model research question, from the <code>open_text</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>

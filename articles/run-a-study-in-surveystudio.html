@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -122,17 +122,16 @@
 
     
     
-<p>SurveyStudio takes a study through 5 stages without any code, in the
-order its left menu lists them. Build holds the questionnaire and its
-analysis plan, Collect gathers the answers, Analyse checks them and runs
-the plan, Report writes the APA 7 report, and Record keeps the
-references and every amendment. Everything you make is saved in 1
-<code>.sframe</code> file. This page is for readers who prefer to point
-and click.</p>
+<p>SurveyStudio takes a study through 6 stages without any code: Design,
+Plan, Host, Collect, Responses and Report. On a phone they sit in a bar
+at the foot of the window. On a wider screen the side menu groups the
+same screens under Design and Plan, Host and Collect, Responses, and
+Report. Everything you make is saved in 1 <code>.sframe</code> file.
+This page is for readers who prefer to point and click. Its sections
+follow the side menu’s 4 groups.</p>
 <p>The screenshots show the training evaluation template, measured
-before and after the training. Its answers are demonstration data, not
-collected from participants, and every output made from them says
-so.</p>
+before and after the training. Its answers are demonstration data, made
+up for teaching, and every output made from them says so.</p>
 <div class="section level2">
 <h2 id="to-open-surveystudio">To open SurveyStudio<a class="anchor" aria-label="anchor" href="#to-open-surveystudio"></a>
 </h2>
@@ -150,7 +149,7 @@ choose <strong>surveyframe: Open a questionnaire</strong> and select
 your <code>.sframe</code> file.</p>
 </div>
 <div class="section level2">
-<h2 id="build">1. Build<a class="anchor" aria-label="anchor" href="#build"></a>
+<h2 id="design-and-plan">1. Design and Plan<a class="anchor" aria-label="anchor" href="#design-and-plan"></a>
 </h2>
 <div class="section level3">
 <h3 id="design-the-questionnaire">Design the questionnaire<a class="anchor" aria-label="anchor" href="#design-the-questionnaire"></a>
@@ -189,19 +188,20 @@ analysis plan</a> explains each part.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="collect">2. Collect<a class="anchor" aria-label="anchor" href="#collect"></a>
+<h2 id="host-and-collect">2. Host and Collect<a class="anchor" aria-label="anchor" href="#host-and-collect"></a>
 </h2>
 <div class="float">
 <img src="figures/two-ways-collect.png" style="width:100.0%" alt="SurveyStudio’s Collect screen."><div class="figcaption">SurveyStudio’s Collect screen.</div>
 </div>
-<p>The Collect screen downloads your survey as 1 web page that
-respondents open in any browser. To store each answer in a Google Sheet,
-it also gives you the Apps Script collector, with step-by-step
-instructions. When the answers arrive, load them on the
-<strong>Responses</strong> screen.</p>
+<p>The <strong>Host</strong> stage connects a Google Sheet. It gives you
+the Apps Script collector and the steps to deploy it, then sends a test
+answer to check the link. Once the test passes, the
+<strong>Collect</strong> screen downloads your survey as 1 web page that
+respondents open in any browser. When the answers arrive, load them on
+the <strong>Responses</strong> screen.</p>
 </div>
 <div class="section level2">
-<h2 id="analyse">3. Analyse<a class="anchor" aria-label="anchor" href="#analyse"></a>
+<h2 id="responses">3. Responses<a class="anchor" aria-label="anchor" href="#responses"></a>
 </h2>
 <div class="section level3">
 <h3 id="check-the-answers">Check the answers<a class="anchor" aria-label="anchor" href="#check-the-answers"></a>
@@ -241,15 +241,15 @@ Word, PDF or OpenDocument.</p>
 <p>The report names your questionnaire’s hash, so a reader can check at
 <a href="https://surveyframe.org/verify/">surveyframe.org/verify</a>
 that the questionnaire analysed is the one you planned.</p>
-</div>
-<div class="section level2">
-<h2 id="record">5. Record<a class="anchor" aria-label="anchor" href="#record"></a>
-</h2>
+<div class="section level3">
+<h3 id="references-and-amendments">References and amendments<a class="anchor" aria-label="anchor" href="#references-and-amendments"></a>
+</h3>
 <p>The <strong>References</strong> screen keeps the sources your
 questionnaire and plan cite, and the report lists them in APA 7. The
 <strong>Amendments</strong> screen lists each recorded change to the
 questionnaire or the plan, with its reason and date. Both travel inside
 the <code>.sframe</code> file, so the record stays with the study.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="prefer-to-write-code">Prefer to write code?<a class="anchor" aria-label="anchor" href="#prefer-to-write-code"></a>

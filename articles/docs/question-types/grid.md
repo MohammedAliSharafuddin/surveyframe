@@ -22,8 +22,8 @@ The grid of rating questions as the respondent sees it.
 
 ## Settings
 
-- **Rows:** list the things rated. Each row becomes its own column,
-  named after it.
+- **Matrix row labels:** list the things rated. Each row becomes its own
+  column, named after it.
 - **Answer options:** choose the answer options that respondents use to
   rate every row.
 

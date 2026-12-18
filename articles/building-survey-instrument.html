@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -140,12 +140,13 @@ div.sourceCode { overflow: visible; }
 pre.sourceCode a:empty { display: none; }
 #TOC a { display: inline-block; min-height: 24px; }
 </style>
-<p>An <code>sframe</code> instrument records the research design, not
-only the questions. This vignette builds a slice of the published
-Thailand digital marketing study (Sharafuddin, Madhavan, and Wangtueai
-2024) with the constructors shown one at a time, then adds the analysis
-plan and a measurement model. The full study is assembled in the
-worked-study vignette.</p>
+<p>An <code>sframe</code> instrument records the research design as well
+as the questions. This vignette builds a shortened slice of the
+published Thailand digital marketing study (Sharafuddin, Madhavan, &amp;
+Wangtueai, 2024), with simplified item wording and the constructors
+shown one at a time, then adds the analysis plan and a measurement
+model. The full study is assembled in <a href="surveyframe.html">Survey
+design and live results</a>.</p>
 <div class="section level2">
 <h2 id="choice-sets">Choice sets<a class="anchor" aria-label="anchor" href="#choice-sets"></a>
 </h2>
@@ -231,8 +232,8 @@ compute a score.</p>
 <h2 id="branching">Branching<a class="anchor" aria-label="anchor" href="#branching"></a>
 </h2>
 <p>A branch shows or hides an item based on an earlier answer. Branch a
-dedicated follow-up, not an item from a shared scale, or groups may
-receive different versions of the scale being compared.</p>
+dedicated follow-up and leave shared-scale items unbranched, or groups
+may receive different versions of the scale being compared.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">repeat_branch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sframe_branch.html">sframe_branch</a></span><span class="op">(</span></span>
 <span>  item_id    <span class="op">=</span> <span class="st">"repeat_change"</span>,</span>
@@ -365,8 +366,8 @@ a published instrument directly.</p>
 <p><code><a href="../reference/render_report.html">render_report()</a></code> cites each work in text, as author and
 year, and lists every work once, in a References section at the end.
 That list holds the instrument’s own references and the references of
-every method the plan ran, formatted by pandoc in APA 7th edition, which
-ships with the package, or in any Citation Style Language file given as
+every method the plan ran, formatted by pandoc in APA 7, which ships
+with the package, or in any Citation Style Language file given as
 <code>csl =</code>. A written interpretation can cite a work as
 <code>[@key]</code>, and <code>references =</code> adds works cited
 there. <code><a href="../reference/render_results.html">render_results()</a></code> lists its references once at the

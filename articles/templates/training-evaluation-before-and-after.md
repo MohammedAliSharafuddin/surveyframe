@@ -23,13 +23,13 @@ after plan](https://surveyframe.org/templates/paired/plan.md), or
 (.sframe)](https://surveyframe.org/templates/paired/paired.sframe) to
 adapt it.
 
-Methods it declares: Paired samples t-test, Wilcoxon signed-rank test,
+Methods it declares: Paired samples t test, Wilcoxon signed-rank test,
 McNemar test.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check,
-analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality,
+Analyse and Report.
 
 ![The Training evaluation before and after study on the Design screen,
 with its questions listed.](../../templates/paired/design.png)![The
@@ -51,8 +51,8 @@ the report.](../../templates/paired/report.png)
     pick `paired`, which opens this template’s study.
 3.  To make it your own study, download the questionnaire file above,
     choose **surveyframe: Open a questionnaire** from the **Addins**
-    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
-    select the file.
+    menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse
+    .sframe file** and select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
     **Download .sframe** on the **Report** screen to save your study.
@@ -62,12 +62,12 @@ the report.](../../templates/paired/report.png)
 ### Why paired tests?
 
 The same people answer before and after, so their answers are compared
-with themselves: the paired t-test, the Wilcoxon signed-rank test and
+with themselves: the paired t test, the Wilcoxon signed-rank test and
 McNemar’s test.
 
 ### Can I add a third time point?
 
-Yes. With 3 or more measurements the plan uses a repeated measures ANOVA
+Yes. With 3 or more measurements the plan uses a repeated-measures ANOVA
 or the Friedman test.
 
 ### Can I run the whole study in SurveyStudio?

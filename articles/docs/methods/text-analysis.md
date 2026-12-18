@@ -9,20 +9,19 @@ open answers.
 **Assumptions:** use enough text per answer for the method. Topic models
 need many answers.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and choose the method. Set the text question. A comparison of
-groups takes a grouping variable, and keyword in context a key word.
-Declare the hypotheses and the decision rule before collecting
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then choose the method. Set the text question. A comparison
+of groups takes a grouping variable, and keyword in context a keyword.
+Declare the research question and any decision rule before collecting
 responses.
 
 ## Word frequencies
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Word frequencies research question, from the open_text
-demo.](../../../docs/methods/term_freq.png)
+![SurveyStudio’s Plan dialog for the Word frequencies research question,
+from the open_text demo.](../../../docs/methods/term_freq.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Word
-frequencies research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Word frequencies research question,
+from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -33,12 +32,12 @@ method has one, each titled with the research question.
 
 ## Phrase frequencies
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Phrase frequencies research question, from the open_text
+![SurveyStudio’s Plan dialog for the Phrase frequencies research
+question, from the open_text
 demo.](../../../docs/methods/ngram_freq.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Phrase frequencies research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Phrase frequencies research question,
+from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -49,12 +48,11 @@ method has one, each titled with the research question.
 
 ## Words in context
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Words in context research question, from the open_text
-demo.](../../../docs/methods/term_context.png)
+![SurveyStudio’s Plan dialog for the Words in context research question,
+from the open_text demo.](../../../docs/methods/term_context.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Words in context research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Words in context research question,
+from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -65,12 +63,12 @@ method has one, each titled with the research question.
 
 ## Word co-occurrence
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Word co-occurrence research question, from the open_text
+![SurveyStudio’s Plan dialog for the Word co-occurrence research
+question, from the open_text
 demo.](../../../docs/methods/co_occurrence.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Word
-co-occurrence research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Word co-occurrence research question,
+from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -81,12 +79,12 @@ method has one, each titled with the research question.
 
 ## Word co-occurrence network
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Word co-occurrence network research question, from the open_text
+![SurveyStudio’s Plan dialog for the Word co-occurrence network research
+question, from the open_text
 demo.](../../../docs/methods/co_occurrence_network.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Word
-co-occurrence network research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Word co-occurrence network research
+question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -105,12 +103,12 @@ J., & Reingold, E. M. (1991). Graph drawing by force-directed placement.
 
 ## Sentiment analysis
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Sentiment analysis research question, from the open_text
+![SurveyStudio’s Plan dialog for the Sentiment analysis research
+question, from the open_text
 demo.](../../../docs/methods/tidy_sentiment.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Sentiment analysis research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Sentiment analysis research question,
+from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -126,12 +124,12 @@ on Knowledge Discovery and Data Mining*, 168-177.
 
 ## Document-feature matrix
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Document-feature matrix research question, from the open_text
+![SurveyStudio’s Plan dialog for the Document-feature matrix research
+question, from the open_text
 demo.](../../../docs/methods/quanteda_dfm.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Document-feature matrix research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Document-feature matrix research
+question, from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -142,12 +140,12 @@ method has one, each titled with the research question.
 
 ## Topic model (LDA)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Topic model (LDA) research question, from the open_text
+![SurveyStudio’s Plan dialog for the Topic model (LDA) research
+question, from the open_text
 demo.](../../../docs/methods/topic_model_lda.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Topic model (LDA) research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Topic model (LDA) research question,
+from the `open_text` demo.
 
 In the pre-analysis plan:
 
@@ -158,12 +156,12 @@ method has one, each titled with the research question.
 
 ## Structural topic model
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Structural topic model research question, from the open_text
+![SurveyStudio’s Plan dialog for the Structural topic model research
+question, from the open_text
 demo.](../../../docs/methods/stm_topics.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Structural topic model research question, from the `open_text` demo.
+SurveyStudio’s Plan dialog for the Structural topic model research
+question, from the `open_text` demo.
 
 In the pre-analysis plan:
 

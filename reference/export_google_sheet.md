@@ -22,15 +22,16 @@ export_google_sheet(instrument, sheet_url, output_dir)
 
   Character. The URL of an existing Google Sheet. The generated script
   records it as a comment and a constant, so the file identifies the
-  sheet it was written for. The collector writes through the active
-  spreadsheet it is bound to, so the sheet needs no change to its
-  sharing settings.
+  sheet it was written for. The collector writes through the spreadsheet
+  it is bound to, so the sheet needs no change to its sharing settings.
+  A script made outside the sheet is standalone and writes to the sheet
+  at this URL.
 
 - output_dir:
 
-  Character. Directory to write the Apps Script file. Required: use
-  `output_dir = "."` for the working directory or
-  `output_dir = tempdir()` for a temporary folder.
+  Character. Directory to write the Apps Script file, created when it
+  does not exist. Required: use `output_dir = "."` for the working
+  directory or `output_dir = tempdir()` for a temporary folder.
 
 ## Value
 

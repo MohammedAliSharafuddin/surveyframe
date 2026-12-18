@@ -54,11 +54,18 @@ sframe_scale(
   refuse a scale that lists one, naming it. A scale sees only ids, so
   the check runs where the items and the scale meet.
 
+  A matrix item answers with 1 number per row, each in its own column
+  named `<matrix id>__<row>`, as the collectors write it. A scale lists
+  the rows it scores by those column names, such as
+  `"session__Lectures"`, and reverses a row through `reverse_items` on
+  the matrix's choice set. The matrix's own ID has no single number to
+  score and is refused, with its rows named.
+
   A code declared in a scale's choices is scored as a value. Leave
   non-substantive answers out of the scale's choices, or treat them as
   missing before scoring. See
   [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
-  for the labels the Check screen looks for.
+  for the labels SurveyStudio's Quality screen looks for.
 
 - method:
 

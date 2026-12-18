@@ -14,7 +14,7 @@ place, with the exact mismatch named."><meta property="og:image" content="https:
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -211,7 +211,7 @@ example). <code>options$discordance_scale = "scale"</code> applies his rule, wit
 range (its choice set's codes, slider limits or rating maximum), and an
 analysis stops when a criterion declares none, as a supplied matrix does.
 The APA sentence and the table note name the rule used.</p>
-<p>2 alternatives with identical scores outrank each other, since a tie
+<p>Two alternatives with identical scores outrank each other, since a tie
 counts as at least as good, so they form a cycle and ELECTRE reports no
 kernel. Roy (1968, p. 72) contracts such circuits into 1 node before
 taking the kernel. surveyframe does not, and says that no unique kernel
@@ -228,6 +228,7 @@ Operationnelle</em>, <em>2</em>(1), 57-75.
 <code><a href="sframe_aggregate_judgements.html">sframe_aggregate_judgements()</a></code>,
 <code><a href="sframe_assemble_pairwise.html">sframe_assemble_pairwise()</a></code>,
 <code><a href="sframe_collected_weights.html">sframe_collected_weights()</a></code>,
+<code><a href="sframe_influence_matrix.html">sframe_influence_matrix()</a></code>,
 <code><a href="sframe_rated_matrix.html">sframe_rated_matrix()</a></code>,
 <code><a href="sframe_sensitivity_analysis.html">sframe_sensitivity_analysis()</a></code></p></div>
     </div>

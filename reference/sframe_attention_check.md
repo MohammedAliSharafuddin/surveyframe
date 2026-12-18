@@ -52,7 +52,7 @@ sframe_attention_check(
   Vector or NULL. The response value or values that constitute a pass.
   For `"attention"` and `"instructional"` types, at least one value
   should be supplied. For `"trap"` types, this is the value that should
-  NOT be selected.
+  not be selected.
 
 - fail_action:
 

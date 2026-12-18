@@ -27,8 +27,8 @@ regression, Multinomial logistic regression.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check,
-analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality,
+Analyse and Report.
 
 ![The Customer satisfaction survey study on the Design screen, with its
 questions listed.](../../templates/logistic/design.png)![The Customer
@@ -50,8 +50,8 @@ report.](../../templates/logistic/report.png)
     pick `logistic`, which opens this template’s study.
 3.  To make it your own study, download the questionnaire file above,
     choose **surveyframe: Open a questionnaire** from the **Addins**
-    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
-    select the file.
+    menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse
+    .sframe file** and select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
     **Download .sframe** on the **Report** screen to save your study.

@@ -2,10 +2,11 @@
 
 ## Start here
 
-SurveyStudio takes a questionnaire through 5 stages by point and click:
-Design, Plan, Collect, Analyse and Report. The groups below follow them.
-?surveyframe is the map of the package, and sframe_demo(“first_survey”)
-is a whole survey to start from.
+SurveyStudio takes a questionnaire through 6 stages by point and click:
+Design, Plan, Host, Collect, Responses and Report. The groups below are
+5 families of functions that follow those stages: Design, Plan, Collect,
+Analyse and Report. ?surveyframe is the map of the package, and
+sframe_demo(“first_survey”) is a whole survey to start from.
 
 - [`surveyframe`](https://surveyframe.org/reference/surveyframe-package.md)
   [`surveyframe-package`](https://surveyframe.org/reference/surveyframe-package.md)
@@ -29,7 +30,7 @@ and
 [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md).
 
 - [`launch_builder()`](https://surveyframe.org/reference/launch_builder.md)
-  : Launch the surveyframe visual survey builder
+  : Launch SurveyBuilder
 - [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md)
   : Create a survey instrument object
 - [`sframe_get_study()`](https://surveyframe.org/reference/sframe_get_study.md)
@@ -132,7 +133,7 @@ and
 - [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md)
   : Generate a data quality report for survey responses
 - [`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md)
-  : The quality screen the plan declares
+  : The quality screening rules the plan declares
 - [`sframe_missing_data_results()`](https://surveyframe.org/reference/sframe_missing_data_results.md)
   : Missing-data report
 - [`sframe_outlier_results()`](https://surveyframe.org/reference/sframe_outlier_results.md)
@@ -400,6 +401,9 @@ and test how stable a ranking is.
   : Criterion weights collected from respondents
 - [`sframe_rated_matrix()`](https://surveyframe.org/reference/sframe_rated_matrix.md)
   : Build a performance matrix from rated matrix items
+- [`sframe_influence_matrix()`](https://surveyframe.org/reference/sframe_influence_matrix.md)
+  : Build a DEMATEL direct influence matrix from 1 matrix item per
+  factor
 - [`sframe_decision_options()`](https://surveyframe.org/reference/sframe_decision_options.md)
   : Normalise the decision options of a research question in the plan
 

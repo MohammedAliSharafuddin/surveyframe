@@ -7,7 +7,7 @@ inside a single chart, sharing one x scale and one legend, the standard
 way a Likert matrix is reported. It follows the single-item chart's
 diverging-stack convention: the middle category of an odd-length scale
 is neutral and split evenly across the zero line, and colour saturation
-increases toward each pole.
+increases towards each pole.
 
 ## Usage
 

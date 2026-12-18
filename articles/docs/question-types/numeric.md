@@ -21,8 +21,8 @@ The number question as the respondent sees it.
 
 ## Settings
 
-- **Minimum and maximum:** set the accepted range. A respondent whose
-  entry is outside it is asked to correct it.
+- **Lowest accepted value and Highest accepted value:** set the accepted
+  range. A respondent whose entry is outside it is asked to correct it.
 
 ## Best practices for research
 

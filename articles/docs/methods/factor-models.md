@@ -8,128 +8,123 @@ lavaan or seminr syntax for a declared model, and estimate mediation and
 moderation.
 
 **Assumptions:** use enough respondents for the number of items, and use
-items that correlate. surveyframe writes the CFA, SEM and PLS-SEM
+items that correlate. surveyframe writes the CFA, CB-SEM and PLS-SEM
 syntax, and you fit it in lavaan or seminr. It estimates factor
 analysis, mediation and moderation itself.
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and choose the method. For factor analysis, set the items. For
-model syntax, choose the saved model. For mediation and moderation, set
-the predictor, the mediator or moderator, and the outcome. Declare the
-hypotheses and the decision rule before collecting responses.
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then choose the method. For factor analysis, set the items.
+For model syntax, choose the saved model. For mediation and moderation,
+set the predictor, the mediator or moderator, and the outcome. Declare
+the hypotheses and the decision rule before collecting responses.
 
 ## Factorability checks (KMO and Bartlett’s test)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Factorability checks (KMO and Bartlett’s test) research question, from
-the factor_structure demo.](../../../docs/methods/efa_readiness.png)
+![SurveyStudio’s Plan dialog for the Factorability checks (KMO and
+Bartlett’s test) research question, from the factor_structure
+demo.](../../../docs/methods/efa_readiness.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Factorability checks (KMO and Bartlett’s test) research question, from
-the `factor_structure` demo.
+SurveyStudio’s Plan dialog for the Factorability checks (KMO and
+Bartlett’s test) research question, from the `factor_structure` demo.
 
 In the pre-analysis plan:
 
-> **RQ1:** Is this data suitable for factor analysis? **Planned decision
-> rule:** Proceed when KMO is .60 or above and Bartlett’s test has p \<
-> .05.
+> **RQ1:** Is this data suitable for factor analysis?  
+> **Planned decision rule:** Proceed when KMO is .60 or above and
+> Bartlett’s test has p \< .05.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
 
 ## Exploratory factor analysis
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Exploratory factor analysis research question, from the factor_structure
+![SurveyStudio’s Plan dialog for the Exploratory factor analysis
+research question, from the factor_structure
 demo.](../../../docs/methods/efa_solution.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Exploratory factor analysis research question, from the
-`factor_structure` demo.
+SurveyStudio’s Plan dialog for the Exploratory factor analysis research
+question, from the `factor_structure` demo.
 
 In the pre-analysis plan:
 
-> **RQ2:** What factor structure do the items form? **Planned decision
-> rule:** Retain the factors parallel analysis supports, and read
-> loadings of .40 or above.
+> **RQ2:** What factor structure do the items form?  
+> **Planned decision rule:** Retain the factors parallel analysis
+> supports, and read loadings of .40 or above.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
 
 ## Confirmatory factor analysis (lavaan syntax)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Confirmatory factor analysis (lavaan syntax) research question, from the
-sem_pls demo.](../../../docs/methods/cfa_lavaan_syntax.png)
+![SurveyStudio’s Plan dialog for the Confirmatory factor analysis
+(lavaan syntax) research question, from the sem_pls
+demo.](../../../docs/methods/cfa_lavaan_syntax.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Confirmatory factor analysis (lavaan syntax) research question, from the
-`sem_pls` demo.
+SurveyStudio’s Plan dialog for the Confirmatory factor analysis (lavaan
+syntax) research question, from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
 > **RQ4:** What CFA syntax does the measurement model generate?
 
-In the report: the model syntax, ready for you to fit in lavaan or
-seminr.
+In the report: the model syntax, ready for you to fit in lavaan.
 
 ## Structural equation model (lavaan syntax)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Structural equation model (lavaan syntax) research question, from the
-sem_pls demo.](../../../docs/methods/sem_lavaan_syntax.png)
+![SurveyStudio’s Plan dialog for the Structural equation model (lavaan
+syntax) research question, from the sem_pls
+demo.](../../../docs/methods/sem_lavaan_syntax.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Structural equation model (lavaan syntax) research question, from the
-`sem_pls` demo.
+SurveyStudio’s Plan dialog for the Structural equation model (lavaan
+syntax) research question, from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
-> **RQ1:** What lavaan syntax does this model generate? **Null
-> hypothesis (H0):** The declared model reproduces the observed
-> covariances. **Alternative hypothesis (H1):** The declared model does
-> not reproduce the observed covariances. **Planned decision rule:**
-> Judge the model’s fit as acceptable when CFI is .95 or above and RMSEA
-> is .06 or below.
+> **RQ1:** What lavaan syntax does this model generate?  
+> **Null hypothesis (H0):** The declared model reproduces the observed
+> covariances.  
+> **Alternative hypothesis (H1):** The declared model does not reproduce
+> the observed covariances.  
+> **Planned decision rule:** Judge the model’s fit as acceptable when
+> CFI is .95 or above and RMSEA is .06 or below.
 
-In the report: the model syntax, ready for you to fit in lavaan or
-seminr.
+In the report: the model syntax, ready for you to fit in lavaan.
 
 ## PLS structural equation model (seminr syntax)
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-PLS structural equation model (seminr syntax) research question, from
-the sem_pls demo.](../../../docs/methods/seminr_syntax.png)
+![SurveyStudio’s Plan dialog for the PLS structural equation model
+(seminr syntax) research question, from the sem_pls
+demo.](../../../docs/methods/seminr_syntax.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a PLS
-structural equation model (seminr syntax) research question, from the
-`sem_pls` demo.
+SurveyStudio’s Plan dialog for the PLS structural equation model (seminr
+syntax) research question, from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
 > **RQ2:** What seminr syntax would estimate the model by PLS?
 
-In the report: the model syntax, ready for you to fit in lavaan or
-seminr. A plan may also name this method `pls_sem`, its other name. Both
-names write the same seminr syntax, and you fit the model in seminr.
+In the report: the model syntax, ready for you to fit in seminr. A plan
+may also name this method `pls_sem`, its other name. Both names write
+the same seminr syntax, and you fit the model in seminr.
 
 ## Mediation analysis
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Mediation analysis research question, from the sem_pls
-demo.](../../../docs/methods/mediation.png)
+![SurveyStudio’s Plan dialog for the Mediation analysis research
+question, from the sem_pls demo.](../../../docs/methods/mediation.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Mediation analysis research question, from the `sem_pls` demo.
+SurveyStudio’s Plan dialog for the Mediation analysis research question,
+from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
-> **RQ3:** Does satisfaction carry content quality through to intention?
+> **RQ3:** Does satisfaction carry content quality through to
+> intention?  
 > **Null hypothesis (H0):** Satisfaction does not carry the effect of
-> content quality to intention. **Alternative hypothesis (H1):**
-> Satisfaction carries part of the effect of content quality to
-> intention. **Planned decision rule:** Treat the indirect effect as
-> present when its 95% bootstrap confidence interval excludes 0.
+> content quality to intention.  
+> **Alternative hypothesis (H1):** Satisfaction carries part of the
+> effect of content quality to intention.  
+> **Planned decision rule:** Treat the indirect effect as present when
+> its 95% bootstrap confidence interval excludes 0.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.
@@ -139,21 +134,22 @@ mediation analysis*. Lawrence Erlbaum.
 
 ## Moderation analysis
 
-![SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Moderation analysis research question, from the sem_pls
-demo.](../../../docs/methods/moderation.png)
+![SurveyStudio’s Plan dialog for the Moderation analysis research
+question, from the sem_pls demo.](../../../docs/methods/moderation.png)
 
-SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a
-Moderation analysis research question, from the `sem_pls` demo.
+SurveyStudio’s Plan dialog for the Moderation analysis research
+question, from the `sem_pls` demo.
 
 In the pre-analysis plan:
 
 > **RQ5:** Does satisfaction change how much content quality matters to
-> intention? **Null hypothesis (H0):** The effect of content quality on
-> intention does not depend on satisfaction. **Alternative hypothesis
-> (H1):** The effect of content quality on intention depends on
-> satisfaction. **Planned decision rule:** Reject H0 if p \< .05, and
-> report the effect size with its 95% confidence interval.
+> intention?  
+> **Null hypothesis (H0):** The effect of content quality on intention
+> does not depend on satisfaction.  
+> **Alternative hypothesis (H1):** The effect of content quality on
+> intention depends on satisfaction.  
+> **Planned decision rule:** Reject H0 if p \< .05, and report the
+> effect size with its 95% confidence interval.
 
 In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.

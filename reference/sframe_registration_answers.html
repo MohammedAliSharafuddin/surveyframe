@@ -12,7 +12,7 @@ the answers."><meta property="og:image" content="https://surveyframe.org/referen
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -115,7 +115,7 @@ the answers.</p>
 
 
 <dl><dt id="arg-instrument">instrument<a class="anchor" aria-label="anchor" href="#arg-instrument"></a></dt>
-<dd><p>An <code>sframe_instrument</code> object.</p></dd>
+<dd><p>An <code>sframe</code> object.</p></dd>
 
 
 <dt id="arg-registry">registry<a class="anchor" aria-label="anchor" href="#arg-registry"></a></dt>
@@ -152,7 +152,8 @@ to choose by.</p></li>
 research questions, the measured variables from the items, the indices from the
 scales, the statistical models from the plan and the models, the
 inference criteria from each research question's significance level and decision
-rule, and exclusions from the attention checks. A question the file
+rule, and exclusions from the data quality question's rules and the
+attention checks. A question the file
 cannot answer reads "Not specified", with where to add it. The
 instrument's SHA-256 hash is at the top, and surveyframe and R are cited
 with a reference list at the end.</p>

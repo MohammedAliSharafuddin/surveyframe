@@ -1,15 +1,16 @@
 # Run a study in SurveyStudio
 
-SurveyStudio takes a study through 5 stages without any code, in the
-order its left menu lists them. Build holds the questionnaire and its
-analysis plan, Collect gathers the answers, Analyse checks them and runs
-the plan, Report writes the APA 7 report, and Record keeps the
-references and every amendment. Everything you make is saved in 1
-`.sframe` file. This page is for readers who prefer to point and click.
+SurveyStudio takes a study through 6 stages without any code: Design,
+Plan, Host, Collect, Responses and Report. On a phone they sit in a bar
+at the foot of the window. On a wider screen the side menu groups the
+same screens under Design and Plan, Host and Collect, Responses, and
+Report. Everything you make is saved in 1 `.sframe` file. This page is
+for readers who prefer to point and click. Its sections follow the side
+menu’s 4 groups.
 
 The screenshots show the training evaluation template, measured before
-and after the training. Its answers are demonstration data, not
-collected from participants, and every output made from them says so.
+and after the training. Its answers are demonstration data, made up for
+teaching, and every output made from them says so.
 
 ## To open SurveyStudio
 
@@ -24,7 +25,7 @@ To start a study of your own, choose **surveyframe: Build a new
 questionnaire** from the same menu. To carry on with a saved one, choose
 **surveyframe: Open a questionnaire** and select your `.sframe` file.
 
-## 1. Build
+## 1. Design and Plan
 
 ### Design the questionnaire
 
@@ -64,18 +65,19 @@ committee before you collect any answers. [The analysis
 plan](https://surveyframe.org/articles/learn/analysis-plan.html)
 explains each part.
 
-## 2. Collect
+## 2. Host and Collect
 
 ![SurveyStudio’s Collect screen.](figures/two-ways-collect.png)
 
 SurveyStudio’s Collect screen.
 
-The Collect screen downloads your survey as 1 web page that respondents
-open in any browser. To store each answer in a Google Sheet, it also
-gives you the Apps Script collector, with step-by-step instructions.
-When the answers arrive, load them on the **Responses** screen.
+The **Host** stage connects a Google Sheet. It gives you the Apps Script
+collector and the steps to deploy it, then sends a test answer to check
+the link. Once the test passes, the **Collect** screen downloads your
+survey as 1 web page that respondents open in any browser. When the
+answers arrive, load them on the **Responses** screen.
 
-## 3. Analyse
+## 3. Responses
 
 ### Check the answers
 
@@ -115,7 +117,7 @@ The report names your questionnaire’s hash, so a reader can check at
 [surveyframe.org/verify](https://surveyframe.org/verify/) that the
 questionnaire analysed is the one you planned.
 
-## 5. Record
+### References and amendments
 
 The **References** screen keeps the sources your questionnaire and plan
 cite, and the report lists them in APA 7. The **Amendments** screen

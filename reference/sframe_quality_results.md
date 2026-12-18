@@ -21,7 +21,10 @@ sframe_quality_results(
   missing_threshold = 0.2,
   speed_ratio = NULL,
   duplicate_window = 60,
-  exclude = NULL
+  exclude = NULL,
+  straightline_scope = "scale",
+  exclude_answers = NULL,
+  exclude_respondents = NULL
 )
 ```
 
@@ -76,17 +79,16 @@ sframe_quality_results(
   the identical response to every item in a 2-item scale has done
   exactly what a genuinely consistent respondent does, so this is not
   evidence of inattention on its own. Checking scales that short flags a
-  large share of honest respondents (see the worked example in
-  [`vignette("surveyframe")`](https://surveyframe.org/articles/surveyframe.md),
-  where 3 scales of 2 items alone drove a 91 percent flag rate before
-  this threshold existed). Set to `2` to restore the previous, more
-  permissive behaviour. Many published scales have 3 items, and the
-  default leaves them unchecked. Set `3` to check them, and read a flag
-  on a 3-item scale as a prompt to look at the respondent, since
-  identical answers to 3 items are common among attentive respondents.
-  The printed report names each scale it skipped and the setting that
-  would check it. In an analysis plan, pass it on the quality check's
-  research question as `options = list(straightline_min_items = 3)`.
+  large share of honest respondents (3 scales of 2 items each can flag
+  most honest respondents without this threshold). Set to `2` to restore
+  the previous, more permissive behaviour. Many published scales have 3
+  items, and the default leaves them unchecked. Set `3` to check them,
+  and read a flag on a 3-item scale as a prompt to look at the
+  respondent, since identical answers to 3 items are common among
+  attentive respondents. The printed report names each scale it skipped
+  and the setting that would check it. In an analysis plan, pass it on
+  the quality check's research question as
+  `options = list(straightline_min_items = 3)`.
 
 - missing_threshold:
 
@@ -119,6 +121,35 @@ sframe_quality_results(
   leaves them out of every research question but the quality check when
   the plan's quality question sets this.
 
+- straightline_scope:
+
+  Where straight-lining is checked: `"scale"`, the default, checks each
+  scale and each grid on its own. `"survey"` checks every rating answer
+  together, the rating questions, the rows of each grid and the items of
+  each scale, so a respondent is flagged only for the same answer to
+  every rating question in the survey. `"both"` runs the 2 checks. The
+  whole-survey check follows `straightline_min_items` as a scale does.
+  In an analysis plan, set it on the quality check's research question
+  as `options = list(straightline_scope = "survey")`.
+
+- exclude_answers:
+
+  A named list or NULL. Answers that exclude a respondent whatever else
+  they answer, such as a screening question: each name is a question's
+  id and each value the codes that exclude, as in
+  `list(student = "no")`. A respondent who gave any of them is excluded.
+  In an analysis plan, set it on the quality check's research question
+  as `options = list(exclude_answers = list(student = "no"))`.
+
+- exclude_respondents:
+
+  Character or NULL. Respondent ids whose responses were removed from
+  the analysis, matched against the `respondent_id` column. Each is
+  excluded whatever they answered. The response data are not changed. In
+  an analysis plan this is the quality check's
+  `options = list(exclude_respondents = "DEMO-051")`, which
+  SurveyStudio's Remove a response sets and records as an amendment.
+
 ## Value
 
 An object of class `sframe_quality_report`, a named list with elements:
@@ -132,11 +163,14 @@ lists them, taken from `attr(data, "sframe_problems")` when
 read the data), `nonsubstantive` (each scale choice labelled as a
 non-substantive answer, such as "Don't know", with whether
 [`score_scales()`](https://surveyframe.org/reference/score_scales.md)
-scores its code; see that function's help for the labels), `flags` (1
-row per respondent and reason, with the respondent, the check, the
-reason and whether it excludes) and `exclusions` (the rows excluded,
-with their reasons). Use [`print()`](https://rdrr.io/r/base/print.html)
-for a formatted summary.
+scores its code (see that function's help for the labels)), `screening`
+(1 entry per question named in `exclude_answers`, with the rows that
+gave an excluding answer), `removed` (the ids in `exclude_respondents`,
+the rows they match and the ids the data do not hold), `flags` (1 row
+per respondent and reason, with the respondent, the check, the reason
+and whether it excludes) and `exclusions` (the rows excluded, with their
+reasons). Use [`print()`](https://rdrr.io/r/base/print.html) for a
+formatted summary.
 
 ## Details
 
@@ -144,6 +178,19 @@ Timing analysis is available when the data contain a submission
 timestamp column and either an explicit `started_at` column or one of
 the recognised defaults: `started_at`, `start_time`, `started` or
 `.started_at`.
+
+This function uses its own arguments and ignores the instrument's
+analysis plan. SurveyStudio's Quality screen runs
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md),
+which passes the settings of the plan's data quality question to this
+function: its speed cut-off, missing threshold, duplicate window and the
+flags that exclude. Call
+[`sframe_plan_quality()`](https://surveyframe.org/reference/sframe_plan_quality.md)
+to get the numbers SurveyStudio shows. Called with its defaults, this
+function flags no one as too fast and excludes no one, so on a plan that
+sets a speed cut-off and exclusions it flags fewer respondents and
+excludes none. The printed report says so when the plan declares
+settings this call did not apply.
 
 ## See also
 

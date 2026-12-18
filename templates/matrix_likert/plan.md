@@ -8,7 +8,7 @@ Demo author
 
 Rendered
 
-16 December 2026
+18 December 2026
 
 **Questionnaire:** Rate each part of the course
 
@@ -16,22 +16,22 @@ Rendered
 
 **Version:** 1.0.0
 
-**Date:** 16 December 2026
+**Date:** 18 December 2026
 
 **Questionnaire hash (SHA-256):**
 
-`c156368d2429f18088b517265bef0ed89f04a598e0bc4c6bf9a1d34dfff9c869`
+`c87d2f3864917a97bd1ef9a12c0a53ed99bd5af97bbca41d21ec26b80713cb8d`
 
 This plan was written by Demo author using surveyframe (Sharafuddin,
 2026) in R (R Core Team, 2026). It describes the questionnaire file with
 the SHA-256 hash above: a .sframe file with this hash holds exactly
 these questions, scales and planned analyses, and can be checked at
-https://surveyframe.org/verify or with read_sframe() in R.
+https://surveyframe.org/verify/ or with read_sframe() in R.
 
 ## Study
 
 **Purpose:** A course evaluation in which students rate each part of a
-course on one grid, compared across students who attended in person and
+course on 1 grid, compared across students who attended in person and
 online.
 
 **Research problem:** A teaching team wants each part of a course rated,
@@ -106,7 +106,7 @@ The questionnaire has no scales.
 (session\_\_Lectures); How would you rate each part of the course?
 Seminars (session\_\_Seminars); How would you rate each part of the
 course? Assessment (session\_\_Assessment); How would you rate each part
-of the course? Reading materials (session\_\_Reading materials)
+of the course? Reading materials (session\_\_reading)
 
 ### RQ 2: How were ratings of the lectures distributed?
 
@@ -141,6 +141,14 @@ unanswered, or sent an earlier respondent’s answers again within an hour
 one on its own.
 
 **Method:** Response quality checks
+
+**Screening rules:** A respondent who takes less than a third of the
+median completion time is excluded. A respondent who leaves more than
+20% of the questions shown unanswered is excluded. A respondent who
+gives the same answer to every item of a scale or grid of 4 or more
+items is excluded. A repeated respondent id, or a submission with the
+same answers as an earlier one started within 60 minutes of it, is
+excluded, keeping the first.
 
 ## Preregistration
 

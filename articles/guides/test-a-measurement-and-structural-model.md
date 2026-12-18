@@ -4,11 +4,11 @@ Declare the measurement and structural model for your constructs, take
 its syntax to lavaan or seminr to fit it, and test mediation and
 moderation.
 
-The example in this guide is *Does content quality bring people back?* A
-measurement and structural model study: whether the quality of a
+The example in this guide is *Does content quality bring people back?*,
+a measurement and structural model study: whether the quality of a
 programme’s content builds satisfaction, and satisfaction the intention
 to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in
-lavaan and seminr; the mediation and moderation are estimated directly.
+lavaan and seminr. The mediation and moderation are estimated directly.
 
 ## In SurveyStudio
 
@@ -16,18 +16,18 @@ lavaan and seminr; the mediation and moderation are estimated directly.
     demo** and pick `sem_pls`.
 2.  On **Design**, see the 3 scales. Each construct of the model is 1
     scale.
-3.  On **Design**, choose **Plan**. RQ1, RQ2 and RQ4 write the model
-    syntax: lavaan for CFA and covariance-based SEM, seminr for PLS-SEM.
-    You fit these models by running the syntax in lavaan or seminr. RQ3
-    and RQ5 estimate mediation and moderation by regression.
+3.  Open **Plan**. RQ1, RQ2 and RQ4 write the model syntax: lavaan for
+    CFA and covariance-based SEM, seminr for PLS-SEM. You fit these
+    models by running the syntax in lavaan or seminr. RQ3 and RQ5
+    estimate mediation and moderation by regression.
 4.  On **Analyse**, copy each syntax block into lavaan or seminr to fit
     the model, and read the mediation and moderation estimates.
 
-![The Design screen with the Does content quality bring people back?
-study open.](../../templates/sem_pls/design.png)
+![SurveyStudio’s Design screen with the study “Does content quality
+bring people back?” open.](../../templates/sem_pls/design.png)
 
-The Design screen with the Does content quality bring people back? study
-open.
+SurveyStudio’s Design screen with the study “Does content quality bring
+people back?” open.
 
 ## In R
 

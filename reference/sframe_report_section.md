@@ -23,8 +23,8 @@ sframe_report_section(report, section, rq = NULL)
 
   Character. One of `"meta"`, `"study"`, `"quality"`, `"missing"`,
   `"descriptives"`, `"distributions"`, `"reliability"`, `"results"`,
-  `"references"`, `"codebook"`, `"models"`, `"full_tables"`,
-  `"provenance"` and `"reproducibility"`.
+  `"references"`, `"codebook"`, `"models"`, `"steps"`, `"full_tables"`,
+  `"provenance"` or `"reproducibility"`.
 
 - rq:
 

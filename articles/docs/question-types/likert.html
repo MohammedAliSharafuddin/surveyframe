@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -134,21 +134,22 @@ Strongly disagree to Strongly agree.</p>
 question selected and its settings panel outlined.</div>
 </div>
 <div class="section level2">
-<h2 id="questions-response-options-and-scales">Questions, response options and scales<a class="anchor" aria-label="anchor" href="#questions-response-options-and-scales"></a>
+<h2 id="questions-answer-options-and-scales">Questions, answer options and scales<a class="anchor" aria-label="anchor" href="#questions-answer-options-and-scales"></a>
 </h2>
 <p>A <strong>question</strong> asks 1 thing and is stored as 1 column.
-Its <strong>response options</strong> are the labelled choices it
-offers, such as Strongly disagree to Strongly agree, and related
-questions share 1 set of options. A <strong>scored scale</strong>
-combines a group of related questions into 1 score, and its reliability
-is checked as a whole.</p>
+Its <strong>answer options</strong> are the labelled choices it offers,
+such as Strongly disagree to Strongly agree, and related questions share
+1 set of options. A <strong>scored scale</strong> combines a group of
+related questions into 1 score, and its reliability is checked as a
+whole.</p>
 <p>To build a scored scale:</p>
 <ol style="list-style-type: decimal">
 <li>Add 1 Likert question for each item of the scale, each with 1
 idea.</li>
 <li>Give every item the same answer options.</li>
 <li>In Scale, assign each item to the scale it scores into.</li>
-<li>Tick Reverse-scored for each item worded against the others.</li>
+<li>Tick Reverse code within scale for each item worded against the
+others.</li>
 <li>In the analysis plan, declare the scale’s reliability and the
 analyses that use its score.</li>
 </ol>
@@ -174,8 +175,9 @@ agree. Give the items of 1 scale the same answer options.</li>
 items combine into 1 score and their reliability is checked
 together.</li>
 <li>
-<strong>Reverse-scored:</strong> tick it for an item worded against
-the others, so a high answer means the same on every item.</li>
+<strong>Reverse code within scale:</strong> tick it for an item
+worded against the others, so a high answer means the same on every
+item.</li>
 </ul>
 </div>
 <div class="section level2">

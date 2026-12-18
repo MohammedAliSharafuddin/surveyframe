@@ -29,11 +29,11 @@ sframe_item_results(data, instrument, scales = NULL)
 An object of class `sframe_item_report`: a named list with one element
 per scale, each a list holding `scale_id`, `label` and `diagnostics`, a
 data frame with one row per item and columns `item_id`, `mean`, `sd`,
-`item_rest_r`, `floor_prop`, `ceiling_prop` and `n_missing`. The floor
-and ceiling shares are proportions. `floor_pct` and `ceiling_pct` give
-the same shares as percentages from 0 to 100.
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) stacks
-every scale's diagnostics into one table.
+`item_rest_r`, `floor_prop`, `ceiling_prop`, `floor_pct`, `ceiling_pct`
+and `n_missing`. `floor_prop` and `ceiling_prop` are proportions, and
+`floor_pct` and `ceiling_pct` give the same shares as percentages from 0
+to 100. [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
+stacks every scale's diagnostics into one table.
 
 ## Details
 

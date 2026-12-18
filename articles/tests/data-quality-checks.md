@@ -1,32 +1,33 @@
-# Quality report
+# Data quality checks
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Quality report
+/ Data quality checks
 
-**When do I use the Quality report?** Use the Quality report when your
+**When do I use data quality checks?** Use data quality checks when your
 research question and data follow this path on the method chooser:
 Descriptive statistics → Data screening → Quality report.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for descriptive
-statistics](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
-Alternatives on the same branch: [Missing
-values](https://surveyframe.org/articles/tests/missing-data-analysis.md).
+Check the path on the [Descriptive statistics
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-describe-the-data-first).
+Alternatives on the same branch: [missing-data
+analysis](https://surveyframe.org/articles/tests/missing-data-analysis.md).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Quality report
+![SurveyStudio’s Plan dialog with data quality checks
 planned.](../../docs/methods/quality.png)
 
-SurveyStudio’s Plan dialog with the Quality report planned.
+SurveyStudio’s Plan dialog with data quality checks planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("input_types")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -41,13 +42,8 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for quality. Use G\*Power or the
-pwr package, and enter the planned size in Study settings.
-
-## What if the assumptions fail?
-
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+This method has no power calculation. Enter the planned size in Survey
+settings, under Study.
 
 ## How do I read and report it?
 
@@ -69,7 +65,7 @@ From the `input_types` demo, in APA 7 style:
 
 ## FAQ
 
-### How do I report the Quality report?
+### How do I report data quality checks?
 
 In APA 7 style, for example: Data quality checks flagged 10 of 120
 respondents (8.3%).

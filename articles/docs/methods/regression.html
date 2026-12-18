@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -133,29 +133,28 @@ or how they change the odds of a yes, an ordered rating or a choice.</p>
 predictors that are only loosely related to each other. For linear
 regression, use a straight-line relation with roughly normal residuals.
 Firth’s correction suits small samples and rare outcomes.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set the outcome and 1 or more
-predictors. The outcome picks the model: a number for linear regression,
-a yes or no for binary logistic, an ordered rating for ordinal logistic,
-and a choice of 3 or more categories for multinomial logistic. Declare
-the hypotheses and the decision rule before collecting responses.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set the outcome
+and 1 or more predictors. The outcome picks the model: a number for
+linear regression, a yes or no for binary logistic, an ordered rating
+for ordinal logistic, and a choice of 3 or more categories for
+multinomial logistic. Declare the hypotheses and the decision rule
+before collecting responses.</p>
 <div class="section level2">
 <h2 id="linear-regression">Linear regression<a class="anchor" aria-label="anchor" href="#linear-regression"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/regression_linear.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Linear regression research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Linear regression research question, from the
+<img src="../../../docs/methods/regression_linear.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Linear regression research question, from the correlation_regression demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Linear
+regression research question, from the
 <code>correlation_regression</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ5:</strong> How much of the value do use and staff time
-together explain? <strong>Null hypothesis (H0):</strong> Use and staff
-time explain none of the variance in value. <strong>Alternative
-hypothesis (H1):</strong> Use and staff time explain some of the
-variance in value. <strong>Planned decision rule:</strong> Reject H0 if
-p &lt; .05, and report the effect size with its 95% confidence
-interval.</p>
+together explain?<br><strong>Null hypothesis (H0):</strong> Use and staff time explain none
+of the variance in value.<br><strong>Alternative hypothesis (H1):</strong> Use and staff time explain
+some of the variance in value.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -166,18 +165,18 @@ SPSS statistics</em> (5th ed.). SAGE.</p>
 <h2 id="binary-logistic-regression">Binary logistic regression<a class="anchor" aria-label="anchor" href="#binary-logistic-regression"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/regression_logistic_binary.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Binary logistic regression research question, from the logistic demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Binary logistic regression research question,
-from the <code>logistic</code> demo.</div>
+<img src="../../../docs/methods/regression_logistic_binary.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Binary logistic regression research question, from the logistic demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Binary
+logistic regression research question, from the <code>logistic</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ1:</strong> Does using the service more predict returning?
-<strong>Null hypothesis (H0):</strong> Use does not change the odds of
-returning. <strong>Alternative hypothesis (H1):</strong> Use changes the
-odds of returning. <strong>Planned decision rule:</strong> Reject H0 if
-p &lt; .05 for the use coefficient, and report its odds ratio with a 95%
-confidence interval.</p>
+<p><strong>RQ1:</strong> Does using the service more predict
+returning?<br><strong>Null hypothesis (H0):</strong> Use does not change the odds of
+returning.<br><strong>Alternative hypothesis (H1):</strong> Use changes the odds of
+returning.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 for the
+use coefficient, and report its odds ratio with a 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -188,18 +187,17 @@ method has one, each titled with the research question.</p>
 <h2 id="ordinal-logistic-regression">Ordinal logistic regression<a class="anchor" aria-label="anchor" href="#ordinal-logistic-regression"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/regression_logistic_ordinal.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Ordinal logistic regression research question, from the logistic demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Ordinal logistic regression research
-question, from the <code>logistic</code> demo.</div>
+<img src="../../../docs/methods/regression_logistic_ordinal.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Ordinal logistic regression research question, from the logistic demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Ordinal
+logistic regression research question, from the <code>logistic</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Does using the service more predict a higher
-satisfaction rating? <strong>Null hypothesis (H0):</strong> Use does not
-change the odds of a higher satisfaction rating. <strong>Alternative
-hypothesis (H1):</strong> Use changes the odds of a higher satisfaction
-rating. <strong>Planned decision rule:</strong> Reject H0 if p &lt; .05
-for the use coefficient, and report its odds ratio with a 95% confidence
+satisfaction rating?<br><strong>Null hypothesis (H0):</strong> Use does not change the odds of a
+higher satisfaction rating.<br><strong>Alternative hypothesis (H1):</strong> Use changes the odds of a
+higher satisfaction rating.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 for the
+use coefficient, and report its odds ratio with a 95% confidence
 interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -211,18 +209,17 @@ method has one, each titled with the research question.</p>
 <h2 id="multinomial-logistic-regression">Multinomial logistic regression<a class="anchor" aria-label="anchor" href="#multinomial-logistic-regression"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/regression_logistic_multinomial.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Multinomial logistic regression research question, from the logistic demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Multinomial logistic regression research
-question, from the <code>logistic</code> demo.</div>
+<img src="../../../docs/methods/regression_logistic_multinomial.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Multinomial logistic regression research question, from the logistic demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Multinomial
+logistic regression research question, from the <code>logistic</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ3:</strong> Does using the service more predict which offer
-a customer values most? <strong>Null hypothesis (H0):</strong> Use does
-not change which offer is preferred. <strong>Alternative hypothesis
-(H1):</strong> Use changes which offer is preferred. <strong>Planned
-decision rule:</strong> Reject H0 if the likelihood-ratio test of use
-has p &lt; .05.</p>
+a customer values most?<br><strong>Null hypothesis (H0):</strong> Use does not change which offer
+is preferred.<br><strong>Alternative hypothesis (H1):</strong> Use changes which offer is
+preferred.<br><strong>Planned decision rule:</strong> Reject H0 if the
+likelihood-ratio test of use has p &lt; .05.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -233,19 +230,18 @@ method has one, each titled with the research question.</p>
 <h2 id="firth-logistic-regression">Firth logistic regression<a class="anchor" aria-label="anchor" href="#firth-logistic-regression"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/firth_logistic.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Firth logistic regression research question, from the small_sample demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Firth logistic regression research question,
-from the <code>small_sample</code> demo.</div>
+<img src="../../../docs/methods/firth_logistic.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Firth logistic regression research question, from the small_sample demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Firth
+logistic regression research question, from the
+<code>small_sample</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ3:</strong> Does attending more sessions predict returning,
-with a small-sample correction? <strong>Null hypothesis (H0):</strong>
-Sessions attended do not change the odds of returning.
-<strong>Alternative hypothesis (H1):</strong> Sessions attended change
-the odds of returning. <strong>Planned decision rule:</strong> Reject H0
-if the penalised likelihood p &lt; .05, and report the odds ratio with
-its 95% confidence interval.</p>
+with a small-sample correction?<br><strong>Null hypothesis (H0):</strong> Sessions attended do not change
+the odds of returning.<br><strong>Alternative hypothesis (H1):</strong> Sessions attended change
+the odds of returning.<br><strong>Planned decision rule:</strong> Reject H0 if the penalised
+likelihood p &lt; .05, and report the odds ratio with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Cross-tab: surveyframe</title>
+<title>Cross-tabulation: surveyframe</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
@@ -16,9 +16,9 @@
 <link href="../../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Cross-tab: surveyframe">
-<meta name="description" content="When to use the Cross-tab in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Cross-tab in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Cross-tabulation: surveyframe">
+<meta name="description" content="When to use a cross-tabulation in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use a cross-tabulation in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -117,7 +117,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../../logo.svg" class="logo" alt=""><h1>Cross-tab</h1>
+      <img src="../../logo.svg" class="logo" alt=""><h1>Cross-tabulation</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/MohammedAliSharafuddin/surveyframe/blob/main/vignettes/articles/tests/cross-tabulation.Rmd" class="external-link"><code>vignettes/articles/tests/cross-tabulation.Rmd</code></a></small>
@@ -127,27 +127,32 @@
     
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
-Cross-tab</p>
-<p><strong>When do I use the Cross-tab?</strong> Use the Cross-tab when
-your research question and data follow this path on the method chooser:
-Descriptive statistics → Bivariate nominal → Cross-tab.</p>
+Cross-tabulation</p>
+<p><strong>When do I use a cross-tabulation?</strong> Use a
+cross-tabulation when your research question and data follow this path
+on the method chooser: Descriptive statistics → Bivariate nominal →
+Cross-tab.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for descriptive
-statistics</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-describe-the-data-first">Descriptive
+statistics chart</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/crosstab.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Cross-tab planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Cross-tab
-planned.</div>
+<img src="../../docs/methods/crosstab.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with a cross-tabulation planned."><div class="figcaption">SurveyStudio’s Plan dialog with a
+cross-tabulation planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("matrix_likert")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ3"</span>,</span>
@@ -160,24 +165,24 @@ planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for chi-squared test. Use
-G*Power or the pwr package, and enter the planned size in Study
-settings.</p>
+<p>surveyframe has no built-in sample-size calculation for a
+cross-tabulation with its chi-squared test. Use G*Power or the pwr
+package, and enter the planned size in Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe checks the Cross-tab’s assumptions when the responses
-arrive and names any that fail in the result. A plan can declare the
-alternative before the data, <a href="fishers-exact-test.html">Fisher’s
-exact</a>, which is then reported instead, with the planned result
-beside it.</p>
+<p>surveyframe checks the assumptions of a cross-tabulation when the
+responses arrive and names any that fail in the result. A plan can
+declare the alternative before the data, <a href="fishers-exact-test.html">Fisher’s exact test</a>, which is then
+reported instead, with the planned result beside it.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-my-sample-is-small">What if my sample is small?<a class="anchor" aria-label="anchor" href="#what-if-my-sample-is-small"></a>
 </h2>
-<p>Small sample (N = 20): the p value of this chi-squared test rests on
-large-sample assumptions, so check it against Fisher’s exact test.</p>
+<p>Small sample (N = 20): the p value of this cross-tabulation’s
+chi-squared test rests on large-sample assumptions, so check it against
+Fisher’s exact test.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
@@ -189,8 +194,17 @@ large-sample assumptions, so check it against Fisher’s exact test.</p>
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.00</mn><mo>,</mo><mn>.56</mn></mrow><annotation encoding="application/x-tex">.00, .56</annotation></semantics></math>
 (demonstration data)</p>
 </blockquote>
-<table class="table">
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
 <thead><tr class="header">
+<th>How did you take the course?</th>
 <th>Poor</th>
 <th>Fair</th>
 <th>Good</th>
@@ -199,6 +213,7 @@ large-sample assumptions, so check it against Fisher’s exact test.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td>In person</td>
 <td>1</td>
 <td>4</td>
 <td>7</td>
@@ -206,6 +221,7 @@ large-sample assumptions, so check it against Fisher’s exact test.</p>
 <td>5</td>
 </tr>
 <tr class="even">
+<td>Online</td>
 <td>0</td>
 <td>1</td>
 <td>2</td>
@@ -219,23 +235,24 @@ large-sample assumptions, so check it against Fisher’s exact test.</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-What if the assumptions of the Cross-tab are not met?
+What if the assumptions of a cross-tabulation are not met?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
 <p>surveyframe checks them when the responses arrive and names any that
-fail. Declare Fisher’s exact as the alternative before the data, and it
-is reported instead, with the planned Cross-tab beside it.</p>
+fail. Declare Fisher’s exact test as the alternative before the data,
+and it is reported instead, with the planned cross-tabulation beside
+it.</p>
 <h3 data-toc-skip id="faq-2">
-How do I report the Cross-tab?
+How do I report a cross-tabulation?
 <a class="anchor" aria-label="anchor" href="#faq-2"></a>
 </h3>
 <p>In APA 7 style, for example: χ²(4, <em>N</em> = 45) = 5.37,
 <em>p</em> = .251, <em>V</em> = .35, 95% CI
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.00</mn><mo>,</mo><mn>.56</mn></mrow><annotation encoding="application/x-tex">.00, .56</annotation></semantics></math>.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Cross-tab?","acceptedAnswer":{"@type":"Answer","text":"Use the Cross-tab when your research question and data follow this path on the method chooser: Descriptive statistics → Bivariate nominal → Cross-tab."}},{"@type":"Question","name":"What if the assumptions of the Cross-tab are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Fisher's exact as the alternative before the data, and it is reported instead, with the planned Cross-tab beside it."}},{"@type":"Question","name":"How do I report the Cross-tab?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: χ²(4, N = 45) = 5.37, p = .251, V = .35, 95% CI [.00, .56]."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a cross-tabulation?","acceptedAnswer":{"@type":"Answer","text":"Use a cross-tabulation when your research question and data follow this path on the method chooser: Descriptive statistics → Bivariate nominal → Cross-tab."}},{"@type":"Question","name":"What if the assumptions of a cross-tabulation are not met?","acceptedAnswer":{"@type":"Answer","text":"surveyframe checks them when the responses arrive and names any that fail. Declare Fisher's exact test as the alternative before the data, and it is reported instead, with the planned cross-tabulation beside it."}},{"@type":"Question","name":"How do I report a cross-tabulation?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: χ²(4, N = 45) = 5.37, p = .251, V = .35, 95% CI [.00, .56]."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Cross-tab","about":"Use the Cross-tab when your research question and data follow this path on the method chooser: Descriptive statistics → Bivariate nominal → Cross-tab.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Cross-tabulation","about":"Use a cross-tabulation when your research question and data follow this path on the method chooser: Descriptive statistics → Bivariate nominal → Cross-tab.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

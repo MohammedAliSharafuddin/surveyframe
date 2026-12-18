@@ -73,6 +73,8 @@ it.
 | A decision between options on 4 criteria | MCDA | `mcdm_choice` |
 | Fewer than 30 respondents | Small-sample methods | `small_sample` |
 | Tick-all-that-apply, or a ranking | Items that expand | `multi_response` |
+| A sample whose groups differ from the population’s | Design weights | `weighted_survey` |
+| An effect that may pass through or depend on a third variable | Mediation and moderation | `mediation_moderation` |
 
 The 6 demos below teach presentation and provenance, and each reuses a
 method from the tables above:
@@ -107,11 +109,13 @@ the plan, the data contract and the report together as one object.
        |
     Record    amend_sframe(), sframe_get_amendments()
 
-The 5 stages are the groups in SurveyStudio’s left menu.
+The 5 stages are the groups in SurveyStudio’s side menu on a wide
+screen. On a phone, the same screens sit under 6 stages: Design, Plan,
+Host, Collect, Responses and Report.
 
 The step that matters is the first one. The analysis plan is declared
-**inside the instrument, before any data exists**, so running it later
-is the execution of a contract, which is what separates it from a search
+**inside the instrument, before any data exist**, so running it later is
+the execution of a contract, which is what separates it from a search
 for something significant.
 
 ## Start here: your first survey
@@ -122,8 +126,8 @@ demo <- sframe_demo("first_survey")
 demo$instrument
 ```
 
-5 questions, 1 of them an attention check, a section break and a plan
-with 4 research questions. This is what a respondent sees:
+The demo has 5 questions, 1 of them an attention check, a section break
+and a plan with 4 research questions. This is what a respondent sees:
 
 ![The Event feedback survey as a respondent sees it: a required question
 on whether they attended before, age, the day attended, an attention
@@ -221,12 +225,12 @@ rel <- sframe_reliability_results(ls_demo$responses, ls_demo$instrument)
 as.data.frame(rel)[, c("scale_id", "n_items", "alpha")]
 ```
 
-One item is reverse worded and declared with `reverse = TRUE`, so
-scoring handles it and remembers for you.
+One item is reverse worded and declared with `reverse = TRUE`, so every
+scoring of the scale reverses it without further code.
 
 ### Factor structure, and a path model
 
-`factor_structure` asks whether the data supports the factors you
+`factor_structure` asks whether the data support the factors you
 assumed. `sem_pls` declares 3 constructs and a path model, and generates
 the syntax for both lavaan and seminr, which you then fit in those
 packages. The model type decides which: asking for PLS syntax from a
@@ -260,11 +264,16 @@ grep("^session__", names(ml$responses), value = TRUE)
 `multiple_choice` and `ranking` expand the same way, one column per
 option. See `sframe_demo("multi_response")`.
 
-**A trap worth knowing:** when a matrix row label contains a space, the
+The fourth row is keyed `reading`, so its column is `session__reading`,
+and the item’s `row_labels` shows it to respondents as Reading
+materials.
+
+**A trap worth knowing:** when a matrix row key contains a space, the
 column does too, and
 [`read.csv()`](https://rdrr.io/r/utils/read.table.html) will quietly
 rewrite `session__Reading materials` as `session__Reading.materials`,
-which no longer matches the contract the instrument declares. Read with
+which no longer matches the contract the instrument declares. Key rows
+without spaces and show the text through `row_labels`, or read with
 `check.names = FALSE`.
 
 ### Questions only some people see
@@ -279,9 +288,8 @@ br <- sframe_demo("branching")
 sframe_get_branches(br$instrument)[[1]]
 ```
 
-A blank left by skip logic is **structural**, not missing data. The
-respondent was never asked. That distinction matters when you report
-completeness.
+A blank left by skip logic is **structural**: the respondent was never
+asked. That distinction matters when you report completeness.
 
 ### Free text
 
@@ -350,7 +358,7 @@ button.](figures/presentation-conversational-branching.png)
 
 ## Collect responses, and share the results
 
-3 routes, and the same instrument serves all 3.
+There are 3 routes, and the same instrument serves all 3.
 
 ``` r
 
@@ -414,8 +422,8 @@ read_sframe(tampered)
 #> ! Integrity check failed for:
 #> /home/runner/work/_temp/Library/surveyframe/extdata/demos/verification_tampered.sframe
 #> The file may have been modified after it was written.
-#> Expected hash: ef5bdc06dbcb59bf55bac2db447d16de40b62e4c5bb2e479ee8b462e4ba95b37
-#> Stored hash:   8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5
+#> Hash of the content now:   ef5bdc06dbcb59bf55bac2db447d16de40b62e4c5bb2e479ee8b462e4ba95b37
+#> Hash stored in the file:   8f529c3d2cce62314cbe4fe9eef86676d26173e45b8e508118ae2b2dcc5ef3d5
 ```
 
 The altered file refuses to load because its content no longer matches
@@ -449,8 +457,8 @@ export_responses(d$responses, d$instrument, "two_group.sav")
 The `.sav` arrives with the question wording and the response options
 already attached, so your variables read “The event ran to time.” and
 “Strongly disagree” in place of `org_1` and `1`. **The plain CSV carries
-codes**, and the codebook is what gives them meaning, so use one or the
-other.
+codes**, and the codebook gives them meaning, so use the labelled `.sav`
+or the CSV with its codebook.
 
 **If a number comes out differently, we want to hear about it.** [Open
 an issue](https://github.com/MohammedAliSharafuddin/surveyframe/issues)

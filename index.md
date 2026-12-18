@@ -91,13 +91,14 @@ templates](https://surveyframe.org/articles/templates.md)
 
 ## How a study runs
 
-| Stage | What you do | In R |
+| Stage | In SurveyStudio | In R |
 |----|----|----|
-| **Build** | Design the questionnaire, then plan each research question with its test, variables, hypotheses and decision rule, before collecting responses | [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md), [`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md) |
-| **Collect** | Export the survey as 1 web page and store responses where you choose, such as a Google Sheet you own, then load them | [`export_survey()`](https://surveyframe.org/reference/export_survey.md), [`read_responses()`](https://surveyframe.org/reference/read_responses.md) |
-| **Analyse** | Look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md), [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md) |
-| **Report** | Write the report in APA 7, as HTML, Word, PDF or OpenDocument | [`render_report()`](https://surveyframe.org/reference/render_report.md) |
-| **Record** | Keep the references and every amendment, each with its reason, inside the file | [`sframe_get_references()`](https://surveyframe.org/reference/sframe_get_references.md), [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md), [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md) |
+| **Design** | Write the questions and preview the survey as respondents see it | [`sframe_instrument()`](https://surveyframe.org/reference/sframe_instrument.md), [`preview_survey()`](https://surveyframe.org/reference/preview_survey.md) |
+| **Plan** | Tie each research question to its test, variables, hypotheses and decision rule, before any answer arrives | [`sframe_plan()`](https://surveyframe.org/reference/sframe_plan.md) |
+| **Host** | Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer | [`export_google_sheet()`](https://surveyframe.org/reference/export_google_sheet.md) |
+| **Collect** | Download the survey as 1 web page and share its link | [`export_survey()`](https://surveyframe.org/reference/export_survey.md) |
+| **Responses** | Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | [`read_responses()`](https://surveyframe.org/reference/read_responses.md), [`sframe_quality_results()`](https://surveyframe.org/reference/sframe_quality_results.md), [`run_analysis_plan()`](https://surveyframe.org/reference/run_analysis_plan.md) |
+| **Report** | Write the APA 7 report, with the references and every amendment kept in the file | [`render_report()`](https://surveyframe.org/reference/render_report.md), [`sframe_get_references()`](https://surveyframe.org/reference/sframe_get_references.md), [`amend_sframe()`](https://surveyframe.org/reference/amend_sframe.md), [`sframe_get_amendments()`](https://surveyframe.org/reference/sframe_get_amendments.md) |
 
 [Run a study in
 SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.md)
@@ -112,8 +113,8 @@ of the answers (scale, ordinal or nominal) and the design. [Which
 statistical test should I
 use?](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 walks through 8 charts to the right test, and each of the 58 tests has
-its own page. In SurveyStudio, **Help me choose** in the Plan dialog
-asks the same questions and sets the test.
+its own page. In SurveyStudio, **Help me choose a method** on the Plan
+screen asks the same questions and sets the test.
 
 ![Flowchart that starts from what the research question asks and leads
 to 1 of 8 charts: a difference between groups or conditions, a
@@ -124,7 +125,7 @@ alternatives or text analysis.](docs/methods/choose-start.svg)
 Show the chart for differences between groups or conditions
 
 ![Flowchart for a difference between groups or conditions, by the kind
-of answer the outcome gives. Scale, such as a score from several items
+of answer the outcome gives. Scale, such as a score from 2 or more items
 or age: check the score's reliability first, then, if normality is
 expected and n is at least 30, the paired t test or the independent t
 test with Welch's correction, then repeated-measures ANOVA, or one-way
@@ -183,7 +184,8 @@ script it.
 question asks, the level of measurement of your answers and the design.
 The [method
 chooser](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-walks through it, and Help me choose in the Plan dialog does the same.
+walks through it, and **Help me choose a method** on the Plan screen
+does the same.
 
 **Can I use data I have already collected?** Collected data works too:
 describe the questions, then load the CSV with
@@ -196,7 +198,9 @@ arrives.
 **Can I preregister the plan on OSF?**
 [`render_report()`](https://surveyframe.org/reference/render_report.md)
 without data writes the pre-analysis plan with the file’s hash, ready to
-upload to OSF or AsPredicted, and [Register on
+upload to OSF, and
+[`sframe_registration_answers()`](https://surveyframe.org/reference/sframe_registration_answers.md)
+fills AsPredicted’s 8 questions. [Register on
 OSF](https://surveyframe.org/articles/learn/register-on-osf.md) shows
 each step.
 

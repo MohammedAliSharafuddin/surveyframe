@@ -21,7 +21,7 @@ sframe_registration_answers(
 
 - instrument:
 
-  An `sframe_instrument` object.
+  An `sframe` object.
 
 - registry:
 
@@ -59,10 +59,11 @@ Answers the file can give are built from it: the hypotheses from the
 plan research questions, the measured variables from the items, the
 indices from the scales, the statistical models from the plan and the
 models, the inference criteria from each research question's
-significance level and decision rule, and exclusions from the attention
-checks. A question the file cannot answer reads "Not specified", with
-where to add it. The instrument's SHA-256 hash is at the top, and
-surveyframe and R are cited with a reference list at the end.
+significance level and decision rule, and exclusions from the data
+quality question's rules and the attention checks. A question the file
+cannot answer reads "Not specified", with where to add it. The
+instrument's SHA-256 hash is at the top, and surveyframe and R are cited
+with a reference list at the end.
 
 ## See also
 

@@ -21,8 +21,8 @@ The slider rating as the respondent sees it.
 
 ## Settings
 
-- **Minimum, maximum and step:** set the range and how finely the
-  respondent can place the handle.
+- **Min, Max and Step:** set the range and how finely the respondent can
+  place the handle.
 
 ## Best practices for research
 

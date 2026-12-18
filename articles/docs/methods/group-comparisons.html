@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -130,32 +130,30 @@
 <p>These methods test whether an outcome differs between 2 or more
 groups of respondents.</p>
 <p><strong>Assumptions:</strong> use responses from independent
-respondents. The t-test and ANOVA assume a roughly normal outcome in
-each group and similar spread, the rank-based tests do not. ANCOVA adds
-a straight-line relation with the covariate.</p>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and choose the method. Set the outcome, a numeric
-answer, and the grouping variable, a single-choice answer. Two-way ANOVA
-takes a second grouping variable, and ANCOVA a numeric covariate.
-Declare the hypotheses and the decision rule before collecting
-responses.</p>
+respondents. The t test and ANOVA assume a roughly normal outcome in
+each group and similar spread. The rank-based tests make no such
+assumption. ANCOVA adds a straight-line relation with the covariate.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then choose the method. Set the outcome,
+a numeric answer, and the grouping variable, a single-choice answer.
+Two-way ANOVA takes a second grouping variable, and ANCOVA a numeric
+covariate. Declare the hypotheses and the decision rule before
+collecting responses.</p>
 <div class="section level2">
-<h2 id="independent-samples-t-test">Independent samples t-test<a class="anchor" aria-label="anchor" href="#independent-samples-t-test"></a>
+<h2 id="welchs-t-test-independent-samples">Welch’s t test (independent samples)<a class="anchor" aria-label="anchor" href="#welchs-t-test-independent-samples"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/t_test_ind.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Independent samples t-test research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Independent samples t-test research question,
-from the <code>first_survey</code> demo.</div>
+<img src="../../../docs/methods/t_test_ind.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Welch’s t test (independent samples) research question, from the first_survey demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Welch’s t
+test (independent samples) research question, from the
+<code>first_survey</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ3:</strong> Do first-time and returning attendees differ in
-age? <strong>Null hypothesis (H0):</strong> Mean age does not differ
-between first-time and returning attendees. <strong>Alternative
-hypothesis (H1):</strong> Mean age differs between first-time and
-returning attendees. <strong>Planned decision rule:</strong> Reject H0
-if p &lt; .05, and report the effect size with its 95% confidence
-interval.</p>
+age?<br><strong>Null hypothesis (H0):</strong> Mean age does not differ between
+first-time and returning attendees.<br><strong>Alternative hypothesis (H1):</strong> Mean age differs between
+first-time and returning attendees.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -168,19 +166,17 @@ Erlbaum.</p>
 <h2 id="mann-whitney-u-test">Mann-Whitney U test<a class="anchor" aria-label="anchor" href="#mann-whitney-u-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/mann_whitney.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Mann-Whitney U test research question, from the two_group demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Mann-Whitney U test research question, from
-the <code>two_group</code> demo.</div>
+<img src="../../../docs/methods/mann_whitney.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Mann-Whitney U test research question, from the two_group demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Mann-Whitney
+U test research question, from the <code>two_group</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Do in-person and online attendees differ in
-sessions attended, without assuming normality? <strong>Null hypothesis
-(H0):</strong> The distribution of sessions attended is the same for
-both formats. <strong>Alternative hypothesis (H1):</strong> Sessions
-attended tend to be higher in one format. <strong>Planned decision
-rule:</strong> Reject H0 if p &lt; .05 on this rank-based test, and
-report the effect size with its 95% confidence interval.</p>
+sessions attended, without assuming normality?<br><strong>Null hypothesis (H0):</strong> The distribution of sessions
+attended is the same for both formats.<br><strong>Alternative hypothesis (H1):</strong> Sessions attended tend to
+be higher in one format.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
+rank-based test, and report the effect size with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -194,17 +190,15 @@ Statistics</em>, <em>18</em>(1), 50-60.</p>
 <h2 id="one-way-anova">One-way ANOVA<a class="anchor" aria-label="anchor" href="#one-way-anova"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/anova_one.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a One-way ANOVA research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a One-way ANOVA research question, from the
-<code>multi_group</code> demo.</div>
+<img src="../../../docs/methods/anova_one.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the One-way ANOVA research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan dialog for the One-way ANOVA
+research question, from the <code>multi_group</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ1:</strong> Do the 3 attendee roles differ in sessions
-attended? <strong>Null hypothesis (H0):</strong> Mean sessions attended
-are equal across the 3 roles. <strong>Alternative hypothesis
-(H1):</strong> Mean sessions attended differ for at least 1 role.
-<strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+attended?<br><strong>Null hypothesis (H0):</strong> Mean sessions attended are equal
+across the 3 roles.<br><strong>Alternative hypothesis (H1):</strong> Mean sessions attended
+differ for at least 1 role.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
 report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -221,19 +215,18 @@ workers</em>. Oliver &amp; Boyd. Shapiro, S. S., &amp; Wilk, M. B.
 <h2 id="kruskal-wallis-test">Kruskal-Wallis test<a class="anchor" aria-label="anchor" href="#kruskal-wallis-test"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/kruskal_wallis.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Kruskal-Wallis test research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Kruskal-Wallis test research question, from
-the <code>multi_group</code> demo.</div>
+<img src="../../../docs/methods/kruskal_wallis.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Kruskal-Wallis test research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan dialog for the
+Kruskal-Wallis test research question, from the <code>multi_group</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ2:</strong> Do the 3 attendee roles differ in sessions
-attended according to a Kruskal-Wallis test? <strong>Null hypothesis
-(H0):</strong> Sessions attended have the same distribution across
-roles. <strong>Alternative hypothesis (H1):</strong> Sessions attended
-differ in distribution for at least 1 role. <strong>Planned decision
-rule:</strong> Reject H0 if p &lt; .05 on this rank-based test, and
-report the effect size with its 95% confidence interval.</p>
+attended according to a Kruskal-Wallis test?<br><strong>Null hypothesis (H0):</strong> Sessions attended have the same
+distribution across roles.<br><strong>Alternative hypothesis (H1):</strong> Sessions attended differ
+in distribution for at least 1 role.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05 on this
+rank-based test, and report the effect size with its 95% confidence
+interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>
@@ -247,17 +240,14 @@ analysis. <em>Journal of the American Statistical Association</em>,
 <h2 id="two-way-anova">Two-way ANOVA<a class="anchor" aria-label="anchor" href="#two-way-anova"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/anova_two.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Two-way ANOVA research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Two-way ANOVA research question, from the
-<code>multi_group</code> demo.</div>
+<img src="../../../docs/methods/anova_two.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Two-way ANOVA research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Two-way ANOVA
+research question, from the <code>multi_group</code> demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
-<p><strong>RQ3:</strong> Do role and format both matter? <strong>Null
-hypothesis (H0):</strong> Neither role, format nor their interaction
-affects sessions attended. <strong>Alternative hypothesis (H1):</strong>
-Role, format or their interaction affects sessions attended.
-<strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+<p><strong>RQ3:</strong> Do role and format both matter?<br><strong>Null hypothesis (H0):</strong> Neither role, format nor their
+interaction affects sessions attended.<br><strong>Alternative hypothesis (H1):</strong> Role, format or their
+interaction affects sessions attended.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
 report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
@@ -272,19 +262,17 @@ test for normality. <em>Biometrika</em>, <em>52</em>(3-4), 591-611.</p>
 <h2 id="analysis-of-covariance-ancova">Analysis of covariance (ANCOVA)<a class="anchor" aria-label="anchor" href="#analysis-of-covariance-ancova"></a>
 </h2>
 <div class="float">
-<img src="../../../docs/methods/ancova.png" style="width:90.0%" alt="SurveyStudio’s Plan screen with the Edit Analysis Plan dialog for a Analysis of covariance (ANCOVA) research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan screen with the Edit
-Analysis Plan dialog for a Analysis of covariance (ANCOVA) research
-question, from the <code>multi_group</code> demo.</div>
+<img src="../../../docs/methods/ancova.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog for the Analysis of covariance (ANCOVA) research question, from the multi_group demo."><div class="figcaption">SurveyStudio’s Plan dialog for the Analysis of
+covariance (ANCOVA) research question, from the <code>multi_group</code>
+demo.</div>
 </div>
 <p>In the pre-analysis plan:</p>
 <blockquote>
 <p><strong>RQ4:</strong> Does the role difference survive adjusting for
-age? <strong>Null hypothesis (H0):</strong> Adjusted for age, mean
-sessions attended are equal across roles. <strong>Alternative hypothesis
-(H1):</strong> Adjusted for age, mean sessions attended differ for at
-least 1 role. <strong>Planned decision rule:</strong> Reject H0 if p
-&lt; .05, and report the effect size with its 95% confidence
-interval.</p>
+age?<br><strong>Null hypothesis (H0):</strong> Adjusted for age, mean sessions
+attended are equal across roles.<br><strong>Alternative hypothesis (H1):</strong> Adjusted for age, mean
+sessions attended differ for at least 1 role.<br><strong>Planned decision rule:</strong> Reject H0 if p &lt; .05, and
+report the effect size with its 95% confidence interval.</p>
 </blockquote>
 <p>In the report: the APA 7 sentence and a table, with a chart where the
 method has one, each titled with the research question.</p>

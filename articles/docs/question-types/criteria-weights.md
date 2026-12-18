@@ -3,7 +3,7 @@
 [Documentation](https://surveyframe.org/articles/docs.md) / [Question
 types](https://surveyframe.org/articles/docs.html#question-types)
 
-Add a question, choose Criteria weight, and list the criteria to divide
+Add a question, choose Criteria weights, and list the criteria to divide
 100 points across.
 
 ![SurveyStudio’s Design screen with the criteria weighting question

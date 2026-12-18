@@ -1,30 +1,31 @@
-# Moderation
+# Moderation analysis
 
 [Documentation](https://surveyframe.org/articles/docs.md) / [Choose a
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
-/ Moderation
+/ Moderation analysis
 
-**When do I use the Moderation?** Use the Moderation when your research
-question and data follow this path on the method chooser: Prediction →
-Third variable → Moderator → Moderation.
+**When do I use moderation analysis?** Use moderation analysis when your
+research question and data follow this path on the method chooser:
+Prediction → Third variable → Moderator → Moderation.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for predict an
-outcome](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Predict an outcome
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#which-model-predicts-an-outcome).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Moderation
+![SurveyStudio’s Plan dialog with moderation analysis
 planned.](../../docs/methods/moderation.png)
 
-SurveyStudio’s Plan dialog with the Moderation planned.
+SurveyStudio’s Plan dialog with moderation analysis planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("sem_pls")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -39,14 +40,14 @@ results <- run_analysis_plan(responses, instrument)
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for moderation model. Use
-G\*Power or the pwr package, and enter the planned size in Study
-settings.
+surveyframe has no built-in sample-size calculation for the moderation
+model. Use G\*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.
 
 ## What if the assumptions fail?
 
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+surveyframe checks this method’s assumptions when the responses arrive
+and lists each check in the result’s notes.
 
 ## How do I read and report it?
 
@@ -59,16 +60,16 @@ From the `sem_pls` demo, in APA 7 style:
 > ```
 > , *t*(146) = 1.65, *p* = .101. (demonstration data)
 
-| Term | B | SE | 95% CI LL | 95% CI UL | t | p |
-|----|----|----|----|----|----|----|
-| (Intercept) | 4.2727141 | 1.6868460 | 0.93892332 | 7.6065050 | 2.5329604 | 0.01236668 |
-| Content quality | -0.6091163 | 0.4378227 | -1.47440531 | 0.2561727 | -1.3912397 | 0.16626914 |
-| Satisfaction | -0.3193871 | 0.4663950 | -1.24114481 | 0.6023705 | -0.6847997 | 0.49455600 |
-| Content quality × Satisfaction | 0.1880172 | 0.1138486 | -0.03698703 | 0.4130215 | 1.6514667 | 0.10079260 |
+| Term                           | *B*   | *SE* | 95% CI *LL* | 95% CI *UL* | *t*   | *p*  |
+|--------------------------------|-------|------|-------------|-------------|-------|------|
+| (Intercept)                    | 4.27  | 1.69 | 0.94        | 7.61        | 2.53  | .012 |
+| Content quality                | −0.61 | 0.44 | −1.47       | 0.26        | −1.39 | .166 |
+| Satisfaction                   | −0.32 | 0.47 | −1.24       | 0.60        | −0.68 | .495 |
+| Content quality × Satisfaction | 0.19  | 0.11 | −0.04       | 0.41        | 1.65  | .101 |
 
 ## FAQ
 
-### How do I report the Moderation?
+### How do I report moderation analysis?
 
 In APA 7 style, for example: The interaction of “Content quality” and
 “Satisfaction” on “Intention to return” was *b* = 0.19, 95% CI

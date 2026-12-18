@@ -12,7 +12,7 @@ topicmodels::LDA()."><meta property="og:image" content="https://surveyframe.org/
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -119,8 +119,8 @@ document-term matrix with <code><a href="https://juliasilge.github.io/tidytext/r
 
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>
 <dd><p>A list with <code>k</code> (topic count, default <code>4L</code>, which is a demonstration
-value to tune for real data: see <code><a href="../articles/text-analysis.html">vignette("text-analysis")</a></code>'s topic-
-modelling section for <code><a href="https://rdrr.io/pkg/topicmodels/man/perplexity.html" class="external-link">topicmodels::perplexity()</a></code>-based selection),
+value to tune for real data: see the topic modelling section of
+<code><a href="../articles/text-analysis.html">vignette("text-analysis")</a></code> for <code><a href="https://rdrr.io/pkg/topicmodels/man/perplexity.html" class="external-link">topicmodels::perplexity()</a></code>-based selection),
 <code>seed</code> (default <code>42L</code>), <code>stop_words</code> (passed through to the tokeniser).</p></dd>
 
 
@@ -133,8 +133,8 @@ modelling section for <code><a href="https://rdrr.io/pkg/topicmodels/man/perplex
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A runner-contract result list: <code>test = "topic_model_lda"</code>,
 <code>table</code> (topic/term/beta/rank, top 10 terms per topic), <code>fit</code> (a
-runtime-only list holding the LDA model object and the document-row-to-
-respondent mapping needed by <code><a href="sframe_extract_quotes.html">sframe_extract_quotes()</a></code>), <code>apa</code>, <code>prompt</code>. On
+runtime-only list holding the LDA model object and the mapping from document
+rows to respondents needed by <code><a href="sframe_extract_quotes.html">sframe_extract_quotes()</a></code>), <code>apa</code>, <code>prompt</code>. On
 failure: <code>list(test = "topic_model_lda", error = &lt;message&gt;)</code>.</p>
     </div>
 

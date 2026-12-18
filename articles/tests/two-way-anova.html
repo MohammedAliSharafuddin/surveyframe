@@ -17,8 +17,8 @@
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="Two-way ANOVA: surveyframe">
-<meta name="description" content="When to use the Two-way ANOVA in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the Two-way ANOVA in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta name="description" content="When to use two-way ANOVA in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use two-way ANOVA in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -128,28 +128,33 @@
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
 Two-way ANOVA</p>
-<p><strong>When do I use the Two-way ANOVA?</strong> Use the Two-way
-ANOVA when your research question and data follow this path on the
-method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples →
-Independent t test → 3 or more groups → One-way ANOVA → 2 factors →
-Two-way ANOVA.</p>
+<p><strong>When do I use two-way ANOVA?</strong> Use two-way ANOVA when
+your research question and data follow this path on the method chooser:
+Difference → Scale → Normal distribution expected? Yes, n ≥ 30 →
+Independent samples → Independent t test → 3 or more groups → One-way
+ANOVA → 2 factors → Two-way ANOVA.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for difference between
-groups or conditions</a>. Alternatives on the same branch: <a href="ancova.html">ANCOVA</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#which-test-compares-groups-or-conditions">Difference
+between groups or conditions chart</a>. Alternatives on the same branch:
+<a href="ancova.html">ANCOVA</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/anova_two.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the Two-way ANOVA planned."><div class="figcaption">SurveyStudio’s Plan dialog with the Two-way
-ANOVA planned.</div>
+<img src="../../docs/methods/anova_two.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with two-way ANOVA planned."><div class="figcaption">SurveyStudio’s Plan dialog with two-way ANOVA
+planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("multi_group")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ3"</span>,</span>
@@ -162,14 +167,15 @@ ANOVA planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for two-way ANOVA. Use G*Power
-or the pwr package, and enter the planned size in Study settings.</p>
+<p>surveyframe has no built-in sample-size calculation for the two-way
+ANOVA. Use G*Power or the pwr package, and enter the planned size in
+Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
 </h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>surveyframe checks this method’s assumptions when the responses
+arrive and lists each check in the result’s notes.</p>
 </div>
 <div class="section level2">
 <h2 id="what-if-my-sample-is-small">What if my sample is small?<a class="anchor" aria-label="anchor" href="#what-if-my-sample-is-small"></a>
@@ -183,13 +189,13 @@ intervals, after checking the residuals.</p>
 </h2>
 <p>From the <code>multi_group</code> demo, in APA 7 style:</p>
 <blockquote>
-<p>“Which best describes you?”, <em>F</em>(2, 69) = 8.87, <em>p</em>
-&lt; .001, partial η² = .20; “How did you attend?”, <em>F</em>(1, 69) =
-0.00, <em>p</em> = .959, partial η² = .000; “Which best describes you?”
-× “How did you attend?”, <em>F</em>(2, 69) = 2.49, <em>p</em> = .090,
-partial η² = .07. Sums of squares are Type III, with sum-to-zero
-contrasts, so each effect is tested after the others. (demonstration
-data)</p>
+<p>For “Which best describes you?”, <em>F</em>(2, 69) = 8.87, <em>p</em>
+&lt; .001, partial η² = .20. For “How did you attend?”, <em>F</em>(1,
+69) = 0.00, <em>p</em> = .959, partial η² &lt; .01. For “Which best
+describes you?” × “How did you attend?”, <em>F</em>(2, 69) = 2.49,
+<em>p</em> = .090, partial η² = .07. Sums of squares are Type III, with
+sum-to-zero contrasts, so each effect is tested after the others.
+(demonstration data)</p>
 </blockquote>
 <table style="width:100%;" class="table">
 <colgroup>
@@ -202,50 +208,50 @@ data)</p>
 <col width="14%">
 </colgroup>
 <thead><tr class="header">
-<th>effect</th>
-<th>df</th>
-<th>sum_sq</th>
-<th>mean_sq</th>
-<th>F</th>
-<th>p</th>
-<th>partial_eta_sq</th>
+<th>Source</th>
+<th><em>df</em></th>
+<th><em>SS</em></th>
+<th><em>MS</em></th>
+<th><em>F</em></th>
+<th><em>p</em></th>
+<th>Partial η²</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>Which best describes you?</td>
 <td>2</td>
-<td>4.800947e+01</td>
-<td>24.004736444</td>
-<td>8.87400054</td>
-<td>0.0003718277</td>
-<td>2.045926e-01</td>
+<td>48.01</td>
+<td>24.00</td>
+<td>8.874</td>
+<td>&lt;.001</td>
+<td>.20</td>
 </tr>
 <tr class="even">
 <td>How did you attend?</td>
 <td>1</td>
-<td>7.148347e-03</td>
-<td>0.007148347</td>
-<td>0.00264258</td>
-<td>0.9591505104</td>
-<td>3.829679e-05</td>
+<td>0.01</td>
+<td>0.01</td>
+<td>0.003</td>
+<td>.959</td>
+<td>.00</td>
 </tr>
 <tr class="odd">
 <td>Which best describes you? × How did you attend?</td>
 <td>2</td>
-<td>1.347339e+01</td>
-<td>6.736695207</td>
-<td>2.49040172</td>
-<td>0.0902997672</td>
-<td>6.732562e-02</td>
+<td>13.47</td>
+<td>6.74</td>
+<td>2.490</td>
+<td>.090</td>
+<td>.07</td>
 </tr>
 <tr class="even">
 <td>Residuals</td>
 <td>69</td>
-<td>1.866494e+02</td>
-<td>2.705063668</td>
-<td>NA</td>
-<td>NA</td>
-<td>NA</td>
+<td>186.65</td>
+<td>2.71</td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
@@ -254,20 +260,20 @@ data)</p>
 <h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
 </h2>
 <h3 data-toc-skip id="faq-1">
-How do I report the Two-way ANOVA?
+How do I report two-way ANOVA?
 <a class="anchor" aria-label="anchor" href="#faq-1"></a>
 </h3>
-<p>In APA 7 style, for example: “Which best describes you?”,
-<em>F</em>(2, 69) = 8.87, <em>p</em> &lt; .001, partial η² = .20; “How
-did you attend?”, <em>F</em>(1, 69) = 0.00, <em>p</em> = .959, partial
-η² = .000; “Which best describes you?” × “How did you attend?”,
-<em>F</em>(2, 69) = 2.49, <em>p</em> = .090, partial η² = .07. Sums of
-squares are Type III, with sum-to-zero contrasts, so each effect is
-tested after the others.</p>
+<p>In APA 7 style, for example: For “Which best describes you?”,
+<em>F</em>(2, 69) = 8.87, <em>p</em> &lt; .001, partial η² = .20. For
+“How did you attend?”, <em>F</em>(1, 69) = 0.00, <em>p</em> = .959,
+partial η² &lt; .01. For “Which best describes you?” × “How did you
+attend?”, <em>F</em>(2, 69) = 2.49, <em>p</em> = .090, partial η² = .07.
+Sums of squares are Type III, with sum-to-zero contrasts, so each effect
+is tested after the others.</p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the Two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA."}},{"@type":"Question","name":"How do I report the Two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: \"Which best describes you?\", F(2, 69) = 8.87, p < .001, partial η² = .20; \"How did you attend?\", F(1, 69) = 0.00, p = .959, partial η² = .000; \"Which best describes you?\" × \"How did you attend?\", F(2, 69) = 2.49, p = .090, partial η² = .07. Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"Use two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA."}},{"@type":"Question","name":"How do I report two-way ANOVA?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: For \"Which best describes you?\", F(2, 69) = 8.87, p < .001, partial η² = .20. For \"How did you attend?\", F(1, 69) = 0.00, p = .959, partial η² < .01. For \"Which best describes you?\" × \"How did you attend?\", F(2, 69) = 2.49, p = .090, partial η² = .07. Sums of squares are Type III, with sum-to-zero contrasts, so each effect is tested after the others."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Two-way ANOVA","about":"Use the Two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Two-way ANOVA","about":"Use two-way ANOVA when your research question and data follow this path on the method chooser: Difference → Scale → Normal distribution expected? Yes, n ≥ 30 → Independent samples → Independent t test → 3 or more groups → One-way ANOVA → 2 factors → Two-way ANOVA.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -26,7 +26,7 @@ read_responses(
 
   A file path to a delimited text file, a `data.frame` or a `tibble`. An
   SPSS, Stata, SAS or Excel file is read with haven or readxl first and
-  passed in as a data frame; a path to one is refused with that advice.
+  passed in as a data frame. A path to one is refused with that advice.
 
 - instrument:
 
@@ -41,11 +41,7 @@ read_responses(
 - submitted_at:
 
   Character or NULL. The name of the column containing submission
-  timestamps. The metadata columns surveyframe's own collectors write,
-  `respondent_id`, `response_id`, `started_at` and `submitted_at`, are
-  recognised without being declared: a file this package collected reads
-  back without naming the columns it wrote. Anything else outside the
-  instrument still has to be declared, or `strict = FALSE` used.
+  timestamps.
 
 - meta_cols:
 
@@ -109,6 +105,12 @@ message, and Qualtrics's own columns, such as `StartDate` and
 `ResponseId`, are kept as metadata. Give each Qualtrics question the
 item's ID as its export tag and export numeric values, so the columns
 and codes match the instrument.
+
+The metadata columns surveyframe's own collectors write,
+`respondent_id`, `response_id`, `started_at` and `submitted_at`, are
+recognised without being declared: a file this package collected reads
+back without naming the columns it wrote. Anything else outside the
+instrument still has to be declared, or `strict = FALSE` used.
 
 ## Records
 

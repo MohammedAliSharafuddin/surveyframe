@@ -17,8 +17,8 @@
 <link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><script src="../../extra.js"></script><meta property="og:title" content="PLS-SEM syntax: surveyframe">
-<meta name="description" content="When to use the PLS-SEM syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
-<meta property="og:description" content="When to use the PLS-SEM syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta name="description" content="When to use PLS-SEM syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
+<meta property="og:description" content="When to use PLS-SEM syntax in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting.">
 <meta property="og:image" content="https://surveyframe.org/reference/figures/pkgdown-wordmark-tagline.png">
 <meta property="og:image:alt" content="surveyframe: From research design to reporting">
 <script type="application/ld+json">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -128,27 +128,33 @@
     
 <p><a href="../docs.html">Documentation</a> / <a href="../docs/methods/choose-a-method.html">Choose a method</a> /
 PLS-SEM syntax</p>
-<p><strong>When do I use the PLS-SEM syntax?</strong> Use the PLS-SEM
-syntax when your research question and data follow this path on the
-method chooser: Measurement → Confirmatory → Yes, predictive → PLS-SEM
-syntax.</p>
+<p><strong>When do I use PLS-SEM syntax?</strong> Use PLS-SEM syntax
+when your research question and data follow this path on the method
+chooser: Measurement → Confirmatory → Structural paths? Yes, predictive
+→ PLS-SEM syntax.</p>
 <div class="section level2">
-<h2 id="is-it-the-right-test">Is it the right test?<a class="anchor" aria-label="anchor" href="#is-it-the-right-test"></a>
+<h2 id="is-it-the-right-method">Is it the right method?<a class="anchor" aria-label="anchor" href="#is-it-the-right-method"></a>
 </h2>
-<p>Check the path on the <a href="../docs/methods/choose-a-method.html">chart for measure a
-construct</a>. Alternatives on the same branch: <a href="confirmatory-factor-analysis.html">CFA syntax</a>, <a href="structural-equation-modelling.html">CB-SEM syntax</a>.</p>
+<p>Check the path on the <a href="../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model">Measure
+a construct chart</a>. Alternatives on the same branch: <a href="confirmatory-factor-analysis.html">confirmatory factor analysis
+syntax</a>, <a href="structural-equation-modelling.html">structural
+equation modelling syntax</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-plan-it">How do I plan it?<a class="anchor" aria-label="anchor" href="#how-do-i-plan-it"></a>
 </h2>
-<p>In SurveyStudio, open <strong>Plan</strong> on the Design screen, add
-a research question and use <strong>Help me choose a method</strong>, or
-pick the method from the list. Then set each role to its question.</p>
+<p>In SurveyStudio, open the <strong>Plan</strong> stage, tap <strong>+
+Add research question</strong>, then use <strong>Help me choose a
+method</strong> or pick the method from the list. Then set each role to
+its question.</p>
 <div class="float">
-<img src="../../docs/methods/seminr_syntax.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with the PLS-SEM syntax planned."><div class="figcaption">SurveyStudio’s Plan dialog with the PLS-SEM
-syntax planned.</div>
+<img src="../../docs/methods/seminr_syntax.png" style="width:90.0%" alt="SurveyStudio’s Plan dialog with PLS-SEM syntax planned."><div class="figcaption">SurveyStudio’s Plan dialog with PLS-SEM syntax
+planned.</div>
 </div>
-<p>In R, the same plan:</p>
+<p>In R, the same plan, after
+<code>demo &lt;- sframe_demo("sem_pls")</code>,
+<code>instrument &lt;- demo$instrument</code> and
+<code>responses &lt;- demo$responses</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ2"</span>,</span>
@@ -161,35 +167,63 @@ syntax planned.</div>
 <div class="section level2">
 <h2 id="how-many-respondents-do-i-need">How many respondents do I need?<a class="anchor" aria-label="anchor" href="#how-many-respondents-do-i-need"></a>
 </h2>
-<p>No sample-size calculation is built in for seminr syntax. Use G*Power
-or the pwr package, and enter the planned size in Study settings.</p>
-</div>
-<div class="section level2">
-<h2 id="what-if-the-assumptions-fail">What if the assumptions fail?<a class="anchor" aria-label="anchor" href="#what-if-the-assumptions-fail"></a>
-</h2>
-<p>surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.</p>
+<p>This method has no power calculation. Enter the planned size in
+Survey settings, under Study.</p>
 </div>
 <div class="section level2">
 <h2 id="how-do-i-read-and-report-it">How do I read and report it?<a class="anchor" aria-label="anchor" href="#how-do-i-read-and-report-it"></a>
 </h2>
-<p>From the <code>sem_pls</code> demo, in APA 7 style:</p>
-<blockquote>
-<p>PLS-SEM seminr syntax generated. (demonstration data)</p>
-</blockquote>
-</div>
-<div class="section level2">
-<h2 id="faq">FAQ<a class="anchor" aria-label="anchor" href="#faq"></a>
-</h2>
-<h3 data-toc-skip id="faq-1">
-How do I report the PLS-SEM syntax?
-<a class="anchor" aria-label="anchor" href="#faq-1"></a>
-</h3>
-<p>In APA 7 style, for example: PLS-SEM seminr syntax generated.</p>
+<p>From the <code>sem_pls</code> demo, surveyframe writes this seminr
+syntax for you to fit in seminr:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># seminr PLS-SEM syntax generated by surveyframe</span></span>
+<span><span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">check_installed</a></span><span class="op">(</span><span class="st">"seminr"</span>, reason <span class="op">=</span> <span class="st">"to fit PLS-SEM models"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/sem-in-r/seminr" class="external-link">seminr</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">measurement_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/constructs.html" class="external-link">constructs</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/composite.html" class="external-link">composite</a></span><span class="op">(</span><span class="st">"content_quality"</span>, <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/multi_items.html" class="external-link">multi_items</a></span><span class="op">(</span><span class="st">"cq_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/composite.html" class="external-link">composite</a></span><span class="op">(</span><span class="st">"satisfaction"</span>, <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/multi_items.html" class="external-link">multi_items</a></span><span class="op">(</span><span class="st">"sa_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/composite.html" class="external-link">composite</a></span><span class="op">(</span><span class="st">"intention"</span>, <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/multi_items.html" class="external-link">multi_items</a></span><span class="op">(</span><span class="st">"it_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">structural_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/relationships.html" class="external-link">relationships</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/relationships.html" class="external-link">paths</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"content_quality"</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"satisfaction"</span>, <span class="st">"intention"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/relationships.html" class="external-link">paths</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"satisfaction"</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"intention"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pls_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/estimate_pls.html" class="external-link">estimate_pls</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">data</span>,</span>
+<span>  measurement_model <span class="op">=</span> <span class="va">measurement_model</span>,</span>
+<span>  structural_model <span class="op">=</span> <span class="va">structural_model</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">boot_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/seminr/man/bootstrap_model.html" class="external-link">bootstrap_model</a></span><span class="op">(</span></span>
+<span>  seminr_model <span class="op">=</span> <span class="va">pls_model</span>,</span>
+<span>  nboot <span class="op">=</span> <span class="fl">5000</span>,</span>
+<span>  cores <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">123</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">pls_model</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Reflective constructs: loadings, reliability, AVE, and HTMT</span></span>
+<span><span class="va">model_summary</span><span class="op">$</span><span class="va">loadings</span></span>
+<span><span class="va">model_summary</span><span class="op">$</span><span class="va">reliability</span></span>
+<span><span class="va">model_summary</span><span class="op">$</span><span class="va">validity</span><span class="op">$</span><span class="va">htmt</span></span>
+<span></span>
+<span><span class="co"># Structural model: collinearity, R squared, f squared, and PLSpredict</span></span>
+<span><span class="va">model_summary</span><span class="op">$</span><span class="va">vif_antecedents</span></span>
+<span><span class="va">model_summary</span><span class="op">$</span><span class="va">paths</span></span>
+<span><span class="va">model_summary</span><span class="op">$</span><span class="va">fSquare</span></span>
+<span><span class="va">predict_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/seminr/man/predict_pls.html" class="external-link">predict_pls</a></span><span class="op">(</span><span class="va">pls_model</span>, technique <span class="op">=</span> <span class="va">predict_DA</span>, noFolds <span class="op">=</span> <span class="fl">10</span>, reps <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Bootstrapped structural paths</span></span>
+<span><span class="va">boot_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">boot_model</span><span class="op">)</span></span>
+<span><span class="va">boot_summary</span><span class="op">$</span><span class="va">bootstrapped_paths</span></span></code></pre></div>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use the PLS-SEM syntax?","acceptedAnswer":{"@type":"Answer","text":"Use the PLS-SEM syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Yes, predictive → PLS-SEM syntax."}},{"@type":"Question","name":"How do I report the PLS-SEM syntax?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: PLS-SEM seminr syntax generated."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use PLS-SEM syntax?","acceptedAnswer":{"@type":"Answer","text":"Use PLS-SEM syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, predictive → PLS-SEM syntax."}}]}
 </script><script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"PLS-SEM syntax","about":"Use the PLS-SEM syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Yes, predictive → PLS-SEM syntax.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"PLS-SEM syntax","about":"Use PLS-SEM syntax when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, predictive → PLS-SEM syntax.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
 </script>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

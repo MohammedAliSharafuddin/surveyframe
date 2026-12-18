@@ -4,16 +4,15 @@ Find which measures go together with an outcome, and how much of it they
 explain together.
 
 The example in this guide is *What goes with getting value from the
-service?* A customer satisfaction study of what goes with the value
+service?*: a customer satisfaction study of what goes with the value
 customers get from a service, by correlation and regression.
 
 ## In SurveyStudio
 
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `correlation_regression`.
-2.  On **Design**, choose **Plan**. RQ1 to RQ3 measure how 2 variables
-    go together, by Pearson, Spearman and Kendall. RQ4 holds age
-    constant.
+2.  Open **Plan**. RQ1 to RQ3 measure how 2 variables go together, by
+    Pearson, Spearman and Kendall. RQ4 holds age constant.
 3.  RQ5 is a linear regression: how much of perceived value sessions and
     networking explain together.
 4.  On **Analyse**, run the plan and check the regression diagnostics.

@@ -12,7 +12,7 @@ respondent IDs where supplied."><meta property="og:image" content="https://surve
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -114,7 +114,10 @@ respondent IDs where supplied.</p>
 <span>  missing_threshold <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  speed_ratio <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  duplicate_window <span class="op">=</span> <span class="fl">60</span>,</span>
-<span>  exclude <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  straightline_scope <span class="op">=</span> <span class="st">"scale"</span>,</span>
+<span>  exclude_answers <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude_respondents <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -167,9 +170,8 @@ must have before it is checked for straight-lining. Defaults to <code>4</code>. 
 respondent who gives the identical response to every item in a 2-item
 scale has done exactly what a genuinely consistent respondent does, so
 this is not evidence of inattention on its own. Checking scales that
-short flags a large share of honest respondents (see the worked
-example in <code><a href="../articles/surveyframe.html">vignette("surveyframe")</a></code>, where 3 scales of 2 items alone
-drove a 91 percent flag rate before this threshold existed). Set to
+short flags a large share of honest respondents (3 scales of 2 items
+each can flag most honest respondents without this threshold). Set to
 <code>2</code> to restore the previous, more permissive behaviour.
 Many published scales have 3 items, and the default leaves them
 unchecked. Set <code>3</code> to check them, and read a flag on a 3-item scale as a
@@ -208,6 +210,35 @@ copy and keeps the first. The excluded rows are in <code>$exclusions</code>, and
 <code><a href="run_analysis_plan.html">run_analysis_plan()</a></code> leaves them out of every research question but
 the quality check when the plan's quality question sets this.</p></dd>
 
+
+<dt id="arg-straightline-scope">straightline_scope<a class="anchor" aria-label="anchor" href="#arg-straightline-scope"></a></dt>
+<dd><p>Where straight-lining is checked: <code>"scale"</code>, the
+default, checks each scale and each grid on its own. <code>"survey"</code> checks
+every rating answer together, the rating questions, the rows of each
+grid and the items of each scale, so a respondent is flagged only for
+the same answer to every rating question in the survey. <code>"both"</code> runs
+the 2 checks. The whole-survey check follows <code>straightline_min_items</code> as
+a scale does. In an analysis plan, set it on the quality check's
+research question as <code>options = list(straightline_scope = "survey")</code>.</p></dd>
+
+
+<dt id="arg-exclude-answers">exclude_answers<a class="anchor" aria-label="anchor" href="#arg-exclude-answers"></a></dt>
+<dd><p>A named list or NULL. Answers that exclude a
+respondent whatever else they answer, such as a screening question: each
+name is a question's id and each value the codes that exclude, as in
+<code>list(student = "no")</code>. A respondent who gave any of them is excluded.
+In an analysis plan, set it on the quality check's research question as
+<code>options = list(exclude_answers = list(student = "no"))</code>.</p></dd>
+
+
+<dt id="arg-exclude-respondents">exclude_respondents<a class="anchor" aria-label="anchor" href="#arg-exclude-respondents"></a></dt>
+<dd><p>Character or NULL. Respondent ids whose
+responses were removed from the analysis, matched against the
+<code>respondent_id</code> column. Each is excluded whatever they answered. The
+response data are not changed. In an analysis plan this is the quality
+check's <code>options = list(exclude_respondents = "DEMO-051")</code>, which
+SurveyStudio's Remove a response sets and records as an amendment.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -218,8 +249,12 @@ its <code>slider_min</code> and <code>slider_max</code>), <code>problems</code> 
 does not accept, as <code><a href="sframe_response_problems.html">sframe_response_problems()</a></code> lists them, taken from
 <code>attr(data, "sframe_problems")</code> when <code><a href="read_responses.html">read_responses()</a></code> read the data),
 <code>nonsubstantive</code> (each scale choice labelled as a non-substantive answer,
-such as "Don't know", with whether <code><a href="score_scales.html">score_scales()</a></code> scores its code; see
-that function's help for the labels),
+such as "Don't know", with whether <code><a href="score_scales.html">score_scales()</a></code> scores its code (see
+that function's help for the labels)),
+<code>screening</code> (1 entry per question named in <code>exclude_answers</code>, with the
+rows that gave an excluding answer),
+<code>removed</code> (the ids in <code>exclude_respondents</code>, the rows they match and
+the ids the data do not hold),
 <code>flags</code> (1 row per respondent and reason, with the
 respondent, the check, the reason and whether it excludes) and
 <code>exclusions</code> (the rows excluded, with their reasons). Use <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> for
@@ -230,6 +265,15 @@ a formatted summary.</p>
     <p>Timing analysis is available when the data contain a submission timestamp
 column and either an explicit <code>started_at</code> column or one of the recognised
 defaults: <code>started_at</code>, <code>start_time</code>, <code>started</code> or <code>.started_at</code>.</p>
+<p>This function uses its own arguments and ignores the instrument's analysis
+plan. SurveyStudio's Quality screen runs <code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code>, which
+passes the settings of the plan's data quality question to this function:
+its speed cut-off, missing threshold, duplicate window and the flags that
+exclude. Call <code><a href="sframe_plan_quality.html">sframe_plan_quality()</a></code> to get the numbers SurveyStudio shows.
+Called with its defaults, this function flags no one as too fast and
+excludes no one, so on a plan that sets a speed cut-off and exclusions it
+flags fewer respondents and excludes none. The printed report says so when
+the plan declares settings this call did not apply.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

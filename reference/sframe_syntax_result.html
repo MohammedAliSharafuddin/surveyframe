@@ -10,7 +10,7 @@ made on the reader's behalf."><meta property="og:image" content="https://surveyf
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -173,7 +173,7 @@ computation has no single base-R equivalent to show honestly.</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">instr</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"RQ1"</span>, research_question <span class="op">=</span> <span class="st">"Do the arms differ?"</span>,</span>
-<span>  family <span class="op">=</span> <span class="st">"inferential"</span>, method <span class="op">=</span> <span class="st">"t_test_ind"</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"group_comparison"</span>, method <span class="op">=</span> <span class="st">"t_test_ind"</span>,</span>
 <span>  roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>group <span class="op">=</span> <span class="st">"arm"</span>, outcome <span class="op">=</span> <span class="st">"score"</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

@@ -10,7 +10,7 @@ scale."><meta property="og:image" content="https://surveyframe.org/reference/fig
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -154,8 +154,8 @@ error. <code><a href="validate_sframe.html">validate_sframe()</a></code> notes s
 point moved to 1 + 99 and a 99 entered the mean.</p>
 <p>A code declared in a scale's choices is scored as a value. Leave
 non-substantive answers out of the scale's choices, or treat them as
-missing before scoring. <code><a href="sframe_quality_results.html">sframe_quality_results()</a></code> and the Check screen
-name each scale whose choices carry one, by its label, compared without
+missing before scoring. <code><a href="sframe_quality_results.html">sframe_quality_results()</a></code> and SurveyStudio's
+Quality screen name each scale whose choices carry one, by its label, compared without
 regard to case: "Don't know", "Do not know", "Prefer not to say",
 "Prefer not to answer", "Rather not say", "Not applicable", "N/A",
 "Refused", "No opinion", "Can't say" and "Cannot say".</p>

@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -129,11 +129,11 @@
 <p>Run a whole survey study in R: write the questionnaire and its plan,
 collect responses, check them, analyse them as planned and write the
 report.</p>
-<p>The example in this guide is <em>Event feedback</em>. A short
-feedback survey for a three-day professional event, run to find what
-share of attendees came for the first time and whether first-time
-attendees are a different age from returning ones, before the programme
-is planned again.</p>
+<p>The example in this guide is <em>Event feedback</em>: a short
+feedback survey for a 3-day professional event, run to find what share
+of attendees came for the first time and whether first-time attendees
+are a different age from returning ones, before the programme is planned
+again.</p>
 <div class="section level2">
 <h2 id="in-surveystudio">In SurveyStudio<a class="anchor" aria-label="anchor" href="#in-surveystudio"></a>
 </h2>
@@ -142,7 +142,7 @@ is planned again.</p>
 <strong>surveyframe: Try a demo</strong> and pick
 <code>first_survey</code>.</li>
 <li>Read the questionnaire on the <strong>Design</strong> screen, then
-choose <strong>Plan</strong> to see the 4 research questions and their
+open <strong>Plan</strong> to see the 4 research questions and their
 methods. RQ4, the data quality question, says which respondents the plan
 excludes.</li>
 <li>Open <strong>Quality</strong> and read <strong>Who was flagged, and
@@ -197,7 +197,7 @@ one</td>
 </tr>
 <tr class="odd">
 <td>Do first-time and returning attendees differ in age?</td>
-<td>Independent samples t-test</td>
+<td>Welch’s t test (independent samples)</td>
 <td>The APA 7 sentence and a table, with a chart where the method has
 one</td>
 </tr>

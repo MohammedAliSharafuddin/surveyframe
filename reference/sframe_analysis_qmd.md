@@ -17,13 +17,7 @@ References citing surveyframe and R.
 ## Usage
 
 ``` r
-sframe_analysis_qmd(
-  instrument,
-  data,
-  dir,
-  basename = NULL,
-  overwrite = FALSE
-)
+sframe_analysis_qmd(instrument, data, dir, basename = NULL, overwrite = FALSE)
 ```
 
 ## Arguments

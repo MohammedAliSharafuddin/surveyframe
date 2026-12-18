@@ -10,7 +10,7 @@ and sframe_syntax_cfa()."><meta property="og:image" content="https://surveyframe
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -134,10 +134,16 @@ passed to <code><a href="sframe_instrument.html">sframe_instrument()</a></code> 
 has no number to score, and <code><a href="sframe_instrument.html">sframe_instrument()</a></code> and <code><a href="validate_sframe.html">validate_sframe()</a></code>
 refuse a scale that lists one, naming it. A scale sees only ids, so the
 check runs where the items and the scale meet.</p>
+<p>A matrix item answers with 1 number per row, each in its own column
+named <code>&lt;matrix id&gt;__&lt;row&gt;</code>, as the collectors write it. A scale lists
+the rows it scores by those column names, such as
+<code>"session__Lectures"</code>, and reverses a row through <code>reverse_items</code> on the
+matrix's choice set. The matrix's own ID has no single number to score
+and is refused, with its rows named.</p>
 <p>A code declared in a scale's choices is scored as a value. Leave
 non-substantive answers out of the scale's choices, or treat them as
-missing before scoring. See <code><a href="score_scales.html">score_scales()</a></code> for the labels the Check
-screen looks for.</p></dd>
+missing before scoring. See <code><a href="score_scales.html">score_scales()</a></code> for the labels SurveyStudio's
+Quality screen looks for.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>

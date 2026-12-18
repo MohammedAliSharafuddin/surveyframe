@@ -12,7 +12,7 @@ result stores on result$fit."><meta property="og:image" content="https://surveyf
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -159,7 +159,7 @@ shared.</p>
 <span>  <span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="sframe_demo.html">sframe_demo</a></span><span class="op">(</span><span class="st">"open_text"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="sframe_plan.html">sframe_plan</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="st">"RQ1"</span>, research_question <span class="op">=</span> <span class="st">"What themes appear in what worked?"</span>,</span>
-<span>    family <span class="op">=</span> <span class="st">"text_analysis"</span>, method <span class="op">=</span> <span class="st">"stm_topics"</span>,</span>
+<span>    family <span class="op">=</span> <span class="st">"text"</span>, method <span class="op">=</span> <span class="st">"stm_topics"</span>,</span>
 <span>    roles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>item <span class="op">=</span> <span class="st">"what_worked"</span><span class="op">)</span>, options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="run_analysis_plan.html">run_analysis_plan</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">responses</span>, <span class="va">demo</span><span class="op">$</span><span class="va">instrument</span><span class="op">)</span></span>

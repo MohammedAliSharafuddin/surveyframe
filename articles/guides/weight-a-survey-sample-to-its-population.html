@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -128,7 +128,7 @@
     
 <p>Apply survey weights so your summaries describe the population the
 sample was drawn from.</p>
-<p>The example in this guide is <em>Satisfaction across regions</em>. A
+<p>The example in this guide is <em>Satisfaction across regions</em>: a
 resident satisfaction survey whose sample over-represents 1 region,
 weighted back to the population’s regional shares.</p>
 <div class="section level2">
@@ -140,9 +140,9 @@ weighted back to the population’s regional shares.</p>
 <code>weighted_survey</code>.</li>
 <li>On <strong>Responses</strong>, see the weight column,
 <code>survey_weight</code>, beside the answers.</li>
-<li>On <strong>Design</strong>, choose <strong>Plan</strong> and open
-RQ3. The weight column is set in its weights role. RQ1 shows the sample
-before weighting and RQ2 the population after.</li>
+<li>Open <strong>Plan</strong>, then open RQ3. The weight column is set
+in its weights role. RQ1 shows the sample before weighting and RQ2 the
+population after.</li>
 <li>On <strong>Analyse</strong>, run the plan and report which results
 are weighted.</li>
 </ol>

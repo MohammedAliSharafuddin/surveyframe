@@ -30,8 +30,8 @@ Confirmatory factor analysis (lavaan syntax), Moderation analysis.
 
 ## What you get
 
-The study in SurveyStudio, stage by stage: design, collect, check,
-analyse and report.
+The study in SurveyStudio, screen by screen: Design, Collect, Quality,
+Analyse and Report.
 
 ![The Measurement model questionnaire (CFA and SEM) study on the Design
 screen, with its questions
@@ -55,8 +55,8 @@ exports the report.](../../templates/sem_pls/report.png)
     pick `sem_pls`, which opens this template’s study.
 3.  To make it your own study, download the questionnaire file above,
     choose **surveyframe: Open a questionnaire** from the **Addins**
-    menu, then **Open Questionnaire** in SurveyStudio’s left menu, and
-    select the file.
+    menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse
+    .sframe file** and select the file.
 4.  Adapt the questions on the **Design** screen and the research
     questions under **Plan**, press **Save to Studio**, then press
     **Download .sframe** on the **Report** screen to save your study.

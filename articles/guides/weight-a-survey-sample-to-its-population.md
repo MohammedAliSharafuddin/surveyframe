@@ -3,7 +3,7 @@
 Apply survey weights so your summaries describe the population the
 sample was drawn from.
 
-The example in this guide is *Satisfaction across regions*. A resident
+The example in this guide is *Satisfaction across regions*: a resident
 satisfaction survey whose sample over-represents 1 region, weighted back
 to the population’s regional shares.
 
@@ -13,9 +13,9 @@ to the population’s regional shares.
     demo** and pick `weighted_survey`.
 2.  On **Responses**, see the weight column, `survey_weight`, beside the
     answers.
-3.  On **Design**, choose **Plan** and open RQ3. The weight column is
-    set in its weights role. RQ1 shows the sample before weighting and
-    RQ2 the population after.
+3.  Open **Plan**, then open RQ3. The weight column is set in its
+    weights role. RQ1 shows the sample before weighting and RQ2 the
+    population after.
 4.  On **Analyse**, run the plan and report which results are weighted.
 
 ## In R

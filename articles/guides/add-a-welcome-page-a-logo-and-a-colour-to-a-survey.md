@@ -3,7 +3,7 @@
 Personalise a survey with a welcome page, your organisation’s logo and a
 theme colour.
 
-The example in this guide is *Event feedback, branded*. The event
+The example in this guide is *Event feedback, branded*: the event
 feedback survey with the organiser’s welcome page, logo, colour and
 thank-you page.
 

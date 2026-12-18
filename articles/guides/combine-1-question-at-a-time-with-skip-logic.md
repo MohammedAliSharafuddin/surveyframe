@@ -3,8 +3,8 @@
 Combine a survey shown 1 question at a time with questions that depend
 on earlier answers.
 
-The example in this guide is *One question at a time, with skip logic*.
-The skip-logic survey shown one question at a time, so each respondent
+The example in this guide is *1 question at a time, with skip logic*:
+the skip-logic survey shown 1 question at a time, so each respondent
 sees only the questions that apply to them.
 
 ## In SurveyStudio

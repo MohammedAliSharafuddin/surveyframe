@@ -3,7 +3,7 @@
 Test whether a variable carries an effect (mediation) or changes its
 strength (moderation).
 
-The example in this guide is *Workload, stress and wellbeing*. An
+The example in this guide is *Workload, stress and wellbeing*: an
 employee wellbeing study of whether stress carries the effect of
 workload to wellbeing, and whether a manager’s support weakens the link
 from workload to stress.
@@ -12,9 +12,9 @@ from workload to stress.
 
 1.  In RStudio, open the **Addins** menu, choose **surveyframe: Try a
     demo** and pick `mediation_moderation`.
-2.  On **Design**, choose **Plan**. RQ1 sets workload as the predictor,
-    stress as the mediator and wellbeing as the outcome. RQ2 sets
-    manager support as the moderator of workload on stress.
+2.  Open **Plan**. RQ1 sets workload as the predictor, stress as the
+    mediator and wellbeing as the outcome. RQ2 sets manager support as
+    the moderator of workload on stress.
 3.  On **Analyse**, run the plan and read the indirect effect with its
     bootstrap confidence interval.
 

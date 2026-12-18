@@ -4,27 +4,28 @@
 method](https://surveyframe.org/articles/docs/methods/choose-a-method.md)
 / Keyword in context
 
-**When do I use the Keyword in context?** Use the Keyword in context
-when your research question and data follow this path on the method
-chooser: Text analysis → Concordance (KWIC) → Keyword in context.
+**When do I use keyword in context?** Use keyword in context when your
+research question and data follow this path on the method chooser: Text
+analysis → Concordance (KWIC) → Keyword in context.
 
-## Is it the right test?
+## Is it the right method?
 
-Check the path on the [chart for text
-analysis](https://surveyframe.org/articles/docs/methods/choose-a-method.md).
+Check the path on the [Text analysis
+chart](https://surveyframe.org/articles/docs/methods/choose-a-method.html#how-do-i-analyse-open-answers).
 
 ## How do I plan it?
 
-In SurveyStudio, open **Plan** on the Design screen, add a research
-question and use **Help me choose a method**, or pick the method from
+In SurveyStudio, open the **Plan** stage, tap **+ Add research
+question**, then use **Help me choose a method** or pick the method from
 the list. Then set each role to its question.
 
-![SurveyStudio’s Plan dialog with the Keyword in context
+![SurveyStudio’s Plan dialog with keyword in context
 planned.](../../docs/methods/term_context.png)
 
-SurveyStudio’s Plan dialog with the Keyword in context planned.
+SurveyStudio’s Plan dialog with keyword in context planned.
 
-In R, the same plan:
+In R, the same plan, after `demo <- sframe_demo("open_text")`,
+`instrument <- demo$instrument` and `responses <- demo$responses`:
 
 ``` r
 
@@ -32,20 +33,18 @@ sframe_plan(instrument) <- list(list(
   id = "RQ3",
   research_question = "How is a key word actually used?",
   method = "term_context",
-  roles = list(item = "what_worked")
+  roles = list(item = "what_worked"),
+  options = list(
+    term = "sessions"
+  )
 ))
 results <- run_analysis_plan(responses, instrument)
 ```
 
 ## How many respondents do I need?
 
-No sample-size calculation is built in for term context. Use G\*Power or
-the pwr package, and enter the planned size in Study settings.
-
-## What if the assumptions fail?
-
-surveyframe reports the result with its advisory. The result’s notes
-name each assumption it checked.
+This method has no power calculation. Enter the planned size in Survey
+settings, under Study.
 
 ## How do I read and report it?
 
@@ -54,7 +53,7 @@ From the `open_text` demo, in APA 7 style:
 > Keyword-in-context for “sessions” in “What worked well?” (*N* = 60
 > responses, 20 matches). (demonstration data)
 
-| respondent | before | match | after |
+| Respondent | Before | Match | After |
 |----|----|----|----|
 | DEMO-001 | excellent speakers and useful practical | sessions |  |
 | DEMO-003 | well organised | sessions | with useful handouts |
@@ -67,7 +66,7 @@ From the `open_text` demo, in APA 7 style:
 
 ## FAQ
 
-### How do I report the Keyword in context?
+### How do I report keyword in context?
 
 In APA 7 style, for example: Keyword-in-context for “sessions” in “What
 worked well?” (*N* = 60 responses, 20 matches).

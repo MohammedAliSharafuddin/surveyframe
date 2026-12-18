@@ -2,7 +2,7 @@
 
 ## About this vignette
 
-This vignette is for readers who want the complete workflow in R on 1
+This vignette is for readers who want the complete workflow in R on a
 real questionnaire. It follows a single instrument through every stage:
 design the questionnaire, export it as a hosted survey with a Google
 Sheets backend, collect responses, clean and score them, run the
@@ -365,7 +365,7 @@ study
 
 [`validate_sframe()`](https://surveyframe.org/reference/validate_sframe.md)
 checks every item ID, choice set reference, and scale membership before
-any data is collected. It returns a diagnostic that prints what it
+any data are collected. It returns a diagnostic that prints what it
 found, so printing the call is enough to read the result.
 [`write_sframe()`](https://surveyframe.org/reference/write_sframe.md)
 saves the validated instrument with a SHA-256 hash so any
@@ -420,11 +420,11 @@ bound to the instrument at design time, before data arrive, and
 then executes that recorded plan in one pass. This makes prior decisions
 easier to audit, and it shows that a recorded plan predates a given run.
 Establishing when a researcher first considered an analysis, or
-compelling disclosure, each needs separate evidence: “this content
-matches its stored digest” and “this analysis was declared before seeing
-the data” rest on different evidence, each standing on its own.
+compelling disclosure, needs other evidence. “This content matches its
+stored digest” and “this analysis was declared before seeing the data”
+are separate claims, and each needs its own proof.
 
-### `.sframe` is plain JSON, not a proprietary format
+### `.sframe` is plain, open JSON
 
 A `.sframe` file is ordinary, git-diffable, UTF-8 JSON, readable in any
 text editor. Any tool that reads JSON can open one, and the format is
@@ -446,9 +446,9 @@ jsonlite::fromJSON(schema_path, simplifyVector = FALSE)$required
 Because the file is plain text, 2 versions of it diff the same way any
 source file does. If `tourism_services_v1.sframe` were committed to a
 Git repository, revising it and running `git diff` on the file would
-show exactly which lines, which item, which choice, which research
-question, changed, alongside Git’s own commit history for who changed it
-and when. That diff is Git’s job, and the next section shows how the 2
+show exactly which lines changed, and so which item, choice or research
+question, alongside Git’s own commit history for who changed it and
+when. That diff is Git’s job, and the next section shows how the 2
 connect.
 
 ### Recording an amendment: `amend_sframe()`
@@ -471,13 +471,14 @@ risk to a plan fixed before the data:
   a reason code and a short explanation are enough.
 - **Design amendments** (`tier = "design"`: anything touching the
   analysis plan or a model, `model_respecification`, or
-  `instrument_revision`/`other` by default) are exactly the kind of
-  post-hoc change a plan fixed before the data exists to guard against.
-  They require a `deviation_report` describing what changed in the
-  research question, method, or model and why, and record `signoff`
-  explicitly, as a reviewer’s name or the literal value `"none"` when no
-  second sign-off was given, so an unreviewed design change stays
-  visible to an auditor, where an empty field would read as a sign-off.
+  `instrument_revision`/`other` by default) are exactly the post-hoc
+  changes that a plan fixed before data collection is meant to guard
+  against. They require a `deviation_report` describing what changed in
+  the research question, method, or model and why, and record `signoff`
+  explicitly: the name given in `second_signoff`, or the literal value
+  `"none"` when no second sign-off was given, so an unreviewed design
+  change stays visible to an auditor, where an empty field would read as
+  a sign-off.
 
 ``` r
 
@@ -590,8 +591,8 @@ html_path <- export_survey(
   output_path = file.path(tempdir(), "tourism_services_survey.html"),
   open        = FALSE
 )
-#> Static survey written (107 KB):
-#> /tmp/RtmpNU1AzG/tourism_services_survey.html
+#> Static survey written (121.7 KB):
+#> /tmp/Rtmp1VDbu7/tourism_services_survey.html
 file.exists(html_path)
 ```
 
@@ -610,13 +611,14 @@ whole survey on its own.
 study$render$theme <- "#0f766e"
 ```
 
-2 things about the export matter for planning a real deployment.
+The export has 2 features that matter for planning a real deployment.
 
 - **It is designed for a phone first:** option cards and touch targets
   meet a 44 pixel minimum, and a matrix question (see the input-types
-  demo in the SurveyBuilder vignette) reflows from a table into stacked,
-  labelled cards below 600 pixels of width, so every question completes
-  on a small screen within its width.
+  demo in [The visual
+  workflow](https://surveyframe.org/articles/surveybuilder-gui-overview.md))
+  reflows from a table into stacked, labelled cards below 600 pixels of
+  width, so every question completes on a small screen within its width.
 - **It meets WCAG 2.2 AA:** every control carries an accessible name,
   keyboard focus is visible on option cards, a validation error is
   announced to assistive technology, and required questions are marked
@@ -643,7 +645,7 @@ script_path <- export_google_sheet(
   output_dir = tempdir()
 )
 #> Apps Script written:
-#> /tmp/RtmpNU1AzG/surveyframe_collector.gs
+#> /tmp/Rtmp1VDbu7/surveyframe_collector.gs
 #> Follow the setup instructions inside the file to deploy it.
 file.exists(script_path)
 ```
@@ -659,8 +661,14 @@ file.exists(script_path)
     the response rather than risk storing an altered value.
 5.  Click Deploy, then New deployment. Set type to Web app.
 6.  Set “Who has access” to Anyone.
-7.  Copy the Web App URL.
-8.  Paste the URL into `study$render$google_sheets_endpoint` above and
+7.  Click Deploy and authorise the script when Google prompts you.
+    Google warns that the app has not been verified, because you wrote
+    it yourself and did not submit it for Google’s review. Choose
+    **Advanced**, then **Go to** your project, check that it asks for
+    your spreadsheets and for connecting to an external service, and
+    click **Allow**.
+8.  Copy the Web app URL.
+9.  Paste the URL into `study$render$google_sheets_endpoint` above and
     re-export the survey.
 
 ### Pull live responses
@@ -806,7 +814,7 @@ kable(quality_summary, align = c("l", "r"), caption = "Quality screening summary
 The flagged count reflects straight-lining detection on simulated data,
 where random responses often repeat values. With real survey responses
 the flagging rate is typically much lower. The flag marks respondents
-for researcher review, not automatic exclusion.
+for the researcher to review.
 
 ``` r
 
@@ -910,7 +918,7 @@ if (requireNamespace("psych", quietly = TRUE)) {
 ```
 
 A KMO value and Bartlett’s test provide preliminary screening evidence,
-one input among a few toward judging whether a particular factor model
+one input among a few towards judging whether a particular factor model
 is appropriate. Treat 0.60 as a rough, informal KMO convention. The
 factor count from parallel analysis is also a guide to interpret with
 theory, design, loadings, residuals, and model fit.
@@ -919,14 +927,17 @@ theory, design, loadings, residuals, and model fit.
 
 [`sframe_validity_results()`](https://surveyframe.org/reference/sframe_validity_results.md)
 computes composite reliability (CR) and average variance extracted (AVE)
-from supplied factor loadings. Discriminant validity is assessed via the
-Fornell-Larcker criterion and HTMT when construct scores are supplied.
+from supplied factor loadings. Construct scores add the Fornell-Larcker
+criterion. The Henseler HTMT needs each construct’s item responses
+through `items_by_construct`, as the [scale reliability and
+validity](https://surveyframe.org/articles/scale-reliability-validity.md)
+vignette shows.
 
 ``` r
 
 # Supply a named list of loadings (construct -> item loadings vector)
 loadings_list <- list(
-  DMRE = c(dm_1 = 0.78, dm_2 = 0.82, dm_3 = 0.75),
+  DMRE = c(dmre_1 = 0.78, dmre_2 = 0.82, dmre_3 = 0.75),
   TS   = c(ts_1 = 0.84, ts_2 = 0.80)
 )
 vr <- sframe_validity_results(loadings_list)
@@ -1003,8 +1014,10 @@ length(sframe_plan(study))
 Before running the analysis plan, check statistical assumptions for the
 variables involved.
 [`sframe_assumption_results()`](https://surveyframe.org/reference/sframe_assumption_results.md)
-tests normality (Shapiro-Wilk for samples below 5,000), homogeneity of
-variance (Levene) for grouped tests, and linearity for regression pairs.
+tests normality (Shapiro-Wilk for 3 to 5,000 values) and, when `group`
+is given, homogeneity of variance (Levene and Brown-Forsythe). Given
+`outcome` and `predictors`, it checks regression residuals, VIF and
+Cook’s distance.
 
 ``` r
 
@@ -1014,10 +1027,10 @@ if (requireNamespace("psych", quietly = TRUE)) {
 }
 ```
 
-Review the `$normality` and `$homogeneity` slots to decide whether
-parametric or non-parametric alternatives are appropriate. The analysis
-plan can override the test method per research question wherever the
-default fits the data poorly.
+The call above passes `variables` alone, so it fills `$normality`. Add
+`group` to fill `$homogeneity` before deciding between parametric and
+non-parametric tests. The analysis plan can override the test method per
+research question wherever the default fits the data poorly.
 
 ------------------------------------------------------------------------
 
@@ -1039,8 +1052,8 @@ chosen test.
 results_table(results)
 ```
 
-The full writing prompt for each result is available in `r$prompt`. The
-first one reads:
+The full writing prompt for each result is available in
+`results[[i]]$prompt`. The first one reads:
 
 ``` r
 
@@ -1056,10 +1069,10 @@ distinct judgements.
 ### Plots on demand
 
 When ggplot2 is installed, `plots = TRUE` attaches a brand-styled chart
-to every supported analysis: bar charts for frequency and chi-square
-analyses, and scatter plots with a regression overlay for correlation
-and regression analyses. Plotting stays opt-in, so an installation that
-skips ggplot2 keeps working as before.
+to every supported analysis, among them frequency, descriptive,
+chi-square, group comparison, correlation, regression and decision
+analyses. Plotting stays opt-in, so an installation that skips ggplot2
+keeps working as before.
 
 ``` r
 
@@ -1121,7 +1134,7 @@ render_report(
 #> ℹ score_scales() stores each score in a column named by its scale ID, so scoring would replace that data. Rename the scale, or drop the column first where it holds scores from an earlier run.
 #> Rendering the report with Quarto 1.11.9. This usually takes under a minute.
 #> Report rendered with the Quarto engine:
-#> /tmp/RtmpNU1AzG/tourism_report.html
+#> /tmp/Rtmp1VDbu7/tourism_report.html
 ```
 
 ------------------------------------------------------------------------

@@ -54,6 +54,14 @@ run_survey(
 
 A `shiny.appobj`.
 
+## Details
+
+The survey's own wording, such as its buttons, messages and thank-you
+screen, follows the first code in `meta$languages`, with the same
+wording as
+[`export_survey()`](https://surveyframe.org/reference/export_survey.md).
+A CSV of responses is written as UTF-8.
+
 ## See also
 
 [`launch_studio()`](https://surveyframe.org/reference/launch_studio.md),

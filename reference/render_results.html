@@ -10,7 +10,7 @@ and a reference list."><meta property="og:image" content="https://surveyframe.or
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "surveyframe",
-  "description": "Survey instrument workflows for R. Define instruments, design them visually, deploy surveys, check data quality, score scales, run psychometric diagnostics, and generate reproducible reports from one source object.",
+  "description": "Design a questionnaire, declare its analysis plan, seal both in a single verifiable file and report from that plan, in SurveyStudio or in R.",
   "codeRepository": "https://github.com/MohammedAliSharafuddin/surveyframe",
   "programmingLanguage": "R",
   "license": "https://opensource.org/licenses/MIT",
@@ -139,15 +139,15 @@ before 0.4.3 and never applied, so they are refused with a message.</p></dd>
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>Character or NULL. Report title. Defaults to the instrument
-title with <code>" -- Results"</code> appended.</p></dd>
+title with <code>": Results"</code> appended.</p></dd>
 
 
 <dt id="arg-interpretations">interpretations<a class="anchor" aria-label="anchor" href="#arg-interpretations"></a></dt>
 <dd><p>Named list or NULL. Written interpretations keyed
 by research question id, added after the results are known. A research question
 with an entry shows that text in its Interpretation section, labelled
-as written after the results. The hypotheses and planned decision rule
-a research question declared print before its result, with or without an entry.
+as written after the results. A research question's declared hypotheses
+and planned decision rule are printed before its result, with or without an entry.
 Interpretations are
 report content only and are never written into the instrument.</p></dd>
 
