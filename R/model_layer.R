@@ -408,6 +408,24 @@ sframe_validate_model <- function(model, instrument = NULL, strict = TRUE) {
   } else {
     NULL
   }
+  # A matrix row column is an indicator in its own right, and a matrix named
+  # as an indicator stands for its rows (sframe_model_data()).
+  row_ids <- if (!is.null(item_ids)) {
+    unlist(lapply(instrument$items, sframe_matrix_row_columns), use.names = FALSE)
+  } else {
+    character(0)
+  }
+  item_types <- if (!is.null(item_ids)) {
+    stats::setNames(vapply(instrument$items, function(item) as.character(item$type %||% "")[1],
+                           character(1)), item_ids)
+  } else {
+    character(0)
+  }
+  scale_ids <- if (!is.null(item_ids)) {
+    vapply(instrument$scales %||% list(), function(sc) as.character(sc$id)[1], character(1))
+  } else {
+    character(0)
+  }
 
   for (con in constructs) {
     mode <- con$mode %||% "reflective"
@@ -419,15 +437,37 @@ sframe_validate_model <- function(model, instrument = NULL, strict = TRUE) {
     if (length(indicators) == 0) {
       add("construct_indicators", paste0("Construct '", con$id, "' has no indicators."))
     }
+    n_indicators <- length(indicators)
     if (!is.null(item_ids)) {
-      missing_items <- setdiff(indicators, item_ids)
+      as_scale <- setdiff(intersect(indicators, scale_ids), item_ids)
+      if (length(as_scale) > 0) {
+        add("construct_indicators",
+          paste0("Construct '", con$id, "' names ", sframe_plural(length(as_scale), "scale"), " ",
+                 paste(as_scale, collapse = ", "), " as indicators. A model is ",
+                 "measured by items, so list the scale's items."))
+      }
+      missing_items <- setdiff(indicators, c(item_ids, row_ids, as_scale))
       if (length(missing_items) > 0) {
         add("construct_indicators",
           paste0("Construct '", con$id, "' references unknown ", sframe_plural(length(missing_items), "item"), ": ",
                  paste(missing_items, collapse = ", "), "."))
       }
+      unscaled <- indicators[indicators %in% item_ids &
+                               item_types[match(indicators, item_ids)] %in% c("ranking", "multiple_choice")]
+      if (length(unscaled) > 0) {
+        add("construct_indicators",
+          paste0("Construct '", con$id, "' names ", paste(unscaled, collapse = ", "),
+                 ", whose answers are ranks or 0 or 1 choices, not points on a scale, ",
+                 "so they cannot be indicators."))
+      }
+      matrices <- indicators[indicators %in% item_ids &
+                               item_types[match(indicators, item_ids)] == "matrix"]
+      for (mx in matrices) {
+        item <- instrument$items[[match(mx, item_ids)]]
+        n_indicators <- n_indicators - 1 + length(sframe_matrix_row_columns(item))
+      }
     }
-    if (mode != "single_item" && length(indicators) < 2) {
+    if (mode != "single_item" && n_indicators < 2) {
       add("construct_indicators",
         paste0("Construct '", con$id, "' should have at least two indicators."))
     }
