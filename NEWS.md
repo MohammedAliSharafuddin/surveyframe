@@ -28,13 +28,16 @@ Kobo.
   LimeSurvey or Kobo response export against the instrument. Branching
   rules are written in each platform's logic with its own choice codes,
   a rule on a multiple-choice or matrix question reads each option or row,
-  and 2 rules on 1 question read back as 2 rules. Scales keep their scoring
+  and 2 rules on 1 question read back as 2 rules. A show rule needs an
+  answer, as on the survey page, so a follow-up stays hidden while the
+  question it depends on is blank. Scales keep their scoring
   method, minimum valid count and label. The returned list names every
   question, rule and part of the instrument the file leaves out, such as
   the analysis plan and the models. The package's tests read the files
   back with surveyframe. During development a LimeSurvey file was imported
-  into LimeSurvey 6, answered and exported, and read back. No REDCap import
-  has been tested.
+  into LimeSurvey 6, answered and exported, and read back, and its
+  follow-up questions were checked hidden while their sources were blank.
+  No REDCap import has been tested.
 * A new article answers where a survey runs and where its responses are
   stored, for each way of collecting.
 
