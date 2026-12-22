@@ -35,6 +35,10 @@ Kobo.
 
 * `render_results()` no longer prints a significance legend under each
   table. The tables give each p value and mark none with stars.
+* On a phone, the built-in and Quarto HTML reports stay as wide as the
+  screen. A wide table and the R code scroll in their own boxes, and a long
+  link in the references breaks onto the next line. Both pages scrolled
+  sideways at 390 px before.
 
 # surveyframe 0.4.4
 

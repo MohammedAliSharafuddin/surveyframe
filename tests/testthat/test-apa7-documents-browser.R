@@ -102,6 +102,27 @@ test_that("tables have no vertical rules and right-aligned numbers in Chrome", {
   expect_apa7_clean(problems)
 })
 
+test_that("on a 360 px phone no report page scrolls sideways", {
+  apa7_skip_slow()
+  skip_if_not_installed("chromote")
+  # A wide table scrolls in its own box, the R code in its own box, and a
+  # long DOI in the references breaks, so the page is as wide as the screen.
+  problems <- character(0)
+  b <- sframe_chrome_session()
+  on.exit(b$close(), add = TRUE)
+  b$Emulation$setDeviceMetricsOverride(width = 360, height = 800, deviceScaleFactor = 1, mobile = TRUE)
+  for (nm in c("two_group", "correlation_regression")) {
+    docs <- c(builtin = apa7_builtin(nm), quarto = apa7_quarto(nm))
+    for (eng in names(docs)) {
+      b$Page$navigate(paste0("file://", normalizePath(docs[[eng]])), wait_ = TRUE)
+      Sys.sleep(1)
+      w <- b$Runtime$evaluate("document.documentElement.scrollWidth", returnByValue = TRUE)$result$value
+      if (w > 360) problems <- c(problems, sprintf("%s %s is %d px wide", eng, nm, as.integer(w)))
+    }
+  }
+  expect_apa7_clean(problems)
+})
+
 # The regression table's headings in a converted document, in order, read
 # from the table's caption on: correlation_regression's RQ5 is the linear
 # regression, and its question also stands in the contents and the plan.

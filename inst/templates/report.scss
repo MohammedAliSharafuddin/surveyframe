@@ -29,3 +29,16 @@ body table th[colspan] {
   text-align: center;
   border-bottom: 1px solid currentColor;
 }
+
+// On a phone a wide table scrolls inside its own box, and a long link or
+// DOI in the references breaks, so the page itself never scrolls sideways.
+body p, body li, body .csl-entry {
+  overflow-wrap: break-word;
+}
+@media (max-width: 700px) {
+  body main table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

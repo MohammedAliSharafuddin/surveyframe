@@ -1731,6 +1731,8 @@ sframe_clean_interpretations <- function(interpretations) {
       "section { margin: 0 0 28px; padding-bottom: 12px; border-bottom: 1px solid var(--sf-line); }",
       "table { display: block; overflow-x: auto; max-width: 100%%; border-collapse: collapse; margin: 16px 0 2px; font-size: .93em; }",
       "caption { text-align: left; font-size: .95em; margin-bottom: 4px; }",
+      "pre { overflow-x: auto; max-width: 100%%; }",
+      "p, li, .csl-entry { overflow-wrap: break-word; }",
       "figure { margin: 16px 0; } figcaption { font-size: .95em; margin-bottom: 4px; }",
       "thead tr { border-top: 2px solid var(--sf-rule); border-bottom: 1px solid var(--sf-rule); }",
       "tbody tr:last-child td { border-bottom: 2px solid var(--sf-rule); }",
