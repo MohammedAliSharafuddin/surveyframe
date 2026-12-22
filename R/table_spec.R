@@ -242,6 +242,9 @@ sframe_tbl_markdown_notes <- function(x, note = NULL, own_heads = FALSE, conf_le
 sframe_typst_escape <- function(x) {
   x <- as.character(x)
   x[is.na(x)] <- ""
+  # A minus before a number is set as the minus sign (U+2212), as Typst sets
+  # it in running text. Any other hyphen is escaped, so 2 never make a dash.
+  x <- gsub("(?<![0-9A-Za-z])-(?=[0-9.])", "\u2212", x, perl = TRUE)
   gsub("([\\\\#$*_`<>@\\[\\]~=/'\"-])", "\\\\\\1", x, perl = TRUE)
 }
 

@@ -22,7 +22,7 @@ test_that("every renderer shows the same cell values", {
   for (v in c("1.23", "-0.05", "12.00", "0.50", "14.00", "40", "20", ".040")) {
     expect_true(grepl(v, html, fixed = TRUE), info = paste("html", v))
     expect_true(grepl(v, md, fixed = TRUE), info = paste("markdown", v))
-    expect_true(grepl(gsub("-", "\\-", v, fixed = TRUE), typ, fixed = TRUE), info = paste("typst", v))
+    expect_true(grepl(gsub("-", "\u2212", v, fixed = TRUE), typ, fixed = TRUE), info = paste("typst", v))
   }
   expect_match(html, "&lt;.001", fixed = TRUE)
   expect_match(md, "<.001", fixed = TRUE)

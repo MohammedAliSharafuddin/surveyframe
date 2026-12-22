@@ -317,10 +317,13 @@ read_limesurvey <- function(path, title = NULL) {
       req <- identical(qq$mandatory, "Y")
       help <- help_of(qq$qid)
       ltype <- qq$type
-      type <- tok$type %||% switch(ltype,
-        L = , "!" = , "5" = , Y = , O = "single_choice", M = , P = "multiple_choice",
-        F = , A = , B = , C = , E = , H = "matrix", N = if (identical(attr_of(qq$qid, "slider_layout"), "1")) "slider" else "numeric",
-        S = "text", T = , U = "textarea", D = "date", X = "text_block", R = "ranking", NA_character_)
+      # Each type letter gets a prefix: a bare E would match switch()'s own
+      # EXPR argument.
+      key <- paste0("t_", ltype)
+      type <- tok$type %||% switch(key,
+        t_L = , "t_!" = , t_5 = , t_Y = , t_O = "single_choice", t_M = , t_P = "multiple_choice",
+        t_F = , t_A = , t_B = , t_C = , t_E = , t_H = "matrix", t_N = if (identical(attr_of(qq$qid, "slider_layout"), "1")) "slider" else "numeric",
+        t_S = "text", t_T = , t_U = "textarea", t_D = "date", t_X = "text_block", t_R = "ranking", NA_character_)
       if (is.na(type)) {
         report[[length(report) + 1L]] <- sframe_platform_left_out(id, ltype, paste0("LimeSurvey question type ", ltype, " has no surveyframe item type."))
         next
@@ -328,14 +331,14 @@ read_limesurvey <- function(path, title = NULL) {
       set_id <- NULL
       ch <- NULL
       if (type %in% c("single_choice", "likert", "multiple_choice", "ranking", "matrix")) {
-        ch <- switch(ltype,
-          "5" = list(codes = as.character(1:5), labels = as.character(1:5)),
-          Y = list(codes = c("Y", "N"), labels = c("Yes", "No")),
-          A = list(codes = as.character(1:5), labels = as.character(1:5)),
-          B = list(codes = as.character(1:10), labels = as.character(1:10)),
-          C = list(codes = c("Y", "U", "N"), labels = c("Yes", "Uncertain", "No")),
-          E = list(codes = c("I", "S", "D"), labels = c("Increase", "Same", "Decrease")),
-          M = , P = { s <- subs_of(qq$qid); list(codes = if (is.null(tok$values)) sub("^SQ", "", s$title) else s$title,
+        ch <- switch(key,
+          t_5 = list(codes = as.character(1:5), labels = as.character(1:5)),
+          t_Y = list(codes = c("Y", "N"), labels = c("Yes", "No")),
+          t_A = list(codes = as.character(1:5), labels = as.character(1:5)),
+          t_B = list(codes = as.character(1:10), labels = as.character(1:10)),
+          t_C = list(codes = c("Y", "U", "N"), labels = c("Yes", "Uncertain", "No")),
+          t_E = list(codes = c("I", "S", "D"), labels = c("Increase", "Same", "Decrease")),
+          t_M = , t_P = { s <- subs_of(qq$qid); list(codes = if (is.null(tok$values)) sub("^SQ", "", s$title) else s$title,
                                                 labels = vapply(s$qid, function(x) sframe_platform_plain(text_of(x)), "")) },
           answers_of(qq$qid))
         set_id <- tok$set %||% paste0(id, "_choices")

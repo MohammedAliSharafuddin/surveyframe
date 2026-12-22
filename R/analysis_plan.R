@@ -3670,6 +3670,7 @@ render_results <- function(
   .results-table td { padding: 5px 12px; border: none; }
   .results-table th.num, .results-table td.num { text-align: right;
                        font-variant-numeric: tabular-nums; }
+  .results-table th[colspan] { text-align: center; border-bottom: 1px solid #000; }
   .results-table tfoot td { font-size: 12px; font-style: italic; color: #444;
                               border: none; padding-top: 4px; }
   .error-box { background: #fde8e8; border-left: 4px solid #b91c1c;

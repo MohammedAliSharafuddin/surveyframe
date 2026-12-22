@@ -17,3 +17,15 @@ body .column-margin figcaption, body .margin-caption, body div.aside,
 body aside, body .column-margin {
   color: #565c61;
 }
+
+// Tables from the shared renderer mark number columns "num": flush right
+// with tabular figures, so equal decimals line up. An interval's spanning
+// heading is centred over its 2 bounds with a rule beneath.
+body table th.num, body table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+body table th[colspan] {
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+}

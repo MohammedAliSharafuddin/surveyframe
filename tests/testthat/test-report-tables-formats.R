@@ -177,7 +177,8 @@ test_that("The Quarto HTML report prints no raw column name or row-name column",
   h <- p1_headings(p1_quarto_html())
   expect_identical(intersect(h, p1_raw_names), character(0))
   expect_false(any(h == ""))
-  expect_true(all(c("M", "SD", "Mdn", "95% CI LL") %in% h))
+  # An interval's bounds sit under 1 spanning "95% CI" heading.
+  expect_true(all(c("M", "SD", "Mdn", "95% CI", "LL", "UL") %in% h))
 })
 
 # The checks below read the report in Word, OpenDocument and PDF through Typst
