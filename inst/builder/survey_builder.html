@@ -1237,7 +1237,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="s-title">Survey title <span class="fr">*</span></label><div class="fc"><input type="text" id="s-title" aria-describedby="s-title-h"></div><span class="fhint" id="s-title-h">Respondents see the welcome page title when one is set, and this title when it is not.</span></div>
       <div class="frow">
         <div class="field"><label class="fl" for="s-ver">Version</label><div class="fc"><input type="text" id="s-ver"></div></div>
-        <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang" aria-describedby="s-lang-h" oninput="langPlaceholders(this.value)"></div></div>
+        <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang" oninput="langPlaceholders(this.value)" aria-describedby="s-lang-h"></div></div>
       </div>
       <span class="fhint" id="s-lang-h">A language code such as en, ar or th. The page reads right to left for Arabic, Persian, Urdu, Hebrew, Dhivehi and other right-to-left languages. Its own buttons and messages have English and Arabic wording only, so a survey in any other language shows them in English. Write the start, submit and thank-you wording in the survey&#39;s language in the boxes for them. Only the first code counts.</span>
       <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" id="s-auth-add" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
@@ -2392,8 +2392,8 @@ function renderMulti(item,cs){
 // set to English refused them, so the field stayed empty and the question
 // could not be answered with that keyboard. The browser's own insertion
 // keeps the cursor where the respondent put it.
-function nativeDigits(s){
-  return String(s).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+function nativeDigits(text){
+  return String(text).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
     .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
     .replace(/\u066B/g,'.');
 }

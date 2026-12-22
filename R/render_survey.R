@@ -1108,8 +1108,8 @@ sframe_survey_js <- function() {
   // Arabic-Indic and Persian digits, and the Arabic decimal separator, typed
   // into a number field become 0 to 9 as they are typed, as on the exported
   // page. A browser set to English refused them and left the field empty.
-  function sfNativeDigits(s) {
-    return String(s).replace(/[\\u0660-\\u0669]/g, function(d) { return String(d.charCodeAt(0) - 0x0660); })
+  function sfNativeDigits(text) {
+    return String(text).replace(/[\\u0660-\\u0669]/g, function(d) { return String(d.charCodeAt(0) - 0x0660); })
       .replace(/[\\u06F0-\\u06F9]/g, function(d) { return String(d.charCodeAt(0) - 0x06F0); })
       .replace(/\\u066B/g, '.');
   }
