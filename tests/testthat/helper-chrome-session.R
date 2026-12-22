@@ -79,7 +79,8 @@ sframe_chrome_keep <- getOption("surveyframe.test_chrome_keep")
 if (is.null(sframe_chrome_keep)) {
   sframe_chrome_keep <- new.env()
   reg.finalizer(sframe_chrome_keep, function(e) {
-    if (chromote::has_default_chromote_object()) {
+    if (requireNamespace("chromote", quietly = TRUE) &&
+        chromote::has_default_chromote_object()) {
       try(chromote::default_chromote_object()$close(), silent = TRUE)
     }
     # Chrome's SingletonSocket stops unlink(recursive = TRUE), so files go first.

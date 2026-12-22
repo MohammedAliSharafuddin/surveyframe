@@ -1279,9 +1279,11 @@ sframe_progress_ui <- function(answered, total, colour, lang = "en") {
 #' item <- sframe_item("sat_1", "How satisfied are you?",
 #'                     type = "likert", choice_set = "ag5")
 #' instr <- sframe_instrument("My Survey", components = list(cs, item))
-#' app <- run_survey(instr)
-#' app <- run_survey(instr, save_responses = "csv",
-#'                   output_path = tempfile(fileext = ".csv"))
+#' if (requireNamespace("shiny", quietly = TRUE)) {
+#'   app <- run_survey(instr)
+#'   app <- run_survey(instr, save_responses = "csv",
+#'                     output_path = tempfile(fileext = ".csv"))
+#' }
 #' }
 #' @family Design functions
 run_survey <- function(

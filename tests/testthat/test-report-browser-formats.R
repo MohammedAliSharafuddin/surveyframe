@@ -55,8 +55,10 @@ test_that("in the browser render_report() writes a Word report with no Quarto", 
   expect_true(all(c("[Content_Types].xml", "_rels/.rels", "word/document.xml",
                     "word/styles.xml", "word/_rels/document.xml.rels",
                     "docProps/core.xml") %in% parts))
-  # The 2 result charts as pictures.
-  expect_true(all(c("word/media/image1.png", "word/media/image2.png") %in% parts))
+  # The 2 result charts as pictures. The charts need ggplot2.
+  has_charts <- requireNamespace("ggplot2", quietly = TRUE)
+  if (has_charts)
+    expect_true(all(c("word/media/image1.png", "word/media/image2.png") %in% parts))
   expect_zip_tests_clean(f)
   expect_xml_parses(f, grep("\\.(xml|rels)$", parts, value = TRUE))
   doc <- docx_part(f, "word/document.xml")
@@ -66,7 +68,7 @@ test_that("in the browser render_report() writes a Word report with no Quarto", 
   expect_match(doc, "<w:pStyle w:val=\"Title\"/>", fixed = TRUE)
   expect_match(doc, "RQ 1: Do in-person and online attendees", fixed = TRUE)
   expect_match(doc, ">Table 1<", fixed = TRUE)
-  expect_match(doc, ">Figure 2<", fixed = TRUE)
+  if (has_charts) expect_match(doc, ">Figure 2<", fixed = TRUE)
   expect_match(doc, "<w:tbl>", fixed = TRUE)
   # The 95% CI spans 2 columns, under a heading 2 rows deep.
   expect_match(doc, "<w:gridSpan w:val=\"2\"/>", fixed = TRUE)
