@@ -359,8 +359,13 @@ test_that("on a phone, Survey Settings fills the builder and nothing runs past i
     "var r=e.getBoundingClientRect(),c=getComputedStyle(e);",
     "return q+' w'+Math.round(r.width)+' l'+Math.round(r.left)+' pad '+c.paddingLeft+'/'+c.paddingRight+",
     "' margin '+c.marginLeft+'/'+c.marginRight+' maxw '+c.maxWidth;};",
-    "return ['frame w'+Math.round(w)+' inner '+window.innerWidth+' client '+document.documentElement.clientWidth,",
-    "box('#screen-design'),box('.studio-main'),box('#design_frame')].join(' | ');})()")), "full")
+    "var cw=document.documentElement.clientWidth;",
+    "var wide=[].filter.call(document.querySelectorAll('body *'),function(e){var r=e.getBoundingClientRect();",
+    "return r.width>0&&r.right>cw+0.5&&getComputedStyle(e).position!=='fixed';}).slice(0,6).map(function(e){",
+    "var r=e.getBoundingClientRect();return (e.id?'#'+e.id:e.tagName.toLowerCase()+'.'+String(e.className).split(' ')[0])+",
+    "' right '+Math.round(r.right)+' w'+Math.round(r.width);});",
+    "return ['frame w'+Math.round(w)+' inner '+window.innerWidth+' client '+cw,",
+    "box('#screen-design'),box('.studio-main'),box('#design_frame'),'past the edge: '+wide.join(', ')].join(' | ');})()")), "full")
   fr <- function(code) s$js(sprintf(
     "(function(){var w=document.getElementById('design_frame').contentWindow;%s})()", code))
   fr("w.openSettings('study');return true;")

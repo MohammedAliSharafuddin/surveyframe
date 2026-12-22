@@ -9,12 +9,12 @@ Kobo.
 * Every table is laid out from 1 spec and drawn by 1 renderer for HTML, 1
   for Typst and 1 for Markdown, so the built-in report, the Quarto report,
   `render_results()` and SurveyStudio show the same headings, spanning
-  groups, decimals and notes. A Typst PDF now sets an interval<U+2019>s bounds
+  groups, decimals and notes. A Typst PDF now sets an interval's bounds
   under 1 spanning heading, with APA rules above and below the header and
   below the last row. Decimals line up in a column whose cells carry
   different numbers of decimals.
-* A result can declare its table<U+2019>s layout: decimals for each column, a
-  column<U+2019>s kind, spanning groups, rows set in under the row above,
+* A result can declare its table's layout: decimals for each column, a
+  column's kind, spanning groups, rows set in under the row above,
   footnote marks, and general, specific and probability notes.
 * Charts take a size worked out from what they draw: wider for many
   categories, taller for many horizontal bars or wrapped labels. A size you
@@ -25,9 +25,16 @@ Kobo.
   the platform cannot hold and those it holds in a simpler form.
   `read_redcap_dictionary()` and `read_limesurvey()` read such files back
   as an instrument, and `read_platform_responses()` reads a REDCap,
-  LimeSurvey or Kobo response export against the instrument. These files
-  are tested by reading them back with surveyframe. No test imports them
-  into a running REDCap or LimeSurvey.
+  LimeSurvey or Kobo response export against the instrument. Branching
+  rules are written in each platform's logic with its own choice codes,
+  a rule on a multiple-choice or matrix question reads each option or row,
+  and 2 rules on 1 question read back as 2 rules. Scales keep their scoring
+  method, minimum valid count and label. The returned list names every
+  question, rule and part of the instrument the file leaves out, such as
+  the analysis plan and the models. The package's tests read the files
+  back with surveyframe. During development a LimeSurvey file was imported
+  into LimeSurvey 6, answered and exported, and read back. No REDCap import
+  has been tested.
 * A new article answers where a survey runs and where its responses are
   stored, for each way of collecting.
 

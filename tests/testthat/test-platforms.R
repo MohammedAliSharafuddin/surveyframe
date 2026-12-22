@@ -22,8 +22,12 @@ test_that("an instrument written for REDCap reads back with its items, codes and
   ins <- platform_instrument()
   f <- tempfile(fileext = ".csv")
   gaps <- suppressMessages(export_redcap(ins, f))
-  expect_setequal(gaps$item_id, c("value_slider", "feature_ranking", "feature_pairs",
-                                  "feature_points", "feature_influence", "overall_rating"))
+  expect_setequal(gaps$item_id[gaps$item_id != "(instrument)"],
+                  c("value_slider", "feature_ranking", "feature_pairs",
+                    "feature_points", "feature_influence", "overall_rating"))
+  # The instrument's parts no platform file holds are listed too.
+  expect_true(all(c("analysis_plan", "models", "checks", "study") %in%
+                    gaps$type[gaps$item_id == "(instrument)"]))
   back <- suppressMessages(read_redcap_dictionary(f))
   expect_s3_class(validate_sframe(back), "sframe_validation")
   left_out <- gaps$item_id[gaps$result == "left out"]
