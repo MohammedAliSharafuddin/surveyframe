@@ -41,49 +41,66 @@ sframe_platform_plain <- function(x) {
 
 # A set of components put together as an instrument, keeping the first
 # choice set of each id.
-sframe_platform_instrument <- function(title, items, sets, branches, report, description = NULL) {
+sframe_platform_instrument <- function(title, items, sets, branches, report, description = NULL,
+                                       scales = NULL) {
   set_ids <- vapply(sets, function(s) as.character(s$id), "")
   sets <- sets[!duplicated(set_ids)]
-  # A scale's members carry its id, so the scale is rebuilt from them, scored
-  # by the mean, the default. Its label and rule were not in the file.
+  # A file surveyframe wrote carries each scale whole (sframe_platform_scale_tokens()).
+  # Otherwise a scale's members carry its id, so the scale is rebuilt from
+  # them, scored by the mean, and the report says its label and rule are lost.
   sid <- vapply(items, function(it) as.character(it$scale_id %||% NA_character_)[1], "")
-  scales <- lapply(unique(sid[!is.na(sid)]), function(s) {
+  if (length(scales)) {
+    sid <- character(0)
+  } else if (any(!is.na(sid))) {
+    lost <- unique(sid[!is.na(sid)])
+    report <- rbind(report, data.frame(item_id = lost, type = "scale", result = "approximated",
+      reason = "Rebuilt from its items, scored by the mean. Its label, scoring method and minimum valid count were not in the file.",
+      stringsAsFactors = FALSE))
+  }
+  scales <- c(scales, lapply(unique(sid[!is.na(sid)]), function(s) {
     members <- items[!is.na(sid) & sid == s]
     ids <- vapply(members, function(it) as.character(it$id), "")
     rev <- ids[vapply(members, function(it) isTRUE(it$reverse), logical(1))]
     sframe_scale(s, gsub("_", " ", s), ids, reverse_items = if (length(rev)) rev)
-  })
+  }))
   ins <- sframe_instrument(title = title, description = description,
                            components = c(sets, items, scales, branches))
   attr(ins, "sframe_platform_report") <- report
   ins
 }
 
-# A REDCap branching condition back as a rule, for the simple forms
-# export_redcap() writes. Anything else returns NULL.
-sframe_redcap_parse_logic <- function(logic, item_id, id_of) {
-  logic <- trimws(logic)
-  if (!nzchar(logic)) return(NULL)
-  one <- "^\\[([a-z0-9_]+)\\] *(=|<>|>=|<=|>|<) *'?([^']*)'?$"
-  hide <- grepl("^not \\((.*)\\)$", logic)
-  if (hide) logic <- sub("^not \\((.*)\\)$", "\\1", logic)
-  if (grepl(one, logic)) {
-    dep <- sub(one, "\\1", logic); op <- sub(one, "\\2", logic); v <- sub(one, "\\3", logic)
-    op <- c("=" = "==", "<>" = "!=")[op] %|NA|% op
-    if (is.na(id_of[dep])) return(NULL)
-    return(sframe_branch(item_id, id_of[[dep]], op, v, if (hide) "hide" else "show"))
-  }
-  parts <- strsplit(sub("^\\((.*)\\)$", "\\1", logic), " or ", fixed = TRUE)[[1]]
-  if (length(parts) > 1 && all(grepl(one, parts))) {
-    deps <- unique(sub(one, "\\1", parts))
-    if (length(deps) == 1 && all(sub(one, "\\2", parts) == "=") && !is.na(id_of[deps])) {
-      return(sframe_branch(item_id, id_of[[deps]], "%in%", sub(one, "\\3", parts), if (hide) "hide" else "show"))
-    }
-  }
-  NULL
+`%|NA|%` <- function(a, b) ifelse(is.na(a), b, a)
+
+# The reader's lookup for sframe_platform_parse_logic(): what each name in
+# the file stands for, and each item's choice codes with their values.
+sframe_platform_lookup <- function(field_to_id, row_to_id, option_to, code_maps) {
+  list(
+    field = field_to_id,
+    row = row_to_id,
+    option = function(field, option) option_to(field, option),
+    decode = function(id, code) {
+      m <- code_maps[[id]]
+      if (is.null(m)) return(code)
+      hit <- match(tolower(code), tolower(m$codes))
+      if (is.na(hit)) code else as.character(m$values[hit])
+    })
 }
 
-`%|NA|%` <- function(a, b) ifelse(is.na(a), b, a)
+# The rules read back from each item's logic, and a report row for each
+# condition that could not be read.
+sframe_platform_read_rules <- function(pending, lookup, platform) {
+  branches <- list(); report <- list()
+  for (id in names(pending)) {
+    r <- sframe_platform_parse_logic(pending[[id]], id, lookup, platform)
+    branches <- c(branches, r$rules)
+    for (l in r$lost) {
+      report[[length(report) + 1L]] <- data.frame(item_id = id, type = "branching", result = "left out",
+        reason = sprintf("The condition %s has a form surveyframe cannot read as a rule.", l),
+        stringsAsFactors = FALSE)
+    }
+  }
+  list(branches = branches, report = report)
+}
 
 #' Read a questionnaire from REDCap or LimeSurvey
 #'
@@ -133,15 +150,16 @@ read_redcap_dictionary <- function(path, title = NULL) {
   logic <- col(12); required <- tolower(col(13)) == "y"; mgroup <- col(16); annotation <- col(18)
   tokens <- lapply(annotation, sframe_platform_parse_tokens)
   items <- list(); sets <- list(); report <- list(); pending_logic <- list()
-  id_of <- character(0)
+  id_of <- character(0); code_maps <- list(); checkbox <- character(0); scales <- list()
   parse_choices <- function(s) {
     parts <- trimws(strsplit(s, "|", fixed = TRUE)[[1]])
     parts <- parts[nzchar(parts)]
     list(codes = trimws(sub(",.*$", "", parts)), labels = trimws(sub("^[^,]*,", "", parts)))
   }
-  add_set <- function(id, tok, ch) {
+  add_set <- function(id, tok, ch, item_id) {
     vals <- sframe_platform_values(ch$codes, tok)
     sets[[length(sets) + 1L]] <<- sframe_choice_set(id, vals, ch$labels, ordered = isTRUE(tok$ordered == "TRUE"))
+    code_maps[[item_id]] <<- list(codes = ch$codes, values = vals)
   }
   matrix_done <- character(0)
   sec_k <- 0L
@@ -150,6 +168,9 @@ read_redcap_dictionary <- function(path, title = NULL) {
     tok <- tokens[[i]]
     if (i == 1 && name[i] == "record_id" && is.null(tok$id)) {
       title <- title %||% tok$title
+      for (k in grep("^scale_[0-9]+$", names(tok), value = TRUE)) {
+        scales[[length(scales) + 1L]] <- sframe_platform_scale_from_token(tok[[k]])
+      }
       next
     }
     if (nzchar(header[i])) {
@@ -180,7 +201,7 @@ read_redcap_dictionary <- function(path, title = NULL) {
                         (mgroup == mgroup[i] & nzchar(mgroup[i])))
       mrows <- vapply(rows_i, function(r) tokens[[r]]$row %||% sframe_platform_plain(label[r]), "")
       set_id <- tok$set %||% paste0(mid, "_choices")
-      add_set(set_id, tok, parse_choices(choices[i]))
+      add_set(set_id, tok, parse_choices(choices[i]), mid)
       items[[length(items) + 1L]] <- sframe_item(mid, tok$matrix_label %||% lab, "matrix", required = required[i],
                                                  choice_set = set_id, matrix_items = mrows, help = help)
       if (nzchar(logic[i])) pending_logic[[mid]] <- logic[i]
@@ -192,7 +213,12 @@ read_redcap_dictionary <- function(path, title = NULL) {
             else if (ftype[i] == "truefalse") list(codes = c("1", "0"), labels = c("True", "False"))
             else parse_choices(choices[i])
       set_id <- tok$set %||% paste0(id, "_choices")
-      add_set(set_id, tok, ch)
+      add_set(set_id, tok, ch, id)
+      if (ftype[i] == "checkbox") checkbox <- c(checkbox, name[i])
+    }
+    if (type == "rating") {
+      k <- as.integer(tok$rating_max %||% length(parse_choices(choices[i])$codes))
+      code_maps[[id]] <- list(codes = as.character(seq_len(k)), values = seq_len(k))
     }
     item <- switch(type,
       rating = sframe_item(id, lab, "rating", required = required[i], help = help,
@@ -211,21 +237,23 @@ read_redcap_dictionary <- function(path, title = NULL) {
     items[[length(items) + 1L]] <- item
     if (nzchar(logic[i])) pending_logic[[id]] <- logic[i]
   }
-  branches <- list()
-  for (id in names(pending_logic)) {
-    b <- sframe_redcap_parse_logic(pending_logic[[id]], id, id_of)
-    if (is.null(b)) {
-      report[[length(report) + 1L]] <- data.frame(item_id = id, type = "branching", result = "left out",
-        reason = "The branching logic has more than 1 condition, which surveyframe does not hold.", stringsAsFactors = FALSE)
-    } else branches[[length(branches) + 1L]] <- b
-  }
+  lookup <- sframe_platform_lookup(
+    field_to_id = id_of, row_to_id = character(0),
+    option_to = function(field, option) {
+      if (!field %in% checkbox || is.null(option)) return(NULL)
+      list(id = id_of[[field]], code = option)
+    },
+    code_maps = code_maps)
+  read <- sframe_platform_read_rules(pending_logic, lookup, "redcap")
+  branches <- read$branches
+  report <- c(report, read$report)
   report <- if (length(report)) do.call(rbind, report) else sframe_platform_report(list(items = list()), "redcap")
   if (nrow(report)) {
     rlang::inform(c("Some fields were left out:", stats::setNames(paste0(report$item_id, ": ", report$reason), rep("!", nrow(report)))),
                   class = "sframe_platform_import")
   }
   title <- title %||% (if (length(form) && nzchar(form[1])) gsub("_", " ", form[1]) else "REDCap instrument")
-  sframe_platform_instrument(title, items, sets, branches, report)
+  sframe_platform_instrument(title, items, sets, branches, report, scales = scales)
 }
 
 # The rows of 1 table of an .lss document as a data frame of text.
@@ -295,7 +323,9 @@ read_limesurvey <- function(path, title = NULL) {
   }
   g <- g[order(as.numeric(g$group_order)), , drop = FALSE]
   items <- list(); sets <- list(); report <- list(); branches <- list(); code_to_id <- character(0)
-  rels <- list()
+  rels <- list(); code_maps <- list(); subcodes <- list()
+  stok <- if (!is.null(ls) && nrow(pick_lang(ls))) sframe_platform_parse_tokens(pick_lang(ls)$surveyls_description[1]) else list()
+  scales <- lapply(stok[grep("^scale_[0-9]+$", names(stok))], sframe_platform_scale_from_token)
   for (gi in seq_len(nrow(g))) {
     gr <- gl[gl$gid == g$gid[gi], , drop = FALSE]
     gtok <- sframe_platform_parse_tokens(if (nrow(gr)) gr$description[1] else "")
@@ -343,9 +373,21 @@ read_limesurvey <- function(path, title = NULL) {
           answers_of(qq$qid))
         set_id <- tok$set %||% paste0(id, "_choices")
         if (length(ch$codes)) {
-          sets[[length(sets) + 1L]] <- sframe_choice_set(set_id, sframe_platform_values(ch$codes, tok), ch$labels,
+          vals <- sframe_platform_values(ch$codes, tok)
+          sets[[length(sets) + 1L]] <- sframe_choice_set(set_id, vals, ch$labels,
                                                          ordered = isTRUE(tok$ordered == "TRUE"))
+          code_maps[[id]] <- list(codes = ch$codes, values = vals)
         }
+        if (key %in% c("t_M", "t_P", "t_F", "t_A", "t_B", "t_C", "t_E", "t_H")) {
+          s_ <- subs_of(qq$qid)
+          subcodes[[qq$title]] <- list(id = id, titles = s_$title,
+            codes = if (key %in% c("t_M", "t_P")) ch$codes else NULL,
+            kind = if (key %in% c("t_M", "t_P")) "option" else "row")
+        }
+      }
+      if (type == "rating") {
+        k <- as.integer(tok$rating_max %||% length(answers_of(qq$qid)$codes))
+        code_maps[[id]] <- list(codes = as.character(seq_len(k)), values = seq_len(k))
       }
       num <- function(v) if (!is.null(v)) as.numeric(v)
       item <- switch(type,
@@ -370,26 +412,23 @@ read_limesurvey <- function(path, title = NULL) {
       if (!is.null(qq$relevance) && nzchar(qq$relevance) && qq$relevance != "1") rels[[id]] <- qq$relevance
     }
   }
-  for (id in names(rels)) {
-    r <- rels[[id]]
-    one <- "^([A-Za-z0-9]+) *(==|!=|>=|<=|>|<) *\"?([^\"]*)\"?$"
-    hide <- grepl("^not \\((.*)\\)$", r)
-    if (hide) r <- sub("^not \\((.*)\\)$", "\\1", r)
-    b <- NULL
-    if (grepl(one, r) && !is.na(code_to_id[sub(one, "\\1", r)])) {
-      b <- sframe_branch(id, code_to_id[[sub(one, "\\1", r)]], sub(one, "\\2", r), sub(one, "\\3", r), if (hide) "hide" else "show")
-    } else {
-      parts <- strsplit(sub("^\\((.*)\\)$", "\\1", r), " or ", fixed = TRUE)[[1]]
-      deps <- unique(sub(one, "\\1", parts))
-      if (length(parts) > 1 && all(grepl(one, parts)) && length(deps) == 1 && !is.na(code_to_id[deps])) {
-        b <- sframe_branch(id, code_to_id[[deps]], "%in%", sub(one, "\\3", parts), if (hide) "hide" else "show")
+  lookup <- sframe_platform_lookup(
+    field_to_id = code_to_id, row_to_id = character(0),
+    option_to = function(field, option) {
+      for (qc in names(subcodes)) {
+        sc <- subcodes[[qc]]
+        hit <- match(field, paste0(qc, "_", sc$titles))
+        if (!is.na(hit)) {
+          return(list(id = sc$id, kind = sc$kind,
+                      code = if (sc$kind == "option") sc$codes[hit] else sc$titles[hit]))
+        }
       }
-    }
-    if (is.null(b)) {
-      report[[length(report) + 1L]] <- data.frame(item_id = id, type = "branching", result = "left out",
-        reason = "The relevance equation has a form surveyframe does not hold.", stringsAsFactors = FALSE)
-    } else branches[[length(branches) + 1L]] <- b
-  }
+      NULL
+    },
+    code_maps = code_maps)
+  read <- sframe_platform_read_rules(rels, lookup, "limesurvey")
+  branches <- read$branches
+  report <- c(report, read$report)
   report <- if (length(report)) do.call(rbind, report) else sframe_platform_report(list(items = list()), "limesurvey")
   if (nrow(report)) {
     rlang::inform(c("Some questions were left out:", stats::setNames(paste0(report$item_id, ": ", report$reason), rep("!", nrow(report)))),
@@ -398,7 +437,7 @@ read_limesurvey <- function(path, title = NULL) {
   ls <- pick_lang(ls)
   title <- title %||% (if (!is.null(ls) && nrow(ls)) ls$surveyls_title[1] else "LimeSurvey instrument")
   desc <- if (!is.null(ls) && nrow(ls) && nzchar(ls$surveyls_description[1])) sframe_platform_plain(ls$surveyls_description[1])
-  sframe_platform_instrument(title, items, sets, branches, report, description = desc)
+  sframe_platform_instrument(title, items, sets, branches, report, description = desc, scales = scales)
 }
 
 #' Read a REDCap, LimeSurvey or Kobo response export
@@ -463,18 +502,12 @@ read_platform_responses <- function(x, instrument, platform = c("redcap", "limes
 
 # Each answerable item with its platform name, choice set and codes.
 sframe_platform_items <- function(instrument, platform) {
-  items <- instrument$items %||% list()
-  ids <- vapply(items, function(it) as.character(it$id), "")
-  names_ <- if (platform == "redcap") sframe_redcap_name(ids) else sframe_limesurvey_code(ids)
-  lapply(seq_along(items), function(i) {
-    it <- items[[i]]
-    set <- sframe_item_choices(instrument, it)
-    codes <- if (!is.null(set)) sframe_platform_codes(set$values, platform)
-    if (identical(as.character(it$type), "rating")) {
-      k <- as.integer(it$rating_max %||% 5L)
-      set <- list(values = seq_len(k)); codes <- as.character(seq_len(k))
-    }
-    list(item = it, name = names_[i], set = set, codes = codes)
+  nm <- sframe_platform_names(instrument, platform)
+  lapply(seq_along(instrument$items %||% list()), function(i) {
+    it <- instrument$items[[i]]
+    id <- nm$ids[i]
+    list(item = it, name = nm$field[[id]], rows = nm$rows[[id]], options = nm$options[[id]],
+         set = nm$set[[id]], codes = nm$codes[[id]])
   })
 }
 
@@ -495,7 +528,7 @@ sframe_from_redcap <- function(x, instrument) {
     if (type %in% c("section_break", "text_block", "pairwise_comparison", "criteria_weight", "ranking")) next
     if (type == "multiple_choice" && !is.null(p$set)) {
       for (k in seq_along(p$codes)) {
-        col <- paste0(p$name, "___", tolower(p$codes[k]))
+        col <- paste0(p$name, "___", p$options[k])
         if (col %in% names(x)) {
           out[[paste0(id, "__", p$set$values[k])]] <- x[[col]]
           used <- c(used, col)
@@ -503,7 +536,7 @@ sframe_from_redcap <- function(x, instrument) {
       }
     } else if (type == "matrix") {
       mrows <- as.character(it$matrix_items %||% character(0))
-      rn <- sframe_redcap_name(paste0(id, "_", mrows))
+      rn <- p$rows
       for (k in seq_along(mrows)) {
         if (rn[k] %in% names(x)) {
           out[[paste0(id, "__", mrows[k])]] <- sframe_platform_decode(x[[rn[k]]], p$codes, p$set$values)
@@ -539,10 +572,13 @@ sframe_from_limesurvey <- function(x, instrument) {
   if (!is.null(c2 <- col_of("submitdate"))) { out$submitted_at <- x[[c2]]; used <- c(used, c2) }
   for (p in sframe_platform_items(instrument, "limesurvey")) {
     it <- p$item; id <- as.character(it$id); type <- as.character(it$type)
+    # A text display question still has a column in LimeSurvey's export,
+    # always empty.
+    if (type == "text_block" && !is.null(col <- col_of(p$name))) used <- c(used, col)
     if (type %in% c("section_break", "text_block", "pairwise_comparison", "criteria_weight")) next
     if (type == "multiple_choice" && !is.null(p$set)) {
       for (k in seq_along(p$codes)) {
-        col <- col_of(p$name, "SQ", p$codes[k])
+        col <- col_of(p$name, p$options[k])
         if (!is.null(col)) {
           v <- x[[col]]
           out[[paste0(id, "__", p$set$values[k])]] <- ifelse(is.na(v) | !nzchar(v), "0", ifelse(v %in% c("Y", "1"), "1", "0"))
@@ -552,7 +588,7 @@ sframe_from_limesurvey <- function(x, instrument) {
     } else if (type == "matrix") {
       mrows <- as.character(it$matrix_items %||% character(0))
       for (k in seq_along(mrows)) {
-        col <- col_of(p$name, sprintf("SQ%03d", k))
+        col <- col_of(p$name, p$rows[k])
         if (!is.null(col)) {
           out[[paste0(id, "__", mrows[k])]] <- sframe_platform_decode(x[[col]], p$codes, p$set$values)
           used <- c(used, col)
@@ -572,6 +608,8 @@ sframe_from_limesurvey <- function(x, instrument) {
     } else if (!is.null(col <- col_of(p$name))) {
       v <- x[[col]]
       if (!is.null(p$set)) v <- sframe_platform_decode(v, p$codes, p$set$values)
+      # LimeSurvey stores a date as a date and time at midnight.
+      if (type == "date") v <- sub("[ T]00:00(:00)?$", "", v)
       out[[id]] <- v
       used <- c(used, col)
     }

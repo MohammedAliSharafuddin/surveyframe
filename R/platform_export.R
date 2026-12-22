@@ -13,11 +13,7 @@
 # A REDCap variable name: lower case letters, digits and single underscores,
 # starting with a letter.
 sframe_redcap_name <- function(x) {
-  x <- tolower(as.character(x))
-  x <- gsub("[^a-z0-9]+", "_", x)
-  x <- gsub("^_+|_+$", "", x)
-  x <- ifelse(grepl("^[a-z]", x), x, paste0("v_", x))
-  sframe_unique_names(x, sep = "_")
+  sframe_unique_names(sframe_redcap_base(x), sep = "_")
 }
 
 # A LimeSurvey question or subquestion code: letters and digits, starting
@@ -37,7 +33,8 @@ sframe_unique_names <- function(x, sep = "_", max = Inf) {
       k <- 2L
       repeat {
         tail <- paste0(sep, k)
-        cand <- paste0(substr(x[i], 1L, max - nchar(tail)), tail)
+        cand <- if (is.finite(max)) paste0(substr(x[i], 1L, max - nchar(tail)), tail)
+                else paste0(x[i], tail)
         if (!cand %in% out[seq_len(i - 1L)]) break
         k <- k + 1L
       }
@@ -118,26 +115,32 @@ sframe_platform_inform <- function(report, platform_name, path) {
   rlang::inform(msg, class = "sframe_platform_export")
 }
 
-# A branching rule as a condition the platform reads, or NULL.
-sframe_platform_condition <- function(rule, name_of, platform) {
-  dep <- name_of[as.character(rule$depends_on)]
-  if (is.na(dep)) return(NULL)
-  vals <- if (identical(rule$operator, "%in%")) sframe_branch_in_values(rule$value) else as.character(rule$value)[1]
-  q <- function(v) if (grepl("^-?[0-9.]+$", v)) v else paste0("'", gsub("'", "", v), "'")
-  if (platform == "redcap") {
-    one <- function(op, v) sprintf("[%s] %s %s", dep, op, q(v))
-    cond <- switch(rule$operator,
-      "==" = one("=", vals), "!=" = one("<>", vals),
-      "%in%" = paste0("(", paste(vapply(vals, function(v) one("=", v), ""), collapse = " or "), ")"),
-      one(rule$operator, vals))
-  } else {
-    one <- function(op, v) sprintf("%s %s %s", dep, op, if (grepl("^-?[0-9.]+$", v)) v else paste0("\"", gsub("\"", "", v), "\""))
-    cond <- switch(rule$operator,
-      "%in%" = paste0("(", paste(vapply(vals, function(v) one("==", v), ""), collapse = " or "), ")"),
-      one(rule$operator, vals))
+# The branching rules of an instrument in the platform's logic: list(logic,
+# gaps), logic keyed by item id. A rule on a section break is a gap, since
+# neither file gives a section heading a condition of its own.
+sframe_platform_logic <- function(instrument, nm) {
+  logic <- list(); gaps <- list()
+  for (rule in instrument$branching %||% list()) {
+    id <- as.character(rule$item_id)[1]
+    if (isTRUE(unname(nm$types[id]) == "section_break")) {
+      gaps[[length(gaps) + 1L]] <- list(item_id = id, reason = sprintf(
+        "Its rule (show or hide on '%s') is left out: the file gives a section heading no condition. Put the rule on the section's questions.",
+        rule$depends_on))
+      next
+    }
+    w <- sframe_platform_rule(rule, nm)
+    if (is.null(w$expr)) {
+      gaps[[length(gaps) + 1L]] <- list(item_id = id, reason = paste("Its branching rule is left out.", w$gap))
+    } else logic[[id]] <- c(logic[[id]], w$expr)
   }
-  if (identical(rule$action, "hide")) cond <- paste0("not (", cond, ")")
-  cond
+  list(logic = logic, gaps = gaps)
+}
+
+# A numeric item is a REDCap integer only when it declares a whole-number
+# step. A numeric item with no step takes decimals.
+sframe_numeric_is_whole <- function(it) {
+  step <- suppressWarnings(as.numeric(it$slider_step %||% NA)[1])
+  !is.na(step) && step %% 1 == 0 && (is.null(it$slider_min) || as.numeric(it$slider_min) %% 1 == 0)
 }
 
 #' Write a questionnaire for REDCap or LimeSurvey
@@ -177,8 +180,7 @@ sframe_platform_condition <- function(rule, name_of, platform) {
 export_redcap <- function(instrument, path) {
   sframe_check_instrument(instrument)
   items <- instrument$items %||% list()
-  ids <- vapply(items, function(it) as.character(it$id), "")
-  name_of <- stats::setNames(sframe_redcap_name(ids), ids)
+  nm <- sframe_platform_names(instrument, "redcap")
   form <- sframe_redcap_name(instrument$meta$title %||% "survey")[1]
   form <- substr(form, 1L, 50L)
   rows <- list()
@@ -202,18 +204,16 @@ export_redcap <- function(instrument, path) {
   # A section break becomes the next field's section header, and its id and
   # introduction ride on that field's annotation.
   pending <- ""
-  logic <- list()
-  for (rule in instrument$branching %||% list()) {
-    cond <- sframe_platform_condition(rule, name_of, "redcap")
-    if (!is.null(cond)) logic[[as.character(rule$item_id)]] <- c(logic[[as.character(rule$item_id)]], cond)
-  }
+  written <- sframe_platform_logic(instrument, nm)
+  logic <- written$logic
   branch_of <- function(id) paste(logic[[id]] %||% character(0), collapse = " and ")
   # The record id comes first, as REDCap requires.
   rows[[1]] <- c("record_id", form, "", "text", "Record ID", "", "", "", "", "", "", "", "", "", "", "", "",
-                 sframe_platform_tokens(list(), extra = list(title = instrument$meta$title, version = instrument$meta$version)))
+                 sframe_platform_tokens(list(), extra = c(list(title = instrument$meta$title, version = instrument$meta$version),
+                                                          sframe_platform_scale_tokens(instrument))))
   for (it in items) {
     type <- as.character(it$type)
-    nm <- name_of[[as.character(it$id)]]
+    fname <- nm$field[[as.character(it$id)]]
     label <- as.character(it$label %||% "")[1]
     note <- as.character(it$help %||% "")[1]
     br <- branch_of(as.character(it$id))
@@ -223,36 +223,36 @@ export_redcap <- function(instrument, path) {
         header <- label
         pending <- sframe_platform_tokens(list(), extra = list(section = it$id, intro = it$section_intro))
       },
-      text_block = add(nm, "descriptive", label, annotation = ann(it)),
-      likert = , single_choice = add(nm, "radio", label, if (!is.null(set)) choice_text(set), note,
+      text_block = add(fname, "descriptive", label, annotation = ann(it), branching = br),
+      likert = , single_choice = add(fname, "radio", label, if (!is.null(set)) choice_text(set), note,
                                      required = it$required, annotation = ann(it), branching = br),
-      multiple_choice = add(nm, "checkbox", label, if (!is.null(set)) choice_text(set), note,
+      multiple_choice = add(fname, "checkbox", label, if (!is.null(set)) choice_text(set), note,
                             required = it$required, annotation = ann(it), branching = br),
-      numeric = add(nm, "text", label, note = note,
-                    valid = if (isTRUE(all(c(it$slider_min %||% 0, it$slider_max %||% 0) %% 1 == 0))) "integer" else "number",
+      numeric = add(fname, "text", label, note = note,
+                    valid = if (sframe_numeric_is_whole(it)) "integer" else "number",
                     vmin = as.character(it$slider_min %||% ""), vmax = as.character(it$slider_max %||% ""),
                     required = it$required, annotation = ann(it), branching = br),
-      text = add(nm, "text", label, note = note, required = it$required, annotation = ann(it), branching = br),
-      textarea = add(nm, "notes", label, note = note, required = it$required, annotation = ann(it), branching = br),
-      date = add(nm, "text", label, note = note, valid = "date_ymd",
+      text = add(fname, "text", label, note = note, required = it$required, annotation = ann(it), branching = br),
+      textarea = add(fname, "notes", label, note = note, required = it$required, annotation = ann(it), branching = br),
+      date = add(fname, "text", label, note = note, valid = "date_ymd",
                  vmin = as.character(it$date_min %||% ""), vmax = as.character(it$date_max %||% ""),
                  required = it$required, annotation = ann(it), branching = br),
-      slider = add(nm, "slider", label, note = note, valid = "number",
+      slider = add(fname, "slider", label, note = note, valid = "number",
                    vmin = as.character(it$slider_min %||% ""), vmax = as.character(it$slider_max %||% ""),
                    required = it$required,
                    annotation = ann(it, list(step = it$slider_step)),
                    branching = br),
       rating = {
         k <- as.integer(it$rating_max %||% 5L)
-        add(nm, "radio", label, paste(paste0(seq_len(k), ", ", seq_len(k)), collapse = " | "), note,
+        add(fname, "radio", label, paste(paste0(seq_len(k), ", ", seq_len(k)), collapse = " | "), note,
             required = it$required, annotation = ann(it, list(rating_max = k)), branching = br)
       },
       matrix = {
         mrows <- as.character(it$matrix_items %||% character(0))
-        rn <- sframe_redcap_name(paste0(as.character(it$id), "_", mrows))
+        rn <- nm$rows[[as.character(it$id)]]
         for (k in seq_along(mrows)) {
           add(rn[k], "radio", mrows[k], if (!is.null(set)) choice_text(set), note,
-              required = it$required, matrix = nm,
+              required = it$required, matrix = fname,
               annotation = ann(it, c(list(row = mrows[k]), if (k == 1L) list(matrix_label = label))),
               branching = br)
         }
@@ -268,7 +268,8 @@ export_redcap <- function(instrument, path) {
   dd <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)
   names(dd) <- heads
   utils::write.csv(dd, path, row.names = FALSE, na = "", fileEncoding = "UTF-8")
-  report <- sframe_platform_report(instrument, "redcap")
+  report <- rbind(sframe_platform_report(instrument, "redcap"),
+                  sframe_platform_extra_gaps(instrument, written$gaps))
   sframe_platform_inform(report, "REDCap", path)
   invisible(report)
 }
@@ -298,7 +299,8 @@ export_limesurvey <- function(instrument, path) {
   sframe_check_instrument(instrument)
   items <- instrument$items %||% list()
   ids <- vapply(items, function(it) as.character(it$id), "")
-  code_of <- stats::setNames(sframe_limesurvey_code(ids), ids)
+  nm <- sframe_platform_names(instrument, "limesurvey")
+  code_of <- nm$field
   lang <- as.character(instrument$meta$languages %||% "en")[1]
   sid <- 100000L + (sum(utf8ToInt(paste(ids, collapse = ""))) %% 800000L)
   groups <- list(); group_l10n <- list(); questions <- list(); subq <- list()
@@ -310,11 +312,8 @@ export_limesurvey <- function(instrument, path) {
     group_l10n[[length(group_l10n) + 1L]] <<- list(id = gid, gid = gid, group_name = title, description = intro, language = lang)
     order_q <<- 0L
   }
-  relevance <- list()
-  for (rule in instrument$branching %||% list()) {
-    cond <- sframe_platform_condition(rule, code_of, "limesurvey")
-    if (!is.null(cond)) relevance[[as.character(rule$item_id)]] <- c(relevance[[as.character(rule$item_id)]], cond)
-  }
+  written <- sframe_platform_logic(instrument, nm)
+  relevance <- written$logic
   add_q <- function(type, it, parent = 0L, title = NULL, text = NULL, order = NULL, help = "") {
     qid <<- qid + 1L
     rel <- if (parent == 0L && length(relevance[[as.character(it$id)]])) paste(relevance[[as.character(it$id)]], collapse = " and ") else "1"
@@ -375,13 +374,15 @@ export_limesurvey <- function(instrument, path) {
         q <- add_q("M", it, text = text, help = help)
         if (!is.null(set)) {
           codes <- sframe_platform_codes(set$values, "limesurvey")
-          for (k in seq_along(codes)) add_q("T", it, parent = q, title = sframe_limesurvey_code(paste0("SQ", codes[k]), max = 20L), text = sframe_xml_escape(set$labels[k]), order = k)
+          opts <- nm$options[[as.character(it$id)]]
+          for (k in seq_along(codes)) add_q("T", it, parent = q, title = opts[k], text = sframe_xml_escape(set$labels[k]), order = k)
         }
       },
       matrix = {
         q <- add_q("F", it, text = text, help = help)
         mrows <- as.character(it$matrix_items %||% character(0))
-        for (k in seq_along(mrows)) add_q("T", it, parent = q, title = sprintf("SQ%03d", k), text = sframe_xml_escape(mrows[k]), order = k)
+        rcodes <- nm$rows[[as.character(it$id)]]
+        for (k in seq_along(mrows)) add_q("T", it, parent = q, title = rcodes[k], text = sframe_xml_escape(mrows[k]), order = k)
         if (!is.null(set)) add_answers(q, set)
       },
       ranking = {
@@ -390,6 +391,7 @@ export_limesurvey <- function(instrument, path) {
       },
       numeric = {
         q <- add_q("N", it, text = text, help = help)
+        if (sframe_numeric_is_whole(it)) add_attr(q, "num_value_int_only", 1)
         if (!is.null(it$slider_min)) add_attr(q, "min_num_value_n", it$slider_min)
         if (!is.null(it$slider_max)) add_attr(q, "max_num_value_n", it$slider_max)
       },
@@ -427,7 +429,10 @@ export_limesurvey <- function(instrument, path) {
                  nokeyboard = "N", alloweditaftercompletion = "N")
   settings <- list(surveyls_survey_id = sid, surveyls_language = lang,
                    surveyls_title = as.character(instrument$meta$title %||% "Survey")[1],
-                   surveyls_description = as.character(instrument$meta$description %||% "")[1],
+                   surveyls_description = paste0(
+                     sframe_xml_escape(as.character(instrument$meta$description %||% "")[1]),
+                     if (length(instrument$scales %||% list()))
+                       sprintf("<!-- %s -->", sframe_platform_tokens(list(), extra = sframe_platform_scale_tokens(instrument)))),
                    surveyls_welcometext = "", surveyls_endtext = "", surveyls_url = "",
                    surveyls_urldescription = "", surveyls_email_invite_subj = "", surveyls_email_invite = "",
                    surveyls_email_remind_subj = "", surveyls_email_remind = "",
@@ -450,7 +455,8 @@ export_limesurvey <- function(instrument, path) {
     sframe_lss_table("surveys_languagesettings", names(settings), list(settings)),
     "</document>\n")
   writeLines(enc2utf8(xml), path, useBytes = TRUE)
-  report <- sframe_platform_report(instrument, "limesurvey")
+  report <- rbind(sframe_platform_report(instrument, "limesurvey"),
+                  sframe_platform_extra_gaps(instrument, written$gaps))
   sframe_platform_inform(report, "LimeSurvey", path)
   invisible(report)
 }
@@ -479,9 +485,9 @@ sframe_platform_tokens <- function(it, set = NULL, platform = "redcap", extra = 
 sframe_platform_parse_tokens <- function(x) {
   x <- as.character(x)[1]
   if (is.na(x)) return(list())
-  m <- regmatches(x, gregexpr("sf:[a-z_]+=[^ \t<>\"]*", x))[[1]]
+  m <- regmatches(x, gregexpr("sf:[a-z0-9_]+=[^ \t<>\"]*", x))[[1]]
   if (!length(m)) return(list())
-  keys <- sub("^sf:([a-z_]+)=.*$", "\\1", m)
-  vals <- vapply(sub("^sf:[a-z_]+=", "", m), utils::URLdecode, "", USE.NAMES = FALSE)
+  keys <- sub("^sf:([a-z0-9_]+)=.*$", "\\1", m)
+  vals <- vapply(sub("^sf:[a-z0-9_]+=", "", m), utils::URLdecode, "", USE.NAMES = FALSE)
   stats::setNames(as.list(vals), keys)
 }
