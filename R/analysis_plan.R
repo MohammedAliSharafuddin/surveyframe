@@ -2895,7 +2895,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
       lab <- sframe_label_lookup(instrument)[item_id]
       result$variable_label <- if (length(lab) && !is.na(lab) && nzchar(lab)) unname(lab) else item_id
       result$table_note <- paste(c(result$table_note,
-                                   sframe_text_table_note(data, item_id, options, test, n_used)),
+                                   sframe_text_table_note(data, item_id, options, test, n_used, instrument)),
                                  collapse = " ")
     }
   }

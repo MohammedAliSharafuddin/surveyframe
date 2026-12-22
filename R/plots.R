@@ -3163,6 +3163,19 @@ sframe_plot_cooccurrence_network <- function(result, palette = c("web", "print")
 #' question from the diverging bar: which *words* drove the lean towards
 #' positive or negative.
 #'
+#' @section What the scores can and cannot show:
+#' Each answer is scored with the Bing word list, which holds English words
+#' only. A questionnaire whose language is not English, or answers that
+#' mostly use another script, get no scores, and the result says why.
+#' German, Spanish or French answers to a questionnaire declared English
+#' cannot be told apart from English ones, so declare the questionnaire's
+#' language.
+#'
+#' Negation is not taken into account. "The room was not good" counts
+#' "good" as positive. The table note says how many answers have a negating
+#' word (such as not, never or a word ending in n't) just before a scored
+#' word, and how many contain no word from the list at all and score 0.
+#'
 #' @param result A `tidy_sentiment` result list from [run_analysis_plan()].
 #' @param palette One of `"web"` (brand colours) or `"print"` (black, grey and
 #'   white). See [theme_surveyframe()].
