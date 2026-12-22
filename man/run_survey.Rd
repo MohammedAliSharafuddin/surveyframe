@@ -42,7 +42,8 @@ a callback.
 \details{
 The survey's own wording, such as its buttons, messages and thank-you
 screen, follows the first code in \code{meta$languages}, with the same wording
-as \code{\link[=export_survey]{export_survey()}}. A CSV of responses is written as UTF-8.
+as \code{\link[=export_survey]{export_survey()}}: English or Arabic, and English for any other
+language. A CSV of responses is written as UTF-8.
 }
 \examples{
 \donttest{

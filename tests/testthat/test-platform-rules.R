@@ -76,10 +76,10 @@ test_that("2. a rule on a multiple-choice item reads 1 option", {
   ins <- rules_instrument()
   rc <- rc_export(ins)
   expect_identical(rc$logic[["about_b"]], "[src(b)] = '1'")
-  expect_identical(rc$logic[["not_b"]], "[src(b)] = '0'")
+  expect_identical(rc$logic[["not_b"]], "([src(b)] = '0' and ([src(a)] = '1' or [src(b)] = '1' or [src(c)] = '1'))")
   ls <- ls_export(ins)
   expect_identical(ls$relevance[["aboutb"]], "src_SQb == \"Y\"")
-  expect_identical(ls$relevance[["notb"]], "src_SQb == \"\"")
+  expect_identical(ls$relevance[["notb"]], "(src_SQb == \"\" and (src_SQa == \"Y\" or src_SQb == \"Y\" or src_SQc == \"Y\"))")
   want <- c("about_b src == b show", "not_b src != b show")
   expect_true(all(want %in% rule_key(suppressMessages(read_redcap_dictionary(rc$path))$branching)))
   expect_true(all(want %in% rule_key(suppressMessages(read_limesurvey(ls$path))$branching)))
@@ -99,11 +99,11 @@ test_that("4. a rule on a section break is listed, on a text block carried, on a
   rc <- rc_export(ins)
   expect_true(any(rc$gaps$item_id == "sec2" & rc$gaps$type == "branching"))
   expect_identical(rc$logic[["note2"]], "[visit_type] = 1")
-  expect_identical(rc$logic[["low_svc"]], "([svc_food] <= 2 or [svc_rooms] <= 2)")
+  expect_identical(rc$logic[["low_svc"]], "(([svc_food] <= 2 and [svc_food] <> '') or ([svc_rooms] <= 2 and [svc_rooms] <> ''))")
   ls <- ls_export(ins)
   expect_true(any(ls$gaps$item_id == "sec2" & ls$gaps$type == "branching"))
   expect_identical(ls$relevance[["note2"]], "visittype == \"A1\"")
-  expect_identical(ls$relevance[["lowsvc"]], "(svc_SQ001 <= 2 or svc_SQ002 <= 2)")
+  expect_identical(ls$relevance[["lowsvc"]], "((svc_SQ001 <= 2 and !is_empty(svc_SQ001)) or (svc_SQ002 <= 2 and !is_empty(svc_SQ002)))")
   expect_true("low_svc svc <= 2 show" %in% rule_key(suppressMessages(read_redcap_dictionary(rc$path))$branching))
   expect_true("low_svc svc <= 2 show" %in% rule_key(suppressMessages(read_limesurvey(ls$path))$branching))
 })
@@ -170,4 +170,38 @@ test_that("the gap report names every rule and part the file leaves out", {
   rc <- rc_export(ins)
   expect_identical(sum(rc$gaps$type == "branching"), 1L)
   expect_false(any(rc$gaps$item_id == "(instrument)" & rc$gaps$type == "models"))
+})
+
+test_that("8. a show rule needs an answer, as on the survey page", {
+  # On the page a show rule is false while its source is unanswered, so the
+  # follow-up stays hidden. Written as "[one] <> 2", "[num] <= 5" or "option
+  # not ticked", the platform rule was true on a blank answer.
+  ins <- rules_instrument(list(
+    sframe_item("other_visit", "Other visit", "text"),
+    sframe_item("low_spend", "Low spend", "text"),
+    sframe_item("arr", "Arrival", "date"),
+    sframe_item("early", "Early arrival", "text"),
+    sframe_branch("other_visit", "visit_type", "!=", "first_time"),
+    sframe_branch("low_spend", "spend", "<", "50"),
+    sframe_branch("early", "arr", "<", "2026-06-01")))
+  rc <- rc_export(ins)
+  expect_identical(rc$logic[["other_visit"]], "([visit_type] <> 1 and [visit_type] <> '')")
+  expect_identical(rc$logic[["low_spend"]], "([spend] < 50 and [spend] <> '')")
+  expect_identical(rc$logic[["early"]], "([arr] < '2026-06-01' and [arr] <> '')")
+  # A show rule with == or > is false on a blank answer already.
+  expect_identical(rc$logic[["why_back"]], "[visit_type] = 2")
+  ls <- ls_export(ins)
+  expect_identical(ls$relevance[["othervisit"]], "(visittype != \"A1\" and !is_empty(visittype))")
+  expect_identical(ls$relevance[["lowspend"]], "(spend < 50 and !is_empty(spend))")
+  expect_identical(ls$relevance[["early"]], "(arr < \"2026-06-01\" and !is_empty(arr))")
+  # Both readers give back the rules as declared.
+  want <- rule_key(ins$branching)
+  expect_identical(rule_key(Filter(function(r) r$item_id != "sec2", suppressMessages(read_redcap_dictionary(rc$path))$branching)),
+                   want[!grepl("^sec2 ", want)])
+  expect_identical(rule_key(Filter(function(r) r$item_id != "sec2", suppressMessages(read_limesurvey(ls$path))$branching)),
+                   want[!grepl("^sec2 ", want)])
+  # A hide rule is unchanged: it hides only once the source is answered.
+  ins2 <- rules_instrument(list(sframe_item("h", "H", "text"),
+                                sframe_branch("h", "spend", "<", "50", action = "hide")))
+  expect_identical(rc_export(ins2)$logic[["h"]], "([spend] >= 50 or [spend] = '')")
 })

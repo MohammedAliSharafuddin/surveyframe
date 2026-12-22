@@ -1105,6 +1105,24 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
 # branching visibility sent from the server.
 sframe_survey_js <- function() {
   "
+  // Arabic-Indic and Persian digits, and the Arabic decimal separator, typed
+  // into a number field become 0 to 9 as they are typed, as on the exported
+  // page. A browser set to English refused them and left the field empty.
+  function sfNativeDigits(text) {
+    return String(text).replace(/[\\u0660-\\u0669]/g, function(d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\\u06F0-\\u06F9]/g, function(d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\\u066B/g, '.');
+  }
+  document.addEventListener('beforeinput', function(e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+    var data = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+    if (!data) return;
+    var plain = sfNativeDigits(data);
+    if (plain === data) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, plain);
+  }, true);
   function sfRankRecord(list, announce) {
     var inputId = list.getAttribute('data-input');
     var items = Array.prototype.slice.call(list.querySelectorAll('.sf-rank-item'));
@@ -1238,7 +1256,8 @@ sframe_progress_ui <- function(answered, total, colour, lang = "en") {
 #'
 #' The survey's own wording, such as its buttons, messages and thank-you
 #' screen, follows the first code in `meta$languages`, with the same wording
-#' as [export_survey()]. A CSV of responses is written as UTF-8.
+#' as [export_survey()]: English or Arabic, and English for any other
+#' language. A CSV of responses is written as UTF-8.
 #'
 #' @param instrument An `sframe` object.
 #' @param mode Character. Deployment mode. Currently `"shiny"`.

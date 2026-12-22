@@ -30,8 +30,13 @@ codebooks, plans and reports. A list may hold \code{\link[=sframe_author]{sframe
 which add an optional ORCID iD and affiliation to a name.}
 
 \item{languages}{Character vector. Language codes for the instrument.
-Defaults to \code{"en"}. The rendered page takes its language and text direction
-from the first code, so \code{"ar"} gives a right-to-left page.}
+Defaults to \code{"en"}. The rendered page takes its language and text
+direction from the first code, so \code{"ar"} gives a right-to-left page. Only
+the first code counts, so \code{c("ar", "en")} gives a page in Arabic alone.
+The page's own buttons and messages have English and Arabic wording only,
+so a survey in Thai, German or any other language shows them in English.
+Write the start, submit and thank-you wording in the survey's language in
+\code{render}. The questions are shown as written, in 1 language.}
 
 \item{components}{List. A list of component objects created by the
 constructor family: \code{\link[=sframe_item]{sframe_item()}}, \code{\link[=sframe_choice_set]{sframe_choice_set()}}, \code{\link[=sframe_scale]{sframe_scale()}},

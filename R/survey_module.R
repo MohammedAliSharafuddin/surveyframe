@@ -93,7 +93,8 @@ sframe_survey_ui <- function(id, width = "100%") {
 #'
 #' The survey's own wording, such as its buttons, messages and thank-you
 #' screen, follows the first code in `meta$languages`, with the same wording
-#' as [export_survey()]. The module's own `lang` and `dir` are set to match.
+#' as [export_survey()]: English or Arabic, and English for any other
+#' language. The module's own `lang` and `dir` are set to match.
 #'
 #' # Supported item types
 #'

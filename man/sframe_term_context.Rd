@@ -10,7 +10,9 @@ sframe_term_context(text, term, window = 6L, max_matches = 20L)
 \item{text}{Character vector of responses, ideally already cleaned by
 \code{\link[=sframe_clean_text]{sframe_clean_text()}}.}
 
-\item{term}{Character. A single keyword to search for.}
+\item{term}{Character. A word, or a phrase of 2 or more words such as
+"pool area", to search for. A phrase matches where its words come one
+after another, with any spacing between them.}
 
 \item{window}{Integer. Maximum number of words of context to keep before
 and after each match. Defaults to 6.}

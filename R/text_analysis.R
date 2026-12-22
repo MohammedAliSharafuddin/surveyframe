@@ -81,7 +81,7 @@
 # @return A list, one character vector of tokens per element of `text`.
 .sframe_tokenise <- function(text, stop_words = NULL, keep_gaps = FALSE) {
   if (is.null(stop_words)) stop_words <- .sframe_text_stopwords_en
-  text <- as.character(text)
+  text <- sframe_text_normalise(text)
   lapply(text, function(one) {
     if (is.na(one) || !nzchar(trimws(one))) return(character(0))
     one <- tolower(one)
@@ -94,7 +94,12 @@
     # as combining marks, and so do Arabic diacritics and the vowel signs of
     # Indic scripts, so [:alnum:] alone cut every Dhivehi word into single
     # consonants.
-    one <- gsub("[^\\p{L}\\p{M}\\p{N}' ]+", " ", one, perl = TRUE)
+    # U+200C and U+200D join the parts of Persian and Indic words and are
+    # kept, so a word typed with one is not split in 2. A joiner left after
+    # its neighbours were removed joins nothing and goes.
+    one <- gsub("[^\\p{L}\\p{M}\\p{N}'\u200C\u200D ]+", " ", one, perl = TRUE)
+    one <- gsub(.sframe_text_stray_marks, "", one, perl = TRUE)
+    one <- gsub(.sframe_text_stray_joiner, "", one, perl = TRUE)
     toks <- strsplit(one, "\\s+")[[1]]
     toks <- toks[nzchar(toks)]
     # Strip stray leading/trailing apostrophes left by quoting punctuation
@@ -171,13 +176,15 @@ sframe_clean_text <- function(data, item_id, lowercase = TRUE,
   raw <- as.character(data[[item_id]])
   keep <- !is.na(raw) & nzchar(trimws(raw))
   respondent <- which(keep)
-  txt <- raw[keep]
+  txt <- sframe_text_normalise(raw[keep])
   if (isTRUE(lowercase)) txt <- tolower(txt)
-  if (isTRUE(strip_numbers)) txt <- gsub("[0-9]+", "", txt)
+  if (isTRUE(strip_numbers)) txt <- gsub("\\p{Nd}+", "", txt, perl = TRUE)
   # Letters, combining marks and digits in every script, as the tokeniser
   # keeps them.
   if (isTRUE(remove_punct)) {
-    txt <- gsub("[^\\p{L}\\p{M}\\p{N}\\s']+", " ", txt, perl = TRUE)
+    txt <- gsub("[^\\p{L}\\p{M}\\p{N}\\s'\u200C\u200D]+", " ", txt, perl = TRUE)
+    txt <- gsub(.sframe_text_stray_marks, "", txt, perl = TRUE)
+    txt <- gsub(.sframe_text_stray_joiner, "", txt, perl = TRUE)
   }
   txt <- trimws(gsub("\\s+", " ", txt))
   # Rows were chosen before cleaning, so a response of punctuation alone
@@ -262,18 +269,63 @@ sframe_text_settings_note <- function(options, method) {
   paste0("Settings: ", paste(parts, collapse = "; "), ". Declare them in the plan's options to change them.")
 }
 
+# The language a text result reads its answers in. The questionnaire's
+# first language code decides when it is not English. With no
+# questionnaire, or an English one, answers that mostly hold no letter of the
+# Latin alphabet are taken to be in another language. German answers to an
+# English questionnaire cannot be told apart this way.
+sframe_text_language <- function(instrument, text) {
+  declared <- NULL
+  if (!is.null(instrument) && length(instrument$meta$languages)) {
+    declared <- tolower(sub("-.*$", "", sframe_survey_lang_dir(instrument$meta$languages)$lang))
+  }
+  if (!is.null(declared) && !identical(declared, "en")) {
+    return(list(english = FALSE, code = declared, source = "questionnaire",
+                n_latin = NA_integer_, n_text = NA_integer_))
+  }
+  text <- as.character(text)
+  text <- text[!is.na(text) & nzchar(trimws(text))]
+  n_latin <- sum(grepl("\\p{Latin}", text, perl = TRUE))
+  if (length(text) && n_latin < length(text) / 2) {
+    return(list(english = FALSE, code = NA_character_, source = "answers",
+                n_latin = n_latin, n_text = length(text)))
+  }
+  list(english = TRUE, code = declared %||% NA_character_,
+       source = if (is.null(declared)) "none" else "questionnaire",
+       n_latin = n_latin, n_text = length(text))
+}
+
+# Where the answers are in, for a note: the questionnaire's code, or how
+# many answers hold no Latin letter.
+sframe_text_language_phrase <- function(lang) {
+  if (identical(lang$source, "questionnaire")) {
+    sprintf("the questionnaire's language is \"%s\"", lang$code)
+  } else {
+    sprintf("%d of the %d answers contain no letter of the Latin alphabet",
+            lang$n_text - lang$n_latin, lang$n_text)
+  }
+}
+
+sframe_text_stopword_language_note <- function(lang) {
+  paste0("The list is English, and ", sframe_text_language_phrase(lang),
+         ", so it does not suit these answers. Their own common words stay in and may top the table. ",
+         "Declare the words to remove in the stop_words option of the plan.")
+}
+
 # The note under every text result's table: how many answers were
 # analysed and how many were blank, the stop words removed (named, with
 # their source and size), how the text was prepared, and the settings.
-sframe_text_table_note <- function(data, item_id, options, method, n_used) {
+sframe_text_table_note <- function(data, item_id, options, method, n_used, instrument = NULL) {
   n_total <- nrow(data)
   n_blank <- n_total - n_used
   stop_words <- options$stop_words
+  lang <- sframe_text_language(instrument, sframe_clean_text(data, item_id))
   stop_text <- if (method %in% c("term_context", "tidy_sentiment")) {
     "Stop words are kept."
   } else if (is.null(stop_words)) {
-    sprintf("The %d words of the Snowball English stop-word list (Porter, as tidytext lists it) are removed.",
-            length(.sframe_text_stopwords_en))
+    paste0(sprintf("The %d words of the Snowball English stop-word list (Porter, as tidytext lists it) are removed.",
+                   length(.sframe_text_stopwords_en)),
+           if (lang$english) "" else paste0(" ", sframe_text_stopword_language_note(lang)))
   } else if (!length(stop_words)) {
     "No stop words are removed."
   } else {
@@ -284,8 +336,10 @@ sframe_text_table_note <- function(data, item_id, options, method, n_used) {
     sprintf("%d of %d answers analysed. %s blank (empty, only spaces or only punctuation).",
             n_used, n_total,
             if (n_blank == 0) "None was" else if (n_blank == 1) "1 was" else sprintf("%d were", n_blank)),
-    paste("Text is lower-cased, and everything but letters, combining marks, digits and",
-          "apostrophes inside words is removed. Words are split at spaces, so Chinese,",
+    paste("Text is lower-cased, and everything but letters, combining marks, digits,",
+          "zero-width joiners and apostrophes inside words is removed. Curly apostrophes",
+          "count as straight ones, and an accented letter typed as 2 characters counts",
+          "as the same letter typed as 1. Words are split at spaces, so Chinese,",
           "Japanese and Thai text, written without spaces, is not divided into words, and",
           "emoji are dropped."),
     stop_text,
@@ -324,9 +378,9 @@ sframe_run_term_freq <- function(data, roles, options, instrument) {
     return(list(
       test = "term_freq", variable = item_id,
       n = length(cleaned_all), table = built$table,
-      apa = sprintf("Term frequency for %s (N = %d responses, top term \"%s\").",
+      apa = sprintf("Term frequency for %s (N = %d responses, %s).",
                     sframe_text_var(item_id), length(cleaned_all),
-                    if (nrow(built$table) > 0) built$table$term[1] else "none"),
+                    if (nrow(built$table) > 0) sprintf("top term \"%s\"", built$table$term[1]) else "no term left after stop words"),
       prompt = "Review the leading terms for coherence with the research question."
     ))
   }
@@ -495,6 +549,31 @@ sframe_run_co_occurrence <- function(data, roles, options, instrument) {
   NULL
 }
 
+# Checks made once the text is tokenised. A topic model asked for k topics
+# needs more than k distinct words (stm stops with an internal error
+# otherwise) and needs answers that differ: on identical answers LDA returned
+# k identical topics with nothing to say they were empty.
+.sframe_topic_token_guard <- function(toks, k, test) {
+  used <- toks[lengths(toks) > 0L]
+  docs <- unique(vapply(used, function(t) paste(sort(t), collapse = " "), ""))
+  if (length(docs) == 1L) {
+    return(sprintf(paste("All %d usable answers are the same once cleaned, so %s has no",
+                         "topics to tell apart."), length(used), test))
+  }
+  words <- unique(unlist(toks, use.names = FALSE))
+  if (length(words) <= k) {
+    return(sprintf(paste("%s needs more distinct words than topics. k = %d topics were asked",
+                         "for, and %d distinct words remain after cleaning and stop-word removal.",
+                         "Lower k, or collect more answers."), test, k, length(words)))
+  }
+  if (length(docs) < k) {
+    return(sprintf(paste("Only %d of the %d usable answers differ once cleaned, fewer than the",
+                         "k = %d topics asked for. Lower k, or collect more answers."),
+                   length(docs), length(used), k))
+  }
+  NULL
+}
+
 #' Fit an LDA topic model on open-ended text
 #'
 #' Cleans the text item via [sframe_clean_text()], tokenises with the
@@ -544,6 +623,8 @@ sframe_run_topic_model_lda <- function(data, roles, options, instrument) {
     return(list(test = "topic_model_lda",
                 error = "No usable tokens remain after cleaning and stop-word removal."))
   }
+  token_err <- .sframe_topic_token_guard(toks, k, "LDA topic modelling")
+  if (!is.null(token_err)) return(list(test = "topic_model_lda", error = token_err))
   long <- as.data.frame(table(doc = doc_ids, term = terms), stringsAsFactors = FALSE)
   names(long) <- c("doc", "term", "n")
   long <- long[long$n > 0, , drop = FALSE]
@@ -643,6 +724,8 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
     return(list(test = "stm_topics",
                 error = "No usable tokens remain after cleaning and stop-word removal."))
   }
+  token_err <- .sframe_topic_token_guard(toks, k, "STM topic modelling")
+  if (!is.null(token_err)) return(list(test = "stm_topics", error = token_err))
 
   counts <- as.data.frame(table(doc = tokenised$.doc, term = tokenised$.word),
                            stringsAsFactors = FALSE)
@@ -664,11 +747,17 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
     dtm_respondent <- dtm_respondent[-prepped$docs.removed]
   }
 
-  if (length(prepped$documents) < k) {
-    return(list(test = "stm_topics", error = sprintf(
-      "STM needs at least k = %d documents with usable tokens (found %d).",
-      k, length(prepped$documents)
-    )))
+  # prepDocuments() keeps only words used in more than 1 answer. In
+  # Thai, Chinese or Japanese answers, which are not split into words, and in
+  # Tamil, whose words carry their endings, few words are shared, and stm
+  # then stopped with an internal error about spectral initialisation.
+  if (length(prepped$documents) < k || length(prepped$vocab) <= k) {
+    return(list(test = "stm_topics", error = sprintf(paste(
+      "STM keeps only words used in more than 1 answer. %s remain in %s, and k = %d",
+      "topics need more words than topics and at least %d answers. Lower k, or",
+      "collect more answers."),
+      sframe_count_noun(length(prepped$vocab), "shared word"),
+      sframe_count_noun(length(prepped$documents), "answer"), k, k)))
   }
 
   # The seed is set for the fit and the caller's random stream restored after.
@@ -880,6 +969,14 @@ sframe_text_respondent_ids <- function(data, rows) {
   as.integer(rows)
 }
 
+# A word as term context compares it: normalised, lower-cased, with
+# punctuation at either end set aside, so "Pool," in raw text matches
+# "pool".
+.sframe_context_key <- function(words) {
+  words <- tolower(sframe_text_normalise(words))
+  gsub("^[^\\p{L}\\p{M}\\p{N}]+|[^\\p{L}\\p{M}\\p{N}]+$", "", words, perl = TRUE)
+}
+
 #' Keyword-in-context concordance for open-ended text
 #'
 #' Finds every case-insensitive, whole-word match of `term` in `text` and
@@ -894,7 +991,9 @@ sframe_text_respondent_ids <- function(data, rows) {
 #'
 #' @param text Character vector of responses, ideally already cleaned by
 #'   [sframe_clean_text()].
-#' @param term Character. A single keyword to search for.
+#' @param term Character. A word, or a phrase of 2 or more words such as
+#'   "pool area", to search for. A phrase matches where its words come one
+#'   after another, with any spacing between them.
 #' @param window Integer. Maximum number of words of context to keep before
 #'   and after each match. Defaults to 6.
 #' @param max_matches Integer. Maximum number of matches to return, counted
@@ -926,7 +1025,10 @@ sframe_term_context <- function(text, term, window = 6L, max_matches = 20L) {
   if (length(max_matches) != 1L || is.na(max_matches) || max_matches < 1L) {
     rlang::abort("`max_matches` must be 1 or more.", class = "sframe_error")
   }
-  term_lower <- tolower(term)
+  # Compared as the tokeniser compares: apostrophes straightened, letters
+  # composed, case ignored and punctuation at the ends of a word set aside.
+  term_words <- .sframe_context_key(strsplit(trimws(term), "\\s+")[[1]])
+  span <- length(term_words)
 
   out_resp <- integer(0)
   out_before <- character(0)
@@ -939,7 +1041,9 @@ sframe_term_context <- function(text, term, window = 6L, max_matches = 20L) {
     if (is.na(one) || !nzchar(trimws(one))) next
     toks <- strsplit(one, "\\s+")[[1]]
     toks <- toks[nzchar(toks)]
-    hits <- which(tolower(toks) == term_lower)
+    keys <- .sframe_context_key(toks)
+    starts <- seq_len(max(0L, length(toks) - span + 1L))
+    hits <- starts[vapply(starts, function(h) identical(keys[h:(h + span - 1L)], term_words), logical(1))]
     if (!length(hits)) next
     for (h in hits) {
       if (length(out_resp) >= max_matches) break
@@ -948,12 +1052,13 @@ sframe_term_context <- function(text, term, window = 6L, max_matches = 20L) {
       before_idx <- if (window > 0L && h > 1L) {
         seq(max(1L, h - window), h - 1L)
       } else integer(0)
-      after_idx <- if (window > 0L && h < length(toks)) {
-        seq(h + 1L, min(length(toks), h + window))
+      last <- h + span - 1L
+      after_idx <- if (window > 0L && last < length(toks)) {
+        seq(last + 1L, min(length(toks), last + window))
       } else integer(0)
       out_resp   <- c(out_resp, respondent[i])
       out_before <- c(out_before, if (length(before_idx)) paste(toks[before_idx], collapse = " ") else "")
-      out_match  <- c(out_match, toks[h])
+      out_match  <- c(out_match, paste(toks[h:last], collapse = " "))
       out_after  <- c(out_after, if (length(after_idx)) paste(toks[after_idx], collapse = " ") else "")
     }
   }
@@ -987,9 +1092,9 @@ sframe_run_ngram_freq <- function(data, roles, options, instrument) {
   tbl <- sframe_ngram_frequency(cleaned, n = n, stop_words = options$stop_words, top_n = top_n)
   list(
     test = "ngram_freq", variable = item_id, n = n_resp, ngram_n = n, table = tbl,
-    apa = sprintf("%d-gram frequency for %s (N = %d responses, top n-gram \"%s\").",
+    apa = sprintf("%d-gram frequency for %s (N = %d responses, %s).",
                   n, sframe_text_var(item_id), n_resp,
-                  if (nrow(tbl) > 0) tbl$term[1] else "none"),
+                  if (nrow(tbl) > 0) sprintf("top n-gram \"%s\"", tbl$term[1]) else sprintf("no %d-gram found", n)),
     prompt = "Review the leading n-grams for coherence with the research question."
   )
 }
@@ -1209,6 +1314,11 @@ sframe_run_cooccurrence_network <- function(data, roles, options, instrument) {
 # lexicon. quanteda_dfm below uses quanteda. Both guard via the
 # sframe_require_*() helpers in R/conditions.R.
 
+# Words that turn the next word round, counted for the sentiment note. A
+# word ending in n't (don't, wasn't) counts as well.
+.sframe_negating_words <- c("not", "no", "never", "nor", "neither", "without",
+                            "hardly", "barely", "cannot", "nothing", "none")
+
 # Runner contract wrapper: $table (sentiment counts plus proportion
 # positive, one block per group level when options$group is set, same
 # shape convention as sframe_run_term_freq()'s grouped table), $scores (a
@@ -1300,14 +1410,43 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
   }
 
   cleaned_all <- sframe_clean_text(data, item_id, instrument = instrument)
+  # The Bing list is English. On answers in another language it matched
+  # stray words ("die" in German scored negative) or nothing at all, and
+  # the result read as a real balance of opinion.
+  lang <- sframe_text_language(instrument, cleaned_all)
+  if (!lang$english && length(cleaned_all) >= .sframe_text_min_responses) {
+    return(list(test = "tidy_sentiment", error = paste0(
+      "No sentiment scores were computed. The Bing word list holds English words only, and ",
+      sframe_text_language_phrase(lang),
+      ". Scores would match almost none of these words and read as neutral.")))
+  }
   word_sentiment <- word_sentiment_counts(cleaned_all)
+  # How many answers the list could not score, and how many put a negating
+  # word just before a scored word, which the method scores as written.
+  all_toks <- .sframe_tokenise(cleaned_all, stop_words = character(0))
+  scored <- lapply(all_toks, function(one) one %in% lexicon$word)
+  n_no_listed_word <- sum(!vapply(scored, any, logical(1)))
+  n_negated <- sum(vapply(seq_along(all_toks), function(a) {
+    one <- all_toks[[a]]; hit <- scored[[a]]
+    neg <- one %in% .sframe_negating_words | grepl("n't$", one)
+    any(hit[-1L] & neg[-length(neg)])
+  }, logical(1)))
   # How each response was scored, for the table note: the lexicon is named,
   # since sentiment depends on it.
   sentiment_note <- paste(
     "Each response is scored with the Bing lexicon (Hu & Liu, 2004), as tidytext supplies it:",
     "the number of its positive words minus the number of its negative words.",
     "A response scoring above 0 is positive, below 0 negative, and 0 neutral.",
-    "Negation (\u201cnot good\u201d) is not taken into account.")
+    sprintf("%d of %d answers contained no word from the list and score 0.",
+            n_no_listed_word, length(cleaned_all)),
+    "Negation is not taken into account, so \u201cnot good\u201d counts as positive.",
+    if (n_negated == 0) {
+      "No answer has a negating word just before a scored word."
+    } else {
+      sprintf(paste("%s a negating word (such as not, never or a word ending in n't) just before",
+                    "a scored word. Those words are scored as written."),
+              if (n_negated == 1) "1 answer has" else sprintf("%d answers have", n_negated))
+    })
 
   if (is.null(group_id) || !nzchar(group_id) || !group_id %in% colnames(data)) {
     built <- build_one(cleaned_all)
@@ -1317,6 +1456,7 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
       test = "tidy_sentiment", variable = item_id,
       n = length(cleaned_all), table = built$table, scores = built$scores,
       word_sentiment = word_sentiment, lexicon = "bing", table_note = sentiment_note,
+      n_no_listed_word = n_no_listed_word, n_negated = n_negated,
       apa = sprintf("Sentiment for %s (N = %d responses, %.1f%% positive).",
                     sframe_text_var(item_id), length(cleaned_all), prop_pos * 100),
       prompt = "Review the balance of positive and negative sentiment for coherence with the research question."
@@ -1364,6 +1504,7 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
     test = "tidy_sentiment", variable = item_id, group = group_id,
     n = length(cleaned_all), table = combined_table, scores = combined_scores,
     word_sentiment = word_sentiment, lexicon = "bing", table_note = sentiment_note,
+      n_no_listed_word = n_no_listed_word, n_negated = n_negated,
     apa = sprintf("Sentiment for %s by %s (N = %d responses, %d groups).",
                   sframe_text_var(item_id), sframe_text_var(group_id), length(cleaned_all), length(levels_present)),
     prompt = "Compare the balance of positive and negative sentiment across groups for coherence with the research question."

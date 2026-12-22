@@ -28,13 +28,16 @@ Kobo.
   LimeSurvey or Kobo response export against the instrument. Branching
   rules are written in each platform's logic with its own choice codes,
   a rule on a multiple-choice or matrix question reads each option or row,
-  and 2 rules on 1 question read back as 2 rules. Scales keep their scoring
+  and 2 rules on 1 question read back as 2 rules. A show rule needs an
+  answer, as on the survey page, so a follow-up stays hidden while the
+  question it depends on is blank. Scales keep their scoring
   method, minimum valid count and label. The returned list names every
   question, rule and part of the instrument the file leaves out, such as
   the analysis plan and the models. The package's tests read the files
   back with surveyframe. During development a LimeSurvey file was imported
-  into LimeSurvey 6, answered and exported, and read back. No REDCap import
-  has been tested.
+  into LimeSurvey 6, answered and exported, and read back, and its
+  follow-up questions were checked hidden while their sources were blank.
+  No REDCap import has been tested.
 * A new article answers where a survey runs and where its responses are
   stored, for each way of collecting.
 
@@ -565,6 +568,18 @@ after these changes.
 
 ## Survey pages
 
+* A number question takes Arabic-Indic and Persian digits, and the Arabic
+  decimal separator, typed on the exported page, in SurveyBuilder's Preview
+  and in `run_survey()`, and stores them as 0 to 9. A browser set to English
+  refused them, so the field stayed empty and the question could not be
+  answered from that keyboard.
+* On a right-to-left page in a language with no wording of its own, such as
+  Persian or Dhivehi, an English message keeps its full stop at the end.
+* The help for `sframe_instrument()`, `run_survey()` and the survey module,
+  and the Language box in SurveyBuilder, say that the page's own buttons
+  and messages have English and Arabic wording only, and that only the first
+  language code counts.
+
 * A matrix item takes `row_labels`, keyed by the row as `matrix_items` names
   it, so a row shows in the survey's language and keeps its key, and so its
   column. A row's text was also its column name, so translating a row renamed
@@ -791,6 +806,49 @@ after these changes.
   dialog, that the items were flagged after the data were collected, so a
   drop departs from the plan and is recorded as a design amendment with a
   deviation report.
+
+## Text analysis in other languages
+
+These changes alter some counts the text methods give, so a result run on
+0.4.3 may differ. Each change makes the same word count once however it
+was typed.
+
+* A curly apostrophe (U+2019 or U+2018) or a modifier letter apostrophe
+  (U+02BC) inside a word now counts as a straight one. "don’t" was
+  split into "don" and "t", and it now counts as "don't", which the
+  English stop-word list removes.
+* An accented letter typed as 1 character and the same letter typed as a
+  base letter with a combining accent now count as the same word. "café"
+  typed 2 ways counted as 2 terms. Text is put in Unicode normalisation
+  form C with tables built into surveyframe, so the counts do not depend
+  on which optional packages are installed.
+* The zero-width non-joiner (U+200C) and joiner (U+200D) are kept inside
+  a word. A Persian word written with a non-joiner was split in 2.
+* Sentiment gives no scores for a questionnaire whose language is not
+  English, or for answers that mostly use another script, and says why.
+  The Bing word list holds English words only, so German "die" scored
+  negative and 15 Arabic answers came out 0.0% positive. An English result
+  now says how many answers contained no word from the list.
+* The sentiment note and the help page for `sframe_plot_sentiment()` say
+  that negation is not taken into account, and the note counts the
+  answers with a negating word just before a scored word.
+* `sframe_term_context()` finds a phrase of 2 or more words, such as
+  "pool area". It found nothing for a phrase before.
+* The LDA and STM topic models give a plain message when the answers hold
+  no more distinct words than the topics asked for, or are all the same
+  once cleaned. STM stopped with an internal error, and LDA returned 4
+  identical topics from 15 identical answers.
+* The note under a text table says when the English stop-word list is
+  applied to answers in another language, and points to the
+  `stop_words` option. The top Arabic term had been the word for "in".
+* STM gives a plain message when too few words are shared between answers,
+  as in Thai, Chinese or Japanese answers, which are not split into words,
+  and in Tamil. It stopped with an internal error about spectral
+  initialisation.
+* An emoji's variation selector is no longer counted as a word, and blank
+  answers no longer decide the language a result is read in.
+* A term or n-gram result with nothing to show says so. It named a top term
+  "none".
 
 ## Reports
 

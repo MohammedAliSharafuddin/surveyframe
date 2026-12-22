@@ -110,6 +110,54 @@ sframe_platform_empty <- function(platform, fields) {
   one <- if (platform == "redcap") sprintf("[%s] = ''", fields) else sprintf("is_empty(%s)", fields)
   if (length(one) == 1) one else paste0("(", paste(one, collapse = " and "), ")")
 }
+# The field is answered: REDCap writes it as not empty, LimeSurvey with
+# !is_empty().
+sframe_platform_answered <- function(platform, field) {
+  if (platform == "redcap") sprintf("[%s] <> ''", field) else sprintf("!is_empty(%s)", field)
+}
+# The field a written answered check names, or NULL.
+sframe_platform_answered_field <- function(x, platform) {
+  re <- if (platform == "redcap") "^\\[([a-z0-9_]+)\\] *<> *''$" else "^!is_empty\\(([A-Za-z0-9_]+)\\)$"
+  x <- trimws(x)
+  if (grepl(re, x)) sub(re, "\\1", x) else NULL
+}
+# A show rule as written without the answered checks the writer adds, so
+# the reader reads it as the rule it was declared as. A check is dropped
+# only beside a condition on the same field.
+sframe_platform_strip_answered <- function(x, platform) {
+  x0 <- sframe_logic_unwrap(x)
+  key <- function(a) if (platform == "redcap") a$field else sub("_[^_]*$", "", a$field)
+  on <- if (platform == "redcap") "1" else "Y"
+  off <- if (platform == "redcap") "0" else ""
+  ands <- sframe_logic_split(x0, " and ")
+  # Multiple choice: an option not ticked, and any option ticked.
+  if (length(ands) == 2) {
+    a <- sframe_platform_parse_atom(ands[1], platform)
+    grp <- lapply(sframe_logic_split(sframe_logic_unwrap(ands[2]), " or "), sframe_platform_parse_atom, platform = platform)
+    if (!is.null(a) && a$op == "==" && identical(a$value, off) && length(grp) > 1 &&
+        all(vapply(grp, function(g) !is.null(g) && g$op == "==" && identical(g$value, on) &&
+                   identical(key(g), key(a)), logical(1)))) {
+      return(ands[1])
+    }
+  }
+  strip_part <- function(p) {
+    parts <- sframe_logic_split(sframe_logic_unwrap(p), " and ")
+    if (length(parts) == 2) {
+      f <- sframe_platform_answered_field(parts[2], platform)
+      a <- sframe_platform_parse_atom(parts[1], platform)
+      if (!is.null(f) && !is.null(a) && identical(a$field, f)) return(parts[1])
+    }
+    p
+  }
+  ors <- sframe_logic_split(x0, " or ")
+  if (length(ors) > 1) return(paste0("(", paste(vapply(ors, strip_part, ""), collapse = " or "), ")"))
+  if (length(ands) == 2 && !is.null(sframe_platform_answered_field(ands[2], platform))) return(strip_part(x0))
+  if (length(ands) > 1) {
+    s <- vapply(ands, strip_part, "")
+    if (!identical(unname(s), ands)) return(paste0("(", paste(s, collapse = " and "), ")"))
+  }
+  x
+}
 
 sframe_platform_join <- function(atoms, joiner) {
   if (length(atoms) == 1) atoms else paste0("(", paste(atoms, collapse = paste0(" ", joiner, " ")), ")")
@@ -164,7 +212,11 @@ sframe_platform_rule <- function(rule, nm) {
       return(list(expr = sframe_platform_join(atoms, "or"), gap = NULL))
     }
     if (!hide && base_op == "!=") {
-      return(list(expr = sframe_platform_atom(platform, f, "==", off, option = opt), gap = NULL))
+      # Not ticked, and at least 1 option ticked: on the page the rule is
+      # false while the question is unanswered, so the follow-up waits.
+      ticked <- vapply(nm$options[[dep]], function(o) sframe_platform_atom(platform, f, "==", on, option = o), "")
+      return(list(expr = paste0("(", sframe_platform_atom(platform, f, "==", off, option = opt), " and ",
+                                sframe_platform_join(ticked, "or"), ")"), gap = NULL))
     }
     if (hide && base_op == "==") {
       atoms <- vapply(opt, function(o) sframe_platform_atom(platform, f, "!=", on, option = o), "")
@@ -179,15 +231,17 @@ sframe_platform_rule <- function(rule, nm) {
   if (!length(fields)) return(gap(sprintf("Item '%s' has no field in the file.", dep)))
   # Show: any answer meets the rule (for != every answer differs). A matrix
   # answers on each row, and a rule on it reads every row.
-  show_atoms <- function(o) {
-    if (o == "!=") {
-      unlist(lapply(fields, function(f) vapply(codes, function(v) sframe_platform_atom(platform, f, "!=", v), "")))
-    } else {
-      unlist(lapply(fields, function(f) vapply(codes, function(v) sframe_platform_atom(platform, f, o, v), "")))
-    }
+  # A show rule with !=, < or <= was true on a blank answer, where the page
+  # shows nothing until the question is answered, so each of its answers
+  # also needs the field filled. A hide rule keeps its own form below.
+  show_atoms <- function(o, need_answer = FALSE) {
+    unlist(lapply(fields, function(f) vapply(codes, function(v) {
+      a <- sframe_platform_atom(platform, f, o, v)
+      if (need_answer) paste0("(", a, " and ", sframe_platform_answered(platform, f), ")") else a
+    }, "")))
   }
   if (!hide) {
-    atoms <- show_atoms(base_op)
+    atoms <- show_atoms(base_op, need_answer = base_op %in% c("!=", "<", "<="))
     expr <- sframe_platform_join(atoms, if (base_op == "!=") "and" else "or")
   } else {
     neg <- sframe_platform_negate_op(base_op)
@@ -272,6 +326,7 @@ sframe_platform_parse_empty <- function(x, platform) {
 # function of field and option giving list(id, code) or NULL), and
 # `decode` (a function of item id and code giving the value).
 sframe_platform_parse_rule <- function(x, item_id, lookup, platform) {
+  x <- sframe_platform_strip_answered(x, platform)
   x <- sframe_logic_unwrap(x)
   ors <- sframe_logic_split(x, " or ")
   hide <- FALSE

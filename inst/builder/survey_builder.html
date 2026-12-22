@@ -1237,8 +1237,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="s-title">Survey title <span class="fr">*</span></label><div class="fc"><input type="text" id="s-title" aria-describedby="s-title-h"></div><span class="fhint" id="s-title-h">Respondents see the welcome page title when one is set, and this title when it is not.</span></div>
       <div class="frow">
         <div class="field"><label class="fl" for="s-ver">Version</label><div class="fc"><input type="text" id="s-ver"></div></div>
-        <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang" oninput="langPlaceholders(this.value)"></div></div>
+        <div class="field"><label class="fl" for="s-lang">Language</label><div class="fc"><input type="text" id="s-lang" oninput="langPlaceholders(this.value)" aria-describedby="s-lang-h"></div></div>
       </div>
+      <span class="fhint" id="s-lang-h">A language code such as en, ar or th. The page reads right to left for Arabic, Persian, Urdu, Hebrew, Dhivehi and other right-to-left languages. Its own buttons and messages have English and Arabic wording only, so a survey in any other language shows them in English. Write the start, submit and thank-you wording in the survey&#39;s language in the boxes for them. Only the first code counts.</span>
       <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" id="s-auth-add" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
       <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3" aria-describedby="s-desc-h"></textarea></div><span class="fhint" id="s-desc-h">For the study record. Respondents do not see it.</span></div>
       <div class="field"><label class="fl" for="s-mode">Presentation mode</label>
@@ -1656,6 +1657,9 @@ body[data-only] .prog-bar-wrap,body[data-only] .sf-hdr{display:none!important}
 .item-help{font-size:14px;color:var(--t2);margin-bottom:10px;margin-top:-2px;font-style:italic}
 .item-err{font-size:13px;color:var(--cd);margin-top:6px;display:none}
 .item-err.show{display:block}
+/* A message takes its direction from its own words, so an English message on
+   a right-to-left page keeps its full stop at the end. */
+.item-err,.err-banner{unicode-bidi:plaintext}
 .q-eyebrow{font-size:13px;color:var(--cp-ink);margin-bottom:10px;font-weight:600}
 
 /* Focus visibility: hidden native inputs surface focus on their card */
@@ -2382,6 +2386,28 @@ function renderMulti(item,cs){
       +' onchange="toggleMulti(\''+esc(item.id)+'\',this)">'
       +'<span class="opt-txt">'+esc(cs.labels[i]||v)+'</span></label>';
   }).join('')+otherOption(item,cs,true)+'</div>';
+}
+// Arabic-Indic and Persian digits, and the Arabic decimal separator, typed
+// into a number field become the digits 0 to 9 as they are typed. A browser
+// set to English refused them, so the field stayed empty and the question
+// could not be answered with that keyboard. The browser's own insertion
+// keeps the cursor where the respondent put it.
+function nativeDigits(text){
+  return String(text).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
+    .replace(/\u066B/g,'.');
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('beforeinput',function(e){
+    var el=e.target;
+    if(!el||el.tagName!=='INPUT'||el.type!=='number')return;
+    var data=e.data!=null?e.data:(e.dataTransfer?e.dataTransfer.getData('text/plain'):null);
+    if(!data)return;
+    var plain=nativeDigits(data);
+    if(plain===data)return;
+    e.preventDefault();
+    document.execCommand('insertText',false,plain);
+  },true);
 }
 // A compact matrix button shows its value in the page's own digits
 // (Arabic-Indic for ar, Persian for fa and ur). The stored value stays the
