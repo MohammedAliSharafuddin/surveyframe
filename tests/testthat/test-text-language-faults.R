@@ -174,3 +174,56 @@ test_that("fault 8: the note says when the English stop-word list meets another 
                                    options = list()), data, text_fault_instrument("ar"))
   expect_match(res$table_note, "does not suit", fixed = TRUE)
 })
+
+test_that("STM says when too few words are shared between answers", {
+  skip_if_not_installed("stm")
+  skip_if_not_installed("tidytext")
+  run <- function(answers, k = 3L) {
+    sframe_run_stm_topics(data.frame(comments = answers, stringsAsFactors = FALSE),
+                          list(item = "comments"), list(k = k, stop_words = character(0)), NULL)
+  }
+  # Every word used once, as in Thai or Chinese answers written without
+  # spaces: STM keeps no word at all.
+  unique_words <- paste0("w", seq_len(36))
+  res <- run(vapply(1:12, function(i) paste(unique_words[(i * 3 - 2):(i * 3)], collapse = " "), ""))
+  expect_match(res$error, "more than 1 answer", fixed = TRUE)
+  # 2 shared words and the rest used once, as in Tamil: STM stopped with
+  # an internal error about spectral initialisation.
+  res <- run(vapply(1:12, function(i) paste("pool food", unique_words[i], unique_words[i + 12]), ""))
+  expect_match(res$error, "more than 1 answer", fixed = TRUE)
+  expect_match(res$error, "k = 3", fixed = TRUE)
+  expect_no_match(res$error, "Spectral", fixed = TRUE)
+})
+
+test_that("an emoji's variation selector is not counted as a word", {
+  toks <- .sframe_tokenise("family room \u2764\uFE0F \U0001F44D\U0001F3FD", stop_words = character(0))[[1]]
+  expect_identical(toks, c("family", "room"))
+  # Marks with no letter left to carry them are not a word either.
+  expect_identical(.sframe_tokenise("good \u064E\u0652 stay", stop_words = character(0))[[1]], c("good", "stay"))
+  # A mark on a letter stays.
+  expect_identical(.sframe_tokenise("\u0645\u064E\u0631\u0652", stop_words = character(0))[[1]], "\u0645\u064E\u0631\u0652")
+  cleaned <- sframe_clean_text(data.frame(t = "nice \u2764\uFE0F", stringsAsFactors = FALSE), "t")
+  expect_identical(as.character(cleaned), "nice")
+})
+
+test_that("answers left blank do not decide the language of a text result", {
+  skip_if_not_installed("tidytext")
+  blank <- data.frame(comments = rep(c("", "   ", NA, "..."), 3), stringsAsFactors = FALSE)
+  res <- sframe_run_tidy_sentiment(blank, list(item = "comments"), list(), NULL)
+  expect_match(res$error, "at least 10 usable responses", fixed = TRUE)
+  # Punctuation-only answers are not counted as answers in another script.
+  english <- data.frame(comments = c(rep("The room was great", 6), rep("...", 8)), stringsAsFactors = FALSE)
+  note <- sframe_text_table_note(english, "comments", list(), "term_freq", 6L, NULL)
+  expect_no_match(note, "does not suit", fixed = TRUE)
+})
+
+test_that("a result with no n-gram or term says so, not a term called none", {
+  one_word <- data.frame(comments = rep(c("clean", "quiet", "great"), 4), stringsAsFactors = FALSE)
+  res <- sframe_run_ngram_freq(one_word, list(item = "comments"), list(), NULL)
+  expect_null(res$error)
+  expect_no_match(res$apa, "\"none\"", fixed = TRUE)
+  expect_match(res$apa, "no 2-gram found", fixed = TRUE)
+  stop_only <- data.frame(comments = rep(c("the", "and it", "was"), 4), stringsAsFactors = FALSE)
+  res <- sframe_run_term_freq(stop_only, list(item = "comments"), list(), NULL)
+  expect_no_match(res$apa, "\"none\"", fixed = TRUE)
+})

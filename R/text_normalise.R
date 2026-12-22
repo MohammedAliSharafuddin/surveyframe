@@ -17,6 +17,10 @@
 # the emoji are removed).
 .sframe_text_joiners <- "\u200C\u200D"
 .sframe_text_stray_joiner <- "(?<![\\p{L}\\p{M}\u200C\u200D])[\u200C\u200D]+"
+# A combining mark with no letter before it carries nothing once the
+# emoji or symbol it sat on is removed, as an emoji variation selector
+# (U+FE0F) does. Variation selectors are dropped wherever they stand.
+.sframe_text_stray_marks <- "(?<![\\p{L}\\p{N}\\p{M}\u200C\u200D])\\p{M}+|[\uFE00-\uFE0F]"
 
 .sframe_nfc_trigger <- local({
   hex <- function(x) sprintf("\\x{%X}", x)

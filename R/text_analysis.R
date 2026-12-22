@@ -98,6 +98,7 @@
     # kept, so a word typed with one is not split in 2. A joiner left after
     # its neighbours were removed joins nothing and goes.
     one <- gsub("[^\\p{L}\\p{M}\\p{N}'\u200C\u200D ]+", " ", one, perl = TRUE)
+    one <- gsub(.sframe_text_stray_marks, "", one, perl = TRUE)
     one <- gsub(.sframe_text_stray_joiner, "", one, perl = TRUE)
     toks <- strsplit(one, "\\s+")[[1]]
     toks <- toks[nzchar(toks)]
@@ -182,6 +183,7 @@ sframe_clean_text <- function(data, item_id, lowercase = TRUE,
   # keeps them.
   if (isTRUE(remove_punct)) {
     txt <- gsub("[^\\p{L}\\p{M}\\p{N}\\s'\u200C\u200D]+", " ", txt, perl = TRUE)
+    txt <- gsub(.sframe_text_stray_marks, "", txt, perl = TRUE)
     txt <- gsub(.sframe_text_stray_joiner, "", txt, perl = TRUE)
   }
   txt <- trimws(gsub("\\s+", " ", txt))
@@ -317,7 +319,7 @@ sframe_text_table_note <- function(data, item_id, options, method, n_used, instr
   n_total <- nrow(data)
   n_blank <- n_total - n_used
   stop_words <- options$stop_words
-  lang <- sframe_text_language(instrument, data[[item_id]])
+  lang <- sframe_text_language(instrument, sframe_clean_text(data, item_id))
   stop_text <- if (method %in% c("term_context", "tidy_sentiment")) {
     "Stop words are kept."
   } else if (is.null(stop_words)) {
@@ -376,9 +378,9 @@ sframe_run_term_freq <- function(data, roles, options, instrument) {
     return(list(
       test = "term_freq", variable = item_id,
       n = length(cleaned_all), table = built$table,
-      apa = sprintf("Term frequency for %s (N = %d responses, top term \"%s\").",
+      apa = sprintf("Term frequency for %s (N = %d responses, %s).",
                     sframe_text_var(item_id), length(cleaned_all),
-                    if (nrow(built$table) > 0) built$table$term[1] else "none"),
+                    if (nrow(built$table) > 0) sprintf("top term \"%s\"", built$table$term[1]) else "no term left after stop words"),
       prompt = "Review the leading terms for coherence with the research question."
     ))
   }
@@ -745,11 +747,17 @@ sframe_run_stm_topics <- function(data, roles, options, instrument) {
     dtm_respondent <- dtm_respondent[-prepped$docs.removed]
   }
 
-  if (length(prepped$documents) < k) {
-    return(list(test = "stm_topics", error = sprintf(
-      "STM needs at least k = %d documents with usable tokens (found %d).",
-      k, length(prepped$documents)
-    )))
+  # prepDocuments() keeps only words used in more than 1 answer. In
+  # Thai, Chinese or Japanese answers, which are not split into words, and in
+  # Tamil, whose words carry their endings, few words are shared, and stm
+  # then stopped with an internal error about spectral initialisation.
+  if (length(prepped$documents) < k || length(prepped$vocab) <= k) {
+    return(list(test = "stm_topics", error = sprintf(paste(
+      "STM keeps only words used in more than 1 answer. %s remain in %s, and k = %d",
+      "topics need more words than topics and at least %d answers. Lower k, or",
+      "collect more answers."),
+      sframe_count_noun(length(prepped$vocab), "shared word"),
+      sframe_count_noun(length(prepped$documents), "answer"), k, k)))
   }
 
   # The seed is set for the fit and the caller's random stream restored after.
@@ -1084,9 +1092,9 @@ sframe_run_ngram_freq <- function(data, roles, options, instrument) {
   tbl <- sframe_ngram_frequency(cleaned, n = n, stop_words = options$stop_words, top_n = top_n)
   list(
     test = "ngram_freq", variable = item_id, n = n_resp, ngram_n = n, table = tbl,
-    apa = sprintf("%d-gram frequency for %s (N = %d responses, top n-gram \"%s\").",
+    apa = sprintf("%d-gram frequency for %s (N = %d responses, %s).",
                   n, sframe_text_var(item_id), n_resp,
-                  if (nrow(tbl) > 0) tbl$term[1] else "none"),
+                  if (nrow(tbl) > 0) sprintf("top n-gram \"%s\"", tbl$term[1]) else sprintf("no %d-gram found", n)),
     prompt = "Review the leading n-grams for coherence with the research question."
   )
 }
@@ -1405,8 +1413,8 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
   # The Bing list is English. On answers in another language it matched
   # stray words ("die" in German scored negative) or nothing at all, and
   # the result read as a real balance of opinion.
-  lang <- sframe_text_language(instrument, data[[item_id]])
-  if (!lang$english) {
+  lang <- sframe_text_language(instrument, cleaned_all)
+  if (!lang$english && length(cleaned_all) >= .sframe_text_min_responses) {
     return(list(test = "tidy_sentiment", error = paste0(
       "No sentiment scores were computed. The Bing word list holds English words only, and ",
       sframe_text_language_phrase(lang),
@@ -1418,10 +1426,11 @@ sframe_run_tidy_sentiment <- function(data, roles, options, instrument) {
   all_toks <- .sframe_tokenise(cleaned_all, stop_words = character(0))
   scored <- lapply(all_toks, function(one) one %in% lexicon$word)
   n_no_listed_word <- sum(!vapply(scored, any, logical(1)))
-  n_negated <- sum(mapply(function(one, hit) {
+  n_negated <- sum(vapply(seq_along(all_toks), function(a) {
+    one <- all_toks[[a]]; hit <- scored[[a]]
     neg <- one %in% .sframe_negating_words | grepl("n't$", one)
     any(hit[-1L] & neg[-length(neg)])
-  }, all_toks, scored))
+  }, logical(1)))
   # How each response was scored, for the table note: the lexicon is named,
   # since sentiment depends on it.
   sentiment_note <- paste(
