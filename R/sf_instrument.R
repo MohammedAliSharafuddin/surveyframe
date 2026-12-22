@@ -15,8 +15,13 @@
 #'   codebooks, plans and reports. A list may hold [sframe_author()] entries,
 #'   which add an optional ORCID iD and affiliation to a name.
 #' @param languages Character vector. Language codes for the instrument.
-#'   Defaults to `"en"`. The rendered page takes its language and text direction
-#'   from the first code, so `"ar"` gives a right-to-left page.
+#'   Defaults to `"en"`. The rendered page takes its language and text
+#'   direction from the first code, so `"ar"` gives a right-to-left page. Only
+#'   the first code counts, so `c("ar", "en")` gives a page in Arabic alone.
+#'   The page's own buttons and messages have English and Arabic wording only,
+#'   so a survey in Thai, German or any other language shows them in English.
+#'   Write the start, submit and thank-you wording in the survey's language in
+#'   `render`. The questions are shown as written, in 1 language.
 #' @param components List. A list of component objects created by the
 #'   constructor family: [sframe_item()], [sframe_choice_set()], [sframe_scale()],
 #'   [sframe_branch()], [sframe_attention_check()], [sframe_conjoint_design()] and [sframe_reference()].

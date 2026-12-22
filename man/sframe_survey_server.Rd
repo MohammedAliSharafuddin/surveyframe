@@ -29,7 +29,8 @@ Draws the survey and collects the respondent's answers. Returns a
 \details{
 The survey's own wording, such as its buttons, messages and thank-you
 screen, follows the first code in \code{meta$languages}, with the same wording
-as \code{\link[=export_survey]{export_survey()}}. The module's own \code{lang} and \code{dir} are set to match.
+as \code{\link[=export_survey]{export_survey()}}: English or Arabic, and English for any other
+language. The module's own \code{lang} and \code{dir} are set to match.
 }
 \section{Supported item types}{
 Every item type is supported, with the same controls \code{\link[=run_survey]{run_survey()}}

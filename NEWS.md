@@ -516,6 +516,18 @@ after these changes.
 
 ## Survey pages
 
+* A number question takes Arabic-Indic and Persian digits, and the Arabic
+  decimal separator, typed on the exported page, in SurveyBuilder's Preview
+  and in `run_survey()`, and stores them as 0 to 9. A browser set to English
+  refused them, so the field stayed empty and the question could not be
+  answered from that keyboard.
+* On a right-to-left page in a language with no wording of its own, such as
+  Persian or Dhivehi, an English message keeps its full stop at the end.
+* The help for `sframe_instrument()`, `run_survey()` and the survey module,
+  and the Language box in SurveyBuilder, say that the page's own buttons
+  and messages have English and Arabic wording only, and that only the first
+  language code counts.
+
 * A matrix item takes `row_labels`, keyed by the row as `matrix_items` names
   it, so a row shows in the survey's language and keeps its key, and so its
   column. A row's text was also its column name, so translating a row renamed
@@ -777,6 +789,14 @@ was typed.
 * The note under a text table says when the English stop-word list is
   applied to answers in another language, and points to the
   `stop_words` option. The top Arabic term had been the word for "in".
+* STM gives a plain message when too few words are shared between answers,
+  as in Thai, Chinese or Japanese answers, which are not split into words,
+  and in Tamil. It stopped with an internal error about spectral
+  initialisation.
+* An emoji's variation selector is no longer counted as a word, and blank
+  answers no longer decide the language a result is read in.
+* A term or n-gram result with nothing to show says so. It named a top term
+  "none".
 
 ## Reports
 
