@@ -191,13 +191,16 @@ sframe_apa_cells <- function(x, digits = 2) {
     digits <- fmt$digits %||% digits
   }
   spec <- sframe_table_spec(x)
+  by <- fmt$digits_by
   for (j in seq_along(x)) {
     v <- x[[j]]
+    nm <- names(x)[j]
+    digits_j <- if (!is.null(by) && nm %in% names(by)) by[[nm]] else digits
     x[[j]] <- switch(spec$columns$kind[j],
       p = sframe_p_cell(v),
-      bounded = sframe_apa_number(v, digits, TRUE, count = FALSE),
-      count = sframe_apa_number(v, digits, FALSE, count = TRUE),
-      number = sframe_apa_number(v, digits, FALSE, count = FALSE,
+      bounded = sframe_apa_number(v, digits_j, TRUE, count = FALSE),
+      count = sframe_apa_number(v, digits_j, FALSE, count = TRUE),
+      number = sframe_apa_number(v, digits_j, FALSE, count = FALSE,
                                  fixed = tolower(names(x)[j]) %in% .sframe_apa_fixed_cols),
       { v <- as.character(v); v[is.na(v) | v == "NA"] <- ""; v })
   }
@@ -226,8 +229,20 @@ sframe_table_spec <- function(x, conf_level = 0.95) {
   if (!is.null(fmt)) {
     kind[num & nm %in% fmt$bounded] <- "bounded"
     kind[num & nm %in% fmt$unbounded] <- "number"
+    # A declared kind wins over every guess. A number column may be declared
+    # text, never the reverse.
+    if (length(fmt$kinds)) {
+      hit <- nm %in% names(fmt$kinds)
+      k <- unname(fmt$kinds[nm[hit]])
+      ok <- num[hit] | k == "text"
+      kind[hit][ok] <- k[ok]
+    }
   }
   html <- unname(sframe_apa_headings(nm, conf_level))
+  if (length(fmt$labels)) {
+    hit <- nm %in% names(fmt$labels)
+    html[hit] <- unname(fmt$labels[nm[hit]])
+  }
   # Headings a table keeps as typed: a DEMATEL matrix's criteria, which its
   # rows show as typed and title case would change.
   verbatim <- nm %in% attr(x, "sframe_format")$verbatim
@@ -235,6 +250,8 @@ sframe_table_spec <- function(x, conf_level = 0.95) {
   ci <- grepl("^(ci_low|ci_high|ci_lower|ci_upper|conf\\.low|conf\\.high|lower|upper)$", nm, ignore.case = TRUE) |
     grepl("CI (lower|upper|<em>LL</em>|<em>UL</em>)$", html)
   group <- ifelse(ci, paste0(round(conf_level * 100), "% CI"), "")
+  # Declared groups replace the guess for the columns they name.
+  for (g in names(fmt$groups)) group[nm %in% fmt$groups[[g]]] <- g
   # A column of numbers formatted already as text (a model's coefficients,
   # "< .001") aligns right like any number, so its decimals line up under a
   # right-aligned interval heading.
@@ -243,11 +260,15 @@ sframe_table_spec <- function(x, conf_level = 0.95) {
     v <- v[!is.na(v) & nzchar(v)]
     length(v) > 0 && all(grepl("^[<>=]?\\s*-?[0-9]*\\.?[0-9]+%?\\*?$", v))
   }, logical(1))
+  # A column declared text stays text, whatever its cells look like.
+  if (length(fmt$kinds)) number_text[nm %in% names(fmt$kinds)[fmt$kinds == "text"]] <- FALSE
   cols <- data.frame(name = nm, kind = kind, heading_html = html,
                      heading_md = sframe_html_heading_md(html),
                      align = ifelse(kind == "text" & !number_text, "left", "right"),
                      group = group, stringsAsFactors = FALSE)
-  list(columns = cols, note = sframe_table_note(cols$heading_md))
+  list(columns = cols, note = sframe_table_note(cols$heading_md),
+       indent = as.integer(fmt$indent %||% integer(nrow(x))),
+       marks = fmt$marks, notes = fmt$notes)
 }
 
 # The note spelling out the abbreviations a table's headings use.
@@ -267,7 +288,10 @@ sframe_table_columns <- function(cells, cols) {
   out <- cells[, cols, drop = FALSE]
   if (!is.null(spec)) {
     keep <- spec$columns[match(cols, spec$columns$name), , drop = FALSE]
-    attr(out, "sframe_table_spec") <- list(columns = keep, note = sframe_table_note(keep$heading_md))
+    attr(out, "sframe_table_spec") <- list(
+      columns = keep, note = sframe_table_note(keep$heading_md),
+      indent = spec$indent, notes = spec$notes,
+      marks = if (is.data.frame(spec$marks)) spec$marks[spec$marks$col %in% cols, , drop = FALSE])
   }
   out
 }

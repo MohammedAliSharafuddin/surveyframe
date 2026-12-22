@@ -2091,7 +2091,8 @@ sframe_study_html <- function(instrument, keys = sframe_md_keys(instrument), sam
   tmp <- tempfile(fileext = if (svg) ".svg" else ".png")
   on.exit(unlink(tmp), add = TRUE)
   ok <- tryCatch({
-    ggplot2::ggsave(tmp, gg, width = s$width %||% 7.2, height = s$height %||% 4.2,
+    sz <- sframe_plot_size(gg, s$width, s$height)
+    ggplot2::ggsave(tmp, gg, width = sz[["width"]], height = sz[["height"]],
                     dpi = s$dpi %||% 150, bg = "white")
     TRUE
   }, error = function(e) FALSE)
@@ -2787,75 +2788,12 @@ sframe_report_charts <- function(instrument, data, plot_palette = "web") {
   if (!is.data.frame(x) || nrow(x) == 0) {
     return("")
   }
-
-  # Cells as every report engine prints them: p by its own rules, the rest to
-  # 2 decimals, blanks for missing values. The table spec they carry gives
-  # each column's heading, alignment and group, and the table's note.
-  # A table formatted already keeps the spec it was formatted by: its
-  # cells are text now, and a spec rebuilt from them would read as text.
+  # Cells as every report engine prints them, then the 1 HTML renderer every
+  # engine shares (R/table_spec.R). A table formatted already keeps the spec
+  # it was formatted by: its cells are text now, and a spec rebuilt from them
+  # would read as text.
   if (is.null(attr(x, "sframe_table_spec"))) x <- sframe_apa_cells(x)
-  spec <- attr(x, "sframe_table_spec")
-  cols <- spec$columns
-
-  # Headings from the spec: symbols set as APA 7 sets them, other names in
-  # words, unless the caller supplies its own.
-  own <- !is.null(col.names)
-  display_names <- if (own) htmltools_escape_each(col.names) else cols$heading_html
-  align <- ifelse(cols$align == "right", " class=\"num\"", "")
-  # An interval's 2 bounds sit under 1 spanning heading, "95% CI", with
-  # Lower and Upper beneath, as APA 7 sets them.
-  grouped <- !own && any(nzchar(cols$group))
-  header <- if (grouped) {
-    top <- character(0); k <- 1L
-    while (k <= nrow(cols)) {
-      g <- cols$group[k]
-      if (nzchar(g)) {
-        span <- 1L
-        while (k + span <= nrow(cols) && identical(cols$group[k + span], g)) span <- span + 1L
-        top <- c(top, sprintf("<th scope=\"colgroup\" colspan=\"%d\" class=\"num\">%s</th>", span, htmltools_escape(g)))
-        k <- k + span
-      } else {
-        top <- c(top, sprintf("<th scope=\"col\" rowspan=\"2\"%s>%s</th>", align[k], display_names[k]))
-        k <- k + 1L
-      }
-    }
-    sub_names <- sub(".*CI (lower|upper|<em>LL</em>|<em>UL</em>)$", "\\1",
-                     display_names[nzchar(cols$group)])
-    sub_names <- paste0(toupper(substr(sub_names, 1, 1)), substring(sub_names, 2))
-    paste0("<tr>", paste(top, collapse = ""), "</tr><tr>",
-           paste(sprintf("<th scope=\"col\" class=\"num\">%s</th>", sub_names), collapse = ""), "</tr>")
-  } else {
-    paste0("<tr>", paste(sprintf("<th scope=\"col\"%s>%s</th>", align, display_names), collapse = ""), "</tr>")
-  }
-  rows <- paste(
-    apply(x, 1, function(row) {
-      cells <- paste(
-        sprintf("<td%s>%s</td>", align, htmltools_escape_each(as.character(row))),
-        collapse = ""
-      )
-      sprintf("<tr>%s</tr>", cells)
-    }),
-    collapse = "\n"
-  )
-
-  # Numbered with the rest of the document's tables.
-  cap_html <- if (!is.null(caption) && nzchar(caption)) sframe_apa_caption(caption) else ""
-
-  tbl_html <- sprintf(
-    "<table>%s<thead>%s</thead><tbody>%s</tbody></table>",
-    cap_html, header, rows
-  )
-
-  # No significance stars: the cells give each p value, so the note only
-  # spells out the headings' abbreviations.
-  note_text <- paste(c(note, if (!own) spec$note), collapse = " ")
-
-  note_html <- if (nzchar(note_text)) {
-    sprintf('<p class="tbl-note"><em>Note.</em> %s</p>',
-            htmltools_escape(note_text))
-  } else ""
-
-  paste0(tbl_html, note_html)
+  sframe_tbl_html(x, caption = caption, note = note, col_names = col.names)
 }
 
 

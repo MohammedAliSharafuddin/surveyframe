@@ -109,6 +109,8 @@ navbar:
           href: articles/learn/register-on-osf.html
         - text: "What a surveyframe file shows"
           href: articles/learn/what-a-file-shows.html
+        - text: "Where your survey runs and where responses are stored"
+          href: articles/learn/where-surveys-run.html
         - text: "Choosing a survey tool"
           href: articles/learn/choosing-a-survey-tool.html
         - text: "Frequently asked questions"
@@ -293,6 +295,9 @@ reference:
       - export_google_sheet
       - sframe_survey_ui
       - sframe_survey_server
+      - export_redcap
+      - read_redcap_dictionary
+      - read_platform_responses
       - read_responses
       - read_sheet_responses
       - sframe_response_problems

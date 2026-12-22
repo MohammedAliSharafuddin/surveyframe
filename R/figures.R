@@ -100,8 +100,9 @@ sframe_pdf_figure_size <- c(width = 6.2, height = 4.5)
 #' @param results The list [run_analysis_plan()] returns, run with
 #'   `plots = TRUE`.
 #' @param dir Directory to write into. Created when absent.
-#' @param width,height Size in inches. Defaults to 6.5 by 4, the size the charts
-#'   are fitted to.
+#' @param width,height Size in inches. Left `NULL`, each chart takes a size
+#'   worked out from what it draws, starting from 6.5 by 4: wider for many
+#'   categories, taller for many horizontal bars or wrapped labels.
 #' @param dpi Resolution in dots per inch, for the raster formats. Defaults to 300.
 #' @param format One of `"png"` (default), `"tiff"`, `"jpeg"`, `"pdf"` or
 #'   `"svg"`.
@@ -124,11 +125,11 @@ sframe_pdf_figure_size <- c(width = 6.2, height = 4.5)
 #' }
 #' }
 #' @family Report functions
-sframe_save_figures <- function(results, dir, width = 6.5, height = 4, dpi = 300,
+sframe_save_figures <- function(results, dir, width = NULL, height = NULL, dpi = 300,
                                 format = c("png", "tiff", "jpeg", "pdf", "svg")) {
   rlang::check_installed("ggplot2", reason = "to save charts as files.")
   format <- rlang::arg_match(format)
-  sframe_figure_settings(list(width = width, height = height, dpi = dpi, format = format))
+  sframe_figure_settings(Filter(Negate(is.null), list(width = width, height = height, dpi = dpi, format = format)))
   if (identical(format, "svg")) sframe_check_svg()
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   paths <- character(0)
@@ -137,7 +138,8 @@ sframe_save_figures <- function(results, dir, width = 6.5, height = 4, dpi = 300
     if (!inherits(r$plot, "ggplot")) next
     id <- as.character(r$block_id %||% names(results)[i] %||% i)[1]
     file <- file.path(dir, paste0(gsub("[^A-Za-z0-9_.-]", "_", id), ".", format))
-    ggplot2::ggsave(file, r$plot, width = width, height = height, dpi = dpi,
+    sz <- sframe_plot_size(r$plot, width, height, base = c(6.5, 4))
+    ggplot2::ggsave(file, r$plot, width = sz[["width"]], height = sz[["height"]], dpi = dpi,
                     device = format, bg = "white")
     paths[id] <- file
     # A second chart beside the first, as id_2 and on.
@@ -145,7 +147,8 @@ sframe_save_figures <- function(results, dir, width = 6.5, height = 4, dpi = 300
       if (!inherits(r$extra_plots[[k]]$plot, "ggplot")) next
       id_k <- paste0(id, "_", k + 1L)
       file_k <- file.path(dir, paste0(gsub("[^A-Za-z0-9_.-]", "_", id_k), ".", format))
-      ggplot2::ggsave(file_k, r$extra_plots[[k]]$plot, width = width, height = height,
+      sz_k <- sframe_plot_size(r$extra_plots[[k]]$plot, width, height, base = c(6.5, 4))
+      ggplot2::ggsave(file_k, r$extra_plots[[k]]$plot, width = sz_k[["width"]], height = sz_k[["height"]],
                       dpi = dpi, device = format, bg = "white")
       paths[id_k] <- file_k
     }

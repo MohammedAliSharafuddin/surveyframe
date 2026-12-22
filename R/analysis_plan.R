@@ -3561,43 +3561,10 @@ render_results <- function(
     # the result carries (see sframe_result_supplement())
     table_html <- function(tbl, caption = NULL) {
       if (!is.data.frame(tbl)) return("")
-      # Cells as every report engine prints them.
-      tbl <- sframe_apa_cells(tbl)
-      # Each value is escaped on its own. htmltools_escape() pastes a vector
-      # into one string, which put a whole row, and the whole header, in a
-      # single cell.
-      escape_each <- function(v) {
-        vapply(as.character(v), function(x) htmltools_escape(trimws(x)),
-               character(1), USE.NAMES = FALSE)
-      }
-      # A column of numbers is set flush right, as the other engines set
-      # it, from the alignment the table spec gives each column.
-      spec_align <- attr(tbl, "sframe_table_spec")$columns$align
-      num <- if (length(spec_align) == ncol(tbl)) {
-        ifelse(spec_align == "right", ' class="num"', "")
-      } else rep("", ncol(tbl))
-      rows <- paste(apply(tbl, 1, function(row) {
-        cells <- paste(sprintf("<td%s>%s</td>", num, escape_each(row)), collapse = "")
-        sprintf("<tr>%s</tr>", cells)
-      }), collapse = "")
-      headers <- paste(sprintf("<th%s>%s</th>", num, sframe_apa_headings(colnames(tbl))),
-                      collapse = "")
-      has_pval <- any(grepl(
-        "^p$|^p\\.value$|^p_value$|^Pr\\(>",
-        colnames(tbl), ignore.case = TRUE
-      ))
-      foot_html <- if (has_pval) {
-        paste0(
-          '<tfoot><tr><td colspan="', ncol(tbl), '">',
-          "* <em>p</em> &lt; .05, ** <em>p</em> &lt; .01, *** <em>p</em> &lt; .001",
-          "</td></tr></tfoot>"
-        )
-      } else ""
-      sprintf(
-        '<table class="results-table">%s<thead><tr>%s</tr></thead><tbody>%s</tbody>%s</table>',
-        if (is.null(caption)) "" else sframe_apa_caption(caption),
-        headers, rows, foot_html
-      )
+      # Cells as every report engine prints them, through the 1 HTML
+      # renderer every engine shares. The cells give each p value, so no
+      # significance legend follows the table.
+      sframe_tbl_html(sframe_apa_cells(tbl), caption = caption, class = "results-table")
     }
     # Every table titled, and numbered once the page is assembled.
     tbl_html <- table_html(r[["table"]], sframe_result_float_title(r, i))

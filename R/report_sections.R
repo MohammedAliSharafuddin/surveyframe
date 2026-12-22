@@ -269,6 +269,22 @@ sframe_report_setup_code <- quote({
     } else if (out_html && !is.null(args$col.names)) {
       args$col.names <- html_esc(args$col.names)
     }
+    # A data frame goes through the 1 table renderer every engine shares
+    # (R/table_spec.R): HTML here, Typst for a Typst PDF, Markdown otherwise.
+    own_heads <- if (is.data.frame(x) && !is.null(list(...)$col.names)) list(...)$col.names
+    if (out_html && is.data.frame(x)) {
+      out <- sframe_tbl_html(x, note = note, col_names = own_heads)
+      if (!is.null(caption)) {
+        out <- sub("^<table>", paste0("<table><caption>", html_esc(caption), "</caption>"), out)
+      }
+      out <- strsplit(out, "\n", fixed = TRUE)[[1]]
+      if (raw) {
+        runs <- unlist(regmatches(out, gregexpr("`+", out)))
+        fence <- strrep("`", max(3L, nchar(runs) + 1L))
+        out <- c("", paste0(fence, "{=html}"), out, fence, "")
+      }
+      return(structure(out, format = "html", class = "knitr_kable"))
+    }
     if (out_html) {
       if (is.data.frame(x)) x[] <- lapply(x, function(v) {
         v <- as.character(v)
@@ -293,18 +309,39 @@ sframe_report_setup_code <- quote({
       long_tables[[length(long_tables) + 1L]] <<- list(x = x, args = args, caption = caption0)
       long_note <- sprintf("The first 20 of %d rows. The full table is in the appendix Full tables.", nrow(x))
       x <- utils::head(x, 20)
+      # head() drops the spec, which the renderers read, so it goes back on
+      # with its row settings cut to the rows kept.
+      if (!is.null(spec)) {
+        spec$indent <- utils::head(spec$indent, 20)
+        if (is.data.frame(spec$marks)) spec$marks <- spec$marks[spec$marks$row <= 20, , drop = FALSE]
+        attr(x, "sframe_table_spec") <- spec
+      }
+    }
+    # Specific and probability notes the spec declares follow the general note.
+    extra_notes <- if (is.data.frame(x) && !is.null(spec)) {
+      n <- sframe_tbl_markdown_notes(x)
+      n[!startsWith(n, "*Note.*")]
     }
     note_md <- c(spec_note, long_note)
     note_md <- if (length(note_md)) paste("*Note.*", paste(note_md, collapse = " "))
-    out <- do.call(knitr::kable, c(list(x, format = "pipe"), args))
+    note_md <- c(note_md, extra_notes)
+    if (length(note_md)) note_md <- paste(note_md, collapse = "\n\n")
     wide <- FALSE
     if (is.data.frame(x)) {
-      out0 <- out
-      out <- pipe_widths(out0, x, args$col.names)
+      heads <- if (is.null(own_heads)) args$col.names else own_heads
+      out0 <- sframe_tbl_markdown(x, col_names = own_heads)
+      out <- pipe_widths(out0, x, heads)
       wide <- isTRUE(attr(out, "sf_width") > page_chars)
       # A landscape page has room for wider text columns, so long labels wrap
       # less.
-      if (wide) out <- pipe_widths(out0, x, args$col.names, cap = 30L)
+      if (wide) out <- pipe_widths(out0, x, heads, cap = 30L)
+      # A Typst PDF takes the table as Typst, with its spanning headings and
+      # APA rules. The Markdown table above still measures its width.
+      if (identical(out_to, "typst")) {
+        out <- raw_out("typst", sframe_tbl_typst(x, col_names = own_heads))
+      }
+    } else {
+      out <- do.call(knitr::kable, c(list(x, format = "pipe"), args))
     }
     if (is.null(caption)) return(out)
     tbl_n <<- tbl_n + 1L

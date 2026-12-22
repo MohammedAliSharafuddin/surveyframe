@@ -1194,13 +1194,20 @@ studio_interp_input_id <- function(i, block_id, key = "") {
 # question. Same sizing as the report's HTML fallback.
 # Drawn at `width` inches, the width of the pane it sits in, so a chart is
 # laid out again for a narrow window rather than shrunk, at 150 dpi.
-studio_ggplot_img <- function(gg, alt = "result chart", width = 7.2) {
+studio_ggplot_img <- function(gg, alt = "result chart", width = NULL) {
   if (is.null(gg) || !requireNamespace("ggplot2", quietly = TRUE)) {
     return(NULL)
   }
+  # The size from what the chart draws (sframe_plot_size()), so many
+  # categories widen it and many horizontal bars lengthen it.
+  sz <- sframe_plot_size(gg)
+  # The column the chart sits in caps its width. Its height stays as the
+  # data asks, so a long list of horizontal bars keeps room for each bar.
+  height <- sz[["height"]]
+  width <- if (is.null(width)) sz[["width"]] else min(width, sz[["width"]])
   tmp <- tempfile(fileext = ".png")
   ok <- tryCatch({
-    ggplot2::ggsave(tmp, gg, width = width, height = width * 4.2 / 7.2, dpi = 150, bg = "white")
+    ggplot2::ggsave(tmp, gg, width = width, height = height, dpi = 150, bg = "white")
     TRUE
   }, error = function(e) FALSE)
   if (!isTRUE(ok) || !file.exists(tmp)) {
@@ -1230,20 +1237,17 @@ studio_result_table_tag <- function(tbl, label = "Result table") {
   # .032 or <.001, a bounded value such as r without its leading zero, other
   # numbers to 2 decimals, and the headings' symbols in italics.
   tbl <- sframe_apa_cells(tbl)
-  cols <- attr(tbl, "sframe_table_spec")$columns
-  num <- cols$align == "right"
-  header <- tags$tr(do.call(tagList, lapply(seq_along(tbl), function(j)
-    tags$th(class = if (num[j]) "num", HTML(cols$heading_html[j])))))
-  body_rows <- lapply(seq_len(nrow(tbl)), function(r) {
-    cells <- tbl[r, , drop = TRUE]
-    tags$tr(do.call(tagList, lapply(seq_along(cells), function(j) {
-      tags$td(class = if (num[j]) "num", as.character(cells[[j]]))
-    })))
-  })
+  # The 1 HTML renderer every report engine shares, so Studio shows the same
+  # headings, spanning groups, indented rows and marks as the report. The
+  # notes sit under the table in studio_table_block().
+  spec <- attr(tbl, "sframe_table_spec")
+  spec$note <- NULL
+  spec$notes <- NULL
+  attr(tbl, "sframe_table_spec") <- spec
+  html <- sframe_tbl_html(tbl, class = "sf-table sf-result-table")
   # A result table keeps its natural width, as an APA table does, and does
   # not stretch across a wide screen.
-  studio_scroll(tags$table(class = "sf-table sf-result-table", tags$thead(header),
-                           tags$tbody(do.call(tagList, body_rows))), label)
+  studio_scroll(HTML(html), label)
 }
 
 # A result's table, then the table the report sets beside it, such as a
@@ -1552,7 +1556,7 @@ studio_rq_heading <- function(i, block_id) {
   sprintf("RQ %d: %s", i, id)
 }
 
-studio_result_plot_tags <- function(result, width = 7.2) {
+studio_result_plot_tags <- function(result, width = NULL) {
   plot_tags <- list(studio_ggplot_img(result$plot, width = width),
                     # What the chart was drawn from, as the report's figure note says it.
                     if (length(result$figure_note) && nzchar(result$figure_note))

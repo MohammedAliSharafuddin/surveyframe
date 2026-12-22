@@ -1,0 +1,94 @@
+---
+title: "Where your survey runs and where the responses are stored"
+description: "For each way of collecting with surveyframe: where the questionnaire runs, where each response is saved, who can reach it and how it comes back into R."
+---
+
+surveyframe writes the questionnaire and its analysis plan into one `.sframe`
+file. Collecting the answers is a separate step, and you choose where it
+happens. surveyframe itself stores no responses. Each route below says where
+the survey runs, where a response is saved, who can reach it and how it
+comes back for analysis.
+
+## At a glance
+
+| Route | Where the survey runs | Where each response is stored | Back into R |
+|---|---|---|---|
+| Static page and Google Sheet | Any web host, as 1 HTML file | A row in your own Google Sheet | `read_sheet_responses()` |
+| Static page with no endpoint | The respondent's browser, online or offline | A CSV file the respondent downloads | `read_responses()` |
+| Shiny app | Your Shiny server | Wherever your `on_submit` code writes | `read_responses()` |
+| `run_survey()` on your computer | Your own computer | A CSV file on that computer | `read_responses()` |
+| REDCap | Your institution's REDCap | REDCap's database | `read_platform_responses()` |
+| LimeSurvey | Your institution's LimeSurvey | LimeSurvey's database | `read_platform_responses()` |
+| Kobo | KoboToolbox or your own Kobo server | Kobo's database | `read_platform_responses()` |
+| Qualtrics | Qualtrics | Qualtrics | `read_responses()` |
+
+## Static page and Google Sheet, with no server
+
+`export_survey()` writes the survey as 1 HTML file. You can place it on
+GitHub Pages, Netlify or your university's web space. The page runs in the
+respondent's browser, so no R session or server is involved while they
+answer.
+
+`export_google_sheet()` writes an Apps Script for a Google Sheet you own.
+Deployed as a web app, it receives each response and adds it as a row in
+that Sheet. Keep the Sheet private: the script writes with your access, and
+the web app's "Anyone" setting lets people send a response without giving
+them access to the Sheet. `read_sheet_responses()` reads the Sheet back as
+you, through googlesheets4.
+
+The page sends each response and shows the thank-you screen. The browser
+cannot read Google's reply, so test the set-up with a pilot response and
+check that the row arrives before you share the link. In SurveyStudio the
+Host step runs this test for you.
+
+## Static page with no endpoint, in the lab or in the field
+
+The same HTML file works with no internet connection. Without an endpoint,
+the thank-you screen offers the response as a CSV file to download, and that
+file is the only copy. Use this route when you collect on 1 device in a
+room, on a campus or in a place with no signal, and gather the files
+afterwards. `read_responses()` reads them.
+
+## Shiny app with your own database
+
+`sframe_survey_ui()` and `sframe_survey_server()` put the survey inside any
+Shiny app. Each response is passed to your `on_submit` function, which saves
+it where you choose, for example a PostgreSQL table through
+`DBI::dbAppendTable()`. Without `on_submit` the module stores nothing. You
+deploy the app on Posit Connect Cloud, shinyapps.io, Hugging Face or your
+university's Shiny Server, and the responses sit in the database you
+connected.
+
+## On your own computer
+
+`run_survey(instrument, save_responses = "csv", output_path = "responses.csv")`
+starts the survey on your computer and appends each response to that CSV
+file. Only people who can open the app on your computer or network can
+answer. This suits a lab session or a pilot.
+
+## REDCap, LimeSurvey and Kobo
+
+Your institution may already approve 1 of these platforms. The survey then
+runs on that platform and the responses are stored in its database, under
+its own access rules.
+
+- `export_redcap()` writes a REDCap data dictionary to import into a new
+  project. `export_limesurvey()` writes a LimeSurvey survey file (`.lss`).
+  Each names the questions the platform cannot hold, such as a pairwise
+  comparison, and those it holds in a simpler form. These files are tested
+  by reading them back into surveyframe. Import each into a test project on
+  your platform and check it before you collect.
+- For Kobo, build the form with the instrument's item ids as the question
+  names.
+- `read_platform_responses()` reads each platform's response export against
+  the instrument, so the same checks run as on any surveyframe file.
+
+## Qualtrics
+
+Export the responses as a CSV with numeric values. `read_responses()` drops
+the 2 extra header rows Qualtrics writes under the column names.
+
+## What stays with you
+
+On every route the `.sframe` file and the responses stay where you put them.
+The analysis and the report run in R on your computer.
