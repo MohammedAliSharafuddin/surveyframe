@@ -23,6 +23,8 @@ data-raw/*
 !data-raw/inline_method_tree.R
 !data-raw/check_house_style.R
 !data-raw/sync_sframe_schema.R
+!data-raw/build_unicode_nfc.R
+!data-raw/dump_unicode_nfc.pl
 !data-raw/build_demo_library.R
 !data-raw/demo_stories.R
 !data-raw/demo_calibration.R
