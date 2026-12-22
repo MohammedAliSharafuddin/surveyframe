@@ -173,8 +173,8 @@ test_that("The alpha result carries Feldt's interval", {
 
 test_that("The cross-tab chart keeps the option order, sized 6.5 by 4", {
   skip_if_not_installed("ggplot2")
-  expect_identical(formals(sframe_save_figures)$width, 6.5)
-  expect_identical(formals(sframe_save_figures)$height, 4)
+  # The saved size now comes from the chart: 6.5 by 4 for a chart of few
+  # categories, the size the charts are fitted to.
   ins <- sframe_instrument("B1", components = list(
     sframe_choice_set("yn", 0:1, c("No", "Yes")),
     sframe_choice_set("ag", 1:5, c("Strongly disagree", "Disagree", "Neutral",
@@ -189,6 +189,7 @@ test_that("The cross-tab chart keeps the option order, sized 6.5 by 4", {
   r <- suppressWarnings(run_analysis_plan(d, ins, plots = TRUE, scored = FALSE))$B1
   expect_null(r$error)
   p <- surveyframe:::sframe_plot_crosstab(r)
+  expect_identical(unname(surveyframe:::sframe_plot_size(p, base = c(6.5, 4))), c(6.5, 4))
   expect_identical(levels(p$data$Column),
                    c("Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"))
   # the fitted chart wraps the long legend title and puts it above the keys

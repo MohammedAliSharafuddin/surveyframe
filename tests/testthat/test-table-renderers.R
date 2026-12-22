@@ -99,7 +99,7 @@ test_that("Typst escapes the characters it reads as markup", {
 })
 
 test_that("the Typst table compiles where Quarto is installed", {
-  skip_on_cran()
+  skip_if_not_slow()
   q <- Sys.which("quarto")
   skip_if(!nzchar(q), "Quarto is not installed")
   f <- tempfile(fileext = ".typ")

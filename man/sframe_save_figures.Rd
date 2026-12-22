@@ -7,8 +7,8 @@
 sframe_save_figures(
   results,
   dir,
-  width = 6.5,
-  height = 4,
+  width = NULL,
+  height = NULL,
   dpi = 300,
   format = c("png", "tiff", "jpeg", "pdf", "svg")
 )
@@ -19,8 +19,9 @@ sframe_save_figures(
 
 \item{dir}{Directory to write into. Created when absent.}
 
-\item{width, height}{Size in inches. Defaults to 6.5 by 4, the size the charts
-are fitted to.}
+\item{width, height}{Size in inches. Left \code{NULL}, each chart takes a size
+worked out from what it draws, starting from 6.5 by 4: wider for many
+categories, taller for many horizontal bars or wrapped labels.}
 
 \item{dpi}{Resolution in dots per inch, for the raster formats. Defaults to 300.}
 

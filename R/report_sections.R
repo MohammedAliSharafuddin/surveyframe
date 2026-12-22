@@ -319,13 +319,13 @@ sframe_report_setup_code <- quote({
     }
     # Specific and probability notes the spec declares follow the general note.
     extra_notes <- if (is.data.frame(x) && !is.null(spec)) {
-      n <- sframe_tbl_markdown_notes(x)
+      n <- as.character(sframe_tbl_markdown_notes(x))
       n[!startsWith(n, "*Note.*")]
     }
     note_md <- c(spec_note, long_note)
     note_md <- if (length(note_md)) paste("*Note.*", paste(note_md, collapse = " "))
     note_md <- c(note_md, extra_notes)
-    if (length(note_md)) note_md <- paste(note_md, collapse = "\n\n")
+    note_md <- if (length(note_md)) paste(note_md, collapse = "\n\n")
     wide <- FALSE
     if (is.data.frame(x)) {
       heads <- if (is.null(own_heads)) args$col.names else own_heads

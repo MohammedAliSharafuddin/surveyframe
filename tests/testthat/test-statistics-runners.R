@@ -183,7 +183,7 @@ test_that("render_results() puts each value in its own table cell", {
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 
   # A column of numbers is set flush right (class num), the words flush left.
-  expect_match(html, "<th>Level</th><th class=\"num\"><em>n</em></th>", fixed = TRUE)
+  expect_match(html, "<th scope=\"col\">Level</th><th scope=\"col\" class=\"num\"><em>n</em></th>", fixed = TRUE)
   expect_match(html, "<tr><td>a</td><td class=\"num\">9</td></tr>", fixed = TRUE)
   expect_match(html, "<tr><td>b</td><td class=\"num\">12</td></tr>", fixed = TRUE)
 })

@@ -1,3 +1,41 @@
+# surveyframe 0.4.5
+
+This release gives every table 1 layout in every report format, sizes each
+chart from what it draws, and connects surveyframe to REDCap, LimeSurvey and
+Kobo.
+
+## Highlights
+
+* Every table is laid out from 1 spec and drawn by 1 renderer for HTML, 1
+  for Typst and 1 for Markdown, so the built-in report, the Quarto report,
+  `render_results()` and SurveyStudio show the same headings, spanning
+  groups, decimals and notes. A Typst PDF now sets an interval<U+2019>s bounds
+  under 1 spanning heading, with APA rules above and below the header and
+  below the last row. Decimals line up in a column whose cells carry
+  different numbers of decimals.
+* A result can declare its table<U+2019>s layout: decimals for each column, a
+  column<U+2019>s kind, spanning groups, rows set in under the row above,
+  footnote marks, and general, specific and probability notes.
+* Charts take a size worked out from what they draw: wider for many
+  categories, taller for many horizontal bars or wrapped labels. A size you
+  state still wins, and `sframe_save_figures()` now sizes each chart this
+  way when `width` and `height` are left out.
+* `export_redcap()` writes a REDCap data dictionary and
+  `export_limesurvey()` a LimeSurvey survey file. Each names the questions
+  the platform cannot hold and those it holds in a simpler form.
+  `read_redcap_dictionary()` and `read_limesurvey()` read such files back
+  as an instrument, and `read_platform_responses()` reads a REDCap,
+  LimeSurvey or Kobo response export against the instrument. These files
+  are tested by reading them back with surveyframe. No test imports them
+  into a running REDCap or LimeSurvey.
+* A new article answers where a survey runs and where its responses are
+  stored, for each way of collecting.
+
+## Changes
+
+* `render_results()` no longer prints a significance legend under each
+  table. The tables give each p value and mark none with stars.
+
 # surveyframe 0.4.4
 
 This release fixes saving in SurveyStudio, makes the first Report run

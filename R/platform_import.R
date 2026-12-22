@@ -106,6 +106,18 @@ sframe_redcap_parse_logic <- function(logic, item_id, id_of) {
 #' @export
 #' @family Platform functions
 #' @seealso [read_platform_responses()]
+#' @examples
+#' ins <- read_sframe(system.file("extdata", "surveyframe_input_types_demo.sframe",
+#'                                package = "surveyframe"))
+#' f <- tempfile(fileext = ".csv")
+#' export_redcap(ins, f)
+#' back <- read_redcap_dictionary(f)
+#' length(back$items)
+#' if (requireNamespace("xml2", quietly = TRUE)) {
+#'   g <- tempfile(fileext = ".lss")
+#'   export_limesurvey(ins, g)
+#'   length(read_limesurvey(g)$items)
+#' }
 read_redcap_dictionary <- function(path, title = NULL) {
   if (!file.exists(path)) {
     sframe_abort_import(paste0("Data dictionary not found: '", path, "'."), path = path)
@@ -417,6 +429,14 @@ read_limesurvey <- function(path, title = NULL) {
 #' @return The data frame [read_responses()] returns.
 #' @export
 #' @family Platform functions
+#' @examples
+#' ins <- sframe_instrument("Visit", components = list(
+#'   sframe_choice_set("yn", c("yes", "no"), c("Yes", "No")),
+#'   sframe_item("returning", "Have you visited before?", "single_choice",
+#'               choice_set = "yn")))
+#' # A REDCap records export, as raw data
+#' rc <- data.frame(record_id = c("1", "2"), returning = c("yes", "no"))
+#' read_platform_responses(rc, ins, "redcap")
 read_platform_responses <- function(x, instrument, platform = c("redcap", "limesurvey", "kobo"), ...) {
   sframe_check_instrument(instrument)
   platform <- match.arg(platform)
