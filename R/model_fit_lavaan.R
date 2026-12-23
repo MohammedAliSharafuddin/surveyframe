@@ -76,7 +76,7 @@ sframe_lavaan_run <- function(fun, syntax, md, estimator, ...) {
   warnings <- character(0)
   args <- list(model = paste(syntax, collapse = "\n"), data = md$data,
                estimator = estimator, ...)
-  if (isTRUE(md$ordered)) args$ordered <- names(md$data)
+  if (isTRUE(md$ordered)) args$ordered <- setdiff(names(md$data), ".sframe_group")
   if (identical(md$missing, "fiml")) args$missing <- "ml"
   fit <- tryCatch(
     withCallingHandlers(
@@ -390,6 +390,9 @@ sframe_fit_model_list <- function(instrument, model) {
 #' @param thresholds Optional named list of declared thresholds: `cfi`,
 #'   `tli`, `rmsea`, `srmr`, `loading`, `composite_reliability`, `ave` and
 #'   `htmt`.
+#' @param residual_covariances Optional list of [sframe_covariance()]
+#'   objects between indicators (items or matrix rows), declared before the
+#'   data.
 #' @param mi_minimum Modification indices at or above this value are listed.
 #' @param level Confidence level for the loading intervals.
 #'
@@ -421,6 +424,7 @@ sframe_fit_cfa <- function(data, instrument, model,
                            missing = c("listwise", "fiml"),
                            ordered = FALSE,
                            thresholds = NULL,
+                           residual_covariances = NULL,
                            mi_minimum = 10,
                            level = 0.95) {
   sframe_check_instrument(instrument)
@@ -440,7 +444,8 @@ sframe_fit_cfa <- function(data, instrument, model,
   est <- sframe_lavaan_estimator(estimator, ordered, missing)
   md <- sframe_model_data(instrument, data, meas, missing = missing, ordered = ordered)
   th <- sframe_model_thresholds("cfa", thresholds)
-  syntax <- sframe_lavaan_measurement_syntax(md, meas)
+  syntax <- c(sframe_lavaan_measurement_syntax(md, meas),
+              sframe_lavaan_residual_syntax(residual_covariances, md))
   run <- sframe_lavaan_run(lavaan::cfa, syntax, md, est)
   estimation <- list(estimator = est,
                      estimator_reason = sframe_lavaan_estimator_reason(est, ordered, declared),

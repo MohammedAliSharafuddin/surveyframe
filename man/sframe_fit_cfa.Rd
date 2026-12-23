@@ -12,6 +12,7 @@ sframe_fit_cfa(
   missing = c("listwise", "fiml"),
   ordered = FALSE,
   thresholds = NULL,
+  residual_covariances = NULL,
   mi_minimum = 10,
   level = 0.95
 )
@@ -34,6 +35,10 @@ for ordered ones) or a lavaan estimator such as \code{"ML"}.}
 \item{thresholds}{Optional named list of declared thresholds: \code{cfi},
 \code{tli}, \code{rmsea}, \code{srmr}, \code{loading}, \code{composite_reliability}, \code{ave} and
 \code{htmt}.}
+
+\item{residual_covariances}{Optional list of \code{\link[=sframe_covariance]{sframe_covariance()}}
+objects between indicators (items or matrix rows), declared before the
+data.}
 
 \item{mi_minimum}{Modification indices at or above this value are listed.}
 
@@ -96,10 +101,13 @@ new alternatives. \emph{Structural Equation Modeling, 6}(1), 1-55.
 \seealso{
 Other Models and syntax functions:
 \code{\link[=sframe_add_model]{sframe_add_model()}},
+\code{\link[=sframe_cmv_diagnostics]{sframe_cmv_diagnostics()}},
 \code{\link[=sframe_construct]{sframe_construct()}},
 \code{\link[=sframe_covariance]{sframe_covariance()}},
 \code{\link[=sframe_efa]{sframe_efa()}},
+\code{\link[=sframe_fit_sem]{sframe_fit_sem()}},
 \code{\link[=sframe_indirect_effect]{sframe_indirect_effect()}},
+\code{\link[=sframe_invariance]{sframe_invariance()}},
 \code{\link[=sframe_model_data]{sframe_model_data()}},
 \code{\link[=sframe_model_json]{sframe_model_json()}},
 \code{\link[=sframe_model_outline]{sframe_model_outline()}},

@@ -19,6 +19,13 @@ sframe_model_threshold_defaults <- list(
     loading = list(value = 0.40, rule = ">=", label = "Primary loading"),
     cross_loading = list(value = 0.30, rule = "<", label = "Cross-loading")
   ),
+  invariance = list(
+    delta_cfi = list(value = 0.01, rule = "<=", label = "Drop in CFI")
+  ),
+  cmv = list(
+    first_factor = list(value = 0.50, rule = "<", label = "First factor share"),
+    vif = list(value = 3.3, rule = "<", label = "Full collinearity VIF")
+  ),
   cfa = list(
     cfi = list(value = 0.95, rule = ">=", label = "CFI"),
     tli = list(value = 0.95, rule = ">=", label = "TLI"),
@@ -156,6 +163,8 @@ sframe_model_family_label <- function(family) {
     cfa = "Confirmatory factor analysis",
     cb_sem = "Covariance-based structural equation model",
     pls_sem = "PLS structural equation model",
+    invariance = "Measurement invariance",
+    cmv = "Common method variance diagnostics",
     family)
 }
 

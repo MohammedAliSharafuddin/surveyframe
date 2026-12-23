@@ -415,6 +415,9 @@ reference:
       - sframe_pca
       - sframe_efa
       - sframe_fit_cfa
+      - sframe_fit_sem
+      - sframe_invariance
+      - sframe_cmv_diagnostics
 
   - title: "Charts"
     desc: >
