@@ -21,6 +21,11 @@ print_view_pdf <- function(demo = "first_survey") {
     include_models = TRUE, include_distributions = TRUE, include_provenance = TRUE,
     include_reproducibility = TRUE, sections = "full"))
   html <- surveyframe:::sframe_report_print_view(readLines(out, warn = FALSE, encoding = "UTF-8"))
+  # The test prints the page itself, so the script that opens the print
+  # dialog as the page loads is taken out. On CI the dialog could still be
+  # open when printToPDF ran, which stops it with "Page is already being printed".
+  html <- sub(surveyframe:::sframe_print_view_script, "", paste(html, collapse = "\n"), fixed = TRUE)
+  expect_false(grepl("window.print(); }, 300)", html, fixed = TRUE))
   pv <- file.path(dir, "print_view.html")
   writeLines(html, pv, useBytes = TRUE)
   b <- sframe_chrome_session(width = 1000, height = 1400)
