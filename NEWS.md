@@ -594,8 +594,8 @@ after these changes.
   typed on a Hindi keyboard were dropped and now store 25.
 
 * On a right-to-left page with no interface strings of its own, such as
-  Persian or Dhivehi, the English strings read in order. The progress line
-  read "of 5 answered 3".
+  Persian or Dhivehi, the English progress line reads in order. It read
+  "of 5 answered 3".
 
 * A number question takes Arabic-Indic and Persian digits, and the Arabic
   decimal separator, typed on the exported page, in SurveyBuilder's Preview

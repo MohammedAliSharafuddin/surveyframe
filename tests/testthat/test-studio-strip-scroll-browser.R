@@ -17,12 +17,12 @@ strip_state <- function(b) {
 
 label_state <- function(b) {
   ui2_js(b, paste0(
-    "(function(){var s=document.querySelector('.studio-sidebar');",
+    "new Promise(function(done){var s=document.querySelector('.studio-sidebar');",
     "var items=[...s.querySelectorAll('.studio-nav-item a')].filter(a=>a.offsetParent!==null);",
-    "var a=items[items.length-1];a.focus();",
+    "var a=items[items.length-1];a.focus();setTimeout(function(){requestAnimationFrame(function(){",
     "var l=a.querySelector('.nav-label');var lr=l.getBoundingClientRect(),ar=a.getBoundingClientRect();",
-    "return {shown:getComputedStyle(l).display!=='none',left:lr.left,right:lr.right,top:lr.top,bottom:lr.bottom,",
-    "mid:(lr.top+lr.bottom)/2,icon:(ar.top+ar.bottom)/2,inner:innerHeight,outer:innerWidth};})()"))
+    "done({shown:getComputedStyle(l).display!=='none',left:lr.left,right:lr.right,top:lr.top,bottom:lr.bottom,",
+    "mid:(lr.top+lr.bottom)/2,icon:(ar.top+ar.bottom)/2,inner:innerHeight,outer:innerWidth});});},600);})"), await = TRUE)
 }
 
 test_that("the icon strip scrolls to its last icon in a short window, and the label shows beside it", {
