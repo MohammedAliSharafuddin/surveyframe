@@ -13,6 +13,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 
 ## Highlights
 
+* You can date the plan with an outside time stamp service before the first
+  response, and the report says which came first.
 * Save to Studio now writes the questionnaire to disk, so closing
   SurveyStudio no longer loses a survey built in Design.
 * SurveyStudio fits phones, tablets and large screens, and on a phone its
@@ -70,6 +72,37 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   REDCap's CSV export turns a line break inside an answer into spaces.
 * A new article answers where a survey runs and where its responses are
   stored, for each way of collecting.
+
+## Dating the plan
+
+* `sframe_date_plan()` sends the SHA-256 of the questionnaire's plan note,
+  and a random number, to an RFC 3161 time stamp service, DigiCert unless
+  you choose Sectigo or another, and saves its reply as a receipt (`.tsr`).
+  Nothing else leaves the computer, and nothing is sent unless you ask.
+  `sframe_plan_note()` writes the note itself, 2 lines built from the
+  content fingerprint, so any time stamp service, an OSF registration or
+  an e-mail can date it too. curl joins Suggests for the request.
+* `sframe_check_plan_date()` checks a receipt offline: that it dates this
+  plan, that its signature matches, that the certificate is for time
+  stamping only, that it chains to a known root and that the date falls
+  inside the certificate's validity. A receipt dated before an amendment
+  still matches through the amendment log.
+* `render_report(plan_receipt = )` says under the questionnaire's hash when
+  the plan was dated and whether it came before the first response, and
+  lists the receipt's checks in Provenance. A receipt shows that the plan
+  existed by its date. It does not show that no other plan was dated.
+* On Host, once the test answer passes, SurveyStudio offers Date the plan,
+  Save the plan note and Add a receipt. The browser version offers the
+  manual routes: OSF, an e-mail to a supervisor, or a time stamp website.
+* The public verifier explains how to check a receipt.
+* Each response collected by a surveyframe survey page or the Shiny route
+  carries the plan's fingerprint, `sframe_plan_fingerprint`, and its
+  arrival time, `sframe_received_at`. The Apps Script collector sets the
+  arrival time from Google's clock and adds both columns to an existing
+  Sheet. The report says how many responses carry the dated plan's
+  fingerprint. A preview sends neither. Responses without them read as
+  before. surveyframe 0.4.3 reading strictly refuses a Sheet that has the
+  new columns, so read such a Sheet with this version.
 
 ## Upgrading from 0.4.3
 
@@ -927,6 +960,9 @@ was typed.
   "none".
 
 ## Reports
+
+* A PDF report made through Typst, used where no LaTeX is installed,
+  prints each table's note once. Earlier the note followed the table twice.
 
 * A report printed to PDF from the browser keeps every number and short
   heading whole. Earlier every table cell could break anywhere, so 50
