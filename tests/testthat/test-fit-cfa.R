@@ -1,7 +1,8 @@
 # tests/testthat/test-fit-cfa.R
 
 # Family 3: a CFA fitted through sframe_fit_cfa() reports what lavaan
-# reports on the same data, reproduces a published example, and never
+# reports on the same data, holds the fit cited for a published example (not
+# read from the article, see below), and never
 # prints a solution that cannot be read as normal.
 
 skip_if_not_installed("lavaan")
@@ -44,15 +45,18 @@ likert_study <- function(n = 400, seed = 11, r = 0.4, flip = NULL) {
   list(responses = resp, instrument = inst, model = m)
 }
 
-test_that("the Holzinger and Swineford CFA reproduces its published fit", {
+test_that("the Holzinger and Swineford CFA gives the fit cited for Rosseel (2012), not read from the article", {
   # Rosseel (2012, Journal of Statistical Software 48(2)), the 3-factor
   # model with ML: chi-square 85.306 on 24 df, CFI .931, TLI .896,
   # RMSEA .092 [.071, .114], SRMR .065.
   # Source: Rosseel, Y. (2012). lavaan: An R package for structural equation
   # modeling. Journal of Statistical Software, 48(2), 1-36,
   # doi:10.18637/jss.v048.i02 (as lavaan's CITATION file gives it), the CFA example of its section on the
-  # Holzinger and Swineford data. Page or table: not checked on the build
-  # machine, which cannot reach jstatsoft.org. Tolerance: each value
+  # Holzinger and Swineford data. Not checked against the
+  # article: the build machine cannot reach jstatsoft.org or the lavaan
+  # tutorial, so these values were not read from the source, and the
+  # published comparison is not tested. They hold the fit at the values
+  # cited for this example until someone reads them off the article. Tolerance: each value
   # identical once rounded to the 3 decimals printed in the source.
   r <- sframe_fit_cfa(hs_data(), hs_instrument(), hs_model(), estimator = "ML")
   expect_identical(r$status, "ok")
