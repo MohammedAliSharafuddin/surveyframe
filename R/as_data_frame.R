@@ -102,6 +102,22 @@ sframe_scales_table <- function(instrument) {
   )
 }
 
+# The Variables cell of a plan row. A scale method with no variables runs
+# on every scale of the instrument, and the cell names those scales where
+# it was left blank.
+sframe_scale_wide_methods <- c("scale_descriptives", "reliability_alpha", "reliability_omega",
+                               "item_diagnostics", "efa_readiness")
+sframe_plan_vars_text <- function(b, instrument) {
+  vars <- sframe_analysis_vars(b)
+  if (length(vars)) return(paste(vars, collapse = ", "))
+  m <- tryCatch(sframe_analysis_method(b), error = function(e) "")
+  ids <- vapply(instrument$scales %||% list(), function(s) as.character(s$id %||% "")[1], character(1))
+  if (isTRUE(m %in% sframe_scale_wide_methods) && length(ids)) {
+    return(paste0("Every scale: ", paste(ids, collapse = ", ")))
+  }
+  ""
+}
+
 sframe_plan_table <- function(instrument) {
   plan <- instrument$analysis_plan %||% list()
   if (length(plan) == 0) {
@@ -116,7 +132,7 @@ sframe_plan_table <- function(instrument) {
     id = vapply(plan, function(b) b$id %||% "", character(1)),
     research_question = vapply(plan, function(b) b$research_question %||% "", character(1)),
     method = vapply(plan, sframe_analysis_method, character(1)),
-    variables = vapply(plan, function(b) paste(sframe_analysis_vars(b), collapse = ", "), character(1)),
+    variables = vapply(plan, sframe_plan_vars_text, character(1), instrument = instrument),
     decision_rule = vapply(plan,
       function(b) b$decision_rule %||% b$interpretation %||% "", character(1)),
     stringsAsFactors = FALSE,

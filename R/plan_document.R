@@ -419,6 +419,8 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       labs <- sframe_label_lookup(instrument)[vars]
       shown <- ifelse(is.na(labs) | labs == vars, vars, paste0(labs, " (", vars, ")"))
       add("kv", label = "Variables", text = sframe_join_labels(shown))
+    } else if (nzchar(every <- sframe_plan_vars_text(b, instrument))) {
+      add("kv", label = "Variables", text = every)
     }
     if (identical(m, "ahp")) {
       n_crit <- sframe_plan_ahp_criteria(instrument, b)

@@ -1105,13 +1105,17 @@ sframe_render_input <- function(item, choices_lookup, values = list(),
 # branching visibility sent from the server.
 sframe_survey_js <- function() {
   "
-  // Arabic-Indic and Persian digits, and the Arabic decimal separator, typed
-  // into a number field become 0 to 9 as they are typed, as on the exported
+  // Digits of Arabic-Indic, Persian, Devanagari, Bengali, Tamil, Thai and the
+  // other scripts, and the Arabic decimal separator, typed into a number
+  // field become 0 to 9 as they are typed, as on the exported
   // page. A browser set to English refused them and left the field empty.
+  var SF_DIGIT_ZEROS = [0x0660,0x06F0,0x07C0,0x0966,0x09E6,0x0A66,0x0AE6,0x0B66,0x0BE6,0x0C66,0x0CE6,0x0D66,0x0DE6,0x0E50,0x0ED0,0x0F20,0x1040,0x1090,0x17E0,0x1810,0x1946,0x19D0,0x1A80,0x1A90,0x1B50,0x1BB0,0x1C40,0x1C50,0xA620,0xA8D0,0xA900,0xA9D0,0xA9F0,0xAA50,0xABF0,0xFF10];
   function sfNativeDigits(text) {
-    return String(text).replace(/[\\u0660-\\u0669]/g, function(d) { return String(d.charCodeAt(0) - 0x0660); })
-      .replace(/[\\u06F0-\\u06F9]/g, function(d) { return String(d.charCodeAt(0) - 0x06F0); })
-      .replace(/\\u066B/g, '.');
+    return String(text).replace(/[^\\x00-\\x7F]/g, function(d) {
+      var c = d.charCodeAt(0);
+      for (var i = 0; i < SF_DIGIT_ZEROS.length; i++) { var z = SF_DIGIT_ZEROS[i]; if (c >= z && c <= z + 9) return String(c - z); }
+      return d;
+    }).replace(/\\u066B/g, '.');
   }
   document.addEventListener('beforeinput', function(e) {
     var el = e.target;

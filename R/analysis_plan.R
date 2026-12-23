@@ -1930,11 +1930,14 @@ sframe_method_label <- function(test) {
 }
 
 # Names the block and the method at the front of a block error, once, for
-# every runner. An error that already opens with the block id is left alone.
-sframe_block_error <- function(msg, id, test) {
+# every runner. In a plan run the block is named by its place, "RQ 2", since
+# a block id written by the builder is an internal code. An error that
+# already opens with that name is left alone.
+sframe_block_error <- function(msg, id, test, position = NULL) {
   id <- as.character(id %||% "")[1]
   label <- sframe_method_label(test)
-  head <- if (nzchar(id)) paste0(id, " (", label, "): ") else paste0(label, ": ")
+  name <- if (length(position) == 1 && !is.na(position)) paste0("RQ ", position) else id
+  head <- if (nzchar(name)) paste0(name, " (", label, "): ") else paste0(label, ": ")
   if (startsWith(msg, head)) return(msg)
   paste0(head, msg)
 }
@@ -2809,7 +2812,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
     list(test = test, error = sframe_condition_error(e, data, roles, vars))
   }))
   if (!is.null(result$error)) {
-    result$error <- sframe_block_error(result$error, block$id, test)
+    result$error <- sframe_block_error(result$error, block$id, test, attr(block, "sf_position"))
   }
 
   # Weight sensitivity is opt-in per block via options$sensitivity = TRUE.
@@ -3322,6 +3325,7 @@ sframe_plan_step <- function(state) {
   k <- state$done + 1L
   if (k > state$total) return(invisible(state))
   block <- state$plan[[k]]
+  attr(block, "sf_position") <- k
   if (!is.null(state$plan_seed)) set.seed(sframe_block_seed(state$plan_seed, block$id))
   is_quality <- identical(tryCatch(sframe_analysis_method(block),
                                    error = function(e) ""), "quality")

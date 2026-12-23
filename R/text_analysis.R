@@ -70,6 +70,15 @@
   "yours", "yourself", "yourselves"
 )
 
+# A web address or an email address is one thing a respondent typed, and
+# punctuation stripping cut it into words such as "https", "www" and
+# "com" that then topped a term frequency table. Both are removed before
+# the text is split into words, and an email address is personal data.
+.sframe_text_drop_links <- function(txt) {
+  txt <- gsub("(?i)\\b(?:https?://|ftp://|www\\.)\\S+", " ", txt, perl = TRUE)
+  gsub("[^\\s@<>()]+@[^\\s@<>()]+\\.[^\\s@<>()]+", " ", txt, perl = TRUE)
+}
+
 # Shared tokeniser for sframe_term_frequency() and sframe_ngram_frequency(), so the two
 # can't drift on cleaning rules. Self-contained: lower-cases and strips
 # punctuation itself (keeping internal apostrophes so "don't" survives as
@@ -85,6 +94,7 @@
   lapply(text, function(one) {
     if (is.na(one) || !nzchar(trimws(one))) return(character(0))
     one <- tolower(one)
+    one <- .sframe_text_drop_links(one)
     # (*UCP) makes PCRE read [:alnum:] as every Unicode letter and digit. The
     # old class was [^a-z0-9' ], which deleted every non-ASCII letter:
     # "cafe" with an acute e became "caf", "naive" with a diaeresis became 2
@@ -131,7 +141,8 @@
 #' @param data A data.frame of responses.
 #' @param item_id Character. The text/textarea item's column name.
 #' @param lowercase Logical. Lower-case the text. Defaults to `TRUE`.
-#' @param remove_punct Logical. Strip punctuation. Defaults to `TRUE`.
+#' @param remove_punct Logical. Strip punctuation, and with it web and email
+#'   addresses, which would otherwise split into words. Defaults to `TRUE`.
 #' @param strip_numbers Logical. Strip digits. Defaults to `FALSE`.
 #' @param instrument Optional `sframe` instrument. When supplied, `item_id`
 #'   is validated as a `"text"` or `"textarea"` item before cleaning.
@@ -177,6 +188,7 @@ sframe_clean_text <- function(data, item_id, lowercase = TRUE,
   keep <- !is.na(raw) & nzchar(trimws(raw))
   respondent <- which(keep)
   txt <- sframe_text_normalise(raw[keep])
+  if (isTRUE(remove_punct)) txt <- .sframe_text_drop_links(txt)
   if (isTRUE(lowercase)) txt <- tolower(txt)
   if (isTRUE(strip_numbers)) txt <- gsub("\\p{Nd}+", "", txt, perl = TRUE)
   # Letters, combining marks and digits in every script, as the tokeniser

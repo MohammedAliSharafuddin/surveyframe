@@ -115,6 +115,8 @@ jobs:
           ver=$(grep '^Version:' surveyframe-src/DESCRIPTION | cut -d' ' -f2)
           mv surveyframe_"$ver"_R_*.tar.gz _wasm/bin/emscripten/contrib/preview/surveyframe_"$ver".tgz
           rm -rf _lib
+      - name: Bundle the packages Firth regression and text analysis need
+        run: Rscript surveyframe-src/.github/preview/bundle_more.R build/app/app.R
       - name: Build
         run: Rscript build/build_studio_web.R site --surveyframe-ref="$GITHUB_SHA" --wasm-repo=_wasm
       - name: Give this preview its own saved-work store and cache names

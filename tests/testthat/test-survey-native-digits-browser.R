@@ -1,10 +1,11 @@
 # tests/testthat/test-survey-native-digits-browser.R
-# A number question takes Arabic-Indic and Persian digits as typed on the
-# exported page. Chrome's number field refused them in a browser set to
-# English, so the field stayed empty and the answer could not be given.
+# A number question takes the digits of Arabic-Indic, Persian, Devanagari,
+# Bengali, Tamil and Thai keyboards as typed on the exported page. Chrome's
+# number field refused them in a browser set to English, so the field
+# stayed empty and the answer could not be given.
 # Typed as key presses in a real Chrome, the way a keyboard sends them.
 
-test_that("Arabic-Indic and Persian digits typed into a number question are kept as numbers", {
+test_that("digits of other scripts typed into a number question are kept as numbers", {
   skip_on_cran()
   skip_if_not_slow()
   skip_if_not_installed("chromote")
@@ -17,6 +18,10 @@ test_that("Arabic-Indic and Persian digits typed into a number question are kept
   typed <- list(
     list(lang = "ar", keys = c("\u0661", "\u0662", "\u066B", "\u0665"), want = "12.5"),
     list(lang = "fa", keys = c("\u06F4", "\u06F2"), want = "42"),
+    list(lang = "hi", keys = c("\u0968", "\u096B"), want = "25"),
+    list(lang = "bn", keys = c("\u09E9", "\u09ED"), want = "37"),
+    list(lang = "ta", keys = c("\u0BE7", "\u0BE8"), want = "12"),
+    list(lang = "th", keys = c("\u0E58", "\u0E50"), want = "80"),
     list(lang = "en", keys = c("\u0663", "0"), want = "30"),
     list(lang = "en", keys = c("7"), want = "7"))
   for (case in typed) {
@@ -60,4 +65,7 @@ test_that("the Shiny survey's number fields take Arabic-Indic and Persian digits
   js("document.getElementById('age').focus()")
   for (k in c("\u0661", "\u06F2", "\u066B", "\u0665")) b$Input$dispatchKeyEvent(type = "char", text = k)
   expect_identical(js("document.getElementById('age').value"), "12.5")
+  js("document.getElementById('age').value = ''")
+  for (k in c("\u0968", "\u096B")) b$Input$dispatchKeyEvent(type = "char", text = k)
+  expect_identical(js("document.getElementById('age').value"), "25")
 })
