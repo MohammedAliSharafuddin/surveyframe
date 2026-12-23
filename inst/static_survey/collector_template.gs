@@ -103,6 +103,8 @@ function doPost(e) {
         .createTextOutput(JSON.stringify({ status: "unmapped", message: problem }))
         .setMimeType(ContentService.MimeType.JSON);
     }
+    // The arrival time comes from Google's clock, over anything sent.
+    data.sframe_received_at = new Date().toISOString();
     const row = header.map(col => data[col] !== undefined ? String(data[col]) : "");
     // Throws when the answer cannot be stored literally, which the catch below
     // turns into status "error". There is one write path and it is the literal

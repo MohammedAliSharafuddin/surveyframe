@@ -12,7 +12,7 @@ test_that("the built-in report cites surveyframe and R in the text and lists the
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_match(html, "This report was produced with surveyframe (Sharafuddin, ", fixed = TRUE)
   expect_match(html, "in R (R Core Team, ", fixed = TRUE)
-  refs <- substring(html, regexpr("References</h2>", html, fixed = TRUE))
+  refs <- substring(html, regexpr("References</h2>", html, fixed = TRUE), nchar(html))
   expect_match(refs, "Design, Plan, Seal and Report Questionnaire Studies", fixed = TRUE)
   expect_match(refs, "R Core Team", fixed = TRUE)
   expect_false(grepl("[@surveyframe]", html, fixed = TRUE))

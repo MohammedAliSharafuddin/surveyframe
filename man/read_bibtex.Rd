@@ -45,9 +45,12 @@ names(refs)
 Other Plan functions:
 \code{\link[=sframe_add_references]{sframe_add_references()}},
 \code{\link[=sframe_bibliography]{sframe_bibliography()}},
+\code{\link[=sframe_check_plan_date]{sframe_check_plan_date()}},
+\code{\link[=sframe_date_plan]{sframe_date_plan()}},
 \code{\link[=sframe_get_references]{sframe_get_references()}},
 \code{\link[=sframe_plan]{sframe_plan()}},
 \code{\link[=sframe_plan<-]{sframe_plan<-()}},
+\code{\link[=sframe_plan_note]{sframe_plan_note()}},
 \code{\link[=sframe_reference]{sframe_reference()}},
 \code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }

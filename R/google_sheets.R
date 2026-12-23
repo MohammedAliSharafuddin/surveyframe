@@ -99,7 +99,9 @@ export_google_sheet <- function(instrument, sheet_url, output_dir) {
   #
   # The fallback to the bare item id is kept. An expandable item with no
   # usable choice set still needs one column rather than none.
-  col_headers <- sframe_response_template_columns(instrument)
+  # The collector adds the plan's fingerprint and the arrival time to each
+  # response, so both are columns it expects.
+  col_headers <- c(sframe_response_template_columns(instrument), sframe_response_stamp_columns)
   headers_js <- jsonlite::toJSON(col_headers, auto_unbox = TRUE)
   sheet_url_js <- jsonlite::toJSON(sheet_url %||% "", auto_unbox = TRUE)
   sheet_url_comment <- gsub("[\r\n]+", " ", sheet_url %||% "", perl = TRUE)

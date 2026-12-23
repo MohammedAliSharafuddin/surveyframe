@@ -176,6 +176,9 @@ export_survey <- function(
 ) {
   sframe_check_instrument(instrument)
   rlang::check_installed("jsonlite", reason = "to serialise the instrument as JSON.")
+  # The instrument as given, before a preview strips its collector, is the
+  # plan the responses are collected with.
+  plan_instrument <- instrument
 
   # A preview has to be unable to collect, rather than merely expected not to.
   # SurveyStudio's preview exported the real instrument and the endpoint fell
@@ -279,6 +282,11 @@ export_survey <- function(
   )
   html <- replace_placeholder(html, "{{THEME_COLOR}}", theme)
   html <- replace_placeholder(html, "{{ENDPOINT_URL}}", html_escape(endpoint_url))
+  # Each response carries the fingerprint of the plan the page was made
+  # from, so a report can say which version collected it. A preview carries
+  # none.
+  html <- replace_placeholder(html, "{{PLAN_FINGERPRINT}}",
+                              if (isTRUE(preview)) "" else sframe_content_hash(plan_instrument))
   html <- replace_placeholder(html, "{{PREVIEW}}",
                               if (isTRUE(preview)) "true" else "false")
   lang_dir <- sframe_survey_lang_dir(instrument$meta$languages)
