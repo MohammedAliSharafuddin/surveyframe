@@ -411,6 +411,9 @@ reference:
       - sframe_syntax_sem
       - sframe_syntax_pls
       - sframe_syntax_result
+      - sframe_model_data
+      - sframe_pca
+      - sframe_efa
 
   - title: "Charts"
     desc: >
