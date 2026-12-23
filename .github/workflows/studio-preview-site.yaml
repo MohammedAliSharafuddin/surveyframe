@@ -138,7 +138,7 @@ jobs:
           f=site/index.html
           [ "$(grep -c '<head>' "$f")" = 1 ] && [ "$(grep -c '<body>' "$f")" = 1 ] || { echo "Page head or body not found once"; exit 1; }
           sed -i 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' "$f"
-          banner="<div id=\"sf-preview-banner\" role=\"note\" style=\"position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><style>body{padding-top:26px}</style>"
+          banner="<div id=\"sf-preview-banner\" role=\"note\" style=\"flex:0 0 auto;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#root{flex:1 1 auto;min-height:0;height:auto!important;width:100%!important}</style>"
           sed -i "s|<body>|<body>${banner}|" "$f"
           echo "Preview of surveyframe ${VERSION} from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" >> site/surveyframe-version.txt
           new=$(awk 'NR==1{next} /^## /{exit} {print}' surveyframe-src/NEWS.md | awk 'BEGIN{RS="";ORS="\n"} NR==1{gsub(/\n/," "); print; exit}')
