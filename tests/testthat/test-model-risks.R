@@ -61,7 +61,8 @@ test_that("a plan block carries the warning to every report and to Studio", {
   out <- tempfile(fileext = ".html")
   suppressMessages(render_report(st$instrument, st$responses, output_file = out, sections = "full", open = FALSE))
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  expect_match(html, "Construct &#39;Satisfaction&#39; is measured reflectively|Construct 'Satisfaction' is measured reflectively")
+  # Quarto sets straight quotes as curly ones, the built-in report as entities.
+  expect_match(html, "Construct (&#39;|'|\u2018)Satisfaction(&#39;|'|\u2019) is measured reflectively")
   app <- paste(readLines(system.file("shiny", "app.R", package = "surveyframe"), warn = FALSE), collapse = "\n")
   expect_match(app, "if (length(result$risks))", fixed = TRUE)
 })
