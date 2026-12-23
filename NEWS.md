@@ -95,6 +95,14 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   Save the plan note and Add a receipt. The browser version offers the
   manual routes: OSF, an e-mail to a supervisor, or a time stamp website.
 * The public verifier explains how to check a receipt.
+* Each response collected by a surveyframe survey page or the Shiny route
+  carries the plan's fingerprint, `sframe_plan_fingerprint`, and its
+  arrival time, `sframe_received_at`. The Apps Script collector sets the
+  arrival time from Google's clock and adds both columns to an existing
+  Sheet. The report says how many responses carry the dated plan's
+  fingerprint. A preview sends neither. Responses without them read as
+  before. surveyframe 0.4.3 reading strictly refuses a Sheet that has the
+  new columns, so read such a Sheet with this version.
 
 ## Upgrading from 0.4.3
 

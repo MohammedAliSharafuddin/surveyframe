@@ -365,8 +365,32 @@ sframe_check_plan_date <- function(instrument, receipt, responses = NULL) {
     started_before = first$started_before_n(checked$time),
     came_first = if (status == "dated" && !is.na(first$time)) checked$time < first$time else NA,
     nonce_checked = FALSE), class = "sframe_plan_date")
+  out$fingerprints <- sframe_plan_date_fingerprints(
+    responses, if (is.na(out$fingerprint)) sframe_content_hash(instrument) else out$fingerprint)
   out$sentence <- sframe_plan_date_sentence(out)
   out
+}
+
+# How many responses carry the plan's fingerprint, a different one, or none,
+# with the line a report prints. NULL without responses.
+sframe_plan_date_fingerprints <- function(responses, fingerprint) {
+  if (!is.data.frame(responses) || !nrow(responses)) return(NULL)
+  n <- nrow(responses)
+  fp <- if ("sframe_plan_fingerprint" %in% names(responses)) as.character(responses$sframe_plan_fingerprint) else rep(NA_character_, n)
+  fp[!is.na(fp) & !nzchar(trimws(fp))] <- NA_character_
+  carried <- sum(!is.na(fp)); same <- sum(fp %in% fingerprint); other <- carried - same
+  line <- if (carried == 0L) {
+    "Responses do not record which version of the plan they were collected with."
+  } else if (other > 0L) {
+    sprintf("%d of %d %s a different fingerprint, so %s collected with another version.",
+            other, n, if (n == 1L) "response carries" else "responses carry",
+            if (other == 1L) "it was" else "they were")
+  } else if (same == n) {
+    if (n == 1L) "The 1 response carries this plan's fingerprint." else sprintf("All %d responses carry this plan's fingerprint.", n)
+  } else {
+    sprintf("%d of %d responses carry this plan's fingerprint, and the rest record none.", same, n)
+  }
+  list(n = n, same = same, other = other, none = n - carried, sentence = line)
 }
 
 # The service's name for a reader: the organisation in the certificate's
@@ -460,6 +484,7 @@ print.sframe_plan_date <- function(x, ...) {
     v <- x$checks[[n]]
     cat(sprintf("  %-52s %s\n", SFRAME_TS_CHECKS[[n]], if (is.na(v)) "not checked" else if (v) "passes" else "fails"))
   }
+  if (!is.null(x$fingerprints)) cat("\n ", x$fingerprints$sentence, "\n")
   if (!is.null(x$error)) cat("\n  ", x$error, "\n", sep = "")
   cat("\n ", SFRAME_PLAN_DATE_LIMIT, "\n")
   invisible(x)

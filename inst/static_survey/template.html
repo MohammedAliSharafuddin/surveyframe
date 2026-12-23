@@ -344,7 +344,7 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 }
 </style>
 </head>
-<body data-endpoint="{{ENDPOINT_URL}}">
+<body data-endpoint="{{ENDPOINT_URL}}" data-plan="{{PLAN_FINGERPRINT}}">
 
 <!-- Fix A: header region reads R.header for logo and institution -->
 <div id="sf-hdr" class="sf-hdr" style="display:none"></div>
@@ -1428,6 +1428,10 @@ function doSubmit(){
   var submittedAt=new Date().toISOString();
   // Fix C: use respondent_id to match Apps Script header and read_responses()
   var row={respondent_id:respId,started_at:startedAt,submitted_at:submittedAt};
+  // The content fingerprint of the plan this page was made from. A preview
+  // sends neither it nor an arrival time, which the collector adds itself.
+  var planFp=(document.body.dataset.plan||'').trim();
+  if(!PREVIEW&&/^[0-9a-f]{64}$/.test(planFp))row.sframe_plan_fingerprint=planFp;
   SF.items.forEach(function(item){
     if(item.type==='section_break'||item.type==='text_block')return;
     if(!isVisible(item.id))return;

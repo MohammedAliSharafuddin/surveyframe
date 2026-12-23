@@ -5,8 +5,12 @@
 # data_status marks surveyframe's demonstration data, so
 # read_responses() keeps it without being told, and the stamp it causes
 # survives every read of a demo file.
+# The 2 columns a surveyframe collector adds to each response: the content
+# fingerprint of the plan it was collected with, and when it arrived.
+sframe_response_stamp_columns <- c("sframe_plan_fingerprint", "sframe_received_at")
 sframe_reserved_response_columns <- c("respondent_id", "response_id",
-                                      "started_at", "submitted_at", "data_status")
+                                      "started_at", "submitted_at", "data_status",
+                                      sframe_response_stamp_columns)
 
 # The ids of items reversed within `scale`. Reversal belongs to the scale that
 # declares it: the scale's own reverse_items, and items whose scale_id names
