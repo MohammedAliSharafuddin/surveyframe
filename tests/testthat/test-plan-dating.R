@@ -189,3 +189,29 @@ test_that("only the note's hash and a random number are sent", {
   expect_identical(q[25:56], surveyframe:::sframe_plan_note_imprint(paste(rep("ab", 32), collapse = "")))
   expect_identical(q[59:66], attr(q, "nonce"))
 })
+
+test_that("a report given the receipt says when the plan was dated, under its hash and in Provenance", {
+  skip_on_cran()
+  ins <- pd_plan()
+  # The built-in page, which renders with the package under test. Quarto
+  # renders with the installed package.
+  old <- options(surveyframe.plan_date_roots = pd_root(), surveyframe.use_quarto = FALSE)
+  on.exit(options(old), add = TRUE)
+  out <- tempfile(fileext = ".html")
+  on.exit(unlink(out), add = TRUE)
+  # Provenance is part of a results report, so it needs responses.
+  suppressMessages(render_report(ins, data = sframe_demo("two_group")$responses,
+                                 output_file = out, format = "html", open = FALSE,
+                                 include_provenance = TRUE,
+                                 plan_receipt = file.path(pd_dir, "rsa.tsr")))
+  doc <- paste(readLines(out, warn = FALSE), collapse = "\n")
+  expect_match(doc, "The plan was dated", fixed = TRUE)
+  expect_match(doc, ", before that date.", fixed = TRUE)
+  expect_match(doc, "It does not show that no other plan was dated.", fixed = TRUE)
+  prov <- surveyframe:::sframe_report_provenance(
+    structure(ins, sframe_plan_date = sframe_check_plan_date(ins, file.path(pd_dir, "rsa.tsr"))), NULL, "x")
+  expect_true(all(c("Plan dated", "Plan date checks", "What a receipt shows") %in% prov$Field))
+  expect_identical(prov$Value[prov$Field == "Plan date checks"], "Every check passes")
+  plain <- surveyframe:::sframe_report_provenance(ins, NULL, "x")
+  expect_false("Plan dated" %in% plain$Field)
+})

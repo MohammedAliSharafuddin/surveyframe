@@ -171,7 +171,7 @@ sframe_instrument_verification <- function(instrument) {
 # The provenance block, 1 table for both engines.
 sframe_report_provenance <- function(instrument, data, record_sha) {
   n_amend <- length(instrument$amendments %||% list())
-  data.frame(
+  out <- data.frame(
     Field = c("Questionnaire hash", "Questionnaire check", "Amendments recorded",
               "Responses sha256", "Results record sha256", "surveyframe"),
     Value = c(
@@ -184,6 +184,19 @@ sframe_report_provenance <- function(instrument, data, record_sha) {
     ),
     stringsAsFactors = FALSE
   )
+  pd <- attr(instrument, "sframe_plan_date")
+  if (!inherits(pd, "sframe_plan_date")) return(out)
+  checks <- if (is.na(pd$failed)) "Every check passes" else paste0("Fails: ", pd$failed)
+  rows <- data.frame(
+    Field = c("Plan dated", "Plan date service", "Plan date checks", "Plan fingerprint dated",
+              if (isTRUE(pd$started_before > 0L)) "Responses started before the date and submitted after it",
+              "What a receipt shows"),
+    Value = c(pd$sentence, if (is.na(pd$service)) "unknown" else pd$service, checks,
+              if (is.na(pd$fingerprint)) "none of this questionnaire's" else pd$fingerprint,
+              if (isTRUE(pd$started_before > 0L)) as.character(pd$started_before),
+              SFRAME_PLAN_DATE_LIMIT),
+    stringsAsFactors = FALSE)
+  rbind(out, rows)
 }
 
 # Write the manifest for an output file, its results record beside it.
