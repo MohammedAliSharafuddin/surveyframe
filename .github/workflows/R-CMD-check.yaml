@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main, master, dev]
 
+# A newer push to the same branch replaces a run that is still waiting,
+# so runs for superseded commits do not hold the runners.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   R-CMD-check:
     name: ${{ matrix.config.os }} (R ${{ matrix.config.r }})
