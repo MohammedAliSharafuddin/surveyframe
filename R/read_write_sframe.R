@@ -945,6 +945,7 @@ sframe_restore_model <- function(model) {
   model$measurement$constructs <- lapply(model$measurement$constructs, function(con) {
     con$items <- sframe_as_vector(sframe_empty_to_null(con$items), "character") %||% character(0)
     con$mode <- as.character(con$mode %||% "reflective")
+    if (!is.null(con$constructs)) con$constructs <- sframe_as_vector(sframe_empty_to_null(con$constructs), "character")
     class(con) <- "sf_construct"
     con
   })

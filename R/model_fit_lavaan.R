@@ -16,13 +16,20 @@ sframe_lavaan_construct_names <- function(ids) {
   stats::setNames(make.unique(sframe_model_safe_column(ids), sep = "_"), ids)
 }
 
+# The lavaan names of every construct a model data object resolves, the
+# first-order constructs and then any higher-order ones.
+sframe_model_lv <- function(md) {
+  sframe_lavaan_construct_names(c(names(md$indicators), names(md$higher_order)))
+}
+
 # The measurement part of a lavaan model from the resolved indicators. A
 # single-item construct has its loading fixed at 1 and its residual at 0.
 sframe_lavaan_measurement_syntax <- function(md, model) {
   cons <- sframe_model_constructs(model)
-  lv <- sframe_lavaan_construct_names(names(md$indicators))
+  lv <- sframe_model_lv(md)
   lines <- character(0)
   for (con in cons) {
+    if (sframe_model_is_hoc(con)) next
     ind <- md$indicators[[con$id]]
     if (identical(con$mode, "single_item")) {
       lines <- c(lines, sprintf("%s =~ 1*%s", lv[[con$id]], ind[1]),
@@ -31,7 +38,7 @@ sframe_lavaan_measurement_syntax <- function(md, model) {
       lines <- c(lines, sprintf("%s =~ %s", lv[[con$id]], paste(ind, collapse = " + ")))
     }
   }
-  lines
+  c(lines, sframe_lavaan_hoc_syntax(model, lv))
 }
 
 # The estimator: the one asked for, or MLR for indicators treated as
@@ -190,10 +197,10 @@ sframe_lavaan_fit_apa <- function(g, estimator) {
 # and the unstandardised estimate beside each, keyed to the construct and
 # the response column.
 sframe_lavaan_loadings <- function(fit, md, model, level = 0.95) {
-  lv <- sframe_lavaan_construct_names(names(md$indicators))
+  lv <- sframe_model_lv(md)
   back <- stats::setNames(names(lv), lv)
   ss <- lavaan::standardizedSolution(fit, level = level)
-  ss <- ss[ss$op == "=~", , drop = FALSE]
+  ss <- ss[ss$op == "=~" & ss$lhs %in% lv[names(md$indicators)], , drop = FALSE]
   pe <- lavaan::parameterEstimates(fit)
   pe <- pe[pe$op == "=~", , drop = FALSE]
   key <- paste(pe$lhs, pe$rhs)
@@ -242,6 +249,7 @@ sframe_cronbach_alpha <- function(x) {
 # indicator correlations. A single-item construct has none of them.
 sframe_lavaan_validity <- function(fit, md, model, loadings) {
   cons <- sframe_model_constructs(model)
+  cons <- Filter(function(con) !sframe_model_is_hoc(con), cons)
   single <- vapply(cons, function(con) identical(con$mode, "single_item"), logical(1))
   ids <- vapply(cons, function(con) con$id, character(1))
   multi <- ids[!single]
@@ -468,13 +476,14 @@ sframe_fit_cfa <- function(data, instrument, model,
   validity <- sframe_lavaan_validity(fit, md, meas, loadings)
   checks <- sframe_lavaan_measurement_checks(g, loadings, validity, th, meas)
   diag <- sframe_lavaan_diagnostics(fit, mi_minimum)
+  hoc <- sframe_lavaan_hoc_results(fit, md, meas, syntax, est, level)
   estimation$fit_version <- g$version
   sframe_new_model_result(
     "cfa", model_id = model$id, status = "ok",
     estimation = estimation,
     data = data_summary,
     checks = checks,
-    measurement = list(
+    measurement = c(list(
       fit = g,
       fit_table = sframe_lavaan_fit_table(g),
       loadings = loadings,
@@ -482,7 +491,7 @@ sframe_fit_cfa <- function(data, instrument, model,
       latent_correlations = validity$latent_correlations,
       fornell_larcker = validity$fornell_larcker,
       htmt = validity$htmt
-    ),
+    ), if (!is.null(hoc)) list(higher_order = hoc)),
     diagnostics = list(
       risks = risks,
       warnings = run$warnings, notes = notes,

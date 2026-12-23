@@ -213,7 +213,7 @@ sframe_fit_sem <- function(data, instrument, model,
   meas$structural <- list()
   md_meas <- sframe_model_data(instrument, data, meas, missing = missing, ordered = ordered)
   md <- sframe_model_data(instrument, data, model, missing = missing, ordered = ordered)
-  lv <- sframe_lavaan_construct_names(names(md$indicators))
+  lv <- sframe_model_lv(md)
   resid <- sframe_lavaan_residual_syntax(residual_covariances, md)
   m_syntax <- c(sframe_lavaan_measurement_syntax(md_meas, meas), resid)
   m_run <- sframe_lavaan_run(lavaan::cfa, m_syntax, md_meas, est)
@@ -240,6 +240,7 @@ sframe_fit_sem <- function(data, instrument, model,
   checks <- sframe_lavaan_measurement_checks(g_m, loadings, validity, th, meas)
   checks$step <- "measurement"
   met <- !any(checks$status == "missed")
+  hoc <- sframe_lavaan_hoc_results(m_run$fit, md_meas, meas, m_syntax, est, level)
 
   # Step 2: the full model.
   s_lines <- sframe_lavaan_structural_syntax(model, lv)
@@ -251,6 +252,7 @@ sframe_fit_sem <- function(data, instrument, model,
     fit = g_m, fit_table = sframe_lavaan_fit_table(g_m), loadings = loadings,
     reliability = validity$reliability, latent_correlations = validity$latent_correlations,
     fornell_larcker = validity$fornell_larcker, htmt = validity$htmt)
+  if (!is.null(hoc)) measurement$higher_order <- hoc
   if (run$status != "ok") {
     return(sframe_new_model_result(
       "cb_sem", model_id = model$id, status = run$status, estimation = estimation,

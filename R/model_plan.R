@@ -153,6 +153,7 @@ sframe_model_block_result <- function(res, test, instrument = NULL) {
       add(sframe_model_reliability_table(m$reliability), "Reliability and convergent validity")
       add(sframe_model_matrix_table(m$htmt, digits_bounded = FALSE), "Discriminant validity: HTMT")
       add(sframe_model_matrix_table(m$fornell_larcker), "Fornell-Larcker: square root of AVE on the diagonal, latent correlations below")
+      sframe_model_hoc_tables(m$higher_order, add)
     },
     cb_sem = {
       p <- s$paths
@@ -182,6 +183,7 @@ sframe_model_block_result <- function(res, test, instrument = NULL) {
       add(sframe_model_loading_table(m$loadings), "Measurement model loadings")
       add(sframe_model_reliability_table(m$reliability), "Reliability and convergent validity")
       add(sframe_model_matrix_table(m$htmt, digits_bounded = FALSE), "Discriminant validity: HTMT")
+      sframe_model_hoc_tables(m$higher_order, add)
     },
     pls_sem = {
       p <- s$paths

@@ -192,7 +192,8 @@ sframe_registration_concepts <- function(instrument) {
       fallback <- sframe_block_fallback_words(b)
       paste0(plan_labels[i], ": ", sframe_block_method_words(b),
              if (length(rl)) paste0(". ", paste(rl, collapse = ". ")), ".",
-             if (nzchar(fallback)) paste0(" ", fallback))
+             if (nzchar(fallback)) paste0(" ", fallback),
+             if (length(fx <- sframe_model_block_registration(b))) paste0(" ", paste(fx, collapse = " ")))
     }, character(1)),
     vapply(models, function(md) paste0("Model ", sframe_model_words(md)), character(1)))
   out$inference <- unlist(lapply(seq_along(plan), function(i) {
@@ -234,7 +235,7 @@ sframe_model_words <- function(md) {
   # Each construct carries its items in brackets, so the list of constructs
   # needs no semicolons: "intention (it_1, it_2 and it_3)".
   cl <- vapply(cons, function(cn) {
-    its <- sframe_and_list(unlist(cn$items))
+    its <- if (length(cn$constructs)) paste0("higher order over ", sframe_and_list(unlist(cn$constructs))) else sframe_and_list(unlist(cn$items))
     if (!is.null(cn$label) && !identical(cn$label, cn$id)) paste0(cn$label, " (", cn$id, ": ", its, ")")
     else paste0(cn$id, " (", its, ")")
   }, character(1))
@@ -291,3 +292,51 @@ sframe_write_registration <- function(instrument, ans, prof, output_file, format
 }
 
 `%|NA|%` <- function(x, y) if (length(x) != 1 || is.na(x)) y else unname(x)
+
+# The fixed choices of a fitted model block, as a registration states them:
+# the estimator, missing data, the bootstrap with its seed and the cutoffs,
+# each as declared or as the default the fit will use. A block with no
+# model method gives none.
+sframe_model_block_registration <- function(b) {
+  m <- sframe_analysis_method(b)
+  if (!m %in% c("cfa_fit", "sem_fit", "pls_sem_fit", "invariance", "cmv")) return(character(0))
+  o <- sframe_model_block_options(b$options %||% list(),
+                                  c("estimator", "missing", "ordered", "thresholds", "bootstrap",
+                                    "inner_weights", "predict", "folds", "residual_covariances"))
+  declared <- function(nm) !is.null(o[[nm]])
+  said <- function(nm) if (declared(nm)) "declared" else "the default"
+  out <- character(0)
+  if (m %in% c("cfa_fit", "sem_fit", "invariance")) {
+    est <- if (declared("estimator")) o$estimator else if (isTRUE(o$ordered)) "WLSMV" else "MLR"
+    out <- c(out, paste0("Estimator: ", est, " (", said("estimator"), ", with lavaan)",
+                         if (isTRUE(o$ordered)) ", with the indicators treated as ordered" else "", "."),
+             paste0("Missing data: ", if (declared("missing")) o$missing else "listwise", " (", said("missing"), ")."))
+    if (length(o$residual_covariances)) {
+      out <- c(out, paste0("Residual covariances: ", paste(vapply(o$residual_covariances, function(cv)
+        paste(cv$from, "with", cv$to), character(1)), collapse = ", "), "."))
+    }
+  }
+  if (identical(m, "pls_sem_fit")) {
+    out <- c(out, paste0("Missing data: ", if (declared("missing")) gsub("_", " ", o$missing) else "mean replacement",
+                         " (", said("missing"), ", with seminr)."),
+             paste0("Inner weighting: ", gsub("_", " ", o$inner_weights %||% "path_weighting"), " (", said("inner_weights"), ")."))
+    if (!isFALSE(o$predict)) out <- c(out, paste0("PLSpredict with ", o$folds %||% 10, " folds."))
+  }
+  if (m %in% c("sem_fit", "pls_sem_fit")) {
+    n <- o$bootstrap %||% 5000
+    seed <- sframe_block_seed(b$options$seed %||% 1L, b$id)
+    out <- c(out, if (n > 0) paste0("Bootstrap: ", format(n, big.mark = ","), " resamples (", said("bootstrap"),
+                                    "), seed ", seed, ", set from the block id so the intervals can be reproduced.")
+             else "Bootstrap: none, so no interval is reported.")
+  }
+  type <- switch(m, cfa_fit = "cfa", sem_fit = "cb_sem", pls_sem_fit = "pls_sem", invariance = "invariance", cmv = "cmv")
+  th <- tryCatch(sframe_model_thresholds(type, o$thresholds), error = function(e) NULL)
+  if (length(th)) {
+    rule <- c(">=" = "at least", "<=" = "at most", "<" = "below", ">" = "above")
+    num <- function(v) sub("^(-?)0\\.", "\\1.", if (abs(v) >= 1 || abs(v * 100 - round(v * 100)) > 1e-9) format(v) else sprintf("%.2f", v))
+    cuts <- vapply(th, function(t) paste(t$label, rule[t$rule] %|NA|% t$rule, num(t$value)), character(1))
+    out <- c(out, paste0("Cutoffs (", if (declared("thresholds")) "declared, with the defaults for the rest" else "the defaults",
+                         "): ", sframe_and_list(cuts), "."))
+  }
+  out
+}

@@ -133,7 +133,7 @@
         }
       }
     },
-    "models": { "type": "array" },
+    "models": { "type": "array", "description": "Declared measurement and structural models. From surveyframe 0.5 a construct in measurement.constructs may carry constructs, the ids of its lower-order constructs in the same model, which makes it a higher-order construct. The field is written only when used." },
     "render": { "type": ["array", "object", "null"] },
     "designs": {
       "type": "array",

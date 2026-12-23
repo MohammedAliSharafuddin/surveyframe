@@ -14,8 +14,15 @@ sframe_require_seminr <- function(reason) {
 # regression weights (mode B), and a single item stands for itself.
 sframe_seminr_measurement <- function(md, model) {
   cons <- sframe_model_constructs(model)
-  lv <- sframe_lavaan_construct_names(names(md$indicators))
+  lv <- sframe_model_lv(md)
   specs <- lapply(cons, function(con) {
+    if (sframe_model_is_hoc(con)) {
+      # The 2-stage approach: the lower-order scores of the first stage are
+      # the indicators of the higher-order construct in the second.
+      return(seminr::higher_composite(lv[[con$id]], dimensions = unname(lv[con$constructs]),
+        method = seminr::two_stage,
+        weights = if (identical(con$mode, "formative")) seminr::mode_B else seminr::mode_A))
+    }
     ind <- md$indicators[[con$id]]
     mode <- con$mode %||% "reflective"
     if (identical(mode, "single_item")) {
@@ -158,7 +165,7 @@ sframe_fit_pls <- function(data, instrument, model,
   cons <- sframe_model_constructs(model)
   ids <- vapply(cons, function(con) con$id, character(1))
   modes <- stats::setNames(vapply(cons, function(con) con$mode %||% "reflective", character(1)), ids)
-  lv <- sframe_lavaan_construct_names(ids)
+  lv <- sframe_model_lv(md)
   back <- stats::setNames(names(lv), unname(lv))
   frame <- md$data
   # seminr fills gaps itself and reads them only as a declared code.
@@ -190,6 +197,9 @@ sframe_fit_pls <- function(data, instrument, model,
   notes <- c(md$notes, if (length(md$reversed)) paste0(
     "Reversed before the fit: ", paste(md$reversed, collapse = ", "), "."),
     "PLS-SEM has no global test of model fit.")
+  for (h in names(md$higher_order)) notes <- c(notes, sprintf(
+    "Higher-order construct '%s' was estimated in 2 stages: the scores of %s from the first stage are its indicators in the second.",
+    h, paste0("'", md$higher_order[[h]], "'", collapse = ", ")))
   if (inherits(pls, "error")) {
     return(sframe_new_model_result("pls_sem", model_id = model$id, status = "error",
       estimation = estimation, data = data_summary,
@@ -221,6 +231,14 @@ sframe_fit_pls <- function(data, instrument, model,
     loading = mapply(function(i, c) L[i, c], ind_rows$indicator, ind_rows$lv),
     weight = mapply(function(i, c) W[i, c], ind_rows$indicator, ind_rows$lv),
     stringsAsFactors = FALSE)
+  hoc <- md$higher_order
+  for (h in names(hoc)) {
+    locs <- hoc[[h]]
+    loadings <- rbind(loadings, data.frame(
+      construct = h, mode = unname(modes[h]), indicator = locs, column = locs,
+      loading = L[unname(lv[locs]), lv[[h]]], weight = W[unname(lv[locs]), lv[[h]]],
+      stringsAsFactors = FALSE))
+  }
   loadings$indicator_reliability <- ifelse(loadings$mode %in% c("reflective", "composite"), loadings$loading^2, NA_real_)
   rownames(loadings) <- NULL
   rel_s <- s$reliability
@@ -235,10 +253,14 @@ sframe_fit_pls <- function(data, instrument, model,
   htmt <- NULL
   if (length(reflective) > 1) {
     h <- unclass(s$validity$htmt)
+    # seminr fills 1 triangle in its own construct order, so fill the other first.
+    h[is.na(h)] <- t(h)[is.na(h)]
     h <- h[unname(lv[reflective]), unname(lv[reflective]), drop = FALSE]
-    h[upper.tri(h)] <- t(h)[upper.tri(h)]
     diag(h) <- 1
     dimnames(h) <- list(reflective, reflective)
+    # A higher-order construct against its own lower-order ones is no test
+    # of discriminant validity, since it is made of them.
+    for (top in names(hoc)) if (top %in% reflective) for (l in intersect(hoc[[top]], reflective)) h[top, l] <- h[l, top] <- NA_real_
     htmt <- h
   }
   vif_items <- NULL
@@ -248,6 +270,7 @@ sframe_fit_pls <- function(data, instrument, model,
       data.frame(construct = id, indicator = names(v), vif = as.numeric(v), stringsAsFactors = FALSE)
     }))
     vif_items$column <- md$columns$column[match(vif_items$indicator, md$columns$indicator)]
+    vif_items$column <- ifelse(is.na(vif_items$column) & vif_items$indicator %in% names(back), unname(back[vif_items$indicator]), vif_items$column)
   }
 
   # Structural.
@@ -309,10 +332,12 @@ sframe_fit_pls <- function(data, instrument, model,
     pr <- tryCatch(sframe_with_seed(seed, quiet(seminr::predict_pls(
       pls, technique = seminr::predict_DA, noFolds = as.integer(folds), reps = 1))),
       error = function(e) e)
+    spr <- if (inherits(pr, "error")) NULL else tryCatch(quiet(summary(pr)), error = function(e) NULL)
     if (inherits(pr, "error")) {
       notes <- c(notes, paste0("PLSpredict could not be run: ", conditionMessage(pr)))
+    } else if (!is.list(spr) || is.null(spr$PLS_out_of_sample)) {
+      notes <- c(notes, "PLSpredict gave no out-of-sample table for this model, so no prediction is reported.")
     } else {
-      spr <- quiet(summary(pr))
       endo_ind <- unlist(md$indicators[endo], use.names = FALSE)
       endo_ind <- intersect(endo_ind, colnames(spr$PLS_out_of_sample))
       prediction <- data.frame(
@@ -341,7 +366,7 @@ sframe_fit_pls <- function(data, instrument, model,
   }
   if (!is.null(htmt)) {
     for (i in seq_len(nrow(htmt) - 1)) for (j in seq(i + 1, nrow(htmt))) {
-      rows[[length(rows) + 1]] <- sframe_model_check_row(
+      if (!is.na(htmt[i, j])) rows[[length(rows) + 1]] <- sframe_model_check_row(
         "htmt", paste(rownames(htmt)[i], rownames(htmt)[j], sep = ", "), htmt[i, j], th$htmt)
     }
   }

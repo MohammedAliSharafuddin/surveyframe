@@ -96,6 +96,8 @@ sframe_model_free_parameters <- function(model, indicators) {
   n_load <- k
   n_resid <- k
   paths <- sframe_model_paths(model)
+  # A second-order loading counts as a path from the higher order.
+  for (h in names(sframe_model_hoc(model))) for (l in sframe_model_hoc(model)[[h]]) paths[[length(paths) + 1]] <- list(from = h, to = l)
   ids <- vapply(constructs, function(con) con$id, character(1))
   endo <- unique(vapply(paths, function(p) p$to, character(1)))
   exo <- setdiff(ids, endo)
@@ -232,7 +234,11 @@ sframe_model_data <- function(instrument, data, model,
 
   # Resolve each declared indicator to its response columns.
   rows <- list()
+  hoc_msgs <- sframe_model_hoc_problems(model)
+  if (length(hoc_msgs)) sframe_abort_validation(paste(hoc_msgs, collapse = " "))
+  higher_order <- sframe_model_hoc(model)
   for (con in constructs) {
+    if (sframe_model_is_hoc(con)) next
     mode <- con$mode %||% "reflective"
     if (type %in% c("cfa", "cb_sem") && mode %in% c("formative", "composite")) {
       sframe_abort_validation(paste0(
@@ -378,7 +384,8 @@ sframe_model_data <- function(instrument, data, model,
       free_parameters = free,
       notes = notes,
       model_id = model$id,
-      model_type = type
+      model_type = type,
+      higher_order = if (length(higher_order)) higher_order
     ),
     class = "sframe_model_data"
   )
@@ -393,6 +400,7 @@ print.sframe_model_data <- function(x, ...) {
   }
   if (length(x$reversed)) cat("  Reversed: ", paste(x$reversed, collapse = ", "), "\n", sep = "")
   if (!is.na(x$free_parameters)) cat("  Free parameters: ", x$free_parameters, "\n", sep = "")
+  for (id in names(x$higher_order)) cat(sprintf("  %s: %s (higher order)\n", id, paste(x$higher_order[[id]], collapse = ", ")))
   for (n in x$notes) cat("  Note: ", n, "\n", sep = "")
   invisible(x)
 }

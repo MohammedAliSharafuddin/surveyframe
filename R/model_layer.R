@@ -117,7 +117,7 @@ sframe_model_plain <- function(x) {
 }
 
 sframe_lavaan_indicator_line <- function(con) {
-  paste0(con$id, " =~ ", paste(con$items, collapse = " + "))
+  paste0(con$id, " =~ ", paste(if (sframe_model_is_hoc(con)) con$constructs else con$items, collapse = " + "))
 }
 
 sframe_lavaan_path_label <- function(from, through, to) {
@@ -150,6 +150,10 @@ sframe_lavaan_safe_label <- function(label) {
 #' @param mode Measurement mode. One of `"reflective"`, `"composite"`,
 #'   `"formative"` or `"single_item"`.
 #' @param weights Optional indicator weights for later PLS-SEM planning.
+#' @param constructs Character vector of construct IDs, in the same model,
+#'   that this construct is measured by: a higher-order construct over its
+#'   lower-order constructs. Give `items` or `constructs`, not both. Written
+#'   to the file only when given, so a model without one keeps its hash.
 #'
 #' @return An object of class `sf_construct`.
 #' @export
@@ -164,13 +168,23 @@ sframe_construct <- function(
     label = NULL,
     items = character(0),
     mode = c("reflective", "composite", "formative", "single_item"),
-    weights = NULL
+    weights = NULL,
+    constructs = NULL
 ) {
   mode <- rlang::arg_match(mode)
   sframe_model_check_id(id, "id")
   items <- as.character(items %||% character(0))
   sframe_model_check_ids(items, "items", allow_empty = TRUE)
-  structure(
+  constructs <- as.character(constructs %||% character(0))
+  if (length(constructs)) {
+    sframe_model_check_ids(constructs, "constructs")
+    if (length(items)) sframe_abort_validation(paste0(
+      "Construct '", id, "' names both items and constructs. A construct is measured ",
+      "by items, or, as a higher-order construct, by other constructs."))
+    if (identical(mode, "single_item")) sframe_abort_validation(paste0(
+      "Construct '", id, "' is measured by constructs, so it cannot be a single item."))
+  }
+  out <- structure(
     list(
       id = id,
       label = label %||% id,
@@ -180,6 +194,8 @@ sframe_construct <- function(
     ),
     class = "sf_construct"
   )
+  if (length(constructs)) out$constructs <- constructs
+  out
 }
 
 #' Define a structural path between constructs
@@ -434,6 +450,11 @@ sframe_validate_model <- function(model, instrument = NULL, strict = TRUE) {
         paste0("Construct '", con$id, "' uses unrecognised mode '", mode, "'."))
     }
     indicators <- as.character(con$items %||% character(0))
+    if (sframe_model_is_hoc(con)) {
+      if (length(indicators)) add("construct_indicators", paste0(
+        "Construct '", con$id, "' names both items and constructs."))
+      next
+    }
     if (length(indicators) == 0) {
       add("construct_indicators", paste0("Construct '", con$id, "' has no indicators."))
     }
@@ -478,6 +499,8 @@ sframe_validate_model <- function(model, instrument = NULL, strict = TRUE) {
                "Construct '", con$id, "' uses mode '", mode, "'."))
     }
   }
+
+  for (msg in sframe_model_hoc_problems(model)) add("higher_order", msg)
 
   paths <- sframe_model_paths(model)
   if ((model$type %||% "") == "pls_sem" && length(paths) == 0) {
@@ -581,6 +604,7 @@ sframe_model_validation_checks <- c(
   "construct_ids",
   "construct_modes",
   "construct_indicators",
+  "higher_order",
   "structural_paths",
   "covariances",
   "indirect_effects",
@@ -1164,7 +1188,8 @@ sframe_syntax_pls <- function(model, data_name = "data", nboot = NULL, seed = 12
   paths <- sframe_model_paths(model)
   nboot <- nboot %||% model$options$bootstrap %||% 5000L
 
-  construct_lines <- vapply(constructs, function(con) {
+  hoc_cons <- Filter(sframe_model_is_hoc, constructs)
+  construct_lines <- vapply(Filter(Negate(sframe_model_is_hoc), constructs), function(con) {
     items <- con$items
     # seminr estimates a composite in mode A unless told otherwise, so a
     # formative construct names mode B weights and every other mode keeps
@@ -1189,6 +1214,13 @@ sframe_syntax_pls <- function(model, data_name = "data", nboot = NULL, seed = 12
       }
     }
   }, character(1))
+  # seminr builds a higher-order composite from the lower-order scores in
+  # 2 stages, so it is declared after the constructs it is made of.
+  construct_lines <- c(construct_lines, vapply(hoc_cons, function(con) {
+    sprintf('  higher_composite("%s", c(%s), method = two_stage%s)', con$id,
+            paste(sprintf('"%s"', con$constructs), collapse = ", "),
+            if (identical(con$mode, "formative")) ", weights = mode_B" else "")
+  }, character(1)))
 
   path_groups <- split(paths, vapply(paths, function(path) path$from, character(1)))
   path_lines <- vapply(names(path_groups), function(from) {
@@ -1220,7 +1252,7 @@ sframe_syntax_pls <- function(model, data_name = "data", nboot = NULL, seed = 12
   # Formative constructs get indicator VIF and bootstrapped weights. A single
   # item has nothing to assess. The structural checks always follow.
   modes <- vapply(constructs, function(con) {
-    if (length(con$items) == 1L) "single_item" else con$mode %||% "reflective"
+    if (length(con$items) == 1L && !sframe_model_is_hoc(con)) "single_item" else con$mode %||% "reflective"
   }, character(1))
   assessment_block <- paste(c(
     "model_summary <- summary(pls_model)",

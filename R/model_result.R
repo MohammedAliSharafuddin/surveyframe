@@ -205,6 +205,7 @@ print.sframe_model_result <- function(x, ...) {
       }
     }
   }
+  if (identical(x$status, "ok")) sframe_model_hoc_print(x$measurement$higher_order)
   for (w in x$diagnostics$risks) cat("  Warning: ", w, "\n", sep = "")
   for (n in c(x$diagnostics$warnings, x$diagnostics$notes)) cat("  Note: ", n, "\n", sep = "")
   invisible(x)

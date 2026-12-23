@@ -750,6 +750,10 @@ body[data-mode="analyse"] .sidebar{display:none}
 .model-list{font-size:11px;color:var(--t2);margin-top:8px;display:flex;flex-direction:column;gap:5px}
 .model-row{border:1px solid var(--cb);border-radius:7px;background:var(--cf);padding:7px}
 .model-paths{margin-top:4px;display:flex;gap:3px;flex-wrap:wrap}
+.model-hoc{margin-top:4px;font-size:12px;color:var(--t2)}
+.mb-hoc-locs{border:0;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.mb-hoc-locs legend{padding:0;margin-bottom:4px}
+.mb-hoc-loc{display:inline-flex;align-items:center;gap:4px;font-size:13px;min-height:24px}
 .syntax-box{width:100%;min-height:120px;border:1px solid var(--cb);border-radius:7px;background:var(--t1);color:var(--cb);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;padding:8px}
 .rqs-body{flex:1;overflow-y:auto;padding:14px}
 .an-mid-caption{padding:8px 14px;font-size:11px;line-height:1.5;color:var(--t3);background:var(--cg);border-bottom:1px solid var(--cb)}
@@ -1202,6 +1206,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
               <div class="field"><label class="fl" for="mb-to">Path to</label><div class="fc"><select id="mb-to"></select></div></div>
             </div>
             <button type="button" class="btn sf-tertiary" onclick="addModelPath()">Add path</button>
+            <div class="field"><label class="fl" for="mb-hoc-id">Higher-order construct</label><div class="fc"><input id="mb-hoc-id" type="text" autocomplete="off" placeholder="For example quality"></div><span class="fhint">A construct measured by other constructs of this model. Tick the constructs it is made of.</span></div>
+            <fieldset class="mb-hoc-locs" id="mb-hoc-locs"><legend class="fl">Made of</legend></fieldset>
+            <button type="button" class="btn sf-tertiary" onclick="addHigherOrder()">Add higher-order construct</button>
             <button type="button" class="btn sf-secondary" onclick="exportModelSyntax()">Export syntax</button>
             <div id="modelList" class="model-list"></div>
             <textarea id="modelSyntaxOut" class="syntax-box" aria-label="Model syntax or JSON output" readonly placeholder="Model syntax or JSON appears here."></textarea>
@@ -7477,7 +7484,11 @@ function renderModelBuilder(){
   from.innerHTML=opts;to.innerHTML=opts;
   // Path to starts on a different construct from Path from.
   if(constructs.length>1){from.selectedIndex=0;to.selectedIndex=1;}
-  list.innerHTML=models.length?models.map(function(m){var paths=(m.structural&&m.structural.paths)||[];return'<div class="model-row"><strong>'+esc(modelLabel(m))+'</strong><div>'+countNoun((m.measurement&&m.measurement.constructs||[]).length,'construct')+', '+countNoun(paths.length,'path')+'</div><div class="model-paths">'+(paths.length?paths.map(function(p){return'<span class="vchip">'+esc(p.from+' -> '+p.to)+'</span>';}).join(''):'<span class="rq-no-int">No paths yet.</span>')+'</div></div>';}).join(''):'<div class="rq-no-int">No saved models yet.</div>';
+  var locBox=document.getElementById('mb-hoc-locs');
+  if(locBox){var used={};constructs.forEach(function(c){(c.constructs||[]).forEach(function(l){used[l]=1;});});
+    var free=constructs.filter(function(c){return !(c.constructs&&c.constructs.length)&&!used[c.id];});
+    locBox.innerHTML='<legend class="fl">Made of</legend>'+(free.length?free.map(function(c){return'<label class="mb-hoc-loc"><input type="checkbox" value="'+esc(c.id)+'"> '+esc(c.id)+'</label>';}).join(''):'<span class="rq-no-int">No constructs left to group.</span>');}
+  list.innerHTML=models.length?models.map(function(m){var paths=(m.structural&&m.structural.paths)||[];return'<div class="model-row"><strong>'+esc(modelLabel(m))+'</strong><div>'+countNoun((m.measurement&&m.measurement.constructs||[]).length,'construct')+', '+countNoun(paths.length,'path')+'</div>'+((m.measurement&&m.measurement.constructs||[]).filter(function(c){return c.constructs&&c.constructs.length;}).map(function(c){return'<div class="model-hoc">'+esc(c.id)+': made of '+esc(c.constructs.join(', '))+'</div>';}).join(''))+'<div class="model-paths">'+(paths.length?paths.map(function(p){return'<span class="vchip">'+esc(p.from+' -> '+p.to)+'</span>';}).join(''):'<span class="rq-no-int">No paths yet.</span>')+'</div></div>';}).join(''):'<div class="rq-no-int">No saved models yet.</div>';
 }
 // Inline interpretation editing in Expected outputs. The decision rule is
 // declared in the RQ modal and shown here read-only. This writes the
@@ -7571,24 +7582,46 @@ function modelFromScales(){
 function addModelPath(){
   var model=currentModel();if(!model){toast('Create or load a model first.','err');return;}
   var from=gv('mb-from'),to=gv('mb-to');if(!from||!to||from===to){toast('Choose two different constructs.','err');return;}
+  var lowerOf=function(id){var top=(model.measurement.constructs||[]).find(function(c){return(c.constructs||[]).indexOf(id)>=0;});return top?top.id:null;};
+  var low=lowerOf(from)?from:lowerOf(to)?to:null;
+  if(low){toast(low+' is part of '+lowerOf(low)+'. Point the path at '+lowerOf(low)+'.','err');return;}
   if(!model.structural)model.structural={paths:[],covariances:[],indirect:[]};
   if(!model.structural.paths)model.structural.paths=[];
   if(model.structural.paths.some(function(p){return p.from===from&&p.to===to;})){toast('Path already exists.','err');return;}
   snap();model.structural.paths.push({from:from,to:to});setDirty();renderAnalyse();toast('Path added.','ok');
+}
+// A higher-order construct is measured by other constructs of the model.
+// lavaan fits it as a second-order factor, which needs 3 lower-order
+// constructs to differ from them correlated. seminr fits it in 2 stages.
+function addHigherOrder(){
+  var model=currentModel();if(!model){toast('Create or load a model first.','err');return;}
+  var id=(gv('mb-hoc-id')||'').trim(),cons=model.measurement.constructs||[];
+  if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(id)){toast('Give the higher-order construct an ID that starts with a letter and uses letters, numbers and _.','err');return;}
+  if(cons.some(function(c){return c.id===id;})){toast('This model already has a construct '+id+'.','err');return;}
+  var picked=[].slice.call(document.querySelectorAll('#mb-hoc-locs input:checked')).map(function(b){return b.value;});
+  var least=model.type==='pls_sem'?2:3;
+  if(picked.length<least){toast(least===3?'Tick at least 3 constructs. Over 2, a second-order factor fits exactly as the 2 correlated constructs do, so declare them correlated instead.':'Tick at least 2 constructs.','err');return;}
+  var pointed=(model.structural.paths||[]).filter(function(p){return picked.indexOf(p.from)>=0||picked.indexOf(p.to)>=0;});
+  if(pointed.length){toast('Path '+pointed[0].from+' -> '+pointed[0].to+' uses a construct you ticked. Point paths at the higher-order construct instead.','err');return;}
+  snap();cons.push({id:id,label:id,mode:model.type==='pls_sem'?'composite':'reflective',items:[],constructs:picked});
+  document.getElementById('mb-hoc-id').value='';setDirty();renderAnalyse();toast('Higher-order construct added.','ok');
 }
 function exportModelSyntax(){
   var model=currentModel();if(!model){toast('Create or load a model first.','err');return;}
   var lines=[];
   if(model.type==='pls_sem'){
     lines.push('measurement_model <- constructs(');
-    lines=lines.concat(model.measurement.constructs.map(function(c,i,arr){return'  composite("'+c.id+'", c('+c.items.map(function(it){return'"'+it+'"';}).join(', ')+')'+(c.mode==='formative'&&c.items.length>1?', weights = mode_B':'')+')'+(i<arr.length-1?',':'');}));
+    var firstOrder=model.measurement.constructs.filter(function(c){return !(c.constructs&&c.constructs.length);}),higher=model.measurement.constructs.filter(function(c){return c.constructs&&c.constructs.length;});
+    var cLines=firstOrder.map(function(c){return'  composite("'+c.id+'", c('+c.items.map(function(it){return'"'+it+'"';}).join(', ')+')'+(c.mode==='formative'&&c.items.length>1?', weights = mode_B':'')+')';});
+    cLines=cLines.concat(higher.map(function(c){return'  higher_composite("'+c.id+'", c('+c.constructs.map(function(l){return'"'+l+'"';}).join(', ')+'), method = two_stage'+(c.mode==='formative'?', weights = mode_B':'')+')';}));
+    lines=lines.concat(cLines.map(function(l,i){return l+(i<cLines.length-1?',':'');}));
     var groups={};(model.structural.paths||[]).forEach(function(p){if(!groups[p.from])groups[p.from]=[];groups[p.from].push(p.to);});
     lines.push(')','','structural_model <- relationships(');
     var keys=Object.keys(groups);
     lines=lines.concat(keys.map(function(f,i){return'  paths(from = "'+f+'", to = c('+groups[f].map(function(t){return'"'+t+'"';}).join(', ')+'))'+(i<keys.length-1?',':'');}));
     lines.push(')','','pls_model <- estimate_pls(data = data, measurement_model = measurement_model, structural_model = structural_model)');
   }else{
-    model.measurement.constructs.forEach(function(c){lines.push(c.id+' =~ '+(c.items||[]).join(' + '));});
+    model.measurement.constructs.forEach(function(c){lines.push(c.id+' =~ '+((c.constructs&&c.constructs.length?c.constructs:c.items)||[]).join(' + '));});
     (model.structural.paths||[]).forEach(function(p){lines.push(p.to+' ~ '+p.from);});
   }
   document.getElementById('modelSyntaxOut').value=lines.join('\n')+'\n\n'+JSON.stringify(model,null,2);

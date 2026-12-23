@@ -9,7 +9,8 @@ sframe_construct(
   label = NULL,
   items = character(0),
   mode = c("reflective", "composite", "formative", "single_item"),
-  weights = NULL
+  weights = NULL,
+  constructs = NULL
 )
 }
 \arguments{
@@ -24,6 +25,11 @@ letters, numbers and \verb{_} characters.}
 \code{"formative"} or \code{"single_item"}.}
 
 \item{weights}{Optional indicator weights for later PLS-SEM planning.}
+
+\item{constructs}{Character vector of construct IDs, in the same model,
+that this construct is measured by: a higher-order construct over its
+lower-order constructs. Give \code{items} or \code{constructs}, not both. Written
+to the file only when given, so a model without one keeps its hash.}
 }
 \value{
 An object of class \code{sf_construct}.
