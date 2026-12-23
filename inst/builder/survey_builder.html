@@ -7545,7 +7545,7 @@ function exportModelSyntax(){
   var lines=[];
   if(model.type==='pls_sem'){
     lines.push('measurement_model <- constructs(');
-    lines=lines.concat(model.measurement.constructs.map(function(c,i,arr){return'  composite("'+c.id+'", c('+c.items.map(function(it){return'"'+it+'"';}).join(', ')+'))'+(i<arr.length-1?',':'');}));
+    lines=lines.concat(model.measurement.constructs.map(function(c,i,arr){return'  composite("'+c.id+'", c('+c.items.map(function(it){return'"'+it+'"';}).join(', ')+')'+(c.mode==='formative'&&c.items.length>1?', weights = mode_B':'')+')'+(i<arr.length-1?',':'');}));
     var groups={};(model.structural.paths||[]).forEach(function(p){if(!groups[p.from])groups[p.from]=[];groups[p.from].push(p.to);});
     lines.push(')','','structural_model <- relationships(');
     var keys=Object.keys(groups);
