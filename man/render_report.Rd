@@ -205,7 +205,8 @@ saved models, and the provenance and reproducibility appendices. An
 option \code{surveyframe.report_sections} sets the default for a session.}
 
 \item{plan_receipt}{Character path to the plan's dated receipt, a \code{.tsr}
-file from \code{\link[=sframe_date_plan]{sframe_date_plan()}} or another RFC 3161 service, or NULL.
+file from \code{\link[=sframe_date_plan]{sframe_date_plan()}} or another RFC 3161 service, its bytes
+as a raw vector, or NULL.
 When given, the report says under its hash when the plan was dated and
 whether the plan came before the first response, and the Provenance
 appendix lists the receipt's checks. See \code{\link[=sframe_check_plan_date]{sframe_check_plan_date()}}.}

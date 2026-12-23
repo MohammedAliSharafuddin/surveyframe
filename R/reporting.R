@@ -376,7 +376,8 @@ print.sframe_codebook <- function(x, ...) {
 #'   `include_*` argument set to `TRUE` or `FALSE` overrides either. The
 #'   option `surveyframe.report_sections` sets the default for a session.
 #' @param plan_receipt Character path to the plan's dated receipt, a `.tsr`
-#'   file from [sframe_date_plan()] or another RFC 3161 service, or NULL.
+#'   file from [sframe_date_plan()] or another RFC 3161 service, its bytes
+#'   as a raw vector, or NULL.
 #'   When given, the report says under its hash when the plan was dated and
 #'   whether the plan came before the first response, and the Provenance
 #'   appendix lists the receipt's checks. See [sframe_check_plan_date()].
