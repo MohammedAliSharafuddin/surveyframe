@@ -57,7 +57,8 @@ test_that("a download link Shiny has not bound looks disabled (95)", {
 
 test_that("the editor keeps 420 px at laptop width, and the canvas bar 1 row (96)", {
   src <- batch6_app_src()
-  expect_match(src, "var least = (size === 'phone' || room < 420) ? 320 : 420;", fixed = TRUE)
+  # 420 px where the window has room, and in a short window what is left, down to 240 px.
+  expect_match(src, "var least = size === 'phone' ? 320 : room < 420 ? Math.max(240, Math.min(320, room)) : 420;", fixed = TRUE)
   expect_match(src, "var h = Math.max(room, least);", fixed = TRUE)
   html <- paste(readLines(system.file("builder", "survey_builder.html", package = "surveyframe"),
                           warn = FALSE), collapse = "\n")

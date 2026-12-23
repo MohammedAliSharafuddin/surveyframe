@@ -2106,6 +2106,14 @@ ui <- fluidPage(
         #screen-design .screen-head { margin-bottom: 8px; }
         .studio-headrow { margin-bottom: 12px; }
       }
+      /* The head row above already names the screen, so Design keeps its
+         heading for screen readers alone and gives the line to the save
+         state, which was cut short beside the buttons. */
+      @media (min-width: 600px) {
+        #screen-design .screen-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+          overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        #screen-design .screen-head .design-save-state { flex: none; }
+      }
       @media (min-width: 900px) {
         #screen-design .screen-head { flex-wrap: nowrap; }
         #screen-design .screen-head .design-save-state, #design_status { white-space: nowrap; overflow: hidden;
@@ -2796,13 +2804,17 @@ ui <- fluidPage(
           // window, 573 px on a laptop, keeps the builder inside it, so the
           // page itself does not scroll.
           var room = window.innerHeight - top - bar - below;
-          var least = (size === 'phone' || room < 420) ? 320 : 420;
+          // A window shorter still, as a laptop at 125% with its toolbars,
+          // gives the builder what is left down to 240 px, so the page does
+          // not scroll around a builder that scrolls inside.
+          var least = size === 'phone' ? 320 : room < 420 ? Math.max(240, Math.min(320, room)) : 420;
           var h = Math.max(room, least);
           f.style.height = h + 'px';
           // Anything else that still pushes the page past the window's foot
           // comes off the builder too.
           var over = document.documentElement.scrollHeight - window.innerHeight;
-          if (!bar && over > 0 && h > least) f.style.height = Math.max(h - over, least) + 'px';
+          var floor = least < 320 ? 200 : least;
+          if (!bar && over > 0 && h > floor) f.style.height = Math.max(h - over, floor) + 'px';
         }
         var studioSizeTimer = null;
         window.addEventListener('resize', function() {
@@ -3559,7 +3571,7 @@ ui <- fluidPage(
                       "Close it and edit here")),
         tags$iframe(id = "design_frame", title = "SurveyBuilder: questionnaire editor",
           src = studio_asset_src("survey_builder.html", "host=studio"),
-          style = paste("width: 100%; height: calc(100vh - 150px); min-height: 320px;",
+          style = paste("width: 100%; height: calc(100vh - 150px); min-height: 200px;",
                         "border: 1px solid var(--sf-border); border-radius: 8px; background: var(--sf-surface);"))
       ),
 
