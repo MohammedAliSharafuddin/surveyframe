@@ -8,7 +8,8 @@ name: SurveyStudio previews
 #
 # A push to a release branch publishes again. A push to fix/build-0.5 or
 # fix/build-0.6 publishes only when its commit message holds "[preview]",
-# so a half-built stage is never published.
+# so a half-built stage is never published. Either way the preview waits
+# for R CMD check on the same commit to pass.
 #
 # Every preview shares the origin surveyframe.org, so each keeps its saved
 # work and its service worker cache under names of its own, and its worker
@@ -164,9 +165,36 @@ jobs:
           path: site
           retention-days: 7
 
+  ci:
+    name: Wait for R CMD check on this commit to pass
+    needs: [decide, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for every system's check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A preview goes out only for a commit whose R CMD check passed.
+          # A job that no runner picked up (macOS, at times) is reported and
+          # does not stop the preview. Any job that failed does.
+          for i in $(seq 1 280); do
+            run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&event=push" \
+              --jq '[.workflow_runs[] | select(.name == "R CMD check")][0] | "\(.id) \(.status)"')
+            id=${run%% *}; status=${run##* }
+            if [ "$status" = "completed" ]; then break; fi
+            sleep 30
+          done
+          [ "$status" = "completed" ] || { echo "R CMD check did not finish in time"; exit 1; }
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/jobs" --jq '.jobs[] | "\(.name): \(.conclusion)"' | tee jobs.txt
+          if grep -q ': failure' jobs.txt; then echo "R CMD check failed, so nothing is published."; exit 1; fi
+          [ "$(grep -c ': success' jobs.txt)" -ge 3 ] || { echo "Fewer than 3 systems passed."; exit 1; }
+
   publish:
     name: Publish to surveyframe.org/preview/${{ needs.decide.outputs.version }}/
-    needs: [decide, build]
+    needs: [decide, build, ci]
     runs-on: ubuntu-latest
     permissions:
       contents: write
