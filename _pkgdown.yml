@@ -342,6 +342,7 @@ reference:
       - render_results
       - sframe_reports
       - sframe_format_result
+      - sframe_result_supplements
       - sframe_apa_cells
       - sframe_codebook
       - sframe_save_figures

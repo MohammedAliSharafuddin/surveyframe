@@ -231,7 +231,10 @@ test_that("Help me choose reaches a method on every chart", {
     mcnemar = c("Difference between groups or conditions", "Nominal", "Related samples", "McNemar"),
     correlation_spearman = c("Relationship between variables", "Ordinal", "Spearman correlation"),
     firth_logistic = c("Predict an outcome", "1 outcome", "Binary", "Yes"),
-    cfa_lavaan_syntax = c("Measure a construct", "Confirmatory", "No"),
+    # Confirmatory asks 2 questions: whether the model has paths, and which check sits beside it.
+    cfa_lavaan_syntax = c("Measure a construct", "Confirmatory", "Structural paths?", "No"),
+    pls_sem_fit = c("Measure a construct", "Confirmatory", "Structural paths?", "Yes, predictive, fit it here"),
+    invariance = c("Measure a construct", "Confirmatory", "A check beside the model?", "Same model across groups"),
     descriptives = c("Descriptive statistics", "Univariate", "Scale"),
     anp = c("Weight the criteria", "Pairwise comparison", "Yes"),
     electre = c("Rank the alternatives", "Outranking (non-compensatory)", "ELECTRE I"),
