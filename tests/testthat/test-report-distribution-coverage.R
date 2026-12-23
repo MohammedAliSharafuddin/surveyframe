@@ -64,10 +64,12 @@ test_that("Every Likert item in a scale is drawn, with ggplot2 present", {
 
 test_that("Both engines render a result's supplementary table", {
   src <- engine_sources()
-  # one shared helper decides what a result shows besides its main table, so
-  # the 2 engines cannot drift on it
-  expect_match(src$r, "sframe_result_supplement(result)", fixed = TRUE)
-  expect_match(src$r, "sframe_result_supplement(r)", fixed = TRUE)
+  # one shared helper, sframe_result_supplements(), decides what a result shows
+  # besides its main table, so the 2 engines cannot drift on it
+  expect_match(src$r, "sframe_result_supplements(result)", fixed = TRUE)
+  expect_match(src$r, "sframe_result_supplements(r)", fixed = TRUE)
+  # and that helper reads each method's own second table
+  expect_match(sframe_source_text("R", "model_plan.R"), "sframe_result_supplement(result)", fixed = TRUE)
   expect_match(src$qmd, "r$supplement", fixed = TRUE)
   # and the quanteda runner's leading features are one of the things it names
   helper <- sframe_source_text("R", "analysis_plan.R")
