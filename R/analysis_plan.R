@@ -1930,13 +1930,15 @@ sframe_method_label <- function(test) {
 }
 
 # Names the block and the method at the front of a block error, once, for
-# every runner. In a plan run the block is named by its place, "RQ 2", since
-# a block id written by the builder is an internal code. An error that
-# already opens with that name is left alone.
+# every runner. A block id the builder made up, 7 lower-case letters and
+# digits such as 00iknzg, is an internal code, so in a plan run that block
+# is named by its place, "RQ 2". An error that already opens with that
+# name is left alone.
 sframe_block_error <- function(msg, id, test, position = NULL) {
   id <- as.character(id %||% "")[1]
   label <- sframe_method_label(test)
-  name <- if (length(position) == 1 && !is.na(position)) paste0("RQ ", position) else id
+  code <- grepl("^[0-9a-z]{7}$", id) && grepl("[0-9]", id)
+  name <- if (code && length(position) == 1 && !is.na(position)) paste0("RQ ", position) else if (code) "" else id
   head <- if (nzchar(name)) paste0(name, " (", label, "): ") else paste0(label, ": ")
   if (startsWith(msg, head)) return(msg)
   paste0(head, msg)

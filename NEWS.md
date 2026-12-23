@@ -158,8 +158,9 @@ after these changes.
 
 * A result card is headed "RQ 1". A research question made in SurveyBuilder
   carries a made-up code such as 00iknzg, and the card read "RQ 1: 00iknzg".
-  An id the researcher wrote, such as H2a, is still shown. When a block of a
-  plan run fails, its message opens with "RQ 1" and the method, in R too.
+  When a block with such a code fails in a plan run, its message opens with
+  "RQ 1" and the method, in R too. An id the researcher wrote, such as H2a,
+  is still shown in both.
 
 * A chart that was open stays open when the window changes width. The
   charts are drawn again at the new width, and only those in view came
@@ -856,7 +857,8 @@ was typed.
 
 * A web or email address in an open answer is removed before the text is
   split into words. It became words such as "https", "www" and "com",
-  which then led a term frequency table.
+  which then led a term frequency table. An answer that is only an address
+  has no words left, so it counts as blank.
 * A curly apostrophe (U+2019 or U+2018) or a modifier letter apostrophe
   (U+02BC) inside a word now counts as a straight one. "don’t" was
   split into "don" and "t", and it now counts as "don't", which the
