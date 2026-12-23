@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SurveyStudio</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B3A78"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="favicon.png">
+    <script
+      src="./shinylive/load-shinylive-sw.js"
+      type="module"
+    ></script>
+    <script type="module">
+      import { runExportedApp } from "./shinylive/shinylive.js";
+      runExportedApp({
+        id: "root",
+        appEngine: "r",
+      });
+    </script>
+    <link rel="stylesheet" href="./shinylive/style-resets.css" />
+    <link rel="stylesheet" href="./shinylive/shinylive.css" />
+    
+  </head>
+  <body><div id="sf-preview-banner" role="note" style="flex:0 0 auto;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center">Preview of surveyframe 0.6, not on CRAN. <a href="https://studio.surveyframe.org/" style="color:#fff;text-decoration:underline">Open the released SurveyStudio</a></div><style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#root{flex:1 1 auto;min-height:0;height:auto!important;width:100%!important}</style>
+    
+    <div style="height: 100vh; width: 100vw" id="root"></div>
+    
+  </body>
+</html>
