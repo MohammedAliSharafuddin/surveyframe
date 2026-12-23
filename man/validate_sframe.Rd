@@ -102,7 +102,8 @@ validate_sframe(instr, strict = FALSE)
 v <- validate_sframe(instr, strict = FALSE)
 sframe_is_valid(v)
 sframe_problems(v)
-summary(v)
+# 1 row for each check run, with its status. Count them by status.
+table(summary(v)$status)
 
 # Recover the validated instrument
 validated <- as_sframe(validate_sframe(instr, strict = TRUE))
