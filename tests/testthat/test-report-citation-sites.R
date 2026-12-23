@@ -28,7 +28,7 @@ cite_instrument <- function() {
 section_of <- function(doc, heading, level = "h2") {
   start <- regexpr(heading, doc, fixed = TRUE)
   if (start < 0) return("")
-  rest <- substring(doc, start + nchar(heading))
+  rest <- substring(doc, start + nchar(heading), nchar(doc))
   end <- regexpr(paste0("<", level, "[ >]"), rest)
   if (end < 0) rest else substr(rest, 1, end)
 }

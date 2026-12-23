@@ -567,26 +567,30 @@ sframe_check_response_header <- function(path, header, columns) {
   # collecting today keeps collecting: the row is aligned to the header it
   # finds and the id is left out of that file, rather than refusing the append
   # or writing answers under the wrong headings.
-  if (identical(extra, "respondent_id") && length(missing) == 0) {
-    rlang::inform(
-      paste0("'", path, "' was written before responses carried a ",
-             "respondent_id, so this response is appended without one. Collect ",
-             "into a new file to record an identifier for every response."),
-      class = "sframe_response_id_absent"
-    )
-    return(invisible(TRUE))
-  }
-  # A file written before responses carried the plan's fingerprint and their
-  # arrival time keeps its own columns, and those 2 are left out of it.
+  # A file written before this version had no respondent_id column, and one
+  # written before 0.4.4 had no plan fingerprint or arrival time. Every
+  # question column still matches, so the file is compatible and a study
+  # collecting today keeps collecting: the row is aligned to the header it
+  # finds and those columns are left out of that file, rather than refusing
+  # the append or writing answers under the wrong headings.
   stamp <- c("respondent_id", sframe_response_stamp_columns)
-  if (length(extra) && all(extra %in% stamp) && any(extra %in% sframe_response_stamp_columns) &&
-      length(missing) == 0) {
-    rlang::inform(
-      paste0("'", path, "' was written before responses recorded the plan's fingerprint ",
-             "and their arrival time, so this response is appended without them. ",
-             "Collect into a new file to record them."),
-      class = "sframe_response_stamp_absent"
-    )
+  if (length(extra) && all(extra %in% stamp) && length(missing) == 0) {
+    if ("respondent_id" %in% extra) {
+      rlang::inform(
+        paste0("'", path, "' was written before responses carried a ",
+               "respondent_id, so this response is appended without one. Collect ",
+               "into a new file to record an identifier for every response."),
+        class = "sframe_response_id_absent"
+      )
+    }
+    if (any(extra %in% sframe_response_stamp_columns)) {
+      rlang::inform(
+        paste0("'", path, "' was written before responses recorded the plan's fingerprint ",
+               "and their arrival time, so this response is appended without them. ",
+               "Collect into a new file to record them."),
+        class = "sframe_response_stamp_absent"
+      )
+    }
     return(invisible(TRUE))
   }
   rlang::abort(

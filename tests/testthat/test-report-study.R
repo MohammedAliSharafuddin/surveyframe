@@ -41,7 +41,7 @@ test_that("the trace table maps each objective to the questions that serve it", 
 })
 
 study_checks <- function(doc) {
-  plan <- substring(doc, regexpr("Study</h2>", doc, fixed = TRUE))
+  plan <- substring(doc, regexpr("Study</h2>", doc, fixed = TRUE), nchar(doc))
   expect_match(plan, "Event organisers do not know", fixed = TRUE)
   expect_match(plan, "Describe how organised the event felt.", fixed = TRUE)
   expect_match(plan, "Objectives and the research questions that serve them", fixed = TRUE)
