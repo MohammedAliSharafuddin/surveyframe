@@ -161,7 +161,7 @@ Use surveyframe when:
 
 - You want to keep the questionnaire and analysis plan together, either planned before data collection or applied to existing data.
 - you are validating a scale or fitting a measurement model
-- You require an audit trail demonstrating that the analysis plan remained unchanged after viewing the results.
+- You need a dated record of your analysis plan, and a list of the changes logged after that date.
 
 Consider alternative tools when:
 

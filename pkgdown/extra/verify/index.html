@@ -457,7 +457,7 @@ async function verify(text){
   html+='<table class="levels"><caption>What this check shows</caption><tbody>';
   html+='<tr><th>1. Integrity: the content is unchanged since it was saved</th><td>'+
     (unchanged?'Shown: the content matches its stored hash.':'Not shown: the content does not match its stored hash.')+'</td></tr>';
-  html+='<tr><th>2. Precedence: the plan was fixed before the data</th><td>Not shown here. A hash does not show when a file was saved. A registration of this hash dated before data collection shows it: on OSF, on Zenodo or by an RFC 3161 timestamp.</td></tr>';
+  html+='<tr><th>2. Precedence: the plan was fixed before the data</th><td>Not shown on this page. A dated receipt (.tsr) can show it: check one in R with <code>sframe_check_plan_date()</code>, or with OpenSSL. A registration of this plan dated before data collection also shows it.</td></tr>';
   html+='<tr><th>3. Collection witnessed: someone other than the researcher received each response</th><td>Not shown. surveyframe does not watch responses being collected.</td></tr>';
   html+='<tr><th>4. Respondents are people: each response came from a person</th><td>Never shown, by a hash or by surveyframe.</td></tr>';
   html+='</tbody></table>';
