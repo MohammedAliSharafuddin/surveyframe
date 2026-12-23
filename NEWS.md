@@ -1,11 +1,36 @@
-# surveyframe 0.4.5
+# surveyframe 0.4.4
 
-This release gives every table 1 layout in every report format, sizes each
-chart from what it draws, and connects surveyframe to REDCap, LimeSurvey and
-Kobo.
+This release fixes saving in SurveyStudio, makes the first Report run
+faster, and fits SurveyStudio to phones, tablets and large screens. It
+gives every table 1 layout in every report format, sizes each chart from
+what it draws, and connects surveyframe to REDCap, LimeSurvey and Kobo.
+It also prints the plan on A4, writes a decision line above each block of
+generated R code, and draws its charts correctly with ggplot2 versions
+earlier than 3.5.2.
+
+Versions 0.4.4 and 0.4.5 were built separately and ship together as
+0.4.4. The number 0.4.5 is kept for a later release of fixes.
 
 ## Highlights
 
+* Save to Studio now writes the questionnaire to disk, so closing
+  SurveyStudio no longer loses a survey built in Design.
+* SurveyStudio fits phones, tablets and large screens, and on a phone its
+  6 stages, Design, Plan, Host, Collect, Responses and Report, sit in a bar
+  at the bottom of the window.
+* Host is a new stage that connects your Google Sheet and sends a test
+  answer, and Collect shares the survey's link only once that test passes.
+* Each MCDA result now shows its calculation steps in SurveyStudio and in
+  a report appendix, and DEMATEL reads one matrix question per factor.
+* `read_responses()` reads a Qualtrics CSV export as it comes, and reads
+  Arabic and other UTF-8 text correctly in a C or Windows-1252 locale.
+* A survey page follows the questionnaire's first language, reading right
+  to left where that language is written that way, with Arabic as the
+  first wording set beside English.
+* The plan and the registration answers print on A4, and the first Report
+  run is faster.
+* `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
+  now need their folder argument, as Upgrading from 0.4.3 explains.
 * Every table is laid out from 1 spec and drawn by 1 renderer for HTML, 1
   for Typst and 1 for Markdown, so the built-in report, the Quarto report,
   `render_results()` and SurveyStudio show the same headings, spanning
@@ -37,47 +62,14 @@ Kobo.
   back with surveyframe. During development a LimeSurvey file was imported
   into LimeSurvey 6, answered and exported, and read back, and its
   follow-up questions were checked hidden while their sources were blank.
-  No REDCap import has been tested.
+  On 23 December 2026, in a REDCap 17.6.7 trial, the blank-rules,
+  input_types and branching files imported with 0 errors. Follow-up
+  questions stayed hidden on blank answers and showed when they should on
+  the data entry form, and 1 made-up record from each project was exported
+  and read back correctly. REDCap's public survey page was not tested.
+  REDCap's CSV export turns a line break inside an answer into spaces.
 * A new article answers where a survey runs and where its responses are
   stored, for each way of collecting.
-
-## Changes
-
-* `render_results()` no longer prints a significance legend under each
-  table. The tables give each p value and mark none with stars.
-* On a phone, the built-in and Quarto HTML reports stay as wide as the
-  screen. A wide table and the R code scroll in their own boxes, and a long
-  link in the references breaks onto the next line. Both pages scrolled
-  sideways at 390 px before.
-
-# surveyframe 0.4.4
-
-This release fixes saving in SurveyStudio, makes the first Report run
-faster, and fits SurveyStudio to phones, tablets and large screens. It
-also prints the plan on A4, writes a decision line above each block of
-generated R code, and draws its charts correctly with ggplot2 versions
-earlier than 3.5.2.
-
-## Highlights
-
-* Save to Studio now writes the questionnaire to disk, so closing
-  SurveyStudio no longer loses a survey built in Design.
-* SurveyStudio fits phones, tablets and large screens, and on a phone its
-  6 stages, Design, Plan, Host, Collect, Responses and Report, sit in a bar
-  at the bottom of the window.
-* Host is a new stage that connects your Google Sheet and sends a test
-  answer, and Collect shares the survey's link only once that test passes.
-* Each MCDA result now shows its calculation steps in SurveyStudio and in
-  a report appendix, and DEMATEL reads one matrix question per factor.
-* `read_responses()` reads a Qualtrics CSV export as it comes, and reads
-  Arabic and other UTF-8 text correctly in a C or Windows-1252 locale.
-* A survey page follows the questionnaire's first language, reading right
-  to left where that language is written that way, with Arabic as the
-  first wording set beside English.
-* The plan and the registration answers print on A4, and the first Report
-  run is faster.
-* `sframe_demo_qmd()`, `sframe_analysis_qmd()` and `export_google_sheet()`
-  now need their folder argument, as Upgrading from 0.4.3 explains.
 
 ## Upgrading from 0.4.3
 
@@ -100,6 +92,16 @@ after these changes.
 * The RStudio add-in "Build a new questionnaire" now calls
   `addin_build_questionnaire()`, and `addin_launch_builder()` stays as an
   alias.
+* `sframe_syntax_pls()` now writes a formative construct with
+  `weights = mode_B`. In 0.4.3 it left the weights out, and seminr then
+  estimated the construct in mode A, as a reflective composite. Fitting
+  syntax generated by 0.4.3 for a model with a formative construct gave
+  that construct correlation weights in place of regression weights, so
+  its weights, its scores, the paths to and from it and the R squared of
+  the constructs it predicts differ from the declared model. Regenerate
+  the syntax and refit. Reflective, composite and single-item constructs
+  are written as before. The seminr syntax that SurveyBuilder writes
+  for a model changes the same way.
 
 ## Saving in SurveyStudio
 
@@ -980,6 +982,12 @@ was typed.
   A4 page. Quarto's own 5.5 by 3.5 inches squeezed them, so the axis title
   was cut off and the line above the chart lost its start. A size given in
   `render_report(figures = )` still wins.
+* `render_results()` no longer prints a significance legend under each
+  table. The tables give each p value and mark none with stars.
+* On a phone, the built-in and Quarto HTML reports stay as wide as the
+  screen. A wide table and the R code scroll in their own boxes, and a long
+  link in the references breaks onto the next line. Both pages scrolled
+  sideways at 390 px before.
 
 ## Charts
 

@@ -1132,7 +1132,9 @@ sframe_syntax_sem <- function(model, instrument = NULL, standardised = TRUE) {
 #' Generate seminr PLS-SEM syntax
 #'
 #' Writes the seminr code for a partial least squares model: the measurement
-#' and structural parts, estimation and bootstrapping.
+#' and structural parts, estimation and bootstrapping. A formative construct
+#' is written with mode B weights, and every other construct with seminr's
+#' default mode A.
 #'
 #' @param model An [sframe_model_spec()] object of type `"pls_sem"`.
 #' @param data_name Name of the data object in generated R code. Defaults to
@@ -1164,6 +1166,10 @@ sframe_syntax_pls <- function(model, data_name = "data", nboot = NULL, seed = 12
 
   construct_lines <- vapply(constructs, function(con) {
     items <- con$items
+    # seminr estimates a composite in mode A unless told otherwise, so a
+    # formative construct names mode B weights and every other mode keeps
+    # the default.
+    weights <- if (identical(con$mode, "formative") && length(items) > 1L) ", weights = mode_B" else ""
     if (length(items) == 1L || identical(con$mode, "single_item")) {
       sprintf('  composite("%s", single_item("%s"))', con$id, items[[1]])
     } else {
@@ -1175,11 +1181,11 @@ sframe_syntax_pls <- function(model, data_name = "data", nboot = NULL, seed = 12
       if (nzchar(prefix) && all(!is.na(suffixes)) &&
           identical(as.character(items),
                     paste0(prefix, seq(min(suffixes), max(suffixes))))) {
-        sprintf('  composite("%s", multi_items("%s", %s))',
-                con$id, prefix, paste(range(suffixes), collapse = ":"))
+        sprintf('  composite("%s", multi_items("%s", %s)%s)',
+                con$id, prefix, paste(range(suffixes), collapse = ":"), weights)
       } else {
-        sprintf('  composite("%s", c(%s))',
-                con$id, paste(sprintf('"%s"', items), collapse = ", "))
+        sprintf('  composite("%s", c(%s)%s)',
+                con$id, paste(sprintf('"%s"', items), collapse = ", "), weights)
       }
     }
   }, character(1))

@@ -2,7 +2,7 @@ name: R CMD check
 
 on:
   push:
-    branches: [main, master, dev, 'fix/**']
+    branches: [main, master, dev, 'fix/**', 'release/**']
   pull_request:
     branches: [main, master, dev]
 

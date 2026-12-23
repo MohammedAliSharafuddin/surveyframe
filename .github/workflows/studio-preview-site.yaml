@@ -1,0 +1,375 @@
+name: SurveyStudio previews
+
+# Builds browser SurveyStudio from the surveyframe in this branch and
+# publishes it at https://surveyframe.org/preview/<version>/, beside the
+# package site. 1 preview per version: 0.4.4 from release/0.4.4, 0.5 from
+# fix/build-0.5 and 0.6 from fix/build-0.6. studio.surveyframe.org stays as
+# it is.
+#
+# A push to a release branch publishes again. A push to fix/build-0.5 or
+# fix/build-0.6 publishes only when its commit message holds "[preview]",
+# so a half-built stage is never published. Either way the preview waits
+# for R CMD check on the same commit to pass.
+#
+# Every preview shares the origin surveyframe.org, so each keeps its saved
+# work and its service worker cache under names of its own, and its worker
+# deletes only its own older caches. Publishing 1 preview leaves the others
+# and the package site untouched, and 1 run at a time writes to gh-pages.
+
+on:
+  push:
+    branches: ['release/**', 'fix/build-0.5', 'fix/build-0.6']
+
+permissions:
+  contents: read
+
+env:
+  WEB_REPO: MohammedAliSharafuddin/surveyframe-studio
+  WEB_REF: fix/studio-web-0.4.4
+  SITE_URL: https://surveyframe.org
+  RELEASED_URL: https://studio.surveyframe.org/
+  SIZE_LIMIT_MB: 800
+
+jobs:
+  decide:
+    name: Which preview, and whether to publish
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - id: v
+        env:
+          BRANCH: ${{ github.ref_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          case "$BRANCH" in
+            release/*) version="${BRANCH#release/}"; publish=true ;;
+            fix/build-0.5) version=0.5 ;;
+            fix/build-0.6) version=0.6 ;;
+            *) echo "No preview for $BRANCH"; exit 1 ;;
+          esac
+          if [ -z "$publish" ]; then
+            case "$MESSAGE" in *"[preview]"*) publish=true ;; *) publish=false ;; esac
+          fi
+          case "$version" in *[!0-9.]*|"") echo "Unexpected version $version"; exit 1 ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Preview $version from $BRANCH: publish $publish"
+
+  build:
+    name: Build the ${{ needs.decide.outputs.version }} preview
+    needs: decide
+    if: needs.decide.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.WEB_REPO }}
+          ref: ${{ env.WEB_REF }}
+      - uses: actions/checkout@v5
+        with:
+          path: surveyframe-src
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::shinylive
+            any::httpuv
+            any::jsonlite
+            any::shiny
+            any::zip
+            any::psych
+            any::MASS
+            any::nnet
+            any::shinyStorePlus
+            any::surveyframe
+            any::chromote
+            any::processx
+      # The builder keeps unsaved work in localStorage, which every preview
+      # on this origin shares, so each preview's copy gets a key of its own.
+      # The builder tab also carries the preview banner. Only the preview's
+      # copy of the package changes, never the branch.
+      - name: Give this preview's builder its own storage key and banner
+        run: |
+          f=surveyframe-src/inst/builder/survey_builder.html
+          n=$(grep -c "'sf_as'" "$f")
+          [ "$n" -ge 1 ] || { echo "Builder storage key not found"; exit 1; }
+          sed -i "s/'sf_as'/'sf_as_preview_${VERSION}'/g" "$f"
+          grep -c "sf_as_preview_${VERSION}" "$f"
+          banner="<div role=\"note\" style=\"background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:4px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div>"
+          [ "$(grep -c '<body data-mode="build">' "$f")" = 1 ] || { echo "Builder body not found once"; exit 1; }
+          sed -i "s|<body data-mode=\"build\">|<body data-mode=\"build\">${banner}|" "$f"
+      # surveyframe has no compiled code, so its webR binary is the package
+      # as R installs it. Byte compiling is left off, since webR may run
+      # another R version than the runner.
+      - name: webR binary of this branch
+        run: |
+          mkdir -p _lib _wasm/bin/emscripten/contrib/preview
+          R CMD INSTALL --build --no-byte-compile --no-test-load -l _lib surveyframe-src
+          ver=$(grep '^Version:' surveyframe-src/DESCRIPTION | cut -d' ' -f2)
+          mv surveyframe_"$ver"_R_*.tar.gz _wasm/bin/emscripten/contrib/preview/surveyframe_"$ver".tgz
+          rm -rf _lib
+      - name: Build
+        run: Rscript build/build_studio_web.R site --surveyframe-ref="$GITHUB_SHA" --wasm-repo=_wasm
+      - name: Give this preview its own saved-work store and cache names
+        run: |
+          # Saved work lives in IndexedDB under a name built from the store
+          # prefix, so each preview's prefix names its version.
+          [ "$(grep -o 'surveyframe-studio-' site/app.json | wc -l)" = 1 ] || { echo "Store prefix not found once"; exit 1; }
+          sed -i "s/surveyframe-studio-/surveyframe-preview-${VERSION}-/" site/app.json
+          # Shinylive's worker deletes every cache on the origin but its own
+          # when it starts. Each preview's caches start with its own family
+          # name, and its worker deletes only that family's older caches.
+          sw=site/shinylive-sw.js
+          fam="sfpreview-${VERSION}-"
+          [ "$(grep -c 'var version = "v10-sf-' "$sw")" = 1 ] || { echo "Worker version not found once"; exit 1; }
+          sed -i "s/var version = \"v10-sf-/var sfFamily = \"${fam}\";\nvar version = sfFamily + \"v10-sf-/" "$sw"
+          [ "$(grep -c 'return key.indexOf(version + cacheName) !== 0;' "$sw")" = 1 ] || { echo "Worker cache filter not found once"; exit 1; }
+          sed -i 's/return key.indexOf(version + cacheName) !== 0;/return key.indexOf(sfFamily) === 0 \&\& key.indexOf(version + cacheName) !== 0;/' "$sw"
+          grep -n 'sfFamily' "$sw"
+      - name: Banner, search engines and the build record
+        run: |
+          f=site/index.html
+          [ "$(grep -c '<head>' "$f")" = 1 ] && [ "$(grep -c '<body>' "$f")" = 1 ] || { echo "Page head or body not found once"; exit 1; }
+          sed -i 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' "$f"
+          banner="<div id=\"sf-preview-banner\" role=\"note\" style=\"position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><style>body{padding-top:26px}</style>"
+          sed -i "s|<body>|<body>${banner}|" "$f"
+          echo "Preview of surveyframe ${VERSION} from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" >> site/surveyframe-version.txt
+          new=$(awk 'NR==1{next} /^## /{exit} {print}' surveyframe-src/NEWS.md | awk 'BEGIN{RS="";ORS="\n"} NR==1{gsub(/\n/," "); print; exit}')
+          Rscript -e 'jsonlite::write_json(list(version = Sys.getenv("VERSION"), branch = Sys.getenv("GITHUB_REF_NAME"), commit = Sys.getenv("GITHUB_SHA"), built = format(Sys.time(), "%Y-%m-%d %H:%M UTC", tz = "UTC"), new = commandArgs(TRUE)[1]), "site/preview.json", auto_unbox = TRUE, pretty = TRUE)' "$new"
+          cat site/preview.json
+      - name: Check the site holds no keys or tokens
+        run: |
+          hits=$(grep -rIlE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}' site || true)
+          if [ -n "$hits" ]; then echo "Possible key or token in:"; echo "$hits"; exit 1; fi
+          # webR ships a public certificate bundle (cert.pem). Any other .pem
+          # file, or a .pem file holding more than certificates, fails the build.
+          find site -name '.env' -o -name 'id_rsa*' | grep . && exit 1 || true
+          for f in $(find site -name '*.pem'); do
+            case "$f" in site/shinylive/webr/vfs/etc/ssl/cert.pem) ;; *) echo "Unexpected $f"; exit 1;; esac
+            grep -- '-----BEGIN' "$f" | grep -v 'BEGIN CERTIFICATE' && exit 1 || true
+          done
+          echo "No keys or tokens found in $(find site -type f | wc -l) files ($(du -sh site | cut -f1))."
+      - name: First load at 360 x 740 and an offline second open
+        continue-on-error: true
+        run: Rscript build/first_load.R site --out=first-load.json && cat first-load.json && mv first-load.json "first-load-${VERSION}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-site-${{ needs.decide.outputs.version }}
+          path: site
+          retention-days: 7
+
+  ci:
+    name: Wait for R CMD check on this commit to pass
+    needs: [decide, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for every system's check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A preview goes out only for a commit whose R CMD check passed.
+          # A job that no runner picked up (macOS, at times) is reported and
+          # does not stop the preview. Any job that failed does.
+          for i in $(seq 1 280); do
+            run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&event=push" \
+              --jq '[.workflow_runs[] | select(.name == "R CMD check")][0] | "\(.id) \(.status)"')
+            id=${run%% *}; status=${run##* }
+            if [ "$status" = "completed" ]; then break; fi
+            sleep 30
+          done
+          [ "$status" = "completed" ] || { echo "R CMD check did not finish in time"; exit 1; }
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/jobs" --jq '.jobs[] | "\(.name): \(.conclusion)"' | tee jobs.txt
+          if grep -q ': failure' jobs.txt; then echo "R CMD check failed, so nothing is published."; exit 1; fi
+          [ "$(grep -c ': success' jobs.txt)" -ge 3 ] || { echo "Fewer than 3 systems passed."; exit 1; }
+
+  publish:
+    name: Publish to surveyframe.org/preview/${{ needs.decide.outputs.version }}/
+    needs: [decide, build, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Shared with the package site's deploy, so 1 run at a time writes to
+    # gh-pages and neither is cancelled.
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          path: pages
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-site-${{ needs.decide.outputs.version }}
+          path: site
+      # The index of previews is written in R.
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::jsonlite
+      - name: Place this preview, and only this one
+        run: |
+          rm -rf "pages/preview/${VERSION}"
+          mkdir -p "pages/preview/${VERSION}"
+          cp -a site/. "pages/preview/${VERSION}/"
+      - name: Send the old preview address to 0.4.4 and retire its worker
+        run: |
+          d=pages/studio-preview
+          rm -rf "$d"; mkdir -p "$d"
+          cat > "$d/index.html" <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en"><head><meta charset="utf-8">
+          <meta name="robots" content="noindex, nofollow">
+          <meta http-equiv="refresh" content="0; url=/preview/0.4.4/">
+          <title>SurveyStudio preview moved</title>
+          <script>
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (rs) {
+              rs.forEach(function (r) { if (new URL(r.scope).pathname.indexOf("/studio-preview/") === 0) r.unregister(); });
+            }).finally(function () { location.replace("/preview/0.4.4/"); });
+          } else { location.replace("/preview/0.4.4/"); }
+          </script></head>
+          <body><p>The SurveyStudio preview has moved to <a href="/preview/0.4.4/">surveyframe.org/preview/0.4.4/</a>.</p></body></html>
+          HTML
+          # A browser that opened the old preview checks this file for an
+          # update. The new worker clears the old preview's caches, which
+          # carry no version family, and unregisters itself.
+          cat > "$d/shinylive-sw.js" <<'JS'
+          self.addEventListener("install", function () { self.skipWaiting(); });
+          self.addEventListener("activate", function (event) {
+            event.waitUntil((async function () {
+              const keys = await caches.keys();
+              await Promise.all(keys.filter(function (k) { return k.indexOf("v10") === 0; }).map(function (k) { return caches.delete(k); }));
+              await self.registration.unregister();
+              const pages = await self.clients.matchAll({ type: "window" });
+              pages.forEach(function (c) { c.navigate("/preview/0.4.4/"); });
+            })());
+          });
+          JS
+      - name: List the previews at surveyframe.org/preview/
+        run: |
+          Rscript - <<'RS'
+          esc <- function(x) { x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE); gsub(">", "&gt;", x, fixed = TRUE) }
+          dirs <- list.dirs("pages/preview", recursive = FALSE)
+          recs <- lapply(dirs, function(d) {
+            f <- file.path(d, "preview.json")
+            if (file.exists(f)) jsonlite::read_json(f) else NULL
+          })
+          recs <- Filter(Negate(is.null), recs)
+          recs <- recs[order(numeric_version(vapply(recs, function(r) r$version, "")), decreasing = TRUE)]
+          rows <- vapply(recs, function(r) sprintf(paste0(
+            "<section><h2><a href=\"%s/\">surveyframe %s</a></h2>",
+            "<p>From <code>%s</code> at <a href=\"https://github.com/MohammedAliSharafuddin/surveyframe/commit/%s\"><code>%s</code></a>, built %s.</p>",
+            "<p>%s</p></section>"),
+            esc(r$version), esc(r$version), esc(r$branch), esc(r$commit), esc(substr(r$commit, 1, 7)),
+            esc(r$built), esc(r$new)), "")
+          html <- c("<!DOCTYPE html>", "<html lang=\"en\"><head><meta charset=\"utf-8\">",
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+            "<meta name=\"robots\" content=\"noindex, nofollow\">",
+            "<title>SurveyStudio previews</title>",
+            "<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}a{color:#0e5a8a}code{font-size:.95em}section{border-top:1px solid #ccc;padding-top:.5rem}</style>",
+            "</head><body>", "<h1>SurveyStudio previews</h1>",
+            sprintf("<p>Each preview runs a surveyframe version that is not on CRAN yet, for testing. Saved work stays in this browser and in that version alone. For the released version, open <a href=\"%s\">studio.surveyframe.org</a>.</p>", Sys.getenv("RELEASED_URL")),
+            rows, "</body></html>")
+          writeLines(html, "pages/preview/index.html")
+          cat(length(recs), "previews listed\n")
+          RS
+      - name: Check the size of the whole site
+        run: |
+          mb=$(du -sm --exclude=.git pages | cut -f1)
+          echo "Published size: preview ${VERSION} $(du -sm pages/preview/${VERSION} | cut -f1) MB, previews $(du -sm pages/preview | cut -f1) MB, whole site ${mb} MB."
+          if [ "$mb" -gt "$SIZE_LIMIT_MB" ]; then echo "The site passes ${SIZE_LIMIT_MB} MB, so nothing is published."; exit 1; fi
+      - name: Commit and push to gh-pages
+        run: |
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A preview studio-preview
+          git diff --cached --quiet && { echo "Nothing changed"; exit 0; }
+          git commit -q -m "Publish the SurveyStudio ${VERSION} preview"
+          for i in 1 2 3; do
+            git push origin HEAD:gh-pages && exit 0
+            git pull --rebase origin gh-pages
+          done
+          exit 1
+
+  walk:
+    name: Open the published ${{ needs.decide.outputs.version }} preview
+    needs: [decide, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PREVIEW_URL: https://surveyframe.org/preview/${{ needs.decide.outputs.version }}/
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.WEB_REPO }}
+          ref: ${{ env.WEB_REF }}
+      - uses: actions/checkout@v5
+        with:
+          path: surveyframe-src
+          sparse-checkout: .github/preview
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::chromote
+            any::jsonlite
+      - name: Wait for the new build to be served
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in $(seq 1 60); do
+            got=$(curl -sf "${PREVIEW_URL}surveyframe-version.txt?t=$i" || true)
+            if echo "$got" | grep -q "$want"; then echo "$got"; exit 0; fi
+            sleep 10
+          done
+          echo "The preview did not show $want after 10 minutes."; exit 1
+      - name: Walk it as a phone at 360 x 740
+        continue-on-error: true
+        run: Rscript build/walkthrough/pass1.R --size=360x740 --touch --dpr=2 --out=out360 "$PREVIEW_URL"
+      - name: Open every demo at 1280 x 800
+        continue-on-error: true
+        run: Rscript build/walkthrough/every_demo.R --size=1280x800 --out=out1280 "$PREVIEW_URL"
+      - name: Open every demo at 360 x 740
+        continue-on-error: true
+        run: Rscript build/walkthrough/every_demo.R --size=360x740 --dpr=2 --out=out360demo "$PREVIEW_URL"
+      - name: Export a report in every format the browser offers
+        continue-on-error: true
+        run: Rscript surveyframe-src/.github/preview/report_formats.R "$PREVIEW_URL" two_group out-reports
+      - name: Print the findings
+        if: always()
+        run: |
+          find out360 out1280 out360demo out-reports -name findings.csv -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
+          find out360 out1280 out360demo out-reports -name downloads.csv -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
+      - name: Keep the screens and findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-${{ needs.decide.outputs.version }}
+          path: |
+            out360/**
+            out1280/**
+            out360demo/**
+            out-reports/**
+          retention-days: 14
+          if-no-files-found: warn

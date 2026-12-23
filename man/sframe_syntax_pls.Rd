@@ -22,7 +22,9 @@ An R syntax string for \code{seminr}.
 }
 \description{
 Writes the seminr code for a partial least squares model: the measurement
-and structural parts, estimation and bootstrapping.
+and structural parts, estimation and bootstrapping. A formative construct
+is written with mode B weights, and every other construct with seminr's
+default mode A.
 }
 \examples{
 m <- sframe_model_spec(
