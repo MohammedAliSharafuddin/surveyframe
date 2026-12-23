@@ -58,3 +58,31 @@ test_that("validate_sframe() names a label for a row the matrix lacks", {
   v <- validate_sframe(labelled_instrument(list(`DR1 Cost` = c("a", "b"))), strict = FALSE)
   expect_match(paste(unlist(v), collapse = " "), "1 piece of text", fixed = TRUE)
 })
+
+test_that("row_labels given as a named character vector survives a write and a read", {
+  # validate_sframe() accepts the vector form, and write_sframe() wrote it
+  # as an array with its names dropped, so read_sframe() refused the file.
+  p <- tempfile(fileext = ".sframe")
+  on.exit(unlink(p), add = TRUE)
+  vec <- unlist(ar_labels)
+  inst <- labelled_instrument(vec)
+  expect_true(validate_sframe(inst)$valid)
+  write_sframe(inst, p)
+  back <- read_sframe(p)
+  expect_identical(back$items[[1]]$row_labels, ar_labels)
+})
+
+test_that("SurveyBuilder drops the label of a matrix row that is renamed or removed", {
+  # The builder kept row_labels keyed by the old row text, and R then
+  # refused the saved file for a label naming a row the matrix lacks.
+  ctx <- builder_context()
+  inst <- labelled_instrument(ar_labels)
+  inst$meta$title <- "Labelled rows"
+  builder_open(ctx, inst, new_instrument = TRUE)
+  ctx$eval("selId = 'mx'; document.getElementById('fi-mrows').value = 'DR1 Cost\\nDR2 Pace';")
+  ctx$call("updF", "fi-mrows")
+  back <- read_sframe(builder_save(ctx))
+  k <- which(vapply(back$items, function(i) identical(i$id, "mx"), logical(1)))
+  expect_identical(back$items[[k]]$matrix_items, c("DR1 Cost", "DR2 Pace"))
+  expect_identical(back$items[[k]]$row_labels, ar_labels[1])
+})

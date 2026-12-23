@@ -217,7 +217,16 @@ sframe_timing_report <- function(
 #'   it skipped and the setting that would check it. In an analysis plan, pass
 #'   it on the quality check's research question as `options = list(straightline_min_items = 3)`.
 #' @param missing_threshold Numeric. The proportion of missing item responses
-#'   above which a respondent is flagged. Defaults to `0.2`.
+#'   above which a respondent is flagged. Defaults to `0.2`. Where the
+#'   instrument marks some questions `required`, the proportion counts those
+#'   alone, since the others may be skipped. That proportion is
+#'   `$missing$respondent_miss_required`, and `$missing$optional_skipped`
+#'   counts each respondent's blank optional questions. A respondent who
+#'   answered none of the optional questions shown to them is still flagged
+#'   when their proportion over every question passes the threshold, since
+#'   they may have stopped early. Where it marks none,
+#'   every question counts. `$missing$respondent_miss` is the proportion
+#'   over every question either way.
 #' @param duplicate_window Numeric. Minutes. A respondent whose answers to
 #'   every question match an earlier respondent's, and who started within
 #'   this many minutes of them, is flagged as a duplicate submission, such as
@@ -419,18 +428,47 @@ sframe_quality_results <- function(
                                            absent_cols))
   item_miss <- item_miss[expected_cols[expected_cols %in% names(item_miss)]]
 
-  n_expected <- length(expected_cols)
-  asked_n <- n_expected - rowSums(hidden)
-  resp_miss <- if (n_expected == 0) {
-    rep(0, nrow(data))
-  } else {
-    ifelse(asked_n > 0, (rowSums(missing_cells) + length(absent_cols)) / pmax(asked_n, 1), 0)
+  # The share of the questions a respondent was asked that they left blank.
+  rate_over <- function(cols) {
+    if (length(cols) == 0) return(rep(0, nrow(data)))
+    on <- intersect(cols, item_cols)
+    blank <- rowSums(missing_cells[, on, drop = FALSE]) + length(intersect(cols, absent_cols))
+    asked <- length(cols) - rowSums(hidden[, on, drop = FALSE])
+    ifelse(asked > 0, blank / pmax(asked, 1), 0)
   }
-  flagged_resp  <- which(resp_miss > missing_threshold)
+  # A question the instrument does not mark required may be skipped, so where
+  # some questions are marked required the respondent rate and its flag
+  # count those alone, and the optional skips are reported apart. An
+  # instrument that marks none does not say which are optional, so every
+  # question counts there. respondent_miss stays the rate over every
+  # question, and respondent_miss_required is the rate the flag reads.
+  required_cols <- unique(unlist(lapply(instrument$items, function(it) {
+    if (is.null(it$id) || !isTRUE(it$required)) return(character(0))
+    sframe_item_response_columns(instrument, it)
+  }), use.names = FALSE))
+  required_cols <- intersect(required_cols, expected_cols)
+  required_only <- length(required_cols) > 0
+  optional_cols <- if (required_only) setdiff(expected_cols, required_cols) else character(0)
+  resp_miss_all <- rate_over(expected_cols)
+  resp_miss_req <- if (required_only) rate_over(required_cols) else resp_miss_all
+  optional_on <- intersect(optional_cols, item_cols)
+  optional_skipped <- rowSums(missing_cells[, optional_on, drop = FALSE]) +
+    length(intersect(optional_cols, absent_cols))
+  # A respondent who answered none of the optional questions shown to them
+  # may have stopped early, so they are still flagged when their rate over
+  # every question passes the threshold.
+  optional_shown <- length(optional_cols) - rowSums(hidden[, optional_on, drop = FALSE])
+  stopped_early <- required_only & optional_shown > 0 & optional_skipped >= optional_shown &
+    resp_miss_all > missing_threshold
+  flagged_resp  <- which(resp_miss_req > missing_threshold | stopped_early)
 
   missing_result <- list(
     item_miss_rate    = item_miss,
-    respondent_miss   = resp_miss,
+    respondent_miss   = resp_miss_all,
+    respondent_miss_required = resp_miss_req,
+    counts_required_only = required_only,
+    optional_skipped  = optional_skipped,
+    stopped_early     = which(stopped_early & !(resp_miss_req > missing_threshold)),
     flagged_threshold = missing_threshold,
     flagged_rows      = flagged_resp,
     expected_columns  = expected_cols,
@@ -676,10 +714,15 @@ print.sframe_quality_report <- function(x, ...) {
                   x$timing$threshold_seconds))
     }
   }
-  cat(sprintf("\nMissingness:  %.1f%% of respondents exceed %.0f%% threshold\n",
-              mean(x$missing$respondent_miss > x$missing$flagged_threshold,
-                   na.rm = TRUE) * 100,
-              x$missing$flagged_threshold * 100))
+  cat(sprintf("\nMissingness:  %.1f%% of respondents exceed %.0f%% threshold%s\n",
+              length(x$missing$flagged_rows) / max(length(x$missing$respondent_miss), 1) * 100,
+              x$missing$flagged_threshold * 100,
+              if (isTRUE(x$missing$counts_required_only)) " on required questions" else ""))
+  if (isTRUE(x$missing$counts_required_only)) {
+    skipped <- x$missing$optional_skipped %||% 0
+    cat(sprintf("  Optional questions left blank: %d by %d respondent%s, not counted as missing\n",
+                as.integer(sum(skipped)), sum(skipped > 0), if (sum(skipped > 0) == 1) "" else "s"))
+  }
   if (length(x$straightline) > 0) {
     cat("\nStraight-lining:\n")
     for (sl in x$straightline) {
@@ -895,10 +938,16 @@ sframe_quality_flag_table <- function(n, ids, attention, timing, straightline,
         "straightline" %in% exclude)
   }
   if (length(missing$flagged_rows)) {
+    early <- missing$flagged_rows %in% (missing$stopped_early %||% integer(0))
+    rate <- ifelse(early, missing$respondent_miss[missing$flagged_rows],
+                   (missing$respondent_miss_required %||% missing$respondent_miss)[missing$flagged_rows])
     add(missing$flagged_rows, "Missing answers",
-        sprintf("Left %.0f%% of the questions shown unanswered, above the %.0f%% threshold",
-                missing$respondent_miss[missing$flagged_rows] * 100,
-                missing$flagged_threshold * 100),
+        ifelse(early,
+               sprintf("Answered none of the optional questions and left %.0f%% of the questions shown unanswered, above the %.0f%% threshold",
+                       rate * 100, missing$flagged_threshold * 100),
+               sprintf("Left %.0f%% of the %squestions shown unanswered, above the %.0f%% threshold",
+                       rate * 100, if (isTRUE(missing$counts_required_only)) "required " else "",
+                       missing$flagged_threshold * 100)),
         "missing" %in% exclude)
   }
   if (isTRUE(duplicates$checked) && !is.null(ids)) {

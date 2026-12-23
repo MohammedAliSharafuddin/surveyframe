@@ -785,6 +785,11 @@ sframe_restore_item <- function(item) {
     sframe_empty_to_null(item$comparison_items),
     "character"
   )
+  # row_labels is a map from row to label. A named character vector is the
+  # same map, and is kept as a list so its names reach the file.
+  if (is.character(item$row_labels) && !is.null(names(item$row_labels))) {
+    item$row_labels <- as.list(item$row_labels)
+  }
   item$comparison_scale <- sframe_empty_to_null(item$comparison_scale)
   if (!is.null(item$comparison_scale)) {
     item$comparison_scale <- as.character(item$comparison_scale)[1]

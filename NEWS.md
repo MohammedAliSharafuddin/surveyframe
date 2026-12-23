@@ -173,6 +173,17 @@ after these changes.
   are written as before. The seminr syntax that SurveyBuilder writes
   for a model changes the same way.
 
+* Quality's missing-answer flag counts only the questions the instrument
+  marks required, where it marks some, since a respondent may skip the
+  others. A respondent who left only optional questions blank was flagged.
+  That rate is `$missing$respondent_miss_required`, the optional blanks
+  are counted apart in `$missing$optional_skipped`, and
+  `$missing$respondent_miss` stays the rate over every question. A
+  respondent who answered none of the
+  optional questions is still flagged when that old rate passes the
+  threshold, since they may have stopped early. An instrument that marks no
+  question required counts every question, as before.
+
 ## Saving in SurveyStudio
 
 * Save to Studio from the editor in its own tab now asks for the amendment
@@ -545,6 +556,13 @@ after these changes.
   build. In the browser the print view takes about a minute, and before
   nothing showed that it was under way.
 
+* The Plan dialog's How many respondents? sizes a plan declared one-sided
+  for a one-sided test. It gave the two-sided number, 128 where a
+  one-sided t test with d = 0.5 needs 102. An F test has no direction, so
+  ANOVA and regression keep their numbers.
+* After a reload, the browser version says your saved work is open again
+  only when a questionnaire came back. It said so with none open.
+
 ## SurveyBuilder
 
 * In the plan editor, DEMATEL's 2 sources of judgements are now one
@@ -666,6 +684,10 @@ after these changes.
   the pane, with the survey's own page as the 1 scroll, and Questions
   returns to the list. It had sat in a short box under a question's editor.
 
+* Renaming or removing a matrix row in SurveyBuilder drops that row's
+  label. The label stayed under the old row, and R then refused the saved
+  file.
+
 ## Survey pages
 
 * A number question also takes the digits of Devanagari, Bengali, Tamil,
@@ -751,6 +773,10 @@ after these changes.
   against the instrument and stopped the survey, and an Arabic answer
   reached the file as `<U+0646>` codes. "Download my response (CSV)"
   writes UTF-8 too.
+
+* `row_labels` given as a named character vector now survives
+  `write_sframe()`. `validate_sframe()` accepted it, the names were lost in
+  the file, and `read_sframe()` refused it.
 
 ## Reading responses
 
