@@ -1,0 +1,42 @@
+---
+title: "How to share a study a reader can check"
+description: "Put the questionnaire, the responses, the results and the report in 1 folder a reader can verify, and check a draft's numbers against the results."
+---
+
+Put the questionnaire, the responses, the results and the report in 1 folder a reader can verify, and check a draft's numbers against the results.
+
+The example in this guide is the `two_group` demo, which holds invented data.
+
+## In SurveyStudio
+
+SurveyStudio does not make a bundle yet. Make it in R, as below. The browser version of SurveyStudio cannot sign anything on a server, and it never shows a report as signed.
+
+## In R
+
+```r
+d <- sframe_demo("two_group")
+res <- run_analysis_plan(d$responses, d$instrument)
+
+# Record any use of a generative AI tool, or none.
+log <- sframe_ai_log()
+sframe_author_declaration(log)
+
+# 1 folder, with a manifest that hashes each file onto the one before.
+key <- openssl::ed25519_keygen()     # keep the private key to yourself
+dir <- file.path(tempdir(), "two_group_bundle")
+sframe_bundle(dir, d$instrument, d$responses, results = res, ai_log = log, key = key)
+
+# A reader checks the folder. A changed file fails, with its name.
+verify_bundle(dir, public_key = key$pubkey)
+
+# Before you submit, check the numbers your draft reports.
+# A made-up sentence: its t and p are not in the results, so both are flagged.
+sframe_number_check("The groups differed, t(58) = 2.10, p = .040.", dir)
+```
+
+A signature shows which key signed the bundle. It does not show who holds the key, that the data are genuine, or when they were collected. A number the check flags was not found in the results. It may be wrong, or it may come from a calculation the results do not hold.
+
+## Related
+
+- [How to prove a questionnaire file is the one you planned](prove-a-questionnaire-file-is-the-one-you-planned.html)
+- [All how-to guides](../guides.html)

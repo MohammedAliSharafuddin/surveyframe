@@ -40,5 +40,6 @@ Follow a complete task, from setting up a questionnaire to analysing responses a
 
 - [How to change a questionnaire mid-study, on the record](guides/change-a-questionnaire-mid-study-on-the-record.html)
 - [How to prove a questionnaire file is the one you planned](guides/prove-a-questionnaire-file-is-the-one-you-planned.html)
+- [How to share a study a reader can check](guides/share-a-study-a-reader-can-check.html)
 - [How to cite the sources of a scale and a method](guides/cite-the-sources-of-a-scale-and-a-method.html)
 
