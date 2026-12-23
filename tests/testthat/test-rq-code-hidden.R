@@ -21,12 +21,12 @@ test_that("a builder code stays out of the Studio result heading", {
 test_that("a failed block in a plan run is named by its place, without the code", {
   ins <- sframe_demo("first_survey", preview = FALSE)$instrument
   dat <- sframe_demo("first_survey", preview = FALSE)$responses
-  pl <- sf_plan(ins)
+  pl <- sframe_plan(ins)
   bad <- list(id = "00iknzg", research_question = "Does a missing item differ?",
               method = "t_test", test = "t_test",
               roles = list(outcome = "no_such_item", group = "no_such_group"),
               variables = c("no_such_item", "no_such_group"))
-  sf_plan(ins) <- c(pl, list(bad))
+  sframe_plan(ins) <- c(pl, list(bad))
   res <- suppressWarnings(run_analysis_plan(dat, ins))
   k <- length(pl) + 1
   err <- res[[k]]$error
