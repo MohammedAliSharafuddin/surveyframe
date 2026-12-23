@@ -25,6 +25,9 @@ print_view_pdf <- function(demo = "first_survey") {
   writeLines(html, pv, useBytes = TRUE)
   b <- sframe_chrome_session(width = 1000, height = 1400)
   on.exit(b$close(), add = TRUE)
+  # The print view opens the print dialog as it loads, and a dialog still
+  # open stops printToPDF with "Page is already being printed".
+  b$Page$addScriptToEvaluateOnNewDocument(source = "window.print = function () {};")
   b$Page$navigate(paste0("file://", normalizePath(pv)))
   Sys.sleep(2)
   pdf <- b$Page$printToPDF(preferCSSPageSize = TRUE, printBackground = TRUE)

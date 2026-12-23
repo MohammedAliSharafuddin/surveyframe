@@ -2,8 +2,8 @@
 #
 # A survey in Persian or Dhivehi has no interface strings of its own and
 # shows the English ones. Set right to left, the progress line "1 of 2
-# answered" read "of 2 answered 1". An English string on such a page is now
-# kept left to right as a unit, and an Arabic page keeps its own order.
+# answered" read "of 2 answered 1". The line now takes its direction from
+# its own words, and an Arabic page keeps its own order.
 
 test_that("the English progress line reads in order on a Persian and a Dhivehi page", {
   skip_on_cran()
@@ -36,9 +36,9 @@ test_that("the English progress line reads in order on a Persian and a Dhivehi p
     w <- js(where)
     if (lang == "ar") {
       expect_false(grepl("answered", w$text, fixed = TRUE))
-      expect_false(grepl("\u2066", w$text, fixed = TRUE))
+      expect_identical(js("document.getElementById('progTitle').getAttribute('dir')"), "auto")
     } else {
-      expect_identical(w$text, "\u20661 of 2 answered\u2069", info = lang)
+      expect_identical(w$text, "1 of 2 answered", info = lang)
       expect_lt(w$digit, w$word)
     }
     unlink(path)

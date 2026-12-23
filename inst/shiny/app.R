@@ -2662,10 +2662,21 @@ ui <- fluidPage(
         }
         // The icon strip scrolls in a short window, so an icon's label is
         // placed on the screen beside it, outside the strip.
+        // Focus can scroll the strip after the event, and the strip can be
+        // scrolled under the pointer, so the place is set again then.
+        function studioTipPlace(a) {
+          var r = a.getBoundingClientRect();
+          a.style.setProperty('--sf-tip-y', (r.top + r.height / 2) + 'px');
+        }
         $(document).on('mouseenter focusin', '.studio-sidebar .studio-nav-item a', function() {
-          var r = this.getBoundingClientRect();
-          this.style.setProperty('--sf-tip-y', (r.top + r.height / 2) + 'px');
+          var a = this;
+          studioTipPlace(a);
+          requestAnimationFrame(function() { studioTipPlace(a); });
         });
+        document.addEventListener('scroll', function(e) {
+          if (!e.target || !e.target.classList || !e.target.classList.contains('studio-sidebar')) return;
+          e.target.querySelectorAll('.studio-nav-item a:hover, .studio-nav-item a:focus').forEach(studioTipPlace);
+        }, true);
         // The More menu in the head row.
         function studioMore(open) {
           var m = $('#studio_more_menu');

@@ -1916,7 +1916,8 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 <div id="prog-bar-wrap" class="prog-bar-wrap" hidden>
   <div class="prog-bar-inner" id="progBar" style="width:0%"></div>
   <div class="prog-hdr">
-    <span class="prog-title" id="progTitle"></span>
+    <!-- dir auto: on a Persian or Dhivehi page the English progress line "3 of 5 answered" keeps its order. -->
+    <span class="prog-title" id="progTitle" dir="auto"></span>
     <span class="prog-pct" id="progPct">0%</span>
   </div>
 </div>
@@ -2127,22 +2128,15 @@ const UI_LANG=(function(){
 })();
 // Arrows on Back and Next point the way the page reads.
 const UI_RTL=(document.documentElement&&document.documentElement.dir)==='rtl';
-// A page in Persian, Dhivehi or another right-to-left language with no
-// strings of its own shows the English ones. Set right to left, "3 of 5
-// answered" read "of 5 answered 3", so an English string on such a page
-// is kept left to right as a unit.
 function t(key,vars){
   var set=SF_UI[UI_LANG],has=Object.prototype.hasOwnProperty;
-  var own=has.call(set,key);
-  var s=own?set[key]:(has.call(SF_UI.en,key)?SF_UI.en[key]:key);
-  if(vars){
-    s=s.replace(/\{(\w+)\}/g,function(m,k){
-      if(!has.call(vars,k))return m;
-      var v=String(vars[k]);
-      return UI_LANG==='en'?v:'\u2068'+v+'\u2069';
-    });
-  }
-  return UI_RTL&&(UI_LANG==='en'||!own)?'\u2066'+s+'\u2069':s;
+  var s=has.call(set,key)?set[key]:(has.call(SF_UI.en,key)?SF_UI.en[key]:key);
+  if(!vars)return s;
+  return s.replace(/\{(\w+)\}/g,function(m,k){
+    if(!has.call(vars,k))return m;
+    var v=String(vars[k]);
+    return UI_LANG==='en'?v:'\u2068'+v+'\u2069';
+  });
 }
 // The same, for the few functions whose own variable t shadows it.
 const tr=t;
