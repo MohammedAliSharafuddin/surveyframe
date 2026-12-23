@@ -50,6 +50,8 @@ test_that("Studio asks sframe_quarto_find(), never Sys.which()", {
 
 test_that("the declared plan names each method, or says what is missing", {
   ins <- sframe_demo("factor_structure")$instrument
+  # The demo also declares PCA and EFA blocks. These tests read its first 2.
+  ins$analysis_plan <- ins$analysis_plan[1:2]
   ins$analysis_plan[[1]]$method <- NULL
   ins$analysis_plan[[1]]$test <- NULL
   ins$analysis_plan[[2]]$method <- "made_up_test"
@@ -73,6 +75,8 @@ test_that("the declared plan names each method, or says what is missing", {
 
 test_that("a cross-tab shows its declared percentages, and syntax blocks say so", {
   ins <- sframe_demo("factor_structure")$instrument
+  # The demo also declares PCA and EFA blocks. These tests read its first 2.
+  ins$analysis_plan <- ins$analysis_plan[1:2]
   ins$analysis_plan[[1]]$method <- "crosstab"
   ins$analysis_plan[[1]]$options <- list(percent = "row")
   ins$analysis_plan[[2]]$method <- "chi_square"
@@ -102,6 +106,8 @@ test_that("a plan change after the data pre-fills the blocks it changed", {
   expect_identical(x$report,
     "Plan changed after the responses were loaded: RQ2 changed. Reason: ")
   ins <- sframe_demo("factor_structure")$instrument
+  # The demo also declares PCA and EFA blocks. These tests read its first 2.
+  ins$analysis_plan <- ins$analysis_plan[1:2]
   expect_null(surveyframe:::sframe_studio_plan_change_report(ins, ins))
   more <- ins
   more$analysis_plan <- more$analysis_plan[1]

@@ -185,9 +185,9 @@ sframe_lavaan_fit_table <- function(g) {
 
 sframe_lavaan_fit_apa <- function(g, estimator) {
   num <- function(v) sframe_apa_number(v, bounded = TRUE)
-  chi <- if (g$version == "standard") "chi-square" else "scaled chi-square"
+  chi <- if (g$version == "standard") "\u03c7\u00b2" else "Scaled \u03c7\u00b2"
   sprintf("%s(%d) = %s, p %s, CFI = %s, TLI = %s, RMSEA = %s, 90%% CI [%s, %s], SRMR = %s (%s)",
-          sub("^(.)", "\\U\\1", chi, perl = TRUE), g$df, formatC(g$chisq, digits = 2, format = "f"),
+          chi, g$df, formatC(g$chisq, digits = 2, format = "f"),
           if (is.na(g$p)) "not available" else if (g$p < .001) "< .001" else paste("=", sframe_p_cell(g$p)),
           num(g$cfi), num(g$tli), num(g$rmsea), num(g$rmsea_lower), num(g$rmsea_upper),
           num(g$srmr), estimator)

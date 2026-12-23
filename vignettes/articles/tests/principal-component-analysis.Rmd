@@ -38,7 +38,7 @@ Principal component analysis summarises the items in fewer components. It does n
 
 From the `factor_structure` demo, surveyframe writes this result:
 
-> Parallel analysis retained 2 components, which explained 56.2% of the variance in 8 items (KMO = .72, Bartlett's chi-square(28) = 245.84, p < .001). Parallel analysis suggested 2 and the Kaiser criterion 2.
+> Parallel analysis retained 2 components, which explained 56.2% of the variance in 8 items (KMO = .72, Bartlett's χ²(28) = 245.84, p < .001). Parallel analysis suggested 2 and the Kaiser criterion 2.
 
 ```{=html}
 <script type="application/ld+json">

@@ -38,7 +38,7 @@ The result gives the pattern loadings, the evidence on the number of factors and
 
 From the `factor_structure` demo, surveyframe writes this result:
 
-> Parallel analysis retained 2 factors, extracted by minimum residual with oblimin rotation from 8 items (KMO = .72, Bartlett's chi-square(28) = 245.84, p < .001). Parallel analysis suggested 2, the minimum average partial 1 and the Kaiser criterion 2.
+> Parallel analysis retained 2 factors, extracted by minimum residual with oblimin rotation from 8 items (KMO = .72, Bartlett's χ²(28) = 245.84, p < .001). Parallel analysis suggested 2, the minimum average partial 1 and the Kaiser criterion 2.
 
 ```{=html}
 <script type="application/ld+json">

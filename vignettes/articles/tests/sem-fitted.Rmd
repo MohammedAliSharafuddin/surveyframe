@@ -39,7 +39,7 @@ The measurement model is reported first, with a line on whether its checks were 
 
 From the `sem_pls` demo, surveyframe writes this result:
 
-> Measurement model: Scaled chi-square(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR). 3 of 22 measurement checks were missed (Standardised loading, Composite reliability, AVE), so read the structural results below with that in mind. Full model: Scaled chi-square(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR). Content quality to Satisfaction: β = 0.76, b = 0.57, 95% CI [0.38, 0.77], p < .001. Satisfaction to Intention to return: β = 0.51, b = 1.03, 95% CI [0.17, 1.89], p = .019. Content quality to Intention to return: β = 0.13, b = 0.20, 95% CI [-0.37, 0.77], p = .497.
+> Measurement model: Scaled χ²(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR). 3 of 22 measurement checks were missed (Standardised loading, Composite reliability, AVE), so read the structural results below with that in mind. Full model: Scaled χ²(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR). Content quality to Satisfaction: β = 0.76, b = 0.57, 95% CI [0.38, 0.77], p < .001. Satisfaction to Intention to return: β = 0.51, b = 1.03, 95% CI [0.17, 1.89], p = .019. Content quality to Intention to return: β = 0.13, b = 0.20, 95% CI [-0.37, 0.77], p = .497.
 
 ```{=html}
 <script type="application/ld+json">

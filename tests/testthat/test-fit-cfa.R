@@ -134,7 +134,7 @@ test_that("MLR is the default and reports robust indices", {
   expect_equal(c(g$chisq, g$cfi, g$tli, g$rmsea, g$rmsea_lower),
                unname(fm[c("chisq.scaled", "cfi.robust", "tli.robust", "rmsea.robust",
                            "rmsea.ci.lower.robust")]))
-  expect_match(r$apa, "^Scaled chi-square\\(24\\)")
+  expect_match(r$apa, "^Scaled \u03c7\u00b2\\(24\\)")
 })
 
 test_that("ordered indicators use WLSMV, and conflicting options are refused", {

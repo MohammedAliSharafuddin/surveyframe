@@ -76,7 +76,7 @@ sframe_suitability <- function(x) {
 }
 
 sframe_suitability_apa <- function(s) {
-  sprintf("KMO = %s, Bartlett's chi-square(%d) = %s, p %s",
+  sprintf("KMO = %s, Bartlett's \u03c7\u00b2(%d) = %s, p %s",
           sframe_apa_number(s$kmo, bounded = TRUE), s$bartlett$df,
           formatC(s$bartlett$chisq, digits = 2, format = "f"),
           if (s$bartlett$p < .001) "< .001" else paste("=", sframe_p_cell(s$bartlett$p)))

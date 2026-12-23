@@ -38,7 +38,7 @@ surveyframe fits the saved measurement model with lavaan and reports the global 
 
 From the `sem_pls` demo, surveyframe writes this result:
 
-> Scaled chi-square(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR)
+> Scaled χ²(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR)
 
 ```{=html}
 <script type="application/ld+json">
