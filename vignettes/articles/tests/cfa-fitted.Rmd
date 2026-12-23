@@ -1,0 +1,50 @@
+---
+title: "Confirmatory factor analysis, fitted"
+description: "When to use a fitted confirmatory factor analysis in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Confirmatory factor analysis, fitted
+
+**When do I use a fitted confirmatory factor analysis?** Use a fitted confirmatory factor analysis when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? No, fit it here → CFA fitted.
+
+## Is it the right method?
+
+Check the path on the [Measure a construct chart](../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
+Alternatives on the same branch: [CB-SEM, fitted](sem-fitted.html), [confirmatory factor analysis syntax](confirmatory-factor-analysis.html).
+
+## How do I plan it?
+
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+
+In R, the same plan, after `demo <- sframe_demo("sem_pls")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ6",
+  research_question = "Does the measurement model meet its declared thresholds?",
+  method = "cfa_fit",
+  roles = list(model = "m3")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
+
+## How do I read and report it?
+
+surveyframe fits the saved measurement model with lavaan and reports the global fit first, then the standardised loadings, reliability, HTMT and each declared check.
+
+From the `sem_pls` demo, surveyframe writes this result:
+
+> Scaled chi-square(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR)
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a fitted confirmatory factor analysis?","acceptedAnswer":{"@type":"Answer","text":"Use a fitted confirmatory factor analysis when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? No, fit it here → CFA fitted."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Confirmatory factor analysis, fitted","about":"Use a fitted confirmatory factor analysis when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? No, fit it here → CFA fitted.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

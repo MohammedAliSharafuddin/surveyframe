@@ -44,6 +44,7 @@ Other Report functions:
 \code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link[=sframe_report_source]{sframe_report_source()}},
 \code{\link{sframe_reports}},
+\code{\link[=sframe_result_supplements]{sframe_result_supplements()}},
 \code{\link[=sframe_save_figures]{sframe_save_figures()}}
 }
 \concept{Report functions}

@@ -1,0 +1,167 @@
+---
+lang: en-GB
+title: "Fitting measurement and structural models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{14 Fitting measurement and structural models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{=html}
+<style>
+a { color: #0e7c7a; }
+code span.at { color: #576419; }
+code span.dv, code span.fl, code span.bn { color: #276245; }
+code span.co { color: #396a80; }
+pre, pre code, pre > code.sourceCode { white-space: pre-wrap; word-break: break-word; }
+pre > code.sourceCode > span { text-indent: -2em; padding-left: 2em; }
+div.sourceCode { overflow: visible; }
+pre.sourceCode a:empty { display: none; }
+#TOC a { display: inline-block; min-height: 24px; }
+</style>
+```
+
+```{r setup, include = FALSE}
+has_models <- requireNamespace("lavaan", quietly = TRUE) &&
+  requireNamespace("seminr", quietly = TRUE) &&
+  requireNamespace("psych", quietly = TRUE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = has_models)
+library(surveyframe)
+```
+
+```{r no-models, eval = !has_models, echo = FALSE, results = "asis"}
+cat("This vignette fits models with lavaan, seminr and psych. Install them",
+    "to run its code: `install.packages(c(\"lavaan\", \"seminr\", \"psych\"))`.\n")
+```
+
+The [syntax vignette](efa-cfa-sem-pls-syntax.html) declares a model and writes
+the syntax to fit it elsewhere. This vignette fits the same kinds of model in
+surveyframe itself. Each fit reports every value beside the cutoff it was
+judged against, and says whether that cutoff was met or missed. A model that
+fails to converge, or whose solution holds a negative variance, is reported as
+such, with the reason, in place of estimates that look normal.
+
+The examples use 2 bundled demonstration studies. Their answers are
+synthetic, drawn to match published correlations, and every output made from
+them says so.
+
+## Which function fits which model
+
+| Question | Function | Plan method | Fitted with |
+|---|---|---|---|
+| How many components summarise the items? | `sframe_pca()` | `pca` | psych |
+| Which factors do the items form? | `sframe_efa()` | `efa` | psych |
+| Does a declared measurement model hold? | `sframe_fit_cfa()` | `cfa_fit` | lavaan |
+| Do the declared paths hold? | `sframe_fit_sem()` | `sem_fit` | lavaan |
+| The same paths, estimated by PLS | `sframe_fit_pls()` | `pls_sem_fit` | seminr |
+| Do 2 groups read the items alike? | `sframe_invariance()` | `invariance` | lavaan |
+| Could a common method explain the answers? | `sframe_cmv_diagnostics()` | `cmv` | base R |
+
+Every function reads the answers through `sframe_model_data()`, so items are
+coded as `score_scales()` codes them and a reverse-coded item is reversed
+before the fit.
+
+## Exploring the items: PCA and EFA
+
+```{r efa}
+fs <- sframe_demo("factor_structure")
+items <- c(paste0("org_", 1:4), paste0("con_", 1:4))
+efa <- sframe_efa(fs$responses, fs$instrument, items = items, seed = 1)
+efa
+```
+
+Parallel analysis chose the number of factors, and the checks table gives
+the KMO statistic and each item's primary and cross-loadings against .40 and
+.30. `sframe_pca()` takes the same arguments and reports components.
+
+## Confirming the measurement model
+
+The `sem_pls` demo declares a measurement model, `m3`, of 3 constructs with 3
+items each.
+
+```{r cfa}
+sp <- sframe_demo("sem_pls")
+cfa <- sframe_fit_cfa(sp$responses, sp$instrument, model = "m3")
+cfa
+```
+
+The estimator is MLR, since Likert answers are rarely normal. Set
+`ordered = TRUE` to treat the answers as ordered categories, and the
+estimator becomes WLSMV. The cutoffs are those of Hu and Bentler (1999) for
+fit, .50 for a loading and for AVE, .70 for composite reliability and .85 for
+HTMT. Declare others through `thresholds`, before the data are collected.
+A threshold changed after the data are in is a design amendment, recorded
+with the instrument.
+
+## Testing the paths
+
+```{r sem}
+sem <- sframe_fit_sem(sp$responses, sp$instrument, model = "m1",
+                      bootstrap = 1000, seed = 1)
+sem
+```
+
+The fit runs in 2 steps. The measurement model is checked first, and a
+statement says whether its checks were met. The paths then come with their
+standardised estimates, and the indirect effect with a percentile bootstrap
+interval. The same seed gives the same interval on a rerun.
+
+## The same paths by PLS
+
+```{r pls}
+pls <- sframe_fit_pls(sp$responses, sp$instrument, model = "m2",
+                      bootstrap = 1000, seed = 1)
+pls
+```
+
+PLS-SEM reports loadings, reliability and HTMT for each composite, VIF and
+weights for a formative construct, and for the paths their bootstrap
+intervals, R squared, f squared and the out-of-sample prediction of
+PLSpredict. It has no global test of fit, so the result reports none.
+
+## Groups and method variance
+
+```{r invariance}
+inv <- sframe_invariance(sp$responses, sp$instrument, model = "m3",
+                         group = "attendance")
+inv
+cmv <- sframe_cmv_diagnostics(sp$responses, sp$instrument, model = "m1")
+cmv
+```
+
+Invariance compares configural, metric and scalar models, and stops at the
+first level whose CFI drops by more than .01 (Cheung & Rensvold, 2002). The
+common method checks give the share of the first unrotated component and the
+full collinearity VIF of Kock (2015). Both are screens, and a procedural
+remedy in the questionnaire does more than either.
+
+## In an analysis plan
+
+Each function is a plan method, so a study declares its models before the
+data come in and runs them with the rest of the plan.
+
+```{r plan}
+results <- run_analysis_plan(sp$responses, sp$instrument)
+results$RQ6$apa
+```
+
+In SurveyBuilder and SurveyStudio the methods sit under **Measure a
+construct**, beside the syntax methods. Their results reach the built-in
+report, the Quarto report and `sframe_format_result()`, each with its
+supporting tables.
+
+## References
+
+Cheung, G. W., & Rensvold, R. B. (2002). Evaluating goodness-of-fit indexes
+for testing measurement invariance. *Structural Equation Modeling, 9*(2),
+233-255. https://doi.org/10.1207/S15328007SEM0902_5
+
+Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in
+covariance structure analysis: Conventional criteria versus new
+alternatives. *Structural Equation Modeling, 6*(1), 1-55.
+https://doi.org/10.1080/10705519909540118
+
+Kock, N. (2015). Common method bias in PLS-SEM: A full collinearity
+assessment approach. *International Journal of e-Collaboration, 11*(4),
+1-10. https://doi.org/10.4018/ijec.2015100101

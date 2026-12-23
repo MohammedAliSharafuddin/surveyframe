@@ -41,7 +41,9 @@ sframe_role_aliases <- function() {
     firth_logistic = dep_outcome,
     mediation = list(predictor = "x", outcome = c("dependent", "y")),
     moderation = outcome_dep,
-    efa_solution = items
+    efa_solution = items,
+    pca = items,
+    efa = items
   )
 }
 

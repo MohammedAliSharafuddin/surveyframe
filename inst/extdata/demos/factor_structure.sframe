@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "6f3721ab85ecaa7510cf027934abececdc5e89d598c00fd04f7deb5597b6673d",
+    "value": "77d3d862d9fdf65a2eb31b4e764bb4a5e30f710482128695fe11afa66c6cb147",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -168,6 +168,60 @@
       "status": "draft",
       "requires_data": true,
       "test": "efa_solution",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ3",
+      "research_question": "How many components summarise the items?",
+      "family": "measurement",
+      "method": "pca",
+      "roles": {
+        "items": [
+          "org_1",
+          "org_2",
+          "org_3",
+          "org_4",
+          "con_1",
+          "con_2",
+          "con_3",
+          "con_4"
+        ]
+      },
+      "objective": "O2",
+      "decision_rule": "Retain the components parallel analysis supports.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "pca",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ4",
+      "research_question": "Do the items load on 2 factors as the declared checks require?",
+      "family": "measurement",
+      "method": "efa",
+      "roles": {
+        "items": [
+          "org_1",
+          "org_2",
+          "org_3",
+          "org_4",
+          "con_1",
+          "con_2",
+          "con_3",
+          "con_4"
+        ]
+      },
+      "objective": "O2",
+      "decision_rule": "Accept the 2 factors when each item loads .40 or above on its own factor and below .30 on the other.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "efa",
       "interpretation": "",
       "citations": []
     }

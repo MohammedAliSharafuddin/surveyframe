@@ -1932,10 +1932,9 @@ sframe_clean_interpretations <- function(interpretations) {
       # features, or a moderation's conditional slopes at the moderator's own
       # values. Both were retained by their runner, asked for by its prompt,
       # and rendered by neither engine. Same pattern as $quotes and $syntax.
-      supplement <- sframe_result_supplement(result)
-      features_html <- if (!is.null(supplement)) {
+      features_html <- paste(vapply(sframe_result_supplements(result), function(supplement) {
         .render_report_table(supplement$table, supplement$caption, note = supplement$note)
-      } else ""
+      }, ""), collapse = "\n")
       # The statistical call behind the numbers, folded away so it is there for
       # a reader who wants it and out of the way for one who does not. Showing
       # the run_analysis_plan() wrapper instead would say nothing about which
@@ -2389,9 +2388,12 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
     # the built-in engine titles them.
     plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
     results <- Map(function(r, i) {
-      sup <- sframe_result_supplement(r)
-      if (!is.null(sup)) sup$caption_html <- htmltools_escape(sup$caption)
-      r["supplement"] <- list(sup)
+      sups <- lapply(sframe_result_supplements(r), function(sup) {
+        sup$caption_html <- htmltools_escape(sup$caption)
+        sup
+      })
+      r["supplement"] <- list(if (length(sups)) sups[[1]])
+      r["supplements"] <- list(sups)
       title <- sframe_result_float_title(r, i, plan_labels[i])
       r$caption_html <- htmltools_escape(title)
       r$caption_text <- title

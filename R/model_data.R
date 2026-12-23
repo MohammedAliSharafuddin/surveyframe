@@ -114,7 +114,7 @@ sframe_model_free_parameters <- function(model, indicators) {
 #' are indicators, how they are coded and which rows are used.
 #'
 #' * **Raw indicators.** A model is fitted on the item columns. A scale id
-#'   named as an indicator is refused, since a scale score is not an item.
+#'   named as an indicator is refused, since a scale score is a sum of items.
 #' * **Columns.** A matrix item named as an indicator stands for each of its
 #'   rows, every row a separate indicator. A ranking or multiple-choice item
 #'   is refused, since its values are ranks or 0 or 1 choices.
@@ -123,7 +123,7 @@ sframe_model_free_parameters <- function(model, indicators) {
 #'   missing, and every reverse-coded item is reversed on its declared
 #'   bounds, exactly as [score_scales()] does. A reversed item
 #'   therefore loads in the same direction as the others. Syntax from
-#'   [sframe_syntax_cfa()] fitted on raw data does not reverse them, and
+#'   [sframe_syntax_cfa()] fitted on raw data leaves them as answered, and
 #'   there a reversed item loads negatively.
 #' * **Ordinal indicators.** With `ordered = TRUE` the indicators are
 #'   returned as ordered factors.

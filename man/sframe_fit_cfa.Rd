@@ -49,7 +49,7 @@ An \code{sframe_cfa_result}, the shared model result. \code{measurement}
 holds \code{fit} (the global fit indices), \code{fit_table}, \code{loadings},
 \code{reliability}, \code{latent_correlations}, \code{fornell_larcker} and \code{htmt}.
 \code{diagnostics} holds the modification indices and residual correlations,
-lavaan's warnings and, for a result that is not usable, the reason.
+lavaan's warnings and, for an unusable result, the reason.
 }
 \description{
 Fits the measurement model a CFA model declares, with lavaan, and reports
@@ -70,12 +70,12 @@ reverse-coded item is reversed before the fit and loads positively. Syntax
 from \code{\link[=sframe_syntax_cfa]{sframe_syntax_cfa()}} fitted to the raw answers would show that item
 with a negative loading instead.
 
-A model that does not converge, or whose solution has a negative variance
+A model that fails to converge, or whose solution has a negative variance
 or a standardised value beyond 1, returns a result whose status says so,
-with the reason, and whose estimates are not printed or reported.
+with the reason, in place of its estimates.
 Modification indices at or above \code{mi_minimum} and residual correlations
-beyond .10 are listed as diagnostics. The model is never changed by them:
-a respecified model is a new model, declared as an amendment.
+beyond .10 are listed as diagnostics. The model stays as declared: a
+respecified model is a new model, declared as an amendment.
 }
 \examples{
 \dontshow{if (requireNamespace("lavaan", quietly = TRUE)) withAutoprint(\{ # examplesIf}

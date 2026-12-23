@@ -33,7 +33,8 @@
 #'
 #' @return A list with `block_id`, `test`, `caption`, `apa`, `table` (a data
 #'   frame), `note`, `supplement` (a list with `table` and `caption`, or
-#'   `NULL`), `chart` (a `ggplot`, or `NULL` where the method has none or
+#'   `NULL`), `supplements` (every supplementary table, as
+#'   [sframe_result_supplements()] gives them), `chart` (a `ggplot`, or `NULL` where the method has none or
 #'   ggplot2 is absent), `html` (the fragment, for `format = "html"`),
 #'   `chart_file` (for `"png"` and `"svg"`) and `syntax` where the result has
 #'   one. A result that failed carries its
@@ -78,6 +79,7 @@ sframe_format_result <- function(result, data, instrument = NULL,
   out$table <- table
   if (!is.null(result$syntax)) out$syntax <- result$syntax
   out$supplement <- tryCatch(sframe_result_supplement(result), error = function(e) NULL)
+  out$supplements <- sframe_result_supplements(result)
   keys <- names(result$citations %||% list())
   out$note <- paste(c(if (nzchar(tn <- sframe_result_table_note(result))) tn,
                       if (length(keys)) paste0("Method references: ", sframe_intext_citation(keys), ".")),
@@ -126,10 +128,8 @@ sframe_format_result <- function(result, data, instrument = NULL,
         if (nzchar(out$apa)) sprintf("<p class=\"sf-apa\">%s</p>", sframe_apa_html(out$apa)),
         sframe_decision_html(result),
         if (is.data.frame(table)) .render_report_table(table, caption = caption, note = out$note),
-        if (is.list(out$supplement) && is.data.frame(out$supplement$table)) {
-          .render_report_table(out$supplement$table, caption = out$supplement$caption,
-                               note = out$supplement$note)
-        },
+        vapply(out$supplements, function(sup) .render_report_table(sup$table, caption = sup$caption,
+                                                                    note = sup$note), ""),
         if (inherits(out$chart, "ggplot")) sframe_apa_figure(.render_report_ggplot_png(
           sframe_figure_plot(out$chart), alt = paste("Chart of the result for", caption)), caption,
           note = result$figure_note),

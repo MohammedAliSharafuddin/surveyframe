@@ -1,0 +1,50 @@
+---
+title: "Common method variance"
+description: "When to use a common method variance check in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Common method variance
+
+**When do I use a common method variance check?** Use a common method variance check when your research question and data follow this path on the method chooser: Measurement → Confirmatory → A check beside the model? Method variance → Common method variance.
+
+## Is it the right method?
+
+Check the path on the [Measure a construct chart](../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
+Alternatives on the same branch: [measurement invariance](measurement-invariance.html), [CB-SEM, fitted](sem-fitted.html).
+
+## How do I plan it?
+
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+
+In R, the same plan, after `demo <- sframe_demo("sem_pls")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ9",
+  research_question = "Could a common method explain the correlations?",
+  method = "cmv",
+  roles = list(model = "m1")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
+
+## How do I read and report it?
+
+The result gives Harman's single-factor test and the full collinearity VIFs. The VIF limit of 3.3 applies to this test alone, and a plan may declare another.
+
+From the `sem_pls` demo, surveyframe writes this result:
+
+> The first unrotated component explained 47.3% of the variance in 9 indicators. Full collinearity VIFs ranged from 1.19 to 1.79 (Kock, 2015).
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a common method variance check?","acceptedAnswer":{"@type":"Answer","text":"Use a common method variance check when your research question and data follow this path on the method chooser: Measurement → Confirmatory → A check beside the model? Method variance → Common method variance."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Common method variance","about":"Use a common method variance check when your research question and data follow this path on the method chooser: Measurement → Confirmatory → A check beside the model? Method variance → Common method variance.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

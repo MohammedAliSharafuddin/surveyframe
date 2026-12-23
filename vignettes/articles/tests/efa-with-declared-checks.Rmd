@@ -1,0 +1,50 @@
+---
+title: "Exploratory factor analysis with declared checks"
+description: "When to use an exploratory factor analysis with declared checks in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Exploratory factor analysis with declared checks
+
+**When do I use an exploratory factor analysis with declared checks?** Use an exploratory factor analysis with declared checks when your research question and data follow this path on the method chooser: Measurement → Exploratory → Components or common factors? Common factors, checked → EFA with declared checks.
+
+## Is it the right method?
+
+Check the path on the [Measure a construct chart](../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
+Alternatives on the same branch: [principal component analysis](principal-component-analysis.html), [exploratory factor analysis](exploratory-factor-analysis.html).
+
+## How do I plan it?
+
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+
+In R, the same plan, after `demo <- sframe_demo("factor_structure")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ4",
+  research_question = "Do the items load on 2 factors as the declared checks require?",
+  method = "efa",
+  roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4)))
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
+
+## How do I read and report it?
+
+The result gives the pattern loadings, the evidence on the number of factors and each declared check with whether it was met.
+
+From the `factor_structure` demo, surveyframe writes this result:
+
+> Parallel analysis retained 2 factors, extracted by minimum residual with oblimin rotation from 8 items (KMO = .72, Bartlett's chi-square(28) = 245.84, p < .001). Parallel analysis suggested 2, the minimum average partial 1 and the Kaiser criterion 2.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use an exploratory factor analysis with declared checks?","acceptedAnswer":{"@type":"Answer","text":"Use an exploratory factor analysis with declared checks when your research question and data follow this path on the method chooser: Measurement → Exploratory → Components or common factors? Common factors, checked → EFA with declared checks."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Exploratory factor analysis with declared checks","about":"Use an exploratory factor analysis with declared checks when your research question and data follow this path on the method chooser: Measurement → Exploratory → Components or common factors? Common factors, checked → EFA with declared checks.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

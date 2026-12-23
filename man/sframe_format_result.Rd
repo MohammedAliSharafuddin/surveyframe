@@ -39,7 +39,8 @@ for the embedded or written chart. Defaults to 6.5 by 4 inches at 150 dpi.}
 \value{
 A list with \code{block_id}, \code{test}, \code{caption}, \code{apa}, \code{table} (a data
 frame), \code{note}, \code{supplement} (a list with \code{table} and \code{caption}, or
-\code{NULL}), \code{chart} (a \code{ggplot}, or \code{NULL} where the method has none or
+\code{NULL}), \code{supplements} (every supplementary table, as
+\code{\link[=sframe_result_supplements]{sframe_result_supplements()}} gives them), \code{chart} (a \code{ggplot}, or \code{NULL} where the method has none or
 ggplot2 is absent), \code{html} (the fragment, for \code{format = "html"}),
 \code{chart_file} (for \code{"png"} and \code{"svg"}) and \code{syntax} where the result has
 one. A result that failed carries its
@@ -76,6 +77,7 @@ Other Report functions:
 \code{\link[=sframe_report_section]{sframe_report_section()}},
 \code{\link[=sframe_report_source]{sframe_report_source()}},
 \code{\link{sframe_reports}},
+\code{\link[=sframe_result_supplements]{sframe_result_supplements()}},
 \code{\link[=sframe_save_figures]{sframe_save_figures()}},
 \code{\link[=sframe_show]{sframe_show()}}
 }

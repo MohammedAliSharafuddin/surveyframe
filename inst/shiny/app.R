@@ -802,6 +802,62 @@ analysis_registry <- local({
       output = "seminr measurement, structural, bootstrap, reliability, AVE, and HTMT syntax.",
       refs = "field_2018"
     ),
+    pca = list(
+      family = "measurement", label = "Principal component analysis",
+      roles = list(role("items", "Items", min = 3, max = 99, levels = c("ordinal", "likert", "continuous"))),
+      show_alpha = FALSE, show_hypotheses = FALSE, show_effect_size = FALSE,
+      assumptions = c("Suitability (KMO, Bartlett)", "Number of components by the declared rule"),
+      output = "Eigenvalues, variance kept, retained components and loadings, with the KMO check.",
+      refs = "horn_1965"
+    ),
+    efa = list(
+      family = "measurement", label = "EFA with declared checks",
+      roles = list(role("items", "Items", min = 3, max = 99, levels = c("ordinal", "likert", "continuous"))),
+      show_alpha = FALSE, show_hypotheses = FALSE, show_effect_size = FALSE,
+      assumptions = c("Suitability (KMO, Bartlett)", "Number of factors by the declared rule", "Loading and cross-loading thresholds"),
+      output = "Pattern and structure matrices, communalities, factor correlations, and each loading against its threshold.",
+      refs = "horn_1965"
+    ),
+    cfa_fit = list(
+      family = "model", label = "CFA fitted",
+      roles = list(role("model", "Saved model", levels = "model")),
+      show_alpha = FALSE, show_hypotheses = FALSE, show_effect_size = FALSE,
+      assumptions = c("Estimator (MLR for Likert items, WLSMV when ordered)", "Fit cutoffs", "Loading, CR, AVE and HTMT thresholds"),
+      output = "Global fit, loadings, composite reliability, AVE, HTMT and Fornell-Larcker, each against its threshold.",
+      refs = c("hu_1999", "fornell_1981", "henseler_2015")
+    ),
+    sem_fit = list(
+      family = "model", label = "CB-SEM fitted",
+      roles = list(role("model", "Saved model", levels = "model")),
+      show_alpha = FALSE, show_hypotheses = TRUE, show_effect_size = FALSE,
+      assumptions = c("Measurement model checked first", "Fit cutoffs", "Bootstrap for indirect effects"),
+      output = "The measurement checks, then paths, R squared, indirect effects with bootstrap intervals and global fit.",
+      refs = c("hu_1999", "fornell_1981", "henseler_2015")
+    ),
+    pls_sem_fit = list(
+      family = "model", label = "PLS-SEM fitted",
+      roles = list(role("model", "Saved model", levels = "model")),
+      show_alpha = FALSE, show_hypotheses = TRUE, show_effect_size = FALSE,
+      assumptions = c("Measurement mode per construct", "Bootstrap", "No global fit test"),
+      output = "Loadings or weights by mode, reliability, HTMT, VIF, paths with bootstrap intervals, R squared, f squared and PLSpredict.",
+      refs = "henseler_2015"
+    ),
+    invariance = list(
+      family = "model", label = "Measurement invariance",
+      roles = list(role("model", "Saved model", levels = "model"), role("group", "Grouping variable", levels = c("nominal", "binary", "ordinal"))),
+      show_alpha = FALSE, show_hypotheses = FALSE, show_effect_size = FALSE,
+      assumptions = c("At least 2 groups", "A drop in CFI of no more than .01 per level"),
+      output = "Configural, metric and scalar fit, and each level against the one before.",
+      refs = "cheung_2002"
+    ),
+    cmv = list(
+      family = "model", label = "Common method variance",
+      roles = list(role("model", "Saved model", levels = "model")),
+      show_alpha = FALSE, show_hypotheses = FALSE, show_effect_size = FALSE,
+      assumptions = c("First factor share under .50", "Full collinearity VIF under 3.3"),
+      output = "The share of the first unrotated component and the full collinearity VIF of each construct.",
+      refs = "kock_2015"
+    ),
     topsis = list(
       family = "decision", label = "TOPSIS",
       roles = list(
@@ -1160,6 +1216,13 @@ studio_validate_plan_roles <- function(method, roles) {
     cfa_lavaan_syntax = "CFA requires a saved model or construct plan. Justify any construct with fewer than three indicators.",
     sem_lavaan_syntax = "CB-SEM requires a saved model with measurement and structural paths.",
     seminr_syntax = "PLS-SEM requires at least one construct and one structural path.",
+    pca = "Principal component analysis needs at least three items.",
+    efa = "Exploratory factor analysis needs at least three items.",
+    cfa_fit = "A fitted CFA needs a saved CFA or CB-SEM model. Each construct needs 3 or more indicators to be identified on its own.",
+    sem_fit = "A fitted CB-SEM needs a saved CB-SEM model with at least one structural path.",
+    pls_sem_fit = "A fitted PLS-SEM needs a saved PLS-SEM model with at least one structural path.",
+    invariance = "Measurement invariance needs a saved CFA or CB-SEM model and a grouping variable with at least 2 groups.",
+    cmv = "Common method variance checks need a saved model with at least 2 constructs.",
     topsis = ,
     vikor = ,
     moora = ,
@@ -1254,16 +1317,15 @@ studio_result_table_tag <- function(tbl, label = "Result table") {
 # cross-tab's counts with the declared row percentages, under its caption,
 # as both report engines show it.
 studio_result_tables <- function(result, label) {
-  sup <- tryCatch(sframe_result_supplement(result), error = function(e) NULL)
+  sups <- tryCatch(sframe_result_supplements(result), error = function(e) list())
   # Each table and its note sit in 1 block as wide as the table, so the note
   # wraps at the table's edge, as an APA table note does, and not at the
   # card's.
   tagList(
     studio_table_block(studio_result_table_tag(result$table, label),
                        note = sframe_result_table_note(result)),
-    if (!is.null(sup) && is.data.frame(sup$table) && nrow(sup$table) > 0)
-      studio_table_block(studio_result_table_tag(sup$table, paste(label, sup$caption %||% "")),
-                         caption = sup$caption, note = sup$note),
+    lapply(sups, function(sup) studio_table_block(studio_result_table_tag(sup$table, paste(label, sup$caption %||% "")),
+                                                  caption = sup$caption, note = sup$note)),
     studio_about_method(result),
     studio_steps_panel(result, label)
   )

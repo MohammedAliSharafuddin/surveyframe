@@ -1263,6 +1263,11 @@ sframe_plot_for_result <- function(result, data, palette = c("web", "print")) {
     ngram_freq          = function() sframe_plot_ngram_frequency(result, palette),
     co_occurrence_network = function() sframe_plot_cooccurrence_network(result, palette),
     tidy_sentiment      = function() sframe_plot_sentiment(result, palette),
+    pca                 = ,
+    efa                 = function() sframe_plot_model_scree(result, palette),
+    cfa_fit             = function() sframe_plot_model_loadings(result, palette),
+    sem_fit             = ,
+    pls_sem_fit         = function() sframe_plot_model_paths(result, palette),
     NULL
   )
   if (is.null(builder)) return(NULL)

@@ -42,7 +42,7 @@ for ordered ones) or a lavaan estimator such as \code{"ML"}.}
 steps.}
 
 \item{bootstrap}{Number of bootstrap resamples for the indirect effects.
-\code{0} skips the bootstrap and reports no interval for them.}
+\code{0} skips the bootstrap, and the indirect effects then have point estimates only.}
 
 \item{seed}{Seed for the bootstrap, so a rerun gives the same intervals.}
 
@@ -69,7 +69,7 @@ bootstrap intervals, the number of resamples and the seed.
 }
 \details{
 Data come through \code{\link[=sframe_model_data]{sframe_model_data()}}, as for \code{\link[=sframe_fit_cfa]{sframe_fit_cfa()}}. A
-model that does not converge, or whose solution has a negative variance
+model that fails to converge, or whose solution has a negative variance
 or a standardised value beyond 1, returns a result that says so in place
 of estimates, at either step.
 }

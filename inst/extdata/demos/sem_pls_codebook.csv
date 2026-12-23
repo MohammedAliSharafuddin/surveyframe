@@ -44,3 +44,5 @@
 "it_3","I would pay to attend again.","likert","intention","3","Neither agree nor disagree"
 "it_3","I would pay to attend again.","likert","intention","4","Agree"
 "it_3","I would pay to attend again.","likert","intention","5","Strongly agree"
+"attendance","Had you attended this programme before?","single_choice",,"first_time","This was my first time"
+"attendance","Had you attended this programme before?","single_choice",,"returning","I had attended before"

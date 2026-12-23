@@ -975,6 +975,12 @@ factor_structure <- sf_instrument(
          roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4)))),
     list(id = "RQ2", research_question = "What factor structure do the items form?",
          family = "measurement", method = "efa_solution",
+         roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4)))),
+    list(id = "RQ3", research_question = "How many components summarise the items?",
+         family = "measurement", method = "pca",
+         roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4)))),
+    list(id = "RQ4", research_question = "Do the items load on 2 factors as the declared checks require?",
+         family = "measurement", method = "efa",
          roles = list(items = c(paste0("org_", 1:4), paste0("con_", 1:4))))
   )
 )
@@ -1010,6 +1016,9 @@ sem_comp <- c(
              "It was a good use of my time."), "satisfaction"),
   mk("it", c("I will attend next year.", "I would recommend it to a colleague.",
              "I would pay to attend again."), "intention"),
+  list(sf_choices("attendance", c("first_time", "returning"), c("This was my first time", "I had attended before")),
+       sf_item("attendance", "Had you attended this programme before?", type = "single_choice",
+               choice_set = "attendance")),
   list(sf_scale("content_quality", "Content quality", items = paste0("cq_", 1:3)),
        sf_scale("satisfaction", "Satisfaction", items = paste0("sa_", 1:3)),
        sf_scale("intention", "Intention to return", items = paste0("it_", 1:3)))
@@ -1072,7 +1081,24 @@ sem_pls <- sf_instrument(
     list(id = "RQ5", research_question = "Does content quality matter more to some attendees than others?",
          family = "regression", method = "moderation",
          roles = list(predictor = "content_quality", moderator = "satisfaction",
-                      outcome = "intention"))
+                      outcome = "intention")),
+    # The fitted models. 1,000 bootstrap draws keep the demo quick to run.
+    # A study keeps the default of 5,000.
+    list(id = "RQ6", research_question = "Does the measurement model meet its declared thresholds?",
+         family = "model", method = "cfa_fit",
+         roles = list(model = "m3")),
+    list(id = "RQ7", research_question = "Does content quality reach intention through satisfaction?",
+         family = "model", method = "sem_fit",
+         roles = list(model = "m1"), options = list(bootstrap = 1000)),
+    list(id = "RQ8", research_question = "What do the same paths give when estimated by PLS?",
+         family = "model", method = "pls_sem_fit",
+         roles = list(model = "m2"), options = list(bootstrap = 1000)),
+    list(id = "RQ9", research_question = "Could a common method explain the correlations?",
+         family = "model", method = "cmv",
+         roles = list(model = "m1")),
+    list(id = "RQ10", research_question = "Do first-time and returning attendees read the items alike?",
+         family = "model", method = "invariance",
+         roles = list(model = "m3", group = "attendance"))
   )
 )
 # Calibrated to seminr::mobi (2026-11-26). Content quality takes the 3
@@ -1108,6 +1134,9 @@ spx <- mvn_items(n, sp_R, demo_calibration$mobi_p5[sp_items])
 for (k in 1:3) sp[[paste0("cq_", k)]] <- spx[, k]
 for (k in 1:3) sp[[paste0("sa_", k)]] <- spx[, 3 + k]
 for (k in 1:3) sp[[paste0("it_", k)]] <- spx[, 6 + k]
+# Drawn on a stream of its own after the calibrated answers, so they stay as
+# they were. About 2 in 5 attendees had attended before.
+sp$attendance <- with_own_seed(4212, sample(c("first_time", "returning"), n, TRUE, c(0.6, 0.4)))
 write_demo("sem_pls", sem_pls, sp)
 
 # --- 13. branching ---------------------------------------------------------

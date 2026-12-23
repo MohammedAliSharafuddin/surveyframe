@@ -1,0 +1,50 @@
+---
+title: "Measurement invariance"
+description: "When to use a measurement invariance test in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Measurement invariance
+
+**When do I use a measurement invariance test?** Use a measurement invariance test when your research question and data follow this path on the method chooser: Measurement → Confirmatory → A check beside the model? Same model across groups → Measurement invariance.
+
+## Is it the right method?
+
+Check the path on the [Measure a construct chart](../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
+Alternatives on the same branch: [CFA, fitted](cfa-fitted.html), [common method variance](common-method-variance.html).
+
+## How do I plan it?
+
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+
+In R, the same plan, after `demo <- sframe_demo("sem_pls")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ10",
+  research_question = "Do first-time and returning attendees read the items alike?",
+  method = "invariance",
+  roles = list(model = "m3", group = "attendance")
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
+
+## How do I read and report it?
+
+The configural, metric and scalar models are fitted in turn, and each is compared with the one before by the drop in CFI.
+
+From the `sem_pls` demo, surveyframe writes this result:
+
+> Across 2 groups of attendance, the measurement model reached scalar invariance (equal loadings and intercepts). The metric against configural comparison gave a drop in CFI of 0.000 against a limit of 0.01. The scalar against metric comparison gave a drop in CFI of 0.000 against a limit of 0.01.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a measurement invariance test?","acceptedAnswer":{"@type":"Answer","text":"Use a measurement invariance test when your research question and data follow this path on the method chooser: Measurement → Confirmatory → A check beside the model? Same model across groups → Measurement invariance."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Measurement invariance","about":"Use a measurement invariance test when your research question and data follow this path on the method chooser: Measurement → Confirmatory → A check beside the model? Same model across groups → Measurement invariance.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

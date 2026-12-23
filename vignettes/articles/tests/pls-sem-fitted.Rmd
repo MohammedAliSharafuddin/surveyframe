@@ -1,0 +1,51 @@
+---
+title: "PLS-SEM, fitted"
+description: "When to use a fitted PLS-SEM model in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / PLS-SEM, fitted
+
+**When do I use a fitted PLS-SEM model?** Use a fitted PLS-SEM model when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, predictive, fit it here → PLS-SEM fitted.
+
+## Is it the right method?
+
+Check the path on the [Measure a construct chart](../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
+Alternatives on the same branch: [CB-SEM, fitted](sem-fitted.html), [PLS-SEM syntax](pls-sem.html).
+
+## How do I plan it?
+
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+
+In R, the same plan, after `demo <- sframe_demo("sem_pls")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ8",
+  research_question = "What do the same paths give when estimated by PLS?",
+  method = "pls_sem_fit",
+  roles = list(model = "m2"),
+  options = list(bootstrap = 1000)
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
+
+## How do I read and report it?
+
+surveyframe fits the saved model with seminr. Reflective constructs are estimated as mode A composites, without the consistent PLS correction, and the report says so. PLS-SEM gives no global test of fit.
+
+From the `sem_pls` demo, surveyframe writes this result:
+
+> Content quality to Satisfaction: β = 0.63, 95% bootstrap CI [0.53, 0.73], p < .001, f-squared = 0.65. Satisfaction to Intention to return: β = 0.40, 95% bootstrap CI [0.15, 0.61], p = .002, f-squared = 0.12. Content quality to Intention to return: β = 0.19, 95% bootstrap CI [-0.02, 0.40], p = .092, f-squared = 0.03. R-squared: Satisfaction = .39, Intention to return = .29.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a fitted PLS-SEM model?","acceptedAnswer":{"@type":"Answer","text":"Use a fitted PLS-SEM model when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, predictive, fit it here → PLS-SEM fitted."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"PLS-SEM, fitted","about":"Use a fitted PLS-SEM model when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, predictive, fit it here → PLS-SEM fitted.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

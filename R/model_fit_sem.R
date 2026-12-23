@@ -138,7 +138,7 @@ sframe_lavaan_indirect <- function(fun, syntax, md, estimator, ind_ids, model, b
 #' bootstrap intervals, the number of resamples and the seed.
 #'
 #' Data come through [sframe_model_data()], as for [sframe_fit_cfa()]. A
-#' model that does not converge, or whose solution has a negative variance
+#' model that fails to converge, or whose solution has a negative variance
 #' or a standardised value beyond 1, returns a result that says so in place
 #' of estimates, at either step.
 #'
@@ -148,7 +148,7 @@ sframe_lavaan_indirect <- function(fun, syntax, md, estimator, ind_ids, model, b
 #' @param residual_covariances As for [sframe_fit_cfa()]. They enter both
 #'   steps.
 #' @param bootstrap Number of bootstrap resamples for the indirect effects.
-#'   `0` skips the bootstrap and reports no interval for them.
+#'   `0` skips the bootstrap, and the indirect effects then have point estimates only.
 #' @param seed Seed for the bootstrap, so a rerun gives the same intervals.
 #'
 #' @return An `sframe_cb_sem_result`, the shared model result. `measurement`
@@ -313,7 +313,7 @@ sframe_fit_sem <- function(data, instrument, model,
   }
   diag <- sframe_lavaan_diagnostics(fit, mi_minimum)
   path_apa <- vapply(seq_len(nrow(paths)), function(i) {
-    sprintf("%s to %s: beta = %s, b = %s, 95%% CI [%s, %s], p %s",
+    sprintf("%s to %s: \u03b2 = %s, b = %s, 95%% CI [%s, %s], p %s",
             paths$from[i], paths$to[i], formatC(paths$std_estimate[i], digits = 2, format = "f"),
             formatC(paths$estimate[i], digits = 2, format = "f"),
             formatC(paths$ci_lower[i], digits = 2, format = "f"),

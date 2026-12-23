@@ -338,7 +338,13 @@ sframe_report_setup_code <- quote({
       # A Typst PDF takes the table as Typst, with its spanning headings and
       # APA rules. The Markdown table above still measures its width.
       if (identical(out_to, "typst")) {
-        out <- raw_out("typst", sframe_tbl_typst(x, col_names = own_heads))
+        # The Typst table sets its own note, with the caller's note and the
+        # long-table line before the abbreviations, so no second note follows
+        # it below.
+        out <- raw_out("typst", sframe_tbl_typst(
+          x, note = if (length(c(note, long_note))) paste(c(note, long_note), collapse = " "),
+          col_names = own_heads))
+        note_md <- NULL
       }
     } else {
       out <- do.call(knitr::kable, c(list(x, format = "pipe"), args))
@@ -925,8 +931,7 @@ sframe_report_section_code <- list(
         # A second table the result carries: the quanteda runner's leading
         # features, or a moderation's conditional slopes at the moderator's
         # own values.
-        sup <- r$supplement
-        if (!is.null(sup)) {
+        for (sup in r$supplements %||% (if (!is.null(r$supplement)) list(r$supplement))) {
           cat("\n")
           print(apa_kable(sframe_apa_cells(sup$table),
                       caption = if (out_html) sup$caption_html else sup$caption, row.names = FALSE,

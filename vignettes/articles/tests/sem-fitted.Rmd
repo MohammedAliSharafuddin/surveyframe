@@ -1,0 +1,51 @@
+---
+title: "Covariance-based structural equation model, fitted"
+description: "When to use a fitted covariance-based structural equation model in survey research, how to plan it in SurveyStudio or R, sample size, assumptions and reporting."
+---
+
+[Documentation](../docs.html) / [Choose a method](../docs/methods/choose-a-method.html) / Covariance-based structural equation model, fitted
+
+**When do I use a fitted covariance-based structural equation model?** Use a fitted covariance-based structural equation model when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, fit it here → CB-SEM fitted.
+
+## Is it the right method?
+
+Check the path on the [Measure a construct chart](../docs/methods/choose-a-method.html#how-do-i-check-a-scale-or-a-measurement-model).
+Alternatives on the same branch: [PLS-SEM, fitted](pls-sem-fitted.html), [CFA, fitted](cfa-fitted.html).
+
+## How do I plan it?
+
+In SurveyStudio, open the **Plan** stage, tap **+ Add research question**, then use **Help me choose a method** or pick the method from the list. Then set each role to its question.
+
+In R, the same plan, after `demo <- sframe_demo("sem_pls")`, `instrument <- demo$instrument` and `responses <- demo$responses`:
+
+```r
+sframe_plan(instrument) <- list(list(
+  id = "RQ7",
+  research_question = "Does content quality reach intention through satisfaction?",
+  method = "sem_fit",
+  roles = list(model = "m1"),
+  options = list(bootstrap = 1000)
+))
+results <- run_analysis_plan(responses, instrument)
+```
+
+## How many respondents do I need?
+
+This method has no power calculation. Enter the planned size in Survey settings, under Study.
+
+## How do I read and report it?
+
+The measurement model is reported first, with a line on whether its checks were met, and the structural paths follow under that line.
+
+From the `sem_pls` demo, surveyframe writes this result:
+
+> Measurement model: Scaled chi-square(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR). 3 of 22 measurement checks were missed (Standardised loading, Composite reliability, AVE), so read the structural results below with that in mind. Full model: Scaled chi-square(24) = 19.68, p = .715, CFI = 1.00, TLI = 1.01, RMSEA = .00, 90% CI [.00, .05], SRMR = .04 (MLR). Content quality to Satisfaction: β = 0.76, b = 0.57, 95% CI [0.38, 0.77], p < .001. Satisfaction to Intention to return: β = 0.51, b = 1.03, 95% CI [0.17, 1.89], p = .019. Content quality to Intention to return: β = 0.13, b = 0.20, 95% CI [-0.37, 0.77], p = .497.
+
+```{=html}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use a fitted covariance-based structural equation model?","acceptedAnswer":{"@type":"Answer","text":"Use a fitted covariance-based structural equation model when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, fit it here → CB-SEM fitted."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Covariance-based structural equation model, fitted","about":"Use a fitted covariance-based structural equation model when your research question and data follow this path on the method chooser: Measurement → Confirmatory → Structural paths? Yes, fit it here → CB-SEM fitted.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}
+</script>
+```

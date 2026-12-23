@@ -64,11 +64,16 @@ test_that("EFA loadings, communalities and factor correlations match psych::fa",
   expect_identical(fa$status, "ok")
   x <- coded()
   ref <- psych::fa(x, nfactors = 2, fm = "minres", rotate = "oblimin")
+  # The rotation is iterative and GPArotation stops at a change of 1e-5, so
+  # 2 runs of the same rotation agree to about that and no closer: on the
+  # CI runners they differed in the 6th decimal. The extraction, which
+  # does not iterate on a rotation, is compared exactly.
+  rot <- 1e-4
   expect_equal(as.matrix(fa$measurement$pattern[, c("F1", "F2")]), unclass(ref$loadings),
-               ignore_attr = TRUE)
+               ignore_attr = TRUE, tolerance = rot)
   expect_equal(as.matrix(fa$measurement$structure[, c("F1", "F2")]), unclass(ref$Structure),
-               ignore_attr = TRUE)
-  expect_equal(fa$measurement$factor_correlations, ref$Phi, ignore_attr = TRUE)
+               ignore_attr = TRUE, tolerance = rot)
+  expect_equal(fa$measurement$factor_correlations, ref$Phi, ignore_attr = TRUE, tolerance = rot)
   expect_equal(fa$measurement$communalities$communality, as.numeric(ref$communality))
   expect_equal(fa$measurement$communalities$uniqueness, as.numeric(ref$uniquenesses))
   expect_identical(fa$estimation$extraction, "minres")
@@ -151,7 +156,7 @@ test_that("reversed items are reversed before analysis and named", {
   expect_match(a$diagnostics$notes, "Reversed before analysis: con_2", all = FALSE)
   expect_equal(abs(a$measurement$pattern$F1[6] + b$measurement$pattern$F1[6]) +
                  abs(a$measurement$pattern$F2[6] + b$measurement$pattern$F2[6]), 0,
-               tolerance = 1e-6)
+               tolerance = 1e-4)
 })
 
 test_that("bad item sets and out-of-range counts give plain messages", {
@@ -188,7 +193,7 @@ test_that("PCA and EFA loadings match jamovi's jmv", {
   j <- suppressWarnings(jmv::efa(x, vars = names(x), nFactorMethod = "fixed", nFactors = 2,
                 extraction = "minres", rotation = "oblimin", hideLoadings = 0))$loadings$asDF
   expect_equal(as.matrix(fa$measurement$pattern[, c("F1", "F2")]),
-               as.matrix(j[, c("pc1", "pc2")]), ignore_attr = TRUE, tolerance = 1e-6)
+               as.matrix(j[, c("pc1", "pc2")]), ignore_attr = TRUE, tolerance = 1e-4)
   expect_equal(fa$measurement$communalities$uniqueness, j$uniq, tolerance = 1e-6)
   pc <- sframe_pca(fs$responses, fs$instrument, ncomponents = 2, rotation = "varimax")
   jp <- jmv::pca(x, vars = names(x), nFactorMethod = "fixed", nFactors = 2,

@@ -39,7 +39,7 @@ are indicators, how they are coded and which rows are used.
 \details{
 \itemize{
 \item \strong{Raw indicators.} A model is fitted on the item columns. A scale id
-named as an indicator is refused, since a scale score is not an item.
+named as an indicator is refused, since a scale score is a sum of items.
 \item \strong{Columns.} A matrix item named as an indicator stands for each of its
 rows, every row a separate indicator. A ranking or multiple-choice item
 is refused, since its values are ranks or 0 or 1 choices.
@@ -48,7 +48,7 @@ outside the set's scoring run (such as 99 for "do not know") are
 missing, and every reverse-coded item is reversed on its declared
 bounds, exactly as \code{\link[=score_scales]{score_scales()}} does. A reversed item
 therefore loads in the same direction as the others. Syntax from
-\code{\link[=sframe_syntax_cfa]{sframe_syntax_cfa()}} fitted on raw data does not reverse them, and
+\code{\link[=sframe_syntax_cfa]{sframe_syntax_cfa()}} fitted on raw data leaves them as answered, and
 there a reversed item loads negatively.
 \item \strong{Ordinal indicators.} With \code{ordered = TRUE} the indicators are
 returned as ordered factors.

@@ -74,7 +74,8 @@ sframe_seminr_boot_table <- function(tab, back = NULL, sep = "  ->  ") {
 #'   out-of-sample prediction through PLSpredict (RMSE and MAE per indicator
 #'   of each endogenous construct, beside a linear model benchmark).
 #'
-#' PLS-SEM has no global test of model fit, so none is reported.
+#' PLS-SEM lacks a global test of model fit, so the result reports the
+#' measurement and structural checks alone.
 #'
 #' Every construct is estimated as a composite, as in standard PLS-SEM and in
 #' [sframe_syntax_pls()]: a reflective or composite construct with
@@ -92,7 +93,7 @@ sframe_seminr_boot_table <- function(tab, back = NULL, sep = "  ->  ") {
 #' @param missing `"mean_replacement"` or `"listwise"`.
 #' @param inner_weights `"path_weighting"` or `"path_factorial"`.
 #' @param bootstrap Number of bootstrap resamples. `0` skips the bootstrap,
-#'   and then no interval or p value is reported.
+#'   and the paths then have point estimates only.
 #' @param predict Logical. Whether to run PLSpredict.
 #' @param folds Number of folds for PLSpredict.
 #' @param seed Seed for the bootstrap and the prediction folds.
@@ -187,7 +188,7 @@ sframe_fit_pls <- function(data, instrument, model,
   data_summary <- sframe_model_data_summary(md)
   notes <- c(md$notes, if (length(md$reversed)) paste0(
     "Reversed before the fit: ", paste(md$reversed, collapse = ", "), "."),
-    "PLS-SEM has no global test of model fit, so none is reported.")
+    "PLS-SEM has no global test of model fit.")
   if (inherits(pls, "error")) {
     return(sframe_new_model_result("pls_sem", model_id = model$id, status = "error",
       estimation = estimation, data = data_summary,
@@ -353,7 +354,7 @@ sframe_fit_pls <- function(data, instrument, model,
   rownames(checks) <- NULL
 
   path_apa <- vapply(seq_len(nrow(paths_tab)), function(i) {
-    base <- sprintf("%s to %s: beta = %s", paths_tab$from[i], paths_tab$to[i],
+    base <- sprintf("%s to %s: \u03b2 = %s", paths_tab$from[i], paths_tab$to[i],
                     formatC(paths_tab$estimate[i], digits = 2, format = "f"))
     if (!is.null(paths_tab$ci_lower)) {
       base <- sprintf("%s, %s%% bootstrap CI [%s, %s], p %s", base, format(100 * level),

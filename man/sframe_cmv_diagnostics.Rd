@@ -24,7 +24,7 @@ construct).
 }
 \description{
 Two screening checks for variance that comes from the method of
-measurement and not from the constructs. The first is the share of
+measurement in place of the constructs. The first is the share of
 variance in all the model's indicators that the first unrotated principal
 component explains, often called Harman's single factor test: a share of
 .50 or more points to a single source dominating the answers. The second
@@ -33,8 +33,8 @@ is regressed on all the others, and a variance inflation factor of 3.3 or
 more points to common method bias. Both thresholds can be declared.
 }
 \details{
-Neither check proves the absence of method variance. A procedural remedy
-in the questionnaire design does more than either.
+Both are screens, and a clean result leaves method variance possible. A
+procedural remedy in the questionnaire design does more than either.
 
 Data come through \code{\link[=sframe_model_data]{sframe_model_data()}}, with rows that answer every
 indicator. Base R only.

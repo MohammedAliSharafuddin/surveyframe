@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "7ab9a7b07b01163977fa5e412e619b257018071dbc562d966ba81e0d1e2eb59c",
+    "value": "96607f352ba85a4fd14c4560908d7468800edbcbece94569ff0b2c7f9a61b60d",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Does content quality bring people back?",
     "version": "1.0.0",
-    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
+    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM models are fitted here and also given as syntax to fit in lavaan and seminr.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -96,6 +96,14 @@
       "choice_set": "agree5",
       "scale_id": "intention",
       "reverse": false
+    },
+    {
+      "id": "attendance",
+      "label": "Had you attended this programme before?",
+      "type": "single_choice",
+      "required": false,
+      "choice_set": "attendance",
+      "reverse": false
     }
   ],
   "choices": [
@@ -103,6 +111,13 @@
       "id": "agree5",
       "values": [1, 2, 3, 4, 5],
       "labels": ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"],
+      "allow_other": false,
+      "randomise": false
+    },
+    {
+      "id": "attendance",
+      "values": ["first_time", "returning"],
+      "labels": ["This was my first time", "I had attended before"],
       "allow_other": false,
       "randomise": false
     }
@@ -236,6 +251,101 @@
       "status": "draft",
       "requires_data": true,
       "test": "moderation",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ6",
+      "research_question": "Does the measurement model meet its declared thresholds?",
+      "family": "model",
+      "method": "cfa_fit",
+      "roles": {
+        "model": "m3"
+      },
+      "objective": "O4",
+      "decision_rule": "Accept the measurement model when CFI and TLI are .95 or above, RMSEA .06 or below, SRMR .08 or below, each loading .50 or above, AVE .50 or above and HTMT below .85.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "cfa_fit",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ7",
+      "research_question": "Does content quality reach intention through satisfaction?",
+      "family": "model",
+      "method": "sem_fit",
+      "roles": {
+        "model": "m1"
+      },
+      "options": {
+        "bootstrap": 1000
+      },
+      "objective": "O2",
+      "decision_rule": "Treat the indirect effect as present when its 95% bootstrap confidence interval excludes 0.",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "sem_fit",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ8",
+      "research_question": "What do the same paths give when estimated by PLS?",
+      "family": "model",
+      "method": "pls_sem_fit",
+      "roles": {
+        "model": "m2"
+      },
+      "options": {
+        "bootstrap": 1000
+      },
+      "objective": "O2",
+      "decision_rule": "Treat a path as present when its 95% bootstrap confidence interval excludes 0.",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "pls_sem_fit",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ9",
+      "research_question": "Could a common method explain the correlations?",
+      "family": "model",
+      "method": "cmv",
+      "roles": {
+        "model": "m1"
+      },
+      "objective": "O4",
+      "decision_rule": "Treat common method variance as a concern when the first component explains .50 or more of the variance, or a full collinearity VIF reaches 3.3.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "cmv",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ10",
+      "research_question": "Do first-time and returning attendees read the items alike?",
+      "family": "model",
+      "method": "invariance",
+      "roles": {
+        "model": "m3",
+        "group": "attendance"
+      },
+      "objective": "O4",
+      "decision_rule": "Accept each level of invariance when CFI drops by .01 or less from the level before.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "invariance",
       "interpretation": "",
       "citations": []
     }
@@ -418,6 +528,10 @@
       {
         "id": "O3",
         "text": "Test whether satisfaction changes the effect of content quality on intention."
+      },
+      {
+        "id": "O4",
+        "text": "Check the fitted models against their declared thresholds, and whether the items work alike for first-time and returning attendees."
       }
     ],
     "sampling": {

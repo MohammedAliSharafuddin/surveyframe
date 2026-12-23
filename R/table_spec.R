@@ -248,14 +248,16 @@ sframe_typst_escape <- function(x) {
   gsub("([\\\\#$*_`<>@\\[\\]~=/'\"-])", "\\\\\\1", x, perl = TRUE)
 }
 
-# An HTML heading as Typst markup: italics in underscores, subscripts and
+# An HTML heading as Typst markup: italics as #emph[], since an underscore
+# closing before a superscript (an italic R before its square) leaves Typst
+# reading the emphasis as unclosed, subscripts and
 # superscripts as functions, entities decoded, the rest escaped.
 sframe_typst_heading <- function(html) {
   vapply(html, function(h) {
     toks <- regmatches(h, gregexpr("<em>[^<]*</em>|<sub>[^<]*</sub>|<sup>[^<]*</sup>|<[^>]+>|[^<]+", h))[[1]]
     dec <- function(s) sframe_typst_escape(sframe_html_heading_md(s))
     out <- vapply(toks, function(t) {
-      if (startsWith(t, "<em>")) paste0("_", dec(gsub("</?em>", "", t)), "_")
+      if (startsWith(t, "<em>")) paste0("#emph[", dec(gsub("</?em>", "", t)), "]")
       else if (startsWith(t, "<sub>")) paste0("#sub[", dec(gsub("</?sub>", "", t)), "]")
       else if (startsWith(t, "<sup>")) paste0("#super[", dec(gsub("</?sup>", "", t)), "]")
       else if (startsWith(t, "<")) ""

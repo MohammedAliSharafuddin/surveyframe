@@ -586,23 +586,24 @@
      {
       "t": "Exploratory",
       "k": "kind",
-      "skip": 1,
       "c": [
        {
-        "t": "Sampling adequacy (KMO, Bartlett)",
-        "k": "run",
-        "id": "efa_readiness",
-        "name": "the KMO measure and Bartlett's test",
-        "slug": "kmo-and-bartletts-test",
+        "t": "Components or common factors?",
+        "k": "ask",
         "c": [
+         {"t": "Principal component analysis", "k": "run", "id": "pca", "name": "principal component analysis", "slug": "principal-component-analysis", "el": "Components"},
          {
-          "t": "Exploratory factor analysis",
+          "t": "Sampling adequacy (KMO, Bartlett)",
           "k": "run",
-          "id": "efa_solution",
-          "name": "exploratory factor analysis",
-          "slug": "exploratory-factor-analysis",
-          "el": "Then"
-         }
+          "id": "efa_readiness",
+          "name": "the KMO measure and Bartlett's test",
+          "slug": "kmo-and-bartletts-test",
+          "el": "Common factors",
+          "c": [
+           {"t": "Exploratory factor analysis", "k": "run", "id": "efa_solution", "name": "exploratory factor analysis", "slug": "exploratory-factor-analysis", "el": "Then"}
+          ]
+         },
+         {"t": "EFA with declared checks", "k": "run", "id": "efa", "name": "exploratory factor analysis with declared checks", "slug": "efa-with-declared-checks", "el": "Common factors, checked"}
         ]
        }
       ]
@@ -615,30 +616,20 @@
         "t": "Structural paths?",
         "k": "ask",
         "c": [
-         {
-          "t": "CFA syntax",
-          "k": "run",
-          "id": "cfa_lavaan_syntax",
-          "name": "confirmatory factor analysis syntax",
-          "slug": "confirmatory-factor-analysis",
-          "el": "No"
-         },
-         {
-          "t": "CB-SEM syntax",
-          "k": "run",
-          "id": "sem_lavaan_syntax",
-          "name": "structural equation modelling syntax",
-          "slug": "structural-equation-modelling",
-          "el": "Yes"
-         },
-         {
-          "t": "PLS-SEM syntax",
-          "k": "run",
-          "id": "seminr_syntax",
-          "name": "PLS-SEM syntax",
-          "slug": "pls-sem",
-          "el": "Yes, predictive"
-         }
+         {"t": "CFA syntax", "k": "run", "id": "cfa_lavaan_syntax", "name": "confirmatory factor analysis syntax", "slug": "confirmatory-factor-analysis", "el": "No"},
+         {"t": "CFA fitted", "k": "run", "id": "cfa_fit", "name": "a fitted confirmatory factor analysis", "slug": "cfa-fitted", "el": "No, fit it here"},
+         {"t": "CB-SEM syntax", "k": "run", "id": "sem_lavaan_syntax", "name": "structural equation modelling syntax", "slug": "structural-equation-modelling", "el": "Yes"},
+         {"t": "CB-SEM fitted", "k": "run", "id": "sem_fit", "name": "a fitted structural equation model", "slug": "sem-fitted", "el": "Yes, fit it here"},
+         {"t": "PLS-SEM syntax", "k": "run", "id": "seminr_syntax", "name": "PLS-SEM syntax", "slug": "pls-sem", "el": "Yes, predictive"},
+         {"t": "PLS-SEM fitted", "k": "run", "id": "pls_sem_fit", "name": "a fitted PLS-SEM model", "slug": "pls-sem-fitted", "el": "Yes, predictive, fit it here"}
+        ]
+       },
+       {
+        "t": "A check beside the model?",
+        "k": "ask",
+        "c": [
+         {"t": "Measurement invariance", "k": "run", "id": "invariance", "name": "a measurement invariance test", "slug": "measurement-invariance", "el": "Same model across groups"},
+         {"t": "Common method variance", "k": "run", "id": "cmv", "name": "common method variance checks", "slug": "common-method-variance", "el": "Method variance"}
         ]
        }
       ]

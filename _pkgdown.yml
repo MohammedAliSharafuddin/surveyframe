@@ -208,13 +208,15 @@ articles:
     desc: >
       Read these when a study calls for them. Small-sample inference covers
       studies below the n = 30 threshold, multi-criteria decision analysis
-      covers ranking alternatives against criteria that compete, and text
-      analysis covers open-ended survey responses.
+      covers ranking alternatives against criteria that compete, text
+      analysis covers open-ended survey responses, and model fitting covers
+      PCA, EFA, CFA, CB-SEM and PLS-SEM.
     navbar: ~
     contents:
       - small-sample
       - mcdm-analysis
       - text-analysis
+      - fitting-models
 
 reference:
   - title: "Start here"
@@ -394,8 +396,9 @@ reference:
 
   - title: "Models and syntax"
     desc: >
-      Declare constructs, paths and covariances, and generate lavaan, seminr
-      and psych syntax from the instrument.
+      Declare constructs, paths and covariances, fit them with lavaan, seminr
+      and psych, and generate the same syntax to fit elsewhere. Each fit
+      reports every value beside its cutoff.
     contents:
       - sframe_model_spec
       - sframe_construct

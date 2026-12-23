@@ -51,14 +51,13 @@ lavaan, at 3 levels: configural (the same structure), metric (equal
 loadings) and scalar (equal loadings and intercepts, or thresholds for
 ordered indicators). Each level is compared with the one before by a
 chi-square difference test and by the drop in CFI. A level holds when CFI
-drops by no more than the declared amount, .01 by default (Cheung &
-Rensvold, 2002), and the test stops at the first level that does not
-hold.
+drops by at most the declared amount, .01 by default (Cheung &
+Rensvold, 2002), and the test stops at the first level that fails.
 }
 \details{
 Data come through \code{\link[=sframe_model_data]{sframe_model_data()}}, as for \code{\link[=sframe_fit_cfa]{sframe_fit_cfa()}}.
-Rows with no group are left out. A group with fewer than 100 usable rows
-is noted, since invariance tests are weak there, and a fit that does not
+Rows missing a group are left out. A group with fewer than 100 usable rows
+is noted, since invariance tests are weak there, and a fit that fails to
 converge or is inadmissible ends the test with the reason.
 }
 \examples{

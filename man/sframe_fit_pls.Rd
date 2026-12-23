@@ -31,7 +31,7 @@ sframe_fit_pls(
 \item{inner_weights}{\code{"path_weighting"} or \code{"path_factorial"}.}
 
 \item{bootstrap}{Number of bootstrap resamples. \code{0} skips the bootstrap,
-and then no interval or p value is reported.}
+and the paths then have point estimates only.}
 
 \item{predict}{Logical. Whether to run PLSpredict.}
 
@@ -71,7 +71,8 @@ out-of-sample prediction through PLSpredict (RMSE and MAE per indicator
 of each endogenous construct, beside a linear model benchmark).
 }
 
-PLS-SEM has no global test of model fit, so none is reported.
+PLS-SEM lacks a global test of model fit, so the result reports the
+measurement and structural checks alone.
 
 Every construct is estimated as a composite, as in standard PLS-SEM and in
 \code{\link[=sframe_syntax_pls]{sframe_syntax_pls()}}: a reflective or composite construct with

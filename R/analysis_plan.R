@@ -60,12 +60,32 @@
   fornell_1981 = list(
     key  = "fornell_1981",
     apa  = "Fornell, C., & Larcker, D. F. (1981). Evaluating structural equation models with unobservable variables and measurement error. *Journal of Marketing Research*, *18*(1), 39-50. https://doi.org/10.1177/002224378101800104",
-    use  = "scale_validity"
+    use  = c("scale_validity", "cfa_fit", "sem_fit")
   ),
   henseler_2015 = list(
     key  = "henseler_2015",
     apa  = "Henseler, J., Ringle, C. M., & Sarstedt, M. (2015). A new criterion for assessing discriminant validity in variance-based structural equation modeling. *Journal of the Academy of Marketing Science*, *43*(1), 115-135. https://doi.org/10.1007/s11747-014-0403-8",
-    use  = "scale_validity"
+    use  = c("scale_validity", "cfa_fit", "sem_fit", "pls_sem_fit")
+  ),
+  hu_1999 = list(
+    key  = "hu_1999",
+    apa  = "Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. *Structural Equation Modeling*, *6*(1), 1-55. https://doi.org/10.1080/10705519909540118",
+    use  = c("cfa_fit", "sem_fit", "invariance")
+  ),
+  cheung_2002 = list(
+    key  = "cheung_2002",
+    apa  = "Cheung, G. W., & Rensvold, R. B. (2002). Evaluating goodness-of-fit indexes for testing measurement invariance. *Structural Equation Modeling*, *9*(2), 233-255. https://doi.org/10.1207/S15328007SEM0902_5",
+    use  = "invariance"
+  ),
+  kock_2015 = list(
+    key  = "kock_2015",
+    apa  = "Kock, N. (2015). Common method bias in PLS-SEM: A full collinearity assessment approach. *International Journal of e-Collaboration*, *11*(4), 1-10. https://doi.org/10.4018/ijec.2015100101",
+    use  = "cmv"
+  ),
+  horn_1965 = list(
+    key  = "horn_1965",
+    apa  = "Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. *Psychometrika*, *30*(2), 179-185. https://doi.org/10.1007/BF02289447",
+    use  = c("pca", "efa")
   ),
   hair_2019 = list(
     key  = "hair_2019",
@@ -1914,6 +1934,10 @@ sframe_method_label <- function(test) {
     reliability_alpha = "Cronbach's alpha", reliability_omega = "McDonald's omega",
     item_diagnostics = "item analysis", cfa_lavaan_syntax = "CFA syntax",
     sem_lavaan_syntax = "CB-SEM syntax", seminr_syntax = "PLS-SEM syntax",
+    pca = "principal component analysis", efa = "exploratory factor analysis",
+    cfa_fit = "confirmatory factor analysis", sem_fit = "covariance-based structural equation model",
+    pls_sem_fit = "PLS structural equation model", invariance = "measurement invariance test",
+    cmv = "common method variance check",
     frequency = "frequency table", descriptives = "descriptive statistics",
     scale_descriptives = "scale descriptives", missing_data = "missing-data analysis",
     quality = "data quality checks",
@@ -1994,6 +2018,8 @@ sframe_vars_for_method <- function(method, roles, block) {
                sframe_role_values(roles, c("outcome", "dependent"))),
     repeated_anova = sframe_role_values(roles, c("measures", "variables")),
     efa_solution = sframe_role_values(roles, c("items", "variables")),
+    pca = sframe_role_values(roles, c("items", "variables")),
+    efa = sframe_role_values(roles, c("items", "variables")),
     kruskal_wallis = c(sframe_role_values(roles, "group"),
                        sframe_role_values(roles, c("outcome", "dependent"))),
     friedman = sframe_role_values(roles, c("measures", "variables")),
@@ -2761,6 +2787,13 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
         if (is.null(model)) list(test = test, error = "PLS-SEM syntax requires a saved model role.")
         else list(test = test, syntax = sframe_syntax_pls(model), apa = "PLS-SEM seminr syntax generated.", prompt = "Fit with seminr only when the optional package is installed.")
       },
+      pca                = ,
+      efa                = ,
+      cfa_fit            = ,
+      sem_fit            = ,
+      pls_sem_fit        = ,
+      invariance         = ,
+      cmv                = sframe_run_model_block(test, data, instrument, roles, options, block$id),
       crosstab           = sframe_run_crosstab(data, vars, options),
       chi_square         = sframe_run_crosstab(data, vars, options),
       fisher_exact       = sframe_run_fisher(data, roles, options),
@@ -3572,8 +3605,7 @@ render_results <- function(
     }
     # Every table titled, and numbered once the page is assembled.
     tbl_html <- table_html(r[["table"]], sframe_result_float_title(r, i))
-    supplement <- sframe_result_supplement(r)
-    if (!is.null(supplement)) {
+    for (supplement in sframe_result_supplements(r)) {
       tbl_html <- paste0(tbl_html, table_html(supplement$table, supplement$caption))
     }
 

@@ -372,12 +372,12 @@ sframe_fit_model_list <- function(instrument, model) {
 #' from [sframe_syntax_cfa()] fitted to the raw answers would show that item
 #' with a negative loading instead.
 #'
-#' A model that does not converge, or whose solution has a negative variance
+#' A model that fails to converge, or whose solution has a negative variance
 #' or a standardised value beyond 1, returns a result whose status says so,
-#' with the reason, and whose estimates are not printed or reported.
+#' with the reason, in place of its estimates.
 #' Modification indices at or above `mi_minimum` and residual correlations
-#' beyond .10 are listed as diagnostics. The model is never changed by them:
-#' a respecified model is a new model, declared as an amendment.
+#' beyond .10 are listed as diagnostics. The model stays as declared: a
+#' respecified model is a new model, declared as an amendment.
 #'
 #' @param data A response data frame.
 #' @param instrument An `sframe` object.
@@ -400,7 +400,7 @@ sframe_fit_model_list <- function(instrument, model) {
 #'   holds `fit` (the global fit indices), `fit_table`, `loadings`,
 #'   `reliability`, `latent_correlations`, `fornell_larcker` and `htmt`.
 #'   `diagnostics` holds the modification indices and residual correlations,
-#'   lavaan's warnings and, for a result that is not usable, the reason.
+#'   lavaan's warnings and, for an unusable result, the reason.
 #' @references Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit
 #'   indexes in covariance structure analysis: Conventional criteria versus
 #'   new alternatives. *Structural Equation Modeling, 6*(1), 1-55.

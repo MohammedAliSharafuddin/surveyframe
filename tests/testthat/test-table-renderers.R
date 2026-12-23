@@ -95,7 +95,22 @@ test_that("a table split in 2 keeps its rows' indents and its marks", {
 
 test_that("Typst escapes the characters it reads as markup", {
   expect_identical(surveyframe:::sframe_typst_escape("a*b_c#d[e]$"), "a\\*b\\_c\\#d\\[e\\]\\$")
-  expect_identical(surveyframe:::sframe_typst_heading("<em>M</em><sub>diff</sub>"), "_M_#sub[diff]")
+  expect_identical(surveyframe:::sframe_typst_heading("<em>M</em><sub>diff</sub>"), "#emph[M]#sub[diff]")
+  expect_identical(surveyframe:::sframe_typst_heading("<em>R</em>\u00b2"), "#emph[R]\u00b2")
+})
+
+test_that("an italic heading followed by a superscript compiles in Typst", {
+  skip_if_not_slow()
+  q <- Sys.which("quarto")
+  skip_if(!nzchar(q), "Quarto is not installed")
+  x <- data.frame(Construct = c("a", "b"), r_squared = c(.2, .4), f2 = c(.1, .3))
+  attr(x, "sframe_format") <- list(labels = c(f2 = "<em>f</em>\u00b2"))
+  f <- tempfile(fileext = ".typ")
+  writeLines(c("#set page(width: 16cm, height: auto)",
+               surveyframe:::sframe_tbl_typst(sframe_apa_cells(x))), f, useBytes = TRUE)
+  pdf <- sub("typ$", "pdf", f)
+  res <- suppressWarnings(system2(q, c("typst", "compile", shQuote(f), shQuote(pdf)), stdout = TRUE, stderr = TRUE))
+  expect_true(file.exists(pdf), info = paste(res, collapse = "\n"))
 })
 
 test_that("the Typst table compiles where Quarto is installed", {

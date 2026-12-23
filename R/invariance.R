@@ -10,13 +10,12 @@
 #' loadings) and scalar (equal loadings and intercepts, or thresholds for
 #' ordered indicators). Each level is compared with the one before by a
 #' chi-square difference test and by the drop in CFI. A level holds when CFI
-#' drops by no more than the declared amount, .01 by default (Cheung &
-#' Rensvold, 2002), and the test stops at the first level that does not
-#' hold.
+#' drops by at most the declared amount, .01 by default (Cheung &
+#' Rensvold, 2002), and the test stops at the first level that fails.
 #'
 #' Data come through [sframe_model_data()], as for [sframe_fit_cfa()].
-#' Rows with no group are left out. A group with fewer than 100 usable rows
-#' is noted, since invariance tests are weak there, and a fit that does not
+#' Rows missing a group are left out. A group with fewer than 100 usable rows
+#' is noted, since invariance tests are weak there, and a fit that fails to
 #' converge or is inadmissible ends the test with the reason.
 #'
 #' @inheritParams sframe_fit_cfa
@@ -180,7 +179,7 @@ sframe_invariance <- function(data, instrument, model, group,
 #' Diagnose common method variance
 #'
 #' Two screening checks for variance that comes from the method of
-#' measurement and not from the constructs. The first is the share of
+#' measurement in place of the constructs. The first is the share of
 #' variance in all the model's indicators that the first unrotated principal
 #' component explains, often called Harman's single factor test: a share of
 #' .50 or more points to a single source dominating the answers. The second
@@ -188,8 +187,8 @@ sframe_invariance <- function(data, instrument, model, group,
 #' is regressed on all the others, and a variance inflation factor of 3.3 or
 #' more points to common method bias. Both thresholds can be declared.
 #'
-#' Neither check proves the absence of method variance. A procedural remedy
-#' in the questionnaire design does more than either.
+#' Both are screens, and a clean result leaves method variance possible. A
+#' procedural remedy in the questionnaire design does more than either.
 #'
 #' Data come through [sframe_model_data()], with rows that answer every
 #' indicator. Base R only.
