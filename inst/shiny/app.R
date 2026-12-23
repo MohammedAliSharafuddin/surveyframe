@@ -2048,11 +2048,11 @@ ui <- fluidPage(
         #screen-design .design-actions { flex-wrap: nowrap; }
       }
       @media (min-width: 900px) and (max-width: 1279px) {
-        .studio-shell .studio-sidebar { width: 64px; min-width: 64px; overflow: visible; }
+        .studio-shell .studio-sidebar { width: 64px; min-width: 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
         .studio-shell .studio-main { margin-left: 64px; padding: 24px; }
       }
       @media (min-width: 900px) {
-        .studio-shell.studio-strip .studio-sidebar { width: 64px; min-width: 64px; overflow: visible; }
+        .studio-shell.studio-strip .studio-sidebar { width: 64px; min-width: 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
         .studio-shell.studio-strip .studio-main { margin-left: 64px; }
       }
       @media (min-width: 900px) and (max-width: 1279px) {
@@ -2060,7 +2060,7 @@ ui <- fluidPage(
         .studio-sidebar .studio-logo-text { display: none; }
         .studio-sidebar .studio-nav-item a { position: relative; justify-content: center; padding: 12px 0; }
         .studio-sidebar .studio-nav-item a:hover .nav-label, .studio-sidebar .studio-nav-item a:focus .nav-label {
-          display: block; position: absolute; left: 60px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+          display: block; position: fixed; left: 60px; top: var(--sf-tip-y, 50%); transform: translateY(-50%); white-space: nowrap;
           padding: 4px 10px; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white);
           box-shadow: var(--sf-shadow-2); z-index: 400; }
         .studio-logo { padding: 16px 0; text-align: center; }
@@ -2071,7 +2071,7 @@ ui <- fluidPage(
         .studio-shell.studio-strip .studio-nav-item a { position: relative; justify-content: center; padding: 12px 0; }
         .studio-shell.studio-strip .studio-nav-item a:hover .nav-label,
         .studio-shell.studio-strip .studio-nav-item a:focus .nav-label {
-          display: block; position: absolute; left: 60px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+          display: block; position: fixed; left: 60px; top: var(--sf-tip-y, 50%); transform: translateY(-50%); white-space: nowrap;
           padding: 4px 10px; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white);
           box-shadow: var(--sf-shadow-2); z-index: 400; }
         .studio-shell.studio-strip .studio-logo { padding: 16px 0; text-align: center; }
@@ -2657,6 +2657,12 @@ ui <- fluidPage(
           $('.studio-shell').toggleClass('studio-strip', tab === 'design');
           studioSizeFrame();
         }
+        // The icon strip scrolls in a short window, so an icon's label is
+        // placed on the screen beside it, outside the strip.
+        $(document).on('mouseenter focusin', '.studio-sidebar .studio-nav-item a', function() {
+          var r = this.getBoundingClientRect();
+          this.style.setProperty('--sf-tip-y', (r.top + r.height / 2) + 'px');
+        });
         // The More menu in the head row.
         function studioMore(open) {
           var m = $('#studio_more_menu');

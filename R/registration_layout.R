@@ -352,7 +352,7 @@ sframe_registration_html <- function(doc, instrument) {
     "<h2>References</h2>",
     sprintf("<div class=\"references\">%s</div>",
             paste(sprintf("<div class=\"csl-entry\">%s</div>", doc$refs_html), collapse = "\n")),
-    "</body></html>")
+    sframe_print_fit_script, "</body></html>")
 }
 
 sframe_registration_md <- function(doc) {

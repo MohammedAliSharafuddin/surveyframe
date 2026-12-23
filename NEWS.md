@@ -148,6 +148,11 @@ after these changes.
 
 ## SurveyStudio
 
+* From 900 px wide, and on Design at any width, the icon menu scrolls when
+  the window is too short for its 15 icons, and an icon's name shows beside
+  it on hover or focus. In a window about 550 px tall the last 5 icons could
+  not be reached.
+
 * Under each MCDA result, Analyse and Report show a closed "Calculation
   steps" panel with one tab per step and a "Download steps (.csv)" button.
   The file is long, with the columns step, row, column and value. An
@@ -853,6 +858,13 @@ was typed.
   "none".
 
 ## Reports
+
+* A report printed to PDF from the browser keeps every number and short
+  heading whole. Earlier every table cell could break anywhere, so 50
+  printed as "5" above "0". Only a cell holding a long unbroken string,
+  such as a hash or a link, breaks inside it, and a table still wider than
+  the page is shrunk to fit. A figure caption prints on the page of its
+  chart.
 
 * A report with an MCDA result ends with an appendix of calculation steps,
   with 1 section per result headed by its research question, such as
