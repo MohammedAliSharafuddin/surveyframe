@@ -40,6 +40,25 @@ test_that("a record naming items or scales the questionnaire lacks is refused", 
   expect_error(sframe_pilot(d$instrument, 12, 1.2, "2027-01-20"), "from 0 to 1")
   expect_error(sframe_pilot(d$instrument, 12, 0.9, "20 January"), "YYYY-MM-DD")
   expect_error(sframe_review(d$instrument, "A", "maybe", "2027-01-12"))
+  item <- vapply(d$instrument$items, `[[`, "", "id")[1]
+  expect_error(sframe_review(d$instrument, "A", "accept", "2027-01-12",
+                             item_flags = stats::setNames(list(character(0)), item)), "has none")
+  expect_error(sframe_pilot(d$instrument, 12, 0.9, "2027-01-20",
+                            flagged_items = stats::setNames(list(NA_character_), item)), "has none")
+  ls <- sframe_demo("likert_scale")
+  sc <- vapply(ls$instrument$scales, `[[`, "", "id")[1]
+  expect_error(sframe_pilot(ls$instrument, 12, 0.9, "2027-01-20", reliability = stats::setNames(NA_real_, sc)),
+               "no missing value")
+})
+
+test_that("a pilot with no responses writes its data hash as null and reads back the same", {
+  d <- sframe_demo("two_group")
+  path <- tempfile(fileext = ".json")
+  sframe_write_record(sframe_pilot(d$instrument, 12, 0.9, "2027-01-20"), path)
+  expect_match(paste(readLines(path), collapse = ""), "\"data_sha256\":null", fixed = FALSE)
+  path2 <- tempfile(fileext = ".json")
+  sframe_write_record(sframe_read_record(path), path2)
+  expect_identical(readLines(path), readLines(path2))
 })
 
 test_that("records travel in a bundle and a changed record fails there", {

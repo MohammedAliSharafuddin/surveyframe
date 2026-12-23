@@ -23,6 +23,20 @@ sframe_record_check_ids <- function(ids, known, what) {
   }
 }
 
+# Flags as a named list of reasons: each 1 non-empty text.
+sframe_record_check_flags <- function(flags, what) {
+  if (!length(flags)) return(list())
+  if (!is.list(flags) && !is.character(flags) || is.null(names(flags))) {
+    sframe_abort_validation(paste0("`", what, "` must be a list named by id, with 1 reason for each."))
+  }
+  ok <- vapply(flags, function(f) is.character(f) && length(f) == 1 && !is.na(f) && nzchar(trimws(f)), logical(1))
+  if (!all(ok)) {
+    sframe_abort_validation(paste0("Each entry of `", what, "` must be 1 reason in words. ",
+                                   paste0("'", names(flags)[!ok], "'", collapse = ", "), " has none."))
+  }
+  lapply(as.list(flags), function(f) trimws(f))
+}
+
 sframe_record_binding <- function(instrument) {
   list(instrument_hash = sframe_hex(sframe_hash_value(instrument)),
        instrument_version = as.character(instrument$meta$version %||% ""),
@@ -67,7 +81,8 @@ sframe_review <- function(instrument, reviewer, recommendation, date, item_flags
               sframe_record_binding(instrument),
               list(reviewer = trimws(reviewer), recommendation = recommendation,
                    date = sframe_record_check_date(date),
-                   item_flags = lapply(item_flags, as.character), scale_flags = lapply(scale_flags, as.character),
+                   item_flags = sframe_record_check_flags(item_flags, "item_flags"),
+                   scale_flags = sframe_record_check_flags(scale_flags, "scale_flags"),
                    comments = paste(as.character(comments), collapse = "\n"))),
             class = "sframe_review")
 }
@@ -109,16 +124,17 @@ sframe_pilot <- function(instrument, n_pilot, completion_rate, date, flagged_ite
     sframe_abort_validation("`completion_rate` must be 1 share from 0 to 1.")
   }
   sframe_record_check_ids(names(flagged_items), vapply(instrument$items, `[[`, "", "id"), "item ids")
-  if (length(reliability) && (!is.numeric(reliability) || is.null(names(reliability)))) {
-    sframe_abort_validation("`reliability` must be a numeric vector named by scale id.")
+  if (length(reliability) && (!is.numeric(reliability) || is.null(names(reliability)) ||
+                              anyNA(reliability))) {
+    sframe_abort_validation("`reliability` must be a numeric vector named by scale id, with no missing value.")
   }
   sframe_record_check_ids(names(reliability), vapply(instrument$scales %||% list(), `[[`, "", "id"), "scale ids")
-  data_hash <- if (is.data.frame(responses)) sframe_responses_sha256(responses) else NULL
+  data_hash <- if (is.data.frame(responses)) sframe_responses_sha256(responses) else NA_character_
   structure(c(list(record = "surveyframe pilot record", record_version = 1L),
               sframe_record_binding(instrument),
               list(n_pilot = as.integer(n_pilot), completion_rate = completion_rate,
                    date = sframe_record_check_date(date),
-                   flagged_items = lapply(flagged_items, as.character),
+                   flagged_items = sframe_record_check_flags(flagged_items, "flagged_items"),
                    reliability = as.list(reliability), data_sha256 = data_hash,
                    notes = paste(as.character(notes), collapse = "\n"))),
             class = "sframe_pilot")
@@ -146,7 +162,7 @@ sframe_write_record <- function(record, path) {
     sframe_abort_validation("`record` must come from sframe_review() or sframe_pilot().")
   }
   payload <- sframe_canonical_payload(unclass(record))
-  json <- jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = FALSE, null = "null", digits = NA)
+  json <- jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = FALSE, null = "null", na = "null", digits = NA)
   json <- gsub("\"(item_flags|scale_flags|flagged_items|reliability)\":\\[\\]", "\"\\1\":{}", as.character(json))
   writeLines(json, path, useBytes = TRUE)
   invisible(path)
@@ -160,6 +176,8 @@ sframe_read_record <- function(path) {
                 "surveyframe review record" = "sframe_review",
                 "surveyframe pilot record" = "sframe_pilot",
                 sframe_abort_validation(paste0("'", path, "' is not a surveyframe review or pilot record.")))
+  # A null in the file reads back as missing, so the record writes again the same.
+  if (identical(cls, "sframe_pilot") && is.null(x$data_sha256)) x["data_sha256"] <- list(NA_character_)
   structure(x, class = cls)
 }
 
