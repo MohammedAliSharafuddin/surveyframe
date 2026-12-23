@@ -81,6 +81,7 @@ sframe_invariance <- function(data, instrument, model, group,
       "Column '%s' has %d group with usable rows. Invariance needs at least 2.", group, length(counts)))
   }
   notes <- md$notes
+  risks <- sframe_model_risks(md, meas, "cfa", instrument)
   small <- names(counts)[counts < 100]
   if (length(small)) {
     notes <- c(notes, sprintf(
@@ -171,7 +172,7 @@ sframe_invariance <- function(data, instrument, model, group,
                        groups = data.frame(group = names(counts), n = as.integer(counts),
                                            stringsAsFactors = FALSE),
                        highest = highest),
-    diagnostics = list(warnings = unique(warnings), notes = notes),
+    diagnostics = list(warnings = unique(warnings), notes = notes, risks = risks),
     apa = trimws(apa),
     fit = fits)
 }

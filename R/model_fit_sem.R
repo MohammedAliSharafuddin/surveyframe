@@ -223,6 +223,7 @@ sframe_fit_sem <- function(data, instrument, model,
                      measurement_syntax = paste(m_syntax, collapse = "\n"),
                      level = level, bootstrap = as.integer(bootstrap), seed = seed)
   data_summary <- sframe_model_data_summary(md)
+  risks <- sframe_model_risks(md, model, "cb_sem", instrument)
   notes <- c(md$notes, if (length(md$reversed)) paste0(
     "Reversed before the fit, so they load positively: ", paste(md$reversed, collapse = ", "), "."))
   if (m_run$status != "ok") {
@@ -326,7 +327,7 @@ sframe_fit_sem <- function(data, instrument, model,
     estimation = estimation, data = data_summary,
     checks = rbind(checks, full_checks),
     measurement = measurement, structural = structural,
-    diagnostics = list(warnings = unique(c(m_run$warnings, run$warnings)), notes = diag_notes,
+    diagnostics = list(warnings = unique(c(m_run$warnings, run$warnings)), notes = diag_notes, risks = risks,
                        modification_indices = diag$modification_indices,
                        residual_correlations = diag$residual_correlations,
                        mi_minimum = diag$mi_minimum),

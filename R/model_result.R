@@ -205,6 +205,7 @@ print.sframe_model_result <- function(x, ...) {
       }
     }
   }
+  for (w in x$diagnostics$risks) cat("  Warning: ", w, "\n", sep = "")
   for (n in c(x$diagnostics$warnings, x$diagnostics$notes)) cat("  Note: ", n, "\n", sep = "")
   invisible(x)
 }

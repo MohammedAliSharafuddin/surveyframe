@@ -452,13 +452,14 @@ sframe_fit_cfa <- function(data, instrument, model,
                      engine = paste0("lavaan ", utils::packageVersion("lavaan")),
                      syntax = paste(syntax, collapse = "\n"), level = level)
   data_summary <- sframe_model_data_summary(md)
+  risks <- sframe_model_risks(md, meas, "cfa", instrument)
   notes <- c(md$notes, if (length(md$reversed)) paste0(
     "Reversed before the fit, so they load positively: ", paste(md$reversed, collapse = ", "), "."))
   if (run$status != "ok") {
     return(sframe_new_model_result(
       "cfa", model_id = model$id, status = run$status, estimation = estimation,
       data = data_summary,
-      diagnostics = list(error = run$error, warnings = run$warnings, notes = notes),
+      diagnostics = list(error = run$error, warnings = run$warnings, notes = notes, risks = risks),
       fit = run$fit))
   }
   fit <- run$fit
@@ -483,6 +484,7 @@ sframe_fit_cfa <- function(data, instrument, model,
       htmt = validity$htmt
     ),
     diagnostics = list(
+      risks = risks,
       warnings = run$warnings, notes = notes,
       modification_indices = diag$modification_indices,
       residual_correlations = diag$residual_correlations,

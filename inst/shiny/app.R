@@ -1497,6 +1497,11 @@ studio_run_result_body <- function(i, result) {
           tags$p(tags$strong("Result: "),
                  if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
                  else "See the matching section of the report."),
+        # A risky model choice, said beside the result. It changes nothing in
+        # the model.
+        if (length(result$risks))
+          tags$div(class = "plan-msg sf-model-risks",
+                   lapply(result$risks, function(w) tags$p(tags$strong("Warning: "), w))),
         studio_result_tables(result,
                              paste(studio_rq_heading(i, result$block_id), "result table")),
         # A CFA/SEM/PLS-SEM syntax block has no table or chart: its

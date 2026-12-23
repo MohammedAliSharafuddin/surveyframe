@@ -91,7 +91,11 @@ sframe_model_block_result <- function(res, test, instrument = NULL) {
   base <- list(test = test, model_id = res$model_id, family = res$family,
                status = res$status, n = res$data$n_used, n_total = res$data$n_total,
                estimation = sframe_plain(res$estimation[setdiff(names(res$estimation), "syntax")]),
-               notes = res$diagnostics$notes, warnings = res$diagnostics$warnings)
+               notes = res$diagnostics$notes, warnings = res$diagnostics$warnings,
+               risks = res$diagnostics$risks)
+  # A risky model choice is said beside the result in every renderer, which
+  # shows a block's advisory, and Studio lists it under the result line.
+  if (length(base$risks)) base$advisory <- paste(paste("Warning:", base$risks), collapse = " ")
   if (!identical(res$status, "ok")) {
     base$error <- res$diagnostics$error %||% "The model could not be estimated."
     return(sframe_set_runtime(base, "model", res))

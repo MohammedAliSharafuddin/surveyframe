@@ -40,6 +40,12 @@ test_that("the political democracy model reproduces its published fit and paths"
   # Rosseel (2012, Journal of Statistical Software 48(2)), Bollen's model
   # with ML: chi-square 38.125 on 35 df, p = .329, and the regressions
   # dem60 on ind60 1.483, dem65 on ind60 0.572 and on dem60 0.837.
+  # Source: Rosseel, Y. (2012). lavaan: An R package for structural equation
+  # modeling. Journal of Statistical Software, 48(2), 1-36,
+  # doi:10.18637/jss.v048.i02 (as lavaan's CITATION file gives it), the SEM example of its section on the
+  # political democracy data (Bollen, 1989). Page or table: not checked on
+  # the build machine, which cannot reach jstatsoft.org. Tolerance: each
+  # value identical once rounded to the 3 decimals printed in the source.
   s <- pd_setup()
   r <- sframe_fit_sem(s$data, s$instrument, s$model, estimator = "ML",
                       residual_covariances = s$rc, bootstrap = 0)

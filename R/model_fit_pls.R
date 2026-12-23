@@ -186,6 +186,7 @@ sframe_fit_pls <- function(data, instrument, model,
                      inner_weights = inner_weights, bootstrap = bootstrap, seed = seed, level = level,
                      missing = missing)
   data_summary <- sframe_model_data_summary(md)
+  risks <- sframe_model_risks(md, model, "pls_sem", instrument)
   notes <- c(md$notes, if (length(md$reversed)) paste0(
     "Reversed before the fit: ", paste(md$reversed, collapse = ", "), "."),
     "PLS-SEM has no global test of model fit.")
@@ -376,7 +377,8 @@ sframe_fit_pls <- function(data, instrument, model,
                        htmt_intervals = htmt_ci, indicator_vif = vif_items),
     structural = list(paths = paths_tab, r_squared = r2_tab, inner_vif = inner_vif,
                       prediction = prediction, bootstrap = boot_info),
-    diagnostics = list(warnings = unique(warnings), notes = notes),
+    diagnostics = list(warnings = unique(warnings), notes = notes,
+                       risks = c(risks, sframe_model_vif_risks(vif_items, th$vif$value %||% 5, instrument))),
     apa = c(path_apa, r2_apa),
     fit = pls)
 }

@@ -48,6 +48,12 @@ test_that("the Holzinger and Swineford CFA reproduces its published fit", {
   # Rosseel (2012, Journal of Statistical Software 48(2)), the 3-factor
   # model with ML: chi-square 85.306 on 24 df, CFI .931, TLI .896,
   # RMSEA .092 [.071, .114], SRMR .065.
+  # Source: Rosseel, Y. (2012). lavaan: An R package for structural equation
+  # modeling. Journal of Statistical Software, 48(2), 1-36,
+  # doi:10.18637/jss.v048.i02 (as lavaan's CITATION file gives it), the CFA example of its section on the
+  # Holzinger and Swineford data. Page or table: not checked on the build
+  # machine, which cannot reach jstatsoft.org. Tolerance: each value
+  # identical once rounded to the 3 decimals printed in the source.
   r <- sframe_fit_cfa(hs_data(), hs_instrument(), hs_model(), estimator = "ML")
   expect_identical(r$status, "ok")
   g <- r$measurement$fit
