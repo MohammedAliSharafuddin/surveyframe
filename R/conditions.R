@@ -73,7 +73,7 @@ sframe_require_nnet <- function(reason) {
 # package left out of the bundle cannot be installed, so the message says
 # to run the method in R on a computer, in place of an install prompt.
 sframe_require_optional <- function(pkg, reason) {
-  if (sframe_in_webr() && !requireNamespace(pkg, quietly = TRUE)) {
+  if (sframe_in_webr() && !nzchar(system.file(package = pkg))) {
     rlang::abort(sframe_missing_package_message(pkg, reason), class = c("sframe_webr", "sframe_error"))
   }
   rlang::check_installed(pkg, reason = reason)
