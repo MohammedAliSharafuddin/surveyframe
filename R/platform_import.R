@@ -449,6 +449,8 @@ read_limesurvey <- function(path, title = NULL) {
 #' * REDCap: the records export as raw data (CSV). Variable names are matched
 #'   through the names [export_redcap()] gives each item, and a checkbox's
 #'   `name___code` columns become the instrument's `id__value` columns.
+#'   REDCap's CSV export turns a line break inside an answer into spaces, so
+#'   an open answer arrives with its lines joined.
 #' * LimeSurvey: the responses export as a CSV with question codes as
 #'   headings and answer codes as values. Codes are matched through the
 #'   names [export_limesurvey()] gives each item, and answer codes are turned

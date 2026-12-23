@@ -1,6 +1,6 @@
 Package: surveyframe
 Title: Design, Plan, Seal and Report Questionnaire Studies
-Version: 0.4.5
+Version: 0.4.4
 Authors@R: c(
     person(
       given = c("Mohammed", "Ali"),

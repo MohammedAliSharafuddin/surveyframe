@@ -33,6 +33,8 @@ same checks run as on any surveyframe CSV.
 \item REDCap: the records export as raw data (CSV). Variable names are matched
 through the names \code{\link[=export_redcap]{export_redcap()}} gives each item, and a checkbox's
 \code{name___code} columns become the instrument's \code{id__value} columns.
+REDCap's CSV export turns a line break inside an answer into spaces, so
+an open answer arrives with its lines joined.
 \item LimeSurvey: the responses export as a CSV with question codes as
 headings and answer codes as values. Codes are matched through the
 names \code{\link[=export_limesurvey]{export_limesurvey()}} gives each item, and answer codes are turned

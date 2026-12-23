@@ -158,9 +158,15 @@ sframe_numeric_is_whole <- function(it) {
 #' [read_limesurvey()] give the ids back and [read_platform_responses()] can
 #' match the platform's response export to the instrument.
 #'
-#' These files are tested by reading them back with surveyframe. They have
-#' not been imported into a running REDCap or LimeSurvey by the package's
-#' tests, so import each into a test project there before collecting data.
+#' The package's tests read these files back with surveyframe. During
+#' development, files exported from bundled demos were imported into REDCap
+#' 17.6.7 and LimeSurvey 6, follow-up questions were checked hidden while
+#' the question they depend on was blank, and the responses exported there
+#' were read back correctly. REDCap's public survey page was not tested.
+#' Import each file into a test project before collecting data.
+#'
+#' REDCap's CSV export turns a line break inside an answer into spaces, so
+#' an open answer read back from REDCap has its lines joined.
 #'
 #' @param instrument An `sframe` object.
 #' @param path The file to write.
