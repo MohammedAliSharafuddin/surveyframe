@@ -1,7 +1,7 @@
 {
   "version": "0.4.4",
   "branch": "release/0.4.4",
-  "commit": "c733fe50972fa0177e08ed8e6ce950b26f34afc1",
-  "built": "2026-12-23 07:29 UTC",
+  "commit": "0f5d510a5e1d8ce10e5834118821ec6b3786d0b8",
+  "built": "2026-12-23 08:04 UTC",
   "new": "This release fixes saving in SurveyStudio, makes the first Report run faster, and fits SurveyStudio to phones, tablets and large screens. It gives every table 1 layout in every report format, sizes each chart from what it draws, and connects surveyframe to REDCap, LimeSurvey and Kobo. It also prints the plan on A4, writes a decision line above each block of generated R code, and draws its charts correctly with ggplot2 versions earlier than 3.5.2."
 }
