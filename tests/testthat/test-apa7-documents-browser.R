@@ -172,6 +172,20 @@ test_that("OpenDocument prints the regression table's APA columns in order", {
   expect_identical(apa7_in_order(substring(txt, at), apa7_regression_columns), character(0))
 })
 
+test_that("PDF prints each table's note once", {
+  apa7_skip_slow()
+  skip_if_latex_broken()
+  skip_if(!nzchar(Sys.which("pdftotext")), "pdftotext is not installed")
+  out <- apa7_render_format("pdf")
+  lines <- suppressWarnings(system2("pdftotext", c("-enc", "UTF-8", shQuote(out), "-"), stdout = TRUE))
+  expect_gt(sum(grepl("^Note\\. ", lines)), 0)
+  # The Typst table carries its own note, so a note printed again under it
+  # shows as the same note twice between 1 table title and the next.
+  part <- findInterval(seq_along(lines), grep("^(Table|Figure) [0-9]+$", lines))
+  twice <- tapply(lines, part, function(x) anyDuplicated(x[grepl("^Note\\. ", x)]) > 0)
+  expect_false(any(twice))
+})
+
 test_that("PDF prints the regression table's APA columns in order", {
   apa7_skip_slow()
   skip_if_latex_broken()

@@ -52,7 +52,7 @@ var document = {
     if (!__els[id]) __els[id] = __mkEl(id);
     return __els[id];
   },
-  body:{ dataset:{ endpoint: __endpoint }, classList:__mkClassList() },
+  body:{ dataset:{ endpoint: __endpoint, plan: (typeof __plan === 'undefined' ? '' : __plan) }, classList:__mkClassList() },
   documentElement:{ style:{ setProperty:function(){} } },
   addEventListener:function(){},
   querySelector:function(sel){
@@ -118,6 +118,9 @@ static_survey_context <- function(instrument, endpoint_url = "", pre = NULL,
   ctx <- V8::v8()
   ctx$assign("__sfData", sf_data)
   ctx$assign("__endpoint", endpoint_url)
+  # The plan fingerprint the page carries in its body's data-plan.
+  plan <- regmatches(html, regexec('<body[^>]*data-plan="([^"]*)"', html))[[1]][2]
+  ctx$assign("__plan", if (is.na(plan)) "" else plan)
   ctx$eval(static_dom_stub)
   if (!is.null(pre)) ctx$eval(pre)
   ctx$eval(script)

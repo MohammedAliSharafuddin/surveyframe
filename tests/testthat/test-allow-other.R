@@ -39,7 +39,8 @@ test_that("the Google Sheets header carries the Other columns after the item", {
   src <- paste(readLines(path, warn = FALSE), collapse = "\n")
   unlink(dir, recursive = TRUE)
   expect_match(src, paste0('["respondent_id","started_at","submitted_at","one","one__other_text",',
-                           '"many__web","many__friend","many__other","many__other_text"]'),
+                           '"many__web","many__friend","many__other","many__other_text",',
+                           '"sframe_plan_fingerprint","sframe_received_at"]'),
                fixed = TRUE)
 })
 

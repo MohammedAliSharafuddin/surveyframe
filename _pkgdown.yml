@@ -278,6 +278,9 @@ reference:
       - "sframe_plan<-"
       - sframe_method_registry
       - sframe_sample_size_plan
+      - sframe_plan_note
+      - sframe_date_plan
+      - sframe_check_plan_date
       - sframe_reference
       - read_bibtex
       - sframe_add_references

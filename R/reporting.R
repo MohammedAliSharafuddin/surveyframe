@@ -375,6 +375,12 @@ print.sframe_codebook <- function(x, ...) {
 #'   saved models, and the provenance and reproducibility appendices. An
 #'   `include_*` argument set to `TRUE` or `FALSE` overrides either. The
 #'   option `surveyframe.report_sections` sets the default for a session.
+#' @param plan_receipt Character path to the plan's dated receipt, a `.tsr`
+#'   file from [sframe_date_plan()] or another RFC 3161 service, its bytes
+#'   as a raw vector, or NULL.
+#'   When given, the report says under its hash when the plan was dated and
+#'   whether the plan came before the first response, and the Provenance
+#'   appendix lists the receipt's checks. See [sframe_check_plan_date()].
 #' @param include_quality Logical or NULL. Whether to include the data
 #'   quality report. Requires `data`. `NULL` (default) follows `sections`:
 #'   off in standard, on in full.
@@ -562,9 +568,14 @@ render_report <- function(
     figures           = getOption("surveyframe.figures"),
     figure_dir        = NULL,
     open              = interactive(),
-    sections          = getOption("surveyframe.report_sections", "standard")
+    sections          = getOption("surveyframe.report_sections", "standard"),
+    plan_receipt      = NULL
 ) {
   sframe_check_instrument(instrument)
+  if (!is.null(plan_receipt)) {
+    attr(instrument, "sframe_plan_date") <- sframe_check_plan_date(
+      instrument, plan_receipt, if (is.data.frame(data)) sframe_unscreened(data))
+  }
   # A folder given as the file to write fails late and unclearly in the
   # writer, so it stops here and shows a file name inside it. The qmd
   # source is itself a folder, and its writer checks the folder is empty.
@@ -1233,6 +1244,14 @@ sframe_report_amendment_sentence <- function(instrument) {
   sprintf("The questionnaire has %d %s, listed under Amendments.", n, noun)
 }
 
+# The plan's date in one sentence, under the amendments sentence, when the
+# report was given a receipt. NULL otherwise.
+sframe_report_plan_date_sentence <- function(instrument) {
+  pd <- attr(instrument, "sframe_plan_date")
+  if (!inherits(pd, "sframe_plan_date")) return(NULL)
+  pd$sentence
+}
+
 # The sample in one sentence, as a student's report gives it: how many
 # responses came in, how many the plan excluded and why, and how many the
 # analyses use. With the quality report left out of the standard report,
@@ -1703,6 +1722,10 @@ sframe_clean_interpretations <- function(interpretations) {
   amend <- sframe_report_amendment_sentence(instrument)
   if (!is.null(amend)) {
     subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">", htmltools_escape(amend))
+  }
+  dated <- sframe_report_plan_date_sentence(instrument)
+  if (!is.null(dated)) {
+    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-plan-date\">", htmltools_escape(dated))
   }
 
   html <- sprintf(

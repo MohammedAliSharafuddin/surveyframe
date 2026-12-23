@@ -1919,7 +1919,7 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 }
 </style>
 </head>
-<body data-endpoint="{{ENDPOINT_URL}}">
+<body data-endpoint="{{ENDPOINT_URL}}" data-plan="{{PLAN_FINGERPRINT}}">
 
 <!-- Fix A: header region reads R.header for logo and institution -->
 <div id="sf-hdr" class="sf-hdr" style="display:none"></div>
@@ -3003,6 +3003,10 @@ function doSubmit(){
   var submittedAt=new Date().toISOString();
   // Fix C: use respondent_id to match Apps Script header and read_responses()
   var row={respondent_id:respId,started_at:startedAt,submitted_at:submittedAt};
+  // The content fingerprint of the plan this page was made from. A preview
+  // sends neither it nor an arrival time, which the collector adds itself.
+  var planFp=(document.body.dataset.plan||'').trim();
+  if(!PREVIEW&&/^[0-9a-f]{64}$/.test(planFp))row.sframe_plan_fingerprint=planFp;
   SF.items.forEach(function(item){
     if(item.type==='section_break'||item.type==='text_block')return;
     if(!isVisible(item.id))return;
@@ -3598,6 +3602,8 @@ function doPost(e) {
         .createTextOutput(JSON.stringify({ status: "unmapped", message: problem }))
         .setMimeType(ContentService.MimeType.JSON);
     }
+    // The arrival time comes from Google's clock, over anything sent.
+    data.sframe_received_at = new Date().toISOString();
     const row = header.map(col => data[col] !== undefined ? String(data[col]) : "");
     // Throws when the answer cannot be stored literally, which the catch below
     // turns into status "error". There is one write path and it is the literal
@@ -5770,6 +5776,8 @@ function exportSheetsCollector(){
   var gs=tpl;
   gs=sub(gs,'{{SHEET_URL_COMMENT}}',sheetUrl.replace(/[\r\n]+/g,' '));
   gs=sub(gs,'{{TARGET_SHEET_URL}}',JSON.stringify(sheetUrl));
+  // The collector adds the plan's fingerprint and the arrival time.
+  cols.push('sframe_plan_fingerprint','sframe_received_at');
   gs=sub(gs,'{{EXPECTED_COLUMNS}}',JSON.stringify(cols));
   var blob=new Blob([gs],{type:'text/plain'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -7439,6 +7447,10 @@ function surveyHtml(preview){
   html=sub(html,'{{THEME_COLOR}}',theme);
   html=sub(html,'{{ENDPOINT_URL}}',esc(endpoint));
   html=sub(html,'{{PREVIEW}}',preview?'true':'false');
+  // The fingerprint of the plan each response is collected with, as
+  // sframe_content_hash() in R gives it. A preview carries none.
+  var fp='';if(!preview){try{fp=sframeContentHash(sframePayload());}catch(e){fp='';}}
+  html=sub(html,'{{PLAN_FINGERPRINT}}',fp);
   var ld=surveyLangDir(S.meta.languages);
   html=sub(html,'{{LANG}}',ld.lang);
   html=sub(html,'{{DIR}}',ld.dir);

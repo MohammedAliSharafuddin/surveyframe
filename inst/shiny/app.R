@@ -3725,7 +3725,13 @@ ui <- fluidPage(
                              `data-dock` = "first")),
               uiOutput("host_test_status"))
           )
-        )
+        ),
+        # Dating the plan is optional and never blocks Collect. It comes
+        # after the Host test, as the last step before collection.
+        shiny::conditionalPanel("output.host_passed",
+          tags$div(class = "card", id = "plan-date-card",
+            tags$div(class = "card-title", "Date your plan (optional)"),
+            uiOutput("plan_date_body")))
       ),
 
       tags$div(id = "screen-collect", class = screen_class("collect"),
@@ -3748,6 +3754,7 @@ ui <- fluidPage(
             tags$p(class = "hint",
               "The link to share and the survey file show here once a test answer reaches the Sheet through this web app URL."),
             tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
+        uiOutput("collect_plan_date_note"),
         tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
         tags$div(class = "card",
@@ -4180,7 +4187,10 @@ server <- function(input, output, session) {
     written = sframe_studio_written_hashes(INITIAL_INSTRUMENT),
     session_only = FALSE,
     # The demo that is open, by name. A demo's saves stay in the session.
-    demo = INITIAL_DEMO
+    demo = INITIAL_DEMO,
+    # The plan's dated receipt, the bytes of a .tsr file, from Date the plan
+    # or Add a receipt on Host.
+    plan_receipt = NULL
   )
 
   # The plan export asks first, in studio_plan_export_button(), so the lock
@@ -5059,6 +5069,92 @@ server <- function(input, output, session) {
       updateTextInput(session, "sheet_url", value = trimws(input$collect_sheet_url))
     }
   }, ignoreInit = TRUE)
+
+  # -- Dating the plan ----------------------------------------------------------
+  # The questionnaire is dated as Studio holds it and saves it, so the
+  # receipt matches the .sframe file Studio writes and the report checks.
+  plan_date_now <- reactive({
+    req(rv$instrument)
+    if (is.null(rv$plan_receipt)) return(NULL)
+    tryCatch(sframe_check_plan_date(rv$instrument, rv$plan_receipt, rv$responses),
+             error = function(e) NULL)
+  })
+  plan_date_status <- reactiveVal(NULL)
+  output$plan_date_body <- renderUI({
+    req(rv$instrument)
+    pd <- plan_date_now()
+    has_responses <- is.data.frame(rv$responses) && nrow(rv$responses) > 0
+    status <- plan_date_status()
+    tagList(
+      if (is.null(pd)) tags$p(class = "hint",
+        "Get a dated receipt showing that this questionnaire and plan existed before your first response.",
+        if (!sframe_in_webr()) "Only a 64-character fingerprint is sent. Your questions, plan and name stay on this computer."),
+      if (!is.null(pd) && identical(pd$status, "other_plan") && !has_responses)
+        tags$p(class = "plan-msg", role = "status",
+               "The questionnaire has changed since it was dated. Date it again before you collect."),
+      if (!is.null(pd) && !identical(pd$status, "other_plan"))
+        tags$p(class = if (identical(pd$status, "dated")) "sf-test-pass" else "plan-msg", role = "status",
+               if (identical(pd$status, "dated"))
+                 paste0("Dated ", sframe_plan_date_when(pd$dated_at),
+                        if (!is.na(pd$service)) paste0(", by ", pd$service), ". ",
+                        "Download the receipt and the dated questionnaire, and keep both.")
+               else pd$sentence),
+      if (!is.null(status)) tags$p(class = "plan-msg", role = "alert", status),
+      if (sframe_in_webr()) tagList(
+        tags$p(class = "hint", "Here in the browser, date the plan in 1 of 3 ways:"),
+        tags$ol(
+          tags$li("Register the plan on OSF, which is free, works on a phone and dates it in public. Attach the .sframe file and the plan note."),
+          tags$li("Send the plan note to your supervisor by e-mail. A person is then the witness. The report does not count it as a receipt."),
+          tags$li("Date the plan note on a time stamp website, then add the .tsr file it returns here."))
+      ) else actionButton("plan_date_btn", "Date the plan", class = "btn-primary sf-primary"),
+      tags$div(class = "sf-plan-date-files",
+        downloadButton("plan_note_dl", "Save the plan note", class = "sf-secondary"),
+        if (!is.null(rv$plan_receipt)) downloadButton("plan_receipt_dl", "Download the receipt", class = "sf-secondary"),
+        if (!is.null(rv$plan_receipt)) downloadButton("plan_dated_sframe_dl", "Download the dated questionnaire", class = "sf-secondary")),
+      fileInput("plan_receipt_in", "Add a receipt (.tsr)", accept = c(".tsr", ".tst", "application/timestamp-reply"))
+    )
+  })
+  observeEvent(input$plan_date_btn, {
+    req(rv$instrument)
+    plan_date_status(NULL)
+    tmp <- tempfile(fileext = ".tsr")
+    on.exit(unlink(tmp), add = TRUE)
+    res <- tryCatch(sframe_date_plan(rv$instrument, tmp), error = function(e) e)
+    if (inherits(res, "error")) {
+      plan_date_status(conditionMessage(res))
+      return()
+    }
+    rv$plan_receipt <- readBin(tmp, "raw", file.size(tmp))
+  })
+  observeEvent(input$plan_receipt_in, {
+    f <- input$plan_receipt_in
+    req(f$datapath)
+    plan_date_status(NULL)
+    bytes <- readBin(f$datapath, "raw", file.size(f$datapath))
+    pd <- tryCatch(sframe_check_plan_date(rv$instrument, bytes, rv$responses), error = function(e) NULL)
+    if (is.null(pd) || identical(pd$status, "invalid")) {
+      plan_date_status(paste0("That file is not a receipt this questionnaire can use",
+                              if (!is.null(pd)) paste0(": ", pd$sentence) else "."))
+      return()
+    }
+    rv$plan_receipt <- bytes
+  })
+  output$plan_note_dl <- downloadHandler(
+    filename = function() paste0(collect_file_stem(), "_plan_note.txt"),
+    content = function(file) sframe_plan_note(rv$instrument, file))
+  output$plan_receipt_dl <- downloadHandler(
+    filename = function() paste0(collect_file_stem(), ".tsr"),
+    content = function(file) writeBin(rv$plan_receipt, file))
+  output$plan_dated_sframe_dl <- downloadHandler(
+    filename = function() paste0(collect_file_stem(), ".sframe"),
+    content = function(file) write_sframe(rv$instrument, file, overwrite = TRUE))
+  output$collect_plan_date_note <- renderUI({
+    req(rv$instrument, isTRUE(host_passed_state()))
+    has_responses <- is.data.frame(rv$responses) && nrow(rv$responses) > 0
+    if (!is.null(rv$plan_receipt) || has_responses) return(NULL)
+    tags$p(class = "hint", id = "collect-plan-date",
+           "This plan has no date. You can date it on Host until the first response arrives.")
+  })
 
   collect_file_stem <- function() {
     gsub("[^a-zA-Z0-9]", "_", rv$instrument$meta$title %||% "survey")
@@ -7454,7 +7550,8 @@ server <- function(input, output, session) {
     title = studio_report_title(),
     authors = studio_report_authors(),
     csl = sframe_studio_csl(input$rpt_style, input$rpt_csl),
-    figures = studio_report_figures() %||% getOption("surveyframe.figures")
+    figures = studio_report_figures() %||% getOption("surveyframe.figures"),
+    plan_receipt = rv$plan_receipt
   )
 
   # The format the plan export in the dialog writes: the Configure choice.

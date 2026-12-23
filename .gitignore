@@ -44,3 +44,4 @@ pkgdown/assets/templates/*/plan.html
 pkgdown/assets/templates/*/*.sframe
 pkgdown/assets/templates/*/*.json
 !tests/testthat/fixtures/bundle_two_group/instrument.sframe
+!tests/testthat/fixtures/plan_date/*.sframe
