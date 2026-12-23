@@ -66,7 +66,7 @@ number of components retained under the declared rule with the other
 rules beside it as evidence, and the component loadings. Loadings are
 rotated only when \code{rotation} asks for it.
 
-Items are coded as \code{\link[=sframe_score_scales]{sframe_score_scales()}} codes them: answers read
+Items are coded as \code{\link[=score_scales]{score_scales()}} codes them: answers read
 through the choice set, codes outside the set's scoring run missing, and
 reverse-coded items reversed. Rows that answer every item are used.
 }
@@ -83,6 +83,7 @@ Other Models and syntax functions:
 \code{\link[=sframe_construct]{sframe_construct()}},
 \code{\link[=sframe_covariance]{sframe_covariance()}},
 \code{\link[=sframe_efa]{sframe_efa()}},
+\code{\link[=sframe_fit_cfa]{sframe_fit_cfa()}},
 \code{\link[=sframe_indirect_effect]{sframe_indirect_effect()}},
 \code{\link[=sframe_model_data]{sframe_model_data()}},
 \code{\link[=sframe_model_json]{sframe_model_json()}},

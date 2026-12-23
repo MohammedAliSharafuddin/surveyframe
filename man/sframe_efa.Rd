@@ -63,7 +63,7 @@ is flagged. A Heywood case, an item whose communality reaches 1, makes the
 solution inadmissible, and the result says so in place of estimates.
 }
 \details{
-Items are coded as \code{\link[=sframe_score_scales]{sframe_score_scales()}} codes them, and rows that
+Items are coded as \code{\link[=score_scales]{score_scales()}} codes them, and rows that
 answer every item are used. \code{\link[=sframe_efa_solution]{sframe_efa_solution()}} keeps its earlier
 behaviour.
 }
@@ -79,6 +79,7 @@ Other Models and syntax functions:
 \code{\link[=sframe_add_model]{sframe_add_model()}},
 \code{\link[=sframe_construct]{sframe_construct()}},
 \code{\link[=sframe_covariance]{sframe_covariance()}},
+\code{\link[=sframe_fit_cfa]{sframe_fit_cfa()}},
 \code{\link[=sframe_indirect_effect]{sframe_indirect_effect()}},
 \code{\link[=sframe_model_data]{sframe_model_data()}},
 \code{\link[=sframe_model_json]{sframe_model_json()}},

@@ -29,6 +29,7 @@ Other Models and syntax functions:
 \code{\link[=sframe_add_model]{sframe_add_model()}},
 \code{\link[=sframe_construct]{sframe_construct()}},
 \code{\link[=sframe_efa]{sframe_efa()}},
+\code{\link[=sframe_fit_cfa]{sframe_fit_cfa()}},
 \code{\link[=sframe_indirect_effect]{sframe_indirect_effect()}},
 \code{\link[=sframe_model_data]{sframe_model_data()}},
 \code{\link[=sframe_model_json]{sframe_model_json()}},

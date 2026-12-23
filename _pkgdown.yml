@@ -414,6 +414,7 @@ reference:
       - sframe_model_data
       - sframe_pca
       - sframe_efa
+      - sframe_fit_cfa
 
   - title: "Charts"
     desc: >

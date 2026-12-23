@@ -121,7 +121,7 @@ sframe_model_free_parameters <- function(model, indicators) {
 #' * **Coding.** Answers are read as numbers through the choice set, codes
 #'   outside the set's scoring run (such as 99 for "do not know") are
 #'   missing, and every reverse-coded item is reversed on its declared
-#'   bounds, exactly as [sframe_score_scales()] does. A reversed item
+#'   bounds, exactly as [score_scales()] does. A reversed item
 #'   therefore loads in the same direction as the others. Syntax from
 #'   [sframe_syntax_cfa()] fitted on raw data does not reverse them, and
 #'   there a reversed item loads negatively.
@@ -156,7 +156,7 @@ sframe_model_free_parameters <- function(model, indicators) {
 #'   missing per indicator), `missing`, `ordered`, `reversed`,
 #'   `free_parameters` (for a covariance-based model) and `notes`.
 #' @export
-#' @seealso [sframe_syntax_cfa()], [sframe_score_scales()]
+#' @seealso [sframe_syntax_cfa()], [score_scales()]
 #' @examples
 #' demo <- sframe_demo("sem_pls")
 #' m <- sframe_model_spec(

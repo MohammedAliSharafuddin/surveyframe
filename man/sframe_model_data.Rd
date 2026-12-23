@@ -46,7 +46,7 @@ is refused, since its values are ranks or 0 or 1 choices.
 \item \strong{Coding.} Answers are read as numbers through the choice set, codes
 outside the set's scoring run (such as 99 for "do not know") are
 missing, and every reverse-coded item is reversed on its declared
-bounds, exactly as \code{\link[=sframe_score_scales]{sframe_score_scales()}} does. A reversed item
+bounds, exactly as \code{\link[=score_scales]{score_scales()}} does. A reversed item
 therefore loads in the same direction as the others. Syntax from
 \code{\link[=sframe_syntax_cfa]{sframe_syntax_cfa()}} fitted on raw data does not reverse them, and
 there a reversed item loads negatively.
@@ -78,13 +78,14 @@ md$n_used
 head(md$data)
 }
 \seealso{
-\code{\link[=sframe_syntax_cfa]{sframe_syntax_cfa()}}, \code{\link[=sframe_score_scales]{sframe_score_scales()}}
+\code{\link[=sframe_syntax_cfa]{sframe_syntax_cfa()}}, \code{\link[=score_scales]{score_scales()}}
 
 Other Models and syntax functions:
 \code{\link[=sframe_add_model]{sframe_add_model()}},
 \code{\link[=sframe_construct]{sframe_construct()}},
 \code{\link[=sframe_covariance]{sframe_covariance()}},
 \code{\link[=sframe_efa]{sframe_efa()}},
+\code{\link[=sframe_fit_cfa]{sframe_fit_cfa()}},
 \code{\link[=sframe_indirect_effect]{sframe_indirect_effect()}},
 \code{\link[=sframe_model_json]{sframe_model_json()}},
 \code{\link[=sframe_model_outline]{sframe_model_outline()}},
