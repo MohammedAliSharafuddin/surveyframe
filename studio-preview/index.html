@@ -1,27 +1,13 @@
-<!doctype html>
-<html lang="en">
-  <head><meta name="robots" content="noindex, nofollow">
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SurveyStudio</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B3A78"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="favicon.png">
-    <script
-      src="./shinylive/load-shinylive-sw.js"
-      type="module"
-    ></script>
-    <script type="module">
-      import { runExportedApp } from "./shinylive/shinylive.js";
-      runExportedApp({
-        id: "root",
-        appEngine: "r",
-      });
-    </script>
-    <link rel="stylesheet" href="./shinylive/style-resets.css" />
-    <link rel="stylesheet" href="./shinylive/shinylive.css" />
-    
-  </head>
-  <body>
-    
-    <div style="height: 100vh; width: 100vw" id="root"></div>
-    
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="0; url=/preview/0.4.4/">
+<title>SurveyStudio preview moved</title>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function (rs) {
+    rs.forEach(function (r) { if (new URL(r.scope).pathname.indexOf("/studio-preview/") === 0) r.unregister(); });
+  }).finally(function () { location.replace("/preview/0.4.4/"); });
+} else { location.replace("/preview/0.4.4/"); }
+</script></head>
+<body><p>The SurveyStudio preview has moved to <a href="/preview/0.4.4/">surveyframe.org/preview/0.4.4/</a>.</p></body></html>
