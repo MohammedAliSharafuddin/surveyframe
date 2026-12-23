@@ -38,6 +38,12 @@ sframe_model_hoc_problems <- function(model) {
                            " not a construct of model '", model$id, "'."))
     }
     if (id %in% locs) out <- c(out, paste0("Construct '", id, "' names itself as a lower-order construct."))
+    twice <- unique(locs[duplicated(locs)])
+    if (length(twice)) {
+      out <- c(out, paste0("Higher-order construct '", id, "' names ",
+                           paste0("'", twice, "'", collapse = ", "), " more than once."))
+    }
+    locs <- unique(locs)
     if (length(locs) < 2) {
       out <- c(out, paste0("Higher-order construct '", id, "' needs at least 2 lower-order constructs."))
     } else if (type %in% c("cfa", "cb_sem") && length(locs) < 3) {

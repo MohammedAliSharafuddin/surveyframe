@@ -104,6 +104,12 @@ test_that("validation names unknown, circular and pointed-at lower-order constru
   v <- sframe_validate_model(s, instrument = fx$instrument, strict = FALSE)
   expect_match(paste(v$problems, collapse = " "), "Point the path at 'h'")
   expect_error(sframe_model_data(fx$instrument, fx$data, s), "Point the path at 'h'")
+  twice <- c(fx$cons[1:4], list(sframe_construct("h", mode = "composite", constructs = c("a", "b", "a"))))
+  for (type in c("cfa", "pls_sem")) {
+    v <- sframe_validate_model(sframe_model_spec("t", type = type, constructs = twice),
+                               instrument = fx$instrument, strict = FALSE)
+    expect_match(paste(v$problems, collapse = " "), "names 'a' more than once", info = type)
+  }
 })
 
 test_that("a second-order CFA matches lavaan and semTools on invented data", {
