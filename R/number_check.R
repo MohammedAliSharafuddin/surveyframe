@@ -55,18 +55,23 @@ sframe_number_check <- function(draft, results) {
   pools <- sframe_nc_pool(results)
   rows <- sframe_nc_extract(text)
   rows$found <- logical(nrow(rows))
-  # A sentence reports 1 analysis, or a few. Its numbers are looked up in
-  # the results that hold at least 2 of them, so a wrong number is not
-  # passed because some other analysis happens to hold the same value. A
-  # sentence that no result holds 2 numbers of is looked up in every result
+  # A clause reports 1 analysis. Its numbers are looked up in the result
+  # that holds the most of them, so a wrong number is
+  # not passed because some other analysis happens to hold the same value.
+  # A clause that no result holds 2 numbers of is looked up in every result
   # that holds 1.
   for (key in unique(paste(rows$line, rows$sentence))) {
     at <- which(paste(rows$line, rows$sentence) == key)
-    hits <- vapply(pools, function(p) vapply(at, function(i) sframe_nc_block_found(rows[i, ], p), logical(1)),
-                   logical(length(at)))
-    hits <- matrix(hits, nrow = length(at))
+    level <- vapply(pools, function(p) vapply(at, function(i) sframe_nc_block_found(rows[i, ], p), integer(1)),
+                    integer(length(at)))
+    level <- matrix(level, nrow = length(at))
+    hits <- level > 0
     per_block <- colSums(hits)
-    use <- if (any(per_block >= 2)) per_block >= 2 else per_block >= 1
+    printed <- colSums(level == 2L)
+    use <- if (max(per_block) >= 2) per_block == max(per_block) else per_block >= 1
+    # Among results tied on the numbers they hold, the ones whose sentence
+    # prints the most of them as the same statistics.
+    if (sum(use) > 1 && max(printed[use]) >= 2) use <- use & printed == max(printed[use])
     rows$found[at] <- if (any(use)) rowSums(hits[, use, drop = FALSE]) > 0 else FALSE
   }
   rows$sentence <- NULL
@@ -137,7 +142,9 @@ sframe_nc_block <- function(b) {
        printed = if (length(apa)) sframe_nc_extract(paste(apa, collapse = " ")) else NULL)
 }
 
-# Whether a result holds a number. Where the result's sentence prints the
+# Whether a result holds a number: 2 when the result's sentence prints it
+# as the same statistic, 1 when it is among the numbers held, 0 when not.
+# Where the result's sentence prints the
 # same statistic (the same symbol, or an interval or a percentage), the
 # number must be 1 of the values printed for it there, so a wrong number
 # cannot pass by matching some other value the result holds. A statistic
@@ -151,12 +158,12 @@ sframe_nc_block_found <- function(row, block) {
       dec <- function(t) if (grepl(".", t, fixed = TRUE)) nchar(sub(".*\\.", "", t)) else 0
       for (t in same$number) {
         tol <- 0.5 * 10^-min(dec(t), dec(row$number)) + 1e-9
-        if (abs(abs(as.numeric(t)) - abs(v)) <= tol) return(TRUE)
+        if (abs(abs(as.numeric(t)) - abs(v)) <= tol) return(2L)
       }
-      return(FALSE)
+      return(0L)
     }
   }
-  sframe_nc_found(row$number, block$numbers)
+  if (sframe_nc_found(row$number, block$numbers)) 1L else 0L
 }
 
 sframe_nc_numbers <- function(x) {
@@ -178,7 +185,12 @@ sframe_nc_extract <- function(lines) {
   num <- .sframe_nc_number
   # Each line is read sentence by sentence. A sentence ends at a full stop,
   # question or exclamation mark followed by a space and a capital letter.
-  parts <- lapply(lines, function(l) strsplit(l, "(?<=[.!?])\\s+(?=[A-Z])", perl = TRUE)[[1]])
+  # Each sentence is read clause by clause, split at a semicolon or at
+  # "and", "but", "while" or "whereas" after a comma.
+  parts <- lapply(lines, function(l) {
+    sents <- strsplit(l, "(?<=[.!?])\\s+(?=[A-Z])", perl = TRUE)[[1]]
+    unlist(lapply(sents, function(x) strsplit(x, ";\\s+|,\\s+(?=(and|but|while|whereas)\\s)", perl = TRUE)[[1]]))
+  })
   line_of <- rep(seq_along(lines), lengths(parts))
   sent_of <- unlist(lapply(lengths(parts), seq_len))
   parts <- unlist(parts)
