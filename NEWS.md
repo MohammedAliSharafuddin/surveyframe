@@ -492,6 +492,10 @@ after these changes.
   ANOVA and regression keep their numbers.
 * After a reload, the browser version says your saved work is open again
   only when a questionnaire came back. It said so with none open.
+* In the browser version, Report and Plan download after a text analysis.
+  Once the text analysis packages were loaded, the browser could not load
+  commonmark, which both downloads need, so they failed. It now loads when
+  the session starts.
 
 ## SurveyBuilder
 

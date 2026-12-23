@@ -4051,6 +4051,9 @@ server <- function(input, output, session) {
   # The browser build lacks some packages a method needs, and the builder
   # says so beside those methods.
   if (sframe_in_webr()) {
+    # Report and Plan need commonmark, whose library the browser could not
+    # load once the text analysis packages were loaded, so it loads first.
+    try(loadNamespace("commonmark"), silent = TRUE)
     optional <- c("tidytext", "topicmodels", "stm", "quanteda", "igraph", "logistf")
     # Looked up without loading them, so a session loads a package only when
     # a method needs it. With all 6 loaded at the start of every session,
