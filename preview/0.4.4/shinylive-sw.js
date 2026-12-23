@@ -1839,7 +1839,7 @@ function asgiToRes(res, body) {
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
 var sfFamily = "sfpreview-0.4.4-";
-var version = sfFamily + "v10-sf-0.4.3-20261223171956";
+var version = sfFamily + "v10-sf-0.4.3-20261223192918";
 // surveyframe: files the page loads before this worker starts.
 var sfPrecache = ["./","app.json","manifest.webmanifest","favicon.png","icon-192.png","icon-512.png","./shinylive/load-shinylive-sw.js","./shinylive/style-resets.css","./shinylive/shinylive.css","./shinylive/shinylive.js"];
 self.addEventListener("install", (event) => {
