@@ -58,7 +58,7 @@ measurement mode.
 }
 \details{
 \itemize{
-\item \strong{Reflective constructs:} outer loadings with bootstrap intervals,
+\item \strong{Reflective and composite constructs:} outer loadings with bootstrap intervals,
 indicator reliability (the squared loading), internal consistency as
 alpha, rho_A and rho_C, AVE, and HTMT with bootstrap intervals.
 \item \strong{Formative constructs:} indicator VIF and outer weights with bootstrap

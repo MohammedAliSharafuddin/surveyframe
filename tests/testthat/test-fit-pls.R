@@ -203,3 +203,15 @@ test_that("the result is plain data, with the seminr fit kept aside", {
   expect_true(grepl("\"loadings\"", json))
   expect_false(grepl("construct_scores", json))
 })
+
+test_that("a composite construct is reported like a reflective one, as the syntax groups them", {
+  s <- cr_setup()
+  m <- s$model
+  m$measurement$constructs[[2]]$mode <- "composite"
+  r <- sframe_fit_pls(s$data, s$instrument, m, bootstrap = 0, predict = FALSE)
+  a <- sframe_fit_pls(s$data, s$instrument, s$model, bootstrap = 0, predict = FALSE)
+  rel <- r$measurement$reliability
+  expect_identical(rel$mode[rel$construct == "COMP"], "composite")
+  expect_equal(rel$ave[rel$construct == "COMP"], a$measurement$reliability$ave[rel$construct == "COMP"])
+  expect_true("COMP" %in% rownames(r$measurement$htmt))
+})

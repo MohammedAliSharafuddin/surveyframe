@@ -62,7 +62,7 @@ sframe_seminr_boot_table <- function(tab, back = NULL, sep = "  ->  ") {
 #' differs from a covariance-based one, set construct by construct by the
 #' measurement mode.
 #'
-#' * **Reflective constructs:** outer loadings with bootstrap intervals,
+#' * **Reflective and composite constructs:** outer loadings with bootstrap intervals,
 #'   indicator reliability (the squared loading), internal consistency as
 #'   alpha, rho_A and rho_C, AVE, and HTMT with bootstrap intervals.
 #' * **Formative constructs:** indicator VIF and outer weights with bootstrap
@@ -204,8 +204,8 @@ sframe_fit_pls <- function(data, instrument, model,
   }
   s <- quiet(summary(pls))
   estimation$iterations <- as.integer(pls$iterations)
-  reflective <- ids[modes %in% c("reflective")]
-  formative <- ids[modes %in% c("formative", "composite")]
+  reflective <- ids[modes %in% c("reflective", "composite")]
+  formative <- ids[modes == "formative"]
   single <- ids[modes == "single_item"]
 
   # Measurement.
@@ -219,7 +219,7 @@ sframe_fit_pls <- function(data, instrument, model,
     loading = mapply(function(i, c) L[i, c], ind_rows$indicator, ind_rows$lv),
     weight = mapply(function(i, c) W[i, c], ind_rows$indicator, ind_rows$lv),
     stringsAsFactors = FALSE)
-  loadings$indicator_reliability <- ifelse(loadings$mode == "reflective", loadings$loading^2, NA_real_)
+  loadings$indicator_reliability <- ifelse(loadings$mode %in% c("reflective", "composite"), loadings$loading^2, NA_real_)
   rownames(loadings) <- NULL
   rel_s <- s$reliability
   reliability <- data.frame(construct = ids, mode = unname(modes),
@@ -329,7 +329,7 @@ sframe_fit_pls <- function(data, instrument, model,
 
   # Checks.
   rows <- list()
-  refl_ld <- loadings[loadings$mode == "reflective", , drop = FALSE]
+  refl_ld <- loadings[loadings$mode %in% c("reflective", "composite"), , drop = FALSE]
   for (i in seq_len(nrow(refl_ld))) rows[[length(rows) + 1]] <- sframe_model_check_row(
     "loading", paste0(refl_ld$construct[i], ": ", refl_ld$column[i]), refl_ld$loading[i], th$loading)
   for (id in reflective) {
