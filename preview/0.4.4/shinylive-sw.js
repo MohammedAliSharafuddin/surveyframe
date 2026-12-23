@@ -1,4 +1,4 @@
-// Shinylive 0.11.2
+// Shinylive 0.11.0
 // Copyright 2026 Posit, PBC
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -1839,7 +1839,7 @@ function asgiToRes(res, body) {
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
 var sfFamily = "sfpreview-0.4.4-";
-var version = sfFamily + "v10-sf-0.4.3-20261223080404";
+var version = sfFamily + "v10-sf-0.4.3-20261223095044";
 // surveyframe: files the page loads before this worker starts.
 var sfPrecache = ["./","app.json","manifest.webmanifest","favicon.png","icon-192.png","icon-512.png","./shinylive/load-shinylive-sw.js","./shinylive/style-resets.css","./shinylive/shinylive.css","./shinylive/shinylive.js"];
 self.addEventListener("install", (event) => {
