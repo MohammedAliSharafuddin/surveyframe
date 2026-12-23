@@ -40,3 +40,4 @@ pkgdown/assets/templates/*/preview.html
 pkgdown/assets/templates/*/plan.html
 pkgdown/assets/templates/*/*.sframe
 pkgdown/assets/templates/*/*.json
+!tests/testthat/fixtures/plan_date/*.sframe

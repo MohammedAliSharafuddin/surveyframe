@@ -1,0 +1,2 @@
+The nonce sent with every receipt here is 1122334455667788.
+Plan fingerprint: f4e836183a867ef407e0743af9d3fb6ca8506fd034dbdca11b8a505ad4eb6f6d
