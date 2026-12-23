@@ -117,6 +117,10 @@ jobs:
           rm -rf _lib
       - name: Bundle the packages Firth regression and text analysis need
         run: Rscript surveyframe-src/.github/preview/bundle_more.R build/app/app.R
+      - name: Show the restore message only when a questionnaire comes back
+        run: |
+          Rscript surveyframe-src/.github/preview/fix_restore_toast.R build/app/app.R
+          Rscript surveyframe-src/.github/preview/check_restore_toast.R build/app/app.R
       - name: Build
         run: Rscript build/build_studio_web.R site --surveyframe-ref="$GITHUB_SHA" --wasm-repo=_wasm
       - name: Give this preview its own saved-work store and cache names

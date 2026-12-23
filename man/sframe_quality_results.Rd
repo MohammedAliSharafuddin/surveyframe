@@ -64,7 +64,16 @@ it skipped and the setting that would check it. In an analysis plan, pass
 it on the quality check's research question as \code{options = list(straightline_min_items = 3)}.}
 
 \item{missing_threshold}{Numeric. The proportion of missing item responses
-above which a respondent is flagged. Defaults to \code{0.2}.}
+above which a respondent is flagged. Defaults to \code{0.2}. Where the
+instrument marks some questions \code{required}, the proportion counts those
+alone, since the others may be skipped. That proportion is
+\verb{$missing$respondent_miss_required}, and \verb{$missing$optional_skipped}
+counts each respondent's blank optional questions. A respondent who
+answered none of the optional questions shown to them is still flagged
+when their proportion over every question passes the threshold, since
+they may have stopped early. Where it marks none,
+every question counts. \verb{$missing$respondent_miss} is the proportion
+over every question either way.}
 
 \item{speed_ratio}{Numeric or NULL. A cut-off as a share of the median
 completion time: \code{1/3} flags anyone who took less than a third of the
