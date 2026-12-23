@@ -1,7 +1,7 @@
 # R/model_result.R
 
 # One result shape for every model family (PCA, EFA, CFA, CB-SEM, PLS-SEM),
-# so the report engines, render_result() and SurveyStudio draw the same
+# so the report engines, sframe_format_result() and SurveyStudio draw the same
 # sections from the same fields. Everything here is plain data, as every plan
 # result is. A fitted lavaan or seminr object lives in the runtime attribute
 # (sframe_set_runtime()), which no result file or JSON export carries.
