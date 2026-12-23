@@ -549,6 +549,7 @@
   {
    "id": "measurement",
    "title": "Measure a construct",
+   "geom": {"COL": 150},
    "desc": "Internal consistency with alpha, omega and item diagnostics. An exploratory structure goes to the sampling adequacy check, then exploratory factor analysis. A confirmatory structure goes to CFA, CB-SEM or PLS-SEM syntax.",
    "links": [],
    "root": {
