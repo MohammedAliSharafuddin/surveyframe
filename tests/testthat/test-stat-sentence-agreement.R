@@ -10,7 +10,8 @@ sa_nums <- function(x, depth = 0) {
   numeric(0)
 }
 
-# The tokens that are wording, not results: the confidence level, the p
+# The tokens that are wording, not results: the confidence level (95%, or
+# 90% for the RMSEA), the p
 # floor and ceiling, and any number inside quotation marks (a question's
 # own wording) or before a word such as "responses" or "items" that counts
 # rows of a table the result holds.
@@ -18,7 +19,7 @@ sa_sentence_numbers <- function(s) {
   s <- gsub("\\(demonstration data\\)", "", s)
   s <- gsub("\u201c[^\u201d]*\u201d|\"[^\"]*\"", "", s)
   s <- gsub("\u2212", "-", s)
-  s <- gsub("95% (bootstrap )?CI", "", s)
+  s <- gsub("(95% (bootstrap )?|90% )CI", "", s)
   s <- gsub("p [<>] \\.(001|999)", "", s)
   # An effect size that rounds to 0 reads "< .01", a bound and not a value.
   s <- gsub("< \\.0*1(?![0-9])", "", s, perl = TRUE)

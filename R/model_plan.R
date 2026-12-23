@@ -287,6 +287,7 @@ sframe_model_block_result <- function(res, test, instrument = NULL) {
   base$tables <- tables
   base$checks <- sframe_plain(res$checks)
   base$checks_met <- !any(res$checks$status == "missed")
+  base$counts <- sframe_model_block_counts(res)
   sframe_set_runtime(base, "model", res)
 }
 
@@ -545,4 +546,24 @@ sframe_model_label_ids <- function(text, lookup) {
   regmatches(text, hits) <- lapply(regmatches(text, hits), function(m) unname(lookup[m]))
   text[na] <- NA_character_
   text
+}
+
+# The counts a model block's sentence prints: the indicators analysed, the
+# components or factors each retention rule gave, and how many checks of
+# each step ran and were missed. Held on the result so every number in the
+# sentence is a value the result keeps.
+sframe_model_block_counts <- function(res) {
+  ind <- unlist(res$data$indicators %||% list(), use.names = FALSE)
+  out <- list(indicators = length(unique(ind)))
+  ret <- res$measurement$retention
+  if (is.list(ret)) out$retention <- ret[setdiff(names(ret), "rule")]
+  ck <- res$checks
+  if (is.data.frame(ck) && nrow(ck)) {
+    step <- if ("step" %in% names(ck)) ck$step else rep("measurement", nrow(ck))
+    for (s in unique(step)) {
+      out[[paste0(s, "_checks")]] <- sum(step == s)
+      out[[paste0(s, "_missed")]] <- sum(step == s & ck$status == "missed")
+    }
+  }
+  out
 }
