@@ -20,6 +20,8 @@ test_that("the own tab asks for the amendment and Studio records the answer", {
   expect_true(ui2_wait(b, paste0(
     "document.getElementById('design_frame').contentWindow.S &&",
     "document.getElementById('design_frame').contentWindow.S.items.length > 0"), 30))
+  # Only the tab this click opens: a tab another test left open has the same address.
+  before <- vapply(b$parent$Target$getTargets()$targetInfos, function(t) t$targetId, "")
   b$Runtime$evaluate("document.getElementById('design_newtab').click()", userGesture = TRUE)
   expect_true(ui2_wait(b, "!document.getElementById('design_tab_note').hidden", 10))
 
@@ -27,12 +29,14 @@ test_that("the own tab asks for the amendment and Studio records the answer", {
   for (i in 1:40) {
     targets <- b$parent$Target$getTargets()$targetInfos
     hit <- Filter(function(t) identical(t$type, "page") &&
-                    grepl("window=tab", t$url, fixed = TRUE), targets)
+                    grepl("window=tab", t$url, fixed = TRUE) &&
+                    !(t$targetId %in% before), targets)
     if (length(hit)) { tab_target <- hit[[1]]$targetId; break }
     Sys.sleep(0.25)
   }
   expect_false(is.null(tab_target))
   tab <- chromote::ChromoteSession$new(parent = b$parent, targetId = tab_target)
+  on.exit(try(tab$close(), silent = TRUE), add = TRUE)
   expect_true(ui2_wait(tab, "typeof STUDIO_TAB !== 'undefined' && STUDIO_TAB && S.items.length > 0", 20))
 
   # A wording change, saved from the tab.

@@ -151,6 +151,8 @@ test_that("the editor opens in its own tab, saves to Studio and comes back", {
     "document.getElementById('design_frame').contentWindow.S.items.length > 0"), 30))
   expect_false(ui2_js(b, "$('#design_newtab').prop('disabled')"))
   # A click with a user gesture, as a person's, so the browser allows the tab.
+  # Only the tab this click opens: a tab another test left open has the same address.
+  before <- vapply(b$parent$Target$getTargets()$targetInfos, function(t) t$targetId, "")
   b$Runtime$evaluate("document.getElementById('design_newtab').click()", userGesture = TRUE)
   expect_true(ui2_wait(b, "!document.getElementById('design_tab_note').hidden", 10))
   expect_false(ui2_js(b, "$('#design_frame').is(':visible')"))
@@ -159,12 +161,14 @@ test_that("the editor opens in its own tab, saves to Studio and comes back", {
   for (i in 1:40) {
     targets <- b$parent$Target$getTargets()$targetInfos
     hit <- Filter(function(t) identical(t$type, "page") &&
-                    grepl("window=tab", t$url, fixed = TRUE), targets)
+                    grepl("window=tab", t$url, fixed = TRUE) &&
+                    !(t$targetId %in% before), targets)
     if (length(hit)) { tab_target <- hit[[1]]$targetId; break }
     Sys.sleep(0.25)
   }
   expect_false(is.null(tab_target))
   tab <- chromote::ChromoteSession$new(parent = b$parent, targetId = tab_target)
+  on.exit(try(tab$close(), silent = TRUE), add = TRUE)
   expect_true(ui2_wait(tab, "typeof STUDIO_TAB !== 'undefined' && STUDIO_TAB && S.items.length > 0", 20))
   expect_identical(ui2_js(tab, "document.title"),
                    "SurveyBuilder: questionnaire editor (SurveyStudio)")
