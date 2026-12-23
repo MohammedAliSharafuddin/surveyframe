@@ -961,6 +961,9 @@ was typed.
 
 ## Reports
 
+* A PDF report made through Typst, used where no LaTeX is installed,
+  prints each table's note once. Earlier the note followed the table twice.
+
 * A report printed to PDF from the browser keeps every number and short
   heading whole. Earlier every table cell could break anywhere, so 50
   printed as "5" above "0". Only a cell holding a long unbroken string,

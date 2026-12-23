@@ -338,7 +338,12 @@ sframe_report_setup_code <- quote({
       # A Typst PDF takes the table as Typst, with its spanning headings and
       # APA rules. The Markdown table above still measures its width.
       if (identical(out_to, "typst")) {
-        out <- raw_out("typst", sframe_tbl_typst(x, col_names = own_heads))
+        # The Typst table sets its own note, so it takes the caller's note
+        # and the long-table line here and no note follows it.
+        typ_note <- c(if (!is.null(note) && nzchar(note)) note, long_note)
+        out <- raw_out("typst", sframe_tbl_typst(x, note = if (length(typ_note)) paste(typ_note, collapse = " "),
+                                                 col_names = own_heads))
+        note_md <- NULL
       }
     } else {
       out <- do.call(knitr::kable, c(list(x, format = "pipe"), args))
