@@ -4121,7 +4121,11 @@ server <- function(input, output, session) {
   # says so beside those methods.
   if (sframe_in_webr()) {
     optional <- c("tidytext", "topicmodels", "stm", "quanteda", "igraph", "logistf")
-    missing <- optional[!vapply(optional, requireNamespace, logical(1), quietly = TRUE)]
+    # Looked up without loading them, so a session loads a package only when
+    # a method needs it. With all 6 loaded at the start of every session,
+    # the report and plan downloads failed in the 0.4.4 preview because
+    # commonmark's library would not load.
+    missing <- optional[!nzchar(vapply(optional, function(p) system.file(package = p), ""))]
     session$sendCustomMessage("surveyframe-browser-missing", list(pkgs = I(missing)))
   }
 
