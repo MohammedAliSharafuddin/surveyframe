@@ -643,9 +643,13 @@ sframe_report_section_code <- list(
         print(apa_kable(attn_df, caption = "Attention check results", raw = TRUE,
                         align = c("l", "l", "r", "r", "r", "l")))
       }
-      miss_pct <- mean(qr$missing$respondent_miss > qr$missing$flagged_threshold, na.rm = TRUE) * 100
-      cat(sprintf("**Respondent missingness:** %.1f%% exceed the %.0f%% threshold.\n\n",
-        miss_pct, qr$missing$flagged_threshold * 100))
+      miss_pct <- length(qr$missing$flagged_rows) / max(length(qr$missing$respondent_miss), 1) * 100
+      cat(sprintf("**Respondent missingness:** %.1f%% exceed the %.0f%% threshold%s.%s\n\n",
+        miss_pct, qr$missing$flagged_threshold * 100,
+        if (isTRUE(qr$missing$counts_required_only)) " on required questions" else "",
+        if (isTRUE(qr$missing$counts_required_only))
+          sprintf(" Optional questions left blank are not counted: %d answers.",
+                  as.integer(sum(qr$missing$optional_skipped %||% 0))) else ""))
       high_miss <- qr$missing$item_miss_rate[qr$missing$item_miss_rate > 0.10]
       if (length(high_miss) > 0) {
         print(apa_kable(data.frame(Item = id_to_label(names(high_miss)),

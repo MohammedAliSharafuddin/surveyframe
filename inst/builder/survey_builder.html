@@ -1478,7 +1478,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <!-- One- or two-sided, declared before the data (options$alternative).
            Shown for the methods R can test a direction with; the options
            name the groups, the measures or the sign of a correlation. -->
-      <div class="field" id="rq-alt-field" hidden><label class="fl" for="rq-alt">Direction</label><div class="fc"><select id="rq-alt"><option value="two.sided">Two-sided: a difference in either direction</option><option value="greater">One-sided: the first higher</option><option value="less">One-sided: the first lower</option></select></div><span class="fhint">Choose one-sided only when the hypothesis predicts the direction before the data. A one-sided test cannot find an effect in the other direction.</span></div>
+      <div class="field" id="rq-alt-field" hidden><label class="fl" for="rq-alt">Direction</label><div class="fc"><select id="rq-alt" onchange="rqSizeStale()"><option value="two.sided">Two-sided: a difference in either direction</option><option value="greater">One-sided: the first higher</option><option value="less">One-sided: the first lower</option></select></div><span class="fhint">Choose one-sided only when the hypothesis predicts the direction before the data. A one-sided test cannot find an effect in the other direction.</span></div>
       <!-- The options a plan declares before the data, per method (PLAN_OPTS). -->
       <div id="rqOptFields"></div>
       <!-- How many respondents? SurveyStudio computes it in R
@@ -6350,6 +6350,14 @@ function updF(id){
   var prevType=S.items[idx].type;
   S.items[idx][f]=v;
   if(f==='matrix_items'||(f==='type'&&prevType==='matrix'&&v!=='matrix')){
+    // A row label is keyed by the row's text, so a row renamed or taken off
+    // the matrix loses its label, as R refuses a label for a missing row.
+    var rl=S.items[idx].row_labels;
+    if(rl&&typeof rl==='object'){
+      var rows=S.items[idx].type==='matrix'?asArr(S.items[idx].matrix_items):[],kept={},nk=0;
+      Object.keys(rl).forEach(function(k){if(rows.includes(k)){kept[k]=rl[k];nk++;}});
+      S.items[idx].row_labels=nk?kept:null;
+    }
     var rowScales=pruneScaleRows(S.items[idx]);
     if(rowScales.length)toast('Removed from scale '+rowScales.join(', ')+': the scale listed a matrix row this question no longer has.','inf');
   }
@@ -7004,7 +7012,8 @@ function rqSizeAsk(){
   var roles=collectRoles(),grp=roles.group?groupLevels(roles.group):null,pred=Array.isArray(roles.predictors)?roles.predictors.filter(Boolean).length:(roles.predictors?1:1);
   out.textContent='Calculating...';
   studioPost({type:'sample-size',method:m,effect:parseFloat(gv('rq-size-effect')),power:parseFloat(gv('rq-size-power')),
-    alpha:parseFloat(gv('rq-alpha'))||0.05,groups:grp||2,predictors:pred||1},location.origin);
+    alpha:parseFloat(gv('rq-alpha'))||0.05,groups:grp||2,predictors:pred||1,
+    alternative:ALT_METHODS.indexOf(m)>-1?gv('rq-alt'):'two.sided'},location.origin);
 }
 function rqSizeShow(r){
   // A result that comes back after the values changed answers an old question.

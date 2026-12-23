@@ -4791,7 +4791,8 @@ server <- function(input, output, session) {
     num <- function(x, d) { x <- suppressWarnings(as.numeric(x)); if (length(x) == 1 && is.finite(x)) x else d }
     res <- tryCatch(sframe_sample_size_for_method(
       as.character(q$method %||% ""), effect = num(q$effect, NULL), power = num(q$power, 0.8),
-      alpha = num(q$alpha, 0.05), groups = as.integer(num(q$groups, 2)), predictors = as.integer(num(q$predictors, 1))),
+      alpha = num(q$alpha, 0.05), groups = as.integer(num(q$groups, 2)), predictors = as.integer(num(q$predictors, 1)),
+      alternative = as.character(q$alternative %||% "two.sided")[1]),
       error = function(e) list(supported = FALSE, message = conditionMessage(e)))
     session$sendCustomMessage("surveyframe-sample-size", res)
   })
@@ -5824,9 +5825,13 @@ server <- function(input, output, session) {
                               sframe_count_noun(length(unique(qr$range$values$item)), "question")))
         },
         tags$p(sprintf(
-          "%s of respondents exceed the %.0f%% missing threshold.",
-          pct(mean(qr$missing$respondent_miss > qr$missing$flagged_threshold, na.rm = TRUE)),
-          qr$missing$flagged_threshold * 100
+          "%s of respondents exceed the %.0f%% missing threshold%s.%s",
+          pct(length(qr$missing$flagged_rows) / max(length(qr$missing$respondent_miss), 1)),
+          qr$missing$flagged_threshold * 100,
+          if (isTRUE(qr$missing$counts_required_only)) " on required questions" else "",
+          if (isTRUE(qr$missing$counts_required_only))
+            sprintf(" Optional questions left blank are not counted: %d answers.",
+                    as.integer(sum(qr$missing$optional_skipped %||% 0))) else ""
         ))
       ),
 

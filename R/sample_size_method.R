@@ -7,7 +7,8 @@
 # the data are normal, at least 0.864 whatever their shape (Lehmann, 1975).
 
 sframe_sample_size_for_method <- function(method, effect = NULL, power = 0.80, alpha = 0.05,
-                                          groups = 2L, predictors = 1L) {
+                                          groups = 2L, predictors = 1L,
+                                          alternative = "two.sided") {
   rank <- method %in% c("mann_whitney", "wilcoxon_pair", "kruskal_wallis")
   base <- switch(method,
     t_test_ind = , mann_whitney = "t_test",
@@ -23,9 +24,26 @@ sframe_sample_size_for_method <- function(method, effect = NULL, power = 0.80, a
   conventional <- c(d = 0.5, dz = 0.5, f = 0.25, r = 0.30, f2 = 0.15)[[effect_name]]
   assumed <- is.null(effect) || !is.finite(effect)
   if (assumed) effect <- conventional
+  # A plan that declares a direction (options$alternative) is sized for a
+  # one-sided test. An F test has no direction, so ANOVA and regression keep
+  # their size.
+  one_sided <- base %in% c("t_test", "paired", "correlation") &&
+    isTRUE(alternative %in% c("greater", "less"))
   n <- switch(base,
     paired = ceiling(stats::power.t.test(delta = effect, sd = 1, sig.level = alpha, power = power,
-                                         type = "paired")$n),
+                                         type = "paired",
+                                         alternative = if (one_sided) "one.sided" else "two.sided")$n),
+    t_test = if (one_sided) {
+      2 * ceiling(stats::power.t.test(delta = abs(effect), sd = 1, sig.level = alpha, power = power,
+                                      alternative = "one.sided")$n)
+    } else {
+      sframe_sample_size_plan(type = "t_test", d = effect, alpha = alpha, power = power)$estimated_n
+    },
+    correlation = if (one_sided) {
+      ceiling(((stats::qnorm(1 - alpha) + stats::qnorm(power)) / atanh(abs(effect)))^2 + 3)
+    } else {
+      sframe_sample_size_plan(type = "correlation", r = effect, alpha = alpha, power = power)$estimated_n
+    },
     {
       args <- list(type = base, alpha = alpha, power = power)
       args[[switch(base, t_test = "d", anova = "f", correlation = "r", regression = "f2")]] <- effect
@@ -35,7 +53,8 @@ sframe_sample_size_for_method <- function(method, effect = NULL, power = 0.80, a
     })
   per_group <- if (base %in% c("t_test", "anova")) ceiling(n / if (base == "t_test") 2 else groups)
   out <- list(supported = TRUE, method = method, effect_name = effect_name, effect = effect,
-              assumed = assumed, power = power, alpha = alpha, n = as.integer(n),
+              assumed = assumed, power = power, alpha = alpha,
+              alternative = if (one_sided) alternative else "two.sided", n = as.integer(n),
               per_group = if (!is.null(per_group)) as.integer(per_group))
   unit <- if (base == "paired") "pairs" else "respondents"
   # Power and alpha read as the Plan dialog shows them (.80, .05), f2 as f
@@ -43,8 +62,9 @@ sframe_sample_size_for_method <- function(method, effect = NULL, power = 0.80, a
   # report example sets them.
   shown_name <- if (effect_name == "f2") "f\u00b2" else effect_name
   shown_effect <- if (effect_name == "r") sframe_no_lead_zero(effect) else formatC(effect, digits = 2, format = "f")
-  basis <- sprintf("%s = %s, power = %s and \u03b1 = %s", shown_name, shown_effect,
-                   sframe_no_lead_zero(power), sframe_no_lead_zero(alpha))
+  basis <- sprintf("%s = %s, power = %s and %s\u03b1 = %s", shown_name, shown_effect,
+                   sframe_no_lead_zero(power), if (one_sided) "one-sided " else "",
+                   sframe_no_lead_zero(alpha))
   out$message <- if (rank) {
     normal <- ceiling(n / 0.955); worst <- ceiling(n / 0.864)
     out$n_rank_normal <- as.integer(normal); out$n_rank_any <- as.integer(worst)
