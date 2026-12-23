@@ -322,6 +322,10 @@ jobs:
         with:
           repository: ${{ env.WEB_REPO }}
           ref: ${{ env.WEB_REF }}
+      - uses: actions/checkout@v5
+        with:
+          path: surveyframe-src
+          sparse-checkout: .github/preview
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
@@ -346,11 +350,17 @@ jobs:
       - name: Open every demo at 1280 x 800
         continue-on-error: true
         run: Rscript build/walkthrough/every_demo.R --size=1280x800 --out=out1280 "$PREVIEW_URL"
+      - name: Open every demo at 360 x 740
+        continue-on-error: true
+        run: Rscript build/walkthrough/every_demo.R --size=360x740 --dpr=2 --out=out360demo "$PREVIEW_URL"
+      - name: Export a report in every format the browser offers
+        continue-on-error: true
+        run: Rscript surveyframe-src/.github/preview/report_formats.R "$PREVIEW_URL" two_group out-reports
       - name: Print the findings
         if: always()
         run: |
-          find out360 out1280 -name findings.csv -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
-          find out360 out1280 -name downloads.csv -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
+          find out360 out1280 out360demo out-reports -name findings.csv -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
+          find out360 out1280 out360demo out-reports -name downloads.csv -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
       - name: Keep the screens and findings
         if: always()
         uses: actions/upload-artifact@v4
@@ -359,5 +369,7 @@ jobs:
           path: |
             out360/**
             out1280/**
+            out360demo/**
+            out-reports/**
           retention-days: 14
           if-no-files-found: warn
