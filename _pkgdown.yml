@@ -418,6 +418,7 @@ reference:
       - sframe_fit_sem
       - sframe_invariance
       - sframe_cmv_diagnostics
+      - sframe_fit_pls
 
   - title: "Charts"
     desc: >

@@ -105,6 +105,7 @@ Other Models and syntax functions:
 \code{\link[=sframe_construct]{sframe_construct()}},
 \code{\link[=sframe_covariance]{sframe_covariance()}},
 \code{\link[=sframe_efa]{sframe_efa()}},
+\code{\link[=sframe_fit_pls]{sframe_fit_pls()}},
 \code{\link[=sframe_fit_sem]{sframe_fit_sem()}},
 \code{\link[=sframe_indirect_effect]{sframe_indirect_effect()}},
 \code{\link[=sframe_invariance]{sframe_invariance()}},
