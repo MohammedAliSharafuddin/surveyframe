@@ -20,7 +20,8 @@ sframe_clean_text(
 
 \item{lowercase}{Logical. Lower-case the text. Defaults to \code{TRUE}.}
 
-\item{remove_punct}{Logical. Strip punctuation. Defaults to \code{TRUE}.}
+\item{remove_punct}{Logical. Strip punctuation, and with it web and email
+addresses, which would otherwise split into words. Defaults to \code{TRUE}.}
 
 \item{strip_numbers}{Logical. Strip digits. Defaults to \code{FALSE}.}
 

@@ -1546,11 +1546,14 @@ studio_table_block <- function(table, caption = NULL, note = NULL) {
 # regression's four diagnostic panels stacked beneath it, matching the
 # report's table-plus-plot pairing.
 # A result card's heading. "RQ 4" when the block id only repeats the
-# number ("RQ4", "rq 4"), which printed as "RQ 4: RQ4". Any other id is shown.
+# number ("RQ4", "rq 4"), which printed as "RQ 4: RQ4", and when it is a
+# code the builder made up, 7 lower-case letters and digits such as
+# 00iknzg. An id the researcher wrote, such as H2a, is shown.
 studio_rq_heading <- function(i, block_id) {
   id <- trimws(if (is.null(block_id)) "" else as.character(block_id))
   if (!nzchar(id) ||
-      identical(gsub("[^0-9A-Z]", "", toupper(id)), paste0("RQ", i))) {
+      identical(gsub("[^0-9A-Z]", "", toupper(id)), paste0("RQ", i)) ||
+      (grepl("^[0-9a-z]{7}$", id) && grepl("[0-9]", id))) {
     return(sprintf("RQ %d", i))
   }
   sprintf("RQ %d: %s", i, id)
@@ -2048,11 +2051,11 @@ ui <- fluidPage(
         #screen-design .design-actions { flex-wrap: nowrap; }
       }
       @media (min-width: 900px) and (max-width: 1279px) {
-        .studio-shell .studio-sidebar { width: 64px; min-width: 64px; overflow: visible; }
+        .studio-shell .studio-sidebar { width: 64px; min-width: 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
         .studio-shell .studio-main { margin-left: 64px; padding: 24px; }
       }
       @media (min-width: 900px) {
-        .studio-shell.studio-strip .studio-sidebar { width: 64px; min-width: 64px; overflow: visible; }
+        .studio-shell.studio-strip .studio-sidebar { width: 64px; min-width: 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
         .studio-shell.studio-strip .studio-main { margin-left: 64px; }
       }
       @media (min-width: 900px) and (max-width: 1279px) {
@@ -2060,7 +2063,7 @@ ui <- fluidPage(
         .studio-sidebar .studio-logo-text { display: none; }
         .studio-sidebar .studio-nav-item a { position: relative; justify-content: center; padding: 12px 0; }
         .studio-sidebar .studio-nav-item a:hover .nav-label, .studio-sidebar .studio-nav-item a:focus .nav-label {
-          display: block; position: absolute; left: 60px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+          display: block; position: fixed; left: 60px; top: var(--sf-tip-y, 50%); transform: translateY(-50%); white-space: nowrap;
           padding: 4px 10px; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white);
           box-shadow: var(--sf-shadow-2); z-index: 400; }
         .studio-logo { padding: 16px 0; text-align: center; }
@@ -2071,7 +2074,7 @@ ui <- fluidPage(
         .studio-shell.studio-strip .studio-nav-item a { position: relative; justify-content: center; padding: 12px 0; }
         .studio-shell.studio-strip .studio-nav-item a:hover .nav-label,
         .studio-shell.studio-strip .studio-nav-item a:focus .nav-label {
-          display: block; position: absolute; left: 60px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+          display: block; position: fixed; left: 60px; top: var(--sf-tip-y, 50%); transform: translateY(-50%); white-space: nowrap;
           padding: 4px 10px; border-radius: 6px; background: var(--sf-nav); color: var(--sf-white);
           box-shadow: var(--sf-shadow-2); z-index: 400; }
         .studio-shell.studio-strip .studio-logo { padding: 16px 0; text-align: center; }
@@ -2657,6 +2660,12 @@ ui <- fluidPage(
           $('.studio-shell').toggleClass('studio-strip', tab === 'design');
           studioSizeFrame();
         }
+        // The icon strip scrolls in a short window, so an icon's label is
+        // placed on the screen beside it, outside the strip.
+        $(document).on('mouseenter focusin', '.studio-sidebar .studio-nav-item a', function() {
+          var r = this.getBoundingClientRect();
+          this.style.setProperty('--sf-tip-y', (r.top + r.height / 2) + 'px');
+        });
         // The More menu in the head row.
         function studioMore(open) {
           var m = $('#studio_more_menu');
@@ -2969,12 +2978,22 @@ ui <- fluidPage(
         // for every place that shows the same result.
         (function() {
           var seen = [];
+          // Shiny sends 1 value of an input per tick, so asks made together
+          // go 1 at a time and none is lost.
+          var studioChartQueue = [], studioChartSending = false;
+          function studioSendChartWant() {
+            if (studioChartSending || !studioChartQueue.length) return;
+            studioChartSending = true;
+            var w = studioChartQueue.shift();
+            Shiny.setInputValue('sf_chart_want', {k: w.k, gen: w.gen, at: Date.now()}, {priority: 'event'});
+            setTimeout(function() { studioChartSending = false; studioSendChartWant(); }, 60);
+          }
           function studioWantChart(slot) {
             if (!slot || slot.getAttribute('data-drawn') === 'true' ||
                 slot.getAttribute('data-asked') === 'true') return;
             slot.setAttribute('data-asked', 'true');
-            Shiny.setInputValue('sf_chart_want', {k: slot.getAttribute('data-k'),
-              gen: slot.getAttribute('data-gen'), at: Date.now()}, {priority: 'event'});
+            studioChartQueue.push({k: slot.getAttribute('data-k'), gen: slot.getAttribute('data-gen')});
+            studioSendChartWant();
           }
           var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
             entries.forEach(function(en) {
@@ -3012,7 +3031,9 @@ ui <- fluidPage(
             });
           });
           Shiny.addCustomMessageHandler('sf-chart-reset', function(m) {
+            var reopen = [];
             document.querySelectorAll('.sf-chart-slot[data-drawn=true]').forEach(function(slot) {
+              if (slot.getAttribute('data-gen') === String(m.gen)) reopen.push(slot);
               slot.setAttribute('data-drawn', 'false');
               slot.removeAttribute('data-asked');
               slot.innerHTML = '';
@@ -3020,6 +3041,9 @@ ui <- fluidPage(
               seen = seen.filter(function(s) { return s !== slot; });
             });
             studioWatchCharts();
+            // A chart the reader had open is drawn again at the new width,
+            // where only the charts in view were, and the rest stayed shut.
+            reopen.forEach(studioWantChart);
           });
         })();
         window.studioOpenRQ = {};
@@ -3113,6 +3137,7 @@ ui <- fluidPage(
             studioDesignPost({type: 'sframe', text: studioDesignText});
           }
           studioDesignPost({type: 'mode', mode: studioDesignMode});
+          if (typeof studioBrowserMissing !== 'undefined' && studioBrowserMissing.length) studioDesignPost({type: 'browser-missing', pkgs: studioBrowserMissing});
         }
         // The tab has closed: the frame comes back holding what Studio has
         // open, which includes every save made from the tab.
@@ -3162,6 +3187,7 @@ ui <- fluidPage(
               studioDesignPost({type: 'sframe', text: studioDesignText});
             }
             studioDesignPost({type: 'mode', mode: studioDesignMode});
+            if (typeof studioBrowserMissing !== 'undefined' && studioBrowserMissing.length) studioDesignPost({type: 'browser-missing', pkgs: studioBrowserMissing});
             if (studioDesignTry) studioDesignPost({type: 'centre-mode', mode: 'try'});
           } else if (d.type === 'centre-mode') {
             studioDesignTry = d.mode === 'try';
@@ -3222,6 +3248,12 @@ ui <- fluidPage(
           studioDesignText = null;
           studioDesignProblem = null;
           studioDesignPost({type: 'blank'});
+        });
+        // Packages the browser build lacks, for the builder's method notes.
+        var studioBrowserMissing = [];
+        Shiny.addCustomMessageHandler('surveyframe-browser-missing', function(m) {
+          studioBrowserMissing = (m && m.pkgs) || [];
+          studioDesignPost({type: 'browser-missing', pkgs: studioBrowserMissing});
         });
         Shiny.addCustomMessageHandler('surveyframe-sample-size', function(m) {
           m.type = 'sample-size-result'; studioDesignPost(m);
@@ -3992,6 +4024,14 @@ studio_session_closed <- function() {
 server <- function(input, output, session) {
   STUDIO_SESSIONS$n <- STUDIO_SESSIONS$n + 1L
   session$onSessionEnded(studio_session_closed)
+
+  # The browser build lacks some packages a method needs, and the builder
+  # says so beside those methods.
+  if (sframe_in_webr()) {
+    optional <- c("tidytext", "topicmodels", "stm", "quanteda", "igraph", "logistf")
+    missing <- optional[!vapply(optional, requireNamespace, logical(1), quietly = TRUE)]
+    session$sendCustomMessage("surveyframe-browser-missing", list(pkgs = I(missing)))
+  }
 
   # Quit SurveyStudio stops R serving the app. With changes in no written
   # file it asks first.

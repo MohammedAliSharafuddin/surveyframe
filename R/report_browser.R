@@ -113,7 +113,7 @@ sframe_report_print_view <- function(html) {
     html <- sframe_insert_before(html, "<p class=\"meta\">", paste0(sframe_print_link, "\n"))
   }
   html <- sub("<body>", paste0("<body>\n", sframe_print_view_steps), html, fixed = TRUE)
-  sframe_insert_before(html, "</body>", paste0(sframe_print_view_script, "\n"))
+  sframe_insert_before(html, "</body>", paste0(sframe_print_fit_script, "\n", sframe_print_view_script, "\n"))
 }
 
 # --- Word --------------------------------------------------------------------

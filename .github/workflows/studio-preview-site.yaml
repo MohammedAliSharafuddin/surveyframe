@@ -102,7 +102,7 @@ jobs:
           [ "$n" -ge 1 ] || { echo "Builder storage key not found"; exit 1; }
           sed -i "s/'sf_as'/'sf_as_preview_${VERSION}'/g" "$f"
           grep -c "sf_as_preview_${VERSION}" "$f"
-          banner="<div role=\"note\" style=\"background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:4px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div>"
+          banner="<div id=\"sf-preview-banner-b\" role=\"note\" style=\"background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:4px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><script>if(window.self!==window.top)document.getElementById('sf-preview-banner-b').remove();</script>"
           [ "$(grep -c '<body data-mode="build">' "$f")" = 1 ] || { echo "Builder body not found once"; exit 1; }
           sed -i "s|<body data-mode=\"build\">|<body data-mode=\"build\">${banner}|" "$f"
       # surveyframe has no compiled code, so its webR binary is the package
@@ -115,6 +115,8 @@ jobs:
           ver=$(grep '^Version:' surveyframe-src/DESCRIPTION | cut -d' ' -f2)
           mv surveyframe_"$ver"_R_*.tar.gz _wasm/bin/emscripten/contrib/preview/surveyframe_"$ver".tgz
           rm -rf _lib
+      - name: Bundle the packages Firth regression and text analysis need
+        run: Rscript surveyframe-src/.github/preview/bundle_more.R build/app/app.R
       - name: Build
         run: Rscript build/build_studio_web.R site --surveyframe-ref="$GITHUB_SHA" --wasm-repo=_wasm
       - name: Give this preview its own saved-work store and cache names
@@ -133,12 +135,18 @@ jobs:
           [ "$(grep -c 'return key.indexOf(version + cacheName) !== 0;' "$sw")" = 1 ] || { echo "Worker cache filter not found once"; exit 1; }
           sed -i 's/return key.indexOf(version + cacheName) !== 0;/return key.indexOf(sfFamily) === 0 \&\& key.indexOf(version + cacheName) !== 0;/' "$sw"
           grep -n 'sfFamily' "$sw"
+          # webR asks for some files with HEAD before loading them, and a HEAD
+          # answer cannot be cached, so the reload with no network stopped at
+          # Downloading R. The worker keeps the file in full and answers the
+          # HEAD from it offline.
+          Rscript -e 'x <- readLines("site/shinylive-sw.js"); i <- which(x == "  const url = new URL(request.url);"); if (length(i) != 1) stop("Worker fetch handler not found once"); writeLines(append(x, readLines("surveyframe-src/.github/preview/sw_head.js")[-1], after = i), "site/shinylive-sw.js")'
+          grep -c 'request.method === "HEAD"' "$sw"
       - name: Banner, search engines and the build record
         run: |
           f=site/index.html
           [ "$(grep -c '<head>' "$f")" = 1 ] && [ "$(grep -c '<body>' "$f")" = 1 ] || { echo "Page head or body not found once"; exit 1; }
           sed -i 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' "$f"
-          banner="<div id=\"sf-preview-banner\" role=\"note\" style=\"position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><style>body{padding-top:26px}</style>"
+          banner="<div id=\"sf-preview-banner\" role=\"note\" style=\"flex:0 0 auto;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#root{flex:1 1 auto;min-height:0;height:auto!important;width:100%!important}</style>"
           sed -i "s|<body>|<body>${banner}|" "$f"
           echo "Preview of surveyframe ${VERSION} from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}" >> site/surveyframe-version.txt
           new=$(awk 'NR==1{next} /^## /{exit} {print}' surveyframe-src/NEWS.md | awk 'BEGIN{RS="";ORS="\n"} NR==1{gsub(/\n/," "); print; exit}')

@@ -2480,7 +2480,7 @@ sframe_run_firth_logistic <- function(data, roles, options = list()) {
   if (!sframe_has_package("logistf")) {
     return(list(
       test = "firth_logistic",
-      error = "Package 'logistf' needed. Install with: install.packages('logistf')"
+      error = sframe_missing_package_message("logistf", "to fit Firth logistic regression.")
     ))
   }
 

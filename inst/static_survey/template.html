@@ -563,15 +563,22 @@ const UI_LANG=(function(){
 })();
 // Arrows on Back and Next point the way the page reads.
 const UI_RTL=(document.documentElement&&document.documentElement.dir)==='rtl';
+// A page in Persian, Dhivehi or another right-to-left language with no
+// strings of its own shows the English ones. Set right to left, "3 of 5
+// answered" read "of 5 answered 3", so an English string on such a page
+// is kept left to right as a unit.
 function t(key,vars){
   var set=SF_UI[UI_LANG],has=Object.prototype.hasOwnProperty;
-  var s=has.call(set,key)?set[key]:(has.call(SF_UI.en,key)?SF_UI.en[key]:key);
-  if(!vars)return s;
-  return s.replace(/\{(\w+)\}/g,function(m,k){
-    if(!has.call(vars,k))return m;
-    var v=String(vars[k]);
-    return UI_LANG==='en'?v:'\u2068'+v+'\u2069';
-  });
+  var own=has.call(set,key);
+  var s=own?set[key]:(has.call(SF_UI.en,key)?SF_UI.en[key]:key);
+  if(vars){
+    s=s.replace(/\{(\w+)\}/g,function(m,k){
+      if(!has.call(vars,k))return m;
+      var v=String(vars[k]);
+      return UI_LANG==='en'?v:'\u2068'+v+'\u2069';
+    });
+  }
+  return UI_RTL&&(UI_LANG==='en'||!own)?'\u2066'+s+'\u2069':s;
 }
 // The same, for the few functions whose own variable t shadows it.
 const tr=t;
@@ -823,15 +830,19 @@ function renderMulti(item,cs){
       +'<span class="opt-txt">'+esc(cs.labels[i]||v)+'</span></label>';
   }).join('')+otherOption(item,cs,true)+'</div>';
 }
-// Arabic-Indic and Persian digits, and the Arabic decimal separator, typed
-// into a number field become the digits 0 to 9 as they are typed. A browser
+// Arabic-Indic, Persian, Devanagari, Bengali, Tamil, Thai and the other
+// scripts' digits, and the Arabic decimal separator, typed into a number
+// field become the digits 0 to 9 as they are typed. A browser
 // set to English refused them, so the field stayed empty and the question
 // could not be answered with that keyboard. The browser's own insertion
 // keeps the cursor where the respondent put it.
+var SF_DIGIT_ZEROS=[0x0660,0x06F0,0x07C0,0x0966,0x09E6,0x0A66,0x0AE6,0x0B66,0x0BE6,0x0C66,0x0CE6,0x0D66,0x0DE6,0x0E50,0x0ED0,0x0F20,0x1040,0x1090,0x17E0,0x1810,0x1946,0x19D0,0x1A80,0x1A90,0x1B50,0x1BB0,0x1C40,0x1C50,0xA620,0xA8D0,0xA900,0xA9D0,0xA9F0,0xAA50,0xABF0,0xFF10];
 function nativeDigits(text){
-  return String(text).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
-    .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
-    .replace(/\u066B/g,'.');
+  return String(text).replace(/[^\x00-\x7F]/g,function(d){
+    var c=d.charCodeAt(0);
+    for(var i=0;i<SF_DIGIT_ZEROS.length;i++){var z=SF_DIGIT_ZEROS[i];if(c>=z&&c<=z+9)return String(c-z);}
+    return d;
+  }).replace(/\u066B/g,'.');
 }
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('beforeinput',function(e){

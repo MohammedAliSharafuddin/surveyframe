@@ -1790,6 +1790,7 @@ sframe_clean_interpretations <- function(interpretations) {
     html <- sframe_insert_before(html, "</style>",
                                  paste0(sframe_print_css(plain_title, sframe_short_hash(instrument)), "\n"))
     html <- sframe_insert_before(html, "<p class=\"meta\">", paste0(sframe_print_link, "\n"))
+    html <- sframe_insert_before(html, "</body>", paste0(sframe_print_fit_script, "\n"))
   }
 
   # Every table and figure numbered in reading order.

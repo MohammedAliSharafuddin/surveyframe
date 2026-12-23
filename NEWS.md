@@ -148,6 +148,25 @@ after these changes.
 
 ## SurveyStudio
 
+* A result card is headed "RQ 1". A research question made in SurveyBuilder
+  carries a made-up code such as 00iknzg, and the card read "RQ 1: 00iknzg".
+  An id the researcher wrote, such as H2a, is still shown. When a block of a
+  plan run fails, its message opens with "RQ 1" and the method, in R too.
+
+* A chart that was open stays open when the window changes width. The
+  charts are drawn again at the new width, and only those in view came
+  back.
+
+* In the browser version of SurveyStudio, a method that needs a package the
+  browser cannot load says in the plan and in its result that it needs R on
+  a computer. The preview now bundles the packages Firth logistic
+  regression needs, and tidytext for sentiment, where webR has them.
+
+* From 900 px wide, and on Design at any width, the icon menu scrolls when
+  the window is too short for its 15 icons, and an icon's name shows beside
+  it on hover or focus. In a window about 550 px tall the last 5 icons could
+  not be reached.
+
 * Under each MCDA result, Analyse and Report show a closed "Calculation
   steps" panel with one tab per step and a "Download steps (.csv)" button.
   The file is long, with the columns step, row, column and value. An
@@ -570,6 +589,14 @@ after these changes.
 
 ## Survey pages
 
+* A number question also takes the digits of Devanagari, Bengali, Tamil,
+  Thai and the other scripts with their own digits. The Hindi digits for 25
+  typed on a Hindi keyboard were dropped and now store 25.
+
+* On a right-to-left page with no interface strings of its own, such as
+  Persian or Dhivehi, the English strings read in order. The progress line
+  read "of 5 answered 3".
+
 * A number question takes Arabic-Indic and Persian digits, and the Arabic
   decimal separator, typed on the exported page, in SurveyBuilder's Preview
   and in `run_survey()`, and stores them as 0 to 9. A browser set to English
@@ -685,6 +712,10 @@ after these changes.
   R's "incomplete final line" warning about it is dropped.
 
 ## Analysis
+
+* In the declared plan and the codebook, a scale method declared with no
+  variables names the scales it runs on, "Every scale: organisation". The
+  Variables cell was blank.
 
 * DEMATEL reads 1 matrix question per factor. A panel that asks how
   strongly each factor influences the others, 1 matrix question per factor
@@ -815,6 +846,9 @@ These changes alter some counts the text methods give, so a result run on
 0.4.3 may differ. Each change makes the same word count once however it
 was typed.
 
+* A web or email address in an open answer is removed before the text is
+  split into words. It became words such as "https", "www" and "com",
+  which then led a term frequency table.
 * A curly apostrophe (U+2019 or U+2018) or a modifier letter apostrophe
   (U+02BC) inside a word now counts as a straight one. "don’t" was
   split into "don" and "t", and it now counts as "don't", which the
@@ -853,6 +887,13 @@ was typed.
   "none".
 
 ## Reports
+
+* A report printed to PDF from the browser keeps every number and short
+  heading whole. Earlier every table cell could break anywhere, so 50
+  printed as "5" above "0". Only a cell holding a long unbroken string,
+  such as a hash or a link, breaks inside it, and a table still wider than
+  the page is shrunk to fit. A figure caption prints on the page of its
+  chart.
 
 * A report with an MCDA result ends with an appendix of calculation steps,
   with 1 section per result headed by its research question, such as

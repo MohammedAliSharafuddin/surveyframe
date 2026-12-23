@@ -69,28 +69,49 @@ sframe_require_nnet <- function(reason) {
   rlang::check_installed("nnet", reason = reason)
 }
 
+# A package a method needs. In the browser build of SurveyStudio (webR) a
+# package left out of the bundle cannot be installed, so the message says
+# to run the method in R on a computer, in place of an install prompt.
+sframe_require_optional <- function(pkg, reason) {
+  if (sframe_in_webr() && !requireNamespace(pkg, quietly = TRUE)) {
+    rlang::abort(sframe_missing_package_message(pkg, reason), class = c("sframe_webr", "sframe_error"))
+  }
+  rlang::check_installed(pkg, reason = reason)
+}
+
+sframe_missing_package_message <- function(pkg, reason) {
+  if (sframe_in_webr()) {
+    paste0("This needs R on a computer. The ", pkg, " package, used ", sub("[.]$", "", reason),
+           ", is not part of the browser version of surveyframe. In R or RStudio on a computer,",
+           " install.packages(\"", pkg, "\") adds it, and the analysis runs there.")
+  } else {
+    paste0("The ", pkg, " package is needed ", sub("[.]$", "", reason),
+           ". Install it with install.packages(\"", pkg, "\").")
+  }
+}
+
 sframe_require_tidytext <- function(reason) {
-  rlang::check_installed("tidytext", reason = reason)
+  sframe_require_optional("tidytext", reason)
 }
 
 sframe_require_topicmodels <- function(reason) {
-  rlang::check_installed("topicmodels", reason = reason)
+  sframe_require_optional("topicmodels", reason)
 }
 
 sframe_require_stm <- function(reason) {
-  rlang::check_installed("stm", reason = reason)
+  sframe_require_optional("stm", reason)
 }
 
 sframe_require_quanteda <- function(reason) {
-  rlang::check_installed("quanteda", reason = reason)
+  sframe_require_optional("quanteda", reason)
 }
 
 sframe_require_igraph <- function(reason) {
-  rlang::check_installed("igraph", reason = reason)
+  sframe_require_optional("igraph", reason)
 }
 
 sframe_require_logistf <- function(reason) {
-  rlang::check_installed("logistf", reason = reason)
+  sframe_require_optional("logistf", reason)
 }
 
 #' Abort with a validation error

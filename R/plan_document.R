@@ -419,6 +419,8 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       labs <- sframe_label_lookup(instrument)[vars]
       shown <- ifelse(is.na(labs) | labs == vars, vars, paste0(labs, " (", vars, ")"))
       add("kv", label = "Variables", text = sframe_join_labels(shown))
+    } else if (nzchar(every <- sframe_plan_vars_text(b, instrument))) {
+      add("kv", label = "Variables", text = every)
     }
     if (identical(m, "ahp")) {
       n_crit <- sframe_plan_ahp_criteria(instrument, b)
@@ -715,15 +717,20 @@ sframe_print_css <- function(title, hash) {
     sprintf("  @bottom-left { content: \"%s \\00b7  %s\"; %s }", s, hash, foot),
     sprintf("  @bottom-right { content: \"Page \" counter(page) \" of \" counter(pages); %s }", foot),
     "}",
+    ".sf-long { overflow-wrap: anywhere; }",
     "@media print {",
     "  .sf-print-link { display: none; }",
     "  .sf-new-page { break-before: page; }",
     "  .sf-keep { break-inside: avoid; }",
     "  h1, h2, h3 { break-after: avoid; }",
     "  caption, thead { break-after: avoid; }",
+    "  figure { break-inside: avoid; }",
+    "  figcaption { break-after: avoid; }",
     "  tbody tr:first-child { break-before: avoid; }",
     "  table { display: table; width: 100%; table-layout: auto; overflow-x: visible; }",
-    "  th, td { overflow-wrap: anywhere; }",
+    "  th, td { overflow-wrap: break-word; }",
+    "  table.sf-fit { zoom: var(--sf-fit); }",
+    "  td.num, th.num { overflow-wrap: normal; white-space: nowrap; }",
     "  p, li { orphans: 3; widows: 3; }",
     "}",
     sep = "\n")
@@ -733,6 +740,18 @@ sframe_print_css <- function(title, hash) {
 # screen only. The browser build has no Quarto, so this HTML is the copy
 # people print.
 sframe_print_link <- "<p class=\"sf-print-link\"><a href=\"#\" onclick=\"window.print(); return false;\">Print or save as PDF</a></p>"
+
+# Marks a table cell holding a string of 16 or more characters with no
+# space, such as a hash, a link or a long item ID, so that only that cell
+# may break inside a word, and shrinks in print a table still wider than
+# the A4 text width. A number, a short ID and a header keep their words.
+sframe_print_fit_script <- paste0(
+  "<script>(function(){function mark(){document.querySelectorAll('td,th').forEach(function(c){",
+  "if(/\\S{16,}/.test(c.textContent))c.classList.add('sf-long');});",
+  "document.querySelectorAll('table').forEach(function(t){var w0=t.style.width;t.style.width='min-content';",
+  "var w=t.getBoundingClientRect().width;t.style.width=w0;if(w>630){t.classList.add('sf-fit');",
+  "t.style.setProperty('--sf-fit',(630/w).toFixed(3));}});}",
+  "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark();})();</script>")
 
 # Text put in before the first match of a fixed string, taken literally.
 sframe_insert_before <- function(x, at, text) {
