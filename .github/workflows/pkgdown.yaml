@@ -10,9 +10,11 @@ on:
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
+    # 1 run at a time writes to gh-pages, shared with the SurveyStudio
+    # preview workflow, so 2 deploys never race.
     concurrency:
-      group: pkgdown-${{ github.event_name }}
-      cancel-in-progress: true
+      group: gh-pages-deploy
+      cancel-in-progress: false
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -57,9 +59,15 @@ jobs:
       - name: Add the custom domain
         run: echo "surveyframe.org" > docs/CNAME
 
+      # clean: true deletes whatever the build did not write, so the
+      # SurveyStudio previews, which other workflows publish, are kept by
+      # name. A leading slash keeps only the folders at the site root.
       - name: Deploy to GitHub pages
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
           clean: true
+          clean-exclude: |
+            /preview/
+            /studio-preview/
           branch: gh-pages
           folder: docs
