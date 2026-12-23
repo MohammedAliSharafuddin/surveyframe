@@ -320,7 +320,14 @@ sframe_efa <- function(data, instrument, items = NULL, scales = NULL,
       parallel = "Parallel analysis", map = "The minimum average partial", kaiser = "The Kaiser criterion"))
   } else character(0)
   k <- max(1L, min(k, k_max))
-  fit <- sframe_psych_quiet(psych::fa(x, nfactors = k, fm = extraction, rotate = rotation))
+  # The rotation runs to full convergence. GPArotation stops at 1e-5 by
+  # default, so a loading near 0 then differs by platform in its 5th digit.
+  fit <- if (rotation %in% c("oblimin", "varimax") && k > 1L) {
+    sframe_psych_quiet(psych::fa(x, nfactors = k, fm = extraction, rotate = rotation,
+                                 eps = 1e-10, maxit = 10000))
+  } else {
+    sframe_psych_quiet(psych::fa(x, nfactors = k, fm = extraction, rotate = rotation))
+  }
   evidence <- data.frame(
     factor = seq_len(p), eigenvalue = ev, fa_eigenvalue = fa_obs[seq_len(p)],
     random_mean = fa_sim[seq_len(p)],
