@@ -10,7 +10,7 @@ test_that("a scale method with no variables names every scale in the plan table"
   m <- tbl$method
   scale_rows <- m %in% c("scale_descriptives", "reliability_alpha", "reliability_omega", "item_diagnostics")
   expect_true(any(scale_rows))
-  ids <- vapply(sf_scales(d$instrument), function(s) s$id, character(1))
+  ids <- vapply(sframe_get_scales(d$instrument), function(s) s$id, character(1))
   for (v in tbl$variables[scale_rows]) {
     expect_true(nzchar(v))
     for (id in ids) expect_match(v, id, fixed = TRUE)
@@ -21,7 +21,7 @@ test_that("a scale method with no variables names every scale in the plan table"
 
 test_that("declared variables are shown as before", {
   d <- sframe_demo("two_group", preview = FALSE)
-  plan <- sf_plan(d$instrument)
+  plan <- sframe_plan(d$instrument)
   tbl <- sframe_codebook(d$instrument)$plan_table
   for (k in seq_along(plan)) {
     v <- surveyframe:::sframe_analysis_vars(plan[[k]])

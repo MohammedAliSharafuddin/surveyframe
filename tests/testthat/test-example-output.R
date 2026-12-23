@@ -18,7 +18,9 @@ example_output <- function(rd, messages = FALSE) {
   old <- setwd(wd)
   on.exit(setwd(old), add = TRUE)
   # With messages = TRUE the messages are returned after the printed output:
-  # sframe_show() gives the written path as a message.
+  # sframe_show() gives the written path as a message. A base message ends
+  # with a newline and an rlang one does not, so each is read as its own
+  # lines.
   msgs <- character()
   out <- utils::capture.output(withCallingHandlers(suppressWarnings(
     source(ex, echo = FALSE, print.eval = TRUE, local = new.env(parent = globalenv()))
@@ -27,7 +29,7 @@ example_output <- function(rd, messages = FALSE) {
     invokeRestart("muffleMessage")
   }))
   if (!messages) return(out)
-  c(out, unlist(strsplit(paste(msgs, collapse = ""), "\n")))
+  c(out, unlist(strsplit(sub("\n$", "", msgs), "\n")))
 }
 
 example_console_lines <- function(rd) {
