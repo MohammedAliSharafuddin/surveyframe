@@ -102,7 +102,7 @@ jobs:
           [ "$n" -ge 1 ] || { echo "Builder storage key not found"; exit 1; }
           sed -i "s/'sf_as'/'sf_as_preview_${VERSION}'/g" "$f"
           grep -c "sf_as_preview_${VERSION}" "$f"
-          banner="<div role=\"note\" style=\"background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:4px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div>"
+          banner="<div id=\"sf-preview-banner-b\" role=\"note\" style=\"background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:4px 8px;text-align:center\">Preview of surveyframe ${VERSION}, not on CRAN. <a href=\"${RELEASED_URL}\" style=\"color:#fff;text-decoration:underline\">Open the released SurveyStudio</a></div><script>if(window.self!==window.top)document.getElementById('sf-preview-banner-b').remove();</script>"
           [ "$(grep -c '<body data-mode="build">' "$f")" = 1 ] || { echo "Builder body not found once"; exit 1; }
           sed -i "s|<body data-mode=\"build\">|<body data-mode=\"build\">${banner}|" "$f"
       # surveyframe has no compiled code, so its webR binary is the package
@@ -133,6 +133,12 @@ jobs:
           [ "$(grep -c 'return key.indexOf(version + cacheName) !== 0;' "$sw")" = 1 ] || { echo "Worker cache filter not found once"; exit 1; }
           sed -i 's/return key.indexOf(version + cacheName) !== 0;/return key.indexOf(sfFamily) === 0 \&\& key.indexOf(version + cacheName) !== 0;/' "$sw"
           grep -n 'sfFamily' "$sw"
+          # webR asks for some files with HEAD before loading them, and a HEAD
+          # answer cannot be cached, so the reload with no network stopped at
+          # Downloading R. The worker keeps the file in full and answers the
+          # HEAD from it offline.
+          Rscript -e 'x <- readLines("site/shinylive-sw.js"); i <- which(x == "  const url = new URL(request.url);"); if (length(i) != 1) stop("Worker fetch handler not found once"); writeLines(append(x, readLines("surveyframe-src/.github/preview/sw_head.js")[-1], after = i), "site/shinylive-sw.js")'
+          grep -c 'request.method === "HEAD"' "$sw"
       - name: Banner, search engines and the build record
         run: |
           f=site/index.html
