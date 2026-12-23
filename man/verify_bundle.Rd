@@ -45,6 +45,11 @@ Other Provenance functions:
 \code{\link[=sframe_ai_entry]{sframe_ai_entry()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},
-\code{\link[=sframe_bundle]{sframe_bundle()}}
+\code{\link[=sframe_bundle]{sframe_bundle()}},
+\code{\link[=sframe_check_record]{sframe_check_record()}},
+\code{\link[=sframe_number_check]{sframe_number_check()}},
+\code{\link[=sframe_pilot]{sframe_pilot()}},
+\code{\link[=sframe_review]{sframe_review()}},
+\code{\link[=sframe_write_record]{sframe_write_record()}}
 }
 \concept{Provenance functions}

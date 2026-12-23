@@ -21,6 +21,8 @@ data-raw/*
 !data-raw/inline_static_template.R
 !data-raw/inline_role_aliases.R
 !data-raw/build_method_registry.R
+!data-raw/measure_number_check.R
+!data-raw/build_integration_contract.R
 !data-raw/inline_method_tree.R
 !data-raw/check_house_style.R
 !data-raw/sync_sframe_schema.R

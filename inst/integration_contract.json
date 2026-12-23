@@ -1,0 +1,598 @@
+{
+  "contract": "surveyframe integration contract",
+  "contract_version": 1,
+  "surveyframe": "0.4.5",
+  "note": "From 0.6 these functions keep their names, their arguments in this order and their return classes. A new argument may be added at the end with a default. Anything else is a breaking change and moves the major version.",
+  "functions": [
+    {
+      "name": "sframe_instrument",
+      "arguments": [
+        {
+          "name": "title",
+          "default": null
+        },
+        {
+          "name": "version",
+          "default": "\"0.1.0\""
+        },
+        {
+          "name": "description",
+          "default": "NULL"
+        },
+        {
+          "name": "authors",
+          "default": "NULL"
+        },
+        {
+          "name": "languages",
+          "default": "\"en\""
+        },
+        {
+          "name": "components",
+          "default": "list()"
+        },
+        {
+          "name": "render",
+          "default": "NULL"
+        },
+        {
+          "name": "analysis_plan",
+          "default": "list()"
+        },
+        {
+          "name": "models",
+          "default": "list()"
+        },
+        {
+          "name": "study",
+          "default": "NULL"
+        }
+      ],
+      "returns": "sframe"
+    },
+    {
+      "name": "read_sframe",
+      "arguments": [
+        {
+          "name": "path",
+          "default": "NULL"
+        },
+        {
+          "name": "validate",
+          "default": "TRUE"
+        },
+        {
+          "name": "text",
+          "default": "NULL"
+        },
+        {
+          "name": "verify",
+          "default": "TRUE"
+        }
+      ],
+      "returns": "sframe"
+    },
+    {
+      "name": "write_sframe",
+      "arguments": [
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "path",
+          "default": null
+        },
+        {
+          "name": "pretty",
+          "default": "TRUE"
+        },
+        {
+          "name": "overwrite",
+          "default": "FALSE"
+        },
+        {
+          "name": "new_instrument",
+          "default": "FALSE"
+        }
+      ],
+      "returns": "character (the path, invisibly)"
+    },
+    {
+      "name": "validate_sframe",
+      "arguments": [
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "strict",
+          "default": "TRUE"
+        }
+      ],
+      "returns": "sframe_validation"
+    },
+    {
+      "name": "amend_sframe",
+      "arguments": [
+        {
+          "name": "previous",
+          "default": null
+        },
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "reason_code",
+          "default": null
+        },
+        {
+          "name": "reason_text",
+          "default": null
+        },
+        {
+          "name": "tier",
+          "default": "NULL"
+        },
+        {
+          "name": "author",
+          "default": "NULL"
+        },
+        {
+          "name": "deviation_report",
+          "default": "NULL"
+        },
+        {
+          "name": "second_signoff",
+          "default": "NULL"
+        },
+        {
+          "name": "version",
+          "default": "NULL"
+        }
+      ],
+      "returns": "sframe"
+    },
+    {
+      "name": "read_responses",
+      "arguments": [
+        {
+          "name": "x",
+          "default": null
+        },
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "respondent_id",
+          "default": "NULL"
+        },
+        {
+          "name": "submitted_at",
+          "default": "NULL"
+        },
+        {
+          "name": "meta_cols",
+          "default": "NULL"
+        },
+        {
+          "name": "strict",
+          "default": "TRUE"
+        },
+        {
+          "name": "delim",
+          "default": "NULL"
+        },
+        {
+          "name": "values",
+          "default": "c(\"warn\", \"error\")"
+        }
+      ],
+      "returns": "data.frame"
+    },
+    {
+      "name": "run_analysis_plan",
+      "arguments": [
+        {
+          "name": "data",
+          "default": null
+        },
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "scored",
+          "default": "TRUE"
+        },
+        {
+          "name": "plots",
+          "default": "FALSE"
+        },
+        {
+          "name": "plot_palette",
+          "default": "c(\"web\", \"print\")"
+        },
+        {
+          "name": "seed",
+          "default": "20260828L"
+        },
+        {
+          "name": "strict",
+          "default": "FALSE"
+        },
+        {
+          "name": "exclusions",
+          "default": "TRUE"
+        }
+      ],
+      "returns": "sframe_analysis_results"
+    },
+    {
+      "name": "render_report",
+      "arguments": [
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "data",
+          "default": "NULL"
+        },
+        {
+          "name": "output_file",
+          "default": "NULL"
+        },
+        {
+          "name": "output_path",
+          "default": "NULL"
+        },
+        {
+          "name": "format",
+          "default": "c(\"html\", \"pdf\", \"docx\", \"odt\", \"qmd\")"
+        },
+        {
+          "name": "include_quality",
+          "default": "NULL"
+        },
+        {
+          "name": "include_reliability",
+          "default": "NULL"
+        },
+        {
+          "name": "include_codebook",
+          "default": "NULL"
+        },
+        {
+          "name": "include_missing",
+          "default": "NULL"
+        },
+        {
+          "name": "include_descriptives",
+          "default": "NULL"
+        },
+        {
+          "name": "include_analysis",
+          "default": "NULL"
+        },
+        {
+          "name": "include_models",
+          "default": "NULL"
+        },
+        {
+          "name": "include_study",
+          "default": "NULL"
+        },
+        {
+          "name": "include_distributions",
+          "default": "NULL"
+        },
+        {
+          "name": "include_references",
+          "default": "NULL"
+        },
+        {
+          "name": "include_provenance",
+          "default": "NULL"
+        },
+        {
+          "name": "include_reproducibility",
+          "default": "NULL"
+        },
+        {
+          "name": "plot_palette",
+          "default": "c(\"web\", \"print\")"
+        },
+        {
+          "name": "interpretations",
+          "default": "NULL"
+        },
+        {
+          "name": "show_code",
+          "default": "TRUE"
+        },
+        {
+          "name": "references",
+          "default": "NULL"
+        },
+        {
+          "name": "csl",
+          "default": "NULL"
+        },
+        {
+          "name": "title",
+          "default": "NULL"
+        },
+        {
+          "name": "authors",
+          "default": "NULL"
+        },
+        {
+          "name": "figures",
+          "default": "getOption(\"surveyframe.figures\")"
+        },
+        {
+          "name": "figure_dir",
+          "default": "NULL"
+        },
+        {
+          "name": "open",
+          "default": "interactive()"
+        },
+        {
+          "name": "sections",
+          "default": "getOption(\"surveyframe.report_sections\", \"standard\")"
+        }
+      ],
+      "returns": "character (the path, invisibly)"
+    },
+    {
+      "name": "sframe_registration_answers",
+      "arguments": [
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "registry",
+          "default": "c(\"generic\", \"osf\", \"aspredicted\")"
+        },
+        {
+          "name": "output_file",
+          "default": "NULL"
+        },
+        {
+          "name": "format",
+          "default": "c(\"docx\", \"md\", \"html\", \"pdf\")"
+        }
+      ],
+      "returns": "data.frame"
+    },
+    {
+      "name": "sframe_method_registry",
+      "arguments": [
+        {
+          "name": "family",
+          "default": "NULL"
+        }
+      ],
+      "returns": "data.frame"
+    },
+    {
+      "name": "sframe_bundle",
+      "arguments": [
+        {
+          "name": "path",
+          "default": null
+        },
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "responses",
+          "default": null
+        },
+        {
+          "name": "results",
+          "default": "NULL"
+        },
+        {
+          "name": "report",
+          "default": "NULL"
+        },
+        {
+          "name": "extras",
+          "default": "character(0)"
+        },
+        {
+          "name": "ai_log",
+          "default": "NULL"
+        },
+        {
+          "name": "key",
+          "default": "NULL"
+        },
+        {
+          "name": "seed",
+          "default": "NULL"
+        },
+        {
+          "name": "new_instrument",
+          "default": "FALSE"
+        }
+      ],
+      "returns": "sframe_bundle"
+    },
+    {
+      "name": "verify_bundle",
+      "arguments": [
+        {
+          "name": "path",
+          "default": null
+        },
+        {
+          "name": "public_key",
+          "default": "NULL"
+        },
+        {
+          "name": "strict",
+          "default": "FALSE"
+        }
+      ],
+      "returns": "sframe_bundle_check"
+    },
+    {
+      "name": "sframe_number_check",
+      "arguments": [
+        {
+          "name": "draft",
+          "default": null
+        },
+        {
+          "name": "results",
+          "default": null
+        }
+      ],
+      "returns": "sframe_number_check"
+    },
+    {
+      "name": "sframe_ai_entry",
+      "arguments": [
+        {
+          "name": "use",
+          "default": null
+        },
+        {
+          "name": "model",
+          "default": null
+        },
+        {
+          "name": "action",
+          "default": null
+        },
+        {
+          "name": "accepted",
+          "default": null
+        },
+        {
+          "name": "edited",
+          "default": null
+        },
+        {
+          "name": "time",
+          "default": "Sys.time()"
+        }
+      ],
+      "returns": "sframe_ai_entry"
+    },
+    {
+      "name": "sframe_ai_log",
+      "arguments": [
+        {
+          "name": "...",
+          "default": null
+        }
+      ],
+      "returns": "sframe_ai_log"
+    },
+    {
+      "name": "sframe_author_declaration",
+      "arguments": [
+        {
+          "name": "log",
+          "default": null
+        }
+      ],
+      "returns": "character"
+    },
+    {
+      "name": "sframe_review",
+      "arguments": [
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "reviewer",
+          "default": null
+        },
+        {
+          "name": "recommendation",
+          "default": null
+        },
+        {
+          "name": "date",
+          "default": null
+        },
+        {
+          "name": "item_flags",
+          "default": "list()"
+        },
+        {
+          "name": "scale_flags",
+          "default": "list()"
+        },
+        {
+          "name": "comments",
+          "default": "\"\""
+        }
+      ],
+      "returns": "sframe_review"
+    },
+    {
+      "name": "sframe_pilot",
+      "arguments": [
+        {
+          "name": "instrument",
+          "default": null
+        },
+        {
+          "name": "n_pilot",
+          "default": null
+        },
+        {
+          "name": "completion_rate",
+          "default": null
+        },
+        {
+          "name": "date",
+          "default": null
+        },
+        {
+          "name": "flagged_items",
+          "default": "list()"
+        },
+        {
+          "name": "reliability",
+          "default": "numeric(0)"
+        },
+        {
+          "name": "responses",
+          "default": "NULL"
+        },
+        {
+          "name": "notes",
+          "default": "\"\""
+        }
+      ],
+      "returns": "sframe_pilot"
+    },
+    {
+      "name": "sframe_check_record",
+      "arguments": [
+        {
+          "name": "record",
+          "default": null
+        },
+        {
+          "name": "instrument",
+          "default": null
+        }
+      ],
+      "returns": "logical"
+    }
+  ]
+}

@@ -352,7 +352,9 @@ reference:
 
   - title: "Bundle and verify"
     desc: >
-      Put the questionnaire, the responses, the results, the report and the
+      Record the expert review and the pilot of each questionnaire version,
+      check a draft's numbers against the results, and put the
+      questionnaire, the responses, the results, the report and the
       record of any use of generative AI in 1 folder, with a manifest that
       hashes each file onto the one before. A reader checks the folder with
       `verify_bundle()`, and a changed file fails with its name. A signature
@@ -361,6 +363,11 @@ reference:
     contents:
       - sframe_bundle
       - verify_bundle
+      - sframe_number_check
+      - sframe_review
+      - sframe_pilot
+      - sframe_write_record
+      - sframe_check_record
       - sframe_ai_entry
       - sframe_ai_log
       - sframe_author_declaration

@@ -1,3 +1,47 @@
+# surveyframe 0.6.0 (in development)
+
+This release lets a reader check a study end to end. `sframe_bundle()` puts
+the questionnaire, the responses, the results, the report, any extra files
+and the record of generative AI use in 1 folder, with a manifest that
+hashes each file onto the one before. `verify_bundle()` checks the folder
+and names the file that changed. The functions other programs call are now
+listed in an integration contract, and their names, arguments and return
+classes hold from this release on.
+
+## Highlights
+
+* `sframe_bundle()` and `verify_bundle()`. The manifest records each file's
+  sha256 in a fixed order (questionnaire, responses, results, report,
+  extras, AI log), and each step hashes the step before with the next
+  file. The responses are recorded twice: the sha256 of the exported file
+  as read, and the hash of the data as R held them. Hashes of single rows
+  stay on the researcher's computer and are never written to a bundle,
+  because survey answers are easy to guess from a hash.
+* A bundle can be signed with an Ed25519 key through openssl. The
+  signature covers the bundle's final hash, the surveyframe version and
+  the time. It shows which key signed the bundle. It does not show that
+  the data are genuine, who holds the key, or when the data were collected.
+* `sframe_number_check()` reads the statistics a draft reports and flags
+  each number that no recorded value matches at the precision printed. It
+  reads a draft as text, Markdown, Quarto, HTML or Word, and checks it
+  against the results, a results record or a bundle. A flag means a number
+  was not found. It does not say the number is wrong.
+* `sframe_review()` and `sframe_pilot()` record an expert review and a
+  pilot of 1 version of a questionnaire. Each carries the questionnaire's
+  content hash, and `sframe_check_record()` says whether a record is about
+  the version in hand. The records are files beside the `.sframe` file and
+  travel in a bundle among its extras. The `.sframe` format is unchanged.
+* `sframe_ai_entry()`, `sframe_ai_log()` and `sframe_author_declaration()`
+  keep a ledger of each use of a generative AI tool and word it as the
+  statement journals ask authors to make. A bundle hashes the ledger, so a
+  ledger removed or changed afterwards fails `verify_bundle()`.
+* `sframe_method_registry()` lists every analysis method with its family,
+  its roles, the packages it needs and what it returns. A test holds it,
+  the builder and SurveyStudio to the same list.
+* `inst/integration_contract.json` lists the functions other programs call
+  with their arguments in order and their return classes. From 0.6 a
+  change to any of them is a breaking change.
+
 # surveyframe 0.5.0 (in development)
 
 This release fits the measurement and structural models a questionnaire
