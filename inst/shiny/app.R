@@ -953,7 +953,9 @@ analysis_registry <- local({
     ),
     dematel = list(
       family = "decision", label = "DEMATEL",
-      roles = list(role("pairwise", "Influence comparison item", levels = "pairwise_influence")),
+      # 1 influence comparison item, or 1 matrix item per factor, as in SurveyBuilder.
+      roles = list(role("pairwise", "Influence comparison item", min = 0, levels = "pairwise_influence"),
+                   role("influence_items", "One matrix item per factor", min = 0, max = 99, levels = "matrix")),
       show_alpha = FALSE, show_hypotheses = FALSE, show_effect_size = FALSE,
       assumptions = "Directed 0-4 influence matrix",
       output = "Cause-effect table (prominence, relation, cause or effect group) and influence map.",

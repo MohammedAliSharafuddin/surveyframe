@@ -11,3 +11,6 @@
 DESCRIPTION text eol=lf
 NAMESPACE text eol=lf
 .Rbuildignore text eol=lf
+
+# A bundle fixture is hashed byte for byte, so its line endings never change.
+tests/testthat/fixtures/bundle_two_group/** -text

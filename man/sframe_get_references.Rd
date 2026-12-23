@@ -28,6 +28,7 @@ Other Plan functions:
 \code{\link[=read_bibtex]{read_bibtex()}},
 \code{\link[=sframe_add_references]{sframe_add_references()}},
 \code{\link[=sframe_bibliography]{sframe_bibliography()}},
+\code{\link[=sframe_method_registry]{sframe_method_registry()}},
 \code{\link[=sframe_plan]{sframe_plan()}},
 \code{\link[=sframe_plan<-]{sframe_plan<-()}},
 \code{\link[=sframe_reference]{sframe_reference()}},

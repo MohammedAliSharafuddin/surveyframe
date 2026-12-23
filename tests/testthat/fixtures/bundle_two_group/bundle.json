@@ -1,0 +1,48 @@
+{
+  "bundle": "surveyframe study bundle",
+  "bundle_version": 1,
+  "algorithm": "chain-v1",
+  "genesis": "sframe-manifest-genesis",
+  "created_at": "2026-12-23T14:23:46Z",
+  "surveyframe": "0.4.5",
+  "order": ["instrument", "responses", "results", "report", "extras", "ai_log"],
+  "components": [
+    {
+      "component": "instrument",
+      "file": "instrument.sframe",
+      "sha256": "00568f018f35b97a855a487be4aa139782e0132cb6448a58ab716017afe8e2b0",
+      "content_hash": "4d3a6b65f383d0615396e51070e5c180a3d378772c871208a2b772277d081555",
+      "version": "1.0.0",
+      "chain": "1e8b337795e4ab6ac09efd3f1c9bf6bfa139466a7a8ebacb546954f6fc1440f7"
+    },
+    {
+      "component": "responses",
+      "file": "responses.csv",
+      "sha256": "ffe411c15bf87eb25298a5618f3501192251b7353e2501be147333668f40fb06",
+      "data_sha256": "5ab1b54cf9e8d1601e6c95811dd6c0fc68af0acda32f2201bbab223229b3458e",
+      "export_file": null,
+      "export_sha256": null,
+      "chain": "ca11bdfd4c09b58c74213ddc4098f5e51d1fa340332f88cb9f968f284899b620"
+    },
+    {
+      "component": "results",
+      "file": "results.json",
+      "sha256": "5d5d92f3c9c3bf9857637e3bbd3bb42166b374e5f519e47c2dcc41a24efbc1aa",
+      "chain": "d48fb684dc7d8a25969fbd7f93947dfdd0a3f0891dc32d56e7ec2c9400608eb6"
+    },
+    {
+      "component": "ai_log",
+      "file": "ai_log.json",
+      "sha256": "14429514b1e556e9d0a074364dd817170521cf0b0186b1306c83b478b8b61a02",
+      "entries": 0,
+      "chain": "4887c11703f683216948f90da7aba782b55341bb102c8213ae3d6d901155a3a4"
+    }
+  ],
+  "root": "4887c11703f683216948f90da7aba782b55341bb102c8213ae3d6d901155a3a4",
+  "signature": {
+    "algorithm": "Ed25519",
+    "signed": "root: 4887c11703f683216948f90da7aba782b55341bb102c8213ae3d6d901155a3a4\nsurveyframe: 0.4.5\nsigned_at: 2026-12-23T14:23:46Z",
+    "value": "ulecXe8X81N4XBZnj24/BdNg86u7aoybm2aTNppHbQ4JPrwPC7VQokdM2EqUYC/rfcjZbhfeg+oMzxCakdcwDA==",
+    "public_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAqjqHC65AmOOMRQ7NWCNszgpMblhYGGCxDm6mthqKR9E=\n-----END PUBLIC KEY-----\n"
+  }
+}

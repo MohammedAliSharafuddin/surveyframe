@@ -276,6 +276,7 @@ reference:
     contents:
       - sframe_plan
       - "sframe_plan<-"
+      - sframe_method_registry
       - sframe_sample_size_plan
       - sframe_reference
       - read_bibtex
@@ -348,6 +349,21 @@ reference:
       - sframe_save_figures
       - sframe_analysis_qmd
       - sframe_show
+
+  - title: "Bundle and verify"
+    desc: >
+      Put the questionnaire, the responses, the results, the report and the
+      record of any use of generative AI in 1 folder, with a manifest that
+      hashes each file onto the one before. A reader checks the folder with
+      `verify_bundle()`, and a changed file fails with its name. A signature
+      shows which key signed the bundle. It does not show that the key's
+      owner is who they say, or when the data were collected.
+    contents:
+      - sframe_bundle
+      - verify_bundle
+      - sframe_ai_entry
+      - sframe_ai_log
+      - sframe_author_declaration
 
   - title: "Inspect"
     desc: >
