@@ -148,6 +148,14 @@ after these changes.
 
 ## SurveyStudio
 
+* Design fits a short laptop window, such as one at 125% display scaling.
+  Its heading showed twice, the save state was cut to "No chang...", the
+  closed property panel kept an empty column a third of the builder wide,
+  and the builder ran past the window, so the page scrolled around it. The
+  head row now names the screen, the save state shows whole, the canvas
+  takes the panel's space while it is closed, and the builder ends at the
+  window's foot.
+
 * A result card is headed "RQ 1". A research question made in SurveyBuilder
   carries a made-up code such as 00iknzg, and the card read "RQ 1: 00iknzg".
   An id the researcher wrote, such as H2a, is still shown. When a block of a
