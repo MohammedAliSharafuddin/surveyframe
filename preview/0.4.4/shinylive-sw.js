@@ -1,4 +1,4 @@
-// Shinylive 0.11.0
+// Shinylive 0.11.2
 // Copyright 2026 Posit, PBC
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -1839,7 +1839,7 @@ function asgiToRes(res, body) {
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
 var sfFamily = "sfpreview-0.4.4-";
-var version = sfFamily + "v10-sf-0.4.3-20261223095044";
+var version = sfFamily + "v10-sf-0.4.3-20261223135646";
 // surveyframe: files the page loads before this worker starts.
 var sfPrecache = ["./","app.json","manifest.webmanifest","favicon.png","icon-192.png","icon-512.png","./shinylive/load-shinylive-sw.js","./shinylive/style-resets.css","./shinylive/shinylive.css","./shinylive/shinylive.js"];
 self.addEventListener("install", (event) => {
@@ -1889,6 +1889,24 @@ self.addEventListener("activate", function(event) {
 self.addEventListener("fetch", function(event) {
   const request = event.request;
   const url = new URL(request.url);
+  // surveyframe: webR asks for some files with HEAD before it loads them.
+  // A HEAD answer cannot be cached, so the file is fetched in full and kept,
+  // and offline the kept copy answers the HEAD.
+  if (request.method === "HEAD" && self.location.origin === url.origin) {
+    event.respondWith((async () => {
+      const cache = await caches.open(version + cacheName);
+      try {
+        const res = await fetch(request);
+        if (res.status === 200) cache.add(new Request(request.url, { cache: "reload" })).catch(() => null);
+        return res;
+      } catch (err) {
+        const hit = await cache.match(request.url, { ignoreSearch: true });
+        if (hit) return new Response(null, { status: 200, headers: hit.headers });
+        throw err;
+      }
+    })());
+    return;
+  }
   if (self.location.origin !== url.origin) {
     // surveyframe: R packages from the webR repository, kept for offline use.
     if (request.method === "GET" && /^https:\/\/(repo|webr)\.r-wasm\.org\//.test(request.url)) {
