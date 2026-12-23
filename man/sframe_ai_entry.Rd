@@ -30,7 +30,8 @@ Record 1 use of a generative AI tool
 }
 \examples{
 sframe_ai_entry("translation", "Example model 1", "Drafted the Spanish wording of 12 items.",
-                accepted = TRUE, edited = TRUE, time = as.POSIXct("2027-01-10 09:00", tz = "UTC"))
+                accepted = TRUE, edited = TRUE,
+                time = as.POSIXct("2027-01-10 09:00", tz = "UTC"))
 }
 \seealso{
 Other Provenance functions:

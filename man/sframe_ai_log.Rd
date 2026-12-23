@@ -20,11 +20,13 @@ to \code{\link[=sframe_bundle]{sframe_bundle()}} so it is hashed with the study,
 empty ledger records that no generative AI tool was used.
 }
 \examples{
+t1 <- as.POSIXct("2027-01-10 09:00", tz = "UTC")
+t2 <- as.POSIXct("2027-01-11 14:30", tz = "UTC")
 log <- sframe_ai_log(
   sframe_ai_entry("translation", "Example model 1", "Drafted the Spanish wording.",
-                  accepted = TRUE, edited = TRUE, time = as.POSIXct("2027-01-10 09:00", tz = "UTC")),
+                  accepted = TRUE, edited = TRUE, time = t1),
   sframe_ai_entry("editing", "Example model 1", "Suggested shorter item wording.",
-                  accepted = FALSE, edited = FALSE, time = as.POSIXct("2027-01-11 14:30", tz = "UTC")))
+                  accepted = FALSE, edited = FALSE, time = t2))
 log
 sframe_author_declaration(log)
 }
