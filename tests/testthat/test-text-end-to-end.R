@@ -74,8 +74,9 @@ test_that("every script keeps its letters and marks, and the note says how text 
   expect_identical(by_name$chinese, "\u670d\u52a1\u5f88\u597d")
   expect_identical(by_name$emoji, c("great", "service"))
   # Blank and punctuation-only answers are not analysed.
-  expect_false(any(c("only_spaces", "dash", "empty") %in% names(by_name)))
-  expect_identical(length(cl), 21L)
+  # An answer that is only an email address has no words left once the address goes.
+  expect_false(any(c("only_spaces", "dash", "empty", "email") %in% names(by_name)))
+  expect_identical(length(cl), 20L)
 })
 
 test_that("each text result counts the answers analysed and blank, and names the stop list", {
@@ -83,8 +84,8 @@ test_that("each text result counts the answers analysed and blank, and names the
   run <- function(m, opt = list()) sframe_run_one_block(list(id = "b", method = m, roles = list(item = "fb"),
                                                             options = opt), hs$data, hs$instrument)
   r <- run("term_freq")
-  expect_identical(c(r$n_total, r$n_used, r$n_blank), c(24L, 21L, 3L))
-  expect_match(r$table_note, "21 of 24 answers analysed. 3 were blank")
+  expect_identical(c(r$n_total, r$n_used, r$n_blank), c(24L, 20L, 4L))
+  expect_match(r$table_note, "20 of 24 answers analysed. 4 were blank")
   expect_match(r$table_note, "174 words of the Snowball English stop-word list")
   expect_match(r$table_note, "top_n = 30 \\(default\\)")
   expect_match(run("term_freq", list(stop_words = character(0)))$table_note, "No stop words are removed")
