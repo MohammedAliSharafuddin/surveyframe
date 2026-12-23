@@ -1,3 +1,70 @@
+# surveyframe 0.5.0 (in development)
+
+This release fits the measurement and structural models a questionnaire
+declares. CFA and CB-SEM are fitted through lavaan, PLS-SEM through
+seminr, and PCA and EFA through psych. All 3 stay in Suggests, so the rest
+of a plan runs without them and a fit that needs one says which to
+install. Every fit reports each value beside the cutoff it was judged
+against, and a model that fails to converge or holds a negative variance
+is reported as such, with its reason, in place of normal-looking numbers.
+
+## Highlights
+
+* `sframe_fit_cfa()`, `sframe_fit_sem()` and `sframe_fit_pls()` fit a
+  model saved in the questionnaire. `sframe_pca()` and `sframe_efa()`
+  explore the items, `sframe_invariance()` compares groups, and
+  `sframe_cmv_diagnostics()` screens for common method variance.
+* `sframe_model_data()` settles which columns are indicators, how they are
+  coded and which rows are used, so every fit reads the same data and a
+  reverse-coded item loads positively.
+* The plan methods `pca`, `efa`, `cfa_fit`, `sem_fit`, `pls_sem_fit`,
+  `invariance` and `cmv` run with the rest of a plan, in SurveyBuilder,
+  SurveyStudio, the built-in report, the Quarto report and
+  `sframe_format_result()`. The `*_syntax` methods keep their behaviour.
+* A higher-order construct is declared with
+  `sframe_construct(constructs = )`. lavaan fits it as a second-order
+  factor, with omega at the higher order and a comparison with the
+  constructs correlated, and seminr fits it in 2 stages. The field is
+  written to the file only when it is used, so the hash of every existing
+  `.sframe` file is unchanged.
+* A fit warns about a model choice that can make its estimates hard to
+  read, says why and what to check, and names its cutoff as a rule of
+  thumb. No warning changes the model or stops the fit.
+* `sframe_registration_answers()` states each fitted block's estimator,
+  missing data rule, bootstrap with its seed and cutoffs in the
+  statistical models section.
+
+## Models
+
+* CB-SEM runs in 2 steps: the measurement model is checked under the CFA
+  contract first, and a statement says whether its checks were met before
+  the paths are read. Indirect effects carry percentile bootstrap
+  intervals, and a fixed seed gives the same interval on a rerun.
+* PLS-SEM estimates every construct as a composite: mode A for reflective
+  and composite constructs and mode B for formative ones. surveyframe does
+  not run consistent PLS, and the result says how each construct was
+  estimated under its main table.
+* The full collinearity VIF of 3.3 applies only to the common method
+  check. Indicator and structural VIF keep their own cutoffs, and a plan
+  may declare others.
+* A second-order factor over 2 constructs is refused in a covariance
+  model, since it fits exactly as the 2 correlated constructs do, and the
+  message says to declare them correlated. A path at a lower-order
+  construct is refused with the name of its higher-order construct.
+* The HTMT of a PLS-SEM model is now read whatever order seminr keeps its
+  constructs in.
+
+## SurveyBuilder
+
+* The model builder declares a higher-order construct from the
+  constructs of a saved model, refuses the same cases R refuses with the
+  same reasons, and writes the higher order into the exported syntax.
+
+## Tests
+
+* Each fit is compared with a direct lavaan or seminr call on the same
+  invented data, and omega at the higher order with semTools values
+  recorded in the test.
 # surveyframe 0.4.4
 
 This release fixes saving in SurveyStudio, makes the first Report run

@@ -21,6 +21,12 @@ model block the family's
 other tables (loadings, reliability, discriminant validity, fit and the
 checks against the declared thresholds).
 }
+\examples{
+d <- sframe_demo("two_group")
+res <- run_analysis_plan(d$responses, d$instrument)
+# How many tables each result carries beside its main table
+lengths(lapply(res, sframe_result_supplements))
+}
 \seealso{
 Other Report functions:
 \code{\link[=render_report]{render_report()}},

@@ -120,6 +120,12 @@ weights for a formative construct, and for the paths their bootstrap
 intervals, R squared, f squared and the out-of-sample prediction of
 PLSpredict. It has no global test of fit, so the result reports none.
 
+Every construct is estimated as a composite. A reflective construct takes
+correlation weights (mode A) and a formative one regression weights (mode
+B), and the result says so under its main table. surveyframe does not run
+consistent PLS, so loadings of reflective constructs are those of mode A
+composites.
+
 ## Groups and method variance
 
 ```{r invariance}
@@ -136,6 +142,40 @@ common method checks give the share of the first unrotated component and the
 full collinearity VIF of Kock (2015). Both are screens, and a procedural
 remedy in the questionnaire does more than either.
 
+## Higher-order constructs
+
+A construct can be measured by other constructs of the same model. Declare
+it with `constructs` in place of `items`:
+
+```{r hoc, eval = FALSE}
+sframe_construct("service", "Service quality",
+                 constructs = c("reliability", "empathy", "tangibles"))
+```
+
+In a CFA or CB-SEM model lavaan fits it as a second-order factor. The
+result adds the second-order loadings, omega at the higher order as
+semTools `reliabilityL2()` defines it, and a comparison with the same
+constructs correlated freely. A second-order factor needs 3 or more
+lower-order constructs: over 2 it fits exactly as the 2 correlated
+constructs do, so validation refuses it and says to declare them
+correlated. Over 3 it is just identified, and the result says that its fit
+cannot show whether the higher order is needed. In a PLS-SEM model seminr
+estimates it in 2 stages, with the lower-order scores of the first stage as
+its indicators in the second, and 2 lower-order constructs are enough.
+A structural path points at the higher-order construct, never at 1 of the
+constructs it is made of.
+
+## Warnings about the model
+
+A fit warns when a model choice can make its estimates hard to read: a
+reflective construct whose items correlate weakly, a construct of 1 item,
+a PLS-SEM composite of 2 items, a formative item that overlaps the others,
+or a PLS-SEM sample under 10 times the most arrows that point at 1
+construct. Each warning says what was found, why it matters and what to
+check, and names its cutoff as a rule of thumb. None changes the model or
+stops the fit. The warnings print with the result and appear in the
+report and in SurveyStudio.
+
 ## In an analysis plan
 
 Each function is a plan method, so a study declares its models before the
@@ -150,6 +190,11 @@ In SurveyBuilder and SurveyStudio the methods sit under **Measure a
 construct**, beside the syntax methods. Their results reach the built-in
 report, the Quarto report and `sframe_format_result()`, each with its
 supporting tables.
+
+`sframe_registration_answers()` writes each fitted block into the
+statistical models section of a preregistration: the estimator, the
+missing data rule, the bootstrap with the seed it will use and every
+cutoff, each marked as declared or as the default.
 
 ## References
 

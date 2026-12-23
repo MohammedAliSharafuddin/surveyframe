@@ -376,6 +376,11 @@ sframe_run_model_block <- function(method, data, instrument, roles, options, blo
 #' @return A list of supplements, each a list with `table`, `caption` and
 #'   `note`, empty for a result with a single table.
 #' @export
+#' @examples
+#' d <- sframe_demo("two_group")
+#' res <- run_analysis_plan(d$responses, d$instrument)
+#' # How many tables each result carries beside its main table
+#' lengths(lapply(res, sframe_result_supplements))
 #' @family Report functions
 sframe_result_supplements <- function(result) {
   if (!is.list(result)) return(list())
