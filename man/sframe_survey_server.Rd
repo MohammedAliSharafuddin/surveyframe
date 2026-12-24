@@ -13,9 +13,10 @@ sframe_survey_server(id, instrument, on_submit = NULL)
 \item{instrument}{An \code{sframe} object, or a \code{reactive} that returns one.}
 
 \item{on_submit}{Optional function of one argument, called with the
-response list before the survey is marked complete. Use it to store the
-response. An error it raises is shown to the respondent, and the survey
-stays open for another attempt.}
+response as a 1-row data frame before the survey is marked complete. Use
+it to store the response. Where it raises an error, the respondent reads
+that the answers could not be saved, the error goes to the R console,
+and the survey stays open for another attempt.}
 }
 \value{
 A \code{reactive} that returns \code{NULL} until a response is submitted and
@@ -40,9 +41,12 @@ weight, plus section breaks and text blocks.
 }
 
 \section{What is submitted}{
-The response is a named list. It starts with \code{response_id}, \code{started_at}
-and \code{submitted_at}, followed by one element per response column, named as
-\code{\link[=read_responses]{read_responses()}} expects. A multi-column item contributes one element per
+\code{on_submit} is given the response as a 1-row data frame, the shape
+\code{DBI::dbAppendTable()} and other table writers take, as \code{\link[=run_survey]{run_survey()}}
+gives it. The returned reactive holds the same response as a named list.
+It starts with \code{response_id}, then \code{respondent_id}, which holds the same
+value, \code{started_at} and \code{submitted_at}, followed by one element per
+response column, named as \code{\link[=read_responses]{read_responses()}} expects. A multi-column item contributes one element per
 column: \code{item__row} for a matrix, \code{item__option} for ranking and multiple
 choice, and one element per pair or criterion for decision items. Values
 are character.
@@ -56,8 +60,15 @@ empty.
 
 \section{Saving, and a failed save}{
 \code{on_submit} is called with the response before the survey is marked
-complete. If it raises an error, the respondent sees a message and stays on
-the last page, can submit again, and the returned reactive stays \code{NULL}.
+complete. If it raises an error, the respondent sees a plain message that
+the answers could not be saved and stays on the last page, can submit
+again, and the returned reactive stays \code{NULL}. The error itself is never
+shown to the respondent, since a database's message can name a host, a
+table or a user. It is raised as a warning in the R console. Every attempt
+to submit 1 respondent's answers carries the same \code{response_id}, so a store
+that keys on it, such as a database table with \code{response_id} as its
+primary key, keeps 1 row where a save reached the store and then reported
+an error.
 The thank-you screen appears only after \code{on_submit} returns. Without
 \code{on_submit} the module stores nothing, and its thank-you screen tells the
 respondent the response has not been saved.

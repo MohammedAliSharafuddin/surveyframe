@@ -5,7 +5,7 @@ description: "How surveyframe relates to Google Forms: what each does, what surv
 
 Google Forms is Google's form builder. Its responses can be viewed in the form or stored in a linked Google Sheet, and downloaded as a CSV file.
 
-surveyframe is a free R package (MIT, on CRAN) for the whole research workflow around a survey: the questionnaire and its analysis plan, the collection, the checks, the planned analyses and the APA 7 report.
+surveyframe is a free R package (MIT, on CRAN) for the whole research workflow around a survey: the questionnaire and its analysis plan, the collection, the checks, the planned analyses and a results report in APA 7 style.
 
 ## What the surveyframe workflow provides
 

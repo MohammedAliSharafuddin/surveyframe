@@ -105,9 +105,12 @@ sframe_survey_ui <- function(id, width = "100%") {
 #'
 #' # What is submitted
 #'
-#' The response is a named list. It starts with `response_id`, `started_at`
-#' and `submitted_at`, followed by one element per response column, named as
-#' [read_responses()] expects. A multi-column item contributes one element per
+#' `on_submit` is given the response as a 1-row data frame, the shape
+#' `DBI::dbAppendTable()` and other table writers take, as [run_survey()]
+#' gives it. The returned reactive holds the same response as a named list.
+#' It starts with `response_id`, then `respondent_id`, which holds the same
+#' value, `started_at` and `submitted_at`, followed by one element per
+#' response column, named as [read_responses()] expects. A multi-column item contributes one element per
 #' column: `item__row` for a matrix, `item__option` for ranking and multiple
 #' choice, and one element per pair or criterion for decision items. Values
 #' are character.
@@ -121,8 +124,15 @@ sframe_survey_ui <- function(id, width = "100%") {
 #' # Saving, and a failed save
 #'
 #' `on_submit` is called with the response before the survey is marked
-#' complete. If it raises an error, the respondent sees a message and stays on
-#' the last page, can submit again, and the returned reactive stays `NULL`.
+#' complete. If it raises an error, the respondent sees a plain message that
+#' the answers could not be saved and stays on the last page, can submit
+#' again, and the returned reactive stays `NULL`. The error itself is never
+#' shown to the respondent, since a database's message can name a host, a
+#' table or a user. It is raised as a warning in the R console. Every attempt
+#' to submit 1 respondent's answers carries the same `response_id`, so a store
+#' that keys on it, such as a database table with `response_id` as its
+#' primary key, keeps 1 row where a save reached the store and then reported
+#' an error.
 #' The thank-you screen appears only after `on_submit` returns. Without
 #' `on_submit` the module stores nothing, and its thank-you screen tells the
 #' respondent the response has not been saved.
@@ -137,9 +147,10 @@ sframe_survey_ui <- function(id, width = "100%") {
 #'   [sframe_survey_ui()].
 #' @param instrument An `sframe` object, or a `reactive` that returns one.
 #' @param on_submit Optional function of one argument, called with the
-#'   response list before the survey is marked complete. Use it to store the
-#'   response. An error it raises is shown to the respondent, and the survey
-#'   stays open for another attempt.
+#'   response as a 1-row data frame before the survey is marked complete. Use
+#'   it to store the response. Where it raises an error, the respondent reads
+#'   that the answers could not be saved, the error goes to the R console,
+#'   and the survey stays open for another attempt.
 #'
 #' @return A `reactive` that returns `NULL` until a response is submitted and
 #'   `on_submit`, when supplied, has returned. After that it returns the
@@ -165,7 +176,6 @@ sframe_survey_ui <- function(id, width = "100%") {
 #' @family Collect functions
 sframe_survey_server <- function(id, instrument, on_submit = NULL) {
   rlang::check_installed("shiny", reason = "to use the survey module.")
-  rlang::check_installed("digest", reason = "to generate survey response IDs.")
   if (!is.null(on_submit) && !is.function(on_submit))
     rlang::abort("`on_submit` must be NULL or a function.", class = "sframe_error")
 
@@ -180,6 +190,7 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       page       = 1L,
       submitted  = NULL,
       started_at = NULL,
+      response_id = NULL,
       # Each instrument gets fresh input ids, so an answer given to a previous
       # instrument can never be read as an answer to the current one.
       generation = 1L
@@ -205,6 +216,7 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       state$page       <- 1L
       state$submitted  <- NULL
       state$started_at <- NULL
+      state$response_id <- NULL
     }, ignoreInit = TRUE)
 
     # The page is drawn from the answers held so far, read through isolate(),
@@ -256,10 +268,17 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       state$screen     <- "survey"
       state$page       <- 1L
       state$started_at <- Sys.time()
+      # 1 identifier for this respondent's response, kept across every
+      # attempt to submit it, so a store that keys on it holds 1 row even
+      # where a save landed and then reported an error.
+      state$response_id <- sframe_new_response_id()
       scroll_to_top()
     })
 
     shiny::observeEvent(input$sf_next, {
+      # A press that arrives after the survey is complete, such as a double
+      # click on Submit, submits nothing.
+      if (!identical(state$screen, "survey")) return()
       instr  <- instr_rx()
       values <- values_rx()
       bl     <- sframe_branch_lookup(instr)
@@ -331,26 +350,29 @@ sframe_module_build_pages <- function(instr) {
 
 # Builds the response with the same row builder run_survey() uses, so both
 # Shiny routes submit the same columns. on_submit runs first, and the survey
-# is marked complete only once it returns.
+# is marked complete only once it returns. on_submit is given the response
+# as a 1-row data frame, the shape DBI::dbAppendTable() and the other table
+# writers take, as run_survey() gives it. Every attempt carries the same
+# identifier. Where on_submit fails, the respondent reads a plain message
+# and the error itself goes to the R console, since a database's message
+# can name a host, a table or a user.
 sframe_module_do_submit <- function(state, instr, values, branch_lookup,
                                     on_submit, lang = "en") {
+  id <- state$response_id %||% sframe_new_response_id()
+  state$response_id <- id
   row <- sframe_response_row(instr, values, branch_lookup,
-                             started_at = state$started_at %||% Sys.time())
-  resp <- c(
-    list(response_id = paste0("R", toupper(substr(
-      digest::digest(Sys.time()), 1, 8)))),
-    as.list(row)
-  )
+                             started_at = state$started_at %||% Sys.time(),
+                             response_id = id)
+  resp <- cbind(data.frame(response_id = id, stringsAsFactors = FALSE), row)
   if (is.function(on_submit)) {
     err <- tryCatch({ on_submit(resp); NULL }, error = function(e) e)
     if (!is.null(err)) {
-      shiny::showNotification(
-        paste(sframe_ui_text(lang, "save_failed"), conditionMessage(err)),
-        type = "error", duration = 8)
+      warning("Response ", id, " was not saved: ", conditionMessage(err), call. = FALSE)
+      shiny::showNotification(sframe_ui_text(lang, "save_failed"), type = "error", duration = 8)
       return(invisible(FALSE))
     }
   }
-  state$submitted <- resp
+  state$submitted <- as.list(resp)
   state$delivery  <- sframe_delivery_outcome(NULL, on_submit)
   state$screen    <- "thankyou"
   invisible(TRUE)

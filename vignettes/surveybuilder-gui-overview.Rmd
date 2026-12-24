@@ -220,7 +220,7 @@ and render it, and it recomputes every number and checks it.
 3. Use `read_sframe()` to load the saved instrument in R.
 4. Use `read_responses()` to import collected data.
 5. Use `launch_studio()` to inspect the instrument and responses together, to
-   run the plan on the Analyse screen, and to write the report on Report.
+   run the plan on the Analyse screen, and to produce the results report on Report.
 6. Use `launch_studio(screen = "dashboard")` for response exploration with filters.
 
 ## RStudio Addins

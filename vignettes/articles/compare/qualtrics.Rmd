@@ -5,7 +5,7 @@ description: "How surveyframe relates to Qualtrics: what each does, what surveyf
 
 Qualtrics is a commercial survey platform with free and paid options. Its data export gives each answer as a numeric value, the default, or as the choice text.
 
-surveyframe is a free R package (MIT, on CRAN) for the whole research workflow around a survey: the questionnaire and its analysis plan, the collection, the checks, the planned analyses and the APA 7 report.
+surveyframe is a free R package (MIT, on CRAN) for the whole research workflow around a survey: the questionnaire and its analysis plan, the collection, the checks, the planned analyses and a results report in APA 7 style.
 
 ## What the surveyframe workflow provides
 

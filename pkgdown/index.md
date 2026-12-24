@@ -1,6 +1,6 @@
 # Plan, run and report survey research
 
-Design your questionnaire, plan your analysis and prepare an APA 7 report.
+Design your questionnaire, plan your analysis and produce a results report in APA 7 style.
 Work visually in SurveyStudio or use R.
 
 It serves people who conduct, supervise, review or plan survey research.
@@ -94,7 +94,7 @@ your own study.
 | **Host** | Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer | `export_google_sheet()` |
 | **Collect** | Download the survey as 1 web page and share its link | `export_survey()` |
 | **Responses** | Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
-| **Report** | Write the APA 7 report, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
+| **Report** | Produce a results report in APA 7 style, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
 [Run a study in SurveyStudio](articles/run-a-study-in-surveystudio.html) shows
 each stage by point and click, and [Run a study in R](articles/run-a-study-in-r.html)
@@ -158,7 +158,7 @@ and **Help me choose a method** on the Plan screen does the same.
 describe the questions, then load the CSV with `read_responses()`.
 
 **What is a pre-declared analysis plan?** It is your research questions, each
-tied to a test and its variables, written before any response arrives.
+tied to a test and its variables, written before data collection begins.
 
 **Can I preregister the plan on OSF?** `render_report()` without data writes
 the pre-analysis plan with the file's hash, ready to upload to OSF, and
@@ -167,4 +167,5 @@ the pre-analysis plan with the file's hash, ready to upload to OSF, and
 each step.
 
 **How long will it be available?** The GitHub repository is the canonical
-source, and every CRAN release is deposited on Zenodo with its own DOI.
+source. CRAN archives every release, and the package has its own DOI,
+[10.32614/CRAN.package.surveyframe](https://doi.org/10.32614/CRAN.package.surveyframe).

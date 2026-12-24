@@ -192,6 +192,11 @@ after these changes.
   Quality screen. In 0.4.3 the whole column stayed text. A column where no
   value reads as a number stays text with a warning, as before. With
   `values = "error"` the read stops and names the row, column and value.
+* `sframe_survey_server()` gives `on_submit` the response as a 1-row data
+  frame, as `run_survey()` does, so `DBI::dbAppendTable()` takes it. In
+  0.4.3 it was a named list, which `dbAppendTable()` refused. Code that
+  reads `response$q1` or calls `as.data.frame(response)` works as before.
+  The module's returned reactive still holds a named list.
 * The RStudio add-in "Build a new questionnaire" now calls
   `addin_build_questionnaire()`, and `addin_launch_builder()` stays as an
   alias.
@@ -731,6 +736,20 @@ after these changes.
   file.
 
 ## Survey pages
+
+* A Shiny survey keeps 1 identifier for each respondent's response across
+  every press of Submit, in `response_id` and `respondent_id`. Each press
+  made new identifiers, so a save that reached the database and then
+  reported an error was stored twice when the respondent pressed Submit
+  again. A store that keys on the identifier now keeps 1 row. A press of
+  Submit after the survey is complete, such as a double click, submits
+  nothing.
+
+* A respondent whose answers could not be saved reads a plain message that
+  says so and that they can try again. The error itself, which can name a
+  database host, a table or a user, is no longer shown to them. It goes to
+  the R console as a warning. This holds for `sframe_survey_server()` and
+  for `run_survey()`.
 
 * A number question also takes the digits of Devanagari, Bengali, Tamil,
   Thai and the other scripts with their own digits. The Hindi digits for 25

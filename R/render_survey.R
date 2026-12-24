@@ -439,10 +439,12 @@ sframe_persist_response <- function(row, output_path, on_submit, state,
         NULL
       }, error = function(e) e)
       if (!is.null(err)) {
+        # The participant reads a plain message. The error itself, which can
+        # name a path, a host or a user, goes to the R console.
+        warning("A response was not saved: ", conditionMessage(err), call. = FALSE)
         return(list(
           state = state, saved = FALSE, notified = FALSE,
-          message = paste(sframe_ui_text(lang, "save_failed"),
-                          conditionMessage(err))))
+          message = sframe_ui_text(lang, "save_failed")))
       }
       state$saved <- TRUE
     }
@@ -454,10 +456,10 @@ sframe_persist_response <- function(row, output_path, on_submit, state,
       NULL
     }, error = function(e) e)
     if (!is.null(err)) {
+      warning("A saved response's on_submit step failed: ", conditionMessage(err), call. = FALSE)
       return(list(
         state = state, saved = TRUE, notified = FALSE,
-        message = paste(sframe_ui_text(lang, "step_failed"),
-                        conditionMessage(err))))
+        message = sframe_ui_text(lang, "step_failed")))
     }
   }
   state$notified <- TRUE
