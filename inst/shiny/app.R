@@ -2215,6 +2215,11 @@ ui <- fluidPage(
         #screen-design .design-actions { margin-left: auto; }
         #screen-design .design-actions { flex-wrap: nowrap; gap: 4px; }
         #design_sframe_dl .dl-long, #design_sframe_dl .dl-short { display: none; }
+        /* The button reads Save, since with a wide system font the whole
+           name ran off a 360 px window. A screen reader still reads it all. */
+        #design_save { position: relative; }
+        #design_save .save-long { position: absolute; width: 1px; height: 1px; overflow: hidden;
+          clip: rect(0, 0, 0, 0); white-space: nowrap; }
         /* The builder runs the full width of the window, so its dialogs
            have the whole screen to fill. */
         #screen-design.screen.active { padding: 8px 0 0; margin: 0 -12px; border-radius: 0; box-shadow: none; }
@@ -3571,7 +3576,8 @@ ui <- fluidPage(
             # step that keeps a save made in this session only.
             uiOutput("design_dl_ui", inline = TRUE),
             tags$button(type = "button", id = "design_save", class = "btn btn-primary sf-primary",
-              title = "Save to Studio (Ctrl+S): make this survey the questionnaire Studio has open", "Save to Studio"))),
+              title = "Save to Studio (Ctrl+S): make this survey the questionnaire Studio has open",
+              HTML("Save<span class=\"save-long\"> to Studio</span>")))),
         # What a respondent may skip, as validate_sframe() notes it: no
         # required question, or an optional screening question. Below the
         # head row, so the whole sentence shows on every window size.

@@ -344,6 +344,9 @@ after these changes.
   "RQ 1" and the method, in R too. An id the researcher wrote, such as H2a,
   is still shown in both.
 
+* On a phone, the button that saves Design and Plan reads Save. With a wide
+  system font, Save to Studio ran off a window 360 px wide.
+
 * A chart that was open stays open when the window changes width. The
   charts are drawn again at the new width, and only those in view came
   back.
@@ -1269,6 +1272,8 @@ was typed.
   legend shows, its title is the question's wording.
 * The title of a chart's upright axis now wraps to the figure's height, so
   a long question no longer runs past the plot and over the subtitle.
+* A chart of counts marks whole numbers only. With 1 or 2 answers its axis
+  read 0.00, 0.25, 0.50. Weighted counts keep their decimals.
 
 ## Validation
 
