@@ -17,27 +17,43 @@ writes, or a folder made by \code{\link[=sframe_bundle]{sframe_bundle()}}.}
 \value{
 An \code{sframe_number_check} object: \verb{$numbers}, a data frame with 1
 row for each number checked (the line, the statistic as written, the
-number and whether it was found), and \verb{$flagged}, the number of numbers
-not found.
+number and whether it was found), \verb{$flagged}, the number of numbers
+not found, \verb{$unread}, a data frame with 1 row for each number the check
+did not read (the line, the number and its clause), and \verb{$not_read},
+the count of those.
 }
 \description{
 Reads the statistics a draft reports and looks each one up in the
 results of the run: the value after \code{=} (such as \code{t(58) = 2.10},
 \code{p = .040} or \code{CFI = .97}), the degrees of freedom in brackets, the
-bounds of a confidence interval in square brackets, and a percentage. A
+bounds of a confidence interval in square brackets, and a percentage. It
+also reads a statistic named in words (\verb{the mean was 6.80}, \verb{Cohen's d of 0.87}, \code{alpha: .84}), an interval written as \verb{CI ran from 0.42 to 1.36},
+\verb{CI: 0.42, 1.36} or \code{CI = 0.42-1.36}, a decimal comma after \code{=}, and each
+cell that holds only a number in a table in Markdown, HTML or Word. A
 number matches when a value the results hold rounds to it at the
 precision the draft prints, or when 100 times a value does, for a
 percentage. Bounds written with \code{<} or \code{>} (\code{p < .001}), the
-confidence level (\verb{95\% CI}), years and numbers inside quotation marks
-are wording and are not checked.
+confidence level (\verb{95\% CI}), years, the numbers of tables, figures and
+items, numbers inside quotation marks, code chunks and a YAML header are
+wording and are not checked.
 }
 \details{
+Where a result's sentence reports a statistic for more than 1 thing,
+such as alpha for 5 scales or a mean for 2 groups, a draft sentence that
+names 1 of them is checked against the value reported for that one, so
+one scale's alpha written against another scale is flagged.
+
+Every number in the draft the check did not read is counted and listed,
+with its line, in \verb{$unread} and in the printed summary. Those numbers
+were not checked, so a draft with no flags can still hold wrong numbers
+among them.
+
 A flagged number matches no value in the record. Either it was typed
 wrongly, or it came from an analysis the record does not hold, such as a
 calculation by hand. The check cannot tell which. It also cannot tell a
-number that matches a value from the wrong place, such as a mean reported
-as another group's, so a clean check is not proof that every number is
-in its right place.
+number that matches a value from the wrong place when the draft does not
+name what the number is for, so a clean check is not proof that every
+number is in its right place.
 }
 \examples{
 d <- sframe_demo("two_group")

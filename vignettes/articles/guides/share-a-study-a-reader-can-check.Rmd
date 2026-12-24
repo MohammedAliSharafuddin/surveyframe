@@ -34,7 +34,7 @@ verify_bundle(dir, public_key = key$pubkey)
 sframe_number_check("The groups differed, t(58) = 2.10, p = .040.", dir)
 ```
 
-A signature shows which key signed the bundle. It does not show who holds the key, that the data are genuine, or when they were collected. A number the check flags was not found in the results. It may be wrong, or it may come from a calculation the results do not hold.
+A signature shows which key signed the bundle. It does not show who holds the key, that the data are genuine, or when they were collected. A number the check flags was not found in the results. It may be wrong, or it may come from a calculation the results do not hold. The check also lists every number in the draft it did not read, with its line. Those numbers were not checked, so read them against the results by hand.
 
 ## Related
 

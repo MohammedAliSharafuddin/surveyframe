@@ -26,6 +26,15 @@ classes hold from this release on.
   reads a draft as text, Markdown, Quarto, HTML or Word, and checks it
   against the results, a results record or a bundle. A flag means a number
   was not found. It does not say the number is wrong.
+* The number check reads the name beside a statistic. Where a result's
+  sentence reports alpha for 5 scales, or a mean for 2 groups, a draft
+  sentence that names 1 of them is checked against that one's value, so a
+  scale's alpha written against another scale is flagged. It also reads
+  statistics written in words ("the mean was 6.80", "Cohen's d of 0.87"),
+  an interval written as "CI ran from 0.42 to 1.36", a decimal comma, and
+  the cells of tables in Markdown, HTML and Word. It always says how many
+  numbers in the draft it did not read and lists them by line, since those
+  were not checked.
 * `sframe_review()` and `sframe_pilot()` record an expert review and a
   pilot of 1 version of a questionnaire. Each carries the questionnaire's
   content hash, and `sframe_check_record()` says whether a record is about

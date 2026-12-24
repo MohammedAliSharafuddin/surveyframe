@@ -66,6 +66,7 @@ for (id in ids) {
     if (hit) caught <- caught + 1L else missed_list <- c(missed_list, paste0(nums$statistic[j], " -> ", new_stat))
   }
   rows[[id]] <- data.frame(demo = id, sentences = length(draft), checked = clean$checked,
+                           not_read = clean$not_read %||% NA_integer_,
                            false_flags = clean$flagged, mixed_checked = mixed_check$checked,
                            mixed_false_flags = mixed_check$flagged, planted = planted, caught = caught,
                            missed = planted - caught, not_planted = skipped,
@@ -83,3 +84,4 @@ cat(sprintf("\nTotal: %d numbers checked in %d demos, %d false flags (%.1f%%). J
             100 * sum(out$mixed_false_flags) / max(1, sum(out$mixed_checked)),
             sum(out$planted), sum(out$missed), 100 * sum(out$missed) / max(1, sum(out$planted)),
             sum(out$not_planted)))
+if (!anyNA(out$not_read)) cat(sprintf("Numbers in the clean drafts the check did not read: %d.\n", sum(out$not_read)))
