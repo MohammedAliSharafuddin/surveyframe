@@ -47,6 +47,11 @@ The deployment has 3 parts.
 You can do all of this on SurveyStudio's Host and Collect screens without writing R, or
 from R with 2 function calls. Both routes produce the same files.
 
+The second route of equal standing keeps the answers in a PostgreSQL
+database. The survey then runs as a Shiny app, saves after every page and
+lets respondents come back to finish. It is described in
+[The PostgreSQL route](#the-postgresql-route) below.
+
 ## What you need
 
 * A Google account, for the Sheet and the Apps Script collector.
@@ -238,6 +243,7 @@ responses <- read_responses(raw, instrument, submitted_at = "submitted_at")
 | Survey page on Netlify Drop, answers to your Google Sheet | Free tier | Netlify and Google | Your Google Sheet | Anyone with the link |
 | Survey page shown in Google Sites or Blogger | Free | Google, and the page's host | Your Google Sheet | Anyone with the link, or your organisation, as the site is shared |
 | Google Forms, read with `read_responses()` | Free | Google | Your Google account, then a CSV you download | Anyone with the form's link, as the form is shared |
+| Survey app on a Shiny host, answers to your PostgreSQL database | Set by the database and the Shiny host you choose | A PostgreSQL database and a Shiny host | 1 table in your database | Anyone with the app's link |
 
 Every route keeps the answers in an account you own: surveyframe sends them
 nowhere else. The survey page is public to anyone with its address, so share
@@ -260,6 +266,62 @@ qr <- sframe_quality_results(responses, study, respondent_id = "respondent_id")
 The returned data frame is validated against the instrument and is ready for
 `sframe_quality_results()`, `score_scales()`, `sframe_reliability_results()`, and
 `run_analysis_plan()`.
+
+## The PostgreSQL route
+
+This route needs a PostgreSQL database, on a hosted service or your
+university's server, and a host that runs Shiny apps and lets you set
+environment variables, such as Posit Connect Cloud or a university Shiny
+Server. A single HTML file cannot write to a database, so the survey runs as
+a Shiny app.
+
+The app saves each response into 1 table, after every page and again on
+Submit. A respondent who stops partway gets a link that opens the survey at
+the page where they left it, on the same device or another. Only submitted
+responses are read for analysis, and unfinished ones stay in the table until
+you delete them.
+
+The database settings are read from 6 environment variables, so no password
+is written into the questionnaire, the app or any file.
+
+| Variable | What it holds |
+|---|---|
+| `SURVEYFRAME_DB_HOST` | The database server's address |
+| `SURVEYFRAME_DB_PORT` | Its port, 5432 unless the provider says otherwise |
+| `SURVEYFRAME_DB_NAME` | The database's name |
+| `SURVEYFRAME_DB_USER` | The login the app uses |
+| `SURVEYFRAME_DB_PASSWORD` | That login's password |
+| `SURVEYFRAME_DB_SSLMODE` | `require` unless the provider says otherwise |
+
+In SurveyStudio, choose PostgreSQL database on Host, enter the settings and
+press Create the table and send a test answer. Studio creates the table,
+writes a test answer, reads it back and undoes it. Download the survey app
+once the test passes, deploy the folder, and enter the 6 settings on the
+host. On Collect, paste the app's address to share it, answer the survey
+once, and press Check that it arrived.
+
+From R, with the 6 variables set in your session:
+
+```{r postgres, eval = FALSE}
+sframe_postgres_setup(study, table = "wellbeing_2027")
+sframe_postgres_test(study, table = "wellbeing_2027")
+
+export_survey_app(study, output_dir = "wellbeing_app", table = "wellbeing_2027")
+# Deploy the wellbeing_app folder, and set the 6 variables on the host.
+
+responses <- read_postgres_responses(study, table = "wellbeing_2027")
+```
+
+`sframe_postgres_setup()` turns on row level security for the table, so a
+login other than the table's owner reads no rows until you add a policy
+for it. Run it
+again after a change to the questionnaire and it adds the new columns,
+keeping every existing response.
+
+`sframe_postgres_delete_unfinished()` deletes the responses that were
+started and never submitted, and their resume links stop working. Nothing is
+deleted on its own. In SurveyStudio, the Delete unfinished answers button on
+Responses shows how many there are and asks before it deletes them.
 
 ## Updating a live survey
 
@@ -288,3 +350,12 @@ it.
 * The stored test values match what was entered, including values beginning
   with `=`, `+`, `-`, or `@`.
 * `read_sheet_responses()` returns that row in R.
+
+For the PostgreSQL route:
+
+* Table created and the test answer written, read back and undone.
+* The 6 `SURVEYFRAME_DB_` settings entered on the Shiny host, and no
+  `.Renviron` file uploaded with the app.
+* A test response through the deployed app's link, found with Check that it
+  arrived on Collect.
+* `read_postgres_responses()` returns that response in R.

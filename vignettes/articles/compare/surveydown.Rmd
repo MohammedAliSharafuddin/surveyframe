@@ -16,6 +16,11 @@ surveyframe is a free R package (MIT, on CRAN) for the whole research workflow a
   and amendments recorded with their reasons.
 - Quality checks, scale reliability, the planned analyses and a report in
   APA 7, in SurveyStudio or in R.
+- A PostgreSQL route of its own. The survey app saves the answers after
+  every page and again on Submit, in 1 table, and gives each respondent a
+  link that reopens the survey at the page where they stopped, on any
+  device. `read_postgres_responses()` reads the submitted responses against
+  the questionnaire.
 
 ## Using surveydown with surveyframe
 

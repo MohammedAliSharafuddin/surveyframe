@@ -68,6 +68,7 @@ sframe_survey_ui <- function(id, width = "100%") {
                    "system-ui,-apple-system,'Segoe UI',sans-serif;"),
     shiny::tags$script(shiny::HTML(sframe_survey_js())),
     shiny::uiOutput(ns("survey_ui")),
+    shiny::uiOutput(ns("resume_note")),
     # Page changes bring the module itself into view. Scrolling the window
     # moved the whole host application.
     shiny::tags$script(
@@ -151,6 +152,23 @@ sframe_survey_ui <- function(id, width = "100%") {
 #'   it to store the response. Where it raises an error, the respondent reads
 #'   that the answers could not be saved, the error goes to the R console,
 #'   and the survey stays open for another attempt.
+#' @param on_page Optional function of one argument, called after each page
+#'   with the answers so far as a 1-row data frame, so a respondent can stop
+#'   and come back. The row carries the same `respondent_id` as the final
+#'   response, `sframe_complete` set to `"false"`, the page reached in
+#'   `sframe_page`, the key of the respondent's resume link in
+#'   `sframe_resume_key`, and the answers as JSON in `sframe_answers`. On
+#'   Submit, the row passed to `on_submit` carries `sframe_complete` set to
+#'   `"true"`. The page then tells the respondent that their answers are
+#'   saved and shows the link to keep. An error in `on_page` goes to the R
+#'   console and the survey goes on. [sframe_postgres_store()] gives a
+#'   function that serves as both `on_submit` and `on_page`.
+#' @param resume Optional function of one argument, a resume key, that
+#'   returns the row last saved under it, or `NULL` when none is left, such
+#'   as [sframe_postgres_resume()]. A respondent who opens the survey's
+#'   address with `?resume=` and their key returns to the page they reached,
+#'   with their answers in place. A key whose response was submitted or
+#'   deleted opens the survey from the start, with a note that says so.
 #'
 #' @return A `reactive` that returns `NULL` until a response is submitted and
 #'   `on_submit`, when supplied, has returned. After that it returns the
@@ -174,10 +192,14 @@ sframe_survey_ui <- function(id, width = "100%") {
 #' shiny::shinyApp(ui, server)
 #' }
 #' @family Collect functions
-sframe_survey_server <- function(id, instrument, on_submit = NULL) {
+sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NULL, resume = NULL) {
   rlang::check_installed("shiny", reason = "to use the survey module.")
   if (!is.null(on_submit) && !is.function(on_submit))
     rlang::abort("`on_submit` must be NULL or a function.", class = "sframe_error")
+  if (!is.null(on_page) && !is.function(on_page))
+    rlang::abort("`on_page` must be NULL or a function.", class = "sframe_error")
+  if (!is.null(resume) && !is.function(resume))
+    rlang::abort("`resume` must be NULL or a function.", class = "sframe_error")
 
   shiny::moduleServer(id, function(input, output, session) {
     ns <- session$ns
@@ -191,6 +213,12 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       submitted  = NULL,
       started_at = NULL,
       response_id = NULL,
+      # The key in this respondent's resume link, and whether a page has been
+      # saved under it, when the survey saves after every page.
+      resume_key = NULL,
+      page_saved = FALSE,
+      # Answers opened from a resume link, read where no input holds one.
+      seed       = list(),
       # Each instrument gets fresh input ids, so an answer given to a previous
       # instrument can never be read as an answer to the current one.
       generation = 1L
@@ -203,7 +231,10 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       prefix <- prefix_rx()
       all <- shiny::reactiveValuesToList(input)
       keep <- startsWith(names(all), prefix)
-      stats::setNames(all[keep], substring(names(all)[keep], nchar(prefix) + 1L))
+      got <- stats::setNames(all[keep], substring(names(all)[keep], nchar(prefix) + 1L))
+      seed <- state$seed
+      if (length(seed)) got <- c(got, seed[setdiff(names(seed), names(got))])
+      got
     })
 
     scroll_to_top <- function() {
@@ -217,7 +248,48 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       state$submitted  <- NULL
       state$started_at <- NULL
       state$response_id <- NULL
+      state$resume_key <- NULL
+      state$page_saved <- FALSE
+      state$seed       <- list()
     }, ignoreInit = TRUE)
+
+    # A resume link opens the answers saved under its key at the page the
+    # respondent reached. A link whose answers were submitted or deleted
+    # opens the survey from the start.
+    if (is.function(resume)) {
+      shiny::observeEvent(sframe_module_resume_key(session), once = TRUE, {
+        key <- sframe_module_resume_key(session)
+        if (!nzchar(key)) return()
+        lang <- sframe_ui_language(shiny::isolate(instr_rx()))$set
+        row <- tryCatch(resume(key), error = function(e) {
+          warning("Saved answers could not be opened: ", conditionMessage(e), call. = FALSE)
+          NULL
+        })
+        restored <- sframe_module_restore(row, shiny::isolate(instr_rx()))
+        if (is.null(restored)) {
+          shiny::showNotification(sframe_ui_text(lang, "resume_gone"), type = "warning", duration = 10)
+          return()
+        }
+        state$response_id <- restored$respondent_id
+        state$resume_key  <- key
+        state$started_at  <- restored$started_at
+        state$seed        <- restored$values
+        state$page        <- restored$page
+        state$page_saved  <- TRUE
+        state$screen      <- "survey"
+        shiny::showNotification(sframe_ui_text(lang, "resumed"), type = "message", duration = 8)
+      })
+    }
+
+    output$resume_note <- shiny::renderUI({
+      if (!is.function(on_page) || !isTRUE(state$page_saved) || !identical(state$screen, "survey")) return(NULL)
+      link <- sframe_module_resume_link(session, state$resume_key)
+      lang <- sframe_ui_language(instr_rx())$set
+      text <- sframe_ui_text(lang, "resume_link", link = "\u0001")
+      parts <- strsplit(text, "\u0001", fixed = TRUE)[[1]]
+      shiny::div(class = "sf-mod", style = "margin:8px auto;font-size:13px;color:#334155",
+                 shiny::p(parts[1], shiny::tags$a(href = link, link), if (length(parts) > 1) parts[2]))
+    })
 
     # The page is drawn from the answers held so far, read through isolate(),
     # so an answer never draws the page again. Branching visibility moves with
@@ -268,6 +340,7 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
       state$screen     <- "survey"
       state$page       <- 1L
       state$started_at <- Sys.time()
+      if (is.function(on_page)) state$resume_key <- sframe_new_resume_key()
       # 1 identifier for this respondent's response, kept across every
       # attempt to submit it, so a store that keys on it holds 1 row even
       # where a save landed and then reported an error.
@@ -314,6 +387,10 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL) {
         sframe_module_do_submit(state, instr, values, bl, on_submit, lang)
       } else {
         state$page <- state$page + 1L
+        if (is.function(on_page)) {
+          ok <- sframe_module_save_page(state, instr, values_rx(), bl, on_page)
+          if (ok) state$page_saved <- TRUE
+        }
         scroll_to_top()
       }
     })
@@ -364,6 +441,14 @@ sframe_module_do_submit <- function(state, instr, values, branch_lookup,
                              started_at = state$started_at %||% Sys.time(),
                              response_id = id)
   resp <- cbind(data.frame(response_id = id, stringsAsFactors = FALSE), row)
+  if (!is.null(state$resume_key)) {
+    # The survey saves after every page, so the submitted row says it is
+    # complete and drops what only a resumed survey needs.
+    resp$sframe_complete   <- "true"
+    resp$sframe_page       <- as.character(state$page)
+    resp$sframe_resume_key <- NA_character_
+    resp$sframe_answers    <- NA_character_
+  }
   if (is.function(on_submit)) {
     err <- tryCatch({ on_submit(resp); NULL }, error = function(e) e)
     if (!is.null(err)) {
@@ -376,6 +461,69 @@ sframe_module_do_submit <- function(state, instr, values, branch_lookup,
   state$delivery  <- sframe_delivery_outcome(NULL, on_submit)
   state$screen    <- "thankyou"
   invisible(TRUE)
+}
+
+# Saves the answers so far after a page. A failed save does not stop the
+# respondent: the answers are still saved on Submit, and the reason goes to
+# the R console.
+sframe_module_save_page <- function(state, instr, values, branch_lookup, on_page) {
+  id <- state$response_id %||% sframe_new_response_id()
+  state$response_id <- id
+  row <- sframe_response_row(instr, values, branch_lookup,
+                             started_at = state$started_at %||% Sys.time(),
+                             response_id = id)
+  row$submitted_at <- NA_character_
+  resp <- cbind(data.frame(response_id = id, stringsAsFactors = FALSE), row)
+  resp$sframe_complete   <- "false"
+  resp$sframe_page       <- as.character(shiny::isolate(state$page))
+  resp$sframe_resume_key <- state$resume_key
+  resp$sframe_answers    <- sframe_module_pack_values(values)
+  err <- tryCatch({ on_page(resp); NULL }, error = function(e) e)
+  if (!is.null(err)) {
+    warning("Response ", id, " was not saved after its page: ", conditionMessage(err), call. = FALSE)
+    return(FALSE)
+  }
+  TRUE
+}
+
+# The answers as the survey holds them, as JSON. A resumed survey is drawn
+# from these, so every kind of question comes back as it was left.
+sframe_module_pack_values <- function(values) {
+  values <- Filter(function(v) !is.null(v) && length(v) > 0, values)
+  as.character(jsonlite::toJSON(values, auto_unbox = TRUE, null = "null", na = "null", digits = NA))
+}
+
+sframe_module_restore <- function(row, instr) {
+  if (is.null(row)) return(NULL)
+  row <- as.data.frame(row, stringsAsFactors = FALSE, check.names = FALSE)
+  if (!nrow(row) || identical(row$sframe_complete[1], "true")) return(NULL)
+  values <- tryCatch(jsonlite::fromJSON(row$sframe_answers[1] %||% "{}", simplifyVector = TRUE),
+                     error = function(e) NULL)
+  if (!is.list(values)) values <- list()
+  pages <- length(sframe_module_build_pages(instr))
+  page <- suppressWarnings(as.integer(row$sframe_page[1]))
+  if (is.na(page) || page < 1L) page <- 1L
+  started <- suppressWarnings(as.POSIXct(row$started_at[1], format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+  list(respondent_id = as.character(row$respondent_id[1]), values = values,
+       page = min(page, max(1L, pages)), started_at = if (is.na(started)) Sys.time() else started)
+}
+
+# The resume key in the page's address, ?resume=..., or "".
+sframe_module_resume_key <- function(session) {
+  q <- shiny::parseQueryString(sub("^\\?", "", session$clientData$url_search %||% ""))
+  key <- q$resume %||% ""
+  if (grepl("^[A-Za-z0-9]{16,64}$", key)) key else ""
+}
+
+sframe_module_resume_link <- function(session, key) {
+  cd <- session$clientData
+  port <- cd$url_port %||% ""
+  paste0(cd$url_protocol %||% "https:", "//", cd$url_hostname %||% "", if (nzchar(port)) paste0(":", port),
+         cd$url_pathname %||% "/", "?resume=", key)
+}
+
+sframe_new_resume_key <- function() {
+  paste(sample(c(0:9, LETTERS, letters), 32, replace = TRUE), collapse = "")
 }
 
 sf_mod_css <- function(instr) {

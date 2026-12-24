@@ -67,7 +67,11 @@ test_that("the Collect screen downloads the survey and its collector", {
 
   endpoint <- "https://script.google.com/macros/s/TESTDEPLOYMENT/exec"
   sheet <- "https://docs.google.com/spreadsheets/d/TESTSHEET"
-  expect_identical(js("$('#screen-host .sf-stepper > li').length"), 8L)
+  # The sheet route's 8 steps show, and the PostgreSQL route's stay hidden
+  # until it is chosen.
+  expect_identical(js("$('#host-sheet-card .sf-stepper > li').length"), 8L)
+  expect_true(js("$('#host-sheet-card').is(':visible')"))
+  expect_false(js("$('#host-pg-card').is(':visible')"))
   js(paste0("$('#collect_endpoint').val('", endpoint, "').trigger('change'); true"))
   # With the web app address in, Collect points to the Host test, and the
   # survey link to share shows once a test reply for that address passes.

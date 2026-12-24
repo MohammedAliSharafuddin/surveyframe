@@ -65,7 +65,7 @@ You write the analysis plan alongside the questionnaire. When responses arrive, 
 - Send a questionnaire to REDCap or LimeSurvey, and read responses back from REDCap, LimeSurvey, Kobo and Qualtrics.
 
 surveyframe is free and open source under the MIT licence, requiring no user account.
-The analysis runs on your own computer. surveyframe stores no responses itself: they go to your own Google Sheet or the survey platform you choose.
+The analysis runs on your own computer. surveyframe stores no responses itself: they go to your own Google Sheet, your own PostgreSQL database or the survey platform you choose.
 
 ## How it works
 
@@ -73,9 +73,9 @@ The analysis runs on your own computer. surveyframe stores no responses itself: 
 |---|---|---|
 | **Design** | Write the questions and preview the survey as respondents will see it | `sframe_instrument()`, `preview_survey()` |
 | **Plan** | Link each research question to its test, variables, hypotheses and decision rule before any data collection | `sframe_plan()` |
-| **Host** | Set up a Google Sheet to receive responses, or use another survey tool. Submit a test response, then date the plan | `export_google_sheet()`, `sframe_date_plan()` |
-| **Collect** | Download the survey as a single web page and share its link | `export_survey()` |
-| **Responses** | Load the responses, identify failed attention checks, response speeding, identical answers across a scale and missing data, then execute the analysis plan | `read_responses()`, `read_sheet_responses()`, `read_platform_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
+| **Host** | Set up a Google Sheet or a PostgreSQL database to receive responses, or use another survey tool. Submit a test response, then date the plan | `export_google_sheet()`, `sframe_postgres_setup()`, `sframe_date_plan()` |
+| **Collect** | Download the survey as a single web page or, for PostgreSQL, as an app to deploy, and share its link | `export_survey()`, `export_survey_app()` |
+| **Responses** | Load the responses, identify failed attention checks, response speeding, identical answers across a scale and missing data, then execute the analysis plan | `read_responses()`, `read_sheet_responses()`, `read_postgres_responses()`, `read_platform_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
 | **Report** | Produce a results report in APA 7 style, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
 The "[Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html)" guide demonstrates each stage via the point-and-click interface, while the "[Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html)" guide illustrates the same stages using code.

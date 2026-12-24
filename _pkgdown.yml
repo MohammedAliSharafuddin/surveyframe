@@ -303,6 +303,9 @@ reference:
       - read_platform_responses
       - read_responses
       - read_sheet_responses
+      - sframe_postgres_setup
+      - read_postgres_responses
+      - export_survey_app
       - sframe_response_problems
       - export_responses
       - sframe_quality_results

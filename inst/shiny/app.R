@@ -33,6 +33,7 @@ shinyApp <- shiny::shinyApp
 tagList <- shiny::tagList
 textAreaInput <- shiny::textAreaInput
 textInput <- shiny::textInput
+passwordInput <- shiny::passwordInput
 updateCheckboxGroupInput <- shiny::updateCheckboxGroupInput
 updateSelectInput <- shiny::updateSelectInput
 updateTextAreaInput <- shiny::updateTextAreaInput
@@ -1465,6 +1466,100 @@ studio_collect_step <- function(n, text, ...) {
     tags$div(class = "sf-step-body", tags$p(text), ...))
 }
 
+# The PostgreSQL route on Host. Values already in the environment fill the
+# boxes, apart from the password, which is never shown or saved. In the
+# browser there is no connection to make, so Host takes the table name and
+# offers the survey app, which tests the database when it starts.
+studio_postgres_host_card <- function() {
+  env <- function(v, d = "") { x <- Sys.getenv(v, ""); if (nzchar(x)) x else d }
+  stem <- "survey_responses"
+  settings_names <- tags$ul(class = "hint",
+    lapply(c("SURVEYFRAME_DB_HOST", "SURVEYFRAME_DB_PORT", "SURVEYFRAME_DB_NAME", "SURVEYFRAME_DB_USER",
+             "SURVEYFRAME_DB_PASSWORD", "SURVEYFRAME_DB_SSLMODE"), function(n) tags$li(tags$code(n))))
+  if (sframe_in_webr()) {
+    return(tags$div(class = "card sf-route-pg", id = "host-pg-card",
+      tags$div(class = "card-title", "The PostgreSQL database that receives the answers"),
+      tags$p(class = "hint",
+        "Here in the browser Studio cannot open a database connection, so it cannot test the database. The survey app tests it each time it starts, and stays closed until the test passes."),
+      tags$ol(class = "sf-stepper",
+        studio_collect_step(1, "Create a PostgreSQL database, on a hosted service or your university's server."),
+        studio_collect_step(2, "Name the table that will hold the answers.",
+          textInput("pg_table", "Table name", value = stem, width = "100%")),
+        studio_collect_step(3, "Download the survey app.",
+          downloadButton("host_pg_app_dl", "Download the survey app (.zip)", class = "btn-primary sf-primary")),
+        studio_collect_step(4, paste("In R on a computer, create the table with sframe_postgres_setup(), then deploy the folder",
+                                     "to a Shiny host such as Posit Connect Cloud, and enter these 6 settings there:"),
+          settings_names))))
+  }
+  pw_set <- nzchar(Sys.getenv("SURVEYFRAME_DB_PASSWORD", ""))
+  tags$div(class = "card sf-route-pg", id = "host-pg-card",
+    tags$div(class = "card-title", "The PostgreSQL database that receives the answers"),
+    tags$p(class = "hint",
+      "The survey app saves each response into 1 table of your database, after every page and again on Submit, so respondents can stop and come back. The password stays in this session. It is never saved in the questionnaire, the app or a file."),
+    tags$ol(class = "sf-stepper",
+      studio_collect_step(1, "Create a PostgreSQL database, on a hosted service or your university's server."),
+      studio_collect_step(2, "Enter its settings and a name for the table.",
+        fluidRow(
+          column(8, textInput("pg_host", "Host", value = env("SURVEYFRAME_DB_HOST"), width = "100%")),
+          column(4, textInput("pg_port", "Port", value = env("SURVEYFRAME_DB_PORT", "5432"), width = "100%"))),
+        fluidRow(
+          column(6, textInput("pg_dbname", "Database", value = env("SURVEYFRAME_DB_NAME"), width = "100%")),
+          column(6, textInput("pg_user", "User", value = env("SURVEYFRAME_DB_USER"), width = "100%"))),
+        fluidRow(
+          column(6, passwordInput("pg_password", "Password", width = "100%",
+                                  placeholder = if (pw_set) "set" else "")),
+          column(6, selectInput("pg_sslmode", "Secure connection",
+                                choices = c("require", "verify-full", "prefer", "disable"),
+                                selected = env("SURVEYFRAME_DB_SSLMODE", "require"), width = "100%"))),
+        textInput("pg_table", "Table name", value = stem, width = "100%")),
+      studio_collect_step(3,
+        "Create the table and send a test answer. Studio creates the table, or adds the columns a changed questionnaire needs, then writes a test answer, reads it back and undoes it.",
+        actionButton("host_pg_test_btn", "Create the table and send a test answer", class = "btn-primary sf-primary"),
+        uiOutput("host_pg_status")),
+      studio_collect_step(4, "Download the survey app. It opens once the test passes.",
+        shiny::conditionalPanel("output.host_passed",
+          downloadButton("host_pg_app_dl", "Download the survey app (.zip)", class = "btn-outline sf-secondary")),
+        shiny::conditionalPanel("!output.host_passed",
+          tags$button(type = "button", class = "btn btn-outline sf-secondary", disabled = NA,
+                      "Download the survey app (.zip)"))),
+      studio_collect_step(5,
+        "Deploy the folder to a Shiny host, such as Posit Connect Cloud, and enter these 6 settings there as environment variables:",
+        settings_names)))
+}
+
+studio_postgres_collect_card <- function() {
+  tags$div(class = "card sf-route-pg", id = "collect-pg-card",
+    tags$div(class = "card-title", "1. The survey app"),
+    tags$p(class = "hint",
+      "The survey runs as a Shiny app on a host you choose, and each answer goes straight into your database. A single HTML file cannot write to a database, so this route has no survey file."),
+    shiny::conditionalPanel("output.host_passed",
+      downloadButton("collect_pg_app_dl", "Download the survey app (.zip)", class = "btn-outline sf-secondary"),
+      tags$div(class = "sf-share-link",
+        tags$p(class = "hint", "Once the app is deployed, paste its address here and share it."),
+        tags$div(class = "sf-copy-row",
+          textInput("collect_app_link", "Survey link to share", width = "100%",
+                    placeholder = "https://YOUR_HOST/your-survey/"),
+          studio_copy_button("Copy the survey link", input = "collect_app_link"))),
+      if (!sframe_in_webr()) tagList(
+        tags$p(class = "hint",
+          "Answer the survey once through that link, then check that the answer arrived. The test on Host shows that Studio can reach the database. This shows that the deployed app can."),
+        actionButton("collect_pg_check_btn", "Check that it arrived", class = "btn-outline sf-secondary"),
+        uiOutput("collect_pg_check_status"))),
+    shiny::conditionalPanel("!output.host_passed",
+      tags$p(class = "hint", "The survey app opens once the test passes on Host.")))
+}
+
+studio_postgres_responses_card <- function() {
+  tags$div(class = "card sf-route-pg", id = "pg-responses-card",
+    tags$div(class = "card-title", "Read responses from a PostgreSQL database"),
+    tags$p(class = "hint",
+      "Reads the submitted responses from the table set on Host. Responses that were started and never submitted are left out, and stay in the table until you delete them."),
+    uiOutput("pg_pkg_note"),
+    uiOutput("pg_counts"),
+    actionButton("load_pg_btn", "Read from PostgreSQL", class = "btn-primary sf-primary"),
+    actionButton("pg_delete_btn", "Delete unfinished answers", class = "btn-outline sf-secondary"))
+}
+
 # What a Host test reply means, in plain words. `res` is the page's report:
 # ok is FALSE when the web app could not be reached, and reply is the
 # collector's own answer.
@@ -1830,6 +1925,8 @@ ui <- fluidPage(
     tags$script(src = studio_asset_src("field_tools.js")),
     tags$link(rel = "stylesheet", href = studio_asset_src("design_tokens.css")),
     tags$style(HTML("
+      html:not([data-sf-route='postgres']) .sf-route-pg { display: none !important; }
+      html[data-sf-route='postgres'] .sf-route-sheet { display: none !important; }
       body { font-family: var(--sf-font);
              background: var(--sf-canvas); color: var(--sf-ink); margin: 0; }
       .studio-shell { display: flex; min-height: 100vh; }
@@ -2813,6 +2910,12 @@ ui <- fluidPage(
           var s = (e.state && e.state.tab) ? e.state : studioFromHash();
           if (s) studioShowScreen(null, s.tab, s.nav, true);
         });
+        // Host's route choice shows that route's cards on Host, Collect and
+        // Responses. The page opens on the Google Sheet route.
+        document.documentElement.setAttribute('data-sf-route', 'sheet');
+        $(document).on('shiny:inputchanged', function(e) {
+          if (e.name === 'host_route') document.documentElement.setAttribute('data-sf-route', e.value);
+        });
         // A fragment in the address opens that screen, as a pick does.
         $(document).on('shiny:connected', function() {
           var s = studioFromHash();
@@ -3611,7 +3714,16 @@ ui <- fluidPage(
       tags$div(id = "screen-host", class = screen_class("host"),
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Host")),
         uiOutput("host_gate"),
-        tags$div(class = "card",
+        # 2 routes of equal standing. The choice lasts for this session.
+        tags$div(class = "card", id = "host-route-card",
+          tags$div(class = "card-title", "Where should the answers go?"),
+          radioButtons("host_route", NULL, inline = TRUE,
+                       choices = c("Google Sheet" = "sheet", "PostgreSQL database" = "postgres"),
+                       selected = "sheet"),
+          tags$p(class = "hint",
+            "A Google Sheet needs only a Google account. A PostgreSQL database keeps the answers on a server you choose, such as a hosted database or your university's, and lets respondents stop and come back.")),
+        studio_postgres_host_card(),
+        tags$div(class = "card sf-route-sheet", id = "host-sheet-card",
           tags$div(class = "card-title", "The Google Sheet that receives the answers"),
           tags$p(class = "hint",
             "Responses go to a Google Sheet you own, through an Apps Script collector bound to it. Keep the sheet private. The collector writes with your access, so the sheet needs no sharing."),
@@ -3670,25 +3782,25 @@ ui <- fluidPage(
         uiOutput("collect_gate"),
         # Responses need somewhere to go, so Collect points to Host until a
         # web app address is in.
-        shiny::conditionalPanel("(input.collect_endpoint || '').trim() === ''",
+        shiny::conditionalPanel("!output.host_has_target",
           tags$div(class = "card sf-host-first",
             tags$div(class = "card-title", "Set up Host first"),
             tags$p(class = "hint",
-              "Host connects a Google Sheet that receives the answers. Without it, the survey runs but stores nothing."),
+              "Host connects the Google Sheet or the PostgreSQL database that receives the answers. Without it, the survey runs but stores nothing."),
             # The screen's 1 primary action until Host passes its test.
             tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
         # With an address in, the link to share waits for a Host test that
         # has passed for that address.
-        shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== '' && !output.host_passed",
+        shiny::conditionalPanel("output.host_has_target && !output.host_passed",
           tags$div(class = "card sf-test-first",
             tags$div(class = "card-title", "Send a test answer on Host"),
             tags$p(class = "hint",
-              "The link to share and the survey file show here once a test answer reaches the Sheet through this web app URL."),
+              "The link to share and the survey file show here once a test answer reaches the Sheet or the database you set on Host."),
             tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
         uiOutput("collect_plan_date_note"),
         tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
-        tags$div(class = "card",
+        tags$div(class = "card sf-route-sheet",
           tags$div(class = "card-title", "1. The survey file"),
           tags$p(class = "hint",
             "One HTML file holds the whole survey. It is for hosting the survey yourself, on a web host such as GitHub Pages or Netlify. Respondents open the page where you put it, and each answer goes to your sheet through the web app from Host."),
@@ -3721,14 +3833,23 @@ ui <- fluidPage(
             tags$p(class = "hint",
               "Opened on your own computer, the file is an offline preview. Answers sent from it reach your sheet too."))
         ),
+        studio_postgres_collect_card(),
         tags$div(class = "card",
           tags$div(class = "card-title", "2. Read the responses"),
-          if (sframe_in_webr())
-            tags$p(class = "hint",
-              "As responses arrive, download the sheet as a CSV file and load it on the Responses screen.")
-          else
-            tags$p(class = "hint",
-              "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from Host."),
+          tags$div(class = "sf-route-sheet",
+            if (sframe_in_webr())
+              tags$p(class = "hint",
+                "As responses arrive, download the sheet as a CSV file and load it on the Responses screen.")
+            else
+              tags$p(class = "hint",
+                "As responses arrive, read them from the sheet on the Responses screen, which takes the sheet URL from Host.")),
+          tags$div(class = "sf-route-pg",
+            if (sframe_in_webr())
+              tags$p(class = "hint",
+                "As responses arrive, export the database table as a CSV file and load it on the Responses screen.")
+            else
+              tags$p(class = "hint",
+                "As responses arrive, read them from the database on the Responses screen, which takes the settings from Host.")),
           # The screen's 1 primary action once Host has passed its test, and
           # secondary before then, when Open Host is.
           shiny::conditionalPanel("output.host_passed",
@@ -3747,7 +3868,7 @@ ui <- fluidPage(
         # submits to, then a CSV file, then help for files from other tools.
         # In webR there is no googlesheets4, so the CSV file comes first.
         if (!sframe_in_webr())
-          tags$div(class = "card",
+          tags$div(class = "card sf-route-sheet",
             tags$div(class = "card-title", "Read responses from a deployed Google Sheet"),
             tags$p(class = "hint",
               "If the survey was deployed with the surveyframe Google Sheets collector, read the live responses straight from the sheet. This needs the googlesheets4 package and access to the sheet."),
@@ -3761,12 +3882,13 @@ ui <- fluidPage(
             ),
             actionButton("load_sheet_btn", "Read from Google Sheet", class = "btn-primary sf-primary")
           ),
+        if (!sframe_in_webr()) studio_postgres_responses_card(),
         tags$div(class = "card",
           tags$div(class = "card-title", "Response data"),
           # In webR Studio reads no sheet, so the sheet comes in as a CSV file.
           if (sframe_in_webr())
             tags$p(class = "hint",
-              "To read a Google Sheet here, open it and choose File, then Download, then Comma-separated values (.csv), and load that file."),
+              "To read a Google Sheet here, open it and choose File, then Download, then Comma-separated values (.csv), and load that file. To read a PostgreSQL table, export it as a CSV file from your database's dashboard, or with psql's \\copy command, and load that file."),
           fileInput("resp_file", NULL,
                     accept = ".csv",
                     buttonLabel = "Browse CSV file",
@@ -4942,7 +5064,7 @@ server <- function(input, output, session) {
   # -- Collect ----------------------------------------------------------------
   output$host_gate <- renderUI({
     if (is.null(rv$instrument)) {
-      no_instrument_next("set up the Google Sheet for it")
+      no_instrument_next("set up where its answers go")
     }
   })
   output$collect_gate <- renderUI({
@@ -4976,11 +5098,126 @@ server <- function(input, output, session) {
     host_last(c(verdict, list(url = url)))
     if (identical(url, host_endpoint())) host_passed_for(if (isTRUE(verdict$pass)) url else NULL)
   })
+  host_route <- reactive(if (identical(input$host_route, "postgres")) "postgres" else "sheet")
+
+  # The PostgreSQL route. The password typed on Host is held in this session
+  # alone and the box is cleared, so it never reaches a file or the page.
+  pg_password_held <- reactiveVal(NULL)
+  observeEvent(input$pg_password, {
+    pw <- input$pg_password %||% ""
+    if (!nzchar(pw)) return()
+    pg_password_held(pw)
+    updateTextInput(session, "pg_password", value = "", placeholder = "set")
+  }, ignoreInit = TRUE)
+  pg_table_name <- reactive(trimws(input$pg_table %||% ""))
+  pg_settings <- reactive(list(
+    host = trimws(input$pg_host %||% ""), port = trimws(input$pg_port %||% ""),
+    dbname = trimws(input$pg_dbname %||% ""), user = trimws(input$pg_user %||% ""),
+    password = pg_password_held() %||% Sys.getenv("SURVEYFRAME_DB_PASSWORD", ""),
+    sslmode = input$pg_sslmode %||% "require"))
+  # A pass belongs to the server, database, user, table and the
+  # questionnaire's columns. A change to any of them needs a new test.
+  pg_key <- reactive({
+    req(rv$instrument)
+    st <- pg_settings()
+    cols <- tryCatch(paste(sframe_pg_columns(rv$instrument), collapse = ","),
+                     error = function(e) "")
+    paste(st$host, st$port, st$dbname, st$user, st$sslmode, pg_table_name(), cols, sep = "\r")
+  })
+  pg_passed_for <- reactiveVal(NULL)
+  pg_last <- reactiveVal(NULL)
+  pg_reason <- function(e) {
+    if (!is.null(e$database_message)) message("PostgreSQL: ", e$database_message)
+    conditionMessage(e)
+  }
+  pg_driver_note <- function() {
+    if (requireNamespace("DBI", quietly = TRUE) && requireNamespace("RPostgres", quietly = TRUE)) return(NULL)
+    "Studio needs the DBI and RPostgres packages for this. Install them with install.packages(c(\"DBI\", \"RPostgres\")), then try again."
+  }
+  observeEvent(input$host_pg_test_btn, {
+    req(rv$instrument)
+    note <- pg_driver_note()
+    if (!is.null(note)) { pg_last(list(key = pg_key(), pass = FALSE, text = note)); return() }
+    key <- pg_key()
+    res <- tryCatch({
+      sframe_postgres_setup(rv$instrument, pg_table_name(), pg_settings())
+      sframe_postgres_test(rv$instrument, pg_table_name(), pg_settings())
+    }, error = function(e) e)
+    if (inherits(res, "error")) {
+      pg_passed_for(NULL)
+      pg_last(list(key = key, pass = FALSE, text = pg_reason(res)))
+    } else {
+      pg_passed_for(key)
+      pg_last(list(key = key, pass = TRUE, text = paste0(
+        "The test answer reached the table ", pg_table_name(), ", was read back and was undone. ",
+        "Download the survey app, and Collect opens the link to share.")))
+    }
+  })
+  output$host_pg_status <- renderUI({
+    last <- pg_last()
+    if (is.null(last) || !identical(last$key, pg_key())) return(NULL)
+    tags$p(class = if (isTRUE(last$pass)) "sf-test-pass" else "plan-msg", role = "status", last$text)
+  })
+  pg_app_handler <- function() downloadHandler(
+    filename = function() paste0(collect_file_stem(), "_survey_app.zip"),
+    content = function(file) {
+      req(rv$instrument, identical(host_route(), "postgres"))
+      if (!sframe_in_webr()) req(isTRUE(host_passed_state()))
+      dir <- file.path(tempfile("app-"), paste0(collect_file_stem(), "_survey_app"))
+      export_survey_app(rv$instrument, dir, pg_table_name())
+      old <- setwd(dirname(dir))
+      on.exit(setwd(old), add = TRUE)
+      if (requireNamespace("zip", quietly = TRUE)) {
+        zip::zipr(file, basename(dir), include_directories = TRUE)
+      } else {
+        utils::zip(file, basename(dir), flags = "-r9Xq")
+      }
+    })
+  output$host_pg_app_dl <- pg_app_handler()
+  output$collect_pg_app_dl <- pg_app_handler()
+
   host_passed_state <- reactive({
+    if (identical(host_route(), "postgres")) {
+      if (sframe_in_webr()) return(!is.null(rv$instrument) && grepl("^[A-Za-z][A-Za-z0-9_]{0,62}$", pg_table_name()))
+      return(!is.null(pg_passed_for()) && identical(pg_passed_for(), tryCatch(pg_key(), error = function(e) "")))
+    }
     nzchar(host_endpoint()) && identical(host_passed_for(), host_endpoint())
   })
   output$host_passed <- host_passed_state
   outputOptions(output, "host_passed", suspendWhenHidden = FALSE)
+  # Whether Host has somewhere to send the answers yet, before any test.
+  host_has_target_state <- reactive({
+    if (identical(host_route(), "postgres")) {
+      return(nzchar(pg_table_name()) && (sframe_in_webr() || nzchar(pg_settings()$host)))
+    }
+    nzchar(host_endpoint())
+  })
+  output$host_has_target <- host_has_target_state
+  outputOptions(output, "host_has_target", suspendWhenHidden = FALSE)
+
+  # Collect: the deployed app's first real answer, read from the table.
+  pg_count_text <- function() {
+    con <- sframe_pg_connect(pg_settings())
+    on.exit(DBI::dbDisconnect(con), add = TRUE)
+    tbl <- DBI::dbQuoteIdentifier(con, pg_table_name())
+    n <- DBI::dbGetQuery(con, paste0("SELECT ",
+      "count(*) FILTER (WHERE sframe_complete IS DISTINCT FROM 'false') AS done, ",
+      "count(*) FILTER (WHERE sframe_complete = 'false') AS open FROM ", tbl))
+    list(done = as.numeric(n$done), open = as.numeric(n$open))
+  }
+  pg_check_text <- reactiveVal(NULL)
+  observeEvent(input$collect_pg_check_btn, {
+    res <- tryCatch(pg_count_text(), error = function(e) e)
+    pg_check_text(if (inherits(res, "error")) list(pass = FALSE, text = pg_reason(res)) else if (res$done + res$open > 0)
+      list(pass = TRUE, text = paste0("The table holds ", res$done, " submitted and ", res$open,
+                                      " unfinished responses, so the deployed app is saving answers."))
+      else list(pass = FALSE, text = "No answer has reached the table yet. Answer the survey once through its link, then check again."))
+  })
+  output$collect_pg_check_status <- renderUI({
+    x <- pg_check_text()
+    if (is.null(x)) return(NULL)
+    tags$p(class = if (isTRUE(x$pass)) "sf-test-pass" else "plan-msg", role = "status", x$text)
+  })
   output$host_test_status <- renderUI({
     last <- host_last()
     if (is.null(last) || !identical(last$url, host_endpoint())) return(NULL)
@@ -5731,6 +5968,63 @@ server <- function(input, output, session) {
       if (!status$valid) tags$p(class = "hint", id = "open_status_problem", status$detail),
       if (length(status$warnings)) tags$p(class = "plan-msg", id = "open_status_warning", status$warnings[1])
     )
+  })
+
+  # Reading from PostgreSQL takes Host's settings.
+  output$pg_pkg_note <- renderUI({
+    note <- pg_driver_note()
+    if (is.null(note)) return(NULL)
+    tags$p(class = "plan-msg", id = "pg_pkg_missing", note)
+  })
+  pg_counts_now <- reactiveVal(NULL)
+  output$pg_counts <- renderUI({
+    x <- pg_counts_now()
+    if (is.null(x)) return(NULL)
+    tags$p(class = "hint", role = "status", paste0("The table holds ", x$done, " submitted and ",
+                                                   x$open, " unfinished responses."))
+  })
+  observeEvent(input$load_pg_btn, {
+    req(rv$instrument)
+    note <- pg_driver_note()
+    if (!is.null(note)) { showNotification(note, type = "error", duration = NULL); return() }
+    if (!nzchar(pg_settings()$host) || !nzchar(pg_table_name())) {
+      showNotification("Enter the database settings and the table name on Host first.", type = "warning")
+      return()
+    }
+    tryCatch({
+      rv$responses <- read_postgres_responses(rv$instrument, pg_table_name(), settings = pg_settings())
+      pg_counts_now(tryCatch(pg_count_text(), error = function(e) NULL))
+      rv$responses_error <- NULL
+      showNotification(paste(nrow(rv$responses), "responses read from the PostgreSQL table."), type = "message")
+      switch_tab("quality")
+    }, error = function(e) {
+      rv$responses_error <- paste("PostgreSQL error:", pg_reason(e))
+      showNotification(rv$responses_error, type = "error")
+    })
+  })
+  # Deleting unfinished answers waits for the researcher's confirmation, and
+  # nothing is deleted on its own.
+  observeEvent(input$pg_delete_btn, {
+    res <- tryCatch(pg_count_text(), error = function(e) e)
+    if (inherits(res, "error")) { showNotification(pg_reason(res), type = "error"); return() }
+    pg_counts_now(res)
+    if (res$open == 0) { showNotification("The table holds no unfinished responses.", type = "message"); return() }
+    showModal(modalDialog(
+      title = "Delete unfinished answers?",
+      tags$p(paste0("This deletes the ", res$open, " responses in ", pg_table_name(),
+                    " that were started and never submitted. Their respondents' resume links stop working. ",
+                    "The ", res$done, " submitted responses stay. This cannot be undone.")),
+      footer = tagList(modalButton("Keep them"),
+                       actionButton("pg_delete_confirm", paste("Delete", res$open, "unfinished answers"),
+                                    class = "btn-danger")),
+      easyClose = TRUE))
+  })
+  observeEvent(input$pg_delete_confirm, {
+    removeModal()
+    n <- tryCatch(sframe_postgres_delete_unfinished(pg_table_name(), pg_settings()), error = function(e) e)
+    if (inherits(n, "error")) { showNotification(pg_reason(n), type = "error"); return() }
+    pg_counts_now(tryCatch(pg_count_text(), error = function(e) NULL))
+    showNotification(paste(as.numeric(n), "unfinished responses deleted."), type = "message")
   })
 
   # Reading a sheet needs googlesheets4, so without it the card says so.

@@ -49,17 +49,37 @@ file is the only copy. Use this route when you collect on 1 device in a
 room, on a campus or in a place with no signal, and gather the files
 afterwards. `read_responses()` reads them.
 
-## Shiny app with your own database
+## Shiny app with a PostgreSQL database
+
+The survey runs as a Shiny app and each response goes into 1 table of a
+PostgreSQL database you choose, such as a hosted database or your
+university's server. The app saves the answers after every page and again on
+Submit, and gives each respondent a link to come back and finish on any
+device.
+
+- `sframe_postgres_setup()` creates the table, or adds the columns a changed
+  questionnaire needs, and `sframe_postgres_test()` writes a test answer,
+  reads it back and undoes it.
+- `export_survey_app()` writes a folder holding the app and the
+  questionnaire, ready to deploy on Posit Connect Cloud or your university's
+  Shiny Server. The database settings go to the host as the 6
+  `SURVEYFRAME_DB_` environment variables, so no password sits in a file.
+- `read_postgres_responses()` reads the submitted responses back against the
+  instrument. Responses that were started and never submitted stay in the
+  table until you delete them with `sframe_postgres_delete_unfinished()`,
+  or with the Delete unfinished answers button in SurveyStudio, which asks
+  first.
+
+In SurveyStudio, choose PostgreSQL database on Host, enter the settings and
+press Create the table and send a test answer. Collect then offers the
+survey app.
+
+## Shiny app with your own storage
 
 `sframe_survey_ui()` and `sframe_survey_server()` put the survey inside any
 Shiny app. Each response is passed to your `on_submit` function as a 1-row
-data frame, and your function saves it where you choose, for example a
-PostgreSQL table through `DBI::dbAppendTable()`. The table must already
-exist, with columns that match the response's columns. Without `on_submit`
-the module stores nothing. You
-deploy the app on Posit Connect Cloud, shinyapps.io, Hugging Face or your
-university's Shiny Server, and the responses sit in the database you
-connected.
+data frame, and your function saves it where you choose. Without `on_submit`
+the module stores nothing.
 
 ## On your own computer
 

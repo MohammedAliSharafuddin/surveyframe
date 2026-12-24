@@ -22,6 +22,11 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   at the bottom of the window.
 * Host is a new stage that connects your Google Sheet and sends a test
   answer, and Collect shares the survey's link only once that test passes.
+* A PostgreSQL database is a second main route beside the Google Sheet.
+  The survey runs as a Shiny app, saves the answers after every page and
+  gives each respondent a link to come back and finish. Host creates the
+  table and sends a test answer, Collect offers the app, and Responses reads
+  the table and deletes unfinished answers after asking.
 * Each MCDA result now shows its calculation steps in SurveyStudio and in
   a report appendix, and DEMATEL reads one matrix question per factor.
 * `read_responses()` reads a Qualtrics CSV export as it comes, and reads
@@ -71,7 +76,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   and read back correctly. REDCap's public survey page was not tested.
   REDCap's CSV export turns a line break inside an answer into spaces.
 * A new article answers where a survey runs and where its responses are
-  stored, for each way of collecting.
+  stored, for each way of collecting. "Deploying a survey and collecting
+  responses" adds the PostgreSQL route, with its settings and checklist.
 
 ## Dating the plan
 
@@ -196,6 +202,17 @@ after these changes.
   period in seconds.
 
 ## SurveyStudio
+
+* Host offers a Google Sheet or a PostgreSQL database. For PostgreSQL,
+  Host takes the server, database, user, password and table, creates the
+  table and sends a test answer, and a change to any setting or to the
+  questionnaire's columns needs a new test. The password stays in the
+  session and is cleared from its box. Collect offers the survey app as a
+  .zip in place of the survey file, a box for the deployed app's link and
+  Check that it arrived. Responses reads from PostgreSQL, and Delete
+  unfinished answers shows how many there are and asks before deleting
+  them. In the browser, Host takes the table name and offers the app, and
+  Responses explains how to export the table as a CSV file.
 
 * SurveyStudio runs the declared plan when Analyse or Report first opens.
   Earlier it started as soon as a questionnaire and its responses were
@@ -666,6 +683,28 @@ after these changes.
   file.
 
 ## Survey pages
+
+* `sframe_postgres_setup()` creates a PostgreSQL table for a questionnaire,
+  or adds the columns a changed questionnaire needs and keeps every row,
+  and turns on row level security. `sframe_postgres_test()` writes a test
+  answer, reads it back and undoes it. `sframe_postgres_store()` gives an
+  `on_submit` and an `on_page` function that save 1 row per respondent, so a
+  retry after a save that landed keeps 1 row. `read_postgres_responses()`
+  reads the submitted responses against the instrument, and
+  `sframe_postgres_delete_unfinished()` deletes those started and never
+  submitted. The connection settings come from the `SURVEYFRAME_DB_`
+  environment variables or a list, the connection is encrypted unless you
+  say otherwise, and a failure is reported in plain words, with the
+  database's own message kept to the console. DBI and RPostgres join
+  Suggests.
+* `export_survey_app()` writes a folder holding a Shiny survey app and its
+  questionnaire, ready to deploy. The app tests the database each time it
+  starts, and stays closed to respondents until the test passes.
+* `sframe_survey_server()` takes `on_page`, called with the answers so far
+  after each page, and `resume`, which reopens a response from the link the
+  respondent was given. A respondent can stop partway and finish later on
+  any device. The page tells them their answers are saved and shows the link
+  to keep.
 
 * A Shiny survey keeps 1 identifier for each respondent's response across
   every press of Submit, in `response_id` and `respondent_id`. Each press

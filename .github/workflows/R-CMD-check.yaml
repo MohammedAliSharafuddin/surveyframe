@@ -17,6 +17,23 @@ jobs:
     name: ${{ matrix.config.os }} (R ${{ matrix.config.r }})
     runs-on: ${{ matrix.config.os }}
 
+    # A PostgreSQL server for the database route's tests. Service
+    # containers run on Linux runners only, so the tests skip elsewhere.
+    services:
+      postgres:
+        image: ${{ startsWith(matrix.config.os, 'ubuntu') && 'postgres:16' || '' }}
+        env:
+          POSTGRES_USER: sftest
+          POSTGRES_PASSWORD: sftest
+          POSTGRES_DB: sftest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sftest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +49,13 @@ jobs:
       R_KEEP_PKG_SOURCE: yes
       SURVEYFRAME_CI_BROWSER: ${{ matrix.config.browser }}
       NOT_CRAN: "true"
+      # A made-up login for the throwaway test server, which holds nothing.
+      SURVEYFRAME_TEST_DB_HOST: ${{ startsWith(matrix.config.os, 'ubuntu') && 'localhost' || '' }}
+      SURVEYFRAME_TEST_DB_PORT: "5432"
+      SURVEYFRAME_TEST_DB_NAME: sftest
+      SURVEYFRAME_TEST_DB_USER: sftest
+      SURVEYFRAME_TEST_DB_PASSWORD: sftest
+      SURVEYFRAME_TEST_DB_SSLMODE: disable
 
     steps:
       - uses: actions/checkout@v5

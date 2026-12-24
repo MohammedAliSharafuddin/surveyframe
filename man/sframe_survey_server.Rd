@@ -4,7 +4,13 @@
 \alias{sframe_survey_server}
 \title{Shiny module server for an embedded survey}
 \usage{
-sframe_survey_server(id, instrument, on_submit = NULL)
+sframe_survey_server(
+  id,
+  instrument,
+  on_submit = NULL,
+  on_page = NULL,
+  resume = NULL
+)
 }
 \arguments{
 \item{id}{A character string matching the \code{id} passed to
@@ -17,6 +23,25 @@ response as a 1-row data frame before the survey is marked complete. Use
 it to store the response. Where it raises an error, the respondent reads
 that the answers could not be saved, the error goes to the R console,
 and the survey stays open for another attempt.}
+
+\item{on_page}{Optional function of one argument, called after each page
+with the answers so far as a 1-row data frame, so a respondent can stop
+and come back. The row carries the same \code{respondent_id} as the final
+response, \code{sframe_complete} set to \code{"false"}, the page reached in
+\code{sframe_page}, the key of the respondent's resume link in
+\code{sframe_resume_key}, and the answers as JSON in \code{sframe_answers}. On
+Submit, the row passed to \code{on_submit} carries \code{sframe_complete} set to
+\code{"true"}. The page then tells the respondent that their answers are
+saved and shows the link to keep. An error in \code{on_page} goes to the R
+console and the survey goes on. \code{\link[=sframe_postgres_store]{sframe_postgres_store()}} gives a
+function that serves as both \code{on_submit} and \code{on_page}.}
+
+\item{resume}{Optional function of one argument, a resume key, that
+returns the row last saved under it, or \code{NULL} when none is left, such
+as \code{\link[=sframe_postgres_resume]{sframe_postgres_resume()}}. A respondent who opens the survey's
+address with \verb{?resume=} and their key returns to the page they reached,
+with their answers in place. A key whose response was submitted or
+deleted opens the survey from the start, with a note that says so.}
 }
 \value{
 A \code{reactive} that returns \code{NULL} until a response is submitted and
@@ -103,11 +128,14 @@ Other Collect functions:
 \code{\link[=export_google_sheet]{export_google_sheet()}},
 \code{\link[=export_responses]{export_responses()}},
 \code{\link[=export_survey]{export_survey()}},
+\code{\link[=export_survey_app]{export_survey_app()}},
+\code{\link[=read_postgres_responses]{read_postgres_responses()}},
 \code{\link[=read_responses]{read_responses()}},
 \code{\link[=read_sheet_responses]{read_sheet_responses()}},
 \code{\link[=sframe_missing_data_results]{sframe_missing_data_results()}},
 \code{\link[=sframe_outlier_results]{sframe_outlier_results()}},
 \code{\link[=sframe_plan_quality]{sframe_plan_quality()}},
+\code{\link[=sframe_postgres_setup]{sframe_postgres_setup()}},
 \code{\link[=sframe_quality_results]{sframe_quality_results()}},
 \code{\link[=sframe_response_problems]{sframe_response_problems()}},
 \code{\link[=sframe_survey_ui]{sframe_survey_ui()}}
