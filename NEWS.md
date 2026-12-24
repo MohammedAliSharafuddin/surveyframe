@@ -53,6 +53,10 @@ is reported as such, with its reason, in place of normal-looking numbers.
   construct is refused with the name of its higher-order construct.
 * The HTMT of a PLS-SEM model is now read whatever order seminr keeps its
   constructs in.
+* When the PLS-SEM bootstrap cannot run, as in browser SurveyStudio, a
+  warning beside the result says that no interval or p value is reported
+  and that R on a computer gives them. SurveyStudio now shows a fitted
+  model's table note under its table, as the reports do.
 * An EFA with an oblimin or varimax rotation runs the rotation to full
   convergence. At GPArotation's default stopping point a loading near 0
   differed by platform in its 5th decimal.

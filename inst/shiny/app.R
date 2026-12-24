@@ -1313,6 +1313,20 @@ studio_result_table_tag <- function(tbl, label = "Result table") {
   studio_scroll(HTML(html), label)
 }
 
+# The note under a result's main table.
+studio_result_note <- function(result) {
+  note <- sframe_result_table_note(result)
+  # A fitted model keeps its notes (the estimator, the PLS modes, a bootstrap
+  # that could not run) on its main table, where the reports print them.
+  # Studio drops a table's own notes to place them here, so they are added.
+  if (!is.null(result$family)) {
+    general <- attr(result$table, "sframe_format")$notes$general
+    general <- general[!is.na(general) & nzchar(general)]
+    note <- paste(c(if (nzchar(note)) note, general), collapse = " ")
+  }
+  note
+}
+
 # A result's table, then the table the report sets beside it, such as a
 # cross-tab's counts with the declared row percentages, under its caption,
 # as both report engines show it.
@@ -1323,7 +1337,7 @@ studio_result_tables <- function(result, label) {
   # card's.
   tagList(
     studio_table_block(studio_result_table_tag(result$table, label),
-                       note = sframe_result_table_note(result)),
+                       note = studio_result_note(result)),
     lapply(sups, function(sup) studio_table_block(studio_result_table_tag(sup$table, paste(label, sup$caption %||% "")),
                                                   caption = sup$caption, note = sup$note)),
     studio_about_method(result),
