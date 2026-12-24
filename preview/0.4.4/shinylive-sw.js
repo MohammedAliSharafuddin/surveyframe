@@ -1839,7 +1839,7 @@ function asgiToRes(res, body) {
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
 var sfFamily = "sfpreview-0.4.4-";
-var version = sfFamily + "v10-sf-0.4.3-20261224120730";
+var version = sfFamily + "v10-sf-0.4.3-20261224201005";
 // surveyframe: the cache of engine and package files, kept across republishes.
 var sfFilesCache = "sffiles-" + sfFamily;
 var sfMan = null;
