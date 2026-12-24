@@ -5,9 +5,9 @@
 # sheets are left out: the page loads them before the worker starts, so they
 # never reach the file cache, and the worker keeps them in its own. The
 # graphics devices (grDevices/libs) load with the first chart, so they are
-# left out too and arrive with it, as an analysis's packages do.
-shinylive/chunk-B4LDOJAW.js
-shinylive/chunk-HV5HGGTM.js
+# left out too and arrive with it, as an analysis's packages do. The script
+# chunks shinylive.js imports are found by lighten_first_load.R, since their
+# names change with each shinylive release.
 shinylive/shinylive.js
 shinylive/webr/R.js
 shinylive/webr/R.wasm
