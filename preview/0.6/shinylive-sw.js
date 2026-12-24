@@ -1,4 +1,4 @@
-// Shinylive 0.11.0
+// Shinylive 0.11.2
 // Copyright 2026 Posit, PBC
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -1839,7 +1839,7 @@ function asgiToRes(res, body) {
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
 var sfFamily = "sfpreview-0.6-";
-var version = sfFamily + "v10-sf-0.4.3-20261224014303";
+var version = sfFamily + "v10-sf-0.4.3-20261224074404";
 // surveyframe: the cache of engine and package files, kept across republishes.
 var sfFilesCache = "sffiles-" + sfFamily;
 var sfMan = null;
