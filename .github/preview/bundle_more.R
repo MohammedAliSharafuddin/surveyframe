@@ -1,14 +1,15 @@
 # .github/preview/bundle_more.R
 # Names in the wrapper app the packages that the browser build lacked:
 # glmnet, mitml and Rcpp, which mice needs before logistf loads (Firth
-# logistic regression), and tidytext with the packages it needs (sentiment).
+# logistic regression), tidytext with the packages it needs (sentiment),
+# and lavaan and seminr, which the 0.5 model blocks fit with.
 # topicmodels and stm are named too, and kept only where the webR package
 # repository has a binary of them and everything they import. A package
 # that is left out is listed, and the method says it needs R on a computer.
 args <- commandArgs(trailingOnly = TRUE)
 app <- args[1]
 want <- c("glmnet", "mitml", "Rcpp", "tidytext", "janeaustenr", "tokenizers", "SnowballC",
-          "topicmodels", "stm")
+          "topicmodels", "stm", "lavaan", "seminr")
 contrib <- "https://repo.r-wasm.org/bin/emscripten/contrib/4.6"
 av <- utils::available.packages(contriburl = contrib)
 deps <- tools::package_dependencies(want, db = av, which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE)

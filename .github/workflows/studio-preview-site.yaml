@@ -361,8 +361,10 @@ jobs:
             sleep 10
           done
           echo "The preview did not show $want after 10 minutes."; exit 1
-      - name: Press Start in the walk scripts
-        run: Rscript surveyframe-src/.github/preview/press_start.R build/walkthrough/pass1.R build/walkthrough/every_demo.R surveyframe-src/.github/preview/report_formats.R
+      - name: Press Start in the walk scripts, and count a missing package as an error
+        run: |
+          Rscript surveyframe-src/.github/preview/press_start.R build/walkthrough/pass1.R build/walkthrough/every_demo.R surveyframe-src/.github/preview/report_formats.R
+          Rscript surveyframe-src/.github/preview/red_missing_package.R build/walkthrough/every_demo.R
       - name: Walk it as a phone at 360 x 740
         continue-on-error: true
         run: Rscript build/walkthrough/pass1.R --size=360x740 --touch --dpr=2 --out=out360 "$PREVIEW_URL"

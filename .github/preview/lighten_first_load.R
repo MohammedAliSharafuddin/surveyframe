@@ -26,7 +26,8 @@ labels <- c(psych = "reliability and factor analysis", GPArotation = "omega and 
             naniar = "the missing data test", MASS = "ordinal regression",
             nnet = "multinomial regression", mice = "multiple imputation",
             mitml = "multiple imputation", glmnet = "penalised regression",
-            igraph = "co-occurrence networks", quanteda = "the document-feature matrix")
+            igraph = "co-occurrence networks", quanteda = "the document-feature matrix",
+            lavaan = "structural equation models", seminr = "PLS structural equation models")
 
 once <- function(x, pattern, what) {
   i <- which(x == pattern)
