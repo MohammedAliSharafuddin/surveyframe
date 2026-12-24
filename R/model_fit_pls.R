@@ -298,6 +298,12 @@ sframe_fit_pls <- function(data, instrument, model,
                      error = function(e) e)
     if (inherits(boot, "error")) {
       notes <- c(notes, paste0("The bootstrap could not be run: ", conditionMessage(boot)))
+      # Said beside the result as well, since the paths then carry no
+      # interval and no p value. In the browser seminr cannot start its
+      # bootstrap, so this is where a reader of browser Studio learns why.
+      risks <- c(risks, paste("The bootstrap could not be run here, so no interval or p value is",
+                              "reported for the paths, loadings or weights. Run the plan in R on a",
+                              "computer for them."))
     } else {
       sb <- quiet(summary(boot, alpha = 1 - level))
       bp <- sframe_seminr_boot_table(sb$bootstrapped_paths, back)
