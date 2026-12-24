@@ -121,3 +121,27 @@ test_that("in the browser, naming a PostgreSQL table opens plan dating and Colle
     expect_false(isTRUE(srv$host_ready_state()))
   }, instrument = ins, screen = "host")
 })
+
+test_that("each questionnaire is offered its own table, and a typed name stays", {
+  first <- studio_save_one_question()
+  first$meta$title <- "Wellbeing at work 2027"
+  studio_save_server({
+    sent <- list()
+    session$sendInputMessage <- function(inputId, message) {
+      if (identical(inputId, "pg_table")) sent[[length(sent) + 1L]] <<- message$value
+    }
+    session$flushReact()
+    expect_identical(srv$pg_suggested()$name, sframe_pg_table_name("Wellbeing at work 2027"))
+    session$setInputs(pg_table = srv$pg_suggested()$name)
+    # A new title moves the suggestion while the box still holds the last one.
+    ins <- srv$rv$instrument; ins$meta$title <- "Sleep diary"; srv$rv$instrument <- ins
+    session$flushReact()
+    expect_identical(sent[[length(sent)]], "sleep_diary")
+    # A name the researcher typed stays.
+    session$setInputs(pg_table = "my_own_table")
+    n <- length(sent)
+    ins$meta$title <- "Sleep diary, wave 2"; srv$rv$instrument <- ins
+    session$flushReact()
+    expect_identical(length(sent), n)
+  }, instrument = first, screen = "host")
+})

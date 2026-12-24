@@ -1,7 +1,7 @@
 # tests/testthat/test-survey-module-start-again.R
 #
 # Start again on a resumed survey deletes the respondent's saved answers
-# through `discard`, as well as the key in the page's address, and opens a
+# through `discard`, clears the key from the browser and opens a
 # new response from page 1 with a new key. Invented data only.
 
 skip_if_not_installed("shiny")

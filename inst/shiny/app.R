@@ -1472,7 +1472,8 @@ studio_collect_step <- function(n, text, ...) {
 # offers the survey app, which tests the database when it starts.
 studio_postgres_host_card <- function() {
   env <- function(v, d = "") { x <- Sys.getenv(v, ""); if (nzchar(x)) x else d }
-  stem <- "survey_responses"
+  # The server replaces this with a name made from the questionnaire's title.
+  stem <- sframe_pg_table_name(NULL)
   settings_names <- tags$ul(class = "hint",
     lapply(c("SURVEYFRAME_DB_HOST", "SURVEYFRAME_DB_PORT", "SURVEYFRAME_DB_NAME", "SURVEYFRAME_DB_USER",
              "SURVEYFRAME_DB_PASSWORD", "SURVEYFRAME_DB_SSLMODE"), function(n) tags$li(tags$code(n))))
@@ -1515,7 +1516,7 @@ studio_postgres_host_card <- function() {
         textInput("pg_survey_login", "The survey app's own login", width = "100%",
                   placeholder = "Create it in your database's dashboard first"),
         tags$p(class = "hint",
-          "The survey app connects with this second login. It may save answers and open 1 unfinished response from its resume link, and cannot read the table.")),
+          "The survey app connects with this second login. It may save answers and open 1 unfinished response with its private key, and cannot read the table.")),
       studio_collect_step(3,
         "Create the table and send a test answer. Studio creates the table, or adds the columns a changed questionnaire needs, then writes a test answer, reads it back and undoes it.",
         actionButton("host_pg_test_btn", "Create the table and send a test answer", class = "btn-primary sf-primary"),
@@ -5115,6 +5116,22 @@ server <- function(input, output, session) {
     updateTextInput(session, "pg_password", value = "", placeholder = "set")
   }, ignoreInit = TRUE)
   pg_table_name <- reactive(trimws(input$pg_table %||% ""))
+  # Each questionnaire is offered its own table, named from its title. A name
+  # the researcher typed, or one whose table has passed its test, stays until
+  # another questionnaire opens.
+  pg_suggested <- reactiveVal(NULL)
+  observe({
+    ins <- rv$instrument
+    req(ins)
+    new <- list(study = ins$meta$created_at %||% "", name = sframe_pg_table_name(ins$meta$title))
+    old <- isolate(pg_suggested())
+    if (identical(new, old)) return()
+    typed <- isolate(pg_table_name())
+    follow <- is.null(old) || !identical(new$study, old$study) ||
+      (typed %in% c("", old$name) && is.null(isolate(pg_passed_for())))
+    pg_suggested(new)
+    if (follow) updateTextInput(session, "pg_table", value = new$name)
+  })
   pg_settings <- reactive(list(
     host = trimws(input$pg_host %||% ""), port = trimws(input$pg_port %||% ""),
     dbname = trimws(input$pg_dbname %||% ""), user = trimws(input$pg_user %||% ""),
@@ -6034,7 +6051,7 @@ server <- function(input, output, session) {
     showModal(modalDialog(
       title = "Delete unfinished answers?",
       tags$p(paste0("This deletes the ", res$open, " responses in ", pg_table_name(),
-                    " that were started and never submitted. Their respondents' resume links stop working. ",
+                    " that were started and never submitted. Those respondents can no longer continue. ",
                     "The ", res$done, " submitted responses stay. This cannot be undone.")),
       footer = tagList(modalButton("Keep them"),
                        actionButton("pg_delete_confirm", paste("Delete", res$open, "unfinished answers"),

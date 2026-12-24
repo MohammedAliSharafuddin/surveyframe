@@ -695,7 +695,10 @@ after these changes.
   submitted. Setup also creates 4 database functions, and the survey app's
   own login, named in `survey_login`, may run them and cannot read the
   table, so a leaked survey password opens 1 unfinished response at a time,
-  and only with its resume key. The table holds a hash of each key. The connection settings come from the `SURVEYFRAME_DB_`
+  and only with its resume key. The table holds a hash of each key. Each
+  questionnaire keeps its own table, setup refuses one that belongs to
+  another, and rights a host gives its other logins by default are taken
+  away. The connection settings come from the `SURVEYFRAME_DB_`
   environment variables or a list, the connection is encrypted unless you
   say otherwise, and a failure is reported in plain words, with the
   database's own message kept to the console. DBI and RPostgres join
@@ -704,11 +707,11 @@ after these changes.
   questionnaire, ready to deploy. The app tests the database each time it
   starts, and stays closed to respondents until the test passes.
 * `sframe_survey_server()` takes `on_page`, called with the answers so far
-  after each page, `resume`, which reopens a response from the link the
-  respondent was given, and `discard`, which deletes those saved answers
-  when the respondent presses Start again. A respondent can stop partway and finish later on
-  any device. The page tells them their answers are saved and shows the link
-  to keep.
+  after each page, `resume`, which reopens a respondent's saved answers,
+  and `discard`, which deletes those saved answers
+  when the respondent presses Start again. A respondent can stop partway and finish later in the
+  same browser, or on another device through a private link they copy. The
+  key stays out of the survey's address.
 
 * A Shiny survey keeps 1 identifier for each respondent's response across
   every press of Submit, in `response_id` and `respondent_id`. Each press

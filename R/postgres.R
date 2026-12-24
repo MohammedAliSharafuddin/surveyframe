@@ -37,7 +37,7 @@
 #' - `sframe_postgres_store()` returns the function to give to
 #'   `on_submit` and `on_page` of [sframe_survey_server()].
 #' - `sframe_postgres_resume()` returns the function to give to `resume`,
-#'   which opens a respondent's saved answers from their resume link.
+#'   which opens a respondent's saved answers with their resume key.
 #' - `sframe_postgres_discard()` returns the function to give to `discard`,
 #'   which deletes a respondent's saved answers when they press Start again.
 #' - `sframe_postgres_delete_unfinished()` deletes the responses that were
@@ -76,9 +76,16 @@
 #' 1 column for each column of a response file (as [read_responses()] reads
 #' it), all text, with `respondent_id` as the primary key, then
 #' `sframe_complete`, `sframe_page`, `sframe_saved_at`, `sframe_resume_key`
-#' and `sframe_answers`. Row level security is turned on, so on a service
-#' that serves tables through a public interface, such as Supabase, the
-#' table is not open through it. PostgreSQL cuts names at 63 bytes, so a
+#' and `sframe_answers`. Some services, such as Supabase, give their own
+#' logins every right on each new table and function. Setup takes those
+#' rights away and turns row level security on, so only your login and the
+#' survey app's login can use the table's functions. A database
+#' administrator can still reach everything in the database.
+#'
+#' Each questionnaire needs its own table. Setup records the questionnaire's
+#' title in the table's comment, and refuses a table that belongs to another
+#' questionnaire or that it did not make. A changed version with the same
+#' title is accepted, and its new columns are added. PostgreSQL cuts names at 63 bytes, so a
 #' questionnaire whose column names are longer is refused with the names to
 #' shorten.
 #'
@@ -90,8 +97,8 @@
 #'   environment variables above.
 #' @param survey_login The database login the survey app connects as. Setup
 #'   lets it run the 4 functions and takes away any right it had on the
-#'   table. `NULL` leaves rights as they are, for a study where 1 login does
-#'   both.
+#'   table. `NULL` keeps the login named at an earlier setup, or none, for a
+#'   study where 1 login does both.
 #' @return `sframe_postgres_setup()` returns the table's columns,
 #'   invisibly. `sframe_postgres_test()` returns `TRUE`, or stops with a
 #'   plain reason. `sframe_postgres_store()`, `sframe_postgres_resume()` and
@@ -113,8 +120,14 @@ sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_log
   cols <- sframe_pg_columns(instrument)
   con <- sframe_pg_connect(settings)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
-  sframe_pg_try(con, {
+  # All of setup or none of it: a failure partway leaves the database as it
+  # was.
+  sframe_pg_try(con, DBI::dbWithTransaction(con, {
     tbl <- sframe_pg_q(con, table)
+    mark <- sframe_pg_check_owner(con, table, instrument)
+    # A setup that names no survey login keeps the one named before, so
+    # running it again never locks a running survey out.
+    login <- survey_login %||% mark$survey_login
     DBI::dbExecute(con, paste0(
       "CREATE TABLE IF NOT EXISTS ", tbl, " (",
       paste0(sframe_pg_q(con, cols), " TEXT", ifelse(cols == "respondent_id", " PRIMARY KEY", ""),
@@ -124,18 +137,23 @@ sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_log
                                  sframe_pg_q(con, cc), " TEXT"))
     }
     DBI::dbExecute(con, paste0("CREATE UNIQUE INDEX IF NOT EXISTS ",
-                               sframe_pg_q(con, paste0(substr(table, 1, 50), "_resume_key")),
+                               sframe_pg_q(con, paste0(sframe_pg_stem(table), "_resume_key")),
                                " ON ", tbl, " (", sframe_pg_q(con, "sframe_resume_key"), ")"))
     DBI::dbExecute(con, paste0("ALTER TABLE ", tbl, " ENABLE ROW LEVEL SECURITY"))
     sframe_pg_create_functions(con, table, cols)
     fns <- sframe_pg_function_signatures(con, table)
-    for (f in fns) DBI::dbExecute(con, paste0("REVOKE ALL ON FUNCTION ", f, " FROM PUBLIC"))
-    if (!is.null(survey_login)) {
-      who <- sframe_pg_q(con, survey_login)
+    # Some hosts give their own logins every right on each new table and
+    # function. Only the owner and the survey login may keep any. A right the
+    # researcher gives on the table later, to a colleague who reads it, stays.
+    if (is.null(mark)) sframe_pg_revoke_others(con, "TABLE", tbl)
+    for (f in fns) sframe_pg_revoke_others(con, "FUNCTION", f)
+    if (!is.null(login)) {
+      who <- sframe_pg_q(con, login)
       DBI::dbExecute(con, paste0("REVOKE ALL ON TABLE ", tbl, " FROM ", who))
       for (f in fns) DBI::dbExecute(con, paste0("GRANT EXECUTE ON FUNCTION ", f, " TO ", who))
     }
-  })
+    sframe_pg_write_mark(con, table, instrument, login)
+  }))
   invisible(cols)
 }
 
@@ -403,8 +421,100 @@ sframe_pg_json <- function(con, row) {
 # password opens 1 unfinished response at a time, and only to someone who
 # holds that response's resume key. The table stores a hash of each key, so
 # reading the table gives no working link either.
+# Names are cut at 63 bytes by PostgreSQL, so a long table name is shortened
+# here with a hash of the whole name. 2 tables never share a function.
+sframe_pg_stem <- function(table) {
+  if (nchar(table) <= 50L) return(table)
+  paste0(substr(table, 1, 37), "_", substr(sframe_sha256_text(table), 1, 12))
+}
+
+# The questionnaire a table belongs to, kept in the table's comment.
+sframe_pg_read_mark <- function(con, table) {
+  got <- DBI::dbGetQuery(con, paste0(
+    "SELECT obj_description(c.oid, 'pg_class') AS mark FROM pg_class c WHERE c.relname = ",
+    DBI::dbQuoteString(con, table), " AND c.relnamespace = (SELECT oid FROM pg_namespace WHERE nspname = current_schema())"))
+  if (!nrow(got)) return(NULL)
+  mark <- tryCatch(jsonlite::fromJSON(got$mark[1]), error = function(e) NULL)
+  if (!is.list(mark) || !is.character(mark$surveyframe_title)) mark <- list()
+  mark$exists <- TRUE
+  mark
+}
+
+sframe_pg_write_mark <- function(con, table, instrument, login) {
+  mark <- list(surveyframe_title = sframe_pg_title(instrument))
+  if (!is.null(login)) mark$survey_login <- login
+  DBI::dbExecute(con, paste0("COMMENT ON TABLE ", sframe_pg_q(con, table), " IS ",
+                             DBI::dbQuoteString(con, as.character(jsonlite::toJSON(mark, auto_unbox = TRUE)))))
+}
+
+sframe_pg_title <- function(instrument) {
+  enc2utf8(trimws(gsub("[[:space:]]+", " ", as.character(instrument$meta$title %||% "")[1])))
+}
+
+# Stops unless the table is new or belongs to this questionnaire: the same
+# title, and at least 1 question in common. Returns the table's mark, or NULL
+# for a new table.
+sframe_pg_check_owner <- function(con, table, instrument) {
+  mark <- sframe_pg_read_mark(con, table)
+  if (is.null(mark)) return(NULL)
+  if (is.null(mark$surveyframe_title)) {
+    stop("sframe_pg_plain: The database already holds a table named ", table,
+         " that surveyframe did not make. Choose another table name.")
+  }
+  base <- c("respondent_id", "started_at", "submitted_at", "sframe_plan_fingerprint", "sframe_received_at",
+            .sframe_pg_internal)
+  have <- setdiff(DBI::dbGetQuery(con, paste0(
+    "SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ",
+    DBI::dbQuoteString(con, table)))$column_name, base)
+  ours <- setdiff(sframe_pg_columns(instrument), base)
+  same <- identical(tolower(mark$surveyframe_title), tolower(sframe_pg_title(instrument))) &&
+    (!length(have) || length(intersect(have, ours)) > 0L)
+  if (!same) {
+    stop("sframe_pg_plain: The table ", table, " belongs to another questionnaire, \"", mark$surveyframe_title,
+         "\". Choose another table name. If this is the same questionnaire under a new title, ",
+         "give it the earlier title again to keep using this table.")
+  }
+  mark
+}
+
+# Takes every right on a table or function from everyone but its owner.
+sframe_pg_revoke_others <- function(con, kind, what) {
+  acl <- function() {
+    cat <- if (identical(kind, "TABLE")) c("pg_class", "relacl", "relowner", "regclass")
+           else c("pg_proc", "proacl", "proowner", "regprocedure")
+    DBI::dbGetQuery(con, paste0(
+      "SELECT DISTINCT CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END AS who ",
+      "FROM ", cat[1], " o, aclexplode(o.", cat[2], ") a WHERE o.oid = ", DBI::dbQuoteString(con, what), "::", cat[4],
+      " AND a.grantee <> o.", cat[3]))$who
+  }
+  # A function with no list of rights yet is open to PUBLIC.
+  for (who in union("PUBLIC", acl())) {
+    DBI::dbExecute(con, paste("REVOKE ALL ON", kind, what, "FROM", who, "CASCADE"))
+  }
+  left <- acl()
+  if (length(left)) {
+    stop("sframe_pg_plain: Another database login keeps a right on the survey's table or functions: ",
+         paste(left, collapse = ", "), ". Ask the database's administrator to remove it, then create the table again.")
+  }
+  invisible(TRUE)
+}
+
+# A table name made from the questionnaire's title, for Studio to suggest. A
+# title that is long, or that Latin letters cannot hold, adds a hash, so 2
+# titles never suggest the same name.
+sframe_pg_table_name <- function(title) {
+  title <- enc2utf8(trimws(as.character(title %||% "")[1]))
+  if (is.na(title) || !nzchar(title)) return("survey_responses")
+  stem <- gsub("^_+|_+$", "", gsub("[^a-z0-9]+", "_", tolower(title)))
+  if (!grepl("^[a-z]", stem)) stem <- sub("_$", "", paste0("survey_", stem))
+  if (nchar(stem) > 40L || grepl("[^\x01-\x7F]", title, perl = TRUE) || identical(stem, "survey")) {
+    stem <- paste0(sub("_+$", "", substr(stem, 1, 31)), "_", substr(sframe_sha256_text(title), 1, 8))
+  }
+  stem
+}
+
 sframe_pg_function_names <- function(con, table) {
-  stem <- substr(table, 1, 50)
+  stem <- sframe_pg_stem(table)
   lapply(c(save = "_save", resume = "_resume", discard = "_discard", columns = "_columns"),
          function(x) sframe_pg_q(con, paste0(stem, x)))
 }
@@ -456,8 +566,9 @@ sframe_pg_create_functions <- function(con, table, cols) {
 #' Cloud, shinyapps.io or a university's Shiny Server. The app shows the
 #' survey with [sframe_survey_server()] and saves each response into a
 #' table of your PostgreSQL database with [sframe_postgres_store()]. It saves
-#' after every page, so a respondent can stop and come back through the link
-#' the survey shows them, unless `save_pages = FALSE`.
+#' after every page, so a respondent can stop and come back in the same
+#' browser, or on another device through a private link they copy, unless
+#' `save_pages = FALSE`.
 #'
 #' The folder holds `app.R`, `survey.sframe`, `.Renviron.example`,
 #' `.gitignore` and `README.md`. The database settings are not written
@@ -557,7 +668,7 @@ export_survey_app <- function(instrument, output_dir, table, save_pages = TRUE) 
     "4. Open the app. It writes a test answer with the survey login and undoes it, and stays closed if that fails, with the reason in the host's log. A test from your own login does not show that the survey login can save.",
     "5. Answer the survey once yourself, and read the answer back with `read_postgres_responses()`, or with Check that it arrived on SurveyStudio's Collect screen.",
     "",
-    if (pages) "The survey saves after every page. A respondent who stops can come back through the link the survey shows them, or press Start again, which deletes what they saved. Responses that were started and never submitted stay in the table until you delete them with `sframe_postgres_delete_unfinished()`, and `read_postgres_responses()` leaves them out." else
+    if (pages) "The survey saves after every page. A respondent who stops can open it again in the same browser and carry on, copy a private link to change device, or press Start again, which deletes what they saved. Responses that were started and never submitted stay in the table until you delete them with `sframe_postgres_delete_unfinished()`, and `read_postgres_responses()` leaves them out." else
       "The survey saves on Submit only.",
     "",
     "Keep `.Renviron` out of any repository. This folder's `.gitignore` already does."),

@@ -29,26 +29,30 @@ and the survey stays open for another attempt.}
 with the answers so far as a 1-row data frame, so a respondent can stop
 and come back. The row carries the same \code{respondent_id} as the final
 response, \code{sframe_complete} set to \code{"false"}, the page reached in
-\code{sframe_page}, the key of the respondent's resume link in
+\code{sframe_page}, the respondent's resume key in
 \code{sframe_resume_key}, and the answers as JSON in \code{sframe_answers}. On
 Submit, the row passed to \code{on_submit} carries \code{sframe_complete} set to
 \code{"true"}. The page then tells the respondent that their answers are
-saved and shows the link to keep. An error in \code{on_page} goes to the R
+saved and, with \code{resume}, offers a private link to copy. An error in \code{on_page} goes to the R
 console and the survey goes on. \code{\link[=sframe_postgres_store]{sframe_postgres_store()}} gives a
 function that serves as both \code{on_submit} and \code{on_page}.}
 
 \item{resume}{Optional function of one argument, a resume key, that
 returns the row last saved under it, or \code{NULL} when none is left, such
-as \code{\link[=sframe_postgres_resume]{sframe_postgres_resume()}}. A respondent who opens the survey's
-address with \verb{?resume=} and their key returns to the page they reached,
-with their answers in place. A key whose response was submitted or
-deleted opens the survey from the start, with a note that says so.}
+as \code{\link[=sframe_postgres_resume]{sframe_postgres_resume()}}. The key is kept in the respondent's
+browser and never in the survey's address. A respondent who opens the
+survey again in the same browser returns to the page they reached, with
+their answers in place, and so does anyone else who opens it there, so
+ask respondents on a shared computer to finish in 1 sitting or press
+Start again. To change device they press Copy my private
+link. Anyone who has that link can open their unfinished answers. A key
+whose response was submitted or deleted opens the survey from the start.}
 
 \item{discard}{Optional function of one argument, a resume key, that
 deletes the unfinished row saved under it, such as
-\code{\link[=sframe_postgres_discard]{sframe_postgres_discard()}}. With it, the note that shows the resume link
-also offers Start again, which deletes that row, takes the key out of
-the page's address and opens a new response from page 1.}
+\code{\link[=sframe_postgres_discard]{sframe_postgres_discard()}}. With it, the note under the survey also
+offers Start again, which deletes that row, clears the key from the
+browser and opens a new response from page 1.}
 }
 \value{
 A \code{reactive} that returns \code{NULL} until a response is submitted and

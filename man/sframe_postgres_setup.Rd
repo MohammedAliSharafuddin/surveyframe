@@ -33,8 +33,8 @@ environment variables above.}
 
 \item{survey_login}{The database login the survey app connects as. Setup
 lets it run the 4 functions and takes away any right it had on the
-table. \code{NULL} leaves rights as they are, for a study where 1 login does
-both.}
+table. \code{NULL} keeps the login named at an earlier setup, or none, for a
+study where 1 login does both.}
 }
 \value{
 \code{sframe_postgres_setup()} returns the table's columns,
@@ -58,7 +58,7 @@ undoes the write, so it shows that the app can store answers.
 \item \code{sframe_postgres_store()} returns the function to give to
 \code{on_submit} and \code{on_page} of \code{\link[=sframe_survey_server]{sframe_survey_server()}}.
 \item \code{sframe_postgres_resume()} returns the function to give to \code{resume},
-which opens a respondent's saved answers from their resume link.
+which opens a respondent's saved answers with their resume key.
 \item \code{sframe_postgres_discard()} returns the function to give to \code{discard},
 which deletes a respondent's saved answers when they press Start again.
 \item \code{sframe_postgres_delete_unfinished()} deletes the responses that were
@@ -97,9 +97,16 @@ to the questionnaire, the app or a message.
 1 column for each column of a response file (as \code{\link[=read_responses]{read_responses()}} reads
 it), all text, with \code{respondent_id} as the primary key, then
 \code{sframe_complete}, \code{sframe_page}, \code{sframe_saved_at}, \code{sframe_resume_key}
-and \code{sframe_answers}. Row level security is turned on, so on a service
-that serves tables through a public interface, such as Supabase, the
-table is not open through it. PostgreSQL cuts names at 63 bytes, so a
+and \code{sframe_answers}. Some services, such as Supabase, give their own
+logins every right on each new table and function. Setup takes those
+rights away and turns row level security on, so only your login and the
+survey app's login can use the table's functions. A database
+administrator can still reach everything in the database.
+
+Each questionnaire needs its own table. Setup records the questionnaire's
+title in the table's comment, and refuses a table that belongs to another
+questionnaire or that it did not make. A changed version with the same
+title is accepted, and its new columns are added. PostgreSQL cuts names at 63 bytes, so a
 questionnaire whose column names are longer is refused with the names to
 shorten.
 }

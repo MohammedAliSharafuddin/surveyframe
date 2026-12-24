@@ -79,17 +79,75 @@ sframe_survey_ui <- function(id, width = "100%") {
                var el = document.getElementById(%s);
                if (el) el.scrollIntoView({block: 'start', behavior: 'smooth'});
              }
-             if (msg.action === 'dropResumeKey' && window.history && history.replaceState) {
-               var u = new URL(window.location.href);
-               u.searchParams.delete('resume');
-               history.replaceState(null, '', u.toString());
-             }
+             if (msg.action === 'keepResumeKey') window.sframeResume.keep(%s, msg.key);
+             if (msg.action === 'dropResumeKey') window.sframeResume.drop(%s);
            });",
-          sframe_js_string(ns("sfControl")), sframe_js_string(ns("sf_module"))
+          sframe_js_string(ns("sfControl")), sframe_js_string(ns("sf_module")),
+          sframe_js_string(ns("")), sframe_js_string(ns(""))
         )
       )
-    )
+    ),
+    shiny::tags$script(shiny::HTML(paste0(
+      sframe_resume_js(), "window.sframeResume.start(", sframe_js_string(ns("")), ");")))
   )
+}
+
+# Where a respondent's resume key lives: in this browser's storage, under the
+# survey's own address, once a page has been saved. The address holds no key,
+# so a respondent who shares the survey's address shares no answers. A private
+# link, copied on purpose, carries the key after the #, which a browser never
+# sends to a server. Opening one stores the key and takes it out of the
+# address at once.
+sframe_resume_js <- function() {
+  "
+  window.sframeResume = window.sframeResume || (function() {
+    var held = {};
+    function path() { return location.pathname.replace(/\\/_w_[^\\/]+/, ''); }
+    function slot(ns) { return 'sframe_resume_' + ns + path(); }
+    function ok(k) { return /^[A-Za-z0-9]{16,64}$/.test(k || ''); }
+    function read(ns) { try { return localStorage.getItem(slot(ns)) || ''; } catch (e) { return ''; } }
+    function fromLink() {
+      var m = /[#&]resume=([A-Za-z0-9]+)/.exec(location.hash);
+      return m && ok(m[1]) ? m[1] : '';
+    }
+    function keep(ns, key) {
+      if (!ok(key)) return;
+      held[ns] = key;
+      try { localStorage.setItem(slot(ns), key); } catch (e) {}
+    }
+    function drop(ns) {
+      delete held[ns];
+      try { localStorage.removeItem(slot(ns)); } catch (e) {}
+    }
+    function link(ns) { return location.origin + path() + location.search + '#resume=' + (held[ns] || read(ns)); }
+    function tell(ns, key, from) {
+      var sent = false;
+      function send() { if (sent) return; sent = true; Shiny.setInputValue(ns + 'sf_resume_key', {key: key, from: from}, {priority: 'event'}); }
+      if (window.Shiny && Shiny.setInputValue) send(); else document.addEventListener('shiny:connected', send, {once: true});
+      if (window.jQuery && !(window.Shiny && Shiny.setInputValue)) jQuery(document).one('shiny:connected', send);
+    }
+    function start(ns) {
+      var key = fromLink(), from = 'link';
+      if (key) {
+        keep(ns, key);
+        history.replaceState(null, '', location.pathname + location.search);
+      } else { key = read(ns); from = 'browser'; }
+      if (ok(key)) held[ns] = key; else key = '';
+      tell(ns, key, from);
+    }
+    function copy(ns, button) {
+      var text = link(ns), box = button.parentNode.querySelector('input'), done = button.parentNode.querySelector('[role=status]');
+      function yes() { done.textContent = button.getAttribute('data-copied'); }
+      function show() {
+        box.value = text; box.hidden = false; box.focus(); box.select();
+        try { if (document.execCommand('copy')) { box.hidden = true; box.value = ''; yes(); } } catch (e) {}
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(yes, show); else show();
+    }
+    window.addEventListener('hashchange', function() { if (fromLink()) location.reload(); });
+    return {start: start, keep: keep, drop: drop, copy: copy};
+  })();
+  "
 }
 
 #' Shiny module server for an embedded survey
@@ -161,25 +219,28 @@ sframe_survey_ui <- function(id, width = "100%") {
 #'   with the answers so far as a 1-row data frame, so a respondent can stop
 #'   and come back. The row carries the same `respondent_id` as the final
 #'   response, `sframe_complete` set to `"false"`, the page reached in
-#'   `sframe_page`, the key of the respondent's resume link in
+#'   `sframe_page`, the respondent's resume key in
 #'   `sframe_resume_key`, and the answers as JSON in `sframe_answers`. On
 #'   Submit, the row passed to `on_submit` carries `sframe_complete` set to
 #'   `"true"`. The page then tells the respondent that their answers are
-#'   saved and shows the link to keep. An error in `on_page` goes to the R
+#'   saved and, with `resume`, offers a private link to copy. An error in `on_page` goes to the R
 #'   console and the survey goes on. [sframe_postgres_store()] gives a
 #'   function that serves as both `on_submit` and `on_page`.
 #' @param resume Optional function of one argument, a resume key, that
 #'   returns the row last saved under it, or `NULL` when none is left, such
-#'   as [sframe_postgres_resume()]. A respondent who opens the survey's
-#'   address with `?resume=` and their key returns to the page they reached,
-#'   with their answers in place. A key whose response was submitted or
-#'   deleted opens the survey from the start, with a note that says so.
-#'
+#'   as [sframe_postgres_resume()]. The key is kept in the respondent's
+#'   browser and never in the survey's address. A respondent who opens the
+#'   survey again in the same browser returns to the page they reached, with
+#'   their answers in place, and so does anyone else who opens it there, so
+#'   ask respondents on a shared computer to finish in 1 sitting or press
+#'   Start again. To change device they press Copy my private
+#'   link. Anyone who has that link can open their unfinished answers. A key
+#'   whose response was submitted or deleted opens the survey from the start.
 #' @param discard Optional function of one argument, a resume key, that
 #'   deletes the unfinished row saved under it, such as
-#'   [sframe_postgres_discard()]. With it, the note that shows the resume link
-#'   also offers Start again, which deletes that row, takes the key out of
-#'   the page's address and opens a new response from page 1.
+#'   [sframe_postgres_discard()]. With it, the note under the survey also
+#'   offers Start again, which deletes that row, clears the key from the
+#'   browser and opens a new response from page 1.
 #'
 #' @return A `reactive` that returns `NULL` until a response is submitted and
 #'   `on_submit`, when supplied, has returned. After that it returns the
@@ -255,6 +316,10 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
       session$sendCustomMessage(ns("sfControl"), list(action = "scrollTop"))
     }
 
+    forget_key <- function() {
+      session$sendCustomMessage(ns("sfControl"), list(action = "dropResumeKey"))
+    }
+
     shiny::observeEvent(instr_rx(), {
       state$generation <- state$generation + 1L
       state$screen     <- "welcome"
@@ -267,21 +332,28 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
       state$seed       <- list()
     }, ignoreInit = TRUE)
 
-    # A resume link opens the answers saved under its key at the page the
-    # respondent reached. A link whose answers were submitted or deleted
-    # opens the survey from the start.
+    # The browser's key, or a private link's, opens the answers saved under it
+    # at the page the respondent reached. A key whose answers were submitted
+    # or deleted opens the survey from the start. The respondent is told when
+    # it came from a link, and the browser forgets it either way. A database
+    # that could not be reached leaves the key where it is.
     if (is.function(resume)) {
       shiny::observeEvent(sframe_module_resume_key(session), once = TRUE, {
         key <- sframe_module_resume_key(session)
-        if (!nzchar(key)) return()
+        if (!nzchar(key) || !identical(state$screen, "welcome")) return()
+        failed <- FALSE
         lang <- sframe_ui_language(shiny::isolate(instr_rx()))$set
         row <- tryCatch(resume(key), error = function(e) {
           warning("Saved answers could not be opened: ", conditionMessage(e), call. = FALSE)
+          failed <<- TRUE
           NULL
         })
         restored <- sframe_module_restore(row, shiny::isolate(instr_rx()))
         if (is.null(restored)) {
-          shiny::showNotification(sframe_ui_text(lang, "resume_gone"), type = "warning", duration = 10)
+          if (!failed) forget_key()
+          if (failed || sframe_module_resume_from_link(session)) {
+            shiny::showNotification(sframe_ui_text(lang, "resume_gone"), type = "warning", duration = 10)
+          }
           return()
         }
         state$response_id <- restored$respondent_id
@@ -296,19 +368,25 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
     }
 
     output$resume_note <- shiny::renderUI({
-      if (!is.function(on_page) || !isTRUE(state$page_saved) || !identical(state$screen, "survey")) return(NULL)
-      link <- sframe_module_resume_link(session, state$resume_key)
+      if (!is.function(on_page) || !is.function(resume) || !isTRUE(state$page_saved) ||
+            !identical(state$screen, "survey")) return(NULL)
       lang <- sframe_ui_language(instr_rx())$set
-      text <- sframe_ui_text(lang, "resume_link", link = "\u0001")
-      parts <- strsplit(text, "\u0001", fixed = TRUE)[[1]]
       shiny::div(class = "sf-mod", style = "margin:8px auto;font-size:13px;color:#334155",
-                 shiny::p(parts[1], shiny::tags$a(href = link, link), if (length(parts) > 1) parts[2]),
+                 shiny::p(sframe_ui_text(lang, "resume_note")),
+                 shiny::div(style = "margin:0 0 8px",
+                   shiny::tags$button(type = "button", class = "btn btn-default btn-sm",
+                                      `data-copied` = sframe_ui_text(lang, "copied_link"),
+                                      onclick = paste0("sframeResume.copy(", sframe_js_string(ns("")), ", this)"),
+                                      sframe_ui_text(lang, "copy_link")),
+                   shiny::tags$span(role = "status", style = "margin-inline-start:8px"),
+                   shiny::tags$input(type = "text", hidden = NA, readonly = NA, class = "form-control",
+                                     style = "margin-top:6px", `aria-label` = sframe_ui_text(lang, "copy_link"))),
                  if (is.function(discard))
                    shiny::actionLink(ns("sf_start_again"), sframe_ui_text(lang, "start_again")))
     })
 
     # Start again deletes the saved answers under this respondent's key, so
-    # their old link opens nothing, and opens a new response from page 1
+    # an old private link opens nothing, clears the key from the browser, and opens a new response from page 1
     # with a new key.
     shiny::observeEvent(input$sf_start_again, {
       key <- state$resume_key
@@ -325,7 +403,7 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
       state$page_saved  <- FALSE
       state$seed        <- list()
       state$screen      <- "survey"
-      session$sendCustomMessage(ns("sfControl"), list(action = "dropResumeKey"))
+      forget_key()
       shiny::showNotification(sframe_ui_text(sframe_ui_language(shiny::isolate(instr_rx()))$set, "start_again_done"),
                               type = "message", duration = 8)
       scroll_to_top()
@@ -425,11 +503,17 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
 
       if (state$page >= length(pages)) {
         sframe_module_do_submit(state, instr, values, bl, on_submit, lang)
+        if (identical(state$screen, "thankyou") && isTRUE(state$page_saved)) forget_key()
       } else {
         state$page <- state$page + 1L
         if (is.function(on_page)) {
           ok <- sframe_module_save_page(state, instr, values_rx(), bl, on_page)
-          if (ok) state$page_saved <- TRUE
+          if (ok) {
+            state$page_saved <- TRUE
+            if (is.function(resume)) {
+              session$sendCustomMessage(ns("sfControl"), list(action = "keepResumeKey", key = state$resume_key))
+            }
+          }
         }
         scroll_to_top()
       }
@@ -548,22 +632,24 @@ sframe_module_restore <- function(row, instr) {
        page = min(page, max(1L, pages)), started_at = if (is.na(started)) Sys.time() else started)
 }
 
-# The resume key in the page's address, ?resume=..., or "".
+# The resume key the page sends as it opens, from the browser's storage or a
+# private link, "" when it holds none, and NULL until the page has spoken.
 sframe_module_resume_key <- function(session) {
-  q <- shiny::parseQueryString(sub("^\\?", "", session$clientData$url_search %||% ""))
-  key <- q$resume %||% ""
-  if (grepl("^[A-Za-z0-9]{16,64}$", key)) key else ""
+  got <- session$input$sf_resume_key
+  if (is.null(got)) return(NULL)
+  key <- if (is.list(got)) got$key else NULL
+  if (is.character(key) && length(key) == 1L && grepl("^[A-Za-z0-9]{16,64}$", key)) key else ""
 }
 
-sframe_module_resume_link <- function(session, key) {
-  cd <- session$clientData
-  port <- cd$url_port %||% ""
-  paste0(cd$url_protocol %||% "https:", "//", cd$url_hostname %||% "", if (nzchar(port)) paste0(":", port),
-         cd$url_pathname %||% "/", "?resume=", key)
+sframe_module_resume_from_link <- function(session) {
+  got <- shiny::isolate(session$input$sf_resume_key)
+  is.list(got) && identical(got$from, "link")
 }
 
 sframe_new_resume_key <- function() {
-  paste(sample(c(0:9, LETTERS, letters), 32, replace = TRUE), collapse = "")
+  # From a secure source: R's own random numbers can be predicted, and repeat
+  # when a host sets a seed.
+  paste(format(openssl::rand_bytes(16)), collapse = "")
 }
 
 sf_mod_css <- function(instr) {

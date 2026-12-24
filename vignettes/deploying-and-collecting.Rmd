@@ -304,7 +304,7 @@ once, and press Check that it arrived.
 Use 2 database logins. Your own login creates the table and reads the
 responses. The survey app connects with a second login, which you create in
 your database's dashboard and name when you create the table. That login may
-save answers and open 1 unfinished response from its resume link, and cannot
+save answers and open 1 unfinished response with its private key, and cannot
 read the table. A test on Host uses your own login, so it does not show that
 the survey login can save. The app tests its own login each time it starts,
 and Check that it arrived on Collect shows that the deployed app saves.
@@ -322,14 +322,21 @@ export_survey_app(study, output_dir = "wellbeing_app", table = "wellbeing_2027")
 responses <- read_postgres_responses(study, table = "wellbeing_2027")
 ```
 
-`sframe_postgres_setup()` turns on row level security for the table, so a
-login other than the table's owner reads no rows until you add a policy
-for it. Run it
-again after a change to the questionnaire and it adds the new columns,
-keeping every existing response.
+Give each questionnaire its own table. `sframe_postgres_setup()` refuses a
+table that belongs to another questionnaire. Run it again after a change to
+the same questionnaire and it adds the new columns, keeping every existing
+response. It also takes away any right your database host gives its other
+logins on the new table and its functions, and turns on row level security.
+
+A respondent who stops partway can open the survey again in the same browser
+and carry on. On a shared computer the next person who opens the survey would
+see those answers, so ask respondents there to finish in 1 sitting or press
+Start again. To change device they press Copy my private link. The survey's
+own address never holds their key, so it is safe to share. Anyone who has a
+private link can open that respondent's unfinished answers.
 
 `sframe_postgres_delete_unfinished()` deletes the responses that were
-started and never submitted, and their resume links stop working. Nothing is
+started and never submitted, so those respondents start afresh. Nothing is
 deleted on its own. In SurveyStudio, the Delete unfinished answers button on
 Responses shows how many there are and asks before it deletes them.
 

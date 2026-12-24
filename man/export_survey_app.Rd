@@ -26,8 +26,9 @@ Writes a folder you can deploy to a Shiny host, such as Posit Connect
 Cloud, shinyapps.io or a university's Shiny Server. The app shows the
 survey with \code{\link[=sframe_survey_server]{sframe_survey_server()}} and saves each response into a
 table of your PostgreSQL database with \code{\link[=sframe_postgres_store]{sframe_postgres_store()}}. It saves
-after every page, so a respondent can stop and come back through the link
-the survey shows them, unless \code{save_pages = FALSE}.
+after every page, so a respondent can stop and come back in the same
+browser, or on another device through a private link they copy, unless
+\code{save_pages = FALSE}.
 }
 \details{
 The folder holds \code{app.R}, \code{survey.sframe}, \code{.Renviron.example},
