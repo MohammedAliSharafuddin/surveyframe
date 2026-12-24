@@ -42,11 +42,13 @@ resume_app <- function(store) {
 }
 
 test_that("the key stays in the browser, and only a copied private link moves it", {
-  store <- withr::local_tempdir()
+  store <- tempfile("resume")
+  dir.create(store)
+  on.exit(unlink(store, recursive = TRUE), add = TRUE)
   app <- resume_app(store)
-  withr::defer(app$proc$kill())
+  on.exit(app$proc$kill(), add = TRUE)
   b <- sframe_chrome_session(width = 1000, height = 1200)
-  withr::defer(b$close())
+  on.exit(b$close(), add = TRUE)
   js <- function(code) b$Runtime$evaluate(code, returnByValue = TRUE)$result$value
   wait <- function(code) {
     for (i in 1:60) { if (isTRUE(js(code))) return(TRUE); Sys.sleep(0.25) }

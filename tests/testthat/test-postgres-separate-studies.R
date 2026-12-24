@@ -52,7 +52,7 @@ test_that("2 tables whose names share 50 characters keep their answers apart", {
   s <- sep_settings()
   base <- sep_name("", 50)
   a <- paste0(base, "_2026"); b <- paste0(base, "_2027")
-  withr::defer({ sep_drop(s, a); sep_drop(s, b) })
+  on.exit({ sep_drop(s, a); sep_drop(s, b) }, add = TRUE)
   sframe_postgres_setup(sep_survey("Study 2026", "q1"), a, s)
   sframe_postgres_setup(sep_survey("Study 2027", "q1"), b, s)
   key_a <- strrep("a", 32); key_b <- strrep("b", 32)
@@ -85,7 +85,7 @@ test_that("function and index names stay within PostgreSQL's 63 bytes and differ
 
 test_that("setup refuses a table that belongs to another questionnaire and names it", {
   s <- sep_settings(); tbl <- sep_name()
-  withr::defer(sep_drop(s, tbl))
+  on.exit(sep_drop(s, tbl), add = TRUE)
   first <- sep_survey("Visitor \"study\" \\ \u0632\u0648\u0627\u0631", c("q1", "q2"))
   sframe_postgres_setup(first, tbl, s)
   sframe_postgres_store(tbl, s)(sep_row("A1"))
@@ -107,7 +107,7 @@ test_that("setup refuses a table that belongs to another questionnaire and names
 
 test_that("setup refuses a table it did not make and leaves it as it was", {
   s <- sep_settings(); tbl <- sep_name()
-  withr::defer(sep_drop(s, tbl))
+  on.exit(sep_drop(s, tbl), add = TRUE)
   sep_run(s, paste0("CREATE TABLE ", tbl, " (id int)"), FALSE)
   expect_error(sframe_postgres_setup(sep_survey("Mine", "q1"), tbl, s), "another table name")
   cols <- sep_run(s, paste0("SELECT column_name FROM information_schema.columns WHERE table_name = '", tbl, "'"))$column_name
@@ -116,7 +116,7 @@ test_that("setup refuses a table it did not make and leaves it as it was", {
 
 test_that("a setup that fails partway leaves nothing behind", {
   s <- sep_settings(); tbl <- sep_name()
-  withr::defer(sep_drop(s, tbl))
+  on.exit(sep_drop(s, tbl), add = TRUE)
   local_mocked_bindings(sframe_pg_create_functions = function(...) stop("stopped partway"))
   expect_error(sframe_postgres_setup(sep_survey("Partway", "q1"), tbl, s))
   expect_equal(sep_run(s, paste0("SELECT count(*)::int AS n FROM pg_class WHERE relname = '", tbl, "'"))$n, 0L)
@@ -130,7 +130,7 @@ test_that("a login the host adds by default can neither run the functions nor us
   for (what in c("TABLES", "FUNCTIONS")) {
     sep_run(s, paste0("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ", what, " TO ", other), FALSE)
   }
-  withr::defer({
+  on.exit({
     sep_drop(s, tbl)
     for (r in c(other, app)) {
       try(sep_run(s, paste0("DROP OWNED BY ", r), FALSE), silent = TRUE)
@@ -139,7 +139,7 @@ test_that("a login the host adds by default can neither run the functions nor us
       }
       try(sep_run(s, paste0("DROP ROLE ", r), FALSE), silent = TRUE)
     }
-  })
+  }, add = TRUE)
   ins <- sep_survey("Rights", "q1")
   sframe_postgres_setup(ins, tbl, s, survey_login = app)
   o <- utils::modifyList(s, list(user = other, password = pw))
