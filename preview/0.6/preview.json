@@ -1,7 +1,7 @@
 {
   "version": "0.6",
   "branch": "fix/build-0.6",
-  "commit": "72273b7090eaa315c7a6f048fd60f4c7b3172ce9",
-  "built": "2026-12-24 07:44 UTC",
+  "commit": "1476fdfc31512aefa75bd907e2f9d39635b39218",
+  "built": "2026-12-24 10:04 UTC",
   "new": "This release lets a reader check a study end to end. `sframe_bundle()` puts the questionnaire, the responses, the results, the report, any extra files and the record of generative AI use in 1 folder, with a manifest that hashes each file onto the one before. `verify_bundle()` checks the folder and names the file that changed. The functions other programs call are now listed in an integration contract, and their names, arguments and return classes hold from this release on."
 }
