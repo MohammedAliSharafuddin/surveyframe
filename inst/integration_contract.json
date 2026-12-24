@@ -344,6 +344,10 @@
         {
           "name": "sections",
           "default": "getOption(\"surveyframe.report_sections\", \"standard\")"
+        },
+        {
+          "name": "plan_receipt",
+          "default": "NULL"
         }
       ],
       "returns": "character (the path, invisibly)"
