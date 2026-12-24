@@ -192,6 +192,11 @@ after these changes.
 
 ## SurveyStudio
 
+* SurveyStudio runs the declared plan when Analyse or Report first opens.
+  Earlier it started as soon as a questionnaire and its responses were
+  open, so a slow block, such as a model fit with bootstrap intervals, held
+  every other screen until it finished.
+
 * Design fits a short laptop window, such as one at 125% display scaling.
   Its heading showed twice, the save state was cut to "No chang...", the
   closed property panel kept an empty column a third of the builder wide,
