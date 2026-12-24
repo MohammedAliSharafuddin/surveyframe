@@ -465,3 +465,32 @@ test_that("on a phone, each screen has 1 primary action above the bottom bar and
       label = paste(tab, "tables"))
   }
 })
+
+test_that("on a phone the whole save button shows, saved or unsaved, with a wide font", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(sframe_demo("likert_scale")$instrument, screen = "design", path = tempdir(), port = port,
+                  launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  withr::defer({ s$b$close(); s$proc$kill_tree() })
+  expect_true(s$wait("!!document.getElementById('design_save') && document.getElementById('design_save').offsetParent !== null"))
+  # Download joins the row a moment later and takes 48 px of it.
+  expect_true(s$wait("!!document.getElementById('design_sframe_dl') && document.getElementById('design_sframe_dl').offsetParent !== null"))
+  # Many Android and Linux browsers fall back to a font as wide as this one.
+  s$js("var st=document.createElement('style'); st.textContent='#screen-design .screen-head *{font-family:\"DejaVu Sans\",Verdana,sans-serif !important}'; document.head.appendChild(st); 1")
+  for (width in c(360, 390)) {
+    s$size(width, 740, touch = TRUE)
+    for (state in c("saved", "unsaved")) {
+      s$js(sprintf("$('#design_saved').toggle(%s); $('#design_unsaved').toggle(%s); 1",
+                   tolower(state == "saved"), tolower(state == "unsaved")))
+      expect_lte(s$js("document.getElementById('design_save').getBoundingClientRect().right"), width - 8)
+      expect_true(s$js(widest), label = paste(state, "at", width))
+    }
+  }
+  # Its name for a screen reader stays whole.
+  expect_identical(s$js("document.getElementById('design_save').textContent"), "Save to Studio")
+  s$size(1280, 800)
+  expect_gt(s$js("document.querySelector('#design_save .save-long').getBoundingClientRect().width"), 10)
+})
