@@ -1,9 +1,9 @@
 ---
 title: "How to run a complete survey, from questionnaire to report, in R"
-description: "Run a whole survey study in R: write the questionnaire and its plan, collect responses, check them, analyse them as planned and write the report."
+description: "Run a whole survey study in R: write the questionnaire and its plan, collect responses, check them, analyse them as planned and produce the results report."
 ---
 
-Run a whole survey study in R: write the questionnaire and its plan, collect responses, check them, analyse them as planned and write the report.
+Run a whole survey study in R: write the questionnaire and its plan, collect responses, check them, analyse them as planned and produce the results report.
 
 The example in this guide is *Event feedback*: a short feedback survey for a 3-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.
 

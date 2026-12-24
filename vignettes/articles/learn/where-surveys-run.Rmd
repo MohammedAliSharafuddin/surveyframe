@@ -52,9 +52,9 @@ afterwards. `read_responses()` reads them.
 ## Shiny app with your own database
 
 `sframe_survey_ui()` and `sframe_survey_server()` put the survey inside any
-Shiny app. Each response is passed to your `on_submit` function, which saves
-it where you choose, for example a PostgreSQL table through
-`DBI::dbAppendTable()`. Without `on_submit` the module stores nothing. You
+Shiny app. Each response is passed to your `on_submit` function as a 1-row
+data frame, and your function saves it where you choose, for example in a
+database table. Without `on_submit` the module stores nothing. You
 deploy the app on Posit Connect Cloud, shinyapps.io, Hugging Face or your
 university's Shiny Server, and the responses sit in the database you
 connected.

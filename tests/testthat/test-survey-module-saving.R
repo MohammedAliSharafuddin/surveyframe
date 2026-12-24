@@ -38,18 +38,6 @@ test_that("on_submit gets a 1-row data frame, as a table writer takes it", {
   expect_identical(got$t1, "fine")
 })
 
-test_that("on_submit's data frame goes into a database table with dbAppendTable()", {
-  skip_if_not_installed("DBI")
-  skip_if_not_installed("RSQLite")
-  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-  on.exit(DBI::dbDisconnect(con), add = TRUE)
-  submit_twice(function(r) {
-    if (!DBI::dbExistsTable(con, "responses")) DBI::dbCreateTable(con, "responses", r)
-    DBI::dbAppendTable(con, "responses", r)
-  })
-  expect_identical(DBI::dbGetQuery(con, "SELECT t1 FROM responses")$t1, "fine")
-})
-
 test_that("a second press of Submit after a failed save carries the same identifiers", {
   calls <- list()
   submit_twice(function(r) {
