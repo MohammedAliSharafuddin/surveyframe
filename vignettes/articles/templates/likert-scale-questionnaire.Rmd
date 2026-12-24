@@ -1,13 +1,13 @@
 ---
 title: "Likert scale questionnaire"
-description: "A short questionnaire that measures 1 idea with a 4-item Likert scale, including a reverse-worded item, and checks that the scale holds together before its score is used. surveyframe gives you the questionnaire, a pre-analysis plan to submit with your proposal, and an APA 7 report."
+description: "A short questionnaire that measures 1 idea with a 4-item Likert scale, including a reverse-worded item, and checks that the scale holds together before its score is used. surveyframe gives you the questionnaire, a pre-analysis plan to submit with your proposal, and a results report in APA 7 style."
 ---
 
 ```{=html}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Likert scale questionnaire","description":"A short questionnaire that measures 1 idea with a 4-item Likert scale, including a reverse-worded item, and checks that the scale holds together before its score is used. surveyframe gives you the questionnaire, a pre-analysis plan to submit with your proposal, and an APA 7 report.","about":{"@type":"SoftwareSourceCode","name":"surveyframe","url":"https://surveyframe.org"},"url":"https://surveyframe.org/articles/templates/likert-scale-questionnaire.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Likert scale questionnaire","description":"A short questionnaire that measures 1 idea with a 4-item Likert scale, including a reverse-worded item, and checks that the scale holds together before its score is used. surveyframe gives you the questionnaire, a pre-analysis plan to submit with your proposal, and a results report in APA 7 style.","about":{"@type":"SoftwareSourceCode","name":"surveyframe","url":"https://surveyframe.org"},"url":"https://surveyframe.org/articles/templates/likert-scale-questionnaire.html"}</script>
 ```
 
-A short questionnaire that measures 1 idea with a 4-item Likert scale, including a reverse-worded item, and checks that the scale holds together before its score is used. surveyframe gives you the questionnaire, a pre-analysis plan to submit with your proposal, and an APA 7 report.
+A short questionnaire that measures 1 idea with a 4-item Likert scale, including a reverse-worded item, and checks that the scale holds together before its score is used. surveyframe gives you the questionnaire, a pre-analysis plan to submit with your proposal, and a results report in APA 7 style.
 
 ## Preview the questionnaire
 

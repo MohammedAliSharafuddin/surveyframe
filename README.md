@@ -5,10 +5,10 @@
 <h1 align="center">Plan the analysis before data collection. Run it as planned.</h1>
 
 <p align="center">
-<strong>One file carries your survey study from the first question to the final report.</strong><br/>
+<strong>surveyframe takes a questionnaire study from design to report in R, with the questions and the analysis plan in one file.</strong><br/>
 In most survey projects the questionnaire, the analysis plan and the results live in separate tools, and the link between what was planned and what was run is easy to lose.
-surveyframe keeps them together in one <code>.sframe</code> file. You write the questions, tie each research question to its test before any response arrives, and surveyframe runs that plan and writes the APA 7 report.
-The file's hash and amendment log let a supervisor or reviewer see what was planned, what changed and how each result was produced.
+surveyframe keeps them together in one <code>.sframe</code> file. You write the questions, tie each research question to its test before data collection begins, and surveyframe runs that plan and produces a results report, with its tables, figures and references in APA 7 style. The interpretation and discussion are yours to write.
+Date the plan with an outside time stamp service, and a supervisor or reviewer can check when it was fixed and which changes were logged after it.
 </p>
 
 **Work the way that suits you:**
@@ -38,7 +38,7 @@ The file's hash and amendment log let a supervisor or reviewer see what was plan
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/workflow.png" width="900" alt="Two workflows compared. A disconnected workflow copies, renames and rebuilds work across a document, a form, a spreadsheet, statistics software, sources and a report. The connected surveyframe workflow runs build, plan, seal, run and report around one .sframe file that keeps the sources with it." />
+  <img src="https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe/main/.github/readme/workflow.png" width="900" alt="Two workflows compared. A disconnected workflow copies, renames and rebuilds work across a document, a form, a spreadsheet, statistics software, sources and a report. The connected surveyframe workflow runs design, plan, seal, responses and report around one .sframe file that keeps the sources with it." />
 </p>
 
 <table>
@@ -61,10 +61,11 @@ You write the analysis plan alongside the questionnaire. When responses arrive, 
 - Reports adhere to APA 7 guidelines, generating tables, figures, effect sizes and references in HTML, Word, PDF, OpenDocument or Quarto source formats.
 - Psychometric tools perform reliability checks, item analysis and exploratory factor analysis (EFA). A single model declaration generates confirmatory factor analysis (CFA), structural equation modelling (SEM) and partial least squares SEM (PLS-SEM) syntax.
 - For small samples, surveyframe offers exact tests and Firth regression, while decision-making incorporates 10 multi-criteria methods.
-- Every questionnaire file includes a content hash and a verifiable amendment log.
+- Every questionnaire file includes a content hash and an amendment log. `sframe_date_plan()` or **Date the plan** on Host obtains a dated receipt from an outside service, and the report states whether the plan or the first response came first.
+- Send a questionnaire to REDCap or LimeSurvey, and read responses back from REDCap, LimeSurvey, Kobo and Qualtrics.
 
 surveyframe is free and open source under the MIT licence, requiring no user account.
-The analysis runs locally on your computer, and you retain control over where responses are collected and stored.
+The analysis runs on your own computer. surveyframe stores no responses itself: they go to your own Google Sheet or the survey platform you choose.
 
 ## How it works
 
@@ -72,10 +73,10 @@ The analysis runs locally on your computer, and you retain control over where re
 |---|---|---|
 | **Design** | Write the questions and preview the survey as respondents will see it | `sframe_instrument()`, `preview_survey()` |
 | **Plan** | Link each research question to its test, variables, hypotheses and decision rule before any data collection | `sframe_plan()` |
-| **Host** | Set up a Google Sheet or another survey tool to receive responses, and submit a test response | `export_google_sheet()` |
+| **Host** | Set up a Google Sheet to receive responses, or use another survey tool. Submit a test response, then date the plan | `export_google_sheet()`, `sframe_date_plan()` |
 | **Collect** | Download the survey as a single web page and share its link | `export_survey()` |
-| **Responses** | Load the responses, identify failed attention checks, response speeding, identical answers across a scale and missing data, then execute the analysis plan | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
-| **Report** | Write the APA 7 report, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
+| **Responses** | Load the responses, identify failed attention checks, response speeding, identical answers across a scale and missing data, then execute the analysis plan | `read_responses()`, `read_sheet_responses()`, `read_platform_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
+| **Report** | Produce a results report in APA 7 style, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
 
 The "[Run a study in SurveyStudio](https://surveyframe.org/articles/run-a-study-in-surveystudio.html)" guide demonstrates each stage via the point-and-click interface, while the "[Run a study in R](https://surveyframe.org/articles/run-a-study-in-r.html)" guide illustrates the same stages using code.
 
@@ -128,7 +129,7 @@ results <- run_analysis_plan(demo$responses, demo$instrument)
 render_report(demo$instrument, data = demo$responses)
 ```
 
-If you already have data from Google Forms, Qualtrics or REDCap, describe the questions and load the CSV file using `read_responses()`. The [guides](https://surveyframe.org/articles/guides.html) detail each analysis step.
+If you already have data, describe the questions and load the file. `read_responses()` reads a CSV file, including one from Google Forms or Qualtrics, and `read_platform_responses()` reads an export from REDCap, LimeSurvey or Kobo. The [guides](https://surveyframe.org/articles/guides.html) detail each analysis step.
 
 ## Selecting a statistical test
 
@@ -149,6 +150,8 @@ Each test has a dedicated page detailing the plan in both SurveyStudio and R, th
 </tr>
 </table>
 
+You can also date the plan yourself. On Host, **Date the plan** sends a hash of the plan note, which holds the plan's fingerprint and nothing else about the study, to a time stamp service and saves the dated receipt it returns. `sframe_check_plan_date()` checks that receipt offline. In the browser version, register the plan on OSF, or date the plan note on a time stamp website and add the receipt it returns. A dated receipt shows that this plan existed by that time. It cannot show that no other plan was written.
+
 The Reproduce and register tab on the Report screen generates the answers required by each registry from the same file, supporting OSF Preregistration, AsPredicted or a generic form. Each answer includes the corresponding registry question number. The questionnaire, indices and tests are presented as tables, and questions requiring selection from registry-specific lists are grouped in a single section.
 
 <p align="center">
@@ -166,7 +169,7 @@ Use surveyframe when:
 Consider alternative tools when:
 
 - You only need to collect responses without an upfront analysis plan (such as Google Forms, Qualtrics, REDCap, [surveydown](https://github.com/surveydown-dev/surveydown)). Note that surveyframe can import their exported data later.
-- You require weighting or complex-sample variance estimation (such as [survey](https://CRAN.R-project.org/package=survey), [srvyr](https://CRAN.R-project.org/package=srvyr)). surveyframe is designed to work alongside these packages.
+- You need weighted tests or complex-sample variance estimation (such as [survey](https://CRAN.R-project.org/package=survey), [srvyr](https://CRAN.R-project.org/package=srvyr)). surveyframe weights frequencies, means and cross-tabulations only.
 
 ## FAQ
 
@@ -186,7 +189,7 @@ It is a document outlining your research questions, each linked to a specific st
 Yes. Running `render_report()` without data generates the pre-analysis plan, including the file hash, ready for upload to OSF or AsPredicted. The [Register on OSF](https://surveyframe.org/articles/learn/register-on-osf.html) guide details each step.
 
 **How long will it be available?**  
-The GitHub repository serves as the canonical source. Every CRAN release is permanently archived on Zenodo with a dedicated DOI.
+The GitHub repository serves as the canonical source. CRAN archives every release, and the package has its own DOI, [10.32614/CRAN.package.surveyframe](https://doi.org/10.32614/CRAN.package.surveyframe).
 
 <h2 id="cite">Cite</h2>
 

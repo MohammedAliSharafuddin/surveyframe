@@ -18,7 +18,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 A study in surveyframe passes through the same 6 stages as SurveyStudio.
 Design and Plan write the questionnaire and its analysis plan, Host and
 Collect publish the survey and gather the answers, Responses checks them and
-runs the plan, and Report writes the APA 7 report and keeps the references
+runs the plan, and Report produces a results report in APA 7 style and keeps the references
 and every amendment. This page runs each stage in R, in sections that follow
 the 5 groups of SurveyStudio's side menu: Build, Collect, Analyse, Report and
 Record. The `.sframe` file it
