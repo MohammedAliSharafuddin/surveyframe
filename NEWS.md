@@ -34,7 +34,8 @@ classes hold from this release on.
   an interval written as "CI ran from 0.42 to 1.36", a decimal comma, and
   the cells of tables in Markdown, HTML and Word. It always says how many
   numbers in the draft it did not read and lists them by line, since those
-  were not checked.
+  were not checked. A draft with a Greek letter, typed in an R session
+  whose locale is not UTF-8, is read as UTF-8 and checked.
 * `sframe_review()` and `sframe_pilot()` record an expert review and a
   pilot of 1 version of a questionnaire. Each carries the questionnaire's
   content hash, and `sframe_check_record()` says whether a record is about

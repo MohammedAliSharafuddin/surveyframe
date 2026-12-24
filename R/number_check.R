@@ -113,7 +113,9 @@ sframe_nc_read_draft <- function(draft) {
   if (!is.character(draft) || !length(draft)) {
     sframe_abort_validation("`draft` must be text or the path to a draft file.")
   }
-  if (length(draft) == 1 && !grepl("\n", draft) && file.exists(draft)) {
+  # A sentence that cannot be a file name in this locale warns in file.exists(),
+  # and it is then text, so the warning is not passed on.
+  if (length(draft) == 1 && !grepl("\n", draft) && suppressWarnings(file.exists(draft))) {
     ext <- tolower(tools::file_ext(draft))
     if (ext == "docx") {
       dir <- tempfile("docx")
@@ -135,7 +137,7 @@ sframe_nc_read_draft <- function(draft) {
       }
     }
   }
-  draft <- unlist(strsplit(draft, "\n", fixed = TRUE))
+  draft <- unlist(strsplit(sframe_nc_as_utf8(draft), "\n", fixed = TRUE))
   if (length(draft) > 1 && grepl("^---\\s*$", draft[1])) {
     close <- which(grepl("^(---|\\.\\.\\.)\\s*$", draft))
     close <- close[close > 1]
@@ -145,6 +147,25 @@ sframe_nc_read_draft <- function(draft) {
   inside <- (cumsum(fence) %% 2 == 1) | fence
   draft[inside] <- ""
   draft
+}
+
+# Text typed in an R session whose locale is not UTF-8 arrives as bytes with
+# no encoding mark, and a Greek letter in it stopped gsub() with "input string
+# 1 is invalid". Unmarked text that is valid UTF-8 is read as UTF-8 when the
+# session is not UTF-8. Other text is converted from the session's own
+# encoding, and a byte that fits neither is shown as <xx>.
+sframe_nc_as_utf8 <- function(x) {
+  x <- as.character(x)
+  unmarked <- Encoding(x) == "unknown" & !is.na(x)
+  if (!isTRUE(l10n_info()[["UTF-8"]])) {
+    utf8 <- unmarked & validUTF8(x)
+    Encoding(x)[utf8] <- "UTF-8"
+    unmarked <- unmarked & !utf8
+  }
+  if (any(unmarked)) {
+    x[unmarked] <- iconv(x[unmarked], "", "UTF-8", sub = "byte")
+  }
+  x
 }
 
 # Each row of each table in an HTML or Word file as 1 line that starts with
