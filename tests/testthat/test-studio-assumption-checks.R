@@ -118,5 +118,5 @@ test_that("the Run screen's result card shows the checks and the fallback", {
     expect_match(html, "Pre-declared fallback", fixed = TRUE)
     expect_match(html, "Assumption checks", fixed = TRUE)
     expect_match(html, "Planned: Welch's t test (independent samples)", fixed = TRUE)
-  }, instrument = ins, responses = d$responses, screen = "analyse")
+  }, instrument = ins, responses = d$responses, screen = "analysis")
 })
