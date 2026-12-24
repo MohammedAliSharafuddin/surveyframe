@@ -1,0 +1,27 @@
+# .github/preview/first_files.txt
+# Engine files the browser Studio fetches before it opens, measured on the
+# 0.4.4 preview on 23 December 2026. Studio start-up packages are added by
+# lighten_first_load.R from metadata.rds. The worker loader and the 2 style
+# sheets are left out: the page loads them before the worker starts, so they
+# never reach the file cache, and the worker keeps them in its own. The
+# graphics devices (grDevices/libs) load with the first chart, so they are
+# left out too and arrive with it, as an analysis's packages do.
+shinylive/chunk-B4LDOJAW.js
+shinylive/chunk-HV5HGGTM.js
+shinylive/shinylive.js
+shinylive/webr/R.js
+shinylive/webr/R.wasm
+shinylive/webr/libRblas.so
+shinylive/webr/libRlapack.so
+shinylive/webr/library.data.gz
+shinylive/webr/library.js.metadata
+shinylive/webr/vfs/usr/lib/R/library/parallel.data.gz
+shinylive/webr/vfs/usr/lib/R/library/parallel.js.metadata
+shinylive/webr/vfs/usr/lib/R/library/tcltk.data.gz
+shinylive/webr/vfs/usr/lib/R/library/tcltk.js.metadata
+shinylive/webr/vfs/usr/lib/R/library/translations.data.gz
+shinylive/webr/vfs/usr/lib/R/library/translations.js.metadata
+shinylive/webr/vfs/usr/lib/R/library/translations/DESCRIPTION
+shinylive/webr/vfs/usr/lib/R/share.data.gz
+shinylive/webr/vfs/usr/lib/R/share.js.metadata
+shinylive/webr/webr-worker.js
