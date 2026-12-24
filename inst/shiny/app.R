@@ -6321,11 +6321,19 @@ server <- function(input, output, session) {
   plan_slots <- reactiveValues()
   plan_state <- NULL
   plan_seed <- formals(run_analysis_plan)$seed
+  # The plan runs once a screen that shows its results has opened: Analyse
+  # or Report. Until then a slow block, such as a bootstrapped model fit,
+  # cannot hold the other screens.
+  plan_wanted <- reactiveVal(FALSE)
+  observe({
+    if (!isTRUE(plan_wanted()) && isTRUE(rv$active_screen %in% c("analysis", "export"))) plan_wanted(TRUE)
+  })
   observe({
     inst <- rv$instrument
     resp <- rv$responses
     pal <- input$rpt_palette %||% "web"
     input$apply_exclusions
+    wanted <- plan_wanted()
     isolate({
       plan_run$gen <- plan_run$gen + 1L
       for (k in names(shiny::reactiveValuesToList(plan_slots))) plan_slots[[k]] <- NULL
@@ -6334,7 +6342,7 @@ server <- function(input, output, session) {
       plan_run$done <- 0L
       plan_run$total <- 0L
       plan_state <<- NULL
-      if (is.null(inst) || is.null(resp) || !length(inst$analysis_plan %||% list())) return()
+      if (!isTRUE(wanted) || is.null(inst) || is.null(resp) || !length(inst$analysis_plan %||% list())) return()
       st <- tryCatch(studio_excl(sframe_plan_seeded(plan_seed, sframe_plan_start(
         resp, inst, plots = requireNamespace("ggplot2", quietly = TRUE),
         plot_palette = pal))), error = function(e) e)

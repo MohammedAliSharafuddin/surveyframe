@@ -156,6 +156,11 @@ jobs:
           new=$(awk 'NR==1{next} /^## /{exit} {print}' surveyframe-src/NEWS.md | awk 'BEGIN{RS="";ORS="\n"} NR==1{gsub(/\n/," "); print; exit}')
           Rscript -e 'jsonlite::write_json(list(version = Sys.getenv("VERSION"), branch = Sys.getenv("GITHUB_REF_NAME"), commit = Sys.getenv("GITHUB_SHA"), built = format(Sys.time(), "%Y-%m-%d %H:%M UTC", tz = "UTC"), new = commandArgs(TRUE)[1]), "site/preview.json", auto_unbox = TRUE, pretty = TRUE)' "$new"
           cat site/preview.json
+      - name: Open on a start page, start with 7 packages and fetch the rest when first needed
+        run: |
+          # Fails the build when the start-up download passes 40 MB.
+          Rscript surveyframe-src/.github/preview/lighten_first_load.R site "$VERSION"
+          Rscript surveyframe-src/.github/preview/press_start.R build/first_load.R
       - name: Check the site holds no keys or tokens
         run: |
           hits=$(grep -rIlE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}' site || true)
@@ -356,6 +361,8 @@ jobs:
             sleep 10
           done
           echo "The preview did not show $want after 10 minutes."; exit 1
+      - name: Press Start in the walk scripts
+        run: Rscript surveyframe-src/.github/preview/press_start.R build/walkthrough/pass1.R build/walkthrough/every_demo.R surveyframe-src/.github/preview/report_formats.R
       - name: Walk it as a phone at 360 x 740
         continue-on-error: true
         run: Rscript build/walkthrough/pass1.R --size=360x740 --touch --dpr=2 --out=out360 "$PREVIEW_URL"
