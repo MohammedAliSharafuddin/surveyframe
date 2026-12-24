@@ -260,6 +260,10 @@ test_that("on a phone, 1 head row sits above the content", {
   # A demo shows as a tag in the head row, with Leave demo in More actions.
   expect_false(s$js("$('#studio_demo_banner').is(':visible')"))
   expect_true(s$js("$('#studio_headrow .studio-head-demo').is(':visible')"))
+  # The tag is short on a phone, so the title has room for a word or 2.
+  s$size(360, 740, touch = TRUE)
+  expect_gte(s$js("document.getElementById('studio_head_title').getBoundingClientRect().width"), 50)
+  s$size(390, 844, touch = TRUE)
   expect_true(s$js("$('#studio_more_menu #leave_demo_menu').closest('li').css('display') !== 'none'"))
   # The head row names the screen, so the screen repeats no title.
   expect_false(s$js("$('#screen-open .screen-title').is(':visible')"))

@@ -72,6 +72,54 @@ test_that("A response file with the wrong columns leaves its reason on Responses
   expect_true(ui2_wait(b, "!!document.getElementById('responses_error_card')", 20))
   Sys.sleep(8)  # past a notification's life
   expect_match(ui1_text(b, "responses_error_card"), "undeclared columns")
+  # The advice names the tick box, and the reason sits next to the button.
+  expect_match(ui1_text(b, "responses_error_card"), "untick the strict column check", fixed = TRUE)
+  expect_no_match(ui1_text(b, "responses_error_card"), "meta_cols", fixed = TRUE)
+  expect_lt(ui2_js(b, "document.getElementById('responses_error_card').getBoundingClientRect().top - document.getElementById('load_responses_btn').getBoundingClientRect().bottom"), 120)
+})
+
+test_that("A refused file leaves the open questionnaire's badge alone", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "open"))
+  before <- ui1_text(b, "open_status")
+  doc <- b$DOM$getDocument()
+  node <- b$DOM$querySelector(doc$root$nodeId, "#instr_file")
+  bad <- system.file("extdata", "demos", "verification_tampered.sframe", package = "surveyframe")
+  b$DOM$setFileInputFiles(files = list(normalizePath(bad)), nodeId = node$nodeId)
+  expect_true(ui2_wait(b, "!!document.getElementById('open_refused_card')", 30))
+  expect_match(ui1_text(b, "open_refused_card"), "Integrity check failed", fixed = TRUE)
+  expect_match(ui1_text(b, "open_refused_card"), "is still open", fixed = TRUE)
+  expect_identical(ui1_text(b, "open_status"), before)
+})
+
+test_that("The Version box on Open Questionnaire breaks no word", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "open"))
+  expect_true(ui2_wait(b, "!!document.getElementById('open_version')", 20))
+  expect_true(ui2_js(b, "(function(){var e=document.getElementById('open_version'),s=document.createElement('span');s.style.whiteSpace='nowrap';var ok=true,t=e.textContent;t.trim().split(/[ ]+/).forEach(function(w){s.textContent=w;e.appendChild(s);if(s.offsetWidth>e.clientWidth)ok=false;});s.remove();return ok;})()"))
+})
+
+test_that("A response file without a question's column is refused, or loads with a note", {
+  b <- ui1_studio("likert_scale", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "responses"))
+  x <- utils::read.csv(system.file("extdata", "demos", "likert_scale_responses.csv", package = "surveyframe"),
+                       colClasses = "character", check.names = FALSE)
+  f <- tempfile(fileext = ".csv")
+  on.exit(unlink(f))
+  utils::write.csv(x[setdiff(names(x), "org_2")], f, row.names = FALSE, na = "")
+  doc <- b$DOM$getDocument()
+  node <- b$DOM$querySelector(doc$root$nodeId, "#resp_file")
+  b$DOM$setFileInputFiles(files = list(normalizePath(f)), nodeId = node$nodeId)
+  expect_true(ui2_wait(b, "$('#resp_file_progress').text().indexOf('complete') >= 0 || $('#resp_file_progress .progress-bar').width() > 0", 20))
+  Sys.sleep(1)
+  ui2_js(b, "document.getElementById('load_responses_btn').click(); true")
+  expect_true(ui2_wait(b, "!!document.getElementById('responses_error_card')", 20))
+  expect_match(ui1_text(b, "responses_error_card"), "org_2", fixed = TRUE)
+  ui2_js(b, "document.getElementById('resp_strict').click(); true")
+  Sys.sleep(1)
+  ui2_js(b, "document.getElementById('load_responses_btn').click(); true")
+  expect_true(ui2_wait(b, "!!document.getElementById('responses_absent_card')", 30))
+  expect_match(ui1_text(b, "responses_absent_card"), "org_2", fixed = TRUE)
 })
 
 ui1_close()

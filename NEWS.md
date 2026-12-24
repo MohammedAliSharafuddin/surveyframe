@@ -262,7 +262,7 @@ after these changes.
   it covered the first bar.
 
 * Quality and Missing data say they are working while they draw, which takes
-  a few seconds the first time in the browser version. The screens were
+  a minute or two the first time in the browser version. The screens were
   blank meanwhile.
 
 * In the browser version, Missing data says Little's MCAR test runs in
@@ -401,8 +401,20 @@ after these changes.
   row alone. After a save, Design's own state reads "Saved", and the head
   row says where.
 * A demo reads "Demo, not saved" in the head row, as its banner says that
-  changes are not saved. On a phone the demo tag reads the same. Design no
-  longer shows "Saved" beside it in a demo.
+  changes are not saved. On a narrow phone the tag shows "Demo", so the
+  title has room beside it. Design no longer shows "Saved" beside it in a
+  demo.
+* A response file without a question's column no longer loads in silence.
+  With the strict column check on, Responses refuses the file and names the
+  missing columns, as the check's label says. With it off, and for a Google
+  Sheet, the file loads and Quality names them. The reason for a refusal now
+  sits under Load responses and names the tick box, where it named arguments
+  of `read_responses()`.
+* A .sframe file that fails its check no longer marks the questionnaire
+  already open as "Not verified". A card names the refused file and says
+  which questionnaire is still open.
+* In Record an amendment, the reason and the deviation report take the
+  dialog's full width, and the amendment log gives the reason room to read.
 * Open the demo, and Or load the bundled demo on Responses, now ask first
   when the open questionnaire has changes in no file yet or a saved study
   is open. Keep working leaves it open. With a blank start, or a demo with

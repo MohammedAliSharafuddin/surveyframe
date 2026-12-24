@@ -106,14 +106,14 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
                     lapply(defaults$summary %||% sframe_studio_amend_summary(preview), shiny::tags$div)),
     shiny::selectInput(ns("reason_code"), "Why was this change made?", choices = sframe_studio_reason_choices,
                        selected = code),
-    shiny::textAreaInput(ns("reason_text"), "What changed and why", rows = 2,
+    shiny::textAreaInput(ns("reason_text"), "What changed and why", rows = 3, width = "100%",
                          value = defaults$reason_text %||% "",
                          placeholder = "Required."),
     shiny::selectInput(ns("tier"), "Type of change", choices = tiers, selected = tier),
     shiny::tags$p(class = "hint", "A correction fixes data or wording. A design amendment changes what is measured or analysed, and needs a deviation report."),
     shiny::conditionalPanel(
       condition = "input.tier == 'design'", ns = ns,
-      sframe_studio_cite_field(shiny::textAreaInput(ns("deviation_report"), "Deviation report", rows = 3,
+      sframe_studio_cite_field(shiny::textAreaInput(ns("deviation_report"), "Deviation report", rows = 3, width = "100%",
         value = defaults$deviation_report %||% "",
         placeholder = "What changed in the research question, method or model, and why."), "Deviation report")),
     shiny::fluidRow(

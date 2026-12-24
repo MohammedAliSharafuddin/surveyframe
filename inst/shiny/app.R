@@ -1864,6 +1864,31 @@ studio_nav_heading <- function(label) {
 # and Missing data took 6 to 8 seconds to appear in the browser build, with
 # nothing on the screen meanwhile (finding 91). The first value, even an
 # empty one, replaces the line.
+# Reads responses and keeps what the reader said about absent columns, which
+# a Shiny observer would lose. With refuse = TRUE an absent question column
+# stops the load, as the strict column check on Responses promises.
+studio_read_responses <- function(read, refuse = FALSE) {
+  absent <- character(0)
+  data <- withCallingHandlers(read(), sframe_missing_data_warning = function(w) {
+    absent <<- c(absent, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  if (refuse && length(absent) > 0) {
+    stop(paste(c(absent, paste(
+      "Add the missing columns to the file, or untick the strict column check",
+      "to load it without them.")), collapse = "\n"), call. = FALSE)
+  }
+  list(data = data, absent = absent)
+}
+
+# The reader's advice on extra columns names R arguments. Studio's reader has
+# a tick box for the same choice, so the message names that.
+studio_import_message <- function(msg) {
+  gsub("Declare them in meta_cols or set strict = FALSE.",
+       "Remove the extra columns from the file, or untick the strict column check to keep them.",
+       msg, fixed = TRUE)
+}
+
 studio_pending_output <- function(id, text) {
   htmltools::tagAppendChild(uiOutput(id),
     tags$p(class = "hint studio-pending", role = "status", text))
@@ -2254,6 +2279,12 @@ ui <- fluidPage(
         #studio_demo_banner, .studio-subtabs.studio-subtabs-design { display: none !important; }
         .studio-main:has(#studio_demo_banner) .studio-head-demo { display: inline-block; }
         .studio-main:has(#studio_demo_banner) .studio-more-demo { display: list-item; }
+        /* On a narrow phone the badge shows Demo, so the title keeps its
+           room. A screen reader still has the whole text. */
+        @media (max-width: 480px) {
+          .studio-head-demo { font-size: 0; }
+          .studio-head-demo::before { content: 'Demo'; font-size: 0.786rem; }
+        }
         .screen .screen-title { display: none; }
         .screen-head:has(> .screen-title:only-child) { display: none; }
         /* An address field takes the full width, with its Copy link under it. */
@@ -2380,7 +2411,10 @@ ui <- fluidPage(
       .stat-box .stat-val { font-size: 28px; font-weight: 700; color: var(--sf-ink); }
       /* A value longer than a number, such as a version or a date range,
          takes a smaller size, so it stays inside its tile. */
-      .stat-box .stat-val.stat-val-long { font-size: 17px; line-height: 1.3; padding-top: 6px; overflow-wrap: anywhere; }
+      .stat-box .stat-val.stat-val-long { font-size: 15px; line-height: 1.3; padding-top: 6px; overflow-wrap: break-word; }
+      /* The reason in the amendment log reads as a sentence, a few lines deep. */
+      #amendment_log_table th:nth-child(3), #amendment_log_table td:nth-child(3) { min-width: 240px; }
+      .stat-box:has(> .stat-val-long) { padding-left: 6px; padding-right: 6px; }
       .stat-box .stat-lbl { font-size: 12px; color: var(--sf-text-3); margin-top: 4px; }
       /* Explore's progress against the planned sample size: the count, a
          bar that fills to the planned size, and the stopping rule. */
@@ -3652,6 +3686,7 @@ ui <- fluidPage(
             tags$p(class = "hint start-loading", id = "demo_loading", role = "status"))),
         tags$div(class = "card",
           tags$div(class = "card-title", "The open questionnaire"),
+          uiOutput("open_refused"),
           uiOutput("open_status")
         ),
         uiOutput("instrument_summary_card")
@@ -3912,6 +3947,8 @@ ui <- fluidPage(
           ),
           actionButton("load_responses_btn", "Load responses", class = "btn-outline sf-secondary")
         ),
+        # The reason a file was refused sits under the button that loads it.
+        uiOutput("responses_error"),
         tags$div(class = "card",
           tags$div(class = "card-title", "Loading responses collected elsewhere"),
           tags$p(class = "hint",
@@ -3926,7 +3963,6 @@ ui <- fluidPage(
           tags$p(class = "hint",
             "This opens the Visitor experience survey demo with its responses, in place of the open questionnaire.")
         ),
-        uiOutput("responses_error"),
         uiOutput("responses_summary_card"),
         uiOutput("responses_amend_card")
       ),
@@ -3943,11 +3979,12 @@ ui <- fluidPage(
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Quality"),
           studio_next_primary("reliability", "Check reliability")),
         uiOutput("quality_gate"),
+        uiOutput("responses_absent"),
         # The chart first, then the tables it summarises.
         # Each chart is placed only when it has something to draw, where it
         # left an empty 260 pixels (see the chart boxes in the server).
         uiOutput("studio_quality_chart_box"),
-        studio_pending_output("quality_output", "Checking the responses. This takes a few seconds the first time."),
+        studio_pending_output("quality_output", "Checking the responses. The first time can take a minute or two."),
         uiOutput("studio_missing_chart_box"),
         uiOutput("remove_response_card"),
         uiOutput("quality_amend_card")
@@ -4893,6 +4930,7 @@ server <- function(input, output, session) {
     tryCatch({
       path <- sframe_validate_upload(input$instr_file, "sframe")
       loaded <- read_sframe(path)
+      rv$open_refused <- NULL
       rv$builder <- builder_state_from_instrument(loaded)
       rv$instrument <- loaded
       rv$responses <- NULL
@@ -4907,7 +4945,9 @@ server <- function(input, output, session) {
       switch_tab("preview")
     }, error = function(e) {
       msg <- studio_open_error_message(e, input$instr_file)
-      rv$open_verification <- msg
+      # The questionnaire already open stays open, and keeps its own badge.
+      if (is.null(rv$instrument)) rv$open_verification <- msg
+      else rv$open_refused <- msg
       showNotification(msg, type = "error")
     })
     session$sendCustomMessage("studio-loaded", list())
@@ -5702,21 +5742,23 @@ server <- function(input, output, session) {
     time_col <- trim_or_null(input$resp_time_col)
     tryCatch({
       path <- sframe_validate_upload(input$resp_file, "csv")
-      rv$responses <- read_responses(
+      got <- studio_read_responses(function() read_responses(
         x = path,
         instrument = rv$instrument,
         respondent_id = id_col,
         submitted_at = time_col,
         strict = isTRUE(input$resp_strict)
-      )
+      ), refuse = isTRUE(input$resp_strict))
+      rv$responses <- got$data
+      rv$responses_absent <- got
       rv$responses_error <- NULL
       showNotification(paste(nrow(rv$responses), "responses loaded."), type = "message")
       switch_tab("quality")
     }, error = function(e) {
       # The reason stays on the panel until the next load: a notification
       # alone was gone in seconds, before a long column list could be read.
-      rv$responses_error <- conditionMessage(e)
-      showNotification(paste("Error:", conditionMessage(e)), type = "error")
+      rv$responses_error <- studio_import_message(conditionMessage(e))
+      showNotification(paste("Error:", rv$responses_error), type = "error")
     })
   })
 
@@ -5734,13 +5776,15 @@ server <- function(input, output, session) {
       return(invisible(NULL))
     }
     tryCatch({
-      rv$responses <- read_sheet_responses(
+      got <- studio_read_responses(function() read_sheet_responses(
         sheet_id      = sheet,
         instrument    = rv$instrument,
         sheet_name    = trim_or_null(input$sheet_tab) %||% "Responses",
         respondent_id = trim_or_null(input$sheet_id_col),
         submitted_at  = trim_or_null(input$sheet_time_col)
-      )
+      ))
+      rv$responses <- got$data
+      rv$responses_absent <- got
       rv$responses_error <- NULL
       showNotification(paste(nrow(rv$responses), "responses read from the Google Sheet."),
                        type = "message")
@@ -5960,6 +6004,15 @@ server <- function(input, output, session) {
       empty_label = "No checks yet.")
   })
 
+  observeEvent(rv$instrument, rv$open_refused <- NULL, ignoreNULL = FALSE)
+  output$open_refused <- renderUI({
+    req(rv$open_refused, rv$instrument)
+    tags$div(class = "card sf-error-card", id = "open_refused_card", role = "alert",
+      tags$div(class = "card-title", "The file was not opened"),
+      tags$p(rv$open_refused),
+      tags$p(class = "hint", paste0("\"", rv$instrument$meta$title %||% "Untitled", "\" is still open.")))
+  })
+
   output$open_status <- renderUI({
     tagList(studio_open_badge(),
       if (!is.null(rv$instrument)) tags$a(class = "open-version", href = "#", `data-tab` = "amendments",
@@ -6091,6 +6144,17 @@ server <- function(input, output, session) {
     tags$div(class = "card sf-error-card", id = "responses_error_card", role = "alert",
       tags$div(class = "card-title", "The responses were not loaded"),
       lapply(strsplit(msg, "\n", fixed = TRUE)[[1]], function(line) tags$p(line)))
+  })
+
+  # A file loaded without some of its question columns says so on Quality,
+  # where a load leads, for as long as those responses are the ones loaded.
+  output$responses_absent <- renderUI({
+    got <- rv$responses_absent
+    req(rv$responses, length(got$absent) > 0, identical(rv$responses, got$data))
+    tags$div(class = "card sf-error-card", id = "responses_absent_card", role = "status",
+      tags$div(class = "card-title", "Some questions have no column in this file"),
+      lapply(got$absent, function(line) tags$p(line)),
+      tags$p(class = "hint", "Their answers are missing from every result."))
   })
 
   output$responses_summary_card <- renderUI({
