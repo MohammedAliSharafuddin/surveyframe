@@ -429,8 +429,11 @@ test_that("Explore's Download CSV shows on every view and holds the responses th
 test_that("Responses puts the Google Sheet card first, with Read from Google Sheet as its primary (item 12f)", {
   b <- ui1_studio("factor_structure")
   expect_true(ui1_screen(b, "responses"))
-  titles <- ui2_js(b, "$('#screen-responses > .card > .card-title').map(function(){ return $(this).text(); }).get().join('|')")
-  expect_match(titles, "^Read responses from a deployed Google Sheet\\|Response data\\|Loading responses collected elsewhere")
+  # The PostgreSQL card is in the page and hidden on the sheet route, so the
+  # order is read over the cards the route shows.
+  titles <- ui2_js(b, "$('#screen-responses > .card').filter(function(){ return getComputedStyle(this).display !== 'none'; }).children('.card-title').map(function(){ return $(this).text(); }).get().join('|')")
+  expect_match(titles, "^Read responses from a deployed Google Sheet\\|Response data\\|Loading responses collected elsewhere$")
+  expect_identical(ui2_js(b, "getComputedStyle(document.getElementById('pg-responses-card')).display"), "none")
   expect_identical(ui2_js(b, "$('#screen-responses .sf-primary:visible').attr('id')"), "load_sheet_btn")
   expect_true(ui2_js(b, "$('#load_responses_btn').hasClass('btn-outline')"))
   has_gs <- requireNamespace("googlesheets4", quietly = TRUE)

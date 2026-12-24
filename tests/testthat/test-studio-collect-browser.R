@@ -70,8 +70,13 @@ test_that("the Collect screen downloads the survey and its collector", {
   # The sheet route's 8 steps show, and the PostgreSQL route's stay hidden
   # until it is chosen.
   expect_identical(js("$('#host-sheet-card .sf-stepper > li').length"), 8L)
-  expect_true(js("$('#host-sheet-card').is(':visible')"))
-  expect_false(js("$('#host-pg-card').is(':visible')"))
+  # The Host screen is not the active one here, so read the route rule
+  # itself: the sheet card is shown and the PostgreSQL card is hidden.
+  route_shown <- function(id) js(paste0(
+    "getComputedStyle(document.getElementById('", id, "')).display !== 'none'"))
+  expect_true(route_shown("host-sheet-card"))
+  expect_false(route_shown("host-pg-card"))
+  expect_false(route_shown("collect-pg-card"))
   js(paste0("$('#collect_endpoint').val('", endpoint, "').trigger('change'); true"))
   # With the web app address in, Collect points to the Host test, and the
   # survey link to share shows once a test reply for that address passes.
