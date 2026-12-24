@@ -474,7 +474,7 @@ test_that("on a phone the whole save button shows, saved or unsaved, with a wide
                   launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
-  withr::defer({ s$b$close(); s$proc$kill_tree() })
+  on.exit({ s$b$close(); s$proc$kill_tree() }, add = TRUE)
   expect_true(s$wait("!!document.getElementById('design_save') && document.getElementById('design_save').offsetParent !== null"))
   # Download joins the row a moment later and takes 48 px of it.
   expect_true(s$wait("!!document.getElementById('design_sframe_dl') && document.getElementById('design_sframe_dl').offsetParent !== null"))
