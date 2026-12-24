@@ -129,6 +129,21 @@ gz_size <- function(f) {
 }
 first_rel <- readLines(file.path(here, "first_files.txt"))
 first_rel <- first_rel[nzchar(first_rel) & !startsWith(first_rel, "#")]
+# The script chunks shinylive.js imports, followed from file to file. Their
+# names carry a hash that changes with each shinylive release.
+chunks <- character(0)
+todo <- "shinylive.js"
+while (length(todo)) {
+  f <- file.path(site, "shinylive", todo[1])
+  todo <- todo[-1]
+  if (!file.exists(f)) next
+  found <- unique(regmatches(readLines(f, warn = FALSE), gregexpr("\\./chunk-[A-Za-z0-9_-]+\\.js", readLines(f, warn = FALSE))))
+  found <- sub("^\\./", "", unique(unlist(found)))
+  new_chunks <- setdiff(found, chunks)
+  chunks <- c(chunks, new_chunks)
+  todo <- c(todo, new_chunks)
+}
+first_rel <- unique(c(file.path("shinylive", chunks), first_rel))
 first_rel <- c(first_rel, file.path("shinylive", "webr", vapply(meta[match(start, pkgs)], function(m) as.character(m$path), "")))
 miss <- first_rel[!file.exists(file.path(site, first_rel))]
 if (length(miss)) stop("Start-up files missing from the build: ", paste(miss, collapse = ", "))
