@@ -253,6 +253,16 @@ sframe_wrapped_x <- function(scale = TRUE) {
   c(list(ggplot2::theme(axis.text.x = ggplot2::element_text(lineheight = 0.9))),
     if (isTRUE(scale)) list(ggplot2::scale_x_discrete(labels = sframe_wrap_label)))
 }
+# The axis of a chart of counts marks whole numbers only: 1 answer used to
+# give 0.00, 0.25, 0.50. `counts` that carry decimals, as weighted ones do,
+# keep ggplot2's own marks.
+sframe_count_axis <- function(counts = NULL) {
+  if (is.numeric(counts) && any(counts != round(counts), na.rm = TRUE)) return(NULL)
+  ggplot2::scale_y_continuous(breaks = function(limits) {
+    at <- pretty(limits)
+    round(at[abs(at - round(at)) < 1e-8])
+  })
+}
 # Horizontal bars when the categories are many or their labels long, which
 # a vertical chart can only show crowded: over 8 categories, or a label over
 # 24 characters.
@@ -302,6 +312,7 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
     ggplot2::labs(x = if (!faceted && length(result$variable) == 1)
                     sframe_wrap_label(.sframe_title_case_names(result$variable), 60) else "Response",
                   y = "Frequency") +
+    sframe_count_axis(tbl$Frequency) +
     theme_surveyframe(palette = palette)
   if (flip) {
     return(p + ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(x, 32)) +
@@ -593,6 +604,7 @@ sframe_plot_term_frequency <- function(result, palette = c("web", "print")) {
     ggplot2::coord_flip() +
     ggplot2::scale_x_discrete(labels = function(x) sub("\r.*$", "", x)) +
     ggplot2::labs(title = title, x = "Term", y = "Frequency") +
+    sframe_count_axis(bar_tbl$n) +
     theme_surveyframe(palette = palette)
   if (grouped) p <- p + ggplot2::facet_wrap(~ group, scales = "free_y")
   p
@@ -714,6 +726,7 @@ sframe_plot_crosstab <- function(result, palette = c("web", "print")) {
                                      fill = .data$Column)) +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.78),
                       width = 0.7, colour = brand$ink, linewidth = 0.3) +
+    (if (identical(y_label, "Count")) sframe_count_axis(long$Count)) +
     ggplot2::scale_fill_manual(values = sframe_category_fills(levels(long$Column),
                                                               result$column_categories, palette)) +
     ggplot2::labs(
@@ -2133,6 +2146,7 @@ sframe_plot_item_chart <- function(item, col_data, choice_set = NULL,
     p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$label, y = .data$freq)) +
       ggplot2::geom_col(fill = brand$fill, colour = brand$ink, linewidth = 0.3, width = 0.72) +
       ggplot2::labs(x = sframe_axis_name(item), y = "Frequency") +
+      sframe_count_axis() +
       theme_surveyframe(palette = palette)
     if (flip) {
       p + ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(x, 32)) +
@@ -2150,6 +2164,7 @@ sframe_plot_item_chart <- function(item, col_data, choice_set = NULL,
       ggplot2::geom_histogram(fill = brand$fill, colour = brand$ink, linewidth = 0.3,
                               bins = bins) +
       ggplot2::labs(x = sframe_axis_name(item), y = "Count") +
+      sframe_count_axis() +
       theme_surveyframe(palette = palette)
   } else {
     NULL
@@ -2204,6 +2219,7 @@ sframe_plot_scale_chart <- function(scores, label, palette = c("web", "print")) 
                         linetype = "dashed") +
     ggplot2::labs(x = paste0(label, " score"), y = "Count",
                  subtitle = sprintf("M = %.2f", m)) +
+    sframe_count_axis() +
     theme_surveyframe(palette = palette)
 }
 
@@ -3278,6 +3294,7 @@ sframe_plot_sentiment <- function(result, palette = c("web", "print")) {
       title = paste("Sentiment for", result$variable_label %||% result$variable %||% ""),
       x = if (grouped) "Group" else "Responses", y = "Response count (negative | positive)"
     ) +
+    sframe_count_axis(bar_tbl$n) +
     theme_surveyframe(palette = palette)
   if (grouped) p <- p + ggplot2::facet_wrap(~ group, scales = "free_y")
   p
