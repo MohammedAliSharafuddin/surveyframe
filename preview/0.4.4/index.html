@@ -4,17 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SurveyStudio</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B3A78"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="favicon.png">
-    <script
-      src="./shinylive/load-shinylive-sw.js"
-      type="module"
-    ></script>
-    <script type="module">
-      import { runExportedApp } from "./shinylive/shinylive.js";
-      runExportedApp({
-        id: "root",
-        appEngine: "r",
-      });
-    </script>
     <link rel="stylesheet" href="./shinylive/style-resets.css" />
     <link rel="stylesheet" href="./shinylive/shinylive.css" />
     
@@ -22,6 +11,125 @@
   <body><div id="sf-preview-banner" role="note" style="flex:0 0 auto;background:#7a1f00;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:3px 8px;text-align:center">Preview of surveyframe 0.4.4, not on CRAN. <a href="https://studio.surveyframe.org/" style="color:#fff;text-decoration:underline">Open the released SurveyStudio</a></div><style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}#root{flex:1 1 auto;min-height:0;height:auto!important;width:100%!important}</style>
     
     <div style="height: 100vh; width: 100vw" id="root"></div>
+<!-- .github/preview/start_page.html -->
+<div id="sf-start" role="dialog" aria-labelledby="sf-start-h" style="position:fixed;inset:0;z-index:2147483646;background:#f6f8fb;color:#1b2430;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;overflow:auto;display:none">
+  <div style="max-width:520px;margin:0 auto;padding:56px 20px 32px">
+    <h1 id="sf-start-h" style="font-size:24px;margin:0 0 12px;color:#0B3A78">SurveyStudio</h1>
+    <p id="sf-start-what" style="margin:0 0 12px">SurveyStudio runs R inside this browser. Opening it downloads R and the tools Studio needs to start.</p>
+    <p id="sf-start-size" style="margin:0 0 12px;font-weight:600"></p>
+    <p id="sf-start-data" style="margin:0 0 12px">On mobile data, this download counts against your data allowance. Later visits open from this device and download only what has changed.</p>
+    <p style="margin:0 0 20px">Some analyses need more tools. Studio downloads them the first time you run one, and shows their size first.</p>
+    <button id="sf-start-go" type="button" style="font:600 17px system-ui,sans-serif;padding:12px 28px;border:0;border-radius:6px;background:#0B3A78;color:#fff;cursor:pointer">Start</button>
+    <div id="sf-start-prog" style="display:none;margin-top:20px">
+      <progress id="sf-start-bar" max="1" value="0" style="width:100%;height:14px"></progress>
+      <p id="sf-start-mb" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
+  </div>
+</div>
+<script type="module">
+  const box = document.getElementById("sf-start");
+  const go = document.getElementById("sf-start-go");
+  const bar = document.getElementById("sf-start-bar");
+  const said = document.getElementById("sf-start-mb");
+  const KEY = "sf-start-pressed";
+  const mb = (b) => (b / 1e6).toFixed(1);
+  let first = null;
+  try {
+    const r = await fetch("sfweb-first.json", { cache: "no-cache" });
+    if (r.ok) first = await r.json();
+  } catch (err) {
+    first = null;
+  }
+  const missing = new Map();
+  if (first) {
+    try {
+      const c = await caches.open(first.cache);
+      for (const f of first.files) {
+        const u = new URL(f.path, location.href).href.split("?")[0];
+        const lazy = u.includes("/webr/vfs/") && !/\.(data\.gz|js\.metadata)$/.test(u);
+        const hit = lazy ? await caches.match(u, { ignoreSearch: true }) : await c.match(u + "?sfh=" + f.h);
+        if (!hit) missing.set(f.path, f);
+      }
+    } catch (err) {
+      first.files.forEach((f) => missing.set(f.path, f));
+    }
+  }
+  // The worker reports the files it keeps, which leaves out the single files
+  // webR reads from its file system, so the bar measures the rest and scales
+  // to the total.
+  let total = 0, kept = 0;
+  missing.forEach((f) => { total += f.gz; if (!(f.path.includes("/webr/vfs/") && !/\.(data\.gz|js\.metadata)$/.test(f.path))) kept += f.gz; });
+  const got = new Map();
+  function show() {
+    let done = 0;
+    got.forEach((n, rel) => {
+      const f = missing.get(rel);
+      if (f) done += Math.min(n / f.raw, 1) * f.gz;
+    });
+    const part = kept ? Math.min(done / kept, 1) : 1;
+    bar.value = part;
+    said.textContent = "Downloaded " + mb(part * total) + " of " + mb(total) + " MB";
+  }
+  function ready() {
+    const f = document.querySelector("#root iframe");
+    try {
+      const w = f && f.contentWindow;
+      return !!(w && f.contentDocument.querySelector("a[data-tab]") && w.Shiny && w.Shiny.shinyapp && w.Shiny.shinyapp.isConnected());
+    } catch (err) {
+      return false;
+    }
+  }
+  async function start() {
+    document.documentElement.dataset.sfStart = "started";
+    go.disabled = true;
+    sessionStorage.setItem(KEY, "1");
+    if (total) {
+      document.getElementById("sf-start-prog").style.display = "block";
+      show();
+    }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "sfBytes") { got.set(e.data.rel, e.data.got); show(); }
+      });
+    }
+    await import("./shinylive/load-shinylive-sw.js");
+    if ("serviceWorker" in navigator && !navigator.serviceWorker.controller) {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((r) => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
+      }
+    }
+    const { runExportedApp } = await import("./shinylive/shinylive.js");
+    runExportedApp({ id: "root", appEngine: "r" });
+    const t = setInterval(() => {
+      if (ready()) {
+        clearInterval(t);
+        sessionStorage.removeItem(KEY);
+        box.style.display = "none";
+      }
+    }, 500);
+  }
+  if ((first && !total) || (!first && "serviceWorker" in navigator && navigator.serviceWorker.controller)) {
+    start();
+  } else if (sessionStorage.getItem(KEY) === "1") {
+    box.style.display = "block";
+    go.style.display = "none";
+    start();
+  } else {
+    const conn = navigator.connection || {};
+    document.getElementById("sf-start-size").textContent = !first
+      ? "This visit downloads about 36 MB."
+      : first.files.length === missing.size
+        ? "This first visit downloads about " + mb(total) + " MB."
+        : "Studio has changed since your last visit, so this visit downloads about " + mb(total) + " MB.";
+    if (conn.type === "cellular" || conn.saveData) {
+      document.getElementById("sf-start-data").style.fontWeight = "600";
+    }
+    box.style.display = "block";
+    go.addEventListener("click", start);
+    document.documentElement.dataset.sfStart = "waiting";
+  }
+</script>
     
   </body>
 </html>
