@@ -103,10 +103,11 @@ test_that("Responses reads the table, and deletes unfinished answers only after 
   }, instrument = ins, screen = "responses")
 })
 
-test_that("in the browser, naming a PostgreSQL table opens plan dating and Collect without a test", {
+test_that("in the browser, naming a PostgreSQL table opens Collect without a test", {
   local_mocked_bindings(sframe_in_webr = function() TRUE)
   src <- sframe_installed_text("inst", "shiny", "app.R")
-  expect_match(src, 'shiny::conditionalPanel("output.host_ready",\n          tags$div(class = "card", id = "plan-date-card"', fixed = TRUE)
+  # Date your plan shows on either route, before any test.
+  expect_match(src, 'shiny::conditionalPanel("output.plan_date_open",\n          tags$div(class = "card", id = "plan-date-card"', fixed = TRUE)
   ins <- studio_save_one_question()
   studio_save_server({
     expect_false(isTRUE(srv$host_ready_state()))

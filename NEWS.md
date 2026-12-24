@@ -82,8 +82,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 ## Dating the plan
 
 * `sframe_date_plan()` sends the SHA-256 of the questionnaire's plan note,
-  and a random number, to an RFC 3161 time stamp service, DigiCert unless
-  you choose Sectigo or another, and saves its reply as a receipt (`.tsr`).
+  and a random number, to an RFC 3161 time stamp service, FreeTSA unless
+  you give another's address, and saves its reply as a receipt (`.tsr`).
   Nothing else leaves the computer, and nothing is sent unless you ask.
   `sframe_plan_note()` writes the note itself, 2 lines built from the
   content fingerprint, so any time stamp service, an OSF registration or
@@ -91,16 +91,18 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * `sframe_check_plan_date()` checks a receipt offline: that it dates this
   plan, that its signature matches, that the certificate is for time
   stamping only, that it chains to a known root and that the date falls
-  inside the certificate's validity. A receipt dated before an amendment
-  still matches through the amendment log.
+  inside the certificate's validity. The certificates are judged by the
+  receipt's date, so a receipt still passes after they expire. A receipt
+  dated before an amendment still matches through the amendment log.
 * `render_report(plan_receipt = )` says under the questionnaire's hash when
   the plan was dated and whether it came before the first response, and
   lists the receipt's checks in Provenance. A receipt shows that the plan
   existed by its date. It does not show that no other plan was dated.
-* On Host, once the test answer passes, SurveyStudio offers Date the plan,
-  Save the plan note and Add a receipt. The browser version offers the
-  manual routes: OSF, an e-mail to a supervisor, or a time stamp website.
-* The public verifier explains how to check a receipt.
+* On Host, SurveyStudio offers Date the plan, Save the plan note and Add a
+  receipt. The browser version offers the manual routes: OSF, an e-mail to a
+  supervisor, or a time stamp website.
+* The website's verify page checks a receipt beside its questionnaire, in
+  the browser, and says when the plan was dated.
 * Each response collected by a surveyframe survey page or the Shiny route
   carries the plan's fingerprint, `sframe_plan_fingerprint`, and its
   arrival time, `sframe_received_at`. The Apps Script collector sets the

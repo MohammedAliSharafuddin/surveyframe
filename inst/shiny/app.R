@@ -2284,6 +2284,8 @@ ui <- fluidPage(
         @media (max-width: 480px) {
           .studio-head-demo { font-size: 0; }
           .studio-head-demo::before { content: 'Demo'; font-size: 0.786rem; }
+          .studio-headrow { gap: 8px; }
+          .studio-head-demo { padding: 2px 6px; }
         }
         .screen .screen-title { display: none; }
         .screen-head:has(> .screen-title:only-child) { display: none; }
@@ -2411,7 +2413,7 @@ ui <- fluidPage(
       .stat-box .stat-val { font-size: 28px; font-weight: 700; color: var(--sf-ink); }
       /* A value longer than a number, such as a version or a date range,
          takes a smaller size, so it stays inside its tile. */
-      .stat-box .stat-val.stat-val-long { font-size: 15px; line-height: 1.3; padding-top: 6px; overflow-wrap: break-word; }
+      .stat-box .stat-val.stat-val-long { font-size: 13px; line-height: 1.4; padding-top: 6px; overflow-wrap: break-word; }
       /* The reason in the amendment log reads as a sentence, a few lines deep. */
       #amendment_log_table th:nth-child(3), #amendment_log_table td:nth-child(3) { min-width: 240px; }
       .stat-box:has(> .stat-val-long) { padding-left: 6px; padding-right: 6px; }
@@ -2582,6 +2584,15 @@ ui <- fluidPage(
       .sf-switch-label { font-size: 12px; font-weight: 600; color: var(--sf-text-2); margin-bottom: 4px; }
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
+      /* Date your plan: buttons in 1 even row, which stacks on a phone. */
+      .sf-plan-date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+      .sf-plan-date-row .btn { margin: 0; }
+      @media (max-width: 480px) {
+        .sf-plan-date-row .btn { flex: 1 1 100%; justify-content: center; height: auto; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
+      }
+      .sf-test-pass > .sf-plan-date-row, .plan-msg > .sf-plan-date-row { margin: 12px 0 2px; }
+      .sf-test-pass > p, .plan-msg > p { margin: 0; }
+      #plan-date-card .shiny-input-container { margin-bottom: 0; }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.neutral { background: var(--sf-surface-2); color: var(--sf-ink); }
       .design-warnings .plan-msg { margin: 0 0 8px; }
@@ -3815,9 +3826,9 @@ ui <- fluidPage(
               uiOutput("host_test_status"))
           )
         ),
-        # Dating the plan is optional and never blocks Collect. It comes
-        # after the Host test, as the last step before collection.
-        shiny::conditionalPanel("output.host_ready",
+        # Dating the plan is optional and never blocks Collect. It is the last
+        # step before collection, whichever way the answers are collected.
+        shiny::conditionalPanel("output.plan_date_open",
           tags$div(class = "card", id = "plan-date-card",
             tags$div(class = "card-title", "Date your plan (optional)"),
             uiOutput("plan_date_body")))
@@ -5260,7 +5271,7 @@ server <- function(input, output, session) {
   })
   output$host_passed <- host_passed_state
   outputOptions(output, "host_passed", suspendWhenHidden = FALSE)
-  # Whether Host is done, so plan dating and Collect open. A passed test
+  # Whether Host is done, so Collect opens. A passed test
   # does it, and in the browser on the PostgreSQL route a valid table name
   # does, since the survey app tests the database each time it starts.
   host_ready_state <- reactive({
@@ -5333,25 +5344,39 @@ server <- function(input, output, session) {
              error = function(e) NULL)
   })
   plan_date_status <- reactiveVal(NULL)
+  output$plan_date_open <- reactive(!is.null(rv$instrument))
+  outputOptions(output, "plan_date_open", suspendWhenHidden = FALSE)
   output$plan_date_body <- renderUI({
     req(rv$instrument)
     pd <- plan_date_now()
     has_responses <- is.data.frame(rv$responses) && nrow(rv$responses) > 0
     status <- plan_date_status()
+    dated <- !is.null(pd) && identical(pd$status, "dated")
+    keep <- if (!is.null(rv$plan_receipt)) tags$div(class = "sf-plan-date-row",
+      downloadButton("plan_receipt_dl", "Download the receipt", class = "sf-secondary"),
+      downloadButton("plan_dated_sframe_dl", "Download the dated questionnaire", class = "sf-secondary"))
     tagList(
-      if (is.null(pd)) tags$p(class = "hint",
-        "Get a dated receipt showing that this questionnaire and plan existed before your first response.",
-        if (!sframe_in_webr()) "Only a 64-character fingerprint is sent. Your questions, plan and name stay on this computer."),
+      if (is.null(pd)) tagList(
+        tags$p(class = "hint",
+          if (has_responses)
+            "Responses are loaded already, so a receipt from today cannot show that the plan came first. It shows that this questionnaire and plan existed by today."
+          else "Get a dated receipt showing that this questionnaire and plan existed before your first response.",
+          if (!sframe_in_webr()) " Only a 64-character fingerprint is sent. Your questions, plan and name stay on this computer."),
+        if (!has_responses) tags$p(class = "hint",
+          "Do this last, just before you collect. If you use a Google Sheet, finish the steps above first, since the web app URL is part of what is dated.")),
       if (!is.null(pd) && identical(pd$status, "other_plan") && !has_responses)
         tags$p(class = "plan-msg", role = "status",
                "The questionnaire has changed since it was dated. Date it again before you collect."),
       if (!is.null(pd) && !identical(pd$status, "other_plan"))
-        tags$p(class = if (identical(pd$status, "dated")) "sf-test-pass" else "plan-msg", role = "status",
-               if (identical(pd$status, "dated"))
-                 paste0("Dated ", sframe_plan_date_when(pd$dated_at),
-                        if (!is.na(pd$service)) paste0(", by ", pd$service), ". ",
-                        "Download the receipt and the dated questionnaire, and keep both.")
-               else pd$sentence),
+        tags$div(class = if (dated) "sf-test-pass" else "plan-msg",
+          tags$p(role = "status",
+                 if (dated)
+                   paste0("Dated ", sframe_plan_date_when(pd$dated_at),
+                          if (!is.na(pd$service)) paste0(", by ", pd$service), ". ",
+                          "Download the receipt and the dated questionnaire, and keep both.")
+                 else pd$sentence),
+          keep),
+      if (!is.null(pd) && identical(pd$status, "other_plan")) keep,
       if (!is.null(status)) tags$p(class = "plan-msg", role = "alert", status),
       if (sframe_in_webr()) tagList(
         tags$p(class = "hint", "Here in the browser, date the plan in 1 of 3 ways:"),
@@ -5359,11 +5384,13 @@ server <- function(input, output, session) {
           tags$li("Register the plan on OSF, which is free, works on a phone and dates it in public. Attach the .sframe file and the plan note."),
           tags$li("Send the plan note to your supervisor by e-mail. A person is then the witness. The report does not count it as a receipt."),
           tags$li("Date the plan note on a time stamp website, then add the .tsr file it returns here."))
-      ) else actionButton("plan_date_btn", "Date the plan", class = "btn-primary sf-primary"),
-      tags$div(class = "sf-plan-date-files",
-        downloadButton("plan_note_dl", "Save the plan note", class = "sf-secondary"),
-        if (!is.null(rv$plan_receipt)) downloadButton("plan_receipt_dl", "Download the receipt", class = "sf-secondary"),
-        if (!is.null(rv$plan_receipt)) downloadButton("plan_dated_sframe_dl", "Download the dated questionnaire", class = "sf-secondary")),
+      ),
+      # Host has 1 primary button at a time, so this one is primary only once
+      # the Google Sheet steps are done, and never after the plan is dated.
+      tags$div(class = "sf-plan-date-row",
+        if (!sframe_in_webr()) actionButton("plan_date_btn", if (is.null(pd)) "Date the plan" else "Date it again",
+          class = if (!dated && isTRUE(host_passed_state())) "btn-primary sf-primary" else "sf-secondary"),
+        downloadButton("plan_note_dl", "Save the plan note", class = "sf-secondary")),
       fileInput("plan_receipt_in", "Add a receipt (.tsr)", accept = c(".tsr", ".tst", "application/timestamp-reply"))
     )
   })

@@ -96,7 +96,12 @@ test_that("The Version box on Open Questionnaire breaks no word", {
   b <- ui1_studio("two_group", width = 1280, height = 900)
   expect_true(ui1_screen(b, "open"))
   expect_true(ui2_wait(b, "!!document.getElementById('open_version')", 20))
-  expect_true(ui2_js(b, "(function(){var e=document.getElementById('open_version'),s=document.createElement('span');s.style.whiteSpace='nowrap';var ok=true,t=e.textContent;t.trim().split(/[ ]+/).forEach(function(w){s.textContent=w;e.appendChild(s);if(s.offsetWidth>e.clientWidth)ok=false;});s.remove();return ok;})()"))
+  fits <- "(function(){var e=document.getElementById('open_version'),s=document.createElement('span');s.style.whiteSpace='nowrap';var ok=true,t=e.textContent;t.trim().split(/[ ]+/).forEach(function(w){s.textContent=w;e.appendChild(s);if(s.offsetWidth>e.clientWidth)ok=false;});s.remove();return ok;})()"
+  expect_true(ui2_js(b, fits))
+  # A wide font, as some systems use for the page.
+  ui2_js(b, "var s=document.createElement('style');s.id='wide_font';s.textContent='body,body *:not(i){font-family:\"DejaVu Sans\" !important}';document.head.appendChild(s);true")
+  on.exit(ui2_js(b, "document.getElementById('wide_font').remove();true"), add = TRUE)
+  expect_true(ui2_js(b, fits))
 })
 
 test_that("A response file without a question's column is refused, or loads with a note", {
@@ -194,3 +199,16 @@ test_that("The Plan dialog suggests a method from 2 variables of any kind", {
 })
 
 ui2_close()
+
+test_that("Host shows Date your plan without a Google Sheet, its buttons in even rows", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "host"))
+  expect_true(ui2_wait(b, "$('#plan-date-card').is(':visible') && $('#plan_date_btn').is(':visible')", 20))
+  expect_match(ui1_text(b, "plan_date_body"), "Responses are loaded already", fixed = TRUE)
+  row <- "(function(){var r=['plan_date_btn','plan_note_dl'].map(function(i){return document.getElementById(i).getBoundingClientRect();});return %s;})()"
+  expect_true(ui2_js(b, sprintf(row, "Math.abs(r[0].top-r[1].top)<=1&&Math.abs(r[0].height-r[1].height)<=1&&r[1].left-r[0].right>=8")))
+  # The buttons and the file field start on 1 line down the card.
+  expect_true(ui2_js(b, "Math.abs(document.getElementById('plan_date_btn').getBoundingClientRect().left-document.querySelector('#plan_date_body .shiny-input-container').getBoundingClientRect().left)<=1"))
+  # Host still has 1 primary button.
+  expect_identical(ui2_js(b, "$('#screen-host .sf-primary:visible').length"), 1L)
+})

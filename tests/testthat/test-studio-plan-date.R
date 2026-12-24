@@ -24,12 +24,16 @@ test_that("Host dates the open questionnaire and the report receives the receipt
   studio_save_server(instrument = read_sframe(file.path(pd_dir, "plan.sframe")), screen = "host", {
     body <- as.character(output$plan_date_body$html)
     expect_match(body, "Only a 64-character fingerprint is sent.", fixed = TRUE)
+    expect_match(body, "Do this last, just before you collect.", fixed = TRUE)
     expect_match(body, "Date the plan", fixed = TRUE)
     session$setInputs(plan_date_btn = 1)
     expect_identical(srv$rv$plan_receipt, pd_bytes("rsa"))
     body <- as.character(output$plan_date_body$html)
     expect_match(body, "Dated .* by surveyframe test rsa\\. Download the receipt and the dated questionnaire, and keep both\\.")
     expect_identical(srv$studio_report_args()$plan_receipt, pd_bytes("rsa"))
+    expect_match(body, "Date it again", fixed = TRUE)
+    expect_false(grepl("sf-primary", body, fixed = TRUE))
+    expect_match(body, "plan_receipt_dl.*plan_dated_sframe_dl.*plan_date_btn")
   })
 })
 

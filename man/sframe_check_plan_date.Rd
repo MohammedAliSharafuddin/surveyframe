@@ -32,8 +32,10 @@ counted.
 The checks, in order: the reply is well formed and granted, it dates this
 plan's note, its content digest and signature match, the signing
 certificate is for time stamping only, it chains to a root in
-\code{openssl::ca_bundle()}, and the date falls inside the certificate's
-validity. A receipt that passes every check but the root is reported as
+\code{openssl::ca_bundle()} or to FreeTSA's own root, which surveyframe carries,
+and the date falls inside the certificate's validity. The certificates are
+judged by the receipt's date, so a receipt still passes after they expire.
+A receipt that passes every check but the root is reported as
 dated by a service surveyframe does not recognise, and its timing is not
 confirmed.
 

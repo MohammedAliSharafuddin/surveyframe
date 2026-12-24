@@ -12,8 +12,8 @@ sframe_date_plan(instrument, path, service = NULL, overwrite = FALSE)
 \item{path}{Character. Where to save the receipt, usually \verb{<study>.tsr}
 beside \verb{<study>.sframe}.}
 
-\item{service}{Character or NULL. \code{"digicert"} (the default) or
-\code{"sectigo"}, or the address of another RFC 3161 service.}
+\item{service}{Character or NULL. \code{"freetsa"} (the default), or the
+address of another RFC 3161 service whose terms allow your use.}
 
 \item{overwrite}{Logical. Whether to replace an existing receipt.}
 }
@@ -29,6 +29,11 @@ the receipt. Nothing else leaves the computer: no title, name, path or R
 version. It runs only when called, with 1 try and a 15 second limit.
 }
 \details{
+The default service is FreeTSA, \url{https://freetsa.org}, an independent
+project that any software may use at up to 1 request a second. It has no
+outside audit and promises no uptime. For stronger evidence, also register
+the plan with OSF or Zenodo.
+
 Save a copy of the dated \code{.sframe} file beside the receipt, since an
 amended file no longer holds the original wording. An amended file still
 points to its receipt through its amendment log.
