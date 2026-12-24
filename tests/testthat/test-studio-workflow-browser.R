@@ -272,6 +272,7 @@ test_that("the format toolbar shows on an interpretation box's focus, inserts Ma
 
   # The amendment dialog's deviation report takes the same toolbar.
   expect_true(ui1_screen(b, "quality"))
+  expect_true(ui2_wait(b, "!!document.getElementById('quality_amend_btn')", 30))
   ui2_js(b, "$('#quality_amend_btn').click(); true")
   expect_true(ui2_wait(b, ui1_modal_open, 20))
   expect_true(ui2_wait(b, "!!window.studioPickers['amend_dlg-deviation_report']", 10))
