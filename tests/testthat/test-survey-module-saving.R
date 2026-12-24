@@ -36,6 +36,9 @@ test_that("on_submit gets a 1-row data frame, as a table writer takes it", {
   expect_identical(nrow(got), 1L)
   expect_identical(names(got)[1:2], c("response_id", "respondent_id"))
   expect_identical(got$t1, "fine")
+  # Every column is a plain vector, so a table writer stores 1 value a cell.
+  expect_false(any(vapply(got, is.list, logical(1))))
+  expect_true(all(lengths(got) == 1L))
 })
 
 test_that("a second press of Submit after a failed save carries the same identifiers", {
@@ -95,4 +98,26 @@ test_that("run_survey()'s messages to the participant hold no error text", {
   expect_warning(sframe_persist_response(row, tempfile(fileext = ".csv"),
                                          function(r) stop("FATAL: role survey_admin"), NULL),
                  "survey_admin")
+})
+
+test_that("on_submit's row has no list columns for a choose-any and a matrix question", {
+  ins <- sframe_instrument(title = "Saving", components = list(
+    sframe_choice_set("yn", values = c("a", "b", "c"), labels = c("Apples", "Bananas", "Cherries")),
+    sframe_choice_set("agree3", values = 1:3, labels = c("Disagree", "Neutral", "Agree")),
+    sframe_item("fruit", "Which do you eat?", "multiple_choice", choice_set = "yn"),
+    sframe_item("grid", "How far do you agree?", "matrix", choice_set = "agree3",
+                matrix_items = c("taste", "price"))))
+  got <- NULL
+  shiny::testServer(sframe_survey_server,
+                    args = list(instrument = ins, on_submit = function(r) { got <<- r; invisible(NULL) }), {
+    session$setInputs(sf_start = 1)
+    session$setInputs(sf1_fruit = c("a", "c"), sf1_grid__1 = "3", sf1_grid__2 = "2")
+    suppressWarnings(session$setInputs(sf_next = 1))
+    suppressWarnings(session$setInputs(sf_next = 2))
+  })
+  expect_s3_class(got, "data.frame")
+  expect_identical(nrow(got), 1L)
+  expect_false(any(vapply(got, is.list, logical(1))))
+  expect_true(all(lengths(got) == 1L))
+  expect_identical(c(got$fruit__a, got$fruit__c, got$grid__taste, got$grid__price), c("1", "1", "3", "2"))
 })
