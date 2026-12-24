@@ -692,7 +692,10 @@ after these changes.
   retry after a save that landed keeps 1 row. `read_postgres_responses()`
   reads the submitted responses against the instrument, and
   `sframe_postgres_delete_unfinished()` deletes those started and never
-  submitted. The connection settings come from the `SURVEYFRAME_DB_`
+  submitted. Setup also creates 4 database functions, and the survey app's
+  own login, named in `survey_login`, may run them and cannot read the
+  table, so a leaked survey password opens 1 unfinished response at a time,
+  and only with its resume key. The table holds a hash of each key. The connection settings come from the `SURVEYFRAME_DB_`
   environment variables or a list, the connection is encrypted unless you
   say otherwise, and a failure is reported in plain words, with the
   database's own message kept to the console. DBI and RPostgres join
@@ -701,8 +704,9 @@ after these changes.
   questionnaire, ready to deploy. The app tests the database each time it
   starts, and stays closed to respondents until the test passes.
 * `sframe_survey_server()` takes `on_page`, called with the answers so far
-  after each page, and `resume`, which reopens a response from the link the
-  respondent was given. A respondent can stop partway and finish later on
+  after each page, `resume`, which reopens a response from the link the
+  respondent was given, and `discard`, which deletes those saved answers
+  when the respondent presses Start again. A respondent can stop partway and finish later on
   any device. The page tells them their answers are saved and shows the link
   to keep.
 

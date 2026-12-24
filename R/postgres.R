@@ -38,6 +38,8 @@
 #'   `on_submit` and `on_page` of [sframe_survey_server()].
 #' - `sframe_postgres_resume()` returns the function to give to `resume`,
 #'   which opens a respondent's saved answers from their resume link.
+#' - `sframe_postgres_discard()` returns the function to give to `discard`,
+#'   which deletes a respondent's saved answers when they press Start again.
 #' - `sframe_postgres_delete_unfinished()` deletes the responses that were
 #'   started and never submitted. Nothing is deleted on its own.
 #'
@@ -45,6 +47,20 @@
 #' respondent's row is keyed on `respondent_id`, so a save that reached the
 #' database and then reported an error, and a second press of Submit, leave
 #' 1 row. A submitted response is never overwritten.
+#'
+#' # 2 logins
+#'
+#' Use 2 database logins. Your own login creates the table and reads the
+#' responses. The survey app's login, named in `survey_login`, may only run
+#' 4 database functions that setup creates: save a response, open the 1
+#' unfinished response whose resume key it is given, delete that response,
+#' and list the table's columns. It cannot read the table, so a leaked survey
+#' password opens 1 unfinished response at a time, and only with that
+#' response's key. The table stores a hash of each key, so reading the table
+#' gives no working link either. Create the survey login in your database's
+#' dashboard first, then name it here. `sframe_postgres_test()` checks the
+#' login it runs as, so run it in the app with the survey login: the app
+#' does this each time it starts.
 #'
 #' # Settings
 #'
@@ -72,10 +88,14 @@
 #' @param settings A named list of connection settings (`host`, `port`,
 #'   `dbname`, `user`, `password`, `sslmode`). `NULL` reads them from the
 #'   environment variables above.
+#' @param survey_login The database login the survey app connects as. Setup
+#'   lets it run the 4 functions and takes away any right it had on the
+#'   table. `NULL` leaves rights as they are, for a study where 1 login does
+#'   both.
 #' @return `sframe_postgres_setup()` returns the table's columns,
 #'   invisibly. `sframe_postgres_test()` returns `TRUE`, or stops with a
-#'   plain reason. `sframe_postgres_store()` and `sframe_postgres_resume()`
-#'   return functions. `sframe_postgres_delete_unfinished()` returns the
+#'   plain reason. `sframe_postgres_store()`, `sframe_postgres_resume()` and
+#'   `sframe_postgres_discard()` return functions. `sframe_postgres_delete_unfinished()` returns the
 #'   number of rows deleted.
 #' @export
 #' @family Collect functions
@@ -83,12 +103,13 @@
 #' @examples
 #' if (interactive() && nzchar(Sys.getenv("SURVEYFRAME_DB_HOST"))) {
 #' instr <- sframe_demo("two_group")$instrument
-#' sframe_postgres_setup(instr, "two_group_responses")
+#' sframe_postgres_setup(instr, "two_group_responses", survey_login = "two_group_survey")
 #' sframe_postgres_test(instr, "two_group_responses")
 #' }
-sframe_postgres_setup <- function(instrument, table, settings = NULL) {
+sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_login = NULL) {
   sframe_check_instrument(instrument)
   sframe_pg_check_table(table)
+  if (!is.null(survey_login)) sframe_pg_check_name(survey_login, "survey_login")
   cols <- sframe_pg_columns(instrument)
   con <- sframe_pg_connect(settings)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -106,6 +127,14 @@ sframe_postgres_setup <- function(instrument, table, settings = NULL) {
                                sframe_pg_q(con, paste0(substr(table, 1, 50), "_resume_key")),
                                " ON ", tbl, " (", sframe_pg_q(con, "sframe_resume_key"), ")"))
     DBI::dbExecute(con, paste0("ALTER TABLE ", tbl, " ENABLE ROW LEVEL SECURITY"))
+    sframe_pg_create_functions(con, table, cols)
+    fns <- sframe_pg_function_signatures(con, table)
+    for (f in fns) DBI::dbExecute(con, paste0("REVOKE ALL ON FUNCTION ", f, " FROM PUBLIC"))
+    if (!is.null(survey_login)) {
+      who <- sframe_pg_q(con, survey_login)
+      DBI::dbExecute(con, paste0("REVOKE ALL ON TABLE ", tbl, " FROM ", who))
+      for (f in fns) DBI::dbExecute(con, paste0("GRANT EXECUTE ON FUNCTION ", f, " TO ", who))
+    }
   })
   invisible(cols)
 }
@@ -118,32 +147,31 @@ sframe_postgres_test <- function(instrument, table, settings = NULL) {
   cols <- sframe_pg_columns(instrument)
   con <- sframe_pg_connect(settings)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
+  f <- sframe_pg_function_names(con, table)
   sframe_pg_try(con, {
-    have <- DBI::dbGetQuery(con, paste0(
-      "SELECT column_name FROM information_schema.columns WHERE table_name = ",
-      DBI::dbQuoteString(con, table)))$column_name
-    if (!length(have)) {
-      stop("sframe_pg_plain: The table ", table, " does not exist yet. Create it first.")
-    }
+    have <- DBI::dbGetQuery(con, paste0("SELECT unnest(", f$columns, "()) AS name"))$name
     short <- setdiff(cols, have)
     if (length(short)) {
       stop("sframe_pg_plain: The table ", table, " has no column for ", paste(short, collapse = ", "),
            ". Create the table again to add them.")
     }
     id <- paste0("SF_TEST_", sframe_new_response_id())
+    key <- sframe_new_resume_key()
     row <- stats::setNames(as.list(rep("test", length(cols))), cols)
     row$respondent_id <- id
-    row$sframe_resume_key <- NA_character_
+    row$sframe_complete <- "false"
+    row$sframe_resume_key <- key
     DBI::dbExecute(con, "BEGIN")
     done <- FALSE
     on.exit(if (!done) try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE), add = TRUE, after = FALSE)
-    sframe_pg_upsert(con, table, row)
-    back <- DBI::dbGetQuery(con, paste0("SELECT ", sframe_pg_q(con, "respondent_id"), " FROM ",
-                                        sframe_pg_q(con, table), " WHERE ", sframe_pg_q(con, "respondent_id"),
-                                        " = ", DBI::dbQuoteString(con, id)))
+    DBI::dbGetQuery(con, paste0("SELECT ", f$save, "(", sframe_pg_json(con, row), ")"))
+    back <- DBI::dbGetQuery(con, paste0("SELECT ", sframe_pg_q(con, "respondent_id"), " FROM ", f$resume, "(",
+                                        DBI::dbQuoteString(con, key), ")"))
     DBI::dbExecute(con, "ROLLBACK")
     done <- TRUE
-    if (nrow(back) != 1L) stop("sframe_pg_plain: The test answer was written but could not be read back.")
+    if (nrow(back) != 1L || !identical(back$respondent_id[1], id)) {
+      stop("sframe_pg_plain: The test answer was written but could not be read back.")
+    }
   })
   TRUE
 }
@@ -160,7 +188,8 @@ sframe_postgres_store <- function(table, settings = NULL) {
     row$sframe_saved_at <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
     con <- sframe_pg_connect(settings)
     on.exit(DBI::dbDisconnect(con), add = TRUE)
-    sframe_pg_upsert(con, table, row)
+    f <- sframe_pg_function_names(con, table)
+    sframe_pg_try(con, DBI::dbGetQuery(con, paste0("SELECT ", f$save, "(", sframe_pg_json(con, row), ")")))
     invisible(TRUE)
   }
 }
@@ -171,14 +200,30 @@ sframe_postgres_resume <- function(table, settings = NULL) {
   sframe_pg_check_table(table)
   force(settings)
   function(key) {
-    if (!is.character(key) || length(key) != 1L || !grepl("^[A-Za-z0-9]{16,64}$", key)) return(NULL)
+    if (!sframe_pg_key_ok(key)) return(NULL)
     con <- sframe_pg_connect(settings)
     on.exit(DBI::dbDisconnect(con), add = TRUE)
-    got <- DBI::dbGetQuery(con, paste0(
-      "SELECT * FROM ", sframe_pg_q(con, table), " WHERE ", sframe_pg_q(con, "sframe_resume_key"),
-      " = ", DBI::dbQuoteString(con, key), " LIMIT 1"))
+    f <- sframe_pg_function_names(con, table)
+    got <- sframe_pg_try(con, DBI::dbGetQuery(con, paste0("SELECT * FROM ", f$resume, "(",
+                                                          DBI::dbQuoteString(con, key), ")")))
     if (!nrow(got) || identical(got$sframe_complete[1], "true")) return(NULL)
     got
+  }
+}
+
+#' @rdname sframe_postgres_setup
+#' @export
+sframe_postgres_discard <- function(table, settings = NULL) {
+  sframe_pg_check_table(table)
+  force(settings)
+  function(key) {
+    if (!sframe_pg_key_ok(key)) return(invisible(0))
+    con <- sframe_pg_connect(settings)
+    on.exit(DBI::dbDisconnect(con), add = TRUE)
+    f <- sframe_pg_function_names(con, table)
+    n <- sframe_pg_try(con, DBI::dbGetQuery(con, paste0("SELECT ", f$discard, "(",
+                                                        DBI::dbQuoteString(con, key), ") AS n"))$n)
+    invisible(as.numeric(n))
   }
 }
 
@@ -286,6 +331,12 @@ sframe_pg_plain <- function(msg) {
   if (grepl("database .* does not exist", msg)) {
     return("The database named in the settings does not exist on that server.")
   }
+  if (grepl("function .* does not exist", msg)) {
+    return("The table has not been set up for this survey yet. Create the table first.")
+  }
+  if (grepl("permission denied for function", msg)) {
+    return("This database login may not save answers to the table. Run the table's setup again and name this login as the survey login.")
+  }
   if (grepl("permission denied|must be owner", msg)) {
     return("The database login has no right to do this. Use a login that can create and change the table.")
   }
@@ -329,25 +380,74 @@ sframe_pg_columns <- function(instrument) {
 
 sframe_pg_q <- function(con, x) as.character(DBI::dbQuoteIdentifier(con, x))
 
-sframe_pg_value <- function(con, x) {
-  if (length(x) == 0L || is.null(x) || is.na(x[1])) return("NULL")
-  as.character(DBI::dbQuoteString(con, enc2utf8(as.character(x[1]))))
+sframe_pg_check_name <- function(x, what) {
+  if (!is.character(x) || length(x) != 1L || !grepl("^[A-Za-z_][A-Za-z0-9_]{0,62}$", x)) {
+    rlang::abort(paste0("`", what, "` must be a name of letters, digits and underscores, at most 63 characters."),
+                 class = "sframe_error")
+  }
+  invisible(x)
 }
 
-# Saves 1 response. A second save of the same respondent replaces the row
-# until the response is submitted. A submitted row is never replaced, so a
-# retry after a save that landed leaves the first one.
-sframe_pg_upsert <- function(con, table, row) {
-  cols <- names(row)
+sframe_pg_key_ok <- function(key) {
+  is.character(key) && length(key) == 1L && !is.na(key) && grepl("^[A-Za-z0-9]{16,64}$", key)
+}
+
+sframe_pg_json <- function(con, row) {
+  row <- lapply(row, function(v) if (length(v) == 0L || is.na(v[1])) NA_character_ else enc2utf8(as.character(v[1])))
+  json <- as.character(jsonlite::toJSON(row, auto_unbox = TRUE, na = "null", null = "null", digits = NA))
+  paste0(DBI::dbQuoteString(con, json), "::jsonb")
+}
+
+# The 4 database functions the survey app calls. The survey's own login
+# needs only the right to run them, and none on the table, so a leaked survey
+# password opens 1 unfinished response at a time, and only to someone who
+# holds that response's resume key. The table stores a hash of each key, so
+# reading the table gives no working link either.
+sframe_pg_function_names <- function(con, table) {
+  stem <- substr(table, 1, 50)
+  lapply(c(save = "_save", resume = "_resume", discard = "_discard", columns = "_columns"),
+         function(x) sframe_pg_q(con, paste0(stem, x)))
+}
+
+sframe_pg_function_signatures <- function(con, table) {
+  f <- sframe_pg_function_names(con, table)
+  c(paste0(f$save, "(jsonb)"), paste0(f$resume, "(text)"), paste0(f$discard, "(text)"),
+    paste0(f$columns, "()"))
+}
+
+sframe_pg_create_functions <- function(con, table, cols) {
+  f <- sframe_pg_function_names(con, table)
   tbl <- sframe_pg_q(con, table)
+  schema <- DBI::dbGetQuery(con, "SELECT current_schema() AS s")$s
+  qtbl <- paste0(sframe_pg_q(con, schema), ".", tbl)
+  path <- paste0("SET search_path = pg_catalog, ", sframe_pg_q(con, schema), ", pg_temp")
+  hash <- function(x) paste0("encode(sha256(convert_to(", x, ", 'UTF8')), 'hex')")
+  key <- sframe_pg_q(con, "sframe_resume_key")
+  done <- sframe_pg_q(con, "sframe_complete")
   set <- setdiff(cols, "respondent_id")
-  sql <- paste0(
-    "INSERT INTO ", tbl, " (", paste(sframe_pg_q(con, cols), collapse = ", "), ") VALUES (",
-    paste(vapply(row, function(v) sframe_pg_value(con, v), ""), collapse = ", "), ")",
-    " ON CONFLICT (", sframe_pg_q(con, "respondent_id"), ") DO UPDATE SET ",
+  DBI::dbExecute(con, paste0(
+    "CREATE OR REPLACE FUNCTION ", f$save, "(response jsonb) RETURNS void LANGUAGE plpgsql ",
+    "SECURITY DEFINER ", path, " AS $sframe$\nDECLARE r ", qtbl, ";\nBEGIN\n",
+    "  r := jsonb_populate_record(NULL::", qtbl, ", response);\n",
+    "  IF r.", key, " IS NOT NULL THEN r.", key, " := ", hash(paste0("r.", key)), "; END IF;\n",
+    "  INSERT INTO ", qtbl, " SELECT (r).* ON CONFLICT (", sframe_pg_q(con, "respondent_id"), ") DO UPDATE SET ",
     paste0(sframe_pg_q(con, set), " = EXCLUDED.", sframe_pg_q(con, set), collapse = ", "),
-    " WHERE ", tbl, ".", sframe_pg_q(con, "sframe_complete"), " IS DISTINCT FROM 'true'")
-  sframe_pg_try(con, DBI::dbExecute(con, sql))
+    " WHERE ", qtbl, ".", done, " IS DISTINCT FROM 'true';\nEND\n$sframe$"))
+  DBI::dbExecute(con, paste0(
+    "CREATE OR REPLACE FUNCTION ", f$resume, "(resume_key text) RETURNS SETOF ", qtbl,
+    " LANGUAGE sql STABLE SECURITY DEFINER ", path, " AS $sframe$ SELECT * FROM ", qtbl,
+    " WHERE ", key, " = ", hash("resume_key"), " AND ", done, " = 'false' LIMIT 1 $sframe$"))
+  DBI::dbExecute(con, paste0(
+    "CREATE OR REPLACE FUNCTION ", f$discard, "(resume_key text) RETURNS integer",
+    " LANGUAGE sql VOLATILE SECURITY DEFINER ", path, " AS $sframe$ WITH d AS (DELETE FROM ", qtbl,
+    " WHERE ", key, " = ", hash("resume_key"), " AND ", done, " = 'false' RETURNING 1)",
+    " SELECT count(*)::integer FROM d $sframe$"))
+  DBI::dbExecute(con, paste0(
+    "CREATE OR REPLACE FUNCTION ", f$columns, "() RETURNS text[]",
+    " LANGUAGE sql STABLE SECURITY DEFINER ", path, " AS $sframe$ SELECT array_agg(column_name::text)",
+    " FROM information_schema.columns WHERE table_schema = ", DBI::dbQuoteString(con, schema),
+    " AND table_name = ", DBI::dbQuoteString(con, table), " $sframe$"))
+  invisible(TRUE)
 }
 
 #' Write a survey app that saves to PostgreSQL
@@ -410,7 +510,8 @@ export_survey_app <- function(instrument, output_dir, table, save_pages = TRUE) 
     "instrument <- read_sframe(\"survey.sframe\")",
     paste0("table <- \"", table, "\""),
     "",
-    "# A test response, written and undone, before anyone answers.",
+    "# A test response, written and undone with the survey's own login, before",
+    "# anyone answers.",
     "ready <- tryCatch(sframe_postgres_test(instrument, table), error = function(e) {",
     "  message(\"The survey is closed because its database check failed: \", conditionMessage(e),",
     "          \" \", if (is.null(e$database_message)) \"\" else e$database_message)",
@@ -428,7 +529,7 @@ export_survey_app <- function(instrument, output_dir, table, save_pages = TRUE) 
     "  if (!isTRUE(ready)) return(invisible(NULL))",
     if (pages) "  sframe_survey_server(\"survey\", instrument, on_submit = store, on_page = store," else
       "  sframe_survey_server(\"survey\", instrument, on_submit = store)",
-    if (pages) "                       resume = sframe_postgres_resume(table))",
+    if (pages) "                       resume = sframe_postgres_resume(table), discard = sframe_postgres_discard(table))",
     "}",
     "",
     "shinyApp(ui, server)")
@@ -450,12 +551,13 @@ export_survey_app <- function(instrument, output_dir, table, save_pages = TRUE) 
     "",
     "## Before you deploy",
     "",
-    paste0("1. In R, with the 6 settings from `.Renviron.example` set, run `sframe_postgres_setup(read_sframe(\"survey.sframe\"), \"", table, "\")` once. It creates the table."),
-    paste0("2. Run `sframe_postgres_test(read_sframe(\"survey.sframe\"), \"", table, "\")`. It writes a test response and undoes it."),
-    "3. Deploy this folder to your Shiny host, and enter the 6 settings there as environment variables.",
-    "4. Open the app, answer it once yourself, and read the answer back with `read_postgres_responses()`.",
+    "1. In your database's dashboard, create a second login for the survey app.",
+    paste0("2. In R, connected with your own login, run `sframe_postgres_setup(read_sframe(\"survey.sframe\"), \"", table, "\", survey_login = \"NAME\")` once, with the survey login's name. It creates the table and lets the survey login save answers, with no right to read the table."),
+    "3. Deploy this folder to your Shiny host, and enter the 6 settings there as environment variables, with the survey login and its password.",
+    "4. Open the app. It writes a test answer with the survey login and undoes it, and stays closed if that fails, with the reason in the host's log. A test from your own login does not show that the survey login can save.",
+    "5. Answer the survey once yourself, and read the answer back with `read_postgres_responses()`, or with Check that it arrived on SurveyStudio's Collect screen.",
     "",
-    if (pages) "The survey saves after every page. A respondent who stops can come back through the link the survey shows them. Responses that were started and never submitted stay in the table until you delete them with `sframe_postgres_delete_unfinished()`, and `read_postgres_responses()` leaves them out." else
+    if (pages) "The survey saves after every page. A respondent who stops can come back through the link the survey shows them, or press Start again, which deletes what they saved. Responses that were started and never submitted stay in the table until you delete them with `sframe_postgres_delete_unfinished()`, and `read_postgres_responses()` leaves them out." else
       "The survey saves on Submit only.",
     "",
     "Keep `.Renviron` out of any repository. This folder's `.gitignore` already does."),

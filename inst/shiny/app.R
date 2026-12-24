@@ -1511,7 +1511,11 @@ studio_postgres_host_card <- function() {
           column(6, selectInput("pg_sslmode", "Secure connection",
                                 choices = c("require", "verify-full", "prefer", "disable"),
                                 selected = env("SURVEYFRAME_DB_SSLMODE", "require"), width = "100%"))),
-        textInput("pg_table", "Table name", value = stem, width = "100%")),
+        textInput("pg_table", "Table name", value = stem, width = "100%"),
+        textInput("pg_survey_login", "The survey app's own login", width = "100%",
+                  placeholder = "Create it in your database's dashboard first"),
+        tags$p(class = "hint",
+          "The survey app connects with this second login. It may save answers and open 1 unfinished response from its resume link, and cannot read the table.")),
       studio_collect_step(3,
         "Create the table and send a test answer. Studio creates the table, or adds the columns a changed questionnaire needs, then writes a test answer, reads it back and undoes it.",
         actionButton("host_pg_test_btn", "Create the table and send a test answer", class = "btn-primary sf-primary"),
@@ -1532,7 +1536,7 @@ studio_postgres_collect_card <- function() {
     tags$div(class = "card-title", "1. The survey app"),
     tags$p(class = "hint",
       "The survey runs as a Shiny app on a host you choose, and each answer goes straight into your database. A single HTML file cannot write to a database, so this route has no survey file."),
-    shiny::conditionalPanel("output.host_passed",
+    shiny::conditionalPanel("output.host_ready",
       downloadButton("collect_pg_app_dl", "Download the survey app (.zip)", class = "btn-outline sf-secondary"),
       tags$div(class = "sf-share-link",
         tags$p(class = "hint", "Once the app is deployed, paste its address here and share it."),
@@ -1545,7 +1549,7 @@ studio_postgres_collect_card <- function() {
           "Answer the survey once through that link, then check that the answer arrived. The test on Host shows that Studio can reach the database. This shows that the deployed app can."),
         actionButton("collect_pg_check_btn", "Check that it arrived", class = "btn-outline sf-secondary"),
         uiOutput("collect_pg_check_status"))),
-    shiny::conditionalPanel("!output.host_passed",
+    shiny::conditionalPanel("!output.host_ready",
       tags$p(class = "hint", "The survey app opens once the test passes on Host.")))
 }
 
@@ -3771,7 +3775,7 @@ ui <- fluidPage(
         ),
         # Dating the plan is optional and never blocks Collect. It comes
         # after the Host test, as the last step before collection.
-        shiny::conditionalPanel("output.host_passed",
+        shiny::conditionalPanel("output.host_ready",
           tags$div(class = "card", id = "plan-date-card",
             tags$div(class = "card-title", "Date your plan (optional)"),
             uiOutput("plan_date_body")))
@@ -3791,7 +3795,7 @@ ui <- fluidPage(
             tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
         # With an address in, the link to share waits for a Host test that
         # has passed for that address.
-        shiny::conditionalPanel("output.host_has_target && !output.host_passed",
+        shiny::conditionalPanel("output.host_has_target && !output.host_ready",
           tags$div(class = "card sf-test-first",
             tags$div(class = "card-title", "Send a test answer on Host"),
             tags$p(class = "hint",
@@ -3850,12 +3854,13 @@ ui <- fluidPage(
             else
               tags$p(class = "hint",
                 "As responses arrive, read them from the database on the Responses screen, which takes the settings from Host.")),
-          # The screen's 1 primary action once Host has passed its test, and
-          # secondary before then, when Open Host is.
-          shiny::conditionalPanel("output.host_passed",
+          # The screen's 1 primary action once Host is done, and secondary
+          # before then, when Open Host is. Host is done when its test passes,
+          # or in the browser once a PostgreSQL table is named.
+          shiny::conditionalPanel("output.host_passed || output.host_ready",
             tags$a(href = "#", `data-tab` = "responses", class = "btn btn-primary sf-primary",
                    "Open Responses")),
-          shiny::conditionalPanel("!output.host_passed",
+          shiny::conditionalPanel("!output.host_ready",
             tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
                    "Open Responses"))
         )))
@@ -5122,7 +5127,7 @@ server <- function(input, output, session) {
     st <- pg_settings()
     cols <- tryCatch(paste(sframe_pg_columns(rv$instrument), collapse = ","),
                      error = function(e) "")
-    paste(st$host, st$port, st$dbname, st$user, st$sslmode, pg_table_name(), cols, sep = "\r")
+    paste(st$host, st$port, st$dbname, st$user, st$sslmode, pg_table_name(), trimws(input$pg_survey_login %||% ""), cols, sep = "\r")
   })
   pg_passed_for <- reactiveVal(NULL)
   pg_last <- reactiveVal(NULL)
@@ -5140,7 +5145,9 @@ server <- function(input, output, session) {
     if (!is.null(note)) { pg_last(list(key = pg_key(), pass = FALSE, text = note)); return() }
     key <- pg_key()
     res <- tryCatch({
-      sframe_postgres_setup(rv$instrument, pg_table_name(), pg_settings())
+      login <- trimws(input$pg_survey_login %||% "")
+      sframe_postgres_setup(rv$instrument, pg_table_name(), pg_settings(),
+                            survey_login = if (nzchar(login)) login else NULL)
       sframe_postgres_test(rv$instrument, pg_table_name(), pg_settings())
     }, error = function(e) e)
     if (inherits(res, "error")) {
@@ -5150,6 +5157,8 @@ server <- function(input, output, session) {
       pg_passed_for(key)
       pg_last(list(key = key, pass = TRUE, text = paste0(
         "The test answer reached the table ", pg_table_name(), ", was read back and was undone. ",
+        "This test used your own login. The survey app tests its own login each time it starts, ",
+        "and Check that it arrived on Collect shows that the deployed app saves. ",
         "Download the survey app, and Collect opens the link to share.")))
     }
   })
@@ -5162,7 +5171,7 @@ server <- function(input, output, session) {
     filename = function() paste0(collect_file_stem(), "_survey_app.zip"),
     content = function(file) {
       req(rv$instrument, identical(host_route(), "postgres"))
-      if (!sframe_in_webr()) req(isTRUE(host_passed_state()))
+      req(isTRUE(host_ready_state()))
       dir <- file.path(tempfile("app-"), paste0(collect_file_stem(), "_survey_app"))
       export_survey_app(rv$instrument, dir, pg_table_name())
       old <- setwd(dirname(dir))
@@ -5176,15 +5185,28 @@ server <- function(input, output, session) {
   output$host_pg_app_dl <- pg_app_handler()
   output$collect_pg_app_dl <- pg_app_handler()
 
+  # Whether a test answer has passed on Host for the current settings. In the
+  # browser Studio cannot reach a database, so on the PostgreSQL route
+  # nothing passes there.
   host_passed_state <- reactive({
     if (identical(host_route(), "postgres")) {
-      if (sframe_in_webr()) return(!is.null(rv$instrument) && grepl("^[A-Za-z][A-Za-z0-9_]{0,62}$", pg_table_name()))
+      if (sframe_in_webr()) return(FALSE)
       return(!is.null(pg_passed_for()) && identical(pg_passed_for(), tryCatch(pg_key(), error = function(e) "")))
     }
     nzchar(host_endpoint()) && identical(host_passed_for(), host_endpoint())
   })
   output$host_passed <- host_passed_state
   outputOptions(output, "host_passed", suspendWhenHidden = FALSE)
+  # Whether Host is done, so plan dating and Collect open. A passed test
+  # does it, and in the browser on the PostgreSQL route a valid table name
+  # does, since the survey app tests the database each time it starts.
+  host_ready_state <- reactive({
+    if (isTRUE(host_passed_state())) return(TRUE)
+    identical(host_route(), "postgres") && sframe_in_webr() && !is.null(rv$instrument) &&
+      grepl("^[A-Za-z][A-Za-z0-9_]{0,62}$", pg_table_name())
+  })
+  output$host_ready <- host_ready_state
+  outputOptions(output, "host_ready", suspendWhenHidden = FALSE)
   # Whether Host has somewhere to send the answers yet, before any test.
   host_has_target_state <- reactive({
     if (identical(host_route(), "postgres")) {

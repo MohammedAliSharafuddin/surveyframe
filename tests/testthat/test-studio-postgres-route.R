@@ -24,8 +24,11 @@ studio_pg_env <- function() {
 test_that("Host offers both routes, and the Google steps show only for the sheet", {
   src <- sframe_installed_text("inst", "shiny", "app.R")
   expect_match(src, '"Google Sheet" = "sheet", "PostgreSQL database" = "postgres"', fixed = TRUE)
-  expect_match(src, 'shiny::conditionalPanel("input.host_route !== \'postgres\'",\n        tags$div(class = "card",\n          tags$div(class = "card-title", "The Google Sheet that receives the answers")',
-               fixed = TRUE)
+  # Each route's cards carry its class, and the page shows 1 route's at a time.
+  expect_match(src, 'tags$div(class = "card sf-route-sheet", id = "host-sheet-card",', fixed = TRUE)
+  expect_match(src, 'tags$div(class = "card sf-route-pg", id = "host-pg-card",', fixed = TRUE)
+  expect_match(src, "html:not([data-sf-route='postgres']) .sf-route-pg { display: none !important; }", fixed = TRUE)
+  expect_match(src, "html[data-sf-route='postgres'] .sf-route-sheet { display: none !important; }", fixed = TRUE)
 })
 
 test_that("the PostgreSQL test passes, holds for its settings, and opens the app", {
@@ -33,6 +36,7 @@ test_that("the PostgreSQL test passes, holds for its settings, and opens the app
   tbl <- paste0("sf_studio_", paste(sample(letters, 8, TRUE), collapse = ""))
   on.exit({
     con <- surveyframe:::sframe_pg_connect(s)
+    for (f in surveyframe:::sframe_pg_function_signatures(con, tbl)) DBI::dbExecute(con, paste0("DROP FUNCTION IF EXISTS ", f))
     DBI::dbExecute(con, paste0("DROP TABLE IF EXISTS ", tbl))
     DBI::dbDisconnect(con)
   }, add = TRUE)
@@ -70,6 +74,7 @@ test_that("Responses reads the table, and deletes unfinished answers only after 
   tbl <- paste0("sf_studio_", paste(sample(letters, 8, TRUE), collapse = ""))
   on.exit({
     con <- surveyframe:::sframe_pg_connect(s)
+    for (f in surveyframe:::sframe_pg_function_signatures(con, tbl)) DBI::dbExecute(con, paste0("DROP FUNCTION IF EXISTS ", f))
     DBI::dbExecute(con, paste0("DROP TABLE IF EXISTS ", tbl))
     DBI::dbDisconnect(con)
   }, add = TRUE)
@@ -96,4 +101,23 @@ test_that("Responses reads the table, and deletes unfinished answers only after 
     session$setInputs(pg_delete_confirm = 1)
     expect_identical(count(), 1)
   }, instrument = ins, screen = "responses")
+})
+
+test_that("in the browser, naming a PostgreSQL table opens plan dating and Collect without a test", {
+  local_mocked_bindings(sframe_in_webr = function() TRUE)
+  src <- sframe_installed_text("inst", "shiny", "app.R")
+  expect_match(src, 'shiny::conditionalPanel("output.host_ready",\n          tags$div(class = "card", id = "plan-date-card"', fixed = TRUE)
+  ins <- studio_save_one_question()
+  studio_save_server({
+    expect_false(isTRUE(srv$host_ready_state()))
+    session$setInputs(host_route = "postgres", pg_table = "wellbeing_2027")
+    # Nothing was tested, so no test passed, but Host is done.
+    expect_false(isTRUE(srv$host_passed_state()))
+    expect_true(isTRUE(srv$host_ready_state()))
+    session$setInputs(pg_table = "2027 wellbeing")
+    expect_false(isTRUE(srv$host_ready_state()))
+    # The Google Sheet route still needs its test in the browser.
+    session$setInputs(host_route = "sheet", collect_endpoint = "https://script.google.com/macros/s/X/exec")
+    expect_false(isTRUE(srv$host_ready_state()))
+  }, instrument = ins, screen = "host")
 })

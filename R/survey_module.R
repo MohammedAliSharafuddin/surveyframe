@@ -79,6 +79,11 @@ sframe_survey_ui <- function(id, width = "100%") {
                var el = document.getElementById(%s);
                if (el) el.scrollIntoView({block: 'start', behavior: 'smooth'});
              }
+             if (msg.action === 'dropResumeKey' && window.history && history.replaceState) {
+               var u = new URL(window.location.href);
+               u.searchParams.delete('resume');
+               history.replaceState(null, '', u.toString());
+             }
            });",
           sframe_js_string(ns("sfControl")), sframe_js_string(ns("sf_module"))
         )
@@ -170,6 +175,12 @@ sframe_survey_ui <- function(id, width = "100%") {
 #'   with their answers in place. A key whose response was submitted or
 #'   deleted opens the survey from the start, with a note that says so.
 #'
+#' @param discard Optional function of one argument, a resume key, that
+#'   deletes the unfinished row saved under it, such as
+#'   [sframe_postgres_discard()]. With it, the note that shows the resume link
+#'   also offers Start again, which deletes that row, takes the key out of
+#'   the page's address and opens a new response from page 1.
+#'
 #' @return A `reactive` that returns `NULL` until a response is submitted and
 #'   `on_submit`, when supplied, has returned. After that it returns the
 #'   response list.
@@ -192,7 +203,8 @@ sframe_survey_ui <- function(id, width = "100%") {
 #' shiny::shinyApp(ui, server)
 #' }
 #' @family Collect functions
-sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NULL, resume = NULL) {
+sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NULL, resume = NULL,
+                                 discard = NULL) {
   rlang::check_installed("shiny", reason = "to use the survey module.")
   if (!is.null(on_submit) && !is.function(on_submit))
     rlang::abort("`on_submit` must be NULL or a function.", class = "sframe_error")
@@ -200,6 +212,8 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
     rlang::abort("`on_page` must be NULL or a function.", class = "sframe_error")
   if (!is.null(resume) && !is.function(resume))
     rlang::abort("`resume` must be NULL or a function.", class = "sframe_error")
+  if (!is.null(discard) && !is.function(discard))
+    rlang::abort("`discard` must be NULL or a function.", class = "sframe_error")
 
   shiny::moduleServer(id, function(input, output, session) {
     ns <- session$ns
@@ -288,7 +302,33 @@ sframe_survey_server <- function(id, instrument, on_submit = NULL, on_page = NUL
       text <- sframe_ui_text(lang, "resume_link", link = "\u0001")
       parts <- strsplit(text, "\u0001", fixed = TRUE)[[1]]
       shiny::div(class = "sf-mod", style = "margin:8px auto;font-size:13px;color:#334155",
-                 shiny::p(parts[1], shiny::tags$a(href = link, link), if (length(parts) > 1) parts[2]))
+                 shiny::p(parts[1], shiny::tags$a(href = link, link), if (length(parts) > 1) parts[2]),
+                 if (is.function(discard))
+                   shiny::actionLink(ns("sf_start_again"), sframe_ui_text(lang, "start_again")))
+    })
+
+    # Start again deletes the saved answers under this respondent's key, so
+    # their old link opens nothing, and opens a new response from page 1
+    # with a new key.
+    shiny::observeEvent(input$sf_start_again, {
+      key <- state$resume_key
+      if (!is.null(key) && nzchar(key)) {
+        tryCatch(discard(key), error = function(e) {
+          warning("Saved answers could not be deleted: ", conditionMessage(e), call. = FALSE)
+        })
+      }
+      state$generation  <- state$generation + 1L
+      state$page        <- 1L
+      state$started_at  <- Sys.time()
+      state$response_id <- sframe_new_response_id()
+      state$resume_key  <- sframe_new_resume_key()
+      state$page_saved  <- FALSE
+      state$seed        <- list()
+      state$screen      <- "survey"
+      session$sendCustomMessage(ns("sfControl"), list(action = "dropResumeKey"))
+      shiny::showNotification(sframe_ui_text(sframe_ui_language(shiny::isolate(instr_rx()))$set, "start_again_done"),
+                              type = "message", duration = 8)
+      scroll_to_top()
     })
 
     # The page is drawn from the answers held so far, read through isolate(),

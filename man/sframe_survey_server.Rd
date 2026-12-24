@@ -9,7 +9,8 @@ sframe_survey_server(
   instrument,
   on_submit = NULL,
   on_page = NULL,
-  resume = NULL
+  resume = NULL,
+  discard = NULL
 )
 }
 \arguments{
@@ -42,6 +43,12 @@ as \code{\link[=sframe_postgres_resume]{sframe_postgres_resume()}}. A respondent
 address with \verb{?resume=} and their key returns to the page they reached,
 with their answers in place. A key whose response was submitted or
 deleted opens the survey from the start, with a note that says so.}
+
+\item{discard}{Optional function of one argument, a resume key, that
+deletes the unfinished row saved under it, such as
+\code{\link[=sframe_postgres_discard]{sframe_postgres_discard()}}. With it, the note that shows the resume link
+also offers Start again, which deletes that row, takes the key out of
+the page's address and opens a new response from page 1.}
 }
 \value{
 A \code{reactive} that returns \code{NULL} until a response is submitted and

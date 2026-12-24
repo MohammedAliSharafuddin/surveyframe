@@ -5,16 +5,19 @@
 \alias{sframe_postgres_test}
 \alias{sframe_postgres_store}
 \alias{sframe_postgres_resume}
+\alias{sframe_postgres_discard}
 \alias{sframe_postgres_delete_unfinished}
 \title{Store survey responses in a PostgreSQL table}
 \usage{
-sframe_postgres_setup(instrument, table, settings = NULL)
+sframe_postgres_setup(instrument, table, settings = NULL, survey_login = NULL)
 
 sframe_postgres_test(instrument, table, settings = NULL)
 
 sframe_postgres_store(table, settings = NULL)
 
 sframe_postgres_resume(table, settings = NULL)
+
+sframe_postgres_discard(table, settings = NULL)
 
 sframe_postgres_delete_unfinished(table, settings = NULL)
 }
@@ -27,12 +30,17 @@ with a letter, at most 63 characters.}
 \item{settings}{A named list of connection settings (\code{host}, \code{port},
 \code{dbname}, \code{user}, \code{password}, \code{sslmode}). \code{NULL} reads them from the
 environment variables above.}
+
+\item{survey_login}{The database login the survey app connects as. Setup
+lets it run the 4 functions and takes away any right it had on the
+table. \code{NULL} leaves rights as they are, for a study where 1 login does
+both.}
 }
 \value{
 \code{sframe_postgres_setup()} returns the table's columns,
 invisibly. \code{sframe_postgres_test()} returns \code{TRUE}, or stops with a
-plain reason. \code{sframe_postgres_store()} and \code{sframe_postgres_resume()}
-return functions. \code{sframe_postgres_delete_unfinished()} returns the
+plain reason. \code{sframe_postgres_store()}, \code{sframe_postgres_resume()} and
+\code{sframe_postgres_discard()} return functions. \code{sframe_postgres_delete_unfinished()} returns the
 number of rows deleted.
 }
 \description{
@@ -51,6 +59,8 @@ undoes the write, so it shows that the app can store answers.
 \code{on_submit} and \code{on_page} of \code{\link[=sframe_survey_server]{sframe_survey_server()}}.
 \item \code{sframe_postgres_resume()} returns the function to give to \code{resume},
 which opens a respondent's saved answers from their resume link.
+\item \code{sframe_postgres_discard()} returns the function to give to \code{discard},
+which deletes a respondent's saved answers when they press Start again.
 \item \code{sframe_postgres_delete_unfinished()} deletes the responses that were
 started and never submitted. Nothing is deleted on its own.
 }
@@ -60,6 +70,20 @@ respondent's row is keyed on \code{respondent_id}, so a save that reached the
 database and then reported an error, and a second press of Submit, leave
 1 row. A submitted response is never overwritten.
 }
+\section{2 logins}{
+Use 2 database logins. Your own login creates the table and reads the
+responses. The survey app's login, named in \code{survey_login}, may only run
+4 database functions that setup creates: save a response, open the 1
+unfinished response whose resume key it is given, delete that response,
+and list the table's columns. It cannot read the table, so a leaked survey
+password opens 1 unfinished response at a time, and only with that
+response's key. The table stores a hash of each key, so reading the table
+gives no working link either. Create the survey login in your database's
+dashboard first, then name it here. \code{sframe_postgres_test()} checks the
+login it runs as, so run it in the app with the survey login: the app
+does this each time it starts.
+}
+
 \section{Settings}{
 The connection is read from environment variables, which you set on the
 Shiny host or in a \code{.Renviron} file that is never shared:
@@ -83,7 +107,7 @@ shorten.
 \examples{
 if (interactive() && nzchar(Sys.getenv("SURVEYFRAME_DB_HOST"))) {
 instr <- sframe_demo("two_group")$instrument
-sframe_postgres_setup(instr, "two_group_responses")
+sframe_postgres_setup(instr, "two_group_responses", survey_login = "two_group_survey")
 sframe_postgres_test(instr, "two_group_responses")
 }
 }

@@ -58,7 +58,7 @@ test_that("setup creates the table once and adds a column for a new question", {
 
 test_that("the test writes, reads and undoes, and says plainly what is wrong", {
   s <- pg_settings(); tbl <- pg_table(s); ins <- pg_instrument()
-  expect_error(sframe_postgres_test(ins, tbl, s), "does not exist yet")
+  expect_error(sframe_postgres_test(ins, tbl, s), "has not been set up for this survey yet")
   sframe_postgres_setup(ins, tbl, s)
   expect_true(sframe_postgres_test(ins, tbl, s))
   expect_equal(as.numeric(pg_query(s, paste0("SELECT count(*) AS n FROM ", tbl))$n), 0)
@@ -205,10 +205,72 @@ test_that("settings left out are named by their variable, never their value", {
   expect_no_match(conditionMessage(e), "secret-xyz", fixed = TRUE)
 })
 
+test_that("the survey login saves and resumes 1 response by key, and cannot read the table", {
+  s <- pg_settings(); tbl <- pg_table(s); ins <- pg_instrument()
+  role <- paste0("sf_survey_", tolower(paste(sample(letters, 8, TRUE), collapse = "")))
+  pw <- paste(sample(c(letters, 0:9), 24, TRUE), collapse = "")
+  made <- tryCatch({
+    pg_query(s, paste0("CREATE ROLE ", role, " LOGIN PASSWORD '", pw, "'")); TRUE
+  }, error = function(e) FALSE)
+  if (!made) skip("The test login may not create a second login")
+  pg_made$roles <- c(pg_made$roles, role)
+  sframe_postgres_setup(ins, tbl, s, survey_login = role)
+  survey <- s; survey$user <- role; survey$password <- pw
+  # The app's start check passes with the survey login.
+  expect_true(sframe_postgres_test(ins, tbl, survey))
+  store <- sframe_postgres_store(tbl, survey)
+  key_a <- sframe_new_resume_key(); key_b <- sframe_new_resume_key()
+  for (k in c(key_a, key_b)) {
+    row <- sframe_response_row(ins, list(q1 = "4"), list(), Sys.time(), response_id = paste0("R_", k))
+    row$sframe_complete <- "false"; row$sframe_page <- "2"; row$sframe_resume_key <- k
+    store(row)
+  }
+  # The survey login reads no row of the table.
+  e <- tryCatch(pg_query(survey, paste0("SELECT * FROM ", tbl)), error = function(e) e)
+  expect_true(inherits(e, "error"))
+  expect_match(conditionMessage(e), "permission denied", fixed = TRUE)
+  # It opens 1 unfinished response, only with its key.
+  got <- sframe_postgres_resume(tbl, survey)(key_a)
+  expect_identical(nrow(got), 1L)
+  expect_identical(got$respondent_id, paste0("R_", key_a))
+  expect_null(sframe_postgres_resume(tbl, survey)(sframe_new_resume_key()))
+  # The table holds a hash of each key, never the key.
+  keys <- pg_query(s, paste0("SELECT sframe_resume_key FROM ", tbl))$sframe_resume_key
+  expect_false(any(keys %in% c(key_a, key_b)))
+  expect_true(all(grepl("^[0-9a-f]{64}$", keys)))
+  # Start again deletes that respondent's row, and only that one.
+  expect_identical(sframe_postgres_discard(tbl, survey)(key_a), 1)
+  expect_null(sframe_postgres_resume(tbl, survey)(key_a))
+  expect_equal(as.numeric(pg_query(s, paste0("SELECT count(*) AS n FROM ", tbl))$n), 1)
+  # The researcher's login still reads the table.
+  expect_identical(nrow(read_postgres_responses(ins, tbl, include_unfinished = TRUE, settings = s)), 1L)
+})
+
+test_that("a survey login not named in setup is refused in plain words", {
+  s <- pg_settings(); tbl <- pg_table(s); ins <- pg_instrument()
+  role <- paste0("sf_other_", tolower(paste(sample(letters, 8, TRUE), collapse = "")))
+  pw <- paste(sample(c(letters, 0:9), 24, TRUE), collapse = "")
+  made <- tryCatch({
+    pg_query(s, paste0("CREATE ROLE ", role, " LOGIN PASSWORD '", pw, "'")); TRUE
+  }, error = function(e) FALSE)
+  if (!made) skip("The test login may not create a second login")
+  pg_made$roles <- c(pg_made$roles, role)
+  sframe_postgres_setup(ins, tbl, s)
+  other <- s; other$user <- role; other$password <- pw
+  e <- tryCatch(sframe_postgres_test(ins, tbl, other), error = function(e) e)
+  expect_match(conditionMessage(e), "may not save answers", fixed = TRUE)
+})
+
 test_that("the test tables are dropped", {
   if (is.null(pg_made$settings)) skip("No tables were made")
   con <- surveyframe:::sframe_pg_connect(pg_made$settings)
-  for (tbl in pg_made$tables) DBI::dbExecute(con, paste0("DROP TABLE IF EXISTS ", tbl))
+  # The table's 4 functions go first, since a function body that names the
+  # table does not hold it, and the table's own row type does.
+  for (tbl in pg_made$tables) {
+    for (f in surveyframe:::sframe_pg_function_signatures(con, tbl)) DBI::dbExecute(con, paste0("DROP FUNCTION IF EXISTS ", f))
+    DBI::dbExecute(con, paste0("DROP TABLE IF EXISTS ", tbl))
+  }
+  for (role in pg_made$roles) DBI::dbExecute(con, paste0("DROP ROLE IF EXISTS ", role))
   DBI::dbDisconnect(con)
   left <- pg_query(pg_made$settings, "SELECT tablename FROM pg_tables WHERE tablename LIKE 'sf_test_%'")
   expect_false(any(left$tablename %in% pg_made$tables))

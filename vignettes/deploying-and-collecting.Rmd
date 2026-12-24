@@ -277,7 +277,8 @@ a Shiny app.
 
 The app saves each response into 1 table, after every page and again on
 Submit. A respondent who stops partway gets a link that opens the survey at
-the page where they left it, on the same device or another. Only submitted
+the page where they left it, on the same device or another. Start again,
+beside that link, deletes what they saved and opens a new response. Only submitted
 responses are read for analysis, and unfinished ones stay in the table until
 you delete them.
 
@@ -300,10 +301,19 @@ once the test passes, deploy the folder, and enter the 6 settings on the
 host. On Collect, paste the app's address to share it, answer the survey
 once, and press Check that it arrived.
 
+Use 2 database logins. Your own login creates the table and reads the
+responses. The survey app connects with a second login, which you create in
+your database's dashboard and name when you create the table. That login may
+save answers and open 1 unfinished response from its resume link, and cannot
+read the table. A test on Host uses your own login, so it does not show that
+the survey login can save. The app tests its own login each time it starts,
+and Check that it arrived on Collect shows that the deployed app saves.
+Both are needed before you share the link.
+
 From R, with the 6 variables set in your session:
 
 ```{r postgres, eval = FALSE}
-sframe_postgres_setup(study, table = "wellbeing_2027")
+sframe_postgres_setup(study, table = "wellbeing_2027", survey_login = "wellbeing_survey")
 sframe_postgres_test(study, table = "wellbeing_2027")
 
 export_survey_app(study, output_dir = "wellbeing_app", table = "wellbeing_2027")
@@ -354,7 +364,9 @@ it.
 For the PostgreSQL route:
 
 * Table created and the test answer written, read back and undone.
-* The 6 `SURVEYFRAME_DB_` settings entered on the Shiny host, and no
+* A second login for the survey app, named when the table is created.
+* The 6 `SURVEYFRAME_DB_` settings entered on the Shiny host, with the
+  survey login, and no
   `.Renviron` file uploaded with the app.
 * A test response through the deployed app's link, found with Check that it
   arrived on Collect.
