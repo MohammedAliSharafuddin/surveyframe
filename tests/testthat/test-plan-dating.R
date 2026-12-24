@@ -66,6 +66,50 @@ test_that("a receipt from a root surveyframe does not know is not confirmed", {
   expect_false(grepl("came first", r$sentence, fixed = TRUE))
 })
 
+test_that("a real FreeTSA receipt passes with the root surveyframe carries", {
+  # Requested for the invented test plan on 25 December 2026.
+  r <- sframe_check_plan_date(pd_plan(), file.path(pd_dir, "freetsa.tsr"))
+  expect_identical(r$status, "dated")
+  expect_true(all(r$checks[names(r$checks) != "nonce"]))
+  expect_identical(r$service, "Free TSA")
+  expect_identical(format(r$dated_at, "%Y-%m-%d %H:%M:%S", tz = "UTC"), "2026-12-24 19:10:42")
+  root <- openssl::read_cert(system.file("extdata", "plan_date_roots", "freetsa.pem", package = "surveyframe"))
+  expect_identical(paste(openssl::sha256(as.raw(unclass(root)))),
+                   "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc")
+})
+
+test_that("a receipt still passes after its certificates expire, and a wrong chain never does", {
+  # openssl refuses every chain, as it does once the certificates expire.
+  local_mocked_bindings(cert_verify = function(...) stop("certificate has expired"), .package = "openssl")
+  ins <- pd_plan()
+  for (name in c("rsa", "ec")) {
+    expect_identical(sframe_check_plan_date(ins, file.path(pd_dir, paste0(name, ".tsr")))$status, "unrecognised", info = name)
+    with_test_root(expect_identical(
+      sframe_check_plan_date(ins, file.path(pd_dir, paste0(name, ".tsr")))$status, "dated", info = name))
+  }
+  expect_identical(sframe_check_plan_date(ins, file.path(pd_dir, "freetsa.tsr"))$status, "dated")
+  # Only a certificate marked as an authority may vouch for another.
+  b <- pd_bytes("freetsa"); kids <- surveyframe:::sframe_der_kids
+  sd <- kids(b, kids(b, kids(b, kids(b, surveyframe:::sframe_der_node(b, 1L, length(b)))[[2]])[[2]])[[1]])
+  certs <- lapply(kids(b, Filter(function(n) n$tag == 0xa0, sd)[[1]]),
+                  function(n) openssl::read_cert(surveyframe:::sframe_der_all(b, n), der = TRUE))
+  issues <- vapply(certs, surveyframe:::sframe_cert_issues, logical(1))
+  expect_setequal(issues, c(TRUE, FALSE))
+  # The certificates themselves, on other dates and with 1 byte changed.
+  chained <- surveyframe:::sframe_ts_chained_at
+  root <- pd_root()[[1]]
+  now <- as.POSIXct("2026-12-24", tz = "UTC")
+  free <- openssl::read_cert(system.file("extdata", "plan_date_roots", "freetsa.pem", package = "surveyframe"))
+  expect_true(chained(free, list(), list(free), now))
+  expect_false(chained(free, list(), list(free), as.POSIXct("2050-01-01", tz = "UTC")))
+  expect_false(chained(free, list(), list(free), as.POSIXct("2010-01-01", tz = "UTC")))
+  expect_false(chained(free, list(), list(root), now))
+  expect_false(chained(free, list(free), list(root), now))
+  der <- as.raw(unclass(free))
+  der[length(der) - 5L] <- as.raw(bitwXor(as.integer(der[length(der) - 5L]), 1L))
+  expect_false(chained(openssl::read_cert(der, der = TRUE), list(), list(free), now))
+})
+
 test_that("each kind of bad receipt fails its own check", {
   with_test_root({
     ins <- pd_plan()
@@ -157,14 +201,15 @@ test_that("sframe_date_plan() saves a checked receipt and leaves nothing when th
   old <- options(surveyframe.plan_date_roots = pd_root())
   on.exit(options(old), add = TRUE)
   r <- sframe_date_plan(ins, p)
-  expect_identical(sent, "http://timestamp.digicert.com")
+  expect_identical(sent, "https://freetsa.org/tsr")
   expect_true(file.exists(p))
   expect_identical(readBin(p, "raw", file.size(p)), pd_bytes("rsa"))
   expect_identical(r$status, "dated")
   expect_true(r$checks[["nonce"]])
   expect_error(sframe_date_plan(ins, p), "already exists")
-  sframe_date_plan(ins, p, service = "sectigo", overwrite = TRUE)
-  expect_identical(sent, "http://timestamp.sectigo.com")
+  sframe_date_plan(ins, p, service = "http://tsa.example.org/tsr", overwrite = TRUE)
+  expect_identical(sent, "http://tsa.example.org/tsr")
+  expect_error(sframe_date_plan(ins, p, service = "other", overwrite = TRUE), "address of another RFC 3161 service")
 
   local_mocked_bindings(curl_fetch_memory = function(url, handle) stop("Could not resolve host"),
                         .package = "curl")

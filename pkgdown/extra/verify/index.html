@@ -116,23 +116,25 @@
 <main>
   <h1>Verify a questionnaire file (.sframe)</h1>
   <p class="lede">
-    Checks a questionnaire file's (<code>.sframe</code>) SHA-256 hash and
-    reads its amendment log, if it has one, entirely in this page.
+    Checks that a questionnaire file (<code>.sframe</code>) is unchanged since
+    it was saved, and reads its amendment log. Add its dated receipt
+    (<code>.tsr</code>) to see when the plan was dated. Everything runs in this
+    page.
   </p>
 
   <div class="privacy">
     <span><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
-    <span><strong>Your file stays on your device.</strong> Your browser reads and
-    hashes it with its own SubtleCrypto API, and the page sends it nowhere. The
+    <span><strong>Your files stay on your device.</strong> Your browser reads and
+    checks them with its own SubtleCrypto API, and the page sends them nowhere. The
     page loads its fonts, styles and scripts from surveyframe.org, as any page
     does. View this page's source to see the check for yourself.</span>
   </div>
 
   <div class="card">
-    <div id="drop" tabindex="0" role="button" aria-label="Choose or drop a .sframe file">
-      <p class="big">Drop a .sframe file here, or click to choose one</p>
-      <p class="small">Only .sframe / .json files are read. Nothing is sent anywhere.</p>
-      <input type="file" id="fileInput" accept=".sframe,.json,application/json">
+    <div id="drop" tabindex="0" role="button" aria-label="Choose or drop a .sframe file and its .tsr receipt">
+      <p class="big">Drop a .sframe file here, with its .tsr receipt if there is one, or click to choose</p>
+      <p class="small">The 2 files can come together or 1 after the other. Nothing is sent anywhere.</p>
+      <input type="file" id="fileInput" accept=".sframe,.json,application/json,.tsr,.tst,application/timestamp-reply" multiple>
     </div>
     <details class="or-paste">
       <summary>Or paste the file's JSON text instead</summary>
@@ -154,8 +156,9 @@
     was then. The amendment log lists the changes the researcher recorded in
     SurveyStudio or with <code>amend_sframe()</code>.
     A match does not show when the file was saved: anyone who edits it and
-    saves it again gets a new matching hash. The plan's hash registered on OSF
-    before data collection shows that the plan came first. The hash cannot
+    saves it again gets a new matching hash. A dated receipt, or the plan
+    registered on OSF, shows that this plan existed by that date. It does not
+    show that no other plan was dated. The hash cannot
     show that a person, and not a bot, gave each response.
     Authorship, question wording, sampling and measurement quality each need
     their own evidence. See the
@@ -360,6 +363,189 @@ async function contentHash(payload){
   return sha256hex(sframeCanonStr(p));
 }
 
+// sframe-receipt:begin
+// Checks a dated receipt (.tsr, RFC 3161) as sframe_check_plan_date() does in
+// R, with the browser's own SubtleCrypto. The certificates are judged by the
+// receipt's date, so a receipt still passes after they expire.
+// tests/testthat/test-verify-page-receipt.R runs this block through node.
+var SFRAME_RECEIPT_ROOTS=[
+  // FreeTSA's root, https://freetsa.org/files/cacert.pem, valid until March 2041.
+  'MIIH/zCCBeegAwIBAgIJAMHphhYNqOmAMA0GCSqGSIb3DQEBDQUAMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUwHhcNMTYwMzEzMDE1MjEzWhcNNDEwMzA3MDE1MjEzWjCBlTERMA8GA1UEChMIRnJlZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtgKODjAy8REQ2WTNqUudAnjhlCrpE6qlmQfNppeTmVvZrH4zutn+NwTaHAGpjSGv4/WRpZ1wZ3BRZ5mPUBZyLgq0YrIfQ5Fx0s/MRZPzc1r3lKWrMR9sAQx4mN4z11xFEO529L0dFJjPF9MD8Gpd2feWzGyptlelb+PqT+++fOa2oY0+NaMM7l/xcNHPOaMz0/2olk0i22hbKeVhvokPCqhFhzsuhKsmq4Of/o+t6dI7sx5h0nPMm4gGSRhfq+z6BTRgCrqQG2FOLoVFgt6iIm/BnNffUr7VDYd3zZmIwFOj/H3DKHoGik/xK3E82YA2ZulVOFRW/zj4ApjPa5OFbpIkd0pmzxzdEcL479hSA9dFiyVmSxPtY5ze1P+BE9bMU1PScpRzw8MHFXxyKqW13Qv7LWw4sbk3SciB7GACbQiVGzgkvXG6y85HOuvWNvC5GLSiyP9GlPB0V68tbxz4JVTRdw/Xn/XTFNzRBM3cq8lBOAVt/PAX5+uFcv1S9wFE8YjaBfWCP1jdBil+c4e+0tdywT2oJmYBBF/kEt1wmGwMmHunNEuQNzh1FtJY54hbUfiWi38mASE7xMtMhfj/C4SvapiDN837gYaPfs8x3KZxbX7C3YAsFnJinlwAUss1fdKar8Q/YVs7H/nU4c4Ixxxz4f67fcVqM2ITKentbCMCAwEAAaOCAk4wggJKMAwGA1UdEwQFMAMBAf8wDgYDVR0PAQH/BAQDAgHGMB0GA1UdDgQWBBT6VQ2MNGZRQ0z357OnbJWveuaklzCBygYDVR0jBIHCMIG/gBT6VQ2MNGZRQ0z357OnbJWveuakl6GBm6SBmDCBlTERMA8GA1UEChMIRnJlZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFggkAwemGFg2o6YAwMwYDVR0fBCwwKjAooCagJIYiaHR0cDovL3d3dy5mcmVldHNhLm9yZy9yb290X2NhLmNybDCBzwYDVR0gBIHHMIHEMIHBBgorBgEEAYHyJAEBMIGyMDMGCCsGAQUFBwIBFidodHRwOi8vd3d3LmZyZWV0c2Eub3JnL2ZyZWV0c2FfY3BzLmh0bWwwMgYIKwYBBQUHAgEWJmh0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMucGRmMEcGCCsGAQUFBwICMDsaOUZyZWVUU0EgdHJ1c3RlZCB0aW1lc3RhbXBpbmcgU29mdHdhcmUgYXMgYSBTZXJ2aWNlIChTYWFTKTA3BggrBgEFBQcBAQQrMCkwJwYIKwYBBQUHMAGGG2h0dHA6Ly93d3cuZnJlZXRzYS5vcmc6MjU2MDANBgkqhkiG9w0BAQ0FAAOCAgEAaK9+v5OFYu9M6ztYC+L69sw1omdyli89lZAfpWMMh9CRmJhM6KBqM/ipwoLtnxyxGsbCPhcQjuTvzm+ylN6VwTMmIlVyVSLKYZcdSjt/eCUN+41K7sD7GVmxZBAFILnBDmTGJmLkrU0KuuIpj8lI/E6Z6NnmuP2+RAQSHsfBQi6sssnXMo4HOW5gtPO7gDrUpVXID++1P4XndkoKn7Svw5n0zS9fv1hxBcYIHPPQUze2u30bAQt0n0iIyRLzaWuhtpAtd7ffwEbASgzB7E+NGF4tpV37e8KiA2xiGSRqT5ndu28fgpOY87gD3ArZDctZvvTCfHdAS5kEO3gnGGeZEVLDmfEsv8TGJa3AljVa5E40IQDsUXpQLi8G+UC41DWZu8EVT4rnYaCw1VX7ShOR1PNCCvjb8S8tfdudd9zhU3gEB0rxdeTy1tVbNLXW99y90xcwr1ZIDUwM/xQ/noO8FRhm0LoPC73Ef+J4ZBdrvWwauF3zJe33d4ibxEcb8/pz5WzFkeixYM2nsHhqHsBKw7JPouKNXRnl5IAE1eFmqDyC7G/VT7OF669xM6hbUt5G21JE4cNK6NNucS+fzg1JPX0+3VhsYZjj7D5uljRvQXrJ8iHgr/M6j2oLHvTAI2MLdq2qjZFDOCXsxBxJpbmLGBx9ow6ZerlUxzws2AWv2pk='
+];
+var SFRAME_SIG_ALGS={
+  '1.2.840.113549.1.1.11':'SHA-256','1.2.840.113549.1.1.12':'SHA-384','1.2.840.113549.1.1.13':'SHA-512',
+  '1.2.840.10045.4.3.2':'SHA-256','1.2.840.10045.4.3.3':'SHA-384','1.2.840.10045.4.3.4':'SHA-512'
+};
+var SFRAME_HASH_ALGS={'2.16.840.1.101.3.4.2.1':'SHA-256','2.16.840.1.101.3.4.2.2':'SHA-384','2.16.840.1.101.3.4.2.3':'SHA-512'};
+var SFRAME_CURVES={'1.2.840.10045.3.1.7':['P-256',32],'1.3.132.0.34':['P-384',48],'1.3.132.0.35':['P-521',66]};
+function derNode(b,i,end){
+  if(i+2>end)throw new Error('the receipt ends early');
+  var tag=b[i],l=b[i+1],h=2;
+  if((tag&0x1f)===0x1f||l===0x80)throw new Error('the receipt is not in DER form');
+  if(l>0x80){
+    var k=l-0x80;
+    if(k>3||i+2+k>end)throw new Error('the receipt has a length it cannot hold');
+    l=0;for(var j=0;j<k;j++)l=l*256+b[i+2+j];
+    h=2+k;
+  }
+  if(i+h+l>end)throw new Error('the receipt ends early');
+  return{b:b,tag:tag,start:i,body:i+h,end:i+h+l};
+}
+function derTop(b){return derNode(b,0,b.length);}
+function derKids(n){
+  var out=[],i=n.body;
+  while(i<n.end){var k=derNode(n.b,i,n.end);out.push(k);i=k.end;}
+  return out;
+}
+function derVal(n){return n.b.slice(n.body,n.end);}
+function derAll(n){return n.b.slice(n.start,n.end);}
+function derOid(n){
+  var v=0,arcs=[];
+  derVal(n).forEach(function(q){v=v*128+(q&0x7f);if(q<128){arcs.push(v);v=0;}});
+  if(!arcs.length)return '';
+  var f=Math.min(Math.floor(arcs[0]/40),2);
+  return [f,arcs[0]-40*f].concat(arcs.slice(1)).join('.');
+}
+function derTime(n){
+  var s=String.fromCharCode.apply(null,derVal(n));
+  if(n.tag===0x17)s=(Number(s.slice(0,2))<50?'20':'19')+s;
+  var m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(?:\.\d+)?Z$/.exec(s);
+  return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]):NaN;
+}
+function sameBytes(a,b){
+  if(a.length!==b.length)return false;
+  for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+  return true;
+}
+function bytesHex(a){return Array.from(a).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
+// A certificate's parts, the version left out of the list as optional.
+function certRead(der){
+  var top=derKids(derTop(der)),t=derKids(top[0]);
+  if(t[0].tag===0xa0)t=t.slice(1);
+  var ext=t.filter(function(n){return n.tag===0xa3;})[0],v=derKids(t[3]);
+  return{der:der,tbs:derAll(top[0]),alg:derOid(derKids(top[1])[0]),sig:derVal(top[2]).slice(1),
+    serial:derVal(t[0]),issuer:derAll(t[2]),subject:derAll(t[4]),spki:derAll(t[5]),name:t[4],
+    from:derTime(v[0]),to:derTime(v[1]),ext:ext?derKids(derKids(ext)[0]).map(derKids):[]};
+}
+function certValidAt(c,at){return at>=c.from&&at<=c.to;}
+function certIssues(c){
+  var e=c.ext.filter(function(k){return derOid(k[0])==='2.5.29.19';})[0];
+  if(!e)return false;
+  var k=derKids(derTop(derVal(e[e.length-1])));
+  return k.length>0&&k[0].tag===0x01&&derVal(k[0])[0]===0xff;
+}
+// The certificate is for time stamping only, and says so as critical. Without
+// this an ordinary web certificate could sign a date.
+function certStampsOnly(c){
+  var e=c.ext.filter(function(k){return derOid(k[0])==='2.5.29.37';});
+  if(e.length!==1||e[0].length!==3||derVal(e[0][1])[0]!==0xff)return false;
+  var u=derKids(derTop(derVal(e[0][2]))).map(derOid);
+  return u.length===1&&u[0]==='1.3.6.1.5.5.7.3.8';
+}
+function certName(c){
+  var o='',cn='';
+  derKids(c.name).forEach(function(set){
+    derKids(set).forEach(function(p){
+      var k=derKids(p),id=derOid(k[0]),s=new TextDecoder().decode(derVal(k[1]));
+      if(id==='2.5.4.10')o=s;else if(id==='2.5.4.3')cn=s;
+    });
+  });
+  return (o||cn).replace(/,? (Inc|Ltd|Limited|LLC)\.?$/,'');
+}
+async function signatureOk(spki,hash,sig,data){
+  try{
+    var a=derKids(derKids(derTop(spki))[0]),id=derOid(a[0]);
+    if(id==='1.2.840.113549.1.1.1'){
+      var alg={name:'RSASSA-PKCS1-v1_5',hash:hash};
+      return await crypto.subtle.verify(alg,await crypto.subtle.importKey('spki',spki,alg,false,['verify']),sig,data);
+    }
+    var cv=id==='1.2.840.10045.2.1'&&SFRAME_CURVES[derOid(a[1])];
+    if(!cv)return false;
+    // SubtleCrypto takes the 2 numbers of an EC signature side by side.
+    var raw=new Uint8Array(2*cv[1]);
+    derKids(derTop(sig)).forEach(function(n,i){
+      var v=derVal(n);while(v.length>1&&v[0]===0)v=v.slice(1);
+      if(i>1||v.length>cv[1])throw new Error('signature');
+      raw.set(v,(i+1)*cv[1]-v.length);
+    });
+    var key=await crypto.subtle.importKey('spki',spki,{name:'ECDSA',namedCurve:cv[0]},false,['verify']);
+    return await crypto.subtle.verify({name:'ECDSA',hash:hash},key,raw,data);
+  }catch(e){return false;}
+}
+async function certSignedBy(c,by){
+  var h=SFRAME_SIG_ALGS[c.alg];
+  return !!h&&sameBytes(c.issuer,by.subject)&&await signatureOk(by.spki,h,c.sig,c.tbs);
+}
+async function certChainedAt(c,others,roots,at,depth){
+  if(depth<1||!certValidAt(c,at))return false;
+  for(var r of roots)if(certValidAt(r,at)&&await certSignedBy(c,r))return true;
+  for(var i=0;i<others.length;i++){
+    if(certIssues(others[i])&&await certSignedBy(c,others[i])&&
+      await certChainedAt(others[i],others.filter(function(o,j){return j!==i;}),roots,at,depth-1))return true;
+  }
+  return false;
+}
+// The plan note's SHA-256, from the fingerprint alone, as R writes the note.
+async function planNoteHash(fp){
+  return sha256hex('surveyframe plan note, version 1\nplan fingerprint (SHA-256): '+fp+'\n');
+}
+// fps: the questionnaire's fingerprint, then those its amendments started from,
+// oldest first. status is 'dated', 'unrecognised', 'other_plan' or 'invalid'.
+async function checkReceipt(bytes,fps,rootDers){
+  var res={status:'invalid',time:NaN,service:'',matched:-1,failed:''};
+  var ti,tst,sd;
+  try{
+    var top=derKids(derTop(bytes)),st=derVal(derKids(top[0])[0]);
+    if(st.length!==1||st[0]>1||top.length<2)throw new Error('the service refused the request');
+    var ci=derKids(top[1]);
+    if(derOid(ci[0])!=='1.2.840.113549.1.7.2')throw new Error('no signed data');
+    sd=derKids(derKids(ci[1])[0]);
+    var ec=derKids(sd[2]);
+    if(derOid(ec[0])!=='1.2.840.113549.1.9.16.1.4')throw new Error('no time stamp');
+    tst=derVal(derKids(ec[1])[0]);
+    ti=derKids(derTop(tst));
+    if(ti.length<5||ti[4].tag!==0x18)throw new Error('no time');
+  }catch(e){res.failed='The file is not a granted receipt.';return res;}
+  try{
+    res.time=derTime(ti[4]);
+    var mi=derKids(ti[2]),imprint=bytesHex(derVal(mi[1]));
+    if(derOid(derKids(mi[0])[0])==='2.16.840.1.101.3.4.2.1'){
+      for(var i=0;i<fps.length&&res.matched<0;i++){
+        if(/^[0-9a-f]{64}$/.test(fps[i])&&await planNoteHash(fps[i])===imprint)res.matched=i;
+      }
+    }
+    if(res.matched<0){res.status='other_plan';return res;}
+    var cn=sd.filter(function(n){return n.tag===0xa0;})[0];
+    var certs=cn?derKids(cn).map(function(n){return certRead(derAll(n));}):[];
+    var si=derKids(derKids(sd[sd.length-1])[0]),sid=derKids(si[1]),dig=SFRAME_HASH_ALGS[derOid(derKids(si[2])[0])];
+    var sa=si[3],md=null;
+    if(sa.tag===0xa0)derKids(sa).forEach(function(a){
+      var p=derKids(a);if(derOid(p[0])==='1.2.840.113549.1.9.4')md=derVal(derKids(p[1])[0]);
+    });
+    if(!dig||!md||!sameBytes(md,new Uint8Array(await crypto.subtle.digest(dig,tst)))){
+      res.failed='The receipt was changed after it was issued.';return res;}
+    var signers=certs.filter(function(c){return sameBytes(c.serial,derVal(sid[1]))&&sameBytes(c.issuer,derAll(sid[0]));});
+    if(signers.length!==1){res.failed='The receipt does not carry the certificate it names.';return res;}
+    var s=signers[0],signed=derAll(sa);signed[0]=0x31;
+    res.service=certName(s);
+    if(!await signatureOk(s.spki,dig,derVal(si[5]),signed)){res.failed='The signature does not match the certificate.';return res;}
+    if(!certStampsOnly(s)){res.failed='The certificate is not one for time stamping only.';return res;}
+    if(!certValidAt(s,res.time)){res.failed='The date falls outside the certificate\u2019s validity.';return res;}
+    var others=certs.filter(function(c){return c!==s;});
+    res.status=await certChainedAt(s,others,rootDers.map(certRead),res.time,5)?'dated':'unrecognised';
+  }catch(e){res.status='invalid';res.failed='The receipt could not be read to its end.';}
+  return res;
+}
+function receiptRoots(){
+  return SFRAME_RECEIPT_ROOTS.map(function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});});
+}
+function receiptWhen(ms){
+  var d=new Date(ms),mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return d.getUTCDate()+' '+mo[d.getUTCMonth()]+' '+d.getUTCFullYear()+', '+
+    String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC';
+}
+// sframe-receipt:end
+
 function esc(s){
   return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -370,7 +556,7 @@ function shortHash(h){
   return '<code class="hash">'+esc(h)+'</code>';
 }
 
-async function verify(text){
+async function verify(text,receipt,isCurrent){
   var resultEl=document.getElementById('result');
   resultEl.style.display='block';
   resultEl.innerHTML='<p>Checking…</p>';
@@ -439,6 +625,17 @@ async function verify(text){
       (old?' Files saved before surveyframe 0.4.3 do not say how their hash was made. If you saved this one with an older surveyframe and did not edit it, open it in R with read_sframe(), which gives the same verdict and says more.':'');
   }
 
+  // The receipt, against this questionnaire and those its amendments started from.
+  var am=Array.isArray(parsed.amendments)?parsed.amendments:[], rc=null;
+  if(receipt){
+    if(window.crypto&&window.crypto.subtle){
+      rc=await checkReceipt(receipt,[await contentHash(parsed)].concat(am.map(function(a){return String((a&&a.previous_hash)||'');})),receiptRoots());
+      rc.after=rc.matched>0?am.length-rc.matched+1:0;
+    }else rc={status:'unsupported'};
+  }
+  // A newer choice of files has replaced this one while it was being checked.
+  if(isCurrent&&!isCurrent())return;
+
   var icon={
     ok:'<i class="fa-solid fa-circle-check" aria-hidden="true"></i>',
     legacy:'<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>',
@@ -451,13 +648,33 @@ async function verify(text){
   html+='<div class="banner '+status+'"><span class="ic">'+icon+'</span><span>'+label+'</span></div>';
   html+='<p>'+esc(note)+'</p>';
 
+  if(rc){
+    var rs={dated:'ok',unrecognised:'legacy',unsupported:'legacy',other_plan:'fail',invalid:'fail'}[rc.status];
+    var when=isNaN(rc.time)?'':receiptWhen(rc.time);
+    var rl={dated:'Plan dated '+when+(rc.service?', by '+rc.service:''),
+      unrecognised:'Date not confirmed',unsupported:'Receipt not checked',
+      other_plan:'The receipt is for a different questionnaire',invalid:'Receipt not valid'}[rc.status];
+    var rn={dated:'This questionnaire and its plan existed by that time.'+(rc.after?' The questionnaire has '+rc.after+
+        (rc.after===1?' amendment':' amendments')+' made after that date, listed below.':''),
+      unrecognised:'The receipt gives '+when+(rc.service?', from '+rc.service:'')+'. This page does not know that service, so it cannot confirm the date. R knows more services: use sframe_check_plan_date().',
+      unsupported:'This browser cannot check a receipt. Try a current one, or use sframe_check_plan_date() in R.',
+      other_plan:'The receipt dates another questionnaire, or an earlier version that this file\u2019s amendment log does not name. Ask the researcher for the .sframe file saved with the receipt.',
+      invalid:rc.failed+' It cannot date this plan.'}[rc.status];
+    html+='<div class="banner '+rs+'"><span class="ic">'+{ok:'<i class="fa-solid fa-calendar-check" aria-hidden="true"></i>',
+      legacy:'<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>',
+      fail:'<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>'}[rs]+'</span><span>'+esc(rl)+'</span></div>';
+    html+='<p>'+esc(rn)+'</p>';
+  }
+
   // What this check shows, and what no hash can: 4 levels in plain words,
   // so a match is never read as more than it is.
   var unchanged=(status==='ok'||status==='legacy');
   html+='<table class="levels"><caption>What this check shows</caption><tbody>';
   html+='<tr><th>1. Integrity: the content is unchanged since it was saved</th><td>'+
     (unchanged?'Shown: the content matches its stored hash.':'Not shown: the content does not match its stored hash.')+'</td></tr>';
-  html+='<tr><th>2. Precedence: the plan was fixed before the data</th><td>Not shown on this page. A dated receipt (.tsr) can show it: check one in R with <code>sframe_check_plan_date()</code>, or with OpenSSL. A registration of this plan dated before data collection also shows it.</td></tr>';
+  html+='<tr><th>2. Precedence: the plan was fixed before the data</th><td>'+
+    (rc&&rc.status==='dated'?'The plan existed by '+esc(when)+'. It came first if the first response arrived after that. This page does not see the responses.':
+      (rc?'Not shown by this receipt.':'Not shown yet. Add the dated receipt (.tsr) to check it.')+' A registration of this plan dated before data collection also shows it.')+'</td></tr>';
   html+='<tr><th>3. Collection witnessed: someone other than the researcher received each response</th><td>Not shown. surveyframe does not watch responses being collected.</td></tr>';
   html+='<tr><th>4. Respondents are people: each response came from a person</th><td>Never shown, by a hash or by surveyframe.</td></tr>';
   html+='</tbody></table>';
@@ -518,22 +735,47 @@ async function verify(text){
 var dropEl=document.getElementById('drop');
 var fileInput=document.getElementById('fileInput');
 
-function readFile(f){
-  if(!f)return;
-  var r=new FileReader();
-  r.onload=function(ev){ verify(ev.target.result); };
-  r.onerror=function(){
-    document.getElementById('result').style.display='block';
-    document.getElementById('result').innerHTML='<p class="err">Could not read that file.</p>';
-  };
-  r.readAsText(f);
+// The files chosen so far. A receipt may come before its questionnaire. A new
+// questionnaire after a finished pair starts again, without the old receipt.
+var chosen={text:null,receipt:null,paired:false}, checkNo=0;
+
+function showMessage(html){
+  var el=document.getElementById('result');
+  el.style.display='block';
+  el.innerHTML=html;
+}
+function checkChosen(){
+  var no=++checkNo;
+  if(chosen.text===null){
+    showMessage('<p>Receipt added. Now add the questionnaire file (.sframe) saved with it.</p>');
+    return;
+  }
+  chosen.paired=chosen.receipt!==null;
+  verify(chosen.text,chosen.receipt,function(){return no===checkNo;});
+}
+async function readFiles(list){
+  var files=Array.from(list||[]), text=null, receipt=null;
+  if(!files.length)return;
+  try{
+    for(var f of files){
+      var b=new Uint8Array(await f.arrayBuffer());
+      // A receipt is a DER sequence, whose first byte no JSON object shares.
+      if(b[0]===0x30)receipt=b;else text=new TextDecoder().decode(b);
+    }
+  }catch(e){showMessage('<p class="err">Could not read that file.</p>');return;}
+  if(text!==null){
+    if(chosen.paired&&receipt===null)chosen.receipt=null;
+    chosen.text=text;
+  }
+  if(receipt!==null)chosen.receipt=receipt;
+  checkChosen();
 }
 
 dropEl.addEventListener('click', function(){ fileInput.click(); });
 dropEl.addEventListener('keydown', function(e){
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); }
 });
-fileInput.addEventListener('change', function(e){ readFile(e.target.files[0]); });
+fileInput.addEventListener('change', function(e){ readFiles(e.target.files); e.target.value=''; });
 
 ['dragenter','dragover'].forEach(function(evt){
   dropEl.addEventListener(evt, function(e){ e.preventDefault(); dropEl.classList.add('hover'); });
@@ -542,16 +784,18 @@ fileInput.addEventListener('change', function(e){ readFile(e.target.files[0]); }
   dropEl.addEventListener(evt, function(e){ e.preventDefault(); dropEl.classList.remove('hover'); });
 });
 dropEl.addEventListener('drop', function(e){
-  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
-  readFile(f);
+  readFiles(e.dataTransfer&&e.dataTransfer.files);
 });
 
 document.getElementById('pasteBtn').addEventListener('click', function(){
   var txt=document.getElementById('pasteArea').value.trim();
   if(!txt)return;
-  verify(txt);
+  if(chosen.paired)chosen.receipt=null;
+  chosen.text=txt;
+  checkChosen();
 });
 document.getElementById('clearBtn').addEventListener('click', function(){
+  chosen={text:null,receipt:null,paired:false};checkNo++;
   document.getElementById('pasteArea').value='';
   document.getElementById('result').style.display='none';
 });

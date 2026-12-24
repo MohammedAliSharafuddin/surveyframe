@@ -10,7 +10,7 @@ library(surveyframe)
 # file runs. On CRAN the 374 files named in tests/cran-skip.txt are left
 # out: each was slow in a CRAN-like run, compares results with a reference
 # package, or calls seminr, jmv, RMCDA, PROMETHEE, pagedown or chromote.
-# The other 177 files run, and all 551 still run on GitHub Actions.
+# The other 178 files run, and all 552 still run on GitHub Actions.
 
 if (identical(Sys.getenv("NOT_CRAN"), "true")) {
   test_check("surveyframe")

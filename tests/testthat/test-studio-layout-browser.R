@@ -263,6 +263,10 @@ test_that("on a phone, 1 head row sits above the content", {
   # The tag is short on a phone, so the title has room for a word or 2.
   s$size(360, 740, touch = TRUE)
   expect_gte(s$js("document.getElementById('studio_head_title').getBoundingClientRect().width"), 50)
+  # The same in a wide font, as some systems use for the page.
+  s$js("var s=document.createElement('style');s.id='wide_font';s.textContent='body,body *:not(i){font-family:\"DejaVu Sans\" !important}';document.head.appendChild(s);true")
+  expect_gte(s$js("document.getElementById('studio_head_title').getBoundingClientRect().width"), 50)
+  s$js("document.getElementById('wide_font').remove();true")
   s$size(390, 844, touch = TRUE)
   expect_true(s$js("$('#studio_more_menu #leave_demo_menu').closest('li').css('display') !== 'none'"))
   # The head row names the screen, so the screen repeats no title.
