@@ -178,12 +178,22 @@ test_that("PDF prints each table's note once", {
   skip_if(!nzchar(Sys.which("pdftotext")), "pdftotext is not installed")
   out <- apa7_render_format("pdf")
   lines <- suppressWarnings(system2("pdftotext", c("-enc", "UTF-8", shQuote(out), "-"), stdout = TRUE))
-  expect_gt(sum(grepl("^Note\\. ", lines)), 0)
+  s <- grep("^Note\\. ", lines)
+  expect_gt(length(s), 1)
   # The Typst table carries its own note, so a note printed again under it
-  # shows as the same note twice between 1 table title and the next.
-  part <- findInterval(seq_along(lines), grep("^(Table|Figure) [0-9]+$", lines))
-  twice <- tapply(lines, part, function(x) anyDuplicated(x[grepl("^Note\\. ", x)]) > 0)
-  expect_false(any(twice))
+  # shows as the same note twice in a row, with only blank lines between.
+  # 2 tables with the same note have the second table between them.
+  end <- vapply(s, function(i) {
+    j <- i
+    while (j < length(lines) && nzchar(trimws(lines[j + 1])) && !(j + 1) %in% s) j <- j + 1
+    j
+  }, numeric(1))
+  block <- vapply(seq_along(s), function(k) paste(lines[s[k]:end[k]], collapse = " "), "")
+  only_blank <- vapply(seq_len(length(s) - 1), function(k) {
+    between <- if (s[k + 1] > end[k] + 1) lines[(end[k] + 1):(s[k + 1] - 1)] else character()
+    all(!nzchar(trimws(between)))
+  }, logical(1))
+  expect_false(any(only_blank & block[-1] == block[-length(block)]))
 })
 
 test_that("PDF prints the regression table's APA columns in order", {
