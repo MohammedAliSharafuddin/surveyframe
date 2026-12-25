@@ -10,13 +10,13 @@
   field_2018 = list(
     key  = "field_2018",
     apa  = "Field, A. (2018). *Discovering statistics using IBM SPSS statistics* (5th ed.). SAGE.",
-    use  = c("chi_square", "fisher_exact", "t_test_ind", "t_test_pair",
+    use  = c("chi_square", "crosstab", "fisher_exact", "t_test_ind", "t_test_pair",
              "anova_one", "correlation_pearson", "regression_linear")
   ),
   cohen_1988 = list(
     key  = "cohen_1988",
     apa  = "Cohen, J. (1988). *Statistical power analysis for the behavioral sciences* (2nd ed.). Lawrence Erlbaum.",
-    use  = c("chi_square", "fisher_exact", "t_test_ind", "mann_whitney", "anova_one",
+    use  = c("chi_square", "crosstab", "fisher_exact", "t_test_ind", "mann_whitney", "anova_one",
              "t_test_pair", "correlation_pearson", "correlation_spearman",
              "correlation_kendall", "partial_correlation", "kruskal_wallis",
              "wilcoxon_pair", "anova_two", "ancova", "repeated_anova")
@@ -181,7 +181,7 @@
     use  = "electre"
   ),
   macKinnon_2008 = list(
-    key = "mackinnon_2008",
+    key = "macKinnon_2008",
     apa = "MacKinnon, D. P. (2008). *Introduction to statistical mediation analysis*. Lawrence Erlbaum.",
     use = "mediation"
   ),
