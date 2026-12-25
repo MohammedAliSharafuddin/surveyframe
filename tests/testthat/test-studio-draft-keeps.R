@@ -144,7 +144,8 @@ test_that("a reference's key changes with every citation of it", {
 
 test_that("Edit a reference changes the key, the study and the places, and Undo puts them back", {
   skip_if_not_installed("shiny")
-  withr::local_options(surveyframe.interp_store_dir = tempfile("interp-"))
+  old_store <- options(surveyframe.interp_store_dir = tempfile("interp-"))
+  on.exit(options(old_store), add = TRUE)
   studio_save_server({
     ins <- sframe_instrument("Keys", components = list(sframe_item("q1", "A question", type = "text")),
       study = list(problem = "Shown before [@likert_1932]."))

@@ -65,7 +65,8 @@ pass_test <- function(session) {
 
 test_that("addresses, the test and the link survive an edit and a new session", {
   skip_if_not_installed("shiny")
-  withr::local_options(surveyframe.interp_store_dir = tempfile("collect-"))
+  old_store <- options(surveyframe.interp_store_dir = tempfile("collect-"))
+  on.exit(options(old_store), add = TRUE)
   studio_save_server({
     session$setInputs(collect_endpoint = "", collect_sheet_url = "", collect_survey_link = "")
     session$setInputs(collect_endpoint = app_url, collect_sheet_url = sheet_url, collect_survey_link = "https://example.org/s.html")
@@ -105,7 +106,8 @@ test_that("addresses, the test and the link survive an edit and a new session", 
 
 test_that("a study opened elsewhere asks for 1 test, and a demo is not remembered", {
   skip_if_not_installed("shiny")
-  withr::local_options(surveyframe.interp_store_dir = tempfile("collect-"))
+  old_store <- options(surveyframe.interp_store_dir = tempfile("collect-"))
+  on.exit(options(old_store), add = TRUE)
   studio_save_server({
     session$setInputs(collect_endpoint = app_url)
     expect_false(srv$host_passed_state())
@@ -142,7 +144,8 @@ test_that("the ID and time boxes are filled from the file", {
 
 test_that("an address typed in 1 study never replaces another study's", {
   skip_if_not_installed("shiny")
-  withr::local_options(surveyframe.interp_store_dir = tempfile("collect-"))
+  old_store <- options(surveyframe.interp_store_dir = tempfile("collect-"))
+  on.exit(options(old_store), add = TRUE)
   studio_save_server({
     boxes <- list()
     session$sendInputMessage <- function(inputId, message) boxes[[inputId]] <<- message$value

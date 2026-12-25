@@ -129,8 +129,9 @@ test_that("the report says when the plan was sealed, and a draft's report does n
   d <- sframe_demo("two_group", preview = FALSE)
   page <- function(ins) {
     f <- tempfile(fileext = ".html")
-    withr::with_options(list(surveyframe.use_quarto = FALSE),
-      suppressMessages(render_report(ins, data = d$responses, output_file = f)))
+    old <- options(surveyframe.use_quarto = FALSE)
+    on.exit(options(old), add = TRUE)
+    suppressMessages(render_report(ins, data = d$responses, output_file = f))
     paste(readLines(f, warn = FALSE), collapse = " ")
   }
   expect_match(page(seal_sframe(d$instrument)), "Sealed as version", fixed = TRUE)
