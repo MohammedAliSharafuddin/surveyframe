@@ -156,7 +156,11 @@ sframe_tbl_html <- function(x, caption = NULL, note = NULL, col_names = NULL,
   own <- !is.null(col_names)
   heads <- if (own) htmltools_escape_each(col_names) else cols$heading_html
   right <- cols$align == "right"
-  align <- ifelse(right, " class=\"num\"", "")
+  # A column with a long text in it, a question's wording, is marked, so a page
+  # read on a phone can keep it wide enough to read and scroll the table. It
+  # shrank to its longest word, and a question ran 1 word to a line.
+  long <- !right & vapply(parts$cells, function(v) any(nchar(as.character(v)) > 24L, na.rm = TRUE), logical(1))
+  align <- ifelse(right, " class=\"num\"", ifelse(long, " class=\"sf-text\"", ""))
   grouped <- !own && any(nzchar(cols$group))
   header <- if (grouped) {
     top <- vapply(sframe_tbl_header_runs(cols$group), function(r) {

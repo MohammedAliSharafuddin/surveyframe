@@ -1014,7 +1014,7 @@ sframe_report_section_code <- list(
                         col.names = c("ID", "Label", "Method", "Items (n)", "Item IDs"),
                         align = c("l", "l", "l", "c", "l")))
       if (!is.null(cb$plan_table) && nrow(cb$plan_table) > 0)
-        print(apa_kable(cb$plan_table, caption = "Pre-declared analysis plan", raw = TRUE,
+        print(apa_kable(sframe_codebook_plan_display(instrument), caption = "Pre-declared analysis plan", raw = TRUE,
                         col.names = c("ID", "Research question", "Method", "Variables", "Decision rule"),
                         align = c("l", "l", "l", "l", "l")))
       # Where each item and scale comes from, cited in text. The works

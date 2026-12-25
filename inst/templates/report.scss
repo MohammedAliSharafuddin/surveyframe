@@ -42,3 +42,9 @@ body p, body li, body .csl-entry {
     max-width: 100%;
   }
 }
+
+// A column of long text keeps a readable width on a phone, and the table
+// scrolls sideways.
+@media screen and (max-width: 40rem) {
+  body table .sf-text { min-width: 11rem; }
+}

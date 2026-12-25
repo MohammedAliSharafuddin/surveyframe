@@ -36,3 +36,15 @@ test_that("The html format keeps its compact summary", {
   expect_null(cb$markdown)
   expect_match(capture.output(print(cb))[1], "^Codebook: ")
 })
+
+test_that("the Codebook screen and a report name each method in words, and the R table keeps its id", {
+  ins <- sframe_demo("correlation_regression")$instrument
+  shown <- sframe_codebook_plan_display(ins)
+  expect_identical(shown$method[1], "Pearson correlation")
+  expect_false(any(grepl("_", shown$method, fixed = TRUE)))
+  expect_identical(sframe_codebook(ins)$plan_table$method[1], "correlation_pearson")
+  expect_identical(shown[setdiff(names(shown), "method")], sframe_plan_table(ins)[setdiff(names(shown), "method")])
+  # An empty plan stays an empty table.
+  ins$analysis_plan <- list()
+  expect_identical(nrow(sframe_codebook_plan_display(ins)), 0L)
+})

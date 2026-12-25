@@ -1144,6 +1144,12 @@ validate_sframe <- function(instrument, strict = TRUE) {
 }
 
 
+# The families the builder, the method tree, the demos and the examples write.
+sframe_plan_families <- c(
+  "group_comparison", "related_samples", "association", "correlation", "categorical",
+  "regression", "descriptive", "measurement", "reliability", "psychometric", "model",
+  "data_quality", "decision", "text", "inferential", "relationship")
+
 # The mistakes a first instrument tends to make, which the other checks
 # let through: a scale that cannot be scored (a free-text item in it, or
 # answer codes that are not numbers), 2 answers with the same label, a
@@ -1181,6 +1187,20 @@ sframe_first_contact_problems <- function(instrument) {
       }
     }
   }
+  # IDs that are allowed and easily misread: a word R or a spreadsheet reads as
+  # a value, and 2 that differ only by capitals, which some software joins.
+  word <- ids[ids %in% c("NA", "TRUE", "FALSE", "NULL", "NaN", "Inf")]
+  if (length(word)) {
+    notes <- c(notes, paste0("Question ID '", word[1], "' is a word that R or a spreadsheet can read as ",
+                             "a value. Rename it."))
+  }
+  apart <- unique(ids)
+  same <- apart[tolower(apart) %in% tolower(apart)[duplicated(tolower(apart))]]
+  if (length(same)) {
+    same <- same[tolower(same) == tolower(same[1])]
+    notes <- c(notes, paste0("Question IDs '", same[1], "' and '", same[2], "' differ only by capitals. ",
+                             "Software that ignores capitals takes them for 1 column. Rename 1."))
+  }
   for (cs in instrument$choices %||% list()) {
     labs <- as.character(cs$labels %||% character(0))
     twice <- unique(labs[nzchar(labs) & duplicated(labs)])
@@ -1206,6 +1226,10 @@ sframe_first_contact_problems <- function(instrument) {
                                        "), so it never fires."))
       }
     }
+    if (!length(vals) || (!length(codes) && !any(!is.na(vals) & nzchar(trimws(vals))))) {
+      notes <- c(notes, paste0("The rule on '", target, "' names no answer to wait for from '", dep,
+                               "'. Give the value that shows '", target, "'."))
+    }
     # On 1 page the survey updates as answers come in, so a rule may wait for
     # a question further down. Across pages it cannot: the page with the
     # rule is left before the answer is given.
@@ -1217,6 +1241,10 @@ sframe_first_contact_problems <- function(instrument) {
   }
   for (chk in instrument$checks %||% list()) {
     type <- as.character(chk$type %||% "")[1]
+    if (!isTRUE(nzchar(trimws(as.character(chk$id %||% "")[1])))) {
+      notes <- c(notes, paste0("The check on '", as.character(chk$item_id %||% "")[1],
+                               "' has no ID, so its results cannot be named. Give it 1."))
+    }
     if (type %in% c("attention", "instructional") && !length(chk$pass_values)) {
       problems <- c(problems, paste0("Check '", chk$id %||% "", "' has no pass value, so every ",
                                      "respondent fails it. Give the answer that passes."))
@@ -1227,6 +1255,11 @@ sframe_first_contact_problems <- function(instrument) {
     if (!is.null(b$method) && !is.null(b$test) && !identical(as.character(b$method), as.character(b$test))) {
       problems <- c(problems, paste0(where, " names 2 methods, method '", b$method, "' and test '",
                                      b$test, "'. Keep 1."))
+    }
+    fam <- as.character(b$family %||% "")[1]
+    if (!is.na(fam) && nzchar(fam) && !fam %in% sframe_plan_families) {
+      notes <- c(notes, paste0(where, " has the family '", fam, "', which surveyframe does not know. ",
+                               "The method decides what runs, so the results are not affected."))
     }
     oa <- if (is.list(b$options)) b$options[["alpha"]]
     if (!is.null(b$alpha) && !is.null(oa) && is.numeric(b$alpha) && is.numeric(oa) && !isTRUE(all.equal(b$alpha, oa))) {

@@ -109,3 +109,11 @@ test_that("the Typst table compiles where Quarto is installed", {
   res <- suppressWarnings(system2(q, c("typst", "compile", shQuote(f), shQuote(pdf)), stdout = TRUE, stderr = TRUE))
   expect_true(file.exists(pdf), info = paste(res, collapse = "\n"))
 })
+
+test_that("a column of long text is marked, so a phone can keep it wide enough to read", {
+  x <- data.frame(Variable = c("How many times did you use the service?", "Age"), Verdict = c("Met", "Met"), M = c(1.5, 2.5))
+  html <- sframe_tbl_html(x)
+  expect_identical(lengths(regmatches(html, gregexpr("class=\"sf-text\"", html, fixed = TRUE))), 3L)
+  expect_match(html, "<td>Met</td>", fixed = TRUE)
+  expect_match(sframe_installed_text("inst", "templates", "report.scss"), ".sf-text { min-width: 11rem; }", fixed = TRUE)
+})

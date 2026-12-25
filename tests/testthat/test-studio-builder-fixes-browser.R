@@ -212,3 +212,20 @@ test_that("Host shows Date your plan without a Google Sheet, its buttons in even
   # Host still has 1 primary button.
   expect_identical(ui2_js(b, "$('#screen-host .sf-primary:visible').length"), 1L)
 })
+
+test_that("a line that says what Studio is working on stays readable, and messages clear an open dialog", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  probe <- "(function(cls){ var d = document.createElement('div'); d.className = 'shiny-html-output recalculating'; d.innerHTML = '<p class=\"hint ' + cls + '\">Working</p>'; document.querySelector('.studio-main').appendChild(d); d.getBoundingClientRect(); var o = parseFloat(getComputedStyle(d).opacity); d.remove(); return o; })('%s')"
+  expect_equal(ui2_js(b, sprintf(probe, "studio-pending")), 1)
+  # Analyse and Interpret say so too, where they showed an empty card.
+  src <- sframe_installed_text("inst", "shiny", "app.R")
+  expect_match(src, 'studio_pending_output("analysis_results_output"', fixed = TRUE)
+  expect_match(src, 'studio_pending_output("export_interpretations_ui"', fixed = TRUE)
+  ui2_js(b, "Shiny.notifications.show({html: 'Probe', id: 'probe', duration: null}); 1")
+  expect_true(ui2_wait(b, "!!document.getElementById('shiny-notification-probe')", 10))
+  top <- "document.getElementById('shiny-notification-panel').getBoundingClientRect().top"
+  expect_gt(ui2_js(b, top), 300)
+  ui2_js(b, "document.body.classList.add('modal-open'); 1")
+  expect_lt(ui2_js(b, top), 60)
+  ui2_js(b, "document.body.classList.remove('modal-open'); Shiny.notifications.remove('probe'); 1")
+})
