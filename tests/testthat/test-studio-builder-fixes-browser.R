@@ -217,6 +217,13 @@ test_that("a line that says what Studio is working on stays readable, and messag
   b <- ui1_studio("two_group", width = 1280, height = 900)
   probe <- "(function(cls){ var d = document.createElement('div'); d.className = 'shiny-html-output recalculating'; d.innerHTML = '<p class=\"hint ' + cls + '\">Working</p>'; document.querySelector('.studio-main').appendChild(d); d.getBoundingClientRect(); var o = parseFloat(getComputedStyle(d).opacity); d.remove(); return o; })('%s')"
   expect_equal(ui2_js(b, sprintf(probe, "studio-pending")), 1)
+  # What is seen is the line, which Shiny fades on its own when its spinners
+  # are on, so the line is measured after the fade would have run.
+  ui2_js(b, "document.documentElement.setAttribute('data-shiny-busy-spinners', ''); $('.studio-main').append('<div class=\"shiny-html-output recalculating\" id=\"fade-probe\"><p class=\"hint studio-pending\">Working</p><p class=\"hint\">Old</p></div>'); 1")
+  fade <- "parseFloat(getComputedStyle(document.querySelectorAll('#fade-probe > p')[%d]).opacity)"
+  expect_true(ui2_wait(b, paste(sprintf(fade, 1L), "< 0.5"), 10))
+  expect_equal(ui2_js(b, sprintf(fade, 0L)), 1)
+  ui2_js(b, "document.getElementById('fade-probe').remove(); 1")
   # Analyse and Interpret say so too, where they showed an empty card.
   src <- sframe_installed_text("inst", "shiny", "app.R")
   expect_match(src, 'studio_pending_output("analysis_results_output"', fixed = TRUE)

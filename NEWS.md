@@ -21,10 +21,12 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   6 stages, Design, Plan, Host, Collect, Responses and Report, sit in a bar
   at the bottom of the window.
 * On a phone, SurveyStudio wraps a chart's title, result line and axis title to
-  the width it is drawn at. Analyse and Interpret say when they are working
-  out results, and a message no longer covers a dialog's buttons.
+  the width it is drawn at. Reliability and validity, Analyse and Interpret
+  say when they are working out results, and a message no longer covers a
+  dialog's buttons.
 * The Codebook screen and the report's codebook name each method in words, and
-  on a phone a long question in a report table keeps a readable width.
+  on a phone a long question in a report table or in Analyse's assumption
+  checks keeps a readable width.
 * `validate_sframe()` notes a branch rule with no value, a check with no ID, an
   analysis family it does not know, and question IDs that read as a value
   (`NA`, `TRUE`) or differ only by capitals. The file still opens.

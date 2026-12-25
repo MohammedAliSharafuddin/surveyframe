@@ -1399,8 +1399,11 @@ studio_assumption_block <- function(result) {
       p = sub("^= ", "", sframe_p_string(bf$p)),
       verdict = if (bf$p < 0.05) "Not met" else "Met", stringsAsFactors = FALSE))
   }
+  # A question's wording keeps a readable width on a phone, as in the tables
+  # sframe_tbl_html() draws.
+  where_class <- if (any(nchar(rows$where) > 24L)) "sf-text"
   body <- lapply(seq_len(nrow(rows)), function(k) tags$tr(
-    tags$td(rows$check[k]), tags$td(rows$where[k]),
+    tags$td(rows$check[k]), tags$td(class = where_class, rows$where[k]),
     tags$td(HTML(sframe_apa_html(rows$statistic[k]))),
     tags$td(class = "num", rows$p[k]), tags$td(rows$verdict[k])))
   alt <- result$options[["if_assumptions_fail"]]
@@ -2510,8 +2513,11 @@ ui <- fluidPage(
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       /* Date your plan: buttons in 1 even row, which stacks on a phone. */
-      /* A line that says what Studio is working on stays readable while it works. */
-      .studio-main .shiny-html-output.recalculating:has(> .studio-pending) { opacity: 1 !important; }
+      /* A line that says what Studio is working on stays readable while it
+         works. Shiny fades the output, or each element in it when its spinners
+         are on, so both are held. */
+      .studio-main .shiny-html-output.recalculating:has(> .studio-pending),
+      .studio-main .shiny-html-output.recalculating > .studio-pending { opacity: 1 !important; }
       /* A message over an open dialog sits at the top, clear of its buttons. */
       body.modal-open #shiny-notification-panel { top: 12px !important; bottom: auto !important; }
       @media (max-width: 899px) { .studio-main table.sf-table .sf-text { min-width: 11rem; } }
@@ -3919,7 +3925,7 @@ ui <- fluidPage(
         tags$div(class = "screen-head", tags$h2(class = "screen-title", "Reliability and validity"),
           studio_next_primary("analysis", "Run the declared analyses")),
         uiOutput("reliability_gate"),
-        uiOutput("reliability_output"),
+        studio_pending_output("reliability_output", "Working out reliability and validity. The first time can take a minute or two."),
         plotOutput("studio_reliability_chart", height = "300px")
       ),
 
