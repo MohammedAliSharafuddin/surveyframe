@@ -28,6 +28,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * `validate_sframe()` notes a branch rule with no value, a check with no ID, an
   analysis family it does not know, and question IDs that read as a value
   (`NA`, `TRUE`) or differ only by capitals. The file still opens.
+* The plan and the References screen name the sources for mediation and
+  cross-tabulation, as the report does.
 * Host is a new stage that connects your Google Sheet and sends a test
   answer, and Collect shares the survey's link only once that test passes.
 * A PostgreSQL database is a second main route beside the Google Sheet.

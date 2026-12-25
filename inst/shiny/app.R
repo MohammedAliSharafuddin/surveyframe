@@ -725,7 +725,7 @@ analysis_registry <- local({
       show_alpha = TRUE, show_hypotheses = TRUE, show_effect_size = TRUE,
       assumptions = c("Regression assumptions", "Bootstrap CI"),
       output = "Direct, indirect, total effects, and bootstrap CI.",
-      refs = "mackinnon_2008"
+      refs = "macKinnon_2008"
     ),
     moderation = list(
       family = "regression", label = "Moderation",
