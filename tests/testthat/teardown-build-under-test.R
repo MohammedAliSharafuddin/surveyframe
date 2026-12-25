@@ -17,3 +17,8 @@ if ("sframe.test_use_quarto" %in% names(options())) {
   options(surveyframe.use_quarto = getOption("sframe.test_use_quarto")[[1]],
           sframe.test_use_quarto = NULL)
 }
+
+if (isTRUE(getOption("sframe.test_studio_store"))) {
+  Sys.unsetenv("SURVEYFRAME_INTERP_STORE_DIR")
+  options(sframe.test_studio_store = NULL)
+}
