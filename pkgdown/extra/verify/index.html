@@ -704,7 +704,7 @@ async function verify(text,receipt,isCurrent){
     if(isCurrent&&!isCurrent())return;
     html+='<p id="seal-line"><strong>Sealed as version '+esc(sl.version)+' on '+esc(String(sl.sealed_at||'').slice(0,10))+'</strong>, by the researcher\u2019s own computer clock. '+since+'</p>';
   }else if(!sl&&!amendments0(parsed)&&status!=='fail'){
-    html+='<p id="seal-line">This file is a draft: it holds no seal.</p>';
+    html+='<p id="seal-line">This file holds no seal, so its plan was not fixed with Seal survey.</p>';
   }
 
   var amendments=parsed.amendments||[];
