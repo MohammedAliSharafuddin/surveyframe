@@ -2889,6 +2889,12 @@ ui <- fluidPage(
               .catch(function(e) { done({ ok: false, error: String(e) }); });
           });
         });
+        $(document).on('click', '[data-host-step]', function() {
+          setTimeout(function() {
+            var b = document.getElementById('host_test_btn');
+            if (b) { b.scrollIntoView({block: 'center'}); b.focus({preventScroll: true}); }
+          }, 350);
+        });
         $(document).on('click', '#start_demo_btn', function() { $('#demo_loading').text('Loading the demo'); });
         $(document).on('change', '#instr_file', function() { $('#open_loading').text('Opening your file'); });
         function studioFromHash() {
@@ -3750,6 +3756,9 @@ ui <- fluidPage(
               # so copying it back would do nothing useful.
               textInput("collect_sheet_url", "Google Sheet URL", width = "100%",
                         placeholder = "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"),
+              tags$p(class = "hint", id = "collect_sheet_kept",
+                if (sframe_in_webr()) "Remembered in this browser only. It is never put in the .sframe file, so a copy you share does not show where the answers are kept."
+                else "Remembered on this computer only. It is never put in the .sframe file, so a copy you share does not show where the answers are kept."),
               downloadButton("collect_gs_dl", "Download Apps Script (.gs)", class = "btn-primary sf-primary")),
             studio_collect_step(2,
               "In the sheet, open Extensions, then Apps Script. Paste the whole file, replacing any code there.",
@@ -3769,7 +3778,9 @@ ui <- fluidPage(
               tags$div(class = "sf-copy-row",
                 textInput("collect_endpoint", "Web app URL that receives the responses", width = "100%",
                           placeholder = "https://script.google.com/macros/s/YOUR_DEPLOYMENT/exec"),
-                studio_copy_button("Copy the web app URL", input = "collect_endpoint"))),
+                studio_copy_button("Copy the web app URL", input = "collect_endpoint")),
+              tags$p(class = "hint", id = "collect_endpoint_kept",
+                "Saved in the questionnaire with today's date. A new address needs no amendment. A .sframe file you share carries it.")),
             studio_collect_step(8,
               "Send a test answer. The collector writes the survey's columns as the header, files the answer on a Test tab and replies. Once the test passes, Collect unlocks the survey file and a box for the link to share.",
               shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== ''",
@@ -3803,9 +3814,10 @@ ui <- fluidPage(
         shiny::conditionalPanel("(input.collect_endpoint || '').trim() !== '' && !output.host_passed",
           tags$div(class = "card sf-test-first",
             tags$div(class = "card-title", "Send a test answer on Host"),
-            tags$p(class = "hint",
-              "The link to share and the survey file show here once a test answer reaches the Sheet through this web app URL."),
-            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary", "Open Host"))),
+            uiOutput("collect_test_why"),
+            tags$a(href = "#host", `data-tab` = "host", class = "btn btn-primary sf-primary",
+                   `data-host-step` = "test", "Open Host"))),
+        shiny::conditionalPanel("output.host_passed", uiOutput("collect_connected")),
         uiOutput("collect_plan_date_note"),
         tags$div(class = "collect-grid",
         tags$div(class = "collect-side",
@@ -3888,12 +3900,13 @@ ui <- fluidPage(
           if (sframe_in_webr())
             tags$p(class = "hint",
               "To read a Google Sheet here, open it and choose File, then Download, then Comma-separated values (.csv), and load that file."),
+          uiOutput("responses_sheet_link"),
           fileInput("resp_file", NULL,
                     accept = ".csv",
                     buttonLabel = "Browse CSV file",
                     placeholder = "No file selected"),
           fluidRow(
-            column(4, textInput("resp_id_col", "Column holding each respondent's ID", placeholder = "e.g. id")),
+            column(4, textInput("resp_id_col", "Column holding each respondent's ID", placeholder = "e.g. respondent_id")),
             column(4, textInput("resp_time_col", "Column holding the time of each response", placeholder = "e.g. submitted_at")),
             column(4, checkboxInput("resp_strict", "Refuse a file with missing or unexpected columns (strict column check)", value = TRUE))
           ),
@@ -4240,6 +4253,8 @@ server <- function(input, output, session) {
     saved_path = NULL,
     written = sframe_studio_written_hashes(INITIAL_INSTRUMENT),
     session_only = FALSE,
+    # What Host and Collect remember, by study: see R/collection.R.
+    collect = list(),
     # TRUE while the browser version reads its saved work back.
     store_pending = FALSE,
     # The demo that is open, by name. A demo's saves stay in the session.
@@ -4378,6 +4393,7 @@ server <- function(input, output, session) {
       designs = rv$builder$designs %||% list(),
       references = rv$builder$references %||% list(),
       study = rv$builder$study,
+      collection = rv$builder$collection,
       origin = rv$builder$origin
     )
   })
@@ -4954,6 +4970,17 @@ server <- function(input, output, session) {
       list(fixed = isTRUE(studio_locked()), settled = !isTRUE(rv$store_pending)))
   })
 
+  # Host sets the web app address, and the builder never shows it, so a save
+  # from the builder keeps the address Studio holds for the same study.
+  studio_keep_collection <- function(loaded) {
+    before <- rv$instrument
+    if (is.null(before)) return(loaded)
+    was <- before$meta$created_at
+    is <- loaded$meta$created_at
+    if (is.null(is) || is.null(was) || identical(was, is)) loaded$collection <- before$collection
+    loaded
+  }
+
   # Why Studio could not take the draft the builder holds, or NULL.
   design_draft_problem <- reactiveVal(NULL)
   # A draft's edits, sent a moment after they are made. The questionnaire
@@ -4974,6 +5001,7 @@ server <- function(input, output, session) {
         loaded$meta$created_at <- rv$instrument$meta$created_at %||%
           format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
       }
+      loaded <- studio_keep_collection(loaded)
       design_builder_has <<- design_content(loaded)
       if (is.null(rv$saved_path)) rv$session_only <- TRUE
       rv$builder <- builder_state_from_instrument(loaded)
@@ -5000,6 +5028,7 @@ server <- function(input, output, session) {
       # with a log that does not end at it, until the dialog records it.
       loaded <- suppressWarnings(read_sframe(text = input$builder_sframe),
                                  classes = "sframe_amendment_warning")
+      loaded <- studio_keep_collection(loaded)
       before <- rv$instrument
       locked <- studio_locked()
       if (!locked) {
@@ -5133,19 +5162,43 @@ server <- function(input, output, session) {
     }
   })
 
+  # What Host and Collect remember about the open study. A demo remembers
+  # nothing: its changes are not kept.
+  collect_key <- reactive(if (is.null(rv$demo)) sframe_collect_key(rv$instrument) else "")
+  collect_now <- reactive({
+    key <- collect_key()
+    if (!nzchar(key)) return(list())
+    rv$collect[[key]] %||% list()
+  })
+  collect_remember <- function(...) {
+    key <- isolate(collect_key())
+    if (!nzchar(key)) return(invisible())
+    new <- list(...)
+    all <- isolate(rv$collect)
+    now <- all[[key]] %||% list()
+    for (n in names(new)) now[[n]] <- new[[n]]
+    if (identical(now, all[[key]] %||% list())) return(invisible())
+    all[[key]] <- now
+    # The browser holds the 20 studies worked on last.
+    all <- c(all[setdiff(names(all), key)], all[key])
+    rv$collect <- utils::tail(all, 20)
+    sframe_collect_store_write(key, now)
+    invisible()
+  }
+
   # The Host test. The page posts 1 test answer to the web app and hands
-  # the reply back. A pass counts for the address it was sent to, so a new
-  # address needs a new test. The state lives in this session only, never
-  # in the .sframe file.
+  # the reply back. A pass counts for the address it was sent to and the
+  # columns it sent, so a new address, or a new question, needs a new test.
+  # It is remembered on this computer, never in the .sframe file.
   host_endpoint <- reactive(trimws(input$collect_endpoint %||% ""))
-  host_passed_for <- reactiveVal(NULL)
   host_last <- reactiveVal(NULL)
+  host_session_pass <- reactiveVal(NULL)
   observeEvent(input$host_test_btn, {
     req(rv$instrument)
     url <- host_endpoint()
     req(nzchar(url))
     cols <- sframe_response_template_columns(rv$instrument)
-    host_last(list(url = url, pass = FALSE, text = "Sending the test answer."))
+    host_last(list(url = url, pass = FALSE, text = "Sending the test answer.", columns = as.character(cols)))
     session$sendCustomMessage("sf_host_test", list(url = url, columns = as.list(cols),
       body = list(`__surveyframe_action` = "test", columns = as.list(cols),
                   answer = list(source = "SurveyStudio test",
@@ -5155,11 +5208,58 @@ server <- function(input, output, session) {
     res <- input$host_test_result
     url <- as.character(res$url %||% "")[1]
     verdict <- studio_host_verdict(res)
+    sent <- host_last()$columns %||% as.character(sframe_response_template_columns(rv$instrument))
     host_last(c(verdict, list(url = url)))
-    if (identical(url, host_endpoint())) host_passed_for(if (isTRUE(verdict$pass)) url else NULL)
+    if (identical(url, host_endpoint())) {
+      host_session_pass(if (isTRUE(verdict$pass)) list(url = url, columns = sent))
+      collect_remember(test = if (isTRUE(verdict$pass))
+        list(url = url, at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), columns = sent))
+    }
+  })
+  # A demo's pass counts for this session.
+  host_test_kept <- reactive({
+    test <- collect_now()$test %||% (if (!is.null(rv$demo)) host_session_pass())
+    if (is.null(test) || !identical(test$url, host_endpoint())) return(NULL)
+    test
+  })
+  # Questions added since the test, whose columns the Sheet may lack.
+  host_new_columns <- reactive({
+    test <- host_test_kept()
+    if (is.null(test) || is.null(rv$instrument)) return(character(0))
+    setdiff(as.character(sframe_response_template_columns(rv$instrument)), as.character(unlist(test$columns)))
   })
   host_passed_state <- reactive({
-    nzchar(host_endpoint()) && identical(host_passed_for(), host_endpoint())
+    nzchar(host_endpoint()) && !is.null(host_test_kept()) && !length(host_new_columns())
+  })
+  output$collect_test_why <- renderUI({
+    new <- host_new_columns()
+    tags$p(class = "hint", id = "collect_test_why_text",
+      if (length(new)) {
+        paste0("The questionnaire has changed since the last test. The Sheet has not been checked for ",
+               if (length(new) == 1) "this new column: " else "these new columns: ",
+               paste(utils::head(new, 8), collapse = ", "),
+               if (length(new) > 8) sprintf(" and %d more", length(new) - 8), ". Send 1 more test answer.")
+      } else if (!is.null(rv$instrument$collection$endpoint)) {
+        "The web app address was found with this questionnaire. Send 1 test answer from this computer to unlock the survey file."
+      } else {
+        "The link to share and the survey file show here once a test answer reaches the Sheet through this web app URL."
+      })
+  })
+  output$collect_connected <- renderUI({
+    test <- host_test_kept()
+    req(test)
+    day <- suppressWarnings(as.POSIXct(test$at %||% "", format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+    sheet <- sframe_sheet_link(input$collect_sheet_url)
+    tags$p(class = "sf-test-pass", id = "collect_connected_text", role = "status",
+      if (is.na(day)) "Connected." else sprintf("Connected. Tested on %s %s.", as.integer(format(day, "%d")), format(day, "%B %Y")),
+      if (!is.null(sheet)) tagList(" ", tags$a(href = sheet, target = "_blank", rel = "noopener", "Open my Google Sheet")))
+  })
+  # The study's Sheet, one press away when its answers are wanted.
+  output$responses_sheet_link <- renderUI({
+    sheet <- sframe_sheet_link(input$collect_sheet_url)
+    if (is.null(sheet)) return(NULL)
+    tags$p(tags$a(id = "open_my_sheet", href = sheet, target = "_blank", rel = "noopener",
+                  class = "btn btn-outline sf-secondary", "Open my Google Sheet"))
   })
   output$host_passed <- host_passed_state
   outputOptions(output, "host_passed", suspendWhenHidden = FALSE)
@@ -5170,14 +5270,63 @@ server <- function(input, output, session) {
            role = "status", last$text)
   })
 
-  # The collector URL an instrument already carries fills step 2.
-  observeEvent(rv$instrument, {
-    updateTextInput(session, "collect_endpoint",
-                    value = rv$instrument$render$google_sheets_endpoint %||% "")
-  })
+  # Host and Collect are filled when a study opens: the address it carries,
+  # and what this computer remembers of it. A later edit of the same study
+  # leaves the boxes alone.
+  collect_filled <- NULL
+  observeEvent(list(collect_key(), rv$store_pending), {
+    key <- collect_key()
+    # A demo's name, so what is typed in a demo stays in it.
+    now_open <- if (is.null(rv$demo)) key else paste("demo", rv$demo)
+    if (identical(now_open, collect_filled)) return()
+    first <- is.null(collect_filled)
+    # A study's first save gives it its key. What was typed before then stays.
+    typed <- identical(collect_filled, "") && is.null(rv$demo) &&
+      any(nzchar(c(input$collect_endpoint %||% "", input$collect_sheet_url %||% "")))
+    collect_filled <<- now_open
+    if (nzchar(key) && is.null(rv$collect[[key]])) {
+      kept <- sframe_collect_store_read(key)
+      if (length(kept)) rv$collect[[key]] <- kept
+    }
+    now <- collect_now()
+    fill <- function(id, value) {
+      value <- as.character(value %||% "")[1]
+      if (!nzchar(value) && (typed || (first && !nzchar(input[[id]] %||% "")))) return()
+      updateTextInput(session, id, value = value)
+    }
+    fill("collect_endpoint", if (is.null(rv$instrument)) "" else sframe_collection_endpoint(rv$instrument))
+    fill("collect_sheet_url", now$sheet_url)
+    fill("collect_survey_link", now$survey_link)
+    if (typed) {
+      if (!nzchar(sframe_collection_endpoint(rv$instrument))) collect_take_endpoint(input$collect_endpoint)
+      if (is.null(now$sheet_url)) collect_remember(sheet_url = trimws(input$collect_sheet_url %||% ""))
+    }
+  }, ignoreNULL = FALSE)
+
+  # The address goes into the questionnaire with its date. It is no change
+  # of content, so a fixed plan takes it with no amendment.
+  collect_take_endpoint <- function(url) {
+    url <- trimws(url %||% "")
+    ins <- isolate(rv$instrument)
+    if (is.null(ins) || !is.null(isolate(rv$demo))) return(invisible())
+    if (nzchar(url) && !grepl("^https?://\\S+$", url)) return(invisible())
+    if (identical(url, sframe_collection_endpoint(ins))) return(invisible())
+    ins <- sframe_set_collection_endpoint(ins, url)
+    state <- isolate(rv$builder)
+    state$collection <- ins$collection
+    rv$builder <- state
+    rv$instrument <- ins
+    invisible()
+  }
+  collect_endpoint_typed <- shiny::debounce(reactive(input$collect_endpoint), 700)
+  observeEvent(collect_endpoint_typed(), collect_take_endpoint(collect_endpoint_typed()), ignoreInit = TRUE)
+  observeEvent(input$collect_survey_link, {
+    collect_remember(survey_link = trimws(input$collect_survey_link))
+  }, ignoreInit = TRUE)
 
   # The sheet given in step 1 is the one the Responses screen reads.
   observeEvent(input$collect_sheet_url, {
+    collect_remember(sheet_url = trimws(input$collect_sheet_url))
     if (nzchar(trimws(input$collect_sheet_url))) {
       updateTextInput(session, "sheet_url", value = trimws(input$collect_sheet_url))
     }
@@ -5728,6 +5877,21 @@ server <- function(input, output, session) {
     req(rv$instrument)
     sframe_studio_amendment_history(rv$instrument) %||%
       data.frame(Status = "No amendments recorded yet.")
+  })
+
+  # The columns the collector writes are named from the file chosen, so the
+  # boxes are filled for it. A name typed that the file holds is kept.
+  observeEvent(input$resp_file, {
+    cols <- tryCatch({
+      path <- sframe_validate_upload(input$resp_file, "csv")
+      names(utils::read.csv(path, nrows = 1, check.names = FALSE, colClasses = "character", fileEncoding = "UTF-8-BOM"))
+    }, error = function(e) character(0), warning = function(w) character(0))
+    fill <- function(id, usual) {
+      typed <- trimws(input[[id]] %||% "")
+      if (typed %in% cols) return()
+      updateTextInput(session, id, value = if (usual %in% cols) usual else "")
+    }
+    if (length(cols)) { fill("resp_id_col", "respondent_id"); fill("resp_time_col", "submitted_at") }
   })
 
   observeEvent(input$load_responses_btn, {

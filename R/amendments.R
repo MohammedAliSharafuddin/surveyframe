@@ -113,6 +113,8 @@ sframe_content_hash <- function(instrument, box = TRUE, empty_render_array = FAL
   # Citing a source is disclosure, not a design change, so a reference added
   # to a published instrument needs no amendment. See R/references.R.
   payload$references <- NULL
+  # Where the answers are sent is how the survey is run. See R/collection.R.
+  payload$collection <- NULL
   sframe_sha256_json(sframe_hash_json(payload, canonical = TRUE))
 }
 

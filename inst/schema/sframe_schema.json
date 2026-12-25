@@ -159,6 +159,15 @@
         }
       }
     },
+    "collection": {
+      "type": "object",
+      "description": "From surveyframe 0.4.4. Where the survey's answers are sent, left out of the content hash. The link to the Google Sheet itself is never stored.",
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": { "type": "string", "pattern": "^https?://\\S+$", "description": "The web app address that receives the answers." },
+        "changes": { "type": "array", "description": "Each time the address was added, changed or cleared, oldest first.", "items": { "type": "object", "required": ["at", "endpoint"], "additionalProperties": false, "properties": { "at": { "type": "string" }, "endpoint": { "type": "string" } } } }
+      }
+    },
     "study": {
       "type": "object",
       "description": "Optional (surveyframe 0.4.3). The study the instrument serves: the problem statement, the objectives, the sampling plan and the preregistration fields. Never shown to respondents, since telling them the aims can bias their answers. Inside the content hash and the amendment content hash, so a change to it after collection is a design amendment. Present only when something is declared, so an instrument without a study hashes as it did before this field existed. Objective ids are unique within the study, a check this schema cannot express and surveyframe's validate_sframe() makes.",

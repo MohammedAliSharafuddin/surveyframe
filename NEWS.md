@@ -42,6 +42,13 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   cross-tabulation, as the report does.
 * Host is a new stage that connects your Google Sheet and sends a test
   answer, and Collect shares the survey's link only once that test passes.
+* Host and Collect remember the web app address, the Google Sheet link, the
+  passed test and the link you share. The web app address is saved in the
+  `.sframe` file with its date, in a new `collection` field outside the content
+  hash. The Sheet link stays on your computer and is never put in the file. A
+  new question asks for a new test and names its column.
+* Responses opens your Google Sheet and fills the ID and time columns from the
+  file you choose.
 * Each MCDA result now shows its calculation steps in SurveyStudio and in
   a report appendix, and DEMATEL reads one matrix question per factor.
 * `read_responses()` reads a Qualtrics CSV export as it comes, and reads

@@ -5388,7 +5388,7 @@ function openSframeText(text){
     // save. Until 0.4.3 they were dropped, so opening and saving an
     // amended instrument lost its disclosed amendment log.
     if(src.references&&src.references.length)S.references=src.references;else delete S.references;
-    S._carry={};['designs','amendments','study'].forEach(function(k){if(src[k]!==undefined)S._carry[k]=src[k];});
+    S._carry={};['designs','amendments','study','collection'].forEach(function(k){if(src[k]!==undefined)S._carry[k]=src[k];});
       // The inspector showed an item from the survey being replaced.
     settingsSaved=true;updPanelLead();
     closeInsp();ra();dirty=false;lastSaved=null;openedAt=Date.now();updSave();
@@ -5525,10 +5525,10 @@ function sframeNextVersion(v){
 }
 // -- Amendments, as amend_sframe() in R records them ----------------
 // The content fingerprint R's sframe_content_hash() takes: the payload with
-// its hash, amendment log and references left out.
+// its hash, amendment log, references and collection address left out.
 function sframeContentHash(payload){
   var q=JSON.parse(JSON.stringify(payload));
-  delete q.hash;delete q.amendments;delete q.references;
+  delete q.hash;delete q.amendments;delete q.references;delete q.collection;
   return sframeHashSync(q);
 }
 // What the builder remembers of a file it opened or saved: its title and
@@ -7471,7 +7471,7 @@ function surveyHtml(preview){
     render:keep(render,['header','mode','save_draft','submit_label','thankyou','theme','welcome','matrix_style'])};
   var json=JSON.stringify(instr).split('<').join('\\u003c');
   var theme=render.theme||'#2563eb';if(!/^#[0-9A-Fa-f]{3,6}$/.test(theme))theme='#2563eb';
-  var endpoint=render.google_sheets_endpoint||'';
+  var endpoint=(!preview&&S._carry&&S._carry.collection&&S._carry.collection.endpoint)||render.google_sheets_endpoint||'';
   var html=tpl;
   html=sub(html,'{{INSTRUMENT_JSON}}',json);
   // The respondent title, as sframe_respondent_title() in R gives it.

@@ -181,6 +181,10 @@ sframe_serialization_payload <- function(instrument, hash_value = "", box = TRUE
     payload$references <- unname(lapply(references, sframe_reference_plain))
   }
 
+  # `collection`, the same rule: written only once an address was given.
+  collection <- sframe_collection_plain(instrument$collection)
+  if (!is.null(collection)) payload$collection <- collection
+
   payload
 }
 
@@ -1255,6 +1259,9 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
     amendment_entry_hashes = sframe_amendment_entry_hashes(
       instrument$amendments %||% list())
   )
+
+  # Set only when the file holds it, so an older instrument has no new field.
+  instrument$collection <- sframe_collection_plain(parsed$collection)
 
   # A file's hash vouches for the file, and says nothing of whether its
   # amendment log describes the content it holds. A log written by another

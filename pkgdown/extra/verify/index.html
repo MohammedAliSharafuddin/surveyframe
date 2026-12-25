@@ -353,13 +353,14 @@ async function legacyHash(payload){
   return sha256hex(sframeLegacyStr(sframeHashless(payload)));
 }
 // Content hash for amendment entries: matches sframe_content_hash()
-// (R/amendments.R), the canonical form without `hash`, `amendments` and
-// `references`, so an entry never records a hash of itself.
+// (R/amendments.R), the canonical form without `hash`, `amendments`,
+// `references` and `collection`, so an entry never records a hash of itself.
 async function contentHash(payload){
   var p=JSON.parse(JSON.stringify(payload));
   delete p.hash;
   delete p.amendments;
   delete p.references;
+  delete p.collection;
   return sha256hex(sframeCanonStr(p));
 }
 
