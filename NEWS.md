@@ -24,6 +24,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   the width it is drawn at. Reliability and validity, Analyse and Interpret
   say when they are working out results, and a message no longer covers a
   dialog's buttons.
+* The planned sample size says at once when a number cannot be used, and notes
+  a sample under 30. "Presentation mode" in Survey settings is now "Question
+  layout".
 * The Codebook screen and the report's codebook name each method in words, and
   on a phone a long question in a report table or in Analyse's assumption
   checks keeps a readable width.

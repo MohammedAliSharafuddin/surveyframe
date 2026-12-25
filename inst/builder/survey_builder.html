@@ -1246,7 +1246,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <span class="fhint" id="s-lang-h">A language code such as en, ar or th. The page reads right to left for Arabic, Persian, Urdu, Hebrew, Dhivehi and other right-to-left languages. Its own buttons and messages have English and Arabic wording only, so a survey in any other language shows them in English. Write the start, submit and thank-you wording in the survey&#39;s language in the boxes for them. Only the first code counts.</span>
       <div class="field"><span class="fl" id="s-auths-l">Authors</span><div id="s-auths" role="group" aria-labelledby="s-auths-l"></div><button type="button" class="btn sf-secondary" id="s-auth-add" onclick="authAdd()">+ Add author</button><span class="fhint">The ORCID iD and affiliation are optional. An iD is printed as a link in the pre-analysis plan, the registration answers and the report. Find yours at orcid.org.</span></div>
       <div class="field"><label class="fl" for="s-desc">Description</label><div class="fc"><textarea id="s-desc" rows="3" aria-describedby="s-desc-h"></textarea></div><span class="fhint" id="s-desc-h">For the study record. Respondents do not see it.</span></div>
-      <div class="field"><label class="fl" for="s-mode">Presentation mode</label>
+      <div class="field"><label class="fl" for="s-mode">Question layout</label>
         <div class="fc"><select id="s-mode"><option value="standard">Standard: questions page by page</option><option value="conversational">Conversational: one question at a time</option></select></div>
       </div>
       <div class="field"><label class="fl" for="s-mx">Matrix layout</label>
@@ -1259,13 +1259,13 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       </div>
     </div>
     <div class="stp" id="sp-study" role="tabpanel" aria-labelledby="st-study">
-      <div class="alert-i">The study this questionnaire serves: the problem, the objectives, the sampling plan and the preregistration fields. It is saved in the questionnaire file and printed in the report, and never shown to respondents, since telling them the aims can bias their answers. A change to it after data collection is a design amendment.</div>
+      <div class="alert-i">Describe your study here: the problem, objectives, sampling plan and preregistration details. They are saved with your questionnaire and appear in your report. Respondents never see them, because knowing the aims can influence their answers. A change made after data collection counts as a design amendment.</div>
       <div class="field"><label class="fl" for="s-problem">Problem statement</label><div class="fc"><textarea id="s-problem" rows="4" placeholder="1 short paragraph: what is not yet known, and why it matters."></textarea></div></div>
       <div class="field"><span class="fl" id="s-objs-l">Objectives</span><div id="s-objs" role="group" aria-labelledby="s-objs-l"></div><button type="button" class="btn sf-secondary" id="s-obj-add" onclick="studyAddObjective()">+ Add objective</button><span class="fhint">Each has an id such as O1, and a research question names the objective it serves.</span></div>
       <div class="field"><label class="fl" for="s-pop">Population</label><div class="fc"><input type="text" id="s-pop" placeholder="Delegates registered for the 2026 conference"></div></div>
       <div class="frow">
         <div class="field"><label class="fl" for="s-method">Sampling method</label><div class="fc"><select id="s-method" onchange="studyMethodSync()"><option value="">Not stated</option><optgroup label="Probability"><option value="simple_random">Simple random</option><option value="systematic">Systematic</option><option value="stratified">Stratified</option><option value="cluster">Cluster</option></optgroup><optgroup label="Non-probability"><option value="convenience">Convenience</option><option value="purposive">Purposive</option><option value="quota">Quota</option><option value="snowball">Snowball</option></optgroup><optgroup label="Whole population"><option value="census">Census</option></optgroup><option value="other">Other</option></select></div></div>
-        <div class="field"><label class="fl" for="s-n">Planned sample size</label><div class="fc"><input type="number" id="s-n" min="1" step="1"></div></div>
+        <div class="field"><label class="fl" for="s-n">Planned sample size</label><div class="fc"><input type="number" id="s-n" min="1" step="1" aria-describedby="s-n-msg" oninput="studyNSync()"></div><span class="fhint" id="s-n-msg" role="status"></span></div>
       </div>
       <div class="field" id="s-other-f" hidden><label class="fl" for="s-other">Describe the method <span class="fr">*</span></label><div class="fc"><input type="text" id="s-other"></div></div>
       <h3 class="fl" id="s-prereg-h" style="margin:14px 0 4px">Preregistration</h3>
@@ -4839,6 +4839,8 @@ function saveSettings(){
   var now=settingsInputs(),was=settingsShown||{};
   function changed(id){return now[id]!==was[id];}
   var st=studyRead(),stChanged=JSON.stringify(st)!==studyShown;
+  var nBox=document.getElementById('s-n');
+  if(nBox&&nBox.validity&&nBox.validity.badInput){showST('study');studyNSync();nBox.focus();toast('The planned sample size must be a whole number of 1 or more.','err');return;}
   if(stChanged){var sp=studyProblems(st);if(sp.length){showST('study');toast(sp[0],'err');return;}}
   var au=authRead(),auChanged=JSON.stringify(authRows)!==authShown;
   if(auChanged){var ap=authProblems();if(ap.length){showST('meta');toast(ap[0],'err');return;}}
@@ -5027,7 +5029,7 @@ function studyFill(s){
   sv('s-method',typeof sp.method==='string'?sp.method:'');
   sv('s-other',typeof sp.method_other==='string'?sp.method_other:'');
   studyMethodSync();
-  sv('s-n',sp.planned_n!=null?String(sp.planned_n):'');
+  sv('s-n',sp.planned_n!=null?String(sp.planned_n):'');studyNSync();
   var pr=(s.preregistration&&typeof s.preregistration==='object'&&!Array.isArray(s.preregistration))?s.preregistration:{};
   PREREG_FIELDS.forEach(function(f){sv('s-pr-'+f,typeof pr[f]==='string'?pr[f]:'');});
   renderStudyObjs();studyMethodSync();
@@ -5070,6 +5072,22 @@ function studyAddObjective(){
   if(ins.length)ins[ins.length-1].focus();
 }
 function studyRemoveObjective(i){studyObjs.splice(i,1);renderStudyObjs();}
+// The planned sample size, answered as it is typed: a value the study cannot
+// hold, and a note on a sample under 30, which a census or a pilot can need.
+var STUDY_SMALL_N='This is a very small sample. Most planned tests need more. Say why it is enough in Sample size rationale.';
+function studyNMsg(v,bad){
+  v=String(v==null?'':v).trim();
+  if(!v&&!bad)return {msg:'',bad:false};
+  var n=Number(v);
+  if(bad||!(n>=1&&Math.round(n)===n))return {msg:'Enter a whole number of 1 or more.',bad:true};
+  return {msg:n<30?STUDY_SMALL_N:'',bad:false};
+}
+function studyNSync(){
+  var e=document.getElementById('s-n'),m=document.getElementById('s-n-msg');if(!e||!m)return;
+  var r=studyNMsg(e.value,!!(e.validity&&e.validity.badInput));
+  m.textContent=r.msg;m.style.color=r.bad?'var(--cd)':'';
+  if(r.bad)e.setAttribute('aria-invalid','true');else e.removeAttribute('aria-invalid');
+}
 function studyMethodSync(){var f=document.getElementById('s-other-f');if(f)f.hidden=gv('s-method')!=='other';}
 function studyRead(){
   var s={},sp={},p=gv('s-problem').trim(),pop=gv('s-pop').trim(),m=gv('s-method'),n=gv('s-n').trim();

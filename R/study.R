@@ -314,6 +314,7 @@ sframe_study_problems <- function(instrument) {
     }
   }
   problems <- c(problems, trace(ids))
+  if (sframe_small_planned_n(instrument)) notes <- c(notes, sframe_small_sample_note)
   if (sframe_exclusions_unplanned(instrument)) {
     notes <- c(notes, sframe_exclusions_unplanned_note)
   }
@@ -331,6 +332,17 @@ sframe_study_problems <- function(instrument) {
   }
   list(problems = problems, notes = notes)
 }
+
+# A planned sample under 30 is kept, with a note: a census of a small group or
+# a pilot can be right. The builder says the same under the box.
+sframe_small_planned_n <- function(instrument) {
+  sp <- if (is.list(instrument$study)) instrument$study$sampling
+  n <- if (is.list(sp)) sp$planned_n
+  is.numeric(n) && length(n) == 1 && !is.na(n) && n >= 1 && n < 30
+}
+sframe_small_sample_note <- paste0(
+  "The planned sample size is under 30, which is very small. Most planned tests need more. ",
+  "Say why it is enough in the sample size rationale.")
 
 # Exclusion rules written in the preregistration are words a reader sees.
 # The Quality screen applies only the rules a data quality question in the
