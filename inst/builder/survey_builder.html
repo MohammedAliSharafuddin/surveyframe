@@ -868,8 +868,9 @@ body[data-mode="analyse"] .sidebar{display:none}
   z-index:190;max-width:560px;width:calc(100% - 32px);
   background:var(--cw-l);border:1px solid var(--cw-bd);border-radius:8px;
   box-shadow:0 4px 14px color-mix(in srgb,var(--sf-black) 15%,transparent);padding:9px 14px;
-  display:flex;align-items:center;gap:10px;font-size:12px;color:var(--cw-t)}
-.rec-ban[hidden]{display:none}
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;color:var(--cw-t)}
+.rec-ban[hidden],.rec-ban [hidden]{display:none}
+.rec-msg{flex:1 1 160px;min-width:0}
 /* Study tab: objective rows in fixed columns, their research questions under
    them. */
 .obj-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:start;margin:0 0 8px}
