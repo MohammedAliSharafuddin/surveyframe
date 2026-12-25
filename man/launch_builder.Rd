@@ -76,6 +76,7 @@ Other Design functions:
 \code{\link[=preview_survey]{preview_survey()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=run_survey]{run_survey()}},
+\code{\link[=seal_sframe]{seal_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
 \code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},

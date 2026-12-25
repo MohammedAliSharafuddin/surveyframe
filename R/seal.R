@@ -152,7 +152,7 @@ sframe_check_seal_boundary <- function(instrument, origin = attr(instrument, "sf
 #'   long they are kept.
 #' @return The instrument with the seal added. Write it with [write_sframe()].
 #'   An instrument already sealed with this content is returned as it is.
-#' @family instrument
+#' @family Design functions
 #' @examples
 #' study <- sframe_instrument(
 #'   title = "Library visits",
