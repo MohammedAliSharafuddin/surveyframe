@@ -47,6 +47,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   `.sframe` file with its date, in a new `collection` field outside the content
   hash. The Sheet link stays on your computer and is never put in the file. A
   new question asks for a new test and names its column.
+* SurveyStudio shows Draft or Plan fixed beside the title and says why. In the
+  browser it shows when your work was last saved and whether a downloaded copy
+  holds it. Download a copy names each file by its version, state and time.
+* Opening a file over an open study lists what differs and asks first.
 * Responses opens your Google Sheet and fills the ID and time columns from the
   file you choose.
 * Each MCDA result now shows its calculation steps in SurveyStudio and in

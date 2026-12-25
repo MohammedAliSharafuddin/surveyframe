@@ -154,7 +154,7 @@ for (st in studies) {
     "1. Set up R, RStudio and surveyframe as [Get started](../start.html) shows.",
     sprintf("2. To explore the example with its demonstration responses, open RStudio's **Addins** menu, choose **surveyframe: Try a demo** and pick `%s`, which opens this template's study.", st$demo),
     "3. To make it your own study, download the questionnaire file above, choose **surveyframe: Open a questionnaire** from the **Addins** menu. SurveyStudio opens on **Open Questionnaire**: choose **Browse .sframe file** and select the file.",
-    "4. Adapt the questions on the **Design** screen and the research questions under **Plan**, press **Save to Studio**, then press **Download .sframe** on the **Report** screen to save your study.",
+    "4. Adapt the questions on the **Design** screen and the research questions under **Plan**, press **Save to Studio**, then press **Download a copy** on the **Report** screen to save your study.",
     "",
     "## Questions",
     "",

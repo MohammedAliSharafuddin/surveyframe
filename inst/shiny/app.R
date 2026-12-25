@@ -2000,6 +2000,13 @@ ui <- fluidPage(
         min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .studio-head-title { flex: 1; min-width: 0; color: var(--sf-text-2);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .studio-plan-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.786rem;
+        font-weight: 700; white-space: nowrap; border: 1px solid var(--sf-border); color: var(--sf-text-2); background: var(--sf-surface); }
+      .studio-plan-badge.is-fixed, .studio-plan-badge.is-sealed { color: var(--sf-ink); border-color: var(--sf-ink); }
+      .studio-head-copy { flex: none; font-size: 0.857rem; white-space: nowrap; color: var(--sf-text-2); }
+      .studio-copy-note { margin-right: 6px; }
+      @media (max-width: 1100px) { .studio-copy-note { display: none; } }
+      @media (max-width: 760px) { .studio-head-copy, .studio-plan-badge { display: none; } }
       .studio-head-status { color: var(--sf-text-2); font-size: 0.857rem; white-space: nowrap;
         overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
       .studio-more { position: relative; flex: none; }
@@ -2577,9 +2584,11 @@ ui <- fluidPage(
         tags$span(class = "studio-head-stage", id = "studio_head_stage", "Open Questionnaire"),
         tags$span(class = "studio-head-title", id = "studio_head_title",
                   textOutput("studio_head_title", inline = TRUE)),
+        uiOutput("studio_plan_badge", inline = TRUE),
         tags$span(class = "studio-head-demo", "Demo, not saved"),
         tags$span(class = "studio-head-status", id = "studio_head_status",
                   textOutput("studio_save_state", inline = TRUE)),
+        tags$span(class = "studio-head-copy", uiOutput("studio_copy_state", inline = TRUE)),
         tags$div(class = "studio-more",
           tags$button(type = "button", id = "studio_more_btn", class = "btn sf-tertiary studio-more-btn",
                       `aria-label` = "More actions", title = "More actions",
@@ -2906,6 +2915,10 @@ ui <- fluidPage(
         window.addEventListener('popstate', function(e) {
           var s = (e.state && e.state.tab) ? e.state : studioFromHash();
           if (s) studioShowScreen(null, s.tab, s.nav, true);
+        });
+        // Times are shown in the reader's own time zone.
+        $(document).on('shiny:connected', function() {
+          Shiny.setInputValue('sf_tz_offset', new Date().getTimezoneOffset());
         });
         // A fragment in the address opens that screen, as a pick does.
         $(document).on('shiny:connected', function() {
@@ -3648,10 +3661,13 @@ ui <- fluidPage(
                         selected = "two_group", selectize = FALSE, width = "100%"),
             actionButton("start_demo_btn", "Open the demo", class = "btn-outline sf-secondary"),
             tags$p(class = "hint start-loading", id = "demo_loading", role = "status"))),
+        if (sframe_in_webr()) tags$p(class = "hint", id = "open_browser_note",
+          "Your work is kept in this browser, on this computer, 1 questionnaire at a time. Press Download a copy to keep it for good, to open it on another computer or to send it to a supervisor."),
         tags$div(class = "card",
           tags$div(class = "card-title", "The open questionnaire"),
           uiOutput("open_refused"),
-          uiOutput("open_status")
+          uiOutput("open_status"),
+          uiOutput("open_keeps")
         ),
         uiOutput("instrument_summary_card")
       ),
@@ -3999,7 +4015,7 @@ ui <- fluidPage(
       tags$div(id = "screen-export", class = screen_class("export"),
         # Report: 4 local tabs. Every pane stays in the page and is
         # only hidden, so a choice made in 1 survives a switch to another.
-        # The .sframe download sits beside the title as "Download .sframe".
+        # The .sframe download sits beside the title as "Download a copy".
         tags$div(class = "screen-head",
           tags$h2(class = "screen-title", "Report"),
           tags$span(class = "screen-head-actions", uiOutput("export_sframe_ui", inline = TRUE),
@@ -4257,6 +4273,8 @@ server <- function(input, output, session) {
     collect = list(),
     # TRUE while the browser version reads its saved work back.
     store_pending = FALSE,
+    # When the open study last changed and when a copy was downloaded.
+    work = list(),
     # The demo that is open, by name. A demo's saves stay in the session.
     demo = INITIAL_DEMO,
     # The plan's dated receipt, the bytes of a .tsr file, from Date the plan
@@ -4290,8 +4308,30 @@ server <- function(input, output, session) {
     if (is.null(ins)) return(TRUE)
     if (isTRUE(rv$session_only)) return(FALSE)
     h <- tryCatch(sframe_content_hash(ins), error = function(e) "")
-    h %in% rv$written
+    h %in% rv$written && sframe_studio_rest_hash(ins) %in% rv$written
   })
+  # Times for people to read, in the browser's own time zone.
+  studio_now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  studio_when <- function(at) sframe_studio_when(at, input$sf_tz_offset)
+  # The time of the last change, for the save state and the message on return.
+  # A study opened again brings its own record, whose mark still fits.
+  observe({
+    ins <- rv$instrument
+    if (is.null(ins) || !is.null(rv$demo)) {
+      if (length(isolate(rv$work))) rv$work <- list()
+      return()
+    }
+    mark <- paste(tryCatch(sframe_content_hash(ins), error = function(e) ""), sframe_studio_rest_hash(ins))
+    work <- isolate(rv$work)
+    if (identical(work$mark, mark)) return()
+    key <- sframe_collect_key(ins)
+    if (!identical(work$key, key)) work <- list(key = key)
+    work$mark <- mark
+    if (!isTRUE(isolate(studio_written()))) work$changed_at <- studio_now()
+    rv$work <- work
+  })
+  studio_plan_state <- reactive(sframe_studio_plan_state(
+    studio_locked(), !is.null(rv$responses), length(rv$instrument$amendments %||% list()) > 0))
   observe({
     session$sendCustomMessage("surveyframe-written",
       list(written = isTRUE(studio_written())))
@@ -4316,9 +4356,11 @@ server <- function(input, output, session) {
            message = paste0("Saved to ", out$path, "."))
     } else {
       rv$session_only <- TRUE
-      why <- if (identical(out$reason, "webr")) {
-        "This browser has no folder to write to."
-      } else if (identical(out$reason, "folder")) {
+      if (identical(out$reason, "webr")) {
+        return(list(instrument = out$instrument, ok = TRUE, label = "Saved",
+                    message = "Saved in this browser, on this computer. Press Download a copy to keep it as a file."))
+      }
+      why <- if (identical(out$reason, "folder")) {
         paste0("Studio cannot write to the folder ", STUDIO_PATH, ".")
       } else {
         paste0("The file could not be written: ", out$reason)
@@ -4623,6 +4665,9 @@ server <- function(input, output, session) {
       if (isTRUE(input$design_has_draft)) "Not yet saved to Studio" else "No questionnaire open"
     } else if (!is.null(rv$demo)) {
       "Demo, not saved"
+    } else if (sframe_in_webr()) {
+      at <- studio_when(rv$work$changed_at)
+      if (nzchar(at)) paste(studio_kept_label(), at) else studio_kept_label()
     } else if (isTRUE(rv$session_only)) {
       studio_kept_label()
     } else if (!is.null(rv$saved_path) && !isTRUE(studio_written())) {
@@ -4636,6 +4681,21 @@ server <- function(input, output, session) {
   })
   output$studio_save_state <- renderText(studio_save_label())
   output$studio_head_title <- renderText(rv$instrument$meta$title %||% "")
+  # Draft or Plan fixed, beside the title on every screen.
+  output$studio_plan_badge <- renderUI({
+    if (is.null(rv$instrument) || !is.null(rv$demo)) return(NULL)
+    s <- studio_plan_state()
+    tags$span(class = paste0("studio-plan-badge is-", s$id), id = "studio_plan_state",
+              title = s$text, `aria-label` = s$text, s$label)
+  })
+  # In the browser version: a change that no downloaded copy holds, with the
+  # download beside it.
+  output$studio_copy_state <- renderUI({
+    if (!sframe_in_webr() || is.null(rv$instrument) || !is.null(rv$demo) || isTRUE(studio_written())) return(NULL)
+    tagList(tags$span(class = "studio-copy-note", id = "studio_copy_note",
+                      if (is.null(rv$work$file_at)) "Not downloaded yet" else "Changed since your last download"),
+            if (!is.null(sframe_download()$text)) downloadLink("head_sframe_dl", "Download a copy"))
+  })
   outputOptions(output, "studio_save_state", suspendWhenHidden = FALSE)
   outputOptions(output, "studio_head_title", suspendWhenHidden = FALSE)
   # The browser tab reads SurveyStudio and the open questionnaire's title.
@@ -4899,11 +4959,58 @@ server <- function(input, output, session) {
     showNotification("Check deleted.", type = "message")
   })
 
+  # A file that would replace a study already open is held here while Studio
+  # asks, with what differs listed.
+  studio_pending_open <- reactiveVal(NULL)
+  studio_same_study <- function(a, b) {
+    same <- function(x, y) length(x) == 1 && length(y) == 1 && nzchar(x) && identical(as.character(x), as.character(y))
+    same(a$meta$created_at, b$meta$created_at) || same(a$meta$title, b$meta$title)
+  }
+  # TRUE when the file opens straight away.
+  studio_ask_before_open <- function(loaded) {
+    now <- rv$instrument
+    if (is.null(now) || !is.null(rv$demo)) return(TRUE)
+    same <- studio_same_study(now, loaded)
+    changes <- if (same) sframe_studio_changes(now, loaded) else character(0)
+    lost <- isTRUE(input$design_dirty) || !isTRUE(studio_written())
+    if (!length(changes) && !(lost && !same)) return(TRUE)
+    studio_pending_open(loaded)
+    title <- now$meta$title %||% "The open questionnaire"
+    showModal(modalDialog(
+      title = if (same) "Open this version?" else "Open the other questionnaire?",
+      tags$p(if (same) paste0("This file is another version of ", title, ", which is open. It differs like this:")
+             else paste0("The file takes the place of ", title, ", which is open.")),
+      if (length(changes)) tags$ul(id = "open_changes", lapply(utils::head(changes, 15), tags$li)),
+      if (length(changes) > 15) tags$p(sprintf("%d more differences are not listed.", length(changes) - 15)),
+      if (lost) tags$p(id = "open_lost", class = "plan-msg",
+        "The open one has changes that are in no file yet. Choose Keep the open one, then press Download a copy to keep them."),
+      if (!is.null(rv$responses)) tags$p("The responses loaded now are cleared."),
+      footer = tagList(modalButton("Keep the open one"),
+        actionButton("open_file_confirm", "Open the file", class = if (lost) "btn-danger" else "btn-primary sf-primary"))))
+    FALSE
+  }
+  observeEvent(input$open_file_confirm, {
+    removeModal()
+    loaded <- studio_pending_open()
+    studio_pending_open(NULL)
+    if (!is.null(loaded)) studio_open_loaded(loaded)
+  })
   observeEvent(input$instr_file, {
     req(input$instr_file)
     tryCatch({
       path <- sframe_validate_upload(input$instr_file, "sframe")
       loaded <- read_sframe(path)
+      if (studio_ask_before_open(loaded)) studio_open_loaded(loaded)
+    }, error = function(e) {
+      msg <- studio_open_error_message(e, input$instr_file)
+      # The questionnaire already open stays open, and keeps its own badge.
+      if (is.null(rv$instrument)) rv$open_verification <- msg
+      else rv$open_refused <- msg
+      showNotification(msg, type = "error")
+    })
+    session$sendCustomMessage("studio-loaded", list())
+  })
+  studio_open_loaded <- function(loaded) {
       rv$open_refused <- NULL
       rv$builder <- builder_state_from_instrument(loaded)
       rv$instrument <- loaded
@@ -4917,15 +5024,7 @@ server <- function(input, output, session) {
       sync_builder_inputs(rv$builder)
       showNotification("Questionnaire loaded. Showing the survey in Design, to try as respondents will.", type = "message")
       switch_tab("preview")
-    }, error = function(e) {
-      msg <- studio_open_error_message(e, input$instr_file)
-      # The questionnaire already open stays open, and keeps its own badge.
-      if (is.null(rv$instrument)) rv$open_verification <- msg
-      else rv$open_refused <- msg
-      showNotification(msg, type = "error")
-    })
-    session$sendCustomMessage("studio-loaded", list())
-  })
+  }
 
   # -- Design -----------------------------------------------------------------
   # The builder on the Design screen is sent the open instrument whenever it
@@ -5361,7 +5460,7 @@ server <- function(input, output, session) {
           else "Get a dated receipt showing that this questionnaire and plan existed before your first response.",
           if (!sframe_in_webr()) " Only a 64-character fingerprint is sent. Your questions, plan and name stay on this computer."),
         if (!has_responses) tags$p(class = "hint",
-          "Do this last, just before you collect. If you use a Google Sheet, finish the steps above first, since the web app URL is part of what is dated.")),
+          "Do this last, just before you collect. The web app address is not part of what is dated, so you can add or change it later.")),
       if (!is.null(pd) && identical(pd$status, "other_plan") && !has_responses)
         tags$p(class = "plan-msg", role = "status",
                "The questionnaire has changed since it was dated. Date it again before you collect."),
@@ -6171,6 +6270,17 @@ server <- function(input, output, session) {
       tags$p(class = "hint", paste0("\"", rv$instrument$meta$title %||% "Untitled", "\" is still open.")))
   })
 
+  # Which work the browser holds, and that a copy moves it.
+  output$open_keeps <- renderUI({
+    if (is.null(rv$instrument) || !is.null(rv$demo)) return(NULL)
+    changed <- studio_when(rv$work$changed_at)
+    copied <- studio_when(rv$work$file_at)
+    tagList(
+      tags$p(class = "hint", id = "open_plan_state", studio_plan_state()$text),
+      if (nzchar(changed) || nzchar(copied)) tags$p(class = "hint", id = "open_work_times",
+        paste(c(if (nzchar(changed)) paste0("Last changed ", changed, "."),
+                if (nzchar(copied)) paste0("Last copy downloaded ", copied, ".")), collapse = " ")))
+  })
   output$open_status <- renderUI({
     tagList(studio_open_badge(),
       if (!is.null(rv$instrument)) tags$a(class = "open-version", href = "#", `data-tab` = "amendments",
@@ -7466,12 +7576,16 @@ server <- function(input, output, session) {
     tryCatch({
       suppressMessages(write_sframe(ins, tmp, overwrite = TRUE))
       list(text = readLines(tmp, warn = FALSE, encoding = "UTF-8"), problem = NULL,
-           instrument = ins, name = sframe_studio_sframe_filename(ins))
+           instrument = ins)
     }, error = function(e) list(text = NULL, problem = conditionMessage(e), instrument = ins))
   })
   studio_sframe_download_handler <- function() {
     downloadHandler(
-      filename = function() sframe_download()$name %||% "survey.sframe",
+      filename = function() {
+        offset <- suppressWarnings(as.numeric(input$sf_tz_offset %||% 0))
+        sframe_studio_copy_filename(sframe_download()$instrument, sub(" .*$", "", studio_plan_state()$id),
+                                    format(Sys.time() - offset * 60, "%Y-%m-%d_%H%M", tz = "UTC"))
+      },
       content = function(file) {
         out <- sframe_download()
         if (is.null(out$text)) {
@@ -7484,6 +7598,11 @@ server <- function(input, output, session) {
         # are written.
         rv$written <- unique(c(rv$written, sframe_studio_written_hashes(rv$instrument)))
         rv$session_only <- FALSE
+        if (is.null(rv$demo)) {
+          work <- rv$work
+          work$file_at <- studio_now()
+          rv$work <- work
+        }
       },
       contentType = "application/json"
     )
@@ -7500,17 +7619,17 @@ server <- function(input, output, session) {
           "Save as a new questionnaire, without the previous amendment log",
           value = isTRUE(isolate(input$export_as_new))),
         if (!is.null(dl$text))
-          downloadButton("download_sframe_btn", "Download .sframe", class = "btn-outline sf-secondary")
+          downloadButton("download_sframe_btn", "Download a copy", class = "btn-outline sf-secondary")
         else
-          export_disabled_btn("Download .sframe", "Tick the box above to download it as a new questionnaire.")
+          export_disabled_btn("Download a copy", "Tick the box above to download it as a new questionnaire.")
       )
     } else if (!is.null(dl$text)) {
-      downloadButton("download_sframe_btn", "Download .sframe", class = "btn-outline sf-secondary")
+      downloadButton("download_sframe_btn", "Download a copy", class = "btn-outline sf-secondary")
     } else if (isTRUE(draft_result()$valid)) {
-      export_disabled_btn("Download .sframe", dl$problem)
+      export_disabled_btn("Download a copy", dl$problem)
     } else {
       export_disabled_btn(
-        "Download .sframe",
+        "Download a copy",
         "Open or build a valid questionnaire before downloading the .sframe file.")
     }
   })
@@ -7553,13 +7672,14 @@ server <- function(input, output, session) {
   output$design_dl_ui <- renderUI({
     if (is.null(sframe_download()$text)) return(NULL)
     downloadButton("design_sframe_dl",
-                   tagList(tags$span(class = "dl-long", "Download .sframe"),
+                   tagList(tags$span(class = "dl-long", "Download a copy"),
                            tags$span(class = "dl-short", "Download")),
-                   class = "btn sf-secondary", `aria-label` = "Download .sframe",
+                   class = "btn sf-secondary", `aria-label` = "Download a copy (.sframe)",
                    title = "Download the questionnaire as a .sframe file")
   })
   output$download_sframe_btn <- studio_sframe_download_handler()
   output$design_sframe_dl <- studio_sframe_download_handler()
+  output$head_sframe_dl <- studio_sframe_download_handler()
   outputOptions(output, "design_sframe_dl", suspendWhenHidden = FALSE)
 
   output$export_source_ui <- renderUI({

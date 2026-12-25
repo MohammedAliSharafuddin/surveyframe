@@ -105,12 +105,12 @@ test_that("Analyse shows the declared plan, and a plan change after the data is 
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
 })
 
-test_that("Report has 4 local tabs, a choice survives a switch, and Download .sframe sits by the title", {
+test_that("Report has 4 local tabs, a choice survives a switch, and Download a copy sits by the title", {
   b <- ui1_studio("factor_structure")
   expect_true(ui1_screen(b, "export"))
   expect_identical(ui2_js(b, "$('#screen-export .report-tab').map(function(){ return $(this).text(); }).get().join('|')"),
                    "Interpret|Configure|Report preview|Export report|Reproduce and register")
-  expect_true(ui2_wait(b, "$('.screen-head #download_sframe_btn').text().indexOf('Download .sframe') >= 0", 30))
+  expect_true(ui2_wait(b, "$('.screen-head #download_sframe_btn').text().indexOf('Download a copy') >= 0", 30))
   expect_identical(ui2_js(b, "$('#rtab-interpret').attr('aria-selected')"), "true")
 
   ui2_js(b, "$('#rtab-configure').click(); true")

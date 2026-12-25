@@ -198,7 +198,7 @@ The Report screen produces the written report through `render_report()`, in
 5 tabs: Interpret (read each result and write what it means), Configure (the
 report's options, including the reference style), Report preview, Export
 report, and Reproduce and register. A choice made in one tab stays
-when you switch to another, and "Download .sframe" beside the title saves the
+when you switch to another, and "Download a copy" beside the title saves the
 `.sframe` file. Its
 options include the codebook, quality, missing data, descriptives, reliability,
 the saved analysis-plan results, and the model appendices. The per-question
