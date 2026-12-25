@@ -3248,8 +3248,20 @@ ui <- fluidPage(
             studioDesignPost({type: 'sframe', text: studioDesignText});
           }
           studioDesignPost({type: 'mode', mode: studioDesignMode});
+          studioPlanStatePost();
           if (typeof studioBrowserMissing !== 'undefined' && studioBrowserMissing.length) studioDesignPost({type: 'browser-missing', pkgs: studioBrowserMissing});
         }
+        // Whether the plan is a draft or fixed, for the builder: a draft's
+        // edits come to Studio by themselves.
+        var studioPlanState = null;
+        function studioPlanStatePost() {
+          if (!studioPlanState || !studioPlanState.settled) return;
+          studioDesignPost({type: 'plan-state', fixed: studioPlanState.fixed === true, has_open: !!studioDesignText});
+        }
+        Shiny.addCustomMessageHandler('surveyframe-plan-state', function(m) {
+          studioPlanState = m;
+          studioPlanStatePost();
+        });
         // The tab has closed: the frame comes back holding what Studio has
         // open, which includes every save made from the tab.
         function studioDesignBack() {
@@ -3298,6 +3310,7 @@ ui <- fluidPage(
               studioDesignPost({type: 'sframe', text: studioDesignText});
             }
             studioDesignPost({type: 'mode', mode: studioDesignMode});
+            studioPlanStatePost();
             if (typeof studioBrowserMissing !== 'undefined' && studioBrowserMissing.length) studioDesignPost({type: 'browser-missing', pkgs: studioBrowserMissing});
             if (studioDesignTry) studioDesignPost({type: 'centre-mode', mode: 'try'});
           } else if (d.type === 'centre-mode') {
@@ -3305,7 +3318,7 @@ ui <- fluidPage(
           } else if (d.type === 'sample-size') {
             Shiny.setInputValue('builder_sample_size', d, {priority: 'event'});
           } else if (d.type === 'sframe' && typeof d.text === 'string') {
-            Shiny.setInputValue('builder_sframe', d.text, {priority: 'event'});
+            Shiny.setInputValue(d.auto === true ? 'builder_draft' : 'builder_sframe', d.text, {priority: 'event'});
           } else if (d.type === 'sframe-amend') {
             // The own tab answered the amendment question. null is Cancel.
             Shiny.setInputValue('builder_amend_answer',
@@ -3352,6 +3365,10 @@ ui <- fluidPage(
             studioDesignPost({type: 'sframe-blocked', message: studioDesignProblem});
           } else if (!m.from_builder && studioDesignText) {
             studioDesignPost({type: 'sframe', text: studioDesignText});
+          } else if (studioDesignText) {
+            // The builder holds this content. Its references can still be
+            // newer here, since they are added on the References screen.
+            try { studioDesignPost({type: 'references', refs: JSON.parse(studioDesignText).references || []}); } catch (e) {}
           }
         });
         // Studio dropped the open questionnaire, so the builder starts blank.
@@ -3401,7 +3418,7 @@ ui <- fluidPage(
           }
         });
         Shiny.addCustomMessageHandler('surveyframe-design-saved', function(m) {
-          studioDesignPost({type: 'sframe-saved', ok: m.ok, message: m.message, label: m.label || '', created_at: m.created_at || ''});
+          studioDesignPost({type: 'sframe-saved', ok: m.ok, message: m.message, label: m.label || '', created_at: m.created_at || '', auto: m.auto === true});
         });
 
         Shiny.addCustomMessageHandler('surveyframe-switch-tab', function(tab) {
@@ -3681,6 +3698,20 @@ ui <- fluidPage(
           tags$p(class = "hint", "Stored in the reference's cited_by field in the .sframe file."),
           actionButton("refs_add_btn", "Add to the questionnaire", class = "btn-primary sf-primary")
         ),
+        # A key or a place chosen in haste can be changed.
+        shiny::conditionalPanel("output.refs_any",
+          tags$div(class = "card", id = "refs-edit-card",
+            tags$div(class = "card-title", "Edit a reference"),
+            tags$p(class = "hint",
+              "Change a reference's key or where it is used. Each citation of the old key in the study, the plan and your interpretations changes with it."),
+            selectizeInput("refs_edit_id", "Reference to edit", choices = NULL,
+              options = list(placeholder = "Type a key, an author or a year")),
+            shiny::conditionalPanel("(input.refs_edit_id || '') !== ''",
+              textInput("refs_edit_key", "Key", width = "100%"),
+              selectizeInput("refs_edit_cited_by", "Where is this source used?", choices = NULL, multiple = TRUE,
+                options = list(placeholder = "The questionnaire as a whole")),
+              actionButton("refs_edit_btn", "Save the reference", class = "btn-outline sf-secondary")),
+            uiOutput("refs_edit_undo_ui"))),
         # Only an added reference can be removed. The list searches key,
         # author and year as the researcher types, and says so when nothing has been added.
         tags$div(class = "card",
@@ -4209,6 +4240,8 @@ server <- function(input, output, session) {
     saved_path = NULL,
     written = sframe_studio_written_hashes(INITIAL_INSTRUMENT),
     session_only = FALSE,
+    # TRUE while the browser version reads its saved work back.
+    store_pending = FALSE,
     # The demo that is open, by name. A demo's saves stay in the session.
     demo = INITIAL_DEMO,
     # The plan's dated receipt, the bytes of a .tsr file, from Date the plan
@@ -4567,18 +4600,22 @@ server <- function(input, output, session) {
 
   # The save state in words, for the head row. The sidebar and Design do
   # not repeat it. A demo says what its banner says: nothing is saved.
+  # Where work that is in no file is kept, for the head row and Design.
+  studio_kept_label <- function() if (sframe_in_webr()) "Saved in this browser" else "Saved in this session"
   studio_save_label <- reactive({
     if (is.null(rv$instrument)) {
       if (isTRUE(input$design_has_draft)) "Not yet saved to Studio" else "No questionnaire open"
     } else if (!is.null(rv$demo)) {
       "Demo, not saved"
     } else if (isTRUE(rv$session_only)) {
-      "Saved in this session"
+      studio_kept_label()
+    } else if (!is.null(rv$saved_path) && !isTRUE(studio_written())) {
+      "Changes not in the file"
     } else if (!is.null(rv$saved_path) ||
                (identical(rv$open_verification, "file") && isTRUE(studio_written()))) {
       "Saved to file"
     } else {
-      "Saved in this session"
+      studio_kept_label()
     }
   })
   output$studio_save_state <- renderText(studio_save_label())
@@ -4879,12 +4916,17 @@ server <- function(input, output, session) {
   # changes. A change that is the builder's own save is not sent back.
   # An instrument Studio cannot write as it is is not sent, and the reason
   # shows above the builder.
-  design_from_builder <- FALSE
+  # The builder is known by the content it last sent, so the same content
+  # composed again by Studio is not sent back over a question being typed,
+  # and a reference added on References goes to it as references alone.
+  design_builder_has <- NULL
+  design_content <- function(ins) tryCatch(sframe_content_hash(ins), error = function(e) NULL)
   design_out <- reactive(sframe_studio_sframe_text(rv$instrument))
   observe({
     out <- design_out()
-    from_builder <- design_from_builder
-    design_from_builder <<- FALSE
+    has <- isolate(design_content(rv$instrument))
+    from_builder <- !is.null(has) && identical(has, design_builder_has)
+    if (!from_builder) design_builder_has <<- has
     session$sendCustomMessage("surveyframe-design-sframe",
       list(text = out$text, problem = out$problem, from_builder = from_builder))
   })
@@ -4905,7 +4947,49 @@ server <- function(input, output, session) {
     session$sendCustomMessage("surveyframe-sample-size", res)
   })
 
+  # Whether the plan is fixed, for the builder. `settled` is FALSE while the
+  # browser version is still reading its saved work back.
+  observe({
+    session$sendCustomMessage("surveyframe-plan-state",
+      list(fixed = isTRUE(studio_locked()), settled = !isTRUE(rv$store_pending)))
+  })
+
+  # Why Studio could not take the draft the builder holds, or NULL.
+  design_draft_problem <- reactiveVal(NULL)
+  # A draft's edits, sent a moment after they are made. The questionnaire
+  # Studio has open follows them. No file is written and nothing is said:
+  # Save to Studio writes the file. A fixed plan takes no draft.
+  observeEvent(input$builder_draft, {
+    answer <- function(ok, message = "", instrument = NULL) {
+      session$sendCustomMessage("surveyframe-design-saved",
+        list(ok = ok, auto = TRUE, message = message, label = if (ok) studio_kept_label() else "",
+             created_at = instrument$meta$created_at))
+    }
+    if (isTRUE(studio_locked()) || !is.null(design_out()$problem)) return(answer(FALSE))
+    tryCatch({
+      loaded <- suppressWarnings(read_sframe(text = input$builder_draft),
+                                 classes = "sframe_amendment_warning")
+      attr(loaded, "sframe_origin") <- NULL
+      if (is.null(loaded$meta$created_at)) {
+        loaded$meta$created_at <- rv$instrument$meta$created_at %||%
+          format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+      }
+      design_builder_has <<- design_content(loaded)
+      if (is.null(rv$saved_path)) rv$session_only <- TRUE
+      rv$builder <- builder_state_from_instrument(loaded)
+      rv$instrument <- loaded
+      rv$open_verification <- "design"
+      sync_builder_inputs(rv$builder)
+      design_draft_problem(NULL)
+      answer(TRUE, instrument = loaded)
+    }, error = function(e) {
+      design_draft_problem(conditionMessage(e))
+      answer(FALSE, conditionMessage(e))
+    })
+  })
+
   observeEvent(input$builder_sframe, {
+    design_draft_problem(NULL)
     if (!is.null(design_out()$problem)) {
       session$sendCustomMessage("surveyframe-design-saved",
         list(ok = FALSE, message = design_out()$problem))
@@ -4947,7 +5031,7 @@ server <- function(input, output, session) {
           ask_tab = TRUE,
           on_apply = function(new, how) {
             # Sent back to the builder, so it holds the log and version.
-            design_from_builder <<- FALSE
+            design_builder_has <<- NULL
             msg <- studio_apply_amended(new, how)
             saved <- studio_write_open(rv$instrument)
             rv$instrument <- saved$instrument
@@ -4967,7 +5051,7 @@ server <- function(input, output, session) {
       # and the file as read is the open questionnaire.
       saved <- studio_write_open(loaded)
       loaded <- saved$instrument
-      design_from_builder <<- TRUE
+      design_builder_has <<- design_content(loaded)
       rv$builder <- builder_state_from_instrument(loaded)
       cleared <- if (!is.null(rv$responses) && !is.null(rv$instrument))
         sframe_studio_response_change(rv$instrument, loaded)
@@ -4982,7 +5066,6 @@ server <- function(input, output, session) {
         list(ok = TRUE, message = saved$message, label = saved$label,
              created_at = loaded$meta$created_at))
     }, error = function(e) {
-      design_from_builder <<- FALSE
       session$sendCustomMessage("surveyframe-design-saved",
         list(ok = FALSE, message = paste("Studio could not open it:", conditionMessage(e))))
     })
@@ -4996,8 +5079,12 @@ server <- function(input, output, session) {
   output$design_status <- renderUI({
     ins <- rv$instrument
     problem <- design_out()$problem
+    waits <- design_draft_problem()
     if (!is.null(problem)) {
       tags$div(class = "plan-msg", problem)
+    } else if (!is.null(waits)) {
+      tags$div(class = "plan-msg", id = "design_draft_waits",
+               paste("Your last edit is kept here and not yet in Studio:", waits))
     } else if (is.null(ins)) {
       # Short, so the head stays 1 row with Save to Studio at 1280 px.
       # A draft with content in the builder is not yet saved, which is
@@ -5279,6 +5366,113 @@ server <- function(input, output, session) {
                          selected = character(0), server = FALSE)
   })
 
+  output$refs_any <- reactive(length(rv$builder$references %||% list()) > 0)
+  outputOptions(output, "refs_any", suspendWhenHidden = FALSE)
+  refs_edit_now <- reactiveVal("")
+  observe({
+    refs <- rv$builder$references %||% list()
+    keys <- vapply(refs, function(r) r$id, character(1))
+    shown <- vapply(refs, function(r) paste0(r$id, ": ", studio_ref_short(r)), character(1))
+    now <- isolate(refs_edit_now())
+    updateSelectizeInput(session, "refs_edit_id", choices = c(stats::setNames("", ""), stats::setNames(keys, shown)),
+                         selected = if (now %in% keys) now else "", server = FALSE)
+  })
+  observeEvent(list(input$refs_edit_id, rv$builder$references), {
+    key <- input$refs_edit_id %||% ""
+    refs_edit_now(key)
+    ref <- Find(function(r) identical(r$id, key), rv$builder$references %||% list())
+    if (is.null(ref)) return()
+    updateTextInput(session, "refs_edit_key", value = key)
+    targets <- refs_targets()
+    cited <- as.character(unlist(ref$cited_by %||% "instrument"))
+    updateSelectizeInput(session, "refs_edit_cited_by",
+                         choices = c(targets, setdiff(cited, targets)), selected = cited, server = FALSE)
+  })
+  # The interpretations are kept beside the questionnaire, so a new key goes
+  # into them too, in the boxes on screen and in the store.
+  studio_rename_interpretations <- function(old, new) {
+    saved <- sframe_interp_store_read(rv$instrument)
+    plan <- rv$instrument$analysis_plan %||% list()
+    key <- interp_key_r()
+    for (i in seq_along(plan)) {
+      id <- studio_interp_input_id(i, plan[[i]]$id %||% "", key)
+      typed <- input[[id]]
+      if (!is.null(typed) && !identical(sframe_rename_citations(typed, old, new), typed)) {
+        updateTextAreaInput(session, id, value = sframe_rename_citations(typed, old, new))
+        saved[[plan[[i]]$id %||% ""]] <- typed
+      }
+    }
+    if (length(saved)) sframe_interp_store_write(rv$instrument, lapply(saved, sframe_rename_citations, old, new))
+  }
+  # The last key change, for its Undo.
+  refs_edit_last <- reactiveVal(NULL)
+  output$refs_edit_undo_ui <- renderUI({
+    last <- refs_edit_last()
+    if (is.null(last)) return(NULL)
+    tags$p(class = "hint", id = "refs_edit_done", role = "status",
+      sprintf("The key %s is now %s, and every citation of it with it. ", last$old, last$new),
+      actionLink("refs_edit_undo", "Undo"))
+  })
+  # Saves an edited reference. The places it is used change nothing else. A
+  # new key also changes the texts that cite it, which a fixed plan records
+  # as an amendment.
+  studio_edit_reference <- function(old, new, cited) {
+    before <- rv$instrument
+    after <- before
+    after$references <- lapply(rv$builder$references %||% list(), function(r) {
+      if (identical(r$id, old)) r$cited_by <- cited
+      r
+    })
+    after <- sframe_rename_reference(after, old, new)
+    renamed <- !identical(old, new)
+    done <- function() {
+      refs_edit_now(new)
+      if (renamed) studio_rename_interpretations(old, new)
+      refs_edit_last(if (renamed) list(old = old, new = new))
+    }
+    if (identical(design_content(before), design_content(after))) {
+      studio_set_references(after$references)
+      done()
+      return(TRUE)
+    }
+    # The texts change, so Design has to hold what Studio changes.
+    if (isTRUE(input$design_dirty)) {
+      stop("Design has changes that are not in Studio yet. Save to Studio there first, then change the key.")
+    }
+    if (isTRUE(studio_locked())) {
+      amend_dlg$open(before, after,
+        start_label = sprintf("The reference key %s changed to %s.", old, new),
+        on_apply = function(applied, how) { studio_apply_amended(applied, how); done() })
+      return(FALSE)
+    }
+    attr(after, "sframe_origin") <- NULL
+    rv$builder <- builder_state_from_instrument(after)
+    rv$instrument <- after
+    done()
+    TRUE
+  }
+  observeEvent(input$refs_edit_btn, {
+    req(rv$instrument)
+    old <- input$refs_edit_id %||% ""
+    req(nzchar(old))
+    cited <- input$refs_edit_cited_by
+    if (!length(cited)) cited <- "instrument"
+    tryCatch({
+      if (studio_edit_reference(old, trimws(input$refs_edit_key %||% ""), cited)) {
+        showNotification("Reference saved.", type = "message")
+      }
+    }, error = function(e) showNotification(conditionMessage(e), type = "error"))
+  })
+  observeEvent(input$refs_edit_undo, {
+    last <- refs_edit_last()
+    req(last)
+    ref <- Find(function(r) identical(r$id, last$new), rv$builder$references %||% list())
+    req(ref)
+    tryCatch({
+      if (studio_edit_reference(last$new, last$old, as.character(unlist(ref$cited_by %||% "instrument")))) refs_edit_last(NULL)
+    }, error = function(e) showNotification(conditionMessage(e), type = "error"))
+  })
+
   output$refs_remove_note <- renderUI({
     if (length(rv$builder$references %||% list())) return(NULL)
     tags$p(class = "hint", paste(
@@ -5340,6 +5534,21 @@ server <- function(input, output, session) {
                "Open a questionnaire to see the works its report cites.", wide = TRUE)
   })
 
+  # A change of references, taken into the open questionnaire at once. The
+  # draft sync composes the whole questionnaire, which it can do only once
+  # there is a question, so without this a source added before the first
+  # question stayed on this screen and the next save from Design dropped it.
+  studio_set_references <- function(refs) {
+    state <- rv$builder
+    state$references <- refs
+    set_builder_state(state)
+    ins <- rv$instrument
+    if (!is.null(ins) && !isTRUE(draft_result()$valid)) {
+      ins$references <- unname(refs)
+      rv$instrument <- ins
+    }
+  }
+
   observeEvent(input$refs_add_btn, {
     req(rv$instrument)
     text <- input$refs_bibtex %||% ""
@@ -5355,9 +5564,7 @@ server <- function(input, output, session) {
       current <- rv$builder$references %||% list()
       clash <- intersect(names(found), vapply(current, function(r) r$id, character(1)))
       if (length(clash)) stop("A reference with key ", paste(clash, collapse = ", "), " is already here.")
-      state <- rv$builder
-      state$references <- c(current, unname(found))
-      set_builder_state(state)
+      studio_set_references(c(current, unname(found)))
       updateTextAreaInput(session, "refs_bibtex", value = "")
       showNotification(sprintf("%d reference%s added.", length(found),
                                if (length(found) == 1) "" else "s"), type = "message")
@@ -5372,9 +5579,7 @@ server <- function(input, output, session) {
         "No reference has been added, so there is nothing to remove.", type = "warning")
       return()
     }
-    state <- rv$builder
-    state$references <- Filter(function(r) !identical(r$id, key), state$references %||% list())
-    set_builder_state(state)
+    studio_set_references(Filter(function(r) !identical(r$id, key), rv$builder$references %||% list()))
     showNotification(paste("Removed", key), type = "message")
   })
 

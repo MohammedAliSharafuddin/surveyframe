@@ -24,6 +24,11 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   the width it is drawn at. Reliability and validity, Analyse and Interpret
   say when they are working out results, and a message no longer covers a
   dialog's buttons.
+* A draft in Design saves itself to SurveyStudio, Save settings opens the
+  questionnaire with a title alone, and unsaved work opens again after a
+  refresh. A source added before the first question is kept.
+* References can change a source's key and where it is used. Every citation of
+  the old key changes with it.
 * The planned sample size says at once when a number cannot be used, and notes
   a sample under 30. "Presentation mode" in Survey settings is now "Question
   layout".

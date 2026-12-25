@@ -1016,9 +1016,11 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
 
 <!-- Recovery banner -->
 <div class="rec-ban" id="recBan" hidden>
-  <span class="rec-msg">Found an autosaved session from <strong id="recTime"></strong> ago.</span>
-  <button type="button" class="btn sf-secondary" onclick="restoreAuto()">Restore</button>
-  <button type="button" class="btn sf-tertiary" onclick="dismissRec()">Dismiss</button>
+  <span class="rec-msg" id="recOffer">Found an autosaved session from <strong id="recTime"></strong> ago.</span>
+  <span class="rec-msg" id="recOpen" hidden>Your unsaved changes are open again.</span>
+  <button type="button" class="btn sf-secondary" id="recRestore" onclick="restoreAuto()">Restore</button>
+  <button type="button" class="btn sf-secondary" id="recKeep" onclick="recKeepOpen()" hidden>Keep them</button>
+  <button type="button" class="btn sf-tertiary" id="recDrop" onclick="recDiscard()">Discard</button>
 </div>
 
 <div class="app">
@@ -4487,13 +4489,16 @@ root.SurveyframeCitationPicker={
 var S={meta:{title:'Untitled survey',version:'1.0.0',description:'',authors:'',languages:'en'},choices:[],items:[],scales:[],branching:[],checks:[],analysis_plan:[],models:[],render:{mode:'standard',theme:'#2563eb',welcome:{consent_required:false},thankyou:{redirect_url:'',show_download:false},header:{institution:'',logo_base64:'',show_progress:true},google_sheets_url:'',google_sheets_endpoint:''}};
 // A blank survey, for Studio's New questionnaire.
 var S_BLANK=JSON.stringify(S);
+// Counts the edits, so an answer to an earlier save never marks a later edit
+// as saved.
+var editSeq=0;
 var hist=[],fut=[],selId=null,editRqId=null,dirty=false,lastSaved=null,openedAt=null,dragSrc=null,_cRes=null,anTab='plan';
 
 function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fut=[];setDirty();updHistBtns();}
 function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());selId=null;ra();updHistBtns();}
 function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());selId=null;ra();updHistBtns();}
 function updHistBtns(){var u=document.getElementById('undoBtn'),r=document.getElementById('redoBtn');if(u)u.disabled=!hist.length;if(r)r.disabled=!fut.length;studioPostState();}
-function setDirty(){dirty=true;updSave();centreLater();}
+function setDirty(){dirty=true;editSeq++;updSave();centreLater();studioDraftLater();}
 // Opened is its own state: inside a host application, "Saved" after
 // opening a file reads as saved in the host, and nothing has been saved.
 function updSave(){var e=document.getElementById('saveSt');
@@ -4599,6 +4604,7 @@ function chkAutoSave(){
     document.getElementById('recTime').textContent=recoveryAge(Date.now()-(p.ts||Date.now()));
     document.getElementById('recBan').hidden=false;
     window._as=p.state;window._asSettings=!!p.settingsSaved;
+    recShow(false);
     recSame();
   }catch(e){
     autosaveUnavailable=true;
@@ -4622,6 +4628,38 @@ function clearOwnAutoSave(){
   try{localStorage.removeItem('sf_as');}catch(e){}
 }
 function dismissRec(){document.getElementById('recBan').hidden=true;try{localStorage.removeItem('sf_as');}catch(e){}}
+// The bar in its 2 forms: an offer to restore, or, once the work has opened
+// by itself in Studio, a word that it is back.
+var recOpened=false,recBase=null;
+function recShow(opened){
+  recOpened=opened;
+  [['recOffer',!opened],['recRestore',!opened],['recOpen',opened],['recKeep',opened]].forEach(function(x){
+    var e=document.getElementById(x[0]);if(e)e.hidden=!x[1];});
+  document.getElementById('recBan').hidden=false;
+}
+function recKeepOpen(){recOpened=false;recBase=null;window._as=null;document.getElementById('recBan').hidden=true;}
+// Discarding deletes the only copy, so it asks first.
+function recDiscard(){
+  return conf2('Discard the unsaved changes?','They are kept in this browser only, so this cannot be undone.','Discard').then(function(ok){
+    if(!ok)return false;
+    var opened=recOpened,base=recBase;recOpened=false;recBase=null;window._as=null;dismissRec();
+    if(opened){dirty=false;if(base)openSframeText(base);else studioBlank();}
+    toast('Unsaved changes discarded.','inf');return true;
+  });
+}
+// In Studio, unsaved work from the last visit opens by itself once Studio has
+// said what it has open. Work of another questionnaire stays an offer.
+function recSameSurvey(a,b){
+  a=(a&&a.meta)||{};b=(b&&b.meta)||{};
+  if(a.created_at&&b.created_at)return a.created_at===b.created_at;
+  return !!a.title&&a.title===b.title;
+}
+function recAutoOpen(text){
+  var w=window._as;if(!w)return false;
+  if(text){var p=null;try{p=JSON.parse(text);}catch(e){}if(!recSameSurvey(w,p))return false;}
+  S=JSON.parse(JSON.stringify(w));settingsSaved=!!window._asSettings;recBase=text||null;
+  updPanelLead();recShow(true);window._as=null;ra();setDirty();return true;
+}
 setInterval(autoSave,30000);window.addEventListener('beforeunload',autoSave);
 
 // -- Toast ------------------------------------------------------------------
@@ -4882,7 +4920,10 @@ function saveSettings(){
   if(changed('s-gsep'))R.google_sheets_endpoint=now['s-gsep'];
   settingsShown=now;
   langPlaceholders(S.meta.languages);
-  closeModal('m-settings');settingsSaved=true;updPanelLead();ra();toast('Settings saved.','ok');
+  closeModal('m-settings');settingsSaved=true;updPanelLead();ra();
+  if(STUDIO_HOST&&studioFixed)toast('Settings kept as unsaved changes. Save to Studio records them as an amendment.','inf',6000);
+  else toast('Settings saved.','ok');
+  studioDraftSave();
 }
 
 // -- Study ----------------------------------------------------------------
@@ -5736,7 +5777,8 @@ async function saveSframe(){
   // builder in its own tab that outlived Studio's tab downloads the file.
   if(STUDIO_HOST&&!(STUDIO_TAB&&STUDIO_WIN.closed)){
     if(document.getElementById('saveBtn').disabled){toast('Studio cannot take a save of this survey now. See the message above the builder.','err');return;}
-    studioPendingOrigin=sframeOriginOf(payload);
+    if(studioDraftT){clearTimeout(studioDraftT);studioDraftT=null;}
+    studioPendingOrigin=sframeOriginOf(payload);studioSentSeq=editSeq;
     if(!studioPost({type:'sframe',text:JSON.stringify(payload,null,2)})){studioPendingOrigin=null;return;}
     toast('Saving to Studio.','ok');return;
   }
@@ -7644,6 +7686,42 @@ function studioPost(m){
   return true;
 }
 var studioPendingOrigin=null,studioLastDirty=null;
+// While the plan is a draft, every edit goes to Studio by itself a moment
+// after it is made. Once the plan is fixed, Studio sets studioFixed, and an
+// edit waits for Save to Studio, which records it as an amendment.
+// studioReady is set by Studio's first message, which says what it has open.
+var studioFixed=false,studioReady=false,studioDraftT=null,studioSentSeq=0,STUDIO_DRAFT_MS=1500;
+function studioDraftCan(){
+  var sb=document.getElementById('saveBtn');
+  return !!STUDIO_HOST&&studioReady&&!studioFixed&&dirty&&!(sb&&sb.disabled)&&!(STUDIO_TAB&&STUDIO_WIN.closed);
+}
+function studioDraftLater(){
+  if(typeof STUDIO_HOST==='undefined'||!STUDIO_HOST||studioFixed)return;
+  if(studioDraftT)clearTimeout(studioDraftT);
+  studioDraftT=setTimeout(studioDraftSave,STUDIO_DRAFT_MS);
+}
+async function studioDraftSave(){
+  if(typeof STUDIO_HOST==='undefined'||!studioDraftCan())return false;
+  if(studioDraftT){clearTimeout(studioDraftT);studioDraftT=null;}
+  // A comparison past its limit is named on Save to Studio. The draft waits.
+  if(critLimitProblem()){autoSave();return false;}
+  var payload=sframePayload();studioSentSeq=editSeq;
+  payload.hash.value=await sframeHash(payload);
+  studioPendingOrigin=sframeOriginOf(payload);
+  return studioPost({type:'sframe',text:JSON.stringify(payload,null,2),auto:true});
+}
+// The references Studio holds. They reach every step of the undo history, so
+// neither an undo nor a save here drops a source added on References.
+function studioTakeRefs(refs){
+  refs=Array.isArray(refs)?refs:[];
+  if(JSON.stringify(refs)===JSON.stringify(S.references||[]))return;
+  function put(s){if(refs.length)s.references=refs;else delete s.references;return s;}
+  put(S);
+  hist=hist.map(function(h){return JSON.stringify(put(JSON.parse(h)));});
+  fut=fut.map(function(h){return JSON.stringify(put(JSON.parse(h)));});
+  if(typeof citeCheckAll==='function')citeCheckAll();
+  if(dirty)autoSave();
+}
 // Studio shows a reminder while the builder has unsaved changes.
 // The Design head's word for a save: Saved once Studio wrote the file,
 // Saved in this session when it could not.
@@ -7726,8 +7804,25 @@ function studioHostInit(){
       toast(String(d.message||''),'err');
     }else if(d.type==='sframe'&&typeof d.text==='string'){
       document.getElementById('saveBtn').disabled=false;studioPostState();
-      if(!dirty){openSframeText(d.text);return;}
-      conf2('Load the questionnaire Studio has open?','The questionnaire open in Studio has changed. Loading it replaces the survey here, and your unsaved changes will be lost.','Load it').then(function(ok){if(ok)openSframeText(d.text);});
+      // Unsaved work of this questionnaire from the last visit stays on top.
+      if(recOpened&&recSameSurvey(S,(function(){try{return JSON.parse(d.text);}catch(e){return null;}})())){recBase=d.text;return;}
+      if(recOpened){
+        // Studio opened another questionnaire. The unsaved work goes back to
+        // being an offer, so neither replaces the other.
+        window._as=S;window._asSettings=settingsSaved;autoSave();recShow(false);recBase=null;dirty=false;openSframeText(d.text);return;
+      }
+      // Studio's version replaces this one, so the undo steps of the old one go.
+      function take(){openSframeText(d.text);hist=[];fut=[];updHistBtns();}
+      if(!dirty&&recAutoOpen(d.text))return;
+      if(!dirty){take();return;}
+      conf2('Load the questionnaire Studio has open?','The questionnaire open in Studio has changed. Loading it replaces the survey here, and your unsaved changes will be lost.','Load it').then(function(ok){if(ok)take();});
+    }else if(d.type==='plan-state'){
+      // Studio's word on whether the plan is a draft or fixed.
+      studioFixed=d.fixed===true;
+      if(!studioReady){studioReady=true;if(!d.has_open&&!dirty)recAutoOpen(null);}
+      if(!studioFixed&&dirty)studioDraftLater();
+    }else if(d.type==='references'){
+      studioTakeRefs(d.refs);
     }else if(d.type==='blank'){
       studioBlank();
     }else if(d.type==='amend-needed'&&d.info&&STUDIO_TAB){
@@ -7743,10 +7838,14 @@ function studioHostInit(){
         // Studio stamps when a new questionnaire was created on its first
         // save, and the builder keeps it so later saves hash the same.
         if(typeof d.created_at==='string'&&d.created_at&&!S.meta.created_at)S.meta.created_at=d.created_at;
-        dirty=false;lastSaved=Date.now();updSave();clearOwnAutoSave();
-      }
+        // An edit made while the save was on its way is still unsaved.
+        lastSaved=Date.now();
+        if(recOpened)recKeepOpen();
+        if(editSeq===studioSentSeq){dirty=false;updSave();clearOwnAutoSave();}
+        else{updSave();studioDraftLater();}
+      }else if(d.auto)autoSave();
       studioPendingOrigin=null;
-      toast(String(d.message||''),d.ok?'ok':'err');
+      if(!d.auto)toast(String(d.message||''),d.ok?'ok':'err');
     }else if(d.type==='command'){
       // Undo, redo and Save to Studio from Studio's Design head.
       if(d.command==='undo')undo();
