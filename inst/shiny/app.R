@@ -17,6 +17,7 @@ checkboxInput <- shiny::checkboxInput
 checkboxGroupInput <- shiny::checkboxGroupInput
 dateInput <- shiny::dateInput
 downloadButton <- shiny::downloadButton
+downloadLink <- shiny::downloadLink
 downloadHandler <- shiny::downloadHandler
 fileInput <- shiny::fileInput
 numericInput <- shiny::numericInput
@@ -2005,6 +2006,7 @@ ui <- fluidPage(
       .studio-plan-badge.is-fixed, .studio-plan-badge.is-sealed { color: var(--sf-ink); border-color: var(--sf-ink); }
       .studio-head-copy { flex: none; font-size: 0.857rem; white-space: nowrap; color: var(--sf-text-2); }
       .studio-copy-note { margin-right: 6px; }
+      .studio-head-copy a { color: inherit; text-decoration: underline; }
       @media (max-width: 1100px) { .studio-copy-note { display: none; } }
       @media (max-width: 760px) { .studio-head-copy, .studio-plan-badge { display: none; } }
       .studio-head-status { color: var(--sf-text-2); font-size: 0.857rem; white-space: nowrap;
