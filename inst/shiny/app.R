@@ -1190,6 +1190,24 @@ studio_interp_input_id <- function(i, block_id, key = "") {
          if (nzchar(key)) paste0("_", key))
 }
 
+# The lines of text above and below a chart's plot.
+studio_plot_lines <- function(gg) {
+  labs <- sframe_plot_labs(gg)
+  sum(vapply(labs[intersect(c("title", "subtitle", "caption", "x"), names(labs))], function(v)
+    if (is.character(v) && length(v) == 1L && !is.na(v)) lengths(strsplit(v, "\n", fixed = TRUE)) else 0L, integer(1)))
+}
+
+# A chart fitted to a page, fitted again to a narrower width in inches.
+studio_refit_plot <- function(gg, width, height) {
+  if (!inherits(gg, "ggplot")) return(gg)
+  labs <- sframe_plot_labs(gg)
+  labs <- labs[intersect(c("title", "subtitle", "caption", "x", "y"), names(labs))]
+  labs <- Filter(function(v) is.character(v) && length(v) == 1L && !is.na(v) && grepl("\n", v, fixed = TRUE), labs)
+  labs <- lapply(labs, function(v) gsub("\n", " ", v, fixed = TRUE))
+  if (length(labs)) gg <- gg + do.call(ggplot2::labs, labs)
+  sframe_fit_plot(gg, width, height)
+}
+
 # Embed a ggplot as a base64 PNG tag so result cards can carry their charts
 # inside renderUI without registering one dynamic plot output per research
 # question. Same sizing as the report's HTML fallback.
@@ -1206,6 +1224,15 @@ studio_ggplot_img <- function(gg, alt = "result chart", width = NULL) {
   # data asks, so a long list of horizontal bars keeps room for each bar.
   height <- sz[["height"]]
   width <- if (is.null(width)) sz[["width"]] else min(width, sz[["width"]])
+  # A chart's text is wrapped for a 6.5 inch page. Drawn narrower, on a
+  # phone, it is wrapped again for that width, or its title, result line and
+  # axis title run off the right edge. The breaks made for the page go first.
+  if (width < 6.5) {
+    before <- studio_plot_lines(gg)
+    gg <- studio_refit_plot(gg, width, height)
+    # The lines the text gained add height, so the plot itself keeps its own.
+    height <- min(12, height + 0.2 * max(0, studio_plot_lines(gg) - before))
+  }
   tmp <- tempfile(fileext = ".png")
   ok <- tryCatch({
     ggplot2::ggsave(tmp, gg, width = width, height = height, dpi = 150, bg = "white")
@@ -2585,6 +2612,11 @@ ui <- fluidPage(
       .plan-msg { border-radius: 6px; padding: 10px; background: var(--sf-warning-tint); color: var(--sf-warning-ink); }
       .sf-test-pass { border-radius: 6px; padding: 10px; background: var(--sf-success-tint); color: var(--sf-success-ink); }
       /* Date your plan: buttons in 1 even row, which stacks on a phone. */
+      /* A line that says what Studio is working on stays readable while it works. */
+      .studio-main .shiny-html-output.recalculating:has(> .studio-pending) { opacity: 1 !important; }
+      /* A message over an open dialog sits at the top, clear of its buttons. */
+      body.modal-open #shiny-notification-panel { top: 12px !important; bottom: auto !important; }
+      @media (max-width: 899px) { .studio-main table.sf-table .sf-text { min-width: 11rem; } }
       .sf-plan-date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
       .sf-plan-date-row .btn { margin: 0; }
       @media (max-width: 480px) {
@@ -4062,7 +4094,7 @@ ui <- fluidPage(
             tags$div(class = "card-title", "Interpretations"),
             # The help and the boxes show once responses are loaded, since
             # before then there is no result to interpret.
-            uiOutput("export_interpretations_ui")
+            studio_pending_output("export_interpretations_ui", "Working out the results. The first time can take a minute or two.")
           )),
         # The options render_report() takes from a host.
         studio_report_pane("configure", FALSE,
@@ -6491,7 +6523,7 @@ server <- function(input, output, session) {
       return(tags$div(class = "card", tags$div(class = "card-title", "Codebook"),
         tags$p(paste("The codebook could not be built:", conditionMessage(cb)))))
     }
-    plan <- cb$plan_table
+    plan <- sframe_codebook_plan_display(rv$instrument)
     models <- cb$models_table
     tagList(
       tags$div(class = "card",
@@ -6823,7 +6855,7 @@ server <- function(input, output, session) {
   }
 
   output$analysis_results_row <- renderUI({
-    fluidRow(column(12, uiOutput("analysis_results_output")))
+    fluidRow(column(12, studio_pending_output("analysis_results_output", "Working out the results. The first time can take a minute or two.")))
   })
 
   # Drop from scale and Put back under a result. Each button sends 1

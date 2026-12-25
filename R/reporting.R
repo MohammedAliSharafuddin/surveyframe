@@ -1484,7 +1484,7 @@ sframe_clean_interpretations <- function(interpretations) {
       if (!is.null(cb$plan_table) && nrow(cb$plan_table) > 0) {
         codebook_parts <- c(
           codebook_parts,
-          .render_report_table(cb$plan_table, "Pre-declared analysis plan",
+          .render_report_table(sframe_codebook_plan_display(instrument), "Pre-declared analysis plan",
             col.names = c("ID", "Research question", "Method", "Variables",
                           "Decision rule"))
         )
@@ -1763,6 +1763,7 @@ sframe_clean_interpretations <- function(interpretations) {
       "th { font-weight: 700; background: none; }",
       "th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }",
       "th[colspan] { text-align: center; border-bottom: 1px solid var(--sf-rule); }",
+      "@media screen and (max-width: 40rem) { .sf-text { min-width: 11rem; } }",
       "thead tr + tr { border-top: none; }",
       ".tbl-note { font-size: .85em; font-style: italic; color: #333; margin-top: 3px; margin-bottom: 16px; }",
       ".meta { color: var(--sf-muted); margin-bottom: 24px; }",

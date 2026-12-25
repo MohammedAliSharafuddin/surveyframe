@@ -49,3 +49,35 @@ test_that("A file holding a rule with no item_id is refused with the field named
   writeLines(jsonlite::toJSON(p, auto_unbox = TRUE, null = "null", digits = NA, pretty = TRUE), f)
   expect_error(read_sframe(f), "item_id is missing", class = "sframe_validation_error")
 })
+
+test_that("validation notes 5 slips it let through, and the file stays valid", {
+  ins <- sframe_demo("likert_scale")$instrument
+  found <- function(x) sframe_first_contact_problems(x)
+  base <- found(ins)
+  gives <- function(x, text) {
+    new <- setdiff(found(x)$notes, base$notes)
+    expect_length(new, 1L)
+    expect_match(new, text, fixed = TRUE)
+    expect_identical(found(x)$problems, base$problems)
+  }
+  x <- ins; x$branching <- list(list(item_id = "org_3", depends_on = "org_1", operator = "=="))
+  gives(x, "names no answer to wait for")
+  x <- ins; x$checks[[1]]$id <- NULL
+  gives(x, "has no ID")
+  x <- ins; x$analysis_plan[[1]]$family <- "nonsense"
+  gives(x, "has the family 'nonsense'")
+  extra <- function(id) { x <- ins; n <- x$items[[1]]; n$id <- id; x$items <- c(x$items, list(n)); x }
+  gives(extra("NA"), "is a word that R or a spreadsheet can read")
+  gives(extra("TRUE"), "is a word that R or a spreadsheet can read")
+  gives(extra("ORG_1"), "differ only by capitals")
+})
+
+test_that("no demo gives any of these notes", {
+  skip_on_cran()
+  dirs <- as.data.frame(sframe_list_demos())$name
+  expect_gt(length(dirs), 20)
+  for (d in dirs) {
+    n <- sframe_first_contact_problems(sframe_demo(d)$instrument)$notes
+    expect_false(any(grepl("names no answer|has no ID|has the family|can read as|only by capitals", n)), info = d)
+  }
+})

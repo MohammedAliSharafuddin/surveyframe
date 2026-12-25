@@ -131,3 +131,26 @@ test_that("the regression diagnostic panels name the outcome and fit at 6.5 by 4
   sub <- sframe_plot_labs(r$diagnostic_plots$qq)$subtitle
   expect_match(sub, "^Outcome: .+")
 })
+
+test_that("SurveyStudio wraps a chart's text again when it draws it narrower, on a phone", {
+  skip_on_cran()
+  skip_if_not_installed("ggplot2")
+  src <- parse(text = sframe_installed_text("inst", "shiny", "app.R"))
+  app <- new.env(parent = asNamespace("surveyframe"))
+  for (e in src) {
+    if (is.call(e) && identical(e[[1]], as.name("<-")) && is.name(e[[2]]) &&
+        as.character(e[[2]]) %in% c("studio_plot_lines", "studio_refit_plot")) eval(e, app)
+  }
+  d <- sframe_demo("correlation_regression")
+  p <- run_analysis_plan(d$responses, d$instrument, plots = TRUE)[[1]]$plot
+  q <- app$studio_refit_plot(p, 4, 4.2)
+  # The page's wrapping runs past 4 inches, which lost words on a phone.
+  expect_gt(fit_extents(p, 4, 4.2)$title, 4)
+  e <- fit_extents(q, 4, 4.2)
+  expect_lte(e$title, 4)
+  expect_lte(e$subtitle, 4)
+  # The same words, on more lines.
+  words <- function(g, nm) gsub("\\s+", " ", sframe_plot_labs(g)[[nm]])
+  for (nm in c("title", "subtitle", "x")) expect_identical(words(q, nm), words(p, nm), info = nm)
+  expect_gt(app$studio_plot_lines(q), app$studio_plot_lines(p))
+})
