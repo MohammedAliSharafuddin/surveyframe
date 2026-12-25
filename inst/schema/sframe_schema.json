@@ -159,6 +159,30 @@
         }
       }
     },
+    "collection": {
+      "type": "object",
+      "description": "From surveyframe 0.4.4. Where the survey's answers are sent, left out of the content hash. The link to the Google Sheet itself is never stored.",
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": { "type": "string", "pattern": "^https?://\\S+$", "description": "The web app address that receives the answers." },
+        "changes": { "type": "array", "description": "Each time the address was added, changed or cleared, oldest first.", "items": { "type": "object", "required": ["at", "endpoint"], "additionalProperties": false, "properties": { "at": { "type": "string" }, "endpoint": { "type": "string" } } } }
+      }
+    },
+    "seal": {
+      "type": "array",
+      "minItems": 1,
+      "description": "From surveyframe 0.4.4. Each time the survey was sealed, oldest first, left out of the content hash. After the first seal a change to the content needs an amendment.",
+      "items": {
+        "type": "object",
+        "required": ["version", "sealed_at", "content_hash"],
+        "additionalProperties": false,
+        "properties": {
+          "version": { "type": "string" },
+          "sealed_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "From the clock of the computer that sealed it, in UTC." },
+          "content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
     "study": {
       "type": "object",
       "description": "Optional (surveyframe 0.4.3). The study the instrument serves: the problem statement, the objectives, the sampling plan and the preregistration fields. Never shown to respondents, since telling them the aims can bias their answers. Inside the content hash and the amendment content hash, so a change to it after collection is a design amendment. Present only when something is declared, so an instrument without a study hashes as it did before this field existed. Objective ids are unique within the study, a check this schema cannot express and surveyframe's validate_sframe() makes.",
@@ -202,6 +226,17 @@
             "contingency": { "type": "string", "pattern": "\\S", "description": "What will be done if an assumption fails or the planned sample is not reached." },
             "exploratory_analyses": { "type": "string", "pattern": "\\S", "description": "Analyses the authors may run that the plan does not declare." },
             "context": { "type": "string", "pattern": "\\S", "description": "Anything else a reader of the plan should know." }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "description": "From surveyframe 0.4.4. Where the answers are stored, part of what a seal fixes.",
+          "properties": {
+            "place": { "type": "string", "enum": ["google_sheet", "postgresql", "own_file", "other"] },
+            "access": { "type": "string", "pattern": "\\S", "description": "Who can see the answers." },
+            "retention": { "type": "string", "pattern": "\\S", "description": "How long the answers are kept." }
           }
         },
         "sampling": {

@@ -84,12 +84,14 @@ sframe_studio_write <- function(instrument, dir, previous = NULL, locked = FALSE
   out
 }
 
-# The content hashes under which `instrument` counts as written: its own
-# and the forms read_sframe() accepts for the same content.
+# The hashes under which `instrument` counts as written: its content's own,
+# the forms read_sframe() accepts for the same content, and the hash of what
+# lies outside the content.
 sframe_studio_written_hashes <- function(instrument) {
   if (!inherits(instrument, "sframe")) return(character(0))
-  tryCatch(sframe_content_hash_candidates(instrument),
-           error = function(e) sframe_content_hash(instrument))
+  c(tryCatch(sframe_content_hash_candidates(instrument),
+             error = function(e) sframe_content_hash(instrument)),
+    sframe_studio_rest_hash(instrument))
 }
 
 # The badge on the Open Questionnaire screen: where the open questionnaire
@@ -110,4 +112,111 @@ sframe_studio_open_label <- function(verification, demo = NULL) {
     file = list(state = "ok", text = "File checked: hash verified"),
     design = list(state = "ok", text = "Saved from Design: hash verified"),
     NULL)
+}
+
+# What a copy adds to the content: the parts left out of the content hash.
+# With it, Studio knows that a reference, an amendment or the web app
+# address is in no file yet, though the questions are the same.
+sframe_studio_rest_hash <- function(instrument) {
+  p <- tryCatch(sframe_serialization_payload(instrument), error = function(e) NULL)
+  if (is.null(p)) return("")
+  rest <- p[intersect(c("references", "amendments", "collection", "seal"), names(p))]
+  paste0("rest:", if (length(rest)) sframe_sha256_json(sframe_hash_json(rest, canonical = TRUE)) else "none")
+}
+
+# The name of a downloaded copy: the title, the version, Draft, Fixed or
+# Sealed, and the day and time, so 2 copies never look alike.
+sframe_studio_copy_filename <- function(instrument, state = "draft", at = "") {
+  part <- c(sframe_safe_filename(instrument$meta$title %||% "survey"),
+            paste0("v", sframe_safe_filename(instrument$meta$version %||% "0.1.0")), state, at)
+  paste0(paste(part[nzchar(part)], collapse = "_"), ".sframe")
+}
+
+# A stored time in the user's own time zone. `offset` is the browser's
+# getTimezoneOffset(), in minutes behind UTC. Today reads as the time alone.
+sframe_studio_when <- function(at, offset = 0, now = Sys.time()) {
+  at <- suppressWarnings(as.POSIXct(as.character(at %||% "")[1], format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+  if (is.na(at)) return("")
+  offset <- suppressWarnings(as.numeric(offset %||% 0)[1])
+  if (is.na(offset)) offset <- 0
+  local <- at - offset * 60
+  today <- format(now - offset * 60, "%Y-%m-%d", tz = "UTC")
+  time <- format(local, "%H:%M", tz = "UTC")
+  if (identical(format(local, "%Y-%m-%d", tz = "UTC"), today)) return(paste("today at", time))
+  paste(as.integer(format(local, "%d", tz = "UTC")), format(local, "%B %Y", tz = "UTC"), "at", time)
+}
+
+# The message when the browser version opens saved work again: which
+# questionnaire it is, when it last changed and when a copy was downloaded.
+sframe_studio_return_message <- function(title, work = list(), offset = 0, now = Sys.time()) {
+  title <- as.character(title %||% "")[1]
+  changed <- sframe_studio_when(work$changed_at, offset, now)
+  copied <- sframe_studio_when(work$file_at, offset, now)
+  paste0(
+    "Your saved work from your last visit is open again",
+    if (nzchar(title)) paste0(": ", title), ".",
+    if (nzchar(changed)) paste0(" Last changed ", changed, "."),
+    if (nzchar(copied)) paste0(" Last copy downloaded ", copied, ".")
+    else if (nzchar(changed)) " No copy has been downloaded yet.")
+}
+
+# Whether the plan is a draft or fixed, for the badge beside the title and
+# the line on Open Questionnaire that says why.
+sframe_studio_plan_state <- function(locked, responses = FALSE, amended = FALSE, seal = NULL) {
+  if (!is.null(seal) && !identical(seal$state, "draft")) {
+    return(list(id = "sealed", label = "Sealed",
+                text = sprintf("Sealed as version %s on %s: changes are recorded as amendments.",
+                               seal$version, sframe_seal_date(seal$sealed_at))))
+  }
+  if (!isTRUE(locked)) {
+    return(list(id = "draft", label = "Draft",
+                text = "Draft: edit freely. A change needs no amendment."))
+  }
+  list(id = "fixed", label = "Plan fixed",
+       text = paste0("Plan fixed: changes are recorded as amendments, because ",
+                     if (isTRUE(responses)) "responses are loaded"
+                     else if (isTRUE(amended)) "this file already holds an amendment"
+                     else "the plan was exported", "."))
+}
+
+# What differs between the open questionnaire and a file about to take its
+# place, 1 plain sentence each, the questions first.
+sframe_studio_changes <- function(before, after) {
+  b <- sframe_serialization_payload(before)
+  a <- sframe_serialization_payload(after)
+  one <- function(x) { x <- as.character(unlist(x) %||% "")[1]; if (is.na(x)) "" else x }
+  cut <- function(x) if (nchar(x) > 90) paste0(substr(x, 1, 87), " (shortened)") else x
+  by_id <- function(l) stats::setNames(l %||% list(), vapply(l %||% list(), function(x) one(x$id), character(1)))
+  out <- character(0)
+  if (!identical(one(b$meta$title), one(a$meta$title))) {
+    out <- c(out, sprintf("The title is now \"%s\".", cut(one(a$meta$title))))
+  }
+  was <- by_id(b$items); now <- by_id(a$items)
+  for (id in names(sframe_component_changes(b$items, a$items))) {
+    out <- c(out, if (is.null(now[[id]])) sprintf("Question %s is removed: \"%s\".", id, cut(one(was[[id]]$label)))
+      else if (is.null(was[[id]])) sprintf("Question %s is new: \"%s\".", id, cut(one(now[[id]]$label)))
+      else if (!identical(one(was[[id]]$label), one(now[[id]]$label)))
+        sprintf("Question %s now reads \"%s\". It read \"%s\".", id, cut(one(now[[id]]$label)), cut(one(was[[id]]$label)))
+      else sprintf("Question %s has other settings.", id))
+  }
+  if (setequal(names(was), names(now)) && !identical(names(was), names(now))) {
+    out <- c(out, "The questions are in another order.")
+  }
+  parts <- c(choices = "Answer option set", scales = "Scale", checks = "Attention check",
+             analysis_plan = "Research question", models = "Model", references = "Reference")
+  word <- c(added = "is new", removed = "is removed", changed = "has changed")
+  for (p in names(parts)) {
+    d <- sframe_component_changes(b[[p]], a[[p]])
+    for (id in names(d)) out <- c(out, sprintf("%s %s %s.", parts[[p]], id, word[[d[[id]]]]))
+  }
+  rest <- setdiff(union(names(b), names(a)), c("hash", "sframe_format", "items", names(parts)))
+  if (identical(b$meta[setdiff(names(b$meta), "title")], a$meta[setdiff(names(a$meta), "title")])) rest <- setdiff(rest, "meta")
+  rest <- Filter(function(k) !identical(b[[k]], a[[k]]), rest)
+  words <- c(sframe_amendment_field_words, amendments = "amendment record",
+             collection = "web app address", seal = "seal")
+  if (length(rest)) {
+    out <- c(out, paste0("Also changed: ", sframe_and_list(unique(unname(ifelse(
+      rest %in% names(words), words[rest], gsub("_", " ", rest))))), "."))
+  }
+  out
 }

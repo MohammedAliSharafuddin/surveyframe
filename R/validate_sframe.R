@@ -1120,7 +1120,8 @@ validate_sframe <- function(instrument, strict = TRUE) {
 
   # References (0.4.3): unique, well-formed ids, a title each, and every
   # cited_by target present in the instrument.
-  reference_problems <- sframe_reference_problems(instrument)
+  reference_problems <- c(sframe_reference_problems(instrument), sframe_collection_problems(instrument),
+                          sframe_seal_problems(instrument))
   if (length(reference_problems) > 0) add("references", reference_problems)
 
   # The study: its shape, and the trace from objective to question.

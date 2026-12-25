@@ -61,6 +61,7 @@ builder-preregistration
 builder-preview-browser
 builder-reference-targets
 builder-revision-gate
+builder-sample-size-note
 builder-sample-size-reset
 builder-save-roundtrip
 builder-scale-edit
@@ -254,6 +255,7 @@ scale-item-types
 scale-matrix-rows
 scale-validity
 schema-conformance
+seal
 security-fields
 seminr-indirect
 serialisation-fixed-point
@@ -300,14 +302,17 @@ studio-builder-fixes-browser
 studio-collect-browser
 studio-collect-download-lock
 studio-collect-steps
+studio-copies-and-versions
 studio-decision-roles
 studio-demo-ask-first
 studio-design-browser
 studio-design-host-browser
 studio-design-responses
 studio-design-system-browser
+studio-draft-keeps
 studio-explore-matrix
 studio-export-browser
+studio-host-remembers
 studio-host-test
 studio-hypotheses
 studio-hypotheses-browser
@@ -344,6 +349,7 @@ studio-save-browser
 studio-save-state-once
 studio-schema-status
 studio-screens-browser
+studio-seal-browser
 studio-sidebar-active-browser
 studio-sidebar-order-browser
 studio-start

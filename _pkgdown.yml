@@ -257,6 +257,7 @@ reference:
       - as_sframe
       - preview_survey
       - run_survey
+      - seal_sframe
       - amend_sframe
       - sframe_get_amendments
       - sframe_drop_items

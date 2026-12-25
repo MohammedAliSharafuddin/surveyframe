@@ -21,10 +21,20 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   6 stages, Design, Plan, Host, Collect, Responses and Report, sit in a bar
   at the bottom of the window.
 * On a phone, SurveyStudio wraps a chart's title, result line and axis title to
-  the width it is drawn at. Analyse and Interpret say when they are working
-  out results, and a message no longer covers a dialog's buttons.
+  the width it is drawn at. Reliability and validity, Analyse and Interpret
+  say when they are working out results, and a message no longer covers a
+  dialog's buttons.
+* A draft in Design saves itself to SurveyStudio, Save settings opens the
+  questionnaire with a title alone, and unsaved work opens again after a
+  refresh. A source added before the first question is kept.
+* References can change a source's key and where it is used. Every citation of
+  the old key changes with it.
+* The planned sample size says at once when a number cannot be used, and notes
+  a sample under 30. "Presentation mode" in Survey settings is now "Question
+  layout".
 * The Codebook screen and the report's codebook name each method in words, and
-  on a phone a long question in a report table keeps a readable width.
+  on a phone a long question in a report table or in Analyse's assumption
+  checks keeps a readable width.
 * `validate_sframe()` notes a branch rule with no value, a check with no ID, an
   analysis family it does not know, and question IDs that read as a value
   (`NA`, `TRUE`) or differ only by capitals. The file still opens.
@@ -32,12 +42,33 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   cross-tabulation, as the report does.
 * Host is a new stage that connects your Google Sheet and sends a test
   answer, and Collect shares the survey's link only once that test passes.
+* Host and Collect remember the web app address, the Google Sheet link, the
+  passed test and the link you share. The web app address is saved in the
+  `.sframe` file with its date, in a new `collection` field outside the content
+  hash. The Sheet link stays on your computer and is never put in the file. A
+  new question asks for a new test and names its column.
+* Seal survey, on Host and in More actions, fixes a version of the questions,
+  scales and analysis plan. A draft is edited, saved, exported and shared
+  freely, and its exported plan is marked Draft. After the seal each change is
+  an amendment. The seal is stored in the `.sframe` file and needs no account.
+  In R, use `seal_sframe()`. Exporting a plan no longer fixes it.
+* The study can say where the answers are stored, who can see them and how
+  long they are kept (`study$storage`). This is part of the seal.
+* surveyframe 0.4.3 opens a file that holds a web app address. It refuses a
+  file that holds `study$storage` and names the field, and it does not show or
+  keep a seal. Use 0.4.4 or later for sealed files.
+* SurveyStudio shows Draft, Sealed or Plan fixed beside the title and says why. In the
+  browser it shows when your work was last saved and whether a downloaded copy
+  holds it. Download a copy names each file by its version, state and time.
+* Opening a file over an open study lists what differs and asks first.
+* Responses opens your Google Sheet and fills the ID and time columns from the
+  file you choose.
 * A PostgreSQL database is a second main route beside the Google Sheet.
   The survey runs as a Shiny app, saves the answers after every page and
   gives each respondent a link to come back and finish. Host creates the
   table and sends a test answer, Collect offers the app, and Responses reads
   the table and deletes unfinished answers after asking.
-* Each MCDA result now shows its calculation steps in SurveyStudio and in
+ Each MCDA result now shows its calculation steps in SurveyStudio and in
   a report appendix, and DEMATEL reads one matrix question per factor.
 * `read_responses()` reads a Qualtrics CSV export as it comes, and reads
   Arabic and other UTF-8 text correctly in a C or Windows-1252 locale.
@@ -186,23 +217,19 @@ after these changes.
   earlier in the same session, and a file of the same name from elsewhere
   keeps its content while the save takes the name `<title> (2).sframe`.
   Under webR, or when the folder takes no writes, the Design screen reads
-  "Saved in this session" and its Download .sframe button writes the file.
+  "Saved in this session" and its Download a copy button writes the file.
 * A questionnaire built from a blank start in Design saves again. In 0.4.3
   the second save failed, because the builder leaves the creation time
   empty and SurveyStudio stamped a new one on every rebuild, so the content
   moved away from the hash it was read with. SurveyStudio now stamps the
   creation time once, on the first save.
-* A draft saves freely until its plan is exported or responses are loaded.
-  Before that point, Save to Studio writes each change directly to the
-  file. The first Export pre-analysis plan or the first load of responses
-  locks the questionnaire, and each later change goes through the
-  amendment dialog as in 0.4.3. A file opened with an amendment log, or
-  opened together with responses, is locked from the start. The first
-  plan export asks first, in a dialog that says the export fixes the
-  questionnaire, with Export and Not yet. Later exports go straight
-  through.
-* Download .sframe names the file after the questionnaire's title, as in
-  `Visit study.sframe`, and replaces only the characters that file systems
+* A draft saves freely until the survey is sealed or responses are loaded.
+  Seal survey or the first load of responses fixes the questionnaire, and
+  each later change goes through the amendment dialog. A file opened with a
+  seal, an amendment log or responses is fixed from the start.
+* Download a copy names the file after the questionnaire's title, version,
+  state and time, as in `Visit study_v0.1.0_draft_2027-01-15_1015.sframe`,
+  and replaces only the characters that file systems
   refuse. In 0.4.3 an unrecorded change made the download fail, and Chrome
   saved an error page as `download_sframe_btn.html`. The button now shows
   only when the file can be written, and the Design screen has the same

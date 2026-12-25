@@ -102,7 +102,7 @@ test_that("Design and Plan have 1 header row, with undo, redo and Save to Studio
   # The builder's own bar is merged into Studio's head, so it hides.
   expect_true(ui2_js(b, paste0(doc, ".querySelector('.topbar').offsetParent === null")))
   # Left: the title, the instrument and version, the save state. Right: Share
-  # this survey, undo, redo, Download .sframe and the primary Save to
+  # this survey, undo, redo, Download a copy and the primary Save to
   # Studio, last. Quit SurveyStudio sits in the head's menu.
   order <- ui2_js(b, "$('#screen-design > .screen-head').children(':visible').map(function(){ return this.id || this.className; }).get().join('|')")
   # factor_structure is a demo, which is never saved, so the save state

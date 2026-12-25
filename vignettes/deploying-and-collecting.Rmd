@@ -123,7 +123,9 @@ endpoint before you export.
 
 On SurveyStudio's Host screen, paste the Web app URL into Web app address
 that receives the responses and click **Send a test answer**. Once the test
-passes, click **Download survey (.html)** on Collect. From R, store the URL on the instrument and call
+passes, click **Download survey (.html)** on Collect. SurveyStudio saves the
+address in the `.sframe` file with its date, so it is there the next time you
+open the study, and a new address needs no amendment. From R, store the URL on the instrument and call
 `export_survey()`.
 
 ```{r endpoint-export, eval = FALSE}

@@ -198,6 +198,10 @@ sframe_builder_state_from_instrument <- function(instrument = NULL) {
     references = instrument$references %||% list(),
     # The study is edited in the builder, and kept through a rebuild.
     study = instrument$study,
+    # Set on Host, and carried through a rebuild.
+    collection = instrument$collection,
+    # Set by Seal survey, and carried through a rebuild.
+    seal = instrument$seal,
     # What the instrument was when read from a file, reattached on compose, so
     # a Studio edit of a loaded file is still recognised as a revision.
     origin = attr(instrument, "sframe_origin")
@@ -218,6 +222,8 @@ sframe_builder_compose_instrument <- function(
     designs = list(),
     references = list(),
     study = NULL,
+    collection = NULL,
+    seal = NULL,
     origin = NULL
 ) {
   choices <- lapply(choices, sframe_builder_as_choice)
@@ -277,6 +283,8 @@ sframe_builder_compose_instrument <- function(
   if (length(amendments) > 0) {
     instrument$amendments <- amendments
   }
+  if (!is.null(collection)) instrument$collection <- collection
+  if (!is.null(seal)) instrument$seal <- seal
   if (!is.null(origin)) {
     attr(instrument, "sframe_origin") <- origin
   }
@@ -341,6 +349,8 @@ sframe_builder_validate_draft <- function(
     designs = list(),
     references = list(),
     study = NULL,
+    collection = NULL,
+    seal = NULL,
     origin = NULL
 ) {
   instrument <- sframe_builder_compose_instrument(
@@ -357,6 +367,8 @@ sframe_builder_validate_draft <- function(
     designs = designs,
     references = references,
     study = study,
+    collection = collection,
+    seal = seal,
     origin = origin
   )
 

@@ -8,7 +8,7 @@
 # the respondent's page, and a change to it after collection is a design
 # amendment.
 
-sframe_study_fields <- c("problem", "objectives", "sampling", "preregistration")
+sframe_study_fields <- c("problem", "objectives", "sampling", "preregistration", "storage")
 # The preregistration fields, each an optional text, named for what they ask
 # and not for any 1 registry: sframe_registration_answers() maps them onto a
 # registry's own questions. Each has its group (the Study tab's headings and
@@ -107,8 +107,9 @@ sframe_sampling_methods <- function(type = c("all", "probability", "non_probabil
 #'
 #' @param x An `sframe` object.
 #' @param ... Ignored.
-#' @return A list with `problem`, `objectives`, `sampling` and
-#'   `preregistration`, each `NULL` when not declared.
+#' @return A list with `problem`, `objectives`, `sampling`,
+#'   `preregistration` and `storage`, each `NULL` when not declared. `storage`
+#'   holds where the answers are stored, as [seal_sframe()] records it.
 #' @export
 #' @family Design functions
 #' @examples
@@ -120,7 +121,7 @@ sframe_get_study <- function(x, ...) {
   sframe_check_instrument(x)
   s <- x$study %||% list()
   list(problem = s$problem, objectives = s$objectives, sampling = s$sampling,
-       preregistration = s$preregistration)
+       preregistration = s$preregistration, storage = s$storage)
 }
 
 # The study as read from JSON, with the shapes R code expects.
@@ -141,6 +142,7 @@ sframe_restore_study <- function(study) {
   if (is.list(study$preregistration)) {
     study$preregistration <- lapply(study$preregistration, sframe_as_vector, "character")
   }
+  if (is.list(study$storage)) study$storage <- lapply(study$storage, sframe_as_vector, "character")
   study
 }
 
@@ -161,6 +163,10 @@ sframe_study_plain <- function(study) {
   if (!is.null(study$preregistration)) {
     study$preregistration <- Filter(function(v) length(v) > 0, study$preregistration)
     if (length(study$preregistration) == 0) study$preregistration <- NULL
+  }
+  if (!is.null(study$storage)) {
+    study$storage <- Filter(function(v) length(v) > 0, study$storage)
+    if (length(study$storage) == 0) study$storage <- NULL
   }
   if (length(study) == 0) NULL else study
 }
@@ -214,12 +220,12 @@ sframe_study_problems <- function(instrument) {
     return(list(problems = c(problems, trace(character(0))), notes = notes))
   }
   if (!is.list(s) || is.null(names(s))) {
-    return(list(problems = c(problems, "`study` must be a named list with problem, objectives, sampling and preregistration."),
+    return(list(problems = c(problems, "`study` must be a named list with problem, objectives, sampling, preregistration and storage."),
                 notes = notes))
   }
   extra <- setdiff(names(s), sframe_study_fields)
   if (length(extra)) {
-    problems <- c(problems, sprintf("`study` has unknown %s: %s. It holds problem, objectives, sampling and preregistration.",
+    problems <- c(problems, sprintf("`study` has unknown %s: %s. It holds problem, objectives, sampling, preregistration and storage.",
                                     sframe_plural(length(extra), "field"), paste(extra, collapse = ", ")))
   }
   if (!is.null(s$problem)) {
@@ -230,6 +236,7 @@ sframe_study_problems <- function(instrument) {
                                "paragraph: the background belongs in the protocol, not the instrument."))
     }
   }
+  problems <- c(problems, sframe_storage_problems(s$storage))
   ids <- character(0)
   if (!is.null(s$objectives)) {
     if (length(s$objectives) == 0) {
@@ -314,6 +321,7 @@ sframe_study_problems <- function(instrument) {
     }
   }
   problems <- c(problems, trace(ids))
+  if (sframe_small_planned_n(instrument)) notes <- c(notes, sframe_small_sample_note)
   if (sframe_exclusions_unplanned(instrument)) {
     notes <- c(notes, sframe_exclusions_unplanned_note)
   }
@@ -331,6 +339,17 @@ sframe_study_problems <- function(instrument) {
   }
   list(problems = problems, notes = notes)
 }
+
+# A planned sample under 30 is kept, with a note: a census of a small group or
+# a pilot can be right. The builder says the same under the box.
+sframe_small_planned_n <- function(instrument) {
+  sp <- if (is.list(instrument$study)) instrument$study$sampling
+  n <- if (is.list(sp)) sp$planned_n
+  is.numeric(n) && length(n) == 1 && !is.na(n) && n >= 1 && n < 30
+}
+sframe_small_sample_note <- paste0(
+  "The planned sample size is under 30, which is very small. Most planned tests need more. ",
+  "Say why it is enough in the sample size rationale.")
 
 # Exclusion rules written in the preregistration are words a reader sees.
 # The Quality screen applies only the rules a data quality question in the

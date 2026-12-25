@@ -120,3 +120,14 @@ test_that("the Run screen's result card shows the checks and the fallback", {
     expect_match(html, "Planned: Welch's t test (independent samples)", fixed = TRUE)
   }, instrument = ins, responses = d$responses, screen = "analysis")
 })
+
+test_that("a question's wording in the checks table is marked, so a phone keeps it readable", {
+  skip_if_not_installed("shiny")
+  env <- sac_env()
+  d <- sframe_demo("correlation_regression", preview = FALSE)
+  res <- suppressWarnings(run_analysis_plan(d$responses, d$instrument))
+  i <- which(vapply(res, function(r) identical(r$test, "regression_linear"), logical(1)))[1]
+  html <- as.character(env$studio_run_result_body(i, res[[i]]))
+  checks <- sub(".*Assumption checks</div>", "", html)
+  expect_match(checks, "<td class=\"sf-text\">\"How many times did you use the service in the last 12 months?\"</td>", fixed = TRUE)
+})

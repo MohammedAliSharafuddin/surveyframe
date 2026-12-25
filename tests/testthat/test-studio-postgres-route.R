@@ -135,14 +135,50 @@ test_that("each questionnaire is offered its own table, and a typed name stays",
     expect_identical(srv$pg_suggested()$name, sframe_pg_table_name("Wellbeing at work 2027"))
     session$setInputs(pg_table = srv$pg_suggested()$name)
     # A new title moves the suggestion while the box still holds the last one.
-    ins <- srv$rv$instrument; ins$meta$title <- "Sleep diary"; srv$rv$instrument <- ins
+    ins <- srv$rv$instrument; ins$meta$title <- "Sleep diary"
+    srv$rv$builder <- sframe_builder_state_from_instrument(ins); srv$rv$instrument <- ins
     session$flushReact()
     expect_identical(sent[[length(sent)]], "sleep_diary")
     # A name the researcher typed stays.
     session$setInputs(pg_table = "my_own_table")
     n <- length(sent)
-    ins$meta$title <- "Sleep diary, wave 2"; srv$rv$instrument <- ins
+    ins$meta$title <- "Sleep diary, wave 2"
+    srv$rv$builder <- sframe_builder_state_from_instrument(ins); srv$rv$instrument <- ins
     session$flushReact()
     expect_identical(length(sent), n)
   }, instrument = first, screen = "host")
+})
+
+test_that("the database settings are remembered for the study, and the password never is", {
+  skip_if_not_installed("shiny")
+  withr::local_options(surveyframe.interp_store_dir = tempfile("collect-"))
+  ins <- sframe_instrument("Kept database", components = list(sframe_item("q1", "Q?", type = "text")))
+  ins$meta$created_at <- "2026-12-25T08:00:00Z"
+  ins <- seal_sframe(ins, storage = "own_file")
+  studio_save_server({
+    session$setInputs(collect_endpoint = "", host_route = "postgres", pg_host = "db.example.org", pg_port = "5432",
+                      pg_dbname = "study", pg_user = "owner", pg_sslmode = "require", pg_table = "kept",
+                      pg_survey_login = "survey_app", collect_app_link = "")
+    session$setInputs(pg_password = "INVENTED-PW")
+    kept <- srv$collect_now()$pg
+    expect_identical(kept$route, "postgres")
+    expect_identical(kept$pg_host, "db.example.org")
+    expect_false(any(grepl("INVENTED-PW", unlist(kept), fixed = TRUE)))
+    # Sealed for a file on the computer, so the database is an amendment.
+    expect_match(as.character(output$host_storage_note$html), "A PostgreSQL database", fixed = TRUE)
+    expect_false(srv$host_passed_state())
+  }, instrument = ins)
+  files <- list.files(getOption("surveyframe.interp_store_dir"), full.names = TRUE, recursive = TRUE)
+  expect_false(any(grepl("INVENTED-PW", unlist(lapply(files, readLines, warn = FALSE)), fixed = TRUE)))
+  # The next session fills the boxes again.
+  studio_save_server({
+    boxes <- list()
+    session$sendInputMessage <- function(inputId, message) boxes[[inputId]] <<- message$value
+    srv$pg_filled(NULL)
+    srv$rv$store_pending <- TRUE
+    session$flushReact()
+    expect_identical(boxes$host_route, "postgres")
+    expect_identical(boxes$pg_host, "db.example.org")
+    expect_identical(boxes$pg_table, "kept")
+  }, instrument = ins)
 })

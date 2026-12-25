@@ -192,14 +192,14 @@ export_survey <- function(
   }
   if (isTRUE(preview)) {
     instrument$render$google_sheets_endpoint <- NULL
+    instrument$collection <- NULL
     # A redirect would carry the researcher out of the preview to whatever the
     # study points at on completion.
     instrument$render$thankyou$redirect_url <- NULL
   }
 
   # Fix B: fall back to endpoint stored by the builder if no argument supplied
-  endpoint_url <- endpoint_url %||%
-    instrument$render$google_sheets_endpoint %||% ""
+  endpoint_url <- endpoint_url %||% sframe_collection_endpoint(instrument)
 
   # Resolve output path
   if (is.null(output_path)) {
