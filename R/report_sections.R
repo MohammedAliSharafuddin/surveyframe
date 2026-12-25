@@ -570,6 +570,8 @@ sframe_report_section_code <- list(
         "\n\n---\n\n", sep = "")
     amend <- sframe_report_amendment_sentence(instrument)
     if (!is.null(amend)) cat(sframe_md_escape(amend), "\n\n", sep = "")
+    sealed <- sframe_report_seal_sentence(instrument)
+    if (!is.null(sealed)) cat(sframe_md_escape(sealed), "\n\n", sep = "")
     dated <- sframe_report_plan_date_sentence(instrument)
     if (!is.null(dated)) cat(sframe_md_escape(dated), "\n\n", sep = "")
     m <- instrument$meta

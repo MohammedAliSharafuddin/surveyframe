@@ -1244,6 +1244,12 @@ sframe_report_amendment_sentence <- function(instrument) {
   sprintf("The questionnaire has %d %s, listed under Amendments.", n, noun)
 }
 
+# The seal in one sentence, for a sealed questionnaire. A draft says nothing.
+sframe_report_seal_sentence <- function(instrument) {
+  if (identical(sframe_seal_state(instrument)$state, "draft")) return(NULL)
+  sframe_seal_sentence(instrument)
+}
+
 # The plan's date in one sentence, under the amendments sentence, when the
 # report was given a receipt. NULL otherwise.
 sframe_report_plan_date_sentence <- function(instrument) {
@@ -1722,6 +1728,10 @@ sframe_clean_interpretations <- function(interpretations) {
   amend <- sframe_report_amendment_sentence(instrument)
   if (!is.null(amend)) {
     subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">", htmltools_escape(amend))
+  }
+  sealed <- sframe_report_seal_sentence(instrument)
+  if (!is.null(sealed)) {
+    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-seal\">", htmltools_escape(sealed))
   }
   dated <- sframe_report_plan_date_sentence(instrument)
   if (!is.null(dated)) {

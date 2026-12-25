@@ -124,3 +124,15 @@ test_that("Studio takes a web app address into a survey sealed for a Google Shee
     expect_null(output$host_storage_note$html)
   }, instrument = seal_study())
 })
+
+test_that("the report says when the plan was sealed, and a draft's report does not", {
+  d <- sframe_demo("two_group", preview = FALSE)
+  page <- function(ins) {
+    f <- tempfile(fileext = ".html")
+    withr::with_options(list(surveyframe.use_quarto = FALSE),
+      suppressMessages(render_report(ins, data = d$responses, output_file = f)))
+    paste(readLines(f, warn = FALSE), collapse = " ")
+  }
+  expect_match(page(seal_sframe(d$instrument)), "Sealed as version", fixed = TRUE)
+  expect_false(grepl("Sealed as version", page(d$instrument), fixed = TRUE))
+})

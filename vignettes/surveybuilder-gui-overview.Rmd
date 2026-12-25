@@ -212,6 +212,24 @@ responses, the references and a manifest, from
 `render_report(format = "qmd")`. Open `report.qmd` in RStudio or Positron
 and render it, and it recomputes every number and checks it.
 
+## Draft, sealed and amended
+
+A questionnaire starts as a draft. Edit it, save it, export its plan and send
+copies as often as you like. The badge beside the title reads Draft, and an
+exported plan is marked Draft too.
+
+When the plan is agreed, press **Seal survey** on Host or in More actions.
+Studio asks where the answers will be stored. Who can see them and how long
+they are kept are optional. The seal holds the version, the date from your
+computer and a fingerprint of the content, and it is saved in the `.sframe`
+file. From then on, a change to the questions, scales, analysis plan or
+storage is recorded as an amendment. The web app address can change without
+one.
+
+A seal shows which version was fixed and whether it changed since. It cannot
+show that no other copy was sealed. A copy sent to your supervisor, or an
+outside date on the sealed plan, shows that. In R, use `seal_sframe()`.
+
 ## Recommended workflow
 
 1. Use `launch_builder()` to create or revise the questionnaire, the plan, and
