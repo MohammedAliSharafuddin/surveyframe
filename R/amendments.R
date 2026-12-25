@@ -46,7 +46,7 @@ sframe_amendment_field_words <- c(
   meta = "questionnaire details", items = "questions", choices = "answer options",
   scales = "scales", branching = "branching rules", checks = "attention checks",
   analysis_plan = "analysis plan", models = "models", render = "page layout",
-  study = "study record", designs = "designs")
+  study = "study record", designs = "designs", references = "references")
 sframe_amendment_changed_label <- function(fields, capital = TRUE) {
   f <- trimws(unlist(strsplit(as.character(unlist(fields)), ",", fixed = TRUE)))
   f <- f[!is.na(f) & nzchar(f)]
@@ -115,6 +115,7 @@ sframe_content_hash <- function(instrument, box = TRUE, empty_render_array = FAL
   payload$references <- NULL
   # Where the answers are sent is how the survey is run. See R/collection.R.
   payload$collection <- NULL
+  payload$seal <- NULL
   sframe_sha256_json(sframe_hash_json(payload, canonical = TRUE))
 }
 
@@ -185,6 +186,11 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
   }
 
   if (isTRUE(new_instrument)) {
+    if (length(instrument$seal) > 0) {
+      abort(paste0(
+        "new_instrument = TRUE declares a new instrument, which starts as a ",
+        "draft. Clear the seal first with instrument$seal <- NULL."))
+    }
     if (length(am) > 0) {
       abort(paste0(
         "new_instrument = TRUE declares a new instrument, which cannot carry ",
@@ -216,6 +222,7 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
     return(invisible(TRUE))
   }
 
+  sframe_check_seal_boundary(instrument, origin)
   current <- sframe_content_hash(instrument)
   if (length(am) > 0) {
     last <- am[[length(am)]]$new_hash %||% ""
@@ -419,7 +426,7 @@ sframe_plan_without_removals <- function(plan) {
 # The change between 2 serialisation payloads as amend_sframe() records it:
 # the fields that differ, and those of them that make it design tier.
 sframe_amendment_diff <- function(prev_payload, new_payload) {
-  keys <- setdiff(union(names(prev_payload), names(new_payload)), c("hash", "amendments"))
+  keys <- setdiff(union(names(prev_payload), names(new_payload)), c("hash", "amendments", "collection", "seal"))
   changed <- as.character(Filter(
     function(k) !identical(prev_payload[[k]], new_payload[[k]]), keys))
   design <- intersect(changed, c("analysis_plan", "models", "designs", "study"))
@@ -761,6 +768,8 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
   # audit log, so a caller's incomplete "after" state must never truncate it.
   amended <- instrument
   amended$amendments <- c(previous$amendments %||% list(), list(entry))
+  # The seal belongs to the state amended from, and stays in the file.
+  amended$seal <- previous$seal
 
   # The log descends from the file `previous` was read from, so the write
   # boundary checks it against that file, whatever `instrument` was read from.

@@ -162,7 +162,12 @@ sframe_studio_return_message <- function(title, work = list(), offset = 0, now =
 
 # Whether the plan is a draft or fixed, for the badge beside the title and
 # the line on Open Questionnaire that says why.
-sframe_studio_plan_state <- function(locked, responses = FALSE, amended = FALSE) {
+sframe_studio_plan_state <- function(locked, responses = FALSE, amended = FALSE, seal = NULL) {
+  if (!is.null(seal) && !identical(seal$state, "draft")) {
+    return(list(id = "sealed", label = "Sealed",
+                text = sprintf("Sealed as version %s on %s: changes are recorded as amendments.",
+                               seal$version, sframe_seal_date(seal$sealed_at))))
+  }
   if (!isTRUE(locked)) {
     return(list(id = "draft", label = "Draft",
                 text = "Draft: edit freely. A change needs no amendment."))

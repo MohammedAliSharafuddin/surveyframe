@@ -354,13 +354,15 @@ async function legacyHash(payload){
 }
 // Content hash for amendment entries: matches sframe_content_hash()
 // (R/amendments.R), the canonical form without `hash`, `amendments`,
-// `references` and `collection`, so an entry never records a hash of itself.
+// `references`, `collection` and `seal`, so an entry never records a hash of itself.
+function amendments0(p){return Array.isArray(p.amendments)&&p.amendments.length>0;}
 async function contentHash(payload){
   var p=JSON.parse(JSON.stringify(payload));
   delete p.hash;
   delete p.amendments;
   delete p.references;
   delete p.collection;
+  delete p.seal;
   return sha256hex(sframeCanonStr(p));
 }
 
@@ -690,6 +692,21 @@ async function verify(text,receipt,isCurrent){
   html+='<tr><th>Recomputed hash</th><td>'+shortHash(canon)+'</td></tr>';
   html+='</tbody></table>';
 
+  // The seal: which version was fixed, when by the researcher's own clock,
+  // and whether each change since is recorded.
+  var seals=Array.isArray(parsed.seal)?parsed.seal:[], sl=seals[seals.length-1];
+  if(sl&&status!=='fail'&&window.crypto&&window.crypto.subtle){
+    var nowHash=await contentHash(parsed), log=parsed.amendments||[];
+    var from=log.findIndex(function(a){return a&&a.previous_hash===sl.content_hash;});
+    var since=nowHash===sl.content_hash?'Nothing in the questions, scales or analysis plan has changed since.':
+      from>=0?(log.length-from)+(log.length-from===1?' amendment is':' amendments are')+' recorded since, listed below.':
+      'The content has changed since, and no amendment records it.';
+    if(isCurrent&&!isCurrent())return;
+    html+='<p id="seal-line"><strong>Sealed as version '+esc(sl.version)+' on '+esc(String(sl.sealed_at||'').slice(0,10))+'</strong>, by the researcher\u2019s own computer clock. '+since+'</p>';
+  }else if(!sl&&!amendments0(parsed)&&status!=='fail'){
+    html+='<p id="seal-line">This file is a draft: it holds no seal.</p>';
+  }
+
   var amendments=parsed.amendments||[];
   // The words SurveyStudio and the reports use for each reason and kind.
   var REASON_LABELS={data_correction:'Data correction',bot_removal:'Bot or fraud removal',
@@ -722,7 +739,7 @@ async function verify(text,receipt,isCurrent){
     html+='</tbody></table>';
     html+='<p style="font-size:.85rem;color:var(--sub)">Each amendment records a content fingerprint '+
       'of the questionnaire just before and just after that change. A fingerprint leaves out the hash, '+
-      'the amendments and the references, so it never equals the file hash above. The fingerprints are '+
+      'the amendments, the references, the seal and the web app address, so it never equals the file hash above. The fingerprints are '+
       'not checked again here. They document the questionnaire as it was at each change.</p>';
   }else{
     html+='<p style="font-size:.9rem;color:var(--sub)">No amendments are recorded in this file.</p>';

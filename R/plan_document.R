@@ -252,6 +252,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
                               text = paste(authors, collapse = "; "))
   add("kv", label = "Version", text = as.character(meta$version %||% instrument$version %||% ""))
   add("kv", label = "Date", text = sframe_plan_date())
+  if (!is.null(sealed <- sframe_seal_sentence(instrument))) add("kv", label = "Status", text = sealed)
   # On its own line, as code, so a PDF neither hyphenates it nor runs it
   # past the margin.
   add("kv", label = "Questionnaire hash (SHA-256)", text = "")
@@ -289,6 +290,12 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
       add("kv", label = "Planned sample size", text = as.character(smp$planned_n))
     }
   }
+  kept <- st$storage %||% list()
+  if (nzchar(sframe_storage_label(kept$place))) {
+    add("kv", label = "Where the answers are stored", text = sframe_storage_label(kept$place))
+  }
+  if (nzchar(kept$access %||% "")) add("kv", label = "Who can see the answers", text = kept$access)
+  if (nzchar(kept$retention %||% "")) add("kv", label = "How long the answers are kept", text = kept$retention)
   if (!nzchar(meta$description %||% "") && !length(st)) {
     add("p", text = "The questionnaire records no study description.")
   }

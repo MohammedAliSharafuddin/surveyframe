@@ -53,15 +53,18 @@ test_that("a change that is in no file is noticed, references and address includ
   }, instrument = cv_study())
 })
 
-test_that("the badge reads Draft, then Plan fixed with the reason", {
+test_that("the badge reads Draft, then Sealed, or Plan fixed with the reason", {
   skip_if_not_installed("shiny")
   studio_save_server({
     expect_match(as.character(output$studio_plan_badge$html), ">Draft<", fixed = TRUE)
-    srv$studio_lock_on_export()
-    session$flushReact()
-    expect_match(as.character(output$studio_plan_badge$html), ">Plan fixed<", fixed = TRUE)
-    expect_match(as.character(output$open_keeps$html), "because the plan was exported", fixed = TRUE)
+    session$setInputs(seal_storage = "own_file", seal_confirm = 1)
+    expect_match(as.character(output$studio_plan_badge$html), ">Sealed<", fixed = TRUE)
+    expect_match(as.character(output$open_keeps$html), "Sealed as version 0.1.0 on", fixed = TRUE)
+    expect_match(basename(output$design_sframe_dl), "_v0.1.0_sealed_", fixed = TRUE)
   }, instrument = cv_study())
+  expect_match(sframe_studio_plan_state(TRUE, responses = TRUE)$text, "Plan fixed: .* because responses are loaded")
+  # Work kept by an earlier version, whose plan was fixed by an export.
+  expect_match(sframe_studio_plan_state(TRUE)$text, "because the plan was exported", fixed = TRUE)
 })
 
 test_that("a returned file names what changed and waits for a yes", {

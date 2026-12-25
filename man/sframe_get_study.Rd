@@ -12,8 +12,9 @@ sframe_get_study(x, ...)
 \item{...}{Ignored.}
 }
 \value{
-A list with \code{problem}, \code{objectives}, \code{sampling} and
-\code{preregistration}, each \code{NULL} when not declared.
+A list with \code{problem}, \code{objectives}, \code{sampling},
+\code{preregistration} and \code{storage}, each \code{NULL} when not declared. \code{storage}
+holds where the answers are stored, as \code{\link[=seal_sframe]{seal_sframe()}} records it.
 }
 \description{
 Returns the instrument's \code{study}: the problem statement, the objectives

@@ -150,20 +150,21 @@ test_that("the safe file name keeps the title readable", {
   expect_identical(sframe_safe_filename("a\tb"), "a_b")
 })
 
-test_that("after the plan is exported a changed save is an amendment", {
+test_that("after the survey is sealed a changed save is an amendment", {
   skip_if_not_installed("shiny")
   studio_save_server({
     session$setInputs(builder_sframe = studio_save_builder_text(studio_save_one_question()))
     expect_length(sent("surveyframe-design-saved"), 1L)
-    srv$studio_lock_on_export()
+    expect_false(srv$studio_locked())
+    session$setInputs(seal_storage = "own_file", seal_confirm = 1)
     expect_true(srv$studio_locked())
     changed <- read_sframe(text = srv$design_out()$text)
-    changed$items[[1]]$label <- "Changed after the plan was exported"
+    changed$items[[1]]$label <- "Changed after the seal"
     session$setInputs(builder_sframe = studio_save_builder_text(changed))
     # The amendment dialog opened, so no save was reported.
     expect_length(sent("surveyframe-design-saved"), 1L)
     expect_false(identical(srv$rv$instrument$items[[1]]$label,
-                           "Changed after the plan was exported"))
+                           "Changed after the seal"))
   })
 })
 

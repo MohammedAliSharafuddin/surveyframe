@@ -1281,6 +1281,9 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
       <div class="field"><label class="fl" for="s-pr-causal_aim">Causal claims</label><div class="fc"><textarea id="s-pr-causal_aim" rows="2" placeholder="Whether the study aims to show cause and effect, and why its design allows it."></textarea></div></div>
       <h4 class="fl" style="margin:10px 0 4px">Sampling and data collection</h4>
       <div class="field"><label class="fl" for="s-pr-data_collection">Data collection</label><div class="fc"><textarea id="s-pr-data_collection" rows="2" placeholder="How and where responses are collected, and how respondents are recruited."></textarea></div></div>
+      <div class="field"><label class="fl" for="s-store">Where the answers are stored</label><div class="fc"><select id="s-store"><option value="">Not stated</option><option value="google_sheet">A Google Sheet</option><option value="own_file">A file on your computer</option><option value="other">Another service</option></select></div><span class="fhint">Sealing the survey fixes this too. The address of the sheet is never part of it.</span></div>
+      <div class="field"><label class="fl" for="s-store-access">Who can see the answers</label><div class="fc"><input type="text" id="s-store-access" placeholder="The researcher and 1 supervisor."></div></div>
+      <div class="field"><label class="fl" for="s-store-retention">How long the answers are kept</label><div class="fc"><input type="text" id="s-store-retention" placeholder="Deleted 1 year after the report."></div></div>
       <div class="field"><label class="fl" for="s-pr-sample_size_rationale">Sample size rationale</label><div class="fc"><textarea id="s-pr-sample_size_rationale" rows="2" placeholder="Why the planned sample size is enough: a power analysis or another reason."></textarea></div></div>
       <div class="field"><label class="fl" for="s-pr-stopping_rule">Stopping rule</label><div class="fc"><textarea id="s-pr-stopping_rule" rows="2" placeholder="When data collection ends: a date, a sample size or another rule."></textarea></div></div>
       <h4 class="fl" style="margin:10px 0 4px">Analysis</h4>
@@ -5073,6 +5076,10 @@ function studyFill(s){
   sv('s-n',sp.planned_n!=null?String(sp.planned_n):'');studyNSync();
   var pr=(s.preregistration&&typeof s.preregistration==='object'&&!Array.isArray(s.preregistration))?s.preregistration:{};
   PREREG_FIELDS.forEach(function(f){sv('s-pr-'+f,typeof pr[f]==='string'?pr[f]:'');});
+  var st=(s.storage&&typeof s.storage==='object'&&!Array.isArray(s.storage))?s.storage:{};
+  sv('s-store',typeof st.place==='string'?st.place:'');
+  sv('s-store-access',typeof st.access==='string'?st.access:'');
+  sv('s-store-retention',typeof st.retention==='string'?st.retention:'');
   renderStudyObjs();studyMethodSync();
   studyShown=JSON.stringify(studyRead());
 }
@@ -5143,6 +5150,9 @@ function studyRead(){
   // A blank field is left out, and an empty block too, as R writes them.
   var pr={};PREREG_FIELDS.forEach(function(f){var v=gv('s-pr-'+f).trim();if(v)pr[f]=v;});
   if(Object.keys(pr).length)s.preregistration=pr;
+  var st={},pl=gv('s-store'),ac=gv('s-store-access').trim(),re=gv('s-store-retention').trim();
+  if(pl)st.place=pl;if(ac)st.access=ac;if(re)st.retention=re;
+  if(Object.keys(st).length)s.storage=st;
   return Object.keys(s).length?s:null;
 }
 // The preregistration fields of the study, each an
@@ -5156,6 +5166,7 @@ function studyPlain(s){
   if(Array.isArray(o.objectives)&&!o.objectives.length)delete o.objectives;
   if(o.sampling&&typeof o.sampling==='object'&&!Array.isArray(o.sampling)&&!Object.keys(o.sampling).length)delete o.sampling;
   if(o.preregistration&&typeof o.preregistration==='object'&&!Array.isArray(o.preregistration)&&!Object.keys(o.preregistration).length)delete o.preregistration;
+  if(o.storage&&typeof o.storage==='object'&&!Array.isArray(o.storage)&&!Object.keys(o.storage).length)delete o.storage;
   return Object.keys(o).length?o:null;
 }
 // What validate_sframe() would refuse, said before the study is saved.
@@ -5388,7 +5399,7 @@ function openSframeText(text){
     // save. Until 0.4.3 they were dropped, so opening and saving an
     // amended instrument lost its disclosed amendment log.
     if(src.references&&src.references.length)S.references=src.references;else delete S.references;
-    S._carry={};['designs','amendments','study','collection'].forEach(function(k){if(src[k]!==undefined)S._carry[k]=src[k];});
+    S._carry={};['designs','amendments','study','collection','seal'].forEach(function(k){if(src[k]!==undefined)S._carry[k]=src[k];});
       // The inspector showed an item from the survey being replaced.
     settingsSaved=true;updPanelLead();
     closeInsp();ra();dirty=false;lastSaved=null;openedAt=Date.now();updSave();
@@ -5525,10 +5536,10 @@ function sframeNextVersion(v){
 }
 // -- Amendments, as amend_sframe() in R records them ----------------
 // The content fingerprint R's sframe_content_hash() takes: the payload with
-// its hash, amendment log, references and collection address left out.
+// its hash, amendment log, references, collection address and seal left out.
 function sframeContentHash(payload){
   var q=JSON.parse(JSON.stringify(payload));
-  delete q.hash;delete q.amendments;delete q.references;delete q.collection;
+  delete q.hash;delete q.amendments;delete q.references;delete q.collection;delete q.seal;
   return sframeHashSync(q);
 }
 // What the builder remembers of a file it opened or saved: its title and
@@ -5669,7 +5680,7 @@ async function sframeRevisionGate(){
     toast('A new questionnaire needs a new version or title. Nothing was saved.','err');return false;
   }
   S.meta.version=v;
-  if(S._carry)delete S._carry.amendments;
+  if(S._carry){delete S._carry.amendments;delete S._carry.seal;}
   return true;
 }
 // The amendment dialog. Resolves with {mode:'amend', reason_code,
