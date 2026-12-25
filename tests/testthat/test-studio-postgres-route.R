@@ -151,7 +151,8 @@ test_that("each questionnaire is offered its own table, and a typed name stays",
 
 test_that("the database settings are remembered for the study, and the password never is", {
   skip_if_not_installed("shiny")
-  withr::local_options(surveyframe.interp_store_dir = tempfile("collect-"))
+  old_store <- options(surveyframe.interp_store_dir = tempfile("collect-"))
+  on.exit(options(old_store), add = TRUE)
   ins <- sframe_instrument("Kept database", components = list(sframe_item("q1", "Q?", type = "text")))
   ins$meta$created_at <- "2026-12-25T08:00:00Z"
   ins <- seal_sframe(ins, storage = "own_file")
