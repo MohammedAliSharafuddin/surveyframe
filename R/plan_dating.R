@@ -87,8 +87,45 @@ sframe_cert_tbs <- function(ct) {
 sframe_ts_sig_hashes <- c("1.2.840.113549.1.1.11" = "sha256", "1.2.840.113549.1.1.12" = "sha384",
                           "1.2.840.113549.1.1.13" = "sha512", "1.2.840.10045.4.3.2" = "sha256",
                           "1.2.840.10045.4.3.3" = "sha384", "1.2.840.10045.4.3.4" = "sha512")
+# The dates and the public key are read from the certificate itself. Listing a
+# certificate through openssl also works out its names, and that call has
+# crashed R on macOS.
+sframe_cert_validity <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  s <- vapply(sframe_der_kids(b$d, b$t[[4]]), function(n) {
+    v <- rawToChar(sframe_der_val(b$d, n))
+    # A UTCTime has a 2-digit year: 50 and later are 1950 to 1999.
+    if (n$tag == 0x17) paste0(if (substr(v, 1, 2) >= "50") "19" else "20", v) else v
+  }, character(1))
+  as.POSIXct(ifelse(grepl("^[0-9]{14}Z$", s), s, NA), format = "%Y%m%d%H%M%SZ", tz = "UTC")
+}
+sframe_cert_pubkey <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  openssl::read_pubkey(sframe_der_all(b$d, b$t[[6]]), der = TRUE)
+}
+# The subject as openssl writes it, last part first, with the characters that
+# separate parts escaped.
+sframe_cert_name_oids <- c("2.5.4.3" = "CN", "2.5.4.5" = "serialNumber", "2.5.4.6" = "C", "2.5.4.7" = "L",
+                           "2.5.4.8" = "ST", "2.5.4.10" = "O", "2.5.4.11" = "OU", "2.5.4.97" = "organizationIdentifier",
+                           "1.2.840.113549.1.9.1" = "emailAddress")
+sframe_cert_subject <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  part <- vapply(sframe_der_kids(b$d, b$t[[5]]), function(s) {
+    paste(vapply(sframe_der_kids(b$d, s), function(a) {
+      k <- sframe_der_kids(b$d, a)
+      oid <- sframe_der_oid(b$d, k[[1]])
+      v <- sframe_der_val(b$d, k[[2]])
+      v <- if (k[[2]]$tag == 0x1e) iconv(list(v), "UTF-16BE", "UTF-8") else rawToChar(v)
+      if (k[[2]]$tag == 0x14) v <- iconv(v, "latin1", "UTF-8")
+      Encoding(v) <- "UTF-8"
+      paste0(if (oid %in% names(sframe_cert_name_oids)) sframe_cert_name_oids[[oid]] else oid, "=",
+             gsub("([,+\"\\\\<>;])", "\\\\\\1", v))
+    }, character(1)), collapse = "+")
+  }, character(1))
+  paste(rev(part), collapse = ",")
+}
 sframe_cert_valid_at <- function(ct, at) {
-  v <- as.POSIXct(sub(" GMT$", "", as.list(ct)$validity), format = "%b %d %H:%M:%S %Y", tz = "UTC")
+  v <- sframe_cert_validity(ct)
   length(v) == 2L && !anyNA(v) && !is.na(at) && at >= v[1] && at <= v[2]
 }
 sframe_cert_issues <- function(ct) {
@@ -113,7 +150,7 @@ sframe_cert_signed_by <- function(ct, issuer) {
   # The first byte of a bit string counts its unused bits.
   isTRUE(tryCatch(openssl::signature_verify(sframe_der_all(b$d, top[[1]]), sframe_der_val(b$d, top[[3]])[-1],
                                             hash = getExportedValue("openssl", h),
-                                            pubkey = as.list(issuer)$pubkey), error = function(e) FALSE))
+                                            pubkey = sframe_cert_pubkey(issuer)), error = function(e) FALSE))
 }
 sframe_ts_chained_at <- function(ct, others, roots, at, depth = 5L) {
   if (depth < 1L || !sframe_cert_valid_at(ct, at)) return(FALSE)
@@ -196,10 +233,10 @@ sframe_ts_check <- function(x, imprint, nonce = NULL, roots = NULL) {
       identical(sframe_der_all(b$d, b$t[[3]]), sframe_der_all(x, more$sid[[1]]))
   }, more$certs)
   if (length(signer) == 1L) {
-    res$service <- as.list(signer[[1]])$subject
+    res$service <- sframe_cert_subject(signer[[1]])
     signed <- sframe_der_all(x, more$sa); signed[1] <- as.raw(0x31)
     ok[["signature"]] <- !is.null(hash_fn) && isTRUE(tryCatch(openssl::signature_verify(signed,
-      sframe_der_val(x, more$si[[6]]), hash = hash_fn, pubkey = as.list(signer[[1]])$pubkey),
+      sframe_der_val(x, more$si[[6]]), hash = hash_fn, pubkey = sframe_cert_pubkey(signer[[1]])),
       error = function(e) FALSE))
     # Only a certificate issued for time stamping alone, with that use marked
     # critical, may date a plan. Without this, a receipt signed again with an
@@ -218,7 +255,7 @@ sframe_ts_check <- function(x, imprint, nonce = NULL, roots = NULL) {
     ok[["trusted"]] <- isTRUE(tryCatch(openssl::cert_verify(c(signer, others), roots),
                                        error = function(e) FALSE)) ||
       isTRUE(tryCatch(sframe_ts_chained_at(signer[[1]], others, roots, res$time), error = function(e) FALSE))
-    val <- as.POSIXct(as.list(signer[[1]])$validity, format = "%b %d %H:%M:%S %Y", tz = "UTC")
+    val <- sframe_cert_validity(signer[[1]])
     ok[["validity"]] <- length(val) == 2L && !anyNA(val) && !is.na(res$time) &&
       res$time >= val[1] && res$time <= val[2]
   }

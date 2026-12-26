@@ -30,6 +30,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * The note `library(surveyframe)` prints is shorter. It opens with
   `launch_studio()`, names the citation command, and asks for bug
   reports, with links to the issues page, the website and the repository.
+* Checking a time stamp receipt no longer lists its certificates through
+  openssl, a call that could crash R on macOS.
+* The data quality question in Plan can leave a person out by an answer, such as
+  No to a screening question. Before, only R could set it.
 * Quality says when a study has written exclusion rules that its plan does not
   set, as Analyse and the report do. The amendment dialog takes a version
   number only, and the note beside Build preview no longer overlaps itself on

@@ -260,3 +260,23 @@ test_that("a report given the receipt says when the plan was dated, under its ha
   plain <- surveyframe:::sframe_report_provenance(ins, NULL, "x")
   expect_false("Plan dated" %in% plain$Field)
 })
+
+test_that("a receipt is checked without openssl's certificate listing, which has crashed R on macOS", {
+  local_mocked_bindings(cert_info = function(...) stop("the listing was called"), .package = "openssl")
+  r <- sframe_check_plan_date(pd_plan(), file.path(pd_dir, "freetsa.tsr"))
+  expect_identical(r$status, "dated")
+  expect_identical(r$service, "Free TSA")
+})
+
+test_that("the dates, key and name read from a certificate are openssl's own", {
+  skip_on_os("mac")
+  roots <- sframe_ts_roots()
+  expect_gt(length(roots), 50L)
+  for (ct in roots) {
+    l <- as.list(ct)
+    dates <- as.POSIXct(sub(" GMT$", "", l$validity), format = "%b %d %H:%M:%S %Y", tz = "UTC")
+    expect_identical(as.numeric(sframe_cert_validity(ct)), as.numeric(dates))
+    expect_identical(enc2utf8(sframe_cert_subject(ct)), enc2utf8(l$subject))
+    expect_identical(as.raw(unclass(sframe_cert_pubkey(ct))), as.raw(unclass(l$pubkey)))
+  }
+})
