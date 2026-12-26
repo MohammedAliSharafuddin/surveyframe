@@ -66,6 +66,37 @@ test_that("Analyse numbers its questions as Interpret and the report do", {
   expect_true(any(grepl("studio_rq_heading(labels[[i]], block$id)", txt, fixed = TRUE)))
 })
 
+test_that("every list of the plan numbers it alike", {
+  plan <- list(
+    list(id = "a1", research_question = "Measurement check: missing answers", family = "data_quality", method = "missing_data", variables = "q1"),
+    list(id = "b1", research_question = "RQ1: How large is q1?", objective = "o1", family = "descriptive", method = "descriptives", variables = "q1"),
+    list(id = "00iknzg", research_question = "Does it fail?", objective = "o1", family = "comparison", method = "no_such_method", variables = "q2"))
+  ins <- sr_study(study = list(objectives = list(list(id = "o1", text = "Describe q1."))), plan = plan)
+  expect_identical(sframe_plan_labels(plan), c("Check 1", "RQ 1", "RQ 2"))
+  expect_identical(sframe_studio_declared_plan(ins)[["Research question"]],
+                   c("Check 1: missing answers", "RQ 1: How large is q1?", "RQ 2: Does it fail?"))
+  r <- suppressWarnings(run_analysis_plan(sr_data(c("a", "b", "c")), ins))
+  expect_output(print(r), "Check 1: missing answers\n", fixed = TRUE)
+  expect_output(print(r), "RQ 1: How large is q1?\n", fixed = TRUE)
+  expect_match(r[[3]]$error, "^RQ 2 ")
+  expect_match(sframe_descriptives_not_repeated(ins, list(q1 = 2:3)), "(RQ 1, 2)", fixed = TRUE)
+})
+
+test_that("Design labels the plan as R does", {
+  skip_if_not_installed("V8")
+  ctx <- builder_context()
+  q <- function(id, ...) utils::modifyList(list(id = id, research_question = "Q", family = "descriptive", method = "descriptives", variables = "q1"), list(...))
+  plans <- list(
+    list(q("a"), q("b", method = "reliability_alpha")),
+    list(q("a", method = "reliability_alpha"), q("b", objective = "o1"), q("c", family = "data_quality"), q("d")),
+    list(q("a", research_question = " measurement check: x"), q("b", objective = "__none"), q("c", objective = "o1")))
+  for (p in plans) {
+    ctx$assign("__plan", p)
+    js <- ctx$get("(function(){S.analysis_plan=__plan;return __plan.map(function(b,i){return planLabel(i);});})()")
+    expect_identical(js, sframe_plan_labels(p))
+  }
+})
+
 test_that("responses with no ID are named and stay in the analysis", {
   d <- sr_data(c("", NA, " ", "a", "b", "b"))
   q <- quality_report(d, sr_study(), respondent_id = "respondent_id", exclude = "duplicate")

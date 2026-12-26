@@ -2300,11 +2300,12 @@ sframe_descriptives_reported <- function(instrument) {
 # you?" (RQ 2).
 sframe_descriptives_not_repeated <- function(instrument, reported) {
   if (!length(reported)) return(NULL)
+  plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
   labels <- vapply(names(reported), function(id) {
     item <- Filter(function(i) identical(i$id, id), instrument$items %||% list())
     lab <- if (length(item)) as.character(item[[1]]$label %||% id)[1] else id
-    sprintf("\u201c%s\u201d (RQ %s)", trimws(gsub("\\s+", " ", lab)),
-            paste(reported[[id]], collapse = ", "))
+    sprintf("\u201c%s\u201d (%s)", trimws(gsub("\\s+", " ", lab)),
+            gsub(", RQ ", ", ", paste(plan_labels[reported[[id]]], collapse = ", "), fixed = TRUE))
   }, character(1))
   paste0(if (length(labels) == 1) "Reported under its research question"
          else "Reported under their research questions",

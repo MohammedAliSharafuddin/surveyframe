@@ -79,7 +79,8 @@ sframe_studio_declared_plan <- function(instrument, labels = character(0)) {
     v <- v[nzchar(v)]
     sframe_join_labels(ifelse(v %in% names(lookup), unname(lookup[v]), v))
   }, character(1))
-  out <- data.frame(`Research question` = paste0("RQ ", seq_along(plan), ": ", tbl$research_question),
+  out <- data.frame(`Research question` = mapply(sframe_plan_heading, sframe_plan_labels(plan),
+                                                tbl$research_question, USE.NAMES = FALSE),
              Method = shown, Variables = vars, Percentages = pct,
              Hypotheses = hyp, Runs = runs,
              check.names = FALSE, stringsAsFactors = FALSE)

@@ -1932,13 +1932,13 @@ sframe_method_label <- function(test) {
 # Names the block and the method at the front of a block error, once, for
 # every runner. A block id the builder made up, 7 lower-case letters and
 # digits such as 00iknzg, is an internal code, so in a plan run that block
-# is named by its place, "RQ 2". An error that already opens with that
+# is named as the plan labels it, "RQ 2". An error that already opens with that
 # name is left alone.
 sframe_block_error <- function(msg, id, test, position = NULL) {
   id <- as.character(id %||% "")[1]
   label <- sframe_method_label(test)
   code <- grepl("^[0-9a-z]{7}$", id) && grepl("[0-9]", id)
-  name <- if (code && length(position) == 1 && !is.na(position)) paste0("RQ ", position) else if (code) "" else id
+  name <- if (code && length(position) == 1 && !is.na(position)) position else if (code) "" else id
   head <- if (nzchar(name)) paste0(name, " (", label, "): ") else paste0(label, ": ")
   if (startsWith(msg, head)) return(msg)
   paste0(head, msg)
@@ -3328,7 +3328,7 @@ sframe_plan_step <- function(state) {
   k <- state$done + 1L
   if (k > state$total) return(invisible(state))
   block <- state$plan[[k]]
-  attr(block, "sf_position") <- k
+  attr(block, "sf_position") <- sframe_plan_labels(state$plan)[k]
   if (!is.null(state$plan_seed)) set.seed(sframe_block_seed(state$plan_seed, block$id))
   is_quality <- identical(tryCatch(sframe_analysis_method(block),
                                    error = function(e) ""), "quality")
@@ -3377,7 +3377,7 @@ sframe_plan_finish <- function(state, strict = FALSE) {
     for (k in seq_along(results)) results[k] <- list(sframe_plan_stamp(results[[k]], data))
   }
   structure(results, class = "sframe_analysis_results", status = status,
-            exclusions = excluded)
+            exclusions = excluded, labels = sframe_plan_labels(state$plan))
 }
 
 # A result's APA sentence with the demonstration data stamp, when the data
@@ -3431,7 +3431,8 @@ print.sframe_analysis_results <- function(x, ...) {
   cat("\n")
   for (i in seq_along(x)) {
     r <- x[[i]]
-    cat(sprintf("RQ %d: %s\n", i, r$research_question %||% "(untitled)"))
+    label <- (attr(x, "labels") %||% paste("RQ", seq_along(x)))[i]
+    cat(sprintf("%s: %s\n", label, sframe_plan_question(r$research_question %||% "(untitled)", label)))
     if (!is.null(r$error)) {
       cat(sprintf("  Error: %s\n\n", r$error))
     } else {

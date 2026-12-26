@@ -5091,9 +5091,19 @@ function studyFill(s){
 // Each objective is 1 row, id, text and Remove in fixed columns, with the
 // research questions that serve it listed under it, read-only: they are
 // edited in Plan, which "Edit in Plan" opens after saving the settings.
+// The label the plan and the report give a question: "RQ 1", or "Check 1" for
+// a measurement check that serves no objective. As sframe_plan_labels() in R.
+function planLabel(i){
+  var plan=S.analysis_plan||[],linked=function(b){return !!b.objective&&b.objective!=='__none';};
+  if(!plan.some(linked))return 'RQ '+(i+1);
+  var isCheck=function(b){return !linked(b)&&(['measurement','reliability','data_quality'].indexOf(b.family)>=0||
+    /^reliability_/.test(b.method||b.test||'')||/^\s*Measurement check\s*:/i.test(b.research_question||''));};
+  var c=isCheck(plan[i]);
+  return (c?'Check ':'RQ ')+plan.slice(0,i+1).filter(function(b){return isCheck(b)===c;}).length;
+}
 function studyRqLine(rq,i){
-  return '<li><span>'+esc('RQ '+(i+1)+': '+(rq.research_question||'(untitled)'))+'</span> '
-    +'<button type="button" class="btn sf-tertiary obj-rq-edit" aria-label="Edit RQ '+(i+1)+' in Plan" onclick="studyEditPlan(\''+esc(rq.id)+'\')">Edit in Plan</button></li>';
+  return '<li><span>'+esc(planLabel(i)+': '+(rq.research_question||'(untitled)'))+'</span> '
+    +'<button type="button" class="btn sf-tertiary obj-rq-edit" aria-label="Edit '+planLabel(i)+' in Plan" onclick="studyEditPlan(\''+esc(rq.id)+'\')">Edit in Plan</button></li>';
 }
 function renderStudyObjs(){
   var box=document.getElementById('s-objs');if(!box)return;
