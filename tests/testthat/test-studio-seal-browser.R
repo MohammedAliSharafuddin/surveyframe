@@ -13,7 +13,8 @@ test_that("a draft is sealed from Host and reads Sealed", {
   Sys.sleep(1.5)
   expect_false(ui2_js(b, "$('#shiny-modal').is(':visible')"))
   ui2_js(b, "$('#seal_btn').click(); true")
-  expect_true(ui2_wait(b, "$('input[name=seal_storage]').length === 3", 20))
+  # A Google Sheet, a PostgreSQL database, a file and another service.
+  expect_true(ui2_wait(b, "$('input[name=seal_storage]').length === 4", 20))
   # Nothing chosen: the dialog says what is missing and stays open.
   ui2_js(b, "$('#seal_confirm').click(); true")
   expect_true(ui2_wait(b, "$('#seal_problem').text().indexOf('Choose where') === 0", 20))
