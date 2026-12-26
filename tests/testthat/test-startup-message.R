@@ -40,6 +40,9 @@ test_that("the citation carries the title and version in DESCRIPTION", {
   meta <- utils::packageDescription("surveyframe")
   ref <- utils::readCitationFile(path, meta = meta)[[1]]
   expect_identical(ref$title, paste0("surveyframe: ", meta$Title))
+  # The first line of the start-up note carries the same title.
+  expect_identical(strsplit(startup_text(), "\n", fixed = TRUE)[[1]][1],
+                   paste0("surveyframe ", meta$Version, ": ", meta$Title))
   expect_match(ref$note, meta$Version, fixed = TRUE)
 })
 

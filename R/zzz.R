@@ -17,7 +17,7 @@ sframe_is_interactive <- function() interactive()
 sframe_startup_message <- function() {
   paste0(
     "surveyframe ", utils::packageVersion("surveyframe"),
-    ": plan the analysis before data collection. Run it as planned.\n\n",
+    ": ", utils::packageDescription("surveyframe")$Title, "\n\n",
     "Start your study:  launch_studio()\n",
     "Try a demo:        preview_survey(\"two_group\", where = \"studio\")\n",
     "Read the guide:    vignette(\"surveyframe\")\n\n",
