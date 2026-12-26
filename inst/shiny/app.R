@@ -1580,14 +1580,17 @@ studio_table_block <- function(table, caption = NULL, note = NULL) {
 # number ("RQ4", "rq 4"), which printed as "RQ 4: RQ4", and when it is a
 # code the builder made up, 7 lower-case letters and digits such as
 # 00iknzg. An id the researcher wrote, such as H2a, is shown.
+# `i` is the label sframe_plan_labels() gives the question, so Analyse,
+# Interpret and the report number it alike, or its number.
 studio_rq_heading <- function(i, block_id) {
+  label <- if (is.character(i)) i else sprintf("RQ %d", i)
   id <- trimws(if (is.null(block_id)) "" else as.character(block_id))
   if (!nzchar(id) ||
-      identical(gsub("[^0-9A-Z]", "", toupper(id)), paste0("RQ", i)) ||
+      identical(gsub("[^0-9A-Z]", "", toupper(id)), gsub("[^0-9A-Z]", "", toupper(label))) ||
       (grepl("^[0-9a-z]{7}$", id) && grepl("[0-9]", id))) {
-    return(sprintf("RQ %d", i))
+    return(label)
   }
-  sprintf("RQ %d: %s", i, id)
+  sprintf("%s: %s", label, id)
 }
 
 studio_result_plot_tags <- function(result, width = NULL) {
@@ -2003,7 +2006,7 @@ ui <- fluidPage(
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .studio-plan-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.786rem;
         font-weight: 700; white-space: nowrap; border: 1px solid var(--sf-border); color: var(--sf-text-2); background: var(--sf-surface); }
-      .studio-plan-badge.is-fixed, .studio-plan-badge.is-sealed { color: var(--sf-ink); border-color: var(--sf-ink); }
+      .studio-plan-badge.is-fixed, .studio-plan-badge.is-sealed, .studio-plan-badge.is-amended, .studio-plan-badge.is-changed { color: var(--sf-ink); border-color: var(--sf-ink); }
       .studio-head-copy { flex: none; font-size: 0.857rem; white-space: nowrap; color: var(--sf-text-2); }
       .studio-copy-note { margin-right: 6px; }
       .studio-head-copy a { color: inherit; text-decoration: underline; }
@@ -3219,18 +3222,37 @@ ui <- fluidPage(
           }, 0);
         });
         // The Interpret card's status follows the text as it is typed.
+        // Written waits for the text to be in the saved file: `kept` holds
+        // what R last saved for each box, and until it matches the status
+        // reads Saving.
+        var studioInterpKept = {};
         function studioInterpStatus(card) {
           var ta = card.querySelector('textarea');
           var st = card.querySelector('.sf-interp-status');
           if (!ta || !st) return;
           var text = ta.value.trim();
+          var kept = ta.id in studioInterpKept ? studioInterpKept[ta.id] : ta.defaultValue.trim();
+          if (text && kept !== text) {
+            st.setAttribute('data-written', 'saving');
+            st.textContent = kept === false ? 'Not saved on this computer' : 'Saving';
+            return;
+          }
           var n = (text.match(/[.!?](\\s|$)/g) || []).length;
           if (text && n < 1) n = 1;
           st.setAttribute('data-written', text ? 'true' : 'false');
           st.textContent = text ? ('Written \\u00b7 ' + n + (n === 1 ? ' sentence' : ' sentences')) : 'Not written yet';
         }
         $(document).on('input change', '#export_interpretations_ui .sf-interp-card textarea', function() {
+          if (studioInterpKept[this.id] === false) delete studioInterpKept[this.id];
           studioInterpStatus(this.closest('.sf-interp-card'));
+        });
+        Shiny.addCustomMessageHandler('studio-interp-kept', function(m) {
+          document.querySelectorAll('#export_interpretations_ui .sf-interp-card').forEach(function(card) {
+            var ta = card.querySelector('textarea');
+            if (!ta || !(ta.id in m.text)) return;
+            studioInterpKept[ta.id] = m.ok ? m.text[ta.id] : false;
+            studioInterpStatus(card);
+          });
         });
         Shiny.addCustomMessageHandler('surveyframe-launch-tab', studioLaunchScreen);
 
@@ -3413,7 +3435,10 @@ ui <- fluidPage(
         // or a save that stayed in this session. Leaving the page then
         // asks first: tab close, reload and Quit SurveyStudio.
         var studioWritten = true, studioBuilderDirty = false, studioQuitting = false;
-        window.studioUnwritten = function() { return !studioWritten || studioBuilderDirty; };
+        window.studioUnwritten = function() {
+          return !studioWritten || studioBuilderDirty ||
+            !!document.querySelector('.sf-interp-status[data-written=\"saving\"]');
+        };
         Shiny.addCustomMessageHandler('surveyframe-written', function(m) {
           studioWritten = m.written === true;
         });
@@ -5415,6 +5440,7 @@ server <- function(input, output, session) {
     # A study's first save gives it its key. What was typed before then stays.
     typed <- identical(collect_filled, "") && is.null(rv$demo) &&
       any(nzchar(c(input$collect_endpoint %||% "", input$collect_sheet_url %||% "")))
+    unsaved <- identical(collect_filled, "")
     collect_filled <<- now_open
     if (nzchar(key) && is.null(rv$collect[[key]])) {
       kept <- sframe_collect_store_read(key)
@@ -5428,6 +5454,8 @@ server <- function(input, output, session) {
     }
     fill("collect_endpoint", if (is.null(rv$instrument)) "" else sframe_collection_endpoint(rv$instrument))
     fill("collect_sheet_url", now$sheet_url)
+    # The Responses box follows, so another study's Sheet never stays in it.
+    if (nzchar(now$sheet_url %||% "") || !unsaved) fill("sheet_url", now$sheet_url)
     fill("collect_survey_link", now$survey_link)
     if (typed) {
       if (!nzchar(sframe_collection_endpoint(rv$instrument))) collect_take_endpoint(input$collect_endpoint)
@@ -5460,9 +5488,7 @@ server <- function(input, output, session) {
   # The sheet given in step 1 is the one the Responses screen reads.
   observeEvent(input$collect_sheet_url, {
     collect_remember(sheet_url = trimws(input$collect_sheet_url))
-    if (nzchar(trimws(input$collect_sheet_url))) {
-      updateTextInput(session, "sheet_url", value = trimws(input$collect_sheet_url))
-    }
+    updateTextInput(session, "sheet_url", value = trimws(input$collect_sheet_url))
   }, ignoreInit = TRUE)
 
   # -- Sealing the survey -------------------------------------------------------
@@ -5487,7 +5513,8 @@ server <- function(input, output, session) {
       tags$p(class = "hint",
         "The seal is in the .sframe file. Download a copy, and send 1 to your supervisor if you have one: a person who holds the sealed copy can compare it with the final study."),
       tags$div(class = "sf-plan-date-row",
-        if (!is.null(sframe_download()$text)) downloadButton("seal_sframe_dl", "Download the sealed copy", class = "sf-secondary"),
+        if (!is.null(sframe_download()$text)) downloadButton("seal_sframe_dl",
+          if (identical(s$state, "sealed")) "Download the sealed copy" else "Download the amended copy", class = "sf-secondary"),
         if (identical(s$state, "amended")) btn("Seal this version", FALSE)))
   })
   seal_note <- reactiveVal(NULL)
@@ -6076,6 +6103,15 @@ server <- function(input, output, session) {
       showNotification("Choose the response to remove first.", type = "warning")
       return()
     }
+    # An ID on 2 rows names no single response.
+    col <- sframe_plan_respondent_column(rv$responses, rv$instrument)
+    rows <- if (!is.null(col)) which(as.character(rv$responses[[col]]) %in% id)
+    if (length(rows) > 1) {
+      showNotification(sprintf(
+        "Respondent ID %s is on rows %s, so removing it would leave out %d responses. Nothing was removed. Give each response its own ID in the file, or let the plan's data quality question leave out duplicates.",
+        id, sframe_and_list(as.character(rows)), length(rows)), type = "error", duration = 15)
+      return()
+    }
     studio_open_removal(id, restore = FALSE)
   })
   observeEvent(input$restore_response_btn, {
@@ -6636,7 +6672,9 @@ server <- function(input, output, session) {
 
       tags$div(class = "card",
         tags$div(class = "card-title", "Completion time"),
-        if (isTRUE(qr$timing$available) && is.null(qr$timing$threshold_seconds)) {
+        if (isTRUE(qr$timing$available) && !isTRUE(is.finite(qr$timing$median_sec))) {
+          tags$p("The median completion time is not available, because no start and submit times could be read.")
+        } else if (isTRUE(qr$timing$available) && is.null(qr$timing$threshold_seconds)) {
           tags$p(sprintf(
             "Median completion %.0f seconds. No cut-off is set, so no one is flagged as too fast. Set one on the plan's data quality question.",
             qr$timing$median_sec %||% NA_real_))
@@ -6661,7 +6699,9 @@ server <- function(input, output, session) {
           # each say what they compared.
           tags$p(if (isTRUE(n_dup == 0)) "No respondent ID appears on more than one row."
                  else sprintf("%s the respondent ID of an earlier row.",
-                              if (n_dup == 1) "1 row repeats" else paste(n_dup, "rows repeat")))
+                              if (n_dup == 1) "1 row repeats" else paste(n_dup, "rows repeat")),
+                 if (length(qr$duplicates$blank_rows))
+                   paste0(" ", sframe_blank_id_sentence(qr$duplicates$blank_rows)))
         } else {
           tags$p(class = "hint",
             "Repeated respondent IDs were not checked. Name the respondent ID column to check them.")
@@ -7259,12 +7299,18 @@ server <- function(input, output, session) {
         tags$div(class = "card-title", "Run results"),
         tags$p(conditionMessage(plan_run$error))))
     }
+    labels <- sframe_plan_labels(plan)
     tagList(
       uiOutput("sf_plan_progress_run"),
+      # Written exclusion rules that the plan does not apply.
+      if (sframe_exclusions_unapplied(rv$instrument)) {
+        tags$p(class = "plan-msg", id = "exclusions_unapplied", role = "status",
+               sframe_exclusions_unapplied_note)
+      },
       lapply(seq_along(plan), function(i) {
         block <- plan[[i]]
         tags$div(class = "card", `data-rq` = block$id %||% "",
-          tags$div(class = "card-title", studio_rq_heading(i, block$id)),
+          tags$div(class = "card-title", studio_rq_heading(labels[[i]], block$id)),
           tags$p(block$research_question %||% ""),
           uiOutput(paste0("sf_run_result_", i)))
       }))
@@ -7289,7 +7335,9 @@ server <- function(input, output, session) {
       k <- i
       output[[paste0("sf_run_result_", k)]] <- renderUI({
         result <- plan_slot_r(k)
-        if (is.null(result)) studio_pending_result() else studio_run_result(k, result)
+        label <- sframe_plan_labels(rv$instrument$analysis_plan %||% list())[k]
+        if (is.null(result)) studio_pending_result()
+        else studio_run_result(if (is.na(label)) k else label, result)
       })
       output[[paste0("sf_interp_result_", k)]] <- renderUI({
         if (is.null(rv$responses)) {
@@ -7729,7 +7777,7 @@ server <- function(input, output, session) {
       filename = function() {
         offset <- suppressWarnings(as.numeric(input$sf_tz_offset %||% 0))
         sframe_studio_copy_filename(sframe_download()$instrument, sub(" .*$", "", studio_plan_state()$id),
-                                    format(Sys.time() - offset * 60, "%Y-%m-%d_%H%M", tz = "UTC"))
+                                    format(Sys.time() - offset * 60, "%Y-%m-%d_%H%M%S", tz = "UTC"))
       },
       content = function(file) {
         out <- sframe_download()
@@ -8030,7 +8078,15 @@ server <- function(input, output, session) {
   observe({
     x <- interp_to_save()
     if (!isTRUE(x$shown) || is.null(shiny::isolate(rv$instrument))) return()
-    shiny::isolate(sframe_interp_store_write(rv$instrument, x$interp))
+    shiny::isolate({
+      # With the store switched off nothing is kept, by the user's choice.
+      ok <- sframe_interp_store_write(rv$instrument, x$interp) || is.null(sframe_interp_store_dir())
+      plan <- rv$instrument$analysis_plan %||% list()
+      text <- lapply(plan, function(b) trimws(x$interp[[b$id %||% ""]] %||% ""))
+      names(text) <- vapply(seq_along(plan), function(i)
+        studio_interp_input_id(i, plan[[i]]$id %||% "", interp_key_r()), character(1))
+      session$sendCustomMessage("studio-interp-kept", list(ok = isTRUE(ok), text = text))
+    })
   })
   observeEvent(input$interp_clear, {
     showModal(modalDialog(
@@ -8058,9 +8114,16 @@ server <- function(input, output, session) {
     paste(vapply(sframe_author_list(rv$instrument$meta$authors),
                  function(a) as.character(a$name %||% "")[1], character(1)), collapse = ", ")
   }
-  rpt_meta_shown <- reactiveValues(title = NULL, authors = NULL)
+  rpt_meta_shown <- reactiveValues(title = NULL, authors = NULL, study = NULL)
   observeEvent(rv$instrument, {
     t <- studio_meta_title(); a <- studio_meta_authors()
+    # Another study starts from its own title and authors. The creation time
+    # names a study, since its title can be edited.
+    study <- as.character(rv$instrument$meta$created_at %||% t)[1]
+    if (!is.null(rpt_meta_shown$study) && !identical(study, rpt_meta_shown$study)) {
+      rpt_meta_shown$title <- rpt_meta_shown$authors <- NULL
+    }
+    rpt_meta_shown$study <- study
     # A field the user has not changed follows the instrument.
     if (is.null(rpt_meta_shown$title) || identical(input$rpt_title %||% "", rpt_meta_shown$title %||% "") ||
         !nzchar(input$rpt_title %||% "")) updateTextInput(session, "rpt_title", value = t)

@@ -68,9 +68,10 @@ documented model respecification. The record is kept inside the file,
 beside the content it explains.
 }
 \details{
-\code{\link[=write_sframe]{write_sframe()}} refuses to write an instrument read from a file whose
-content has changed with no amendment recorded, one that changed after its
-last amendment, and one whose amendment log was shortened or reordered.
+A draft, with no seal and no amendment, is edited and written freely. Once
+an instrument is sealed with \code{\link[=seal_sframe]{seal_sframe()}} or carries an amendment,
+\code{\link[=write_sframe]{write_sframe()}} refuses to write it with a change that is not recorded, or
+with an amendment log that was shortened or reordered.
 \code{\link[=read_sframe]{read_sframe()}} refuses a file edited on disk without its hash being
 recomputed. These checks are local and the hashes are unsigned: someone
 who rewrites both a file and its log, and recomputes the hashes, is not

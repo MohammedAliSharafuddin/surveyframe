@@ -124,8 +124,9 @@ sframe_studio_rest_hash <- function(instrument) {
   paste0("rest:", if (length(rest)) sframe_sha256_json(sframe_hash_json(rest, canonical = TRUE)) else "none")
 }
 
-# The name of a downloaded copy: the title, the version, Draft, Fixed or
-# Sealed, and the day and time, so 2 copies never look alike.
+# The name of a downloaded copy: the title, the version, Draft, Fixed,
+# Sealed or Amended, and the day and time to the second, so 2 copies never
+# look alike.
 sframe_studio_copy_filename <- function(instrument, state = "draft", at = "") {
   part <- c(sframe_safe_filename(instrument$meta$title %||% "survey"),
             paste0("v", sframe_safe_filename(instrument$meta$version %||% "0.1.0")), state, at)
@@ -163,6 +164,14 @@ sframe_studio_return_message <- function(title, work = list(), offset = 0, now =
 # Whether the plan is a draft or fixed, for the badge beside the title and
 # the line on Open Questionnaire that says why.
 sframe_studio_plan_state <- function(locked, responses = FALSE, amended = FALSE, seal = NULL) {
+  if (!is.null(seal) && seal$state %in% c("amended", "broken")) {
+    recorded <- identical(seal$state, "amended")
+    return(list(id = if (recorded) "amended" else "changed",
+                label = if (recorded) "Amended" else "Changed since the seal",
+                text = sprintf("Sealed as version %s on %s, and %s since. Seal this version when it is ready.",
+                               seal$version, sframe_seal_date(seal$sealed_at),
+                               if (recorded) "amended" else "changed with no amendment recorded")))
+  }
   if (!is.null(seal) && !identical(seal$state, "draft")) {
     return(list(id = "sealed", label = "Sealed",
                 text = sprintf("Sealed as version %s on %s: changes are recorded as amendments.",

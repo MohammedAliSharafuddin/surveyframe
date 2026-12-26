@@ -151,7 +151,10 @@ sframe_content_hash_candidates <- function(instrument, target = NULL) {
 # an instrument read from a file must keep that file's entries and record any
 # change to its content. Writing changed content as a new instrument is an
 # explicit declaration.
-sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) {
+# A draft, with no seal and no amendment, changes freely. SurveyStudio passes
+# draft_free = FALSE: it knows whether responses are loaded, which also fixes a
+# plan and which no file records.
+sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE, draft_free = TRUE) {
   abort <- function(msg) rlang::abort(msg, class = c("sframe_validation_error", "sframe_error"))
   am <- instrument$amendments %||% list()
   origin <- attr(instrument, "sframe_origin")
@@ -260,7 +263,8 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
         "Record changes with amend_sframe() from the instrument as read."),
         origin$path))
     }
-    if (!identical(current, origin$content_hash) && length(now) == length(loaded)) {
+    fixed <- !isTRUE(draft_free) || length(loaded) > 0 || length(origin$seal) > 0
+    if (fixed && !identical(current, origin$content_hash) && length(now) == length(loaded)) {
       abort(sprintf(paste0(
         "This instrument was read from '%s' and its content has changed with ",
         "no amendment recorded. Record the change with amend_sframe(), or write ",
@@ -506,9 +510,10 @@ sframe_amendment_preview <- function(previous, instrument) {
 #' documented model respecification. The record is kept inside the file,
 #' beside the content it explains.
 #'
-#' [write_sframe()] refuses to write an instrument read from a file whose
-#' content has changed with no amendment recorded, one that changed after its
-#' last amendment, and one whose amendment log was shortened or reordered.
+#' A draft, with no seal and no amendment, is edited and written freely. Once
+#' an instrument is sealed with [seal_sframe()] or carries an amendment,
+#' [write_sframe()] refuses to write it with a change that is not recorded, or
+#' with an amendment log that was shortened or reordered.
 #' [read_sframe()] refuses a file edited on disk without its hash being
 #' recomputed. These checks are local and the hashes are unsigned: someone
 #' who rewrites both a file and its log, and recomputes the hashes, is not

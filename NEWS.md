@@ -27,6 +27,19 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * A draft in Design saves itself to SurveyStudio, Save settings opens the
   questionnaire with a title alone, and unsaved work opens again after a
   refresh. A source added before the first question is kept.
+* Responses with no ID are named in Quality and stay in the analysis. They were
+  read as 1 repeated ID, and the duplicate rule could leave them out.
+* Remove a response refuses an ID that is on 2 rows, since it would leave out
+  both, and names the rows.
+* Analyse and the report say when a study states exclusion rules in words and
+  its plan sets none of them.
+* `write_sframe()` writes an edited draft with no amendment. Once an instrument
+  is sealed or amended, each change still has to be recorded.
+* Interpret says Saving until your text is in the saved file, then Written.
+* Another study opens with its own Sheet address, report title and authors, and
+  Analyse numbers the questions as Interpret and the report do.
+* After a failed send, the survey page says that the answers are kept in the
+  browser and sent again when the page is next opened.
 * References can change a source's key and where it is used. Every citation of
   the old key changes with it.
 * The planned sample size says at once when a number cannot be used, and notes
