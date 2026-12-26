@@ -1,6 +1,6 @@
 # R/zzz.R
-# The message library(surveyframe) prints: how to try a demo, how to start,
-# how to cite, where to get help and where to report a bug. It prints in interactive sessions only,
+# The message library(surveyframe) prints: how to start, a demo, the guide, the
+# citation, and where to report a bug or get help. It prints in interactive sessions only,
 # so scripts, Quarto renders and R CMD check stay quiet, and it goes through
 # packageStartupMessage() so suppressPackageStartupMessages() silences it.
 
@@ -12,22 +12,20 @@
 # interactive() behind a helper, so a test can drive both answers.
 sframe_is_interactive <- function() interactive()
 
-# The demo lines are commands a new user can copy and run as they stand.
+# The commands are ones a new user can copy and run as they stand.
 # preview_survey() strips the collector, so trying a demo sends nothing.
 sframe_startup_message <- function() {
   paste0(
     "surveyframe ", utils::packageVersion("surveyframe"),
-    ": survey instruments, from design to report.\n",
-    "Try a demo (sframe_list_demos() lists all of them):\n",
-    "  preview_survey(\"two_group\")                    # respondent view\n",
-    "  preview_survey(\"two_group\", where = \"studio\")  # in SurveyStudio\n",
-    "  demo <- sframe_demo(\"two_group\")               # instrument and data\n",
-    "Or in RStudio: Addins, then surveyframe: Try a demo.\n",
-    "Start:  launch_builder() to design, launch_studio() to analyse,\n",
-    "        or vignette(\"surveyframe\") for the tour.\n",
-    "Cite:   citation(\"surveyframe\")\n",
+    ": plan the analysis before data collection. Run it as planned.\n\n",
+    "Start your study:  launch_studio()\n",
+    "Try a demo:        preview_survey(\"two_group\", where = \"studio\")\n",
+    "Read the guide:    vignette(\"surveyframe\")\n\n",
+    "Cite: citation(\"surveyframe\")\n\n",
+    "surveyframe is under development and may carry bugs.\n",
+    "Help us improve it by reporting any bug you find.\n",
+    "Bugs:   https://github.com/MohammedAliSharafuddin/surveyframe/issues\n",
     "Help:   https://surveyframe.org/\n",
-    "Bugs:   please report them at\n",
-    "        https://github.com/MohammedAliSharafuddin/surveyframe/issues"
+    "GitHub: https://github.com/MohammedAliSharafuddin/surveyframe"
   )
 }

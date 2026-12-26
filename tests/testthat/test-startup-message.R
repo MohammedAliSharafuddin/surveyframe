@@ -6,10 +6,11 @@
 
 startup_text <- function() surveyframe:::sframe_startup_message()
 
-# The indented demo lines of the message, as R code.
-startup_demo_lines <- function() {
+# The command the message prints after a label, as R code.
+startup_command <- function(label) {
   lines <- strsplit(startup_text(), "\n", fixed = TRUE)[[1]]
-  sub("\\s+#.*$", "", trimws(grep("^  \\S", lines, value = TRUE)))
+  line <- grep(paste0("^", label, ":"), lines, value = TRUE)
+  trimws(sub("^[^:]*:", "", line))
 }
 
 test_that("the message names the version, the citation and the site", {
@@ -26,12 +27,28 @@ test_that("the message names the version, the citation and the site", {
                    "https://github.com/MohammedAliSharafuddin/surveyframe/issues")
 })
 
+test_that("the message asks for bug reports and links the repository", {
+  expect_match(startup_text(), "under development and may carry bugs", fixed = TRUE)
+  expect_match(startup_text(), "reporting any bug you find", fixed = TRUE)
+  expect_match(startup_text(), "github.com/MohammedAliSharafuddin/surveyframe(\n|$)")
+})
+
+test_that("the citation carries the title and version in DESCRIPTION", {
+  path <- sframe_installed_path("inst", "CITATION")
+  if (is.na(path)) path <- sframe_source_path("inst", "CITATION")
+  skip_if(is.na(path), "no CITATION file to compare with")
+  meta <- utils::packageDescription("surveyframe")
+  ref <- utils::readCitationFile(path, meta = meta)[[1]]
+  expect_identical(ref$title, paste0("surveyframe: ", meta$Title))
+  expect_match(ref$note, meta$Version, fixed = TRUE)
+})
+
 test_that("every function the message names is exported", {
   called <- regmatches(startup_text(),
                        gregexpr("[A-Za-z_][A-Za-z0-9_.]*(?=\\()",
                                 startup_text(), perl = TRUE))[[1]]
   called <- setdiff(unique(called), c("citation", "vignette"))
-  expect_true(length(called) >= 5)
+  expect_setequal(called, c("launch_studio", "preview_survey"))
   for (fn in called) {
     expect_true(fn %in% getNamespaceExports("surveyframe"), info = fn)
   }
@@ -46,9 +63,11 @@ test_that("the vignette the message points at exists", {
   expect_true(TRUE)
 })
 
-test_that("the demo commands run as printed", {
-  code <- startup_demo_lines()
-  expect_length(code, 3)
+test_that("the commands run as printed, and so do the other 2 ways into a demo", {
+  expect_identical(startup_command("Start your study"), "launch_studio()")
+  code <- c('preview_survey("two_group")', startup_command("Try a demo"),
+            'demo <- sframe_demo("two_group")')
+  expect_identical(code[2], 'preview_survey("two_group", where = "studio")')
   # Keep the browser closed, nothing else changed.
   code[1:2] <- sub(")$", ", open = FALSE)", code[1:2])
   studio_args <- NULL
