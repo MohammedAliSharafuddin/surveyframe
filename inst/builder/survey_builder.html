@@ -591,6 +591,10 @@ html:not([data-size="phone"]) .inspector:not(.open){margin-right:calc(-1 * var(-
 .chk{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;font-size:13px;color:var(--t1)}
 .chk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
 .chk-grid .chk{margin:0;white-space:nowrap}
+.rq-ans{margin:0 0 10px}
+.rq-ans-q{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.rq-ans .chk{white-space:normal}
+.fc.chk-grid .chk input,.rq-ans .chk input{flex:none;width:auto}
 .ferr{font-size:10px;color:var(--cd);display:none;align-items:center;gap:3px}
 .ferr.show{display:flex}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -6530,6 +6534,8 @@ function renameItemRefs(oldId,newId){
       else rq.roles[k]=ren(rq.roles[k]);
     });
     if(Array.isArray(rq.variables))rq.variables=rq.variables.map(ren);
+    var ea=rq.options&&rq.options.exclude_answers;
+    if(ea&&typeof ea==='object'&&!Array.isArray(ea)&&oldId in ea){var ne={};Object.keys(ea).forEach(function(k){ne[k===oldId?newId:k]=ea[k];});rq.options.exclude_answers=ne;}
   });
   var privateCs=oldId+'_choices';
   if(item.choice_set===privateCs&&!S.items.some(function(i){return i.id!==newId&&i.choice_set===privateCs;})){
@@ -7074,7 +7080,8 @@ var PLAN_OPTS={
            {k:'straightline_min_items',label:'Straight-lining: scales of at least this many items',type:'number',min:2,step:1,def:4},
            {k:'straightline_scope',label:'Straight-lining: where it is checked',type:'select',def:'scale',opts:[['scale','Within each scale and grid'],['survey','Across every rating question in the survey'],['both','Both: each scale and grid, and the whole survey']]},
            {k:'duplicate_window',label:'Duplicate submissions: same answers, started within this many minutes',type:'number',min:0,step:1,def:60},
-           {k:'exclude',label:'Exclude respondents flagged as',type:'checks',opts:[['speed','Too fast'],['straightline','Straight-lining'],['missing','Missing answers'],['duplicate','Duplicate submissions'],['range','Outside the accepted range']]}],
+           {k:'exclude',label:'Exclude respondents flagged as',type:'checks',opts:[['speed','Too fast'],['straightline','Straight-lining'],['missing','Missing answers'],['duplicate','Duplicate submissions'],['range','Outside the accepted range']]},
+           {k:'exclude_answers',label:'Exclude respondents who answer',type:'answers'}],
   vikor:[{k:'v',label:'v (weight of group utility)',type:'number',min:0,max:1,step:0.05,def:0.5}],
   waspas:[{k:'lambda',label:'lambda (weighted sum share)',type:'number',min:0,max:1,step:0.05,def:0.5}],
   electre:[{k:'concordance_threshold',label:'Concordance threshold',type:'number',min:0,max:1,step:0.05,def:0.7},
@@ -7133,6 +7140,8 @@ function planOptsRender(){
     if(f.type==='select'){var sv=v==null?f.def:String(v);
       var wide=f.opts.some(function(o){return String(o[1]).length>40;});
       html+='<div class="field'+(wide?' fwide':'')+'"><label class="fl" for="'+id+'">'+esc(f.label)+'</label><div class="fc"><select id="'+id+'" data-opt="'+f.k+'">'+f.opts.map(function(o){return'<option value="'+esc(o[0])+'"'+(o[0]===sv?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></div></div>';}
+    else if(f.type==='answers'){rqAnsLoad(v);
+      html+='<div class="field fwide"><label class="fl" for="rq-ans-add">'+esc(f.label)+'</label><div class="fc" id="rqAnsBox">'+rqAnsHtml()+'</div><span class="fhint">For a screening question, such as No to "Are you a student?". Anyone who gives a ticked answer is left out.</span></div>';}
     else if(f.type==='checks'){var on=Array.isArray(v)?v.map(String):(v?[String(v)]:[]);
       html+='<div class="field fwide"><span class="fl" id="'+id+'-lbl">'+esc(f.label)+'</span><div class="fc chk-grid" role="group" aria-labelledby="'+id+'-lbl">'+f.opts.map(function(o,i){return'<label class="chk"><input type="checkbox" id="'+id+'-'+i+'" data-opt="'+f.k+'" value="'+esc(o[0])+'"'+(on.indexOf(o[0])>=0?' checked':'')+'> '+esc(o[1])+'</label>';}).join(' ')+'</div><span class="fhint">A failed attention check excludes when the check says so. The excluded respondents are left out of every other research question.</span></div>';}
     else{// a stored third shows as 0.333 and is kept exactly unless the field is edited
@@ -7143,9 +7152,45 @@ function planOptsRender(){
   // the text methods' existing fields show the defaults they stand for
   var td=TEXT_DEFAULTS[m]||{};[['rq-seed','seed'],['rq-topn','top_n'],['rq-k','k']].forEach(function(p){var el=document.getElementById(p[0]);if(el&&td[p[1]]!=null)el.placeholder='Default '+td[p[1]];});
 }
+// The answers that leave a person out, options$exclude_answers in R: 1 row per
+// question, its answers ticked by code. A question the dialog cannot list,
+// such as a number, keeps the values it came with.
+var rqAns=[];
+function rqAnsLoad(v){
+  rqAns=(v&&typeof v==='object'&&!Array.isArray(v))?Object.keys(v).map(function(id){return{id:id,codes:asArr(v[id]).map(String),orig:v[id]};}):[];
+}
+function rqAnsSet(id){
+  var it=S.items.find(function(i){return i.id===id;});
+  if(!it||['single_choice','likert','rating'].indexOf(it.type)<0||!it.choice_set)return null;
+  var cs=S.choices.find(function(c){return c.id===it.choice_set;});
+  return cs&&asArr(cs.values).length?{values:asArr(cs.values).map(String),labels:asArr(cs.labels).map(String)}:null;
+}
+function rqAnsHtml(){
+  var name=function(id){var it=S.items.find(function(i){return i.id===id;});return it?(it.label||id):id+' (not in the questionnaire)';};
+  var html=rqAns.map(function(r,n){
+    var cs=rqAnsSet(r.id);
+    return'<div class="rq-ans" role="group" aria-label="'+esc(name(r.id))+'"><div class="rq-ans-q"><strong>'+esc(name(r.id))+'</strong> <button type="button" class="btn sf-tertiary" onclick="rqAnsDrop('+n+')" aria-label="'+esc('Remove '+name(r.id))+'">Remove</button></div>'+
+      (cs?'<div class="chk-grid">'+cs.values.map(function(v,i){return'<label class="chk"><input type="checkbox" data-ans="'+n+'" value="'+esc(v)+'"'+(r.codes.indexOf(v)>=0?' checked':'')+' onchange="rqAnsTick(this)"> '+esc(cs.labels[i]||v)+'</label>';}).join(' ')+'</div>'
+         :'<span class="fhint">Answers: '+esc(r.codes.join(', '))+'</span>')+'</div>';
+  }).join('');
+  var left=S.items.filter(function(i){return rqAnsSet(i.id)&&!rqAns.some(function(r){return r.id===i.id;});});
+  if(!left.length)return html||'<span class="fhint">Add a single choice or rating question first.</span>';
+  return html+'<select id="rq-ans-add" onchange="rqAnsAdd(this.value)"><option value="">'+(rqAns.length?'(Add another question)':'(Choose a question)')+'</option>'+left.map(function(i){return'<option value="'+esc(i.id)+'">'+esc((i.label||i.id).slice(0,90))+'</option>';}).join('')+'</select>';
+}
+function rqAnsDraw(){var b=document.getElementById('rqAnsBox');if(b)b.innerHTML=rqAnsHtml();}
+function rqAnsAdd(id){if(!id)return;rqAns.push({id:id,codes:[]});rqAnsDraw();var f=document.querySelector('#rqAnsBox input[data-ans="'+(rqAns.length-1)+'"]');if(f)f.focus();}
+function rqAnsDrop(n){rqAns.splice(n,1);rqAnsDraw();var a=document.getElementById('rq-ans-add');if(a)a.focus();}
+function rqAnsTick(el){var r=rqAns[Number(el.getAttribute('data-ans'))];r.codes=r.codes.filter(function(c){return c!==el.value;});if(el.checked)r.codes.push(el.value);}
+function rqAnsValue(){
+  var out={};rqAns.forEach(function(r){if(!r.codes.length)return;
+    var same=r.orig!=null&&asArr(r.orig).map(String).sort().join('\u0001')===r.codes.slice().sort().join('\u0001');
+    out[r.id]=same?r.orig:r.codes.slice();});
+  return Object.keys(out).length?out:null;
+}
 function planOptsCollect(m,opts){
   if(PLAN_ALT[m]){var a=gv('rq-opt-if_assumptions_fail');if(a)opts.if_assumptions_fail=a;}
   (PLAN_OPTS[m]||[]).forEach(function(f){
+    if(f.type==='answers'){var ans=rqAnsValue();if(ans)opts[f.k]=ans;return;}
     if(f.type==='checks'){var picked=[];f.opts.forEach(function(o,i){var el=document.getElementById('rq-opt-'+f.k+'-'+i);if(el&&el.checked)picked.push(o[0]);});if(picked.length)opts[f.k]=picked;return;}
     var raw=gv('rq-opt-'+f.k);if(raw==null||raw==='')return;
     var nel=document.getElementById('rq-opt-'+f.k);if(nel&&nel.getAttribute('data-orig')!=null&&raw===nel.getAttribute('data-shown'))raw=nel.getAttribute('data-orig');
@@ -7435,6 +7480,7 @@ function saveRQ(){
   var of=document.getElementById('rq-obj-field');
   if(of&&!of.hidden&&!gv('rq-obj')){toast('Choose the objective this research question serves, or None of the objectives.','err');document.getElementById('rq-obj').focus();return;}
   if(reg.showTerm&&!gv('rq-term').trim()){toast('Keyword is required for this method.','err');return;}
+  if(t==='quality'&&rqAns.some(function(r){return!r.codes.length;})){toast('Tick the answers that exclude, or remove the question.','err');return;}
   // Options the dialog does not show are kept when the method is unchanged:
   // the options were rebuilt from the dialog's fields alone, so editing a plan
   // here dropped an alternative, a sphericity rule or a seed declared in R, or
