@@ -186,3 +186,35 @@ test_that("Interpret says Written once the text is saved", {
     expect_identical(sframe_interp_store_read(ins)$check, "Clean data.")
   }, instrument = sr_study(plan = list(sr_quality())), responses = sr_data(c("a", "b", "c")))
 })
+
+test_that("the amendment dialog takes a version number, not words", {
+  bad <- sframe_studio_version_problem
+  for (v in c("1.1.0", "2", "1.4", "")) expect_null(bad(v, "1.0.0"), info = v)
+  for (v in c("A clearer wording", "v2", "1.0.0-beta", "1.", "1.2.3.4")) expect_match(bad(v, "1.0.0"), "such as 1.1.0", info = v)
+  # A study already on its own scheme keeps it.
+  expect_null(bad("2026-autumn", "2026-spring"))
+  before <- sr_study()
+  after <- before
+  after$meta$description <- "Changed"
+  applied <- NULL
+  shiny::testServer(sframe_studio_amend_server, args = list(id = "amend"), {
+    session$setInputs(reason_code = "instrument_revision", reason_text = "Clearer wording.", tier = "design",
+                      deviation_report = "Wording only.", author = "", signoff = "", version = "A clearer wording")
+    session$returned$open(before, after, "Start", on_apply = function(new, how) applied <<- new)
+    session$setInputs(action = list(what = "record", n = 1))
+    expect_null(applied)
+    session$setInputs(version = "1.1.0")
+    session$setInputs(action = list(what = "record", n = 2))
+  })
+  expect_identical(applied$meta$version, "1.1.0")
+})
+
+test_that("Quality warns about written rules that the plan does not set", {
+  words <- list(preregistration = list(exclusion_rules = "Leave out anyone under 60 seconds."))
+  skip_if_not_installed("shiny")
+  d <- sr_data(c("a", "b", "c"))
+  studio_save_server(expect_match(as.character(output$quality_output$html), "exclusions_unapplied_quality", fixed = TRUE),
+                     instrument = sr_study(study = words), responses = d)
+  studio_save_server(expect_no_match(as.character(output$quality_output$html), "exclusions_unapplied_quality", fixed = TRUE),
+                     instrument = sr_study(study = words, plan = list(sr_quality(exclude = "speed"))), responses = d)
+})

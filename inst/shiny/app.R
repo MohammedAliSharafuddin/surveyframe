@@ -2643,6 +2643,8 @@ ui <- fluidPage(
       .sf-test-pass > .sf-plan-date-row, .plan-msg > .sf-plan-date-row { margin: 12px 0 2px; }
       .sf-test-pass > p, .plan-msg > p { margin: 0; }
       #plan-date-card .shiny-input-container { margin-bottom: 0; }
+      /* A note beside a button is 1 box, so its lines do not overlap when it wraps. */
+      span.plan-msg { display: inline-block; }
       .plan-msg.ok { background: var(--sf-success-tint); color: var(--sf-success-ink); }
       .plan-msg.neutral { background: var(--sf-surface-2); color: var(--sf-ink); }
       .design-warnings .plan-msg { margin: 0 0 8px; }
@@ -6971,6 +6973,11 @@ server <- function(input, output, session) {
       tags$div(class = studio_stat_class(v), v), tags$div(class = "stat-lbl", l))
 
     tagList(
+      # 0 flagged reads as a clean file unless the unapplied rules are named.
+      if (sframe_exclusions_unapplied(rv$instrument)) {
+        tags$p(class = "plan-msg", id = "exclusions_unapplied_quality", role = "status",
+               sframe_exclusions_unapplied_note)
+      },
       tags$div(class = "card",
         tags$div(class = "card-title", "Summary"),
         tags$div(class = "stat-row",

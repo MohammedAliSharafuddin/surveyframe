@@ -30,6 +30,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * The note `library(surveyframe)` prints is shorter. It opens with
   `launch_studio()`, names the citation command, and asks for bug
   reports, with links to the issues page, the website and the repository.
+* Quality says when a study has written exclusion rules that its plan does not
+  set, as Analyse and the report do. The amendment dialog takes a version
+  number only, and the note beside Build preview no longer overlaps itself on
+  a phone.
 * Responses with no ID are named in Quality and stay in the analysis. They were
   read as 1 repeated ID, and the duplicate rule could leave them out.
 * Remove a response refuses an ID that is on 2 rows, since it would leave out
