@@ -656,8 +656,10 @@ sframe_hash_value <- function(instrument) {
 #' Writing checks the amendment log recorded by [amend_sframe()]. Each entry must
 #' follow the one before it, the instrument must still match its last recorded
 #' amendment, and an instrument read with [read_sframe()] must keep every
-#' amendment it was read with. Content changed since it was read is refused
-#' unless the change was recorded with [amend_sframe()]. To publish changed
+#' amendment it was read with. A draft, with no seal and no amendment, is
+#' edited and written freely. Once it is sealed with [seal_sframe()] or
+#' carries an amendment, content changed since it was read is refused unless
+#' the change was recorded with [amend_sframe()]. To publish changed
 #' content as a different instrument, remove its amendment log and set
 #' `new_instrument = TRUE`.
 #'

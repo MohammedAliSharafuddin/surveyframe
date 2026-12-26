@@ -23,11 +23,12 @@ test_that("Reworded consent goes through a pipeline amendment and writes", {
                    "I agree to take part.")
 })
 
-test_that("The same edit without an amendment is refused", {
+test_that("The same edit to a sealed study without an amendment is refused", {
   ins <- sframe_demo("first_survey", branded = TRUE)$instrument
   ins$meta$version <- "1.0.1"
   path <- tempfile(fileext = ".sframe")
   write_sframe(ins, path, new_instrument = TRUE)
+  write_sframe(seal_sframe(read_sframe(path), storage = "own_file"), path, overwrite = TRUE)
   published <- read_sframe(path)
   published$render$welcome$consent_text <- "I agree to take part."
   expect_error(write_sframe(published, path, overwrite = TRUE), "amend_sframe")

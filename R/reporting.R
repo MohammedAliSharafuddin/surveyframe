@@ -1265,11 +1265,13 @@ sframe_report_plan_date_sentence <- function(instrument) {
 sframe_report_sample_sentence <- function(data, instrument) {
   if (is.null(data) || !is.data.frame(data)) return(NULL)
   n_all <- nrow(sframe_unscreened(data))
+  unapplied <- if (sframe_exclusions_unapplied(instrument))
+    paste0(" ", sframe_exclusions_unapplied_note)
   ex <- attr(data, "sframe_exclusions")
   if (is.null(ex) || !nrow(ex)) {
     off <- isTRUE(attr(data, "sframe_no_exclusions"))
     return(paste0("The analyses use all ", sframe_count_noun(n_all, "response"),
-                  if (off) ", with the plan's exclusions switched off", "."))
+                  if (off) ", with the plan's exclusions switched off", ".", unapplied))
   }
   qr <- tryCatch(sframe_report_quality(data, instrument), error = function(e) NULL)
   flags <- qr$flags
@@ -1281,15 +1283,20 @@ sframe_report_sample_sentence <- function(data, instrument) {
                 "Straight-lining" = "gave the same answer throughout",
                 "Missing answers" = "left too many questions unanswered",
                 "Duplicate" = "duplicated another response",
+                "Screening answer" = "gave an answer the plan excludes",
+                "Removed response" = "removed by an amendment",
                 "Outside the accepted range" = "gave an answer outside the accepted range")
     for (chk in intersect(names(phrase), unique(flags$check))) {
       k <- length(unique(flags$row[flags$check == chk]))
       why <- c(why, paste(k, phrase[[chk]]))
     }
+    # 1 respondent can meet 2 rules, so the counts can pass the total.
+    met <- tapply(flags$check, flags$row, function(v) length(unique(v)))
+    if (any(met > 1)) why <- c(why, paste(sum(met > 1), "met more than 1 of these"))
   }
   paste0("Of ", sframe_count_noun(n_all, "response"), ", the plan excludes ",
          nrow(ex), if (length(why)) paste0(" (", sframe_and_list(why), ")"),
-         ", so the analyses use the remaining ", nrow(data), ".")
+         ", so the analyses use the remaining ", nrow(data), ".", unapplied)
 }
 
 # Which sections a report has when their include_* argument is NULL.
@@ -2293,11 +2300,12 @@ sframe_descriptives_reported <- function(instrument) {
 # you?" (RQ 2).
 sframe_descriptives_not_repeated <- function(instrument, reported) {
   if (!length(reported)) return(NULL)
+  plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
   labels <- vapply(names(reported), function(id) {
     item <- Filter(function(i) identical(i$id, id), instrument$items %||% list())
     lab <- if (length(item)) as.character(item[[1]]$label %||% id)[1] else id
-    sprintf("\u201c%s\u201d (RQ %s)", trimws(gsub("\\s+", " ", lab)),
-            paste(reported[[id]], collapse = ", "))
+    sprintf("\u201c%s\u201d (%s)", trimws(gsub("\\s+", " ", lab)),
+            gsub(", RQ ", ", ", paste(plan_labels[reported[[id]]], collapse = ", "), fixed = TRUE))
   }, character(1))
   paste0(if (length(labels) == 1) "Reported under its research question"
          else "Reported under their research questions",

@@ -450,6 +450,7 @@ en:{
   sending_msg:'Keep this page open until it confirms they have gone.',
   offline:'This survey cannot send answers online. Download your copy below and give the file to the researcher.',
   fail_note:'Your answers are still held on this page. Try sending them again, or download the file below and return it to the researcher. Leaving or reloading this page loses them.',
+  fail_note_kept:'Your answers could not be sent. They are kept in this browser, and this page sends them again when it is next opened on this device. You can also try again now, or download the file below and return it to the researcher.',
   download:'Download my response (CSV)',
   retry:'Try sending again',
   again:'Submit another response',
@@ -536,6 +537,7 @@ ar:{
   sending_msg:'يرجى إبقاء هذه الصفحة مفتوحة إلى أن تؤكد إرسال إجاباتك.',
   offline:'لا يمكن لهذا الاستبيان إرسال الإجابات عبر الإنترنت. يرجى تنزيل نسختك أدناه وتسليم الملف إلى الباحث.',
   fail_note:'لا تزال إجاباتك محفوظة في هذه الصفحة. يرجى محاولة إرسالها مرة أخرى، أو تنزيل الملف أدناه وإعادته إلى الباحث. مغادرة هذه الصفحة أو إعادة تحميلها تؤدي إلى فقدان الإجابات.',
+  fail_note_kept:'تعذّر إرسال إجاباتك. وهي محفوظة في هذا المتصفح، وسترسلها هذه الصفحة مرة أخرى عند فتحها في المرة القادمة على هذا الجهاز. يمكنك أيضًا المحاولة مرة أخرى الآن، أو تنزيل الملف أدناه وإعادته إلى الباحث.',
   download:'تنزيل إجابتي (CSV)',
   retry:'إعادة محاولة الإرسال',
   again:'إرسال إجابة أخرى',
@@ -1560,7 +1562,9 @@ function sendResponse(row){
 // the respondent's own answers, on their own device, as the download does.
 function outboxKey(){return draftKey().replace('sframe_draft_','sframe_outbox_');}
 function outboxStore(){try{return window.localStorage||null;}catch(e){return null;}}
-function outboxSave(row){var st=outboxStore();if(!st)return;try{st.setItem(outboxKey(),JSON.stringify(row));}catch(e){}}
+// Whether this browser holds the answers, which the message on the page says.
+var outboxKept=false;
+function outboxSave(row){outboxKept=false;var st=outboxStore();if(!st)return;try{st.setItem(outboxKey(),JSON.stringify(row));outboxKept=true;}catch(e){}}
 function outboxClear(){var st=outboxStore();if(!st)return;try{st.removeItem(outboxKey());}catch(e){}}
 function outboxRetry(){
   if(PREVIEW||!hasCollector())return;
@@ -1819,7 +1823,7 @@ function renderThankyou(){
   var offlineNote=(!PREVIEW&&!hasCollector()&&window._lastCsv)
     ?'<div class="ty-note">'+t('offline')+'</div>':'';
   var failNote=failed
-    ?'<div class="ty-note" role="alert">'+t('fail_note')+'</div>':'';
+    ?'<div class="ty-note" role="alert">'+t(outboxKept?'fail_note_kept':'fail_note')+'</div>':'';
   var dlBtn=showDl
     ?'<button type="button" class="btn btn-p" onclick="downloadCsv(window._lastCsv.csv,window._lastCsv.name)">'+t('download')+'</button>':'';
   var retryBtn=failed

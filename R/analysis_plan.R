@@ -1932,13 +1932,13 @@ sframe_method_label <- function(test) {
 # Names the block and the method at the front of a block error, once, for
 # every runner. A block id the builder made up, 7 lower-case letters and
 # digits such as 00iknzg, is an internal code, so in a plan run that block
-# is named by its place, "RQ 2". An error that already opens with that
+# is named as the plan labels it, "RQ 2". An error that already opens with that
 # name is left alone.
 sframe_block_error <- function(msg, id, test, position = NULL) {
   id <- as.character(id %||% "")[1]
   label <- sframe_method_label(test)
   code <- grepl("^[0-9a-z]{7}$", id) && grepl("[0-9]", id)
-  name <- if (code && length(position) == 1 && !is.na(position)) paste0("RQ ", position) else if (code) "" else id
+  name <- if (code && length(position) == 1 && !is.na(position)) position else if (code) "" else id
   head <- if (nzchar(name)) paste0(name, " (", label, "): ") else paste0(label, ": ")
   if (startsWith(msg, head)) return(msg)
   paste0(head, msg)
@@ -2922,7 +2922,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
   # 4 methods returned a table and no sentence, so the report had nothing
   # to quote. Each gets an APA 7 sentence from the numbers it computed.
   if (is.null(result$error) && !nzchar(paste(unlist(result$apa), collapse = ""))) {
-    result$apa <- tryCatch(sframe_summary_sentence(result, test), error = function(e) NULL)
+    result$apa <- tryCatch(sframe_summary_sentence(result, test, sframe_exclusions_on(data)), error = function(e) NULL)
   }
   # APA 7 writes a statistic bounded by 1 with no leading zero. Done here,
   # once, for every runner's text.
@@ -3313,6 +3313,7 @@ sframe_plan_start <- function(data, instrument, scored = TRUE, plots = FALSE,
   state$screened <- screened
   state$excluded <- excluded
   state$scoring <- scoring
+  state$exclusions <- isTRUE(exclusions) && sframe_exclusions_on()
   state$plan_seed <- plan_seed
   state$plots <- plots
   state$plot_palette <- plot_palette
@@ -3327,12 +3328,15 @@ sframe_plan_step <- function(state) {
   k <- state$done + 1L
   if (k > state$total) return(invisible(state))
   block <- state$plan[[k]]
-  attr(block, "sf_position") <- k
+  attr(block, "sf_position") <- sframe_plan_labels(state$plan)[k]
   if (!is.null(state$plan_seed)) set.seed(sframe_block_seed(state$plan_seed, block$id))
   is_quality <- identical(tryCatch(sframe_analysis_method(block),
                                    error = function(e) ""), "quality")
+  data <- if (is_quality) state$data else state$screened
+  # So the data quality sentence does not say that others were left out.
+  if (is_quality && !state$exclusions) attr(data, "sframe_no_exclusions") <- TRUE
   result <- sframe_run_one_block(block,
-                                 data = if (is_quality) state$data else state$screened,
+                                 data = data,
                                  plot_palette = state$plot_palette,
                                  instrument = state$instrument, plots = state$plots)
   # Assigned by position, so a NULL result keeps its place.
@@ -3373,7 +3377,7 @@ sframe_plan_finish <- function(state, strict = FALSE) {
     for (k in seq_along(results)) results[k] <- list(sframe_plan_stamp(results[[k]], data))
   }
   structure(results, class = "sframe_analysis_results", status = status,
-            exclusions = excluded)
+            exclusions = excluded, labels = sframe_plan_labels(state$plan))
 }
 
 # A result's APA sentence with the demonstration data stamp, when the data
@@ -3427,7 +3431,8 @@ print.sframe_analysis_results <- function(x, ...) {
   cat("\n")
   for (i in seq_along(x)) {
     r <- x[[i]]
-    cat(sprintf("RQ %d: %s\n", i, r$research_question %||% "(untitled)"))
+    label <- (attr(x, "labels") %||% paste("RQ", seq_along(x)))[i]
+    cat(sprintf("%s: %s\n", label, sframe_plan_question(r$research_question %||% "(untitled)", label)))
     if (!is.null(r$error)) {
       cat(sprintf("  Error: %s\n\n", r$error))
     } else {
@@ -3713,7 +3718,7 @@ render_results <- function(
 # An APA 7 sentence for the methods whose runners give a table only: data
 # quality, item diagnostics, factor analysis readiness and the factor
 # solution. NULL for any other method, or when the numbers are not there.
-sframe_summary_sentence <- function(result, test) {
+sframe_summary_sentence <- function(result, test, exclusions = TRUE) {
   num <- function(v, d = 2) sframe_apa_number(v, d, bounded = TRUE)
   p_text <- function(p) if (is.na(p)) "" else if (p < .001) "p < .001" else paste0("p = ", num(p, 3))
   switch(test,
@@ -3724,7 +3729,7 @@ sframe_summary_sentence <- function(result, test) {
       paste0(sprintf("Data quality checks flagged %d of %d respondents (%s%%).",
                      as.integer(s$n_flagged %||% 0L), as.integer(s$n_respondents),
                      formatC(100 * (s$flag_rate %||% 0), format = "f", digits = 1)),
-             if (n_ex > 0) sprintf(" The plan excludes %d of them, so the other analyses use %d.",
+             if (n_ex > 0 && isTRUE(exclusions)) sprintf(" The plan excludes %d of them, so the other analyses use %d.",
                                    n_ex, as.integer(s$n_respondents) - n_ex))
     },
     item_diagnostics = {

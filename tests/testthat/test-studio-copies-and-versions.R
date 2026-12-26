@@ -46,7 +46,7 @@ test_that("a change that is in no file is noticed, references and address includ
     expect_true(nzchar(srv$rv$work$changed_at))
     expect_null(srv$rv$work$file_at)
     path <- output$design_sframe_dl
-    expect_match(basename(path), "^Copies_v0.1.0_draft_\\d{4}-\\d{2}-\\d{2}_\\d{4}\\.sframe$")
+    expect_match(basename(path), "^Copies_v0.1.0_draft_\\d{4}-\\d{2}-\\d{2}_\\d{6}\\.sframe$")
     session$flushReact()
     expect_true(srv$studio_written())
     expect_true(nzchar(srv$rv$work$file_at))

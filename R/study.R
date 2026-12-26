@@ -364,6 +364,25 @@ sframe_exclusions_unplanned <- function(instrument) {
       identical(as.character(b$family %||% "")[1], "data_quality")
   }, logical(1)))
 }
+# Written rules with no rule set on the plan, whether or not it has a data
+# quality question. Analyse and the report say so beside the results. An
+# answer that there are none is no rule. A response removed by hand sets no
+# rule, so the note stays.
+sframe_exclusions_unapplied <- function(instrument) {
+  pr <- if (is.list(instrument$study)) instrument$study$preregistration
+  rule <- if (is.list(pr)) pr$exclusion_rules
+  if (!is.character(rule) || length(rule) != 1 || is.na(rule) || !grepl("\\S", rule)) return(FALSE)
+  if (grepl("^\\s*(none|nil|no|n/?a|not applicable|no exclusions?( rules?)?|no one is excluded)\\s*[.]?\\s*$",
+            rule, ignore.case = TRUE)) return(FALSE)
+  k <- sframe_quality_block_index(instrument)
+  opts <- if (is.na(k)) list() else instrument$analysis_plan[[k]]$options
+  if (length(unlist(opts[["exclude"]])) || length(unlist(opts[["exclude_answers"]]))) return(FALSE)
+  !any(vapply(instrument$checks %||% list(), function(ch)
+    identical(as.character(ch$fail_action %||% "")[1], "exclude"), logical(1)))
+}
+sframe_exclusions_unapplied_note <- paste0(
+  "This study states exclusion rules in words, and its plan sets none of them, so they are not ",
+  "applied to these results. To apply them, set the same rules on a data quality question in the plan.")
 sframe_exclusions_unplanned_note <- paste0(
   "The preregistration states exclusion rules in words only. The plan has no data quality ",
   "question, so the Quality screen sets no time cut-off and excludes no one. Add a data ",

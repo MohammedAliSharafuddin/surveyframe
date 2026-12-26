@@ -292,14 +292,14 @@ sframe_builder_compose_instrument <- function(
   instrument
 }
 
-# The reason write_sframe() would refuse a valid draft as an undisclosed or
-# inconsistent revision, or NULL when it would write.
+# The reason a valid draft of a fixed plan would be an undisclosed or
+# inconsistent revision, or NULL. SurveyStudio drops it while the plan is a draft.
 sframe_builder_revision_problem <- function(instrument) {
   checked <- tryCatch(as_sframe(validate_sframe(instrument, strict = TRUE)),
                       error = function(e) NULL)
   if (is.null(checked)) return(NULL)
   tryCatch({
-    sframe_check_amendment_boundary(checked)
+    sframe_check_amendment_boundary(checked, draft_free = FALSE)
     NULL
   }, error = function(e) conditionMessage(e))
 }

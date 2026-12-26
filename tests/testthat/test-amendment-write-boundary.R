@@ -27,8 +27,9 @@ written <- function(instrument) {
   path
 }
 
-test_that("E2: an undisclosed in-memory edit of a loaded file is refused on write", {
-  loaded <- read_sframe(written(base_instrument()))
+# A draft is edited freely (test-studio-second-round.R). The seal fixes it.
+test_that("E2: an undisclosed in-memory edit of a sealed file is refused on write", {
+  loaded <- read_sframe(written(seal_sframe(base_instrument(), storage = "own_file")))
   loaded$items[[1]]$label <- "Quietly changed"
   expect_error(write_sframe(loaded, tempfile(fileext = ".sframe")),
                "amend_sframe", class = "sframe_error")
@@ -230,9 +231,9 @@ test_that("E2 in SurveyStudio: an edited loaded draft reports its revision probl
   state$items[[1]]$label <- "Edited in Studio"
   edited <- do.call(sframe_builder_validate_draft, draft_args(state))
   expect_true(edited$valid)
+  # SurveyStudio still asks once responses are loaded, though a draft writes.
   expect_match(edited$revision_problem, "amend_sframe")
-  expect_error(write_sframe(edited$instrument, tempfile(fileext = ".sframe")),
-               class = "sframe_error")
+  expect_no_error(write_sframe(edited$instrument, tempfile(fileext = ".sframe")))
 })
 
 test_that("E2: a broken link inside the amendment log is refused on its own", {
@@ -388,7 +389,7 @@ test_that("The same read writes as a new instrument with a new log", {
 # help to what the code does.
 
 test_that("The help names the calls that keep and drop sframe_origin", {
-  loaded <- read_sframe(written(base_instrument()))
+  loaded <- read_sframe(written(seal_sframe(base_instrument(), storage = "own_file")))
   kept <- list(
     validate = as_sframe(validate_sframe(loaded)),
     modifyList = utils::modifyList(loaded, list()),
