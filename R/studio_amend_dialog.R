@@ -163,6 +163,18 @@ sframe_studio_amend_info <- function(preview, start_label, defaults = list(),
   )
 }
 
+# What is wrong with a version typed in the dialog, or NULL. Studio takes
+# numbers and dots, the form sframe_suggest_version() counts on, since the
+# version names every downloaded copy. A study already on another scheme, such
+# as "2026-spring", keeps it.
+sframe_studio_version_problem <- function(version, current = NULL) {
+  numbered <- function(v) grepl("^[0-9]+([.][0-9]+){0,2}$", v)
+  current <- trimws(as.character(current %||% "")[1])
+  if (!nzchar(version) || numbered(version)) return(NULL)
+  if (!is.na(current) && nzchar(current) && !numbered(current)) return(NULL)
+  "the version has to be a number such as 1.1.0."
+}
+
 # The module. open(before, after, start_label, on_apply, on_cancel, defaults,
 # allow_new, ask_tab) shows the dialog. on_apply(instrument, how) receives the
 # amended instrument, with how = "amendment", or the new instrument, with
@@ -230,6 +242,8 @@ sframe_studio_amend_server <- function(id) {
       p <- pending
       if (is.null(p)) return(invisible(NULL))
       version <- trimws(field(ans, "version"))
+      bad <- sframe_studio_version_problem(version, p$before$meta$version)
+      if (!is.null(bad)) return(refuse(paste("Not recorded:", bad)))
       reason_text <- field(ans, "reason_text")
       if (!is.null(p$must_name) && !grepl(p$must_name, reason_text, fixed = TRUE)) {
         return(refuse(paste0("Not recorded: the reason has to name ", p$must_name, ".")))
@@ -266,6 +280,8 @@ sframe_studio_amend_server <- function(id) {
           identical(p$after$meta$title %||% "", p$before$meta$title %||% ""))) {
         return(refuse("A new questionnaire needs a new version or title. Nothing was saved."))
       }
+      bad <- sframe_studio_version_problem(version, p$before$meta$version)
+      if (!is.null(bad)) return(refuse(paste("Nothing was saved:", bad)))
       fresh <- p$after
       fresh$amendments <- list()
       fresh$seal <- NULL
