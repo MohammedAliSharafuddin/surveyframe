@@ -1467,7 +1467,7 @@ studio_run_result_body <- function(i, result) {
                  if (nzchar(result$apa %||% "")) HTML(sframe_apa_html(result$apa))
                  else "See the matching section of the report."),
         studio_result_tables(result,
-                             paste(studio_rq_heading(i, result$block_id), "result table")),
+                             paste(studio_rq_heading(result$plan_label %||% i, result$block_id), "result table")),
         # A CFA/SEM/PLS-SEM syntax block has no table or chart: its
         # whole output is the generated syntax text.
         if (!is.null(result$syntax)) tags$pre(class = "sf-code", result$syntax),
@@ -7335,9 +7335,11 @@ server <- function(input, output, session) {
       k <- i
       output[[paste0("sf_run_result_", k)]] <- renderUI({
         result <- plan_slot_r(k)
+        if (is.null(result)) return(studio_pending_result())
+        # The place finds the chart. The label is what the reader sees.
         label <- sframe_plan_labels(rv$instrument$analysis_plan %||% list())[k]
-        if (is.null(result)) studio_pending_result()
-        else studio_run_result(if (is.na(label)) k else label, result)
+        if (!is.na(label)) result$plan_label <- label
+        studio_run_result(k, result)
       })
       output[[paste0("sf_interp_result_", k)]] <- renderUI({
         if (is.null(rv$responses)) {

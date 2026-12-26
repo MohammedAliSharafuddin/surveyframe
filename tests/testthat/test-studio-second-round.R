@@ -99,7 +99,7 @@ test_that("Design labels the plan as R does", {
 
 test_that("responses with no ID are named and stay in the analysis", {
   d <- sr_data(c("", NA, " ", "a", "b", "b"))
-  q <- quality_report(d, sr_study(), respondent_id = "respondent_id", exclude = "duplicate")
+  q <- sframe_quality_results(d, sr_study(), respondent_id = "respondent_id", exclude = "duplicate")
   expect_identical(q$duplicates$blank_rows, 1:3)
   expect_identical(q$duplicates$n_duplicates, 1L)
   expect_identical(q$duplicates$flagged_rows, 5:6)
