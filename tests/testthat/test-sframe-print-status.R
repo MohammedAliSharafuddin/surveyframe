@@ -51,3 +51,19 @@ test_that("print, format and summary count in words, with no '(s)'", {
   }
   expect_match(format(instr), sprintf("| %s |", sframe_count_noun(length(instr$items), "item")), fixed = TRUE)
 })
+
+test_that("print() says whether a study is sealed and amended since", {
+  # A sealed study printed as a draft does, so its reader could not tell.
+  study <- sframe_demo("two_group", preview = FALSE)$instrument
+  seal_line <- function(x) grep("^  Seal: ", capture.output(print(x)), value = TRUE)
+  expect_length(seal_line(study), 0)
+  sealed <- seal_sframe(study, storage = "own_file", access = "The researcher", retention = "1 year")
+  expect_match(seal_line(sealed), paste0("sealed as version ", sealed$meta$version, " on "), fixed = TRUE)
+  expect_no_match(seal_line(sealed), "amend")
+  changed <- sealed
+  changed$items[[1]]$label <- paste(changed$items[[1]]$label, "Please choose 1.")
+  amended <- amend_sframe(sealed, changed, reason_code = "instrument_revision",
+                          reason_text = "Clearer wording.", deviation_report = "Wording only.",
+                          version = "9.0.1")
+  expect_match(seal_line(amended), "1 amendment since", fixed = TRUE)
+})
