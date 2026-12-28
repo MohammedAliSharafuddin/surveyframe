@@ -7,9 +7,6 @@
 #' Design, export, collect, describe.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("first_survey")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' These demos use the same answers: `branded_survey`, `conversational_survey`, `instrument_revision`, `verification`.
 #'
@@ -25,6 +22,15 @@
 #'   \item{`attention`}{To show you are reading each question, please choose Agree.}
 #'   \item{`suggestion`}{What should we do differently next year?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_first_survey` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("first_survey")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_first_survey)
@@ -41,9 +47,6 @@
 #' A scale and whether it holds together.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("likert_scale")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 55 rows and 9 columns:
 #' \describe{
@@ -57,6 +60,15 @@
 #'   \item{`org_3`}{Staff were helpful when I had a question.}
 #'   \item{`org_4`}{I struggled to work out where to go.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_likert_scale` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("likert_scale")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_likert_scale)
@@ -73,9 +85,6 @@
 #' A matrix item and the columns it expands into.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("matrix_likert")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 55 rows and 10 columns:
 #' \describe{
@@ -90,6 +99,15 @@
 #'   \item{`attention`}{To show you are reading each question, please choose Good.}
 #'   \item{`format`}{How did you take the course?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_matrix_likert` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("matrix_likert")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_matrix_likert)
@@ -106,9 +124,6 @@
 #' Two groups on one outcome.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("two_group")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 60 rows and 6 columns:
 #' \describe{
@@ -119,6 +134,15 @@
 #'   \item{`format`}{How did you attend?}
 #'   \item{`sessions_attended`}{How many sessions did you attend?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_two_group` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("two_group")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_two_group)
@@ -135,9 +159,6 @@
 #' The same people measured twice.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("paired")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 50 rows and 8 columns:
 #' \describe{
@@ -150,6 +171,15 @@
 #'   \item{`recommend_before`}{Before the training, would you have recommended it to a colleague?}
 #'   \item{`recommend_after`}{After the training, would you recommend it to a colleague?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_paired` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("paired")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_paired)
@@ -166,9 +196,6 @@
 #' Three groups, a second factor, a covariate.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("multi_group")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 75 rows and 8 columns:
 #' \describe{
@@ -181,6 +208,15 @@
 #'   \item{`age`}{How old are you?}
 #'   \item{`sessions_attended`}{How many sessions did you attend?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_multi_group` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("multi_group")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_multi_group)
@@ -197,9 +233,6 @@
 #' Three measurements on the same people.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("repeated")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 50 rows and 7 columns:
 #' \describe{
@@ -211,6 +244,15 @@
 #'   \item{`day2_rating`}{How would you rate day 2 of the training?}
 #'   \item{`day3_rating`}{How would you rate day 3 of the training?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_repeated` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("repeated")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_repeated)
@@ -227,9 +269,6 @@
 #' Two categorical items and their association.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("categorical")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 60 rows and 6 columns:
 #' \describe{
@@ -240,6 +279,15 @@
 #'   \item{`format`}{How did you attend?}
 #'   \item{`preferred_session_type`}{Which session type do you value most?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_categorical` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("categorical")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_categorical)
@@ -256,9 +304,6 @@
 #' What goes with what, and how much it explains.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("correlation_regression")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 60 rows and 8 columns:
 #' \describe{
@@ -271,6 +316,15 @@
 #'   \item{`overall_value`}{Overall, how much value did you get from the service? (0 to 100)}
 #'   \item{`age`}{How old are you?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_correlation_regression` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("correlation_regression")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_correlation_regression)
@@ -287,9 +341,6 @@
 #' One predictor against 3 outcome shapes.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("logistic")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 80 rows and 8 columns:
 #' \describe{
@@ -302,6 +353,15 @@
 #'   \item{`satisfaction`}{I was satisfied with the service.}
 #'   \item{`preferred_session_type`}{Which of our offers do you value most?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_logistic` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("logistic")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_logistic)
@@ -318,9 +378,6 @@
 #' Whether the data supports the factors you assumed.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("factor_structure")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 120 rows and 12 columns:
 #' \describe{
@@ -337,6 +394,15 @@
 #'   \item{`con_3`}{My work makes good use of my skills.}
 #'   \item{`con_4`}{My work is interesting.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_factor_structure` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("factor_structure")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_factor_structure)
@@ -353,9 +419,6 @@
 #' A declared path model, and the syntax it generates.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("sem_pls")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 150 rows and 13 columns:
 #' \describe{
@@ -373,6 +436,15 @@
 #'   \item{`it_2`}{I would recommend it to a colleague.}
 #'   \item{`it_3`}{I would pay to attend again.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_sem_pls` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("sem_pls")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_sem_pls)
@@ -389,9 +461,6 @@
 #' Skip logic, and why a skipped question differs from a missing answer.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("branching")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' These demos use the same answers: `conversational_branching`.
 #'
@@ -405,6 +474,15 @@
 #'   \item{`sessions_attended`}{How many sessions did you attend?}
 #'   \item{`comment`}{Anything you would change about the programme?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_branching` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("branching")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_branching)
@@ -421,9 +499,6 @@
 #' What surveyframe can do with free text.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("open_text")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 60 rows and 7 columns:
 #' \describe{
@@ -435,6 +510,15 @@
 #'   \item{`what_worked`}{What worked well?}
 #'   \item{`what_to_improve`}{What should we change?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_open_text` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("open_text")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_open_text)
@@ -451,9 +535,6 @@
 #' One decision, 10 methods, and whether they agree.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("mcdm_choice")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 12 rows and 26 columns:
 #' \describe{
@@ -484,6 +565,15 @@
 #'   \item{`crit_influence__catering__to__capacity`}{How strongly does each criterion influence the others? Part: catering to capacity.}
 #'   \item{`crit_influence__catering__to__transport`}{How strongly does each criterion influence the others? Part: catering to transport.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_mcdm_choice` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("mcdm_choice")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_mcdm_choice)
@@ -500,9 +590,6 @@
 #' A defensible answer when n is below 30.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("small_sample")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 18 rows and 7 columns:
 #' \describe{
@@ -514,6 +601,15 @@
 #'   \item{`sessions_attended`}{How many sessions did you attend?}
 #'   \item{`will_return`}{Will you attend next year?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_small_sample` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("small_sample")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_small_sample)
@@ -530,9 +626,6 @@
 #' Items that expand into one column per option.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("multi_response")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 60 rows and 12 columns:
 #' \describe{
@@ -549,6 +642,15 @@
 #'   \item{`rank_priorities__networking`}{Rank your reasons for attending. Part: networking.}
 #'   \item{`rank_priorities__location`}{Rank your reasons for attending. Part: location.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_multi_response` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("multi_response")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_multi_response)
@@ -565,9 +667,6 @@
 #' Design weights that bring a sample back to its population.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("weighted_survey")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 120 rows and 8 columns:
 #' \describe{
@@ -580,6 +679,15 @@
 #'   \item{`satisfied`}{I am satisfied with the service in my area.}
 #'   \item{`recommend`}{Would you recommend the service to a neighbour?}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_weighted_survey` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("weighted_survey")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_weighted_survey)
@@ -596,9 +704,6 @@
 #' A mediator that carries an effect and a moderator that changes it.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("mediation_moderation")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 200 rows and 8 columns:
 #' \describe{
@@ -611,6 +716,15 @@
 #'   \item{`stress`}{How stressed have you felt at work this month? (0 to 100)}
 #'   \item{`wellbeing`}{How would you rate your wellbeing this month? (0 to 100)}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_mediation_moderation` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("mediation_moderation")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_mediation_moderation)
@@ -627,9 +741,6 @@
 #' Citing the sources of a scale and a method where they are used.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("citing_sources")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 90 rows and 8 columns:
 #' \describe{
@@ -642,6 +753,15 @@
 #'   \item{`trust_2`}{My team leader looks out for what matters to me.}
 #'   \item{`trust_3`}{My team leader has the skills the job needs.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_citing_sources` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("citing_sources")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_citing_sources)
@@ -658,9 +778,6 @@
 #' A realistic multi-scale instrument with 120 responses.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("tourism_services")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 120 rows and 19 columns:
 #' \describe{
@@ -684,6 +801,14 @@
 #'   \item{`attention`}{For quality control, please select Agree.}
 #'   \item{`comments`}{Optional comments about the tourism experience.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_tourism_services` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("tourism_services")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_tourism_services)
@@ -700,9 +825,6 @@
 #' Every input type SurveyBuilder and SurveyStudio support.
 #' The answers are made up for teaching.
 #'
-#' `sframe_demo("input_types")` gives the same answers together with the
-#' questionnaire and its analysis plan, which the functions that score, analyse
-#' and report need.
 #'
 #' @format A data frame with 120 rows and 47 columns:
 #' \describe{
@@ -754,6 +876,14 @@
 #'   \item{`follow_up_permission`}{May the research team contact you for clarification?}
 #'   \item{`open_comment`}{Please add any comments about your visit.}
 #' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_input_types` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("input_types")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
 #' head(demo_input_types)

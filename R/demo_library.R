@@ -221,6 +221,22 @@ sframe_demo_dir <- function() {
 #'   this demo, which is the reference to compare against when you run the
 #'   same data through another package. The 3 reference datasets omit
 #'   codebook or results table, so those 2 paths are `NA`.
+#' @section 2 ways to load a demo:
+#' **The whole demo:** `demo <- sframe_demo("two_group")` loads everything:
+#' * `demo$instrument`: the questionnaire, with its analysis plan in
+#'   `demo$instrument$analysis_plan`
+#' * `demo$responses`: the answers
+#' * `utils::read.csv(demo$codebook_path)`: what each column and code means
+#' * `utils::read.csv(demo$results_path)`: the results to expect
+#'
+#' `run_analysis_plan(demo$responses, demo$instrument)` then works out the
+#' results. Use this way to score, analyse or report.
+#'
+#' **The answers only:** `demo_two_group` is the same answers as a plain data
+#' frame, for use with any R function. `data(package = "surveyframe")` lists
+#' all 22. The demos that share another demo's answers have no dataset of
+#' their own, and `"collected_elsewhere"` uses `psych::bfi`.
+#'
 #' @section How the demos may be used:
 #' The responses of the 25 teaching demos and of `"tourism_services"` and
 #' `"input_types"` are simulated. Each respondent id starts with `DEMO-`, and
@@ -243,6 +259,10 @@ sframe_demo_dir <- function() {
 #' demo <- sframe_demo("two_group")
 #' demo
 #' head(demo$responses)
+#' # the results to expect
+#' head(utils::read.csv(demo$results_path))
+#' # the answers only
+#' head(demo_two_group)
 #' @family Demo functions
 sframe_demo <- function(name, branded = FALSE, preview = interactive()) {
   idx <- sframe_demo_index()

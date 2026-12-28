@@ -39,11 +39,17 @@ The answers of the \code{tourism_services} demo, as a plain data frame.
 A realistic multi-scale instrument with 120 responses.
 The answers are made up for teaching.
 }
-\details{
-\code{sframe_demo("tourism_services")} gives the same answers together with the
-questionnaire and its analysis plan, which the functions that score, analyse
-and report need.
+\section{2 ways to load this demo}{
+
+\strong{The answers only:} \code{demo_tourism_services} is a plain data frame, ready for any R
+function.
+
+\strong{The whole demo:} \code{demo <- sframe_demo("tourism_services")} loads the
+questionnaire with its analysis plan (\code{demo$instrument}) and the same answers
+(\code{demo$responses}).
+\code{run_analysis_plan(demo$responses, demo$instrument)} works out the results.
 }
+
 \examples{
 head(demo_tourism_services)
 # The same answers with their questionnaire and plan
