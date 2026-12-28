@@ -69,7 +69,7 @@
 "RQ2","ngram_freq","pct [10]","7.32"
 "RQ2","ngram_freq","pct [11]","6.1"
 "RQ2","ngram_freq","pct [12]","6.1"
-"RQ3","term_context","apa","Keyword-in-context for ""sessions"" in ""What worked well?"" (N = 60 responses, 20 matches). (demonstration data)"
+"RQ3","term_context","apa","Keyword-in-context for ""sessions"" in ""What worked well?"" (N = 60 responses, 28 matches, the first 20 shown). (demonstration data)"
 "RQ4","co_occurrence","apa","Term co-occurrence for ""What worked well?"" (N = 60 responses, 56 co-occurring pairs). (demonstration data)"
 "RQ4","co_occurrence","n [1]","22"
 "RQ4","co_occurrence","n [2]","19"
