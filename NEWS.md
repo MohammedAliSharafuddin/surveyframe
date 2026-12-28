@@ -44,6 +44,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   in the descriptives table, are right to the 2 decimals they print. They
   were rounded to 1 decimal first, so 23 of 54 printed as 42.60 and now
   prints as 42.59.
+* The figure width, height and resolution boxes on Report are empty until
+  you fill them. They held the text NA, which the browser reported as not a
+  number.
 * ANP accepts a network whose goal nothing points back to. The goal gets a
   weight of 0 and the table note says so. A network that ends in separate
   groups is still refused.

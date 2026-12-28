@@ -4133,9 +4133,9 @@ ui <- fluidPage(
             tags$details(class = "opt-more",
               tags$summary("More options: figures"),
               tags$div(class = "opt-row",
-                numericInput("rpt_fig_width", "Figure width (inches)", value = NA, min = 1, step = 0.5),
-                numericInput("rpt_fig_height", "Figure height (inches)", value = NA, min = 1, step = 0.5),
-                numericInput("rpt_fig_dpi", "Resolution (dpi)", value = NA, min = 72, step = 50),
+                numericInput("rpt_fig_width", "Figure width (inches)", value = NULL, min = 1, step = 0.5),
+                numericInput("rpt_fig_height", "Figure height (inches)", value = NULL, min = 1, step = 0.5),
+                numericInput("rpt_fig_dpi", "Resolution (dpi)", value = NULL, min = 72, step = 50),
                 selectInput("rpt_fig_format", "Figure format",
                   choices = c("Each engine's own" = "default", "PNG" = "png", "SVG" = "svg"))
               ),
