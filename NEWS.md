@@ -53,6 +53,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   `data(package = "surveyframe")`. `sframe_demo()` is unchanged and gives
   the same answers with their questionnaire and analysis plan. Each dataset
   has a help page that explains its columns.
+* Keyword in context counts every match. Its table stops at 20 matches unless
+  the plan says otherwise, and the sentence gave the rows of the table as the
+  number found.
 * ANP accepts a network whose goal nothing points back to. The goal gets a
   weight of 0 and the table note says so. A network that ends in separate
   groups is still refused.

@@ -1143,10 +1143,16 @@ sframe_run_term_context <- function(data, roles, options, instrument) {
   }
   tbl <- sframe_term_context(cleaned, term = term, window = window, max_matches = max_matches)
   tbl$respondent <- sframe_text_respondent_ids(data, tbl$respondent)
+  # The table stops at max_matches. The sentence counted its rows, so 28
+  # matches were reported as 20.
+  found <- nrow(sframe_term_context(cleaned, term = term, window = 0L,
+                                    max_matches = .Machine$integer.max))
+  matches <- paste0(sframe_count_noun(found, "match", "matches"),
+                    if (found > nrow(tbl)) sprintf(", the first %d shown", nrow(tbl)))
   list(
     test = "term_context", variable = item_id, term = term, table = tbl,
-    apa = sprintf("Keyword-in-context for \"%s\" in %s (N = %d responses, %d matches).",
-                  term, sframe_text_var(item_id), n_resp, nrow(tbl)),
+    apa = sprintf("Keyword-in-context for \"%s\" in %s (N = %d responses, %s).",
+                  term, sframe_text_var(item_id), n_resp, matches),
     prompt = "Read the surrounding context of each match for coherence with the research question."
   )
 }
