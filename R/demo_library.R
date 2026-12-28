@@ -258,9 +258,9 @@ sframe_demo_dir <- function() {
 #' @examples
 #' demo <- sframe_demo("two_group")
 #' demo
-#' head(demo$responses)
+#' head(demo$responses, 3)
 #' # the results to expect
-#' utils::read.csv(demo$results_path)[1:3, ]
+#' names(utils::read.csv(demo$results_path))
 #' # the answers only
 #' head(demo_two_group, 3)
 #' @family Demo functions
