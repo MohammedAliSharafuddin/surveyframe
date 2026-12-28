@@ -28,11 +28,18 @@ The answers of the \code{mediation_moderation} demo, as a plain data frame.
 A mediator that carries an effect and a moderator that changes it.
 The answers are made up for teaching.
 }
-\details{
-\code{sframe_demo("mediation_moderation")} gives the same answers together with the
-questionnaire and its analysis plan, which the functions that score, analyse
-and report need.
+\section{2 ways to load this demo}{
+
+\strong{The answers only:} \code{demo_mediation_moderation} is a plain data frame, ready for any R
+function.
+
+\strong{The whole demo:} \code{demo <- sframe_demo("mediation_moderation")} loads the
+questionnaire with its analysis plan (\code{demo$instrument}) and the same answers
+(\code{demo$responses}), with files for the codebook (\code{demo$codebook_path}) and
+the results to expect (\code{demo$results_path}).
+\code{run_analysis_plan(demo$responses, demo$instrument)} works out the results.
 }
+
 \examples{
 head(demo_mediation_moderation)
 # The same answers with their questionnaire and plan

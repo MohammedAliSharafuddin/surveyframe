@@ -27,11 +27,18 @@ The answers of the \code{small_sample} demo, as a plain data frame.
 A defensible answer when n is below 30.
 The answers are made up for teaching.
 }
-\details{
-\code{sframe_demo("small_sample")} gives the same answers together with the
-questionnaire and its analysis plan, which the functions that score, analyse
-and report need.
+\section{2 ways to load this demo}{
+
+\strong{The answers only:} \code{demo_small_sample} is a plain data frame, ready for any R
+function.
+
+\strong{The whole demo:} \code{demo <- sframe_demo("small_sample")} loads the
+questionnaire with its analysis plan (\code{demo$instrument}) and the same answers
+(\code{demo$responses}), with files for the codebook (\code{demo$codebook_path}) and
+the results to expect (\code{demo$results_path}).
+\code{run_analysis_plan(demo$responses, demo$instrument)} works out the results.
 }
+
 \examples{
 head(demo_small_sample)
 # The same answers with their questionnaire and plan

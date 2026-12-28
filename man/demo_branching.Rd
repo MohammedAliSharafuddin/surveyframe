@@ -28,12 +28,20 @@ Skip logic, and why a skipped question differs from a missing answer.
 The answers are made up for teaching.
 }
 \details{
-\code{sframe_demo("branching")} gives the same answers together with the
-questionnaire and its analysis plan, which the functions that score, analyse
-and report need.
-
 These demos use the same answers: \code{conversational_branching}.
 }
+\section{2 ways to load this demo}{
+
+\strong{The answers only:} \code{demo_branching} is a plain data frame, ready for any R
+function.
+
+\strong{The whole demo:} \code{demo <- sframe_demo("branching")} loads the
+questionnaire with its analysis plan (\code{demo$instrument}) and the same answers
+(\code{demo$responses}), with files for the codebook (\code{demo$codebook_path}) and
+the results to expect (\code{demo$results_path}).
+\code{run_analysis_plan(demo$responses, demo$instrument)} works out the results.
+}
+
 \examples{
 head(demo_branching)
 # The same answers with their questionnaire and plan

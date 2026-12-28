@@ -67,11 +67,17 @@ The answers of the \code{input_types} demo, as a plain data frame.
 Every input type SurveyBuilder and SurveyStudio support.
 The answers are made up for teaching.
 }
-\details{
-\code{sframe_demo("input_types")} gives the same answers together with the
-questionnaire and its analysis plan, which the functions that score, analyse
-and report need.
+\section{2 ways to load this demo}{
+
+\strong{The answers only:} \code{demo_input_types} is a plain data frame, ready for any R
+function.
+
+\strong{The whole demo:} \code{demo <- sframe_demo("input_types")} loads the
+questionnaire with its analysis plan (\code{demo$instrument}) and the same answers
+(\code{demo$responses}).
+\code{run_analysis_plan(demo$responses, demo$instrument)} works out the results.
 }
+
 \examples{
 head(demo_input_types)
 # The same answers with their questionnaire and plan
