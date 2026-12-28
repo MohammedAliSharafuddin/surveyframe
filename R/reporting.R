@@ -2237,7 +2237,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       f <- table(v)
       top <- names(f)[f == max(f)]
       shown <- ifelse(top %in% names(labels), unname(labels[top]), top)
-      c(sframe_and_list(shown), round(100 * max(f) / length(v), 1))
+      c(sframe_and_list(shown), 100 * max(f) / length(v))
     }
     modes <- t(vapply(raw_ids[categorical], mode_of, character(2)))
     cat_df <- tab[categorical, counts, drop = FALSE]

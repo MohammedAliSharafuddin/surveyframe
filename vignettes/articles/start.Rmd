@@ -44,6 +44,10 @@ pick a study. It opens in SurveyStudio on the Design screen, with its
 questionnaire, analysis plan and demonstration responses loaded, so every
 stage has something to show.
 
+In code, `sframe_demo("paired")` gives the questionnaire, plan and answers
+together, and `demo_paired` gives the answers alone as a data frame.
+`data(package = "surveyframe")` lists them all.
+
 ![SurveyStudio's Design screen with the training evaluation example open: the questionnaire's questions are listed in the centre and the screens in the left menu.](../templates/paired/design.png){width=100%}
 
 ## 5. Start your own study from a template

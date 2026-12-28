@@ -69,6 +69,10 @@ The package stores the compact instruments and datasets, and generates a
 notebook only when you ask: `sframe_demo_qmd()` creates one for whichever demo
 you choose.
 
+The answers of 22 demos are also ready as plain data frames, listed by
+`data(package = "surveyframe")`: `demo_two_group` holds the answers of the
+`two_group` demo. `sframe_demo()` adds the questionnaire and its analysis plan.
+
 ## Read this as your own field
 
 Every demo describes **an event**, its attendees and its sessions. That reads

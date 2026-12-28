@@ -37,7 +37,7 @@ test_that("counts are reported per split_by group", {
   b <- tb[tb$Group == "B" & tb$Code == "red", ]
   expect_equal(a$Frequency, 2)
   expect_equal(b$Frequency, 1)
-  expect_equal(a$Percent, round(2 / 3 * 100, 1))
+  expect_equal(a$Percent, round(2 / 3 * 100, 2))
   expect_equal(sum(tb$Frequency), 6)
 })
 
@@ -45,7 +45,7 @@ test_that("counts are weighted when weights are given", {
   tb <- run_choice(list(variables = "colour", weights = "w"))$categorical
   expect_equal(tb$Frequency[tb$Code == "red"], 3)
   expect_equal(tb$Frequency[tb$Code == "blue"], 6)
-  expect_equal(tb$Percent[tb$Code == "blue"], round(6 / 9 * 100, 1))
+  expect_equal(tb$Percent[tb$Code == "blue"], round(6 / 9 * 100, 2))
 })
 
 test_that("split_by and weights together", {

@@ -342,8 +342,9 @@ cent from software that uses its own simulated values. A ratio below 0.10
 passes. AHP compares at most 10 criteria, since R. W. Saaty (1987, p. 172)
 keeps the elements compared to about 10 or fewer, so that each priority stays
 above about 10 per cent. ANP takes the limit of the
-column-normalised supermatrix (T. L. Saaty, 1996) and refuses a reducible network,
-so a plain hierarchy goes to AHP. `?sframe_decision_options` gives the
+column-normalised supermatrix (T. L. Saaty, 1996). A goal
+that nothing leads back to gets a weight of 0, and a network that ends in
+separate groups of nodes is refused, so a plain hierarchy goes to AHP. `?sframe_decision_options` gives the
 detail.
 
 ELECTRE I divides each criterion's largest gap in the discordance index by

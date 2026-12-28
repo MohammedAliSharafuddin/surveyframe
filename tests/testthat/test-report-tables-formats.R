@@ -380,7 +380,8 @@ test_that("a date item has a mode, and only text typed in words has a dash", {
   v <- v[!is.na(v) & nzchar(v)]
   f <- table(v)
   expect_identical(cat_tab$mode[day], names(f)[which.max(f)])
-  expect_equal(as.numeric(cat_tab$mode_percent[day]), round(100 * max(f) / length(v), 1))
+  # Rounded once, when printed: 23 of 54 is 42.59, and it printed as 42.60.
+  expect_identical(cat_tab$mode_percent[day], sprintf("%.2f", 100 * max(f) / length(v)))
   expect_identical(cat_tab$mode[cat_tab$variable == "What should we do differently next year?"],
                    surveyframe:::sframe_not_applicable_cell)
 })

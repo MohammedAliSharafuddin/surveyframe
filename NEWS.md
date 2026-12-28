@@ -40,6 +40,24 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   a phone.
 * Responses with no ID are named in Quality and stay in the analysis. They were
   read as 1 repeated ID, and the duplicate rule could leave them out.
+* Percentages in the frequency, counts, term and n-gram tables, and Mode %
+  in the descriptives table, are right to the 2 decimals they print. They
+  were rounded to 1 decimal first, so 23 of 54 printed as 42.60 and now
+  prints as 42.59.
+* The figure width, height and resolution boxes on Report are empty until
+  you fill them. They held the text NA, which the browser reported as not a
+  number.
+* The answers of 22 demos are datasets, such as `demo_two_group`, listed by
+  `data(package = "surveyframe")`. `sframe_demo()` is unchanged and gives
+  the same answers with their questionnaire and analysis plan. Each dataset
+  has a help page that explains its columns.
+* ANP accepts a network whose goal nothing points back to. The goal gets a
+  weight of 0 and the table note says so. A network that ends in separate
+  groups is still refused.
+* The pairs `sframe_posthoc_results()` tests after Cochran's Q follow the
+  rule of a McNemar question: the exact test when fewer than 25 respondents
+  changed, otherwise chi-square with no continuity correction. `p_method`
+  names the one used.
 * Remove a response refuses an ID that is on 2 rows, since it would leave out
   both, and names the rows.
 * Analyse and the report say when a study states exclusion rules in words and
