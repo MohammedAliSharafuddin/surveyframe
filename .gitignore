@@ -26,6 +26,7 @@ data-raw/*
 !data-raw/build_unicode_nfc.R
 !data-raw/dump_unicode_nfc.pl
 !data-raw/build_demo_library.R
+!data-raw/build_demo_data.R
 !data-raw/demo_stories.R
 !data-raw/demo_calibration.R
 !data-raw/demo_calibration_targets.R
