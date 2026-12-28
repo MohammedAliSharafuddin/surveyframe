@@ -40,7 +40,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_open_text)
+head(demo_open_text[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("open_text")
 demo$instrument

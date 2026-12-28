@@ -43,7 +43,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_branching)
+head(demo_branching[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("branching")
 demo$instrument

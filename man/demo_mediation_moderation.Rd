@@ -41,7 +41,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_mediation_moderation)
+head(demo_mediation_moderation[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("mediation_moderation")
 demo$instrument

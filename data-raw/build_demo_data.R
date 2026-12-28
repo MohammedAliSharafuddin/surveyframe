@@ -83,7 +83,7 @@ for (name in own) {
     "#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.",
     "#' @source Made up by the surveyframe authors.",
     "#' @examples",
-    paste0("#' head(", id, ")"),
+    paste0("#' head(", id, "[1:6], 3)"),
     paste0("#' # The same answers with their questionnaire and plan"),
     paste0("#' demo <- sframe_demo(\"", name, "\")"),
     "#' demo$instrument",

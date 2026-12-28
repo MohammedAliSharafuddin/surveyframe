@@ -41,7 +41,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_correlation_regression)
+head(demo_correlation_regression[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("correlation_regression")
 demo$instrument
