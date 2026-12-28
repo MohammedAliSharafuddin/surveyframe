@@ -40,6 +40,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   a phone.
 * Responses with no ID are named in Quality and stay in the analysis. They were
   read as 1 repeated ID, and the duplicate rule could leave them out.
+* The pairs `sframe_posthoc_results()` tests after Cochran's Q follow the
+  rule of a McNemar question: the exact test when fewer than 25 respondents
+  changed, otherwise chi-square with no continuity correction. `p_method`
+  names the one used.
 * Remove a response refuses an ID that is on 2 rows, since it would leave out
   both, and names the rows.
 * Analyse and the report say when a study states exclusion rules in words and

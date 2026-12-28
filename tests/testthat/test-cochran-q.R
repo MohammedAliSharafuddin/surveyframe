@@ -56,3 +56,34 @@ test_that("C1: rows with no variation give an explained result, not NaN", {
   expect_false(is.null(res$error))
   expect_false(isTRUE(is.nan(res$Q)))
 })
+
+test_that("the follow-up pairs use the package's own McNemar rule", {
+  # They used R's default, which applies Edwards' correction whatever the
+  # number of changed pairs, so a pair could differ from the same pair tested
+  # by a McNemar question.
+  d <- sv_fixture("repeated")
+  vars <- c("b1", "b2", "b3")
+  ph <- sframe_posthoc_results(d, method = "cochran_q", measures = vars)$tables$pairwise_mcnemar
+  for (i in seq_len(nrow(ph))) {
+    one <- sframe_run_mcnemar(d, list(variables = c(ph$measure_1[i], ph$measure_2[i])))
+    expect_equal(ph$statistic[i], one$statistic)
+    expect_equal(ph$p[i], one$p)
+    expect_identical(ph$p_method[i], one$p_method)
+  }
+  # b1 against b3 has 17 and 9 changed pairs, 26 in all: chi-square, uncorrected.
+  k <- ph$measure_1 == "b1" & ph$measure_2 == "b3"
+  expect_equal(ph$statistic[k], (17 - 9)^2 / 26)
+  expect_equal(ph$p[k], stats::pchisq((17 - 9)^2 / 26, 1, lower.tail = FALSE))
+  # b1 against b2 has 7 and 7: the exact test.
+  k <- ph$measure_1 == "b1" & ph$measure_2 == "b2"
+  expect_equal(ph$p[k], stats::binom.test(7, 14)$p.value)
+  expect_equal(ph$p_adjusted, stats::p.adjust(ph$p, "holm"))
+})
+
+test_that("a pair nobody changed between has no follow-up test", {
+  d <- data.frame(a = c(1, 0, 1, 0, 1, 0), b = c(1, 0, 1, 0, 1, 0), c = c(0, 0, 1, 1, 0, 1))
+  ph <- sframe_posthoc_results(d, method = "cochran_q", measures = c("a", "b", "c"))$tables$pairwise_mcnemar
+  expect_identical(nrow(ph), 3L)
+  expect_true(is.na(ph$p[1]) && is.na(ph$statistic[1]) && is.na(ph$p_adjusted[1]))
+  expect_false(anyNA(ph$p[2:3]))
+})
