@@ -40,8 +40,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   a phone.
 * Responses with no ID are named in Quality and stay in the analysis. They were
   read as 1 repeated ID, and the duplicate rule could leave them out.
-* Mode % in the descriptives table is rounded once, when it is printed. 23
-  of 54 printed as 42.60 and now prints as 42.59.
+* Percentages in the frequency, counts, term and n-gram tables, and Mode %
+  in the descriptives table, are right to the 2 decimals they print. They
+  were rounded to 1 decimal first, so 23 of 54 printed as 42.60 and now
+  prints as 42.59.
 * ANP accepts a network whose goal nothing points back to. The goal gets a
   weight of 0 and the table note says so. A network that ends in separate
   groups is still refused.

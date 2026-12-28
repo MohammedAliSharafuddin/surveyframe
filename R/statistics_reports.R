@@ -1592,7 +1592,7 @@ sframe_choice_counts_table <- function(data, columns, kinds, instrument,
           Value = if (option %in% names(labels)) unname(labels[option]) else option,
           Code = col,
           Frequency = if (is.null(w)) as.integer(picked) else picked,
-          Percent = if (valid > 0) round(picked / valid * 100, 1) else NA_real_,
+          Percent = if (valid > 0) round(picked / valid * 100, 2) else NA_real_,
           stringsAsFactors = FALSE))
       }
       fr <- sframe_frequency_one(d, col, d_w, instrument)
@@ -1610,7 +1610,7 @@ sframe_choice_counts_table <- function(data, columns, kinds, instrument,
         }, numeric(1))
       }
       valid <- sum(one$Frequency)
-      one$Percent <- if (valid > 0) round(one$Frequency / valid * 100, 1) else NA_real_
+      one$Percent <- if (valid > 0) round(one$Frequency / valid * 100, 2) else NA_real_
       cbind(data.frame(Variable = rep(label_of(col), nrow(one)), stringsAsFactors = FALSE), one)
     })
     out <- do.call(rbind, rows)

@@ -625,14 +625,14 @@ sframe_frequency_one <- function(data, col, weights = NULL, instrument = NULL) {
   # missing row keeps its count and has no percentage.
   answered <- sum(tbl[!is.na(names(tbl))])
   missing <- sum(tbl[is.na(names(tbl))])
-  pct <- if (answered > 0) round(as.numeric(tbl) / answered * 100, 1) else rep(NA_real_, length(tbl))
+  pct <- if (answered > 0) round(as.numeric(tbl) / answered * 100, 2) else rep(NA_real_, length(tbl))
   pct[is.na(names(tbl))] <- NA_real_
   # The running total of the valid percent, down the categories in their
   # declared order (or by frequency when no order is declared), as SPSS and
   # jamovi print it. The missing row has none.
   cum <- rep(NA_real_, length(tbl))
   ok <- !is.na(names(tbl))
-  if (answered > 0) cum[ok] <- round(cumsum(as.numeric(tbl)[ok]) / answered * 100, 1)
+  if (answered > 0) cum[ok] <- round(cumsum(as.numeric(tbl)[ok]) / answered * 100, 2)
   weighted <- NULL
   if (!is.null(weights) && nzchar(weights) && weights %in% colnames(data)) {
     w <- sframe_num((data[[weights]]))
@@ -644,7 +644,7 @@ sframe_frequency_one <- function(data, col, weights = NULL, instrument = NULL) {
     )
     names(weighted)[names(weighted) == "x"] <- "Weighted_Frequency"
     weighted$Weighted_Percent <- if (sum(weighted$Weighted_Frequency, na.rm = TRUE) > 0) {
-      round(weighted$Weighted_Frequency / sum(weighted$Weighted_Frequency, na.rm = TRUE) * 100, 1)
+      round(weighted$Weighted_Frequency / sum(weighted$Weighted_Frequency, na.rm = TRUE) * 100, 2)
     } else {
       NA_real_
     }

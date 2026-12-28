@@ -241,7 +241,7 @@ sframe_term_frequency <- function(text, stop_words = NULL, top_n = 30L) {
   out <- data.frame(
     term = names(tbl),
     n    = as.integer(tbl),
-    pct  = round(as.numeric(tbl) / total * 100, 1),
+    pct  = round(as.numeric(tbl) / total * 100, 2),
     stringsAsFactors = FALSE, row.names = NULL
   )
   utils::head(out, top_n)
@@ -964,7 +964,7 @@ sframe_ngram_frequency <- function(text, n = 2L, stop_words = NULL, top_n = 30L)
   out <- data.frame(
     term = names(tbl),
     n    = as.integer(tbl),
-    pct  = round(as.numeric(tbl) / total * 100, 1),
+    pct  = round(as.numeric(tbl) / total * 100, 2),
     stringsAsFactors = FALSE, row.names = NULL
   )
   utils::head(out, top_n)

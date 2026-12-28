@@ -8,7 +8,7 @@ test_that("the cumulative percent runs to 100 over the valid answers", {
   tb <- r$table
   expect_true("Cumulative percent" %in% names(tb))
   ok <- !is.na(tb$Code)
-  expect_equal(tb$`Cumulative percent`[ok], round(cumsum(tb$Frequency[ok]) / 6 * 100, 1))
+  expect_equal(tb$`Cumulative percent`[ok], round(cumsum(tb$Frequency[ok]) / 6 * 100, 2))
   expect_equal(max(tb$`Cumulative percent`, na.rm = TRUE), 100)
   expect_true(is.na(tb$`Cumulative percent`[!ok]))
 })
