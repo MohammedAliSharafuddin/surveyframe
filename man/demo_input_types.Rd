@@ -27,9 +27,9 @@ A data frame with 120 rows and 47 columns:
 \item{\code{digital_trust}}{The online information appeared trustworthy.}
 \item{\code{digital_confusion}}{Online information made the planning process confusing.}
 \item{\code{service_matrix__Cleanliness}}{How far do you agree that each part of the service was good? Part: Cleanliness.}
-\item{\verb{service_matrix__Staff helpfulness}}{How far do you agree that each part of the service was good? Part: Staff helpfulness.}
-\item{\verb{service_matrix__Food quality}}{How far do you agree that each part of the service was good? Part: Food quality.}
-\item{\verb{service_matrix__Transport support}}{How far do you agree that each part of the service was good? Part: Transport support.}
+\item{\code{service_matrix__Staff helpfulness}}{How far do you agree that each part of the service was good? Part: Staff helpfulness.}
+\item{\code{service_matrix__Food quality}}{How far do you agree that each part of the service was good? Part: Food quality.}
+\item{\code{service_matrix__Transport support}}{How far do you agree that each part of the service was good? Part: Transport support.}
 \item{\code{value_slider}}{How would you rate value for money?}
 \item{\code{feature_ranking__service_quality}}{Rank the following features by importance. Part: service_quality.}
 \item{\code{feature_ranking__price}}{Rank the following features by importance. Part: price.}

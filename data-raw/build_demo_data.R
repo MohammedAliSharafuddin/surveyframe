@@ -69,7 +69,7 @@ for (name in own) {
     "#'",
     sprintf("#' @format A data frame with %d rows and %d columns:", nrow(d), ncol(d)),
     "#' \\describe{",
-    vapply(names(d), function(col) paste0("#'   \\item{`", col, "`}{", describe(col, demo$instrument), "}"), character(1), USE.NAMES = FALSE),
+    vapply(names(d), function(col) paste0("#'   \\item{\\code{", col, "}}{", describe(col, demo$instrument), "}"), character(1), USE.NAMES = FALSE),
     "#' }",
     "#' @section 2 ways to load this demo:",
     paste0("#' **The answers only:** `", id, "` is a plain data frame, ready for any R"),
