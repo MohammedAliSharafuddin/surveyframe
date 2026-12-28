@@ -51,7 +51,7 @@ questionnaire with its analysis plan (\code{demo$instrument}) and the same answe
 }
 
 \examples{
-head(demo_tourism_services)
+head(demo_tourism_services[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("tourism_services")
 demo$instrument

@@ -260,9 +260,9 @@ sframe_demo_dir <- function() {
 #' demo
 #' head(demo$responses)
 #' # the results to expect
-#' head(utils::read.csv(demo$results_path))
+#' utils::read.csv(demo$results_path)[1:3, ]
 #' # the answers only
-#' head(demo_two_group)
+#' head(demo_two_group, 3)
 #' @family Demo functions
 sframe_demo <- function(name, branded = FALSE, preview = interactive()) {
   idx <- sframe_demo_index()

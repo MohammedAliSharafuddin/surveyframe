@@ -33,7 +33,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_first_survey)
+#' head(demo_first_survey[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("first_survey")
 #' demo$instrument
@@ -71,7 +71,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_likert_scale)
+#' head(demo_likert_scale[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("likert_scale")
 #' demo$instrument
@@ -110,7 +110,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_matrix_likert)
+#' head(demo_matrix_likert[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("matrix_likert")
 #' demo$instrument
@@ -145,7 +145,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_two_group)
+#' head(demo_two_group[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("two_group")
 #' demo$instrument
@@ -182,7 +182,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_paired)
+#' head(demo_paired[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("paired")
 #' demo$instrument
@@ -219,7 +219,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_multi_group)
+#' head(demo_multi_group[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("multi_group")
 #' demo$instrument
@@ -255,7 +255,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_repeated)
+#' head(demo_repeated[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("repeated")
 #' demo$instrument
@@ -290,7 +290,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_categorical)
+#' head(demo_categorical[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("categorical")
 #' demo$instrument
@@ -327,7 +327,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_correlation_regression)
+#' head(demo_correlation_regression[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("correlation_regression")
 #' demo$instrument
@@ -364,7 +364,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_logistic)
+#' head(demo_logistic[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("logistic")
 #' demo$instrument
@@ -405,7 +405,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_factor_structure)
+#' head(demo_factor_structure[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("factor_structure")
 #' demo$instrument
@@ -447,7 +447,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_sem_pls)
+#' head(demo_sem_pls[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("sem_pls")
 #' demo$instrument
@@ -485,7 +485,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_branching)
+#' head(demo_branching[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("branching")
 #' demo$instrument
@@ -521,7 +521,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_open_text)
+#' head(demo_open_text[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("open_text")
 #' demo$instrument
@@ -576,7 +576,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_mcdm_choice)
+#' head(demo_mcdm_choice[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("mcdm_choice")
 #' demo$instrument
@@ -612,7 +612,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_small_sample)
+#' head(demo_small_sample[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("small_sample")
 #' demo$instrument
@@ -653,7 +653,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_multi_response)
+#' head(demo_multi_response[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("multi_response")
 #' demo$instrument
@@ -690,7 +690,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_weighted_survey)
+#' head(demo_weighted_survey[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("weighted_survey")
 #' demo$instrument
@@ -727,7 +727,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_mediation_moderation)
+#' head(demo_mediation_moderation[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("mediation_moderation")
 #' demo$instrument
@@ -764,7 +764,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_citing_sources)
+#' head(demo_citing_sources[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("citing_sources")
 #' demo$instrument
@@ -811,7 +811,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_tourism_services)
+#' head(demo_tourism_services[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("tourism_services")
 #' demo$instrument
@@ -886,7 +886,7 @@
 #' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
 #' @source Made up by the surveyframe authors.
 #' @examples
-#' head(demo_input_types)
+#' head(demo_input_types[1:6], 3)
 #' # The same answers with their questionnaire and plan
 #' demo <- sframe_demo("input_types")
 #' demo$instrument

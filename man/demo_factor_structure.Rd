@@ -45,7 +45,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_factor_structure)
+head(demo_factor_structure[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("factor_structure")
 demo$instrument

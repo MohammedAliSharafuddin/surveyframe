@@ -39,7 +39,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_two_group)
+head(demo_two_group[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("two_group")
 demo$instrument

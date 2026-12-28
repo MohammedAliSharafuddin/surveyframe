@@ -41,7 +41,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_citing_sources)
+head(demo_citing_sources[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("citing_sources")
 demo$instrument

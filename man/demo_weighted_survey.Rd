@@ -41,7 +41,7 @@ the results to expect (\code{demo$results_path}).
 }
 
 \examples{
-head(demo_weighted_survey)
+head(demo_weighted_survey[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("weighted_survey")
 demo$instrument

@@ -79,7 +79,7 @@ questionnaire with its analysis plan (\code{demo$instrument}) and the same answe
 }
 
 \examples{
-head(demo_input_types)
+head(demo_input_types[1:6], 3)
 # The same answers with their questionnaire and plan
 demo <- sframe_demo("input_types")
 demo$instrument
