@@ -496,6 +496,14 @@ reference:
       - sframe_demo
       - sframe_demo_qmd
 
+  - title: "Demo answers"
+    desc: >
+      The answers of 22 demos as plain data frames, ready in any R session.
+      `sframe_demo()` gives the same answers with their questionnaire and
+      analysis plan.
+    contents:
+      - starts_with("demo_")
+
   - title: "Methods"
     desc: >
       Print, format and summary methods, so every component prints and

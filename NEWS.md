@@ -47,6 +47,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * The figure width, height and resolution boxes on Report are empty until
   you fill them. They held the text NA, which the browser reported as not a
   number.
+* The answers of 22 demos are datasets, such as `demo_two_group`, listed by
+  `data(package = "surveyframe")`. `sframe_demo()` is unchanged and gives
+  the same answers with their questionnaire and analysis plan. Each dataset
+  has a help page that explains its columns.
 * ANP accepts a network whose goal nothing points back to. The goal gets a
   weight of 0 and the table note says so. A network that ends in separate
   groups is still refused.

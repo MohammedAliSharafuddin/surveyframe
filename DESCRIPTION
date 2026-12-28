@@ -18,6 +18,7 @@ URL: https://surveyframe.org,
 BugReports: https://github.com/MohammedAliSharafuddin/surveyframe/issues
 Encoding: UTF-8
 Language: en-GB
+LazyData: true
 SystemRequirements: Quarto (>= 1.7.0), optional, to render reports as Word or OpenDocument, and as PDF through LaTeX or Typst
 Roxygen: list(markdown = TRUE)
 Depends:
