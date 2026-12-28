@@ -40,6 +40,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   a phone.
 * Responses with no ID are named in Quality and stay in the analysis. They were
   read as 1 repeated ID, and the duplicate rule could leave them out.
+* ANP accepts a network whose goal nothing points back to. The goal gets a
+  weight of 0 and the table note says so. A network that ends in separate
+  groups is still refused.
 * The pairs `sframe_posthoc_results()` tests after Cochran's Q follow the
   rule of a McNemar question: the exact test when fewer than 25 respondents
   changed, otherwise chi-square with no continuity correction. `p_method`
