@@ -201,6 +201,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   supervisor deploys the collector, and the student collects with the web
   app address alone. They also say what this cannot stop: a person sending
   invented answers through the survey.
+* The guide for supervisors gains 2 sections. During collection gives a
+  weekly check of the answers. Handing over the data says how to pass on
+  a dated CSV copy and compare its plan fingerprint with the version the
+  supervisor kept.
 
 ## Upgrading from 0.4.3
 
