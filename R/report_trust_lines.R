@@ -1,0 +1,94 @@
+# R/report_trust_lines.R
+#
+# The sentences a report prints beside the sample sentence about what the
+# responses can and cannot show: that no one checked who answered, and when
+# the answers arrived. Both engines print the same sentences, in the study
+# section or at the start of Results.
+
+# Arrival times as UTC date-times. Text in ISO 8601 form is read with its
+# offset, so 10:02+04:00 is 06:02 UTC, and text with no offset is read as
+# UTC. A missing or unreadable value is NA.
+sframe_arrival_times <- function(x) {
+  n <- length(x)
+  out <- as.POSIXct(rep(NA_real_, n), origin = "1970-01-01", tz = "UTC")
+  if (!n) return(out)
+  if (inherits(x, "POSIXt")) {
+    out <- as.POSIXct(x)
+    attr(out, "tzone") <- "UTC"
+    return(out)
+  }
+  if (!is.character(x) && !is.factor(x)) return(out)
+  v <- trimws(as.character(x))
+  re <- paste0("^([0-9]{4}-[0-9]{2}-[0-9]{2})[T ]([0-9]{2}:[0-9]{2})(:[0-9]{2}(\\.[0-9]+)?)?",
+               "[ ]*(Z|[+-][0-9]{2}(:?[0-9]{2})?)?$")
+  ok <- !is.na(v) & grepl(re, v, perl = TRUE)
+  if (!any(ok)) return(out)
+  m <- regmatches(v[ok], regexec(re, v[ok], perl = TRUE))
+  part <- function(k) vapply(m, function(p) p[k], character(1))
+  secs <- part(4)
+  base <- as.POSIXct(paste0(part(2), " ", part(3), ifelse(nzchar(secs), secs, ":00")),
+                     tz = "UTC", format = "%Y-%m-%d %H:%M:%OS")
+  zone <- part(6)
+  offset <- vapply(zone, function(z) {
+    if (!nzchar(z) || z == "Z") return(0)
+    sign <- if (substr(z, 1, 1) == "-") -1 else 1
+    digits <- gsub("[^0-9]", "", z)
+    hh <- as.numeric(substr(digits, 1, 2))
+    mm <- if (nchar(digits) >= 4) as.numeric(substr(digits, 3, 4)) else 0
+    if (hh > 23 || mm > 59) return(NA_real_)
+    sign * (hh * 3600 + mm * 60)
+  }, numeric(1), USE.NAMES = FALSE)
+  out[ok] <- base - offset
+  out
+}
+
+# "Respondents' identity was not verified." with how many responses carry
+# an arrival time and the first and last date, printed when the responses
+# came through a surveyframe collector, which adds sframe_received_at.
+# Counted over every response received, before the plan's exclusions.
+sframe_report_identity_sentence <- function(data) {
+  d <- sframe_unscreened(data)
+  if (!is.data.frame(d) || !nrow(d) || !"sframe_received_at" %in% names(d)) return(NULL)
+  n <- nrow(d)
+  t <- sframe_arrival_times(d$sframe_received_at)
+  k <- sum(!is.na(t))
+  head <- "Respondents' identity was not verified."
+  if (k == 0L) {
+    return(paste(head, if (n == 1L) "The 1 response carries no readable arrival time."
+                       else sprintf("None of the %d responses carries a readable arrival time.", n)))
+  }
+  who <- if (k == n) {
+    if (n == 1L) "The 1 response carries the time it arrived" else
+      sprintf("All %d responses carry the time they arrived", n)
+  } else {
+    sprintf("%d of %d responses carry the time they arrived", k, n)
+  }
+  first <- sframe_plan_date_when(min(t, na.rm = TRUE), time = FALSE)
+  last <- sframe_plan_date_when(max(t, na.rm = TRUE), time = FALSE)
+  span <- if (identical(first, last)) paste0("on ", first) else paste0("from ", first, " to ", last)
+  paste0(head, " ", who, ", ", span, " (UTC).")
+}
+
+# The sentences that follow the sample sentence, as plain text, in the order
+# they print. NULL entries are left out.
+sframe_report_sample_extras <- function(data, instrument, include_quality = FALSE) {
+  if (is.null(data) || !is.data.frame(data)) return(list())
+  Filter(Negate(is.null), list(
+    identity = sframe_report_identity_sentence(data)
+  ))
+}
+
+# The sample paragraph: the sample sentence and the sentences that follow it.
+sframe_report_sample_paragraph <- function(sample, extras) {
+  if (is.null(sample)) return(NULL)
+  paste(c(sample, unlist(extras, use.names = FALSE)), collapse = " ")
+}
+
+# The Quarto engine's sample paragraph, from the content render_report()
+# computed. Content saved before the extras existed has none.
+sframe_report_sample_md <- function(content, include_quality = NULL) {
+  if (!length(content$sample_md)) return(NULL)
+  extras <- content$sample_extras_md %||% list()
+  if (isTRUE(include_quality)) extras$quality_summary <- NULL
+  paste(c(content$sample_md, unlist(extras, use.names = FALSE)), collapse = " ")
+}

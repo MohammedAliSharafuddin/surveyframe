@@ -612,7 +612,8 @@ sframe_report_section_code <- list(
       if (use_citations && length(cited_keys("study")))
         cat(sprintf("**Sources:** %s\n\n", cite(cited_keys("study"))))
       # The sample: responses in, the plan's exclusions, responses analysed.
-      if (has_data && length(content$sample_md)) cat(content$sample_md, "\n\n", sep = "")
+      if (has_data && length(content$sample_md))
+        cat(sframe_report_sample_md(content, params$include_quality), "\n\n", sep = "")
       if (!is.null(s$trace))
         print(apa_kable(s$trace, caption = "Objectives and the research questions that serve them"))
       if (length(s$unlinked))
@@ -825,7 +826,7 @@ sframe_report_section_code <- list(
       # The sample sentence opens Results when no study section carries it.
       if (has_data && length(content$sample_md) &&
           !(isTRUE(params$include_study %||% params$include_analysis) && !is.null(content$study)))
-        cat(content$sample_md, "\n\n", sep = "")
+        cat(sframe_report_sample_md(content, params$include_quality), "\n\n", sep = "")
       # The setup the code under each result runs after, printed once.
       if (show_code && has_data && length(content$code_setup)) {
         if (out_html) {

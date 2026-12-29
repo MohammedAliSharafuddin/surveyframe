@@ -205,6 +205,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   weekly check of the answers. Handing over the data says how to pass on
   a dated CSV copy and compare its plan fingerprint with the version the
   supervisor kept.
+* When the responses came through a surveyframe collector, the report says
+  after the sample sentence that respondents' identity was not verified. It
+  gives how many responses carry an arrival time, and the first and last
+  date. Both the standard and the full report print it.
 
 ## Upgrading from 0.4.3
 

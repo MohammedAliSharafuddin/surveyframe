@@ -1661,7 +1661,9 @@ sframe_clean_interpretations <- function(interpretations) {
     # The study the plan serves opens the report, before the data checks.
     # The sample sentence sits in the study, or opens Results when the report
     # has no study section.
-    sample <- sframe_report_sample_sentence(data, instrument)
+    sample <- sframe_report_sample_paragraph(
+      sframe_report_sample_sentence(data, instrument),
+      sframe_report_sample_extras(data, instrument, include_quality = include_quality))
     if (isTRUE(include_study)) {
       study_html <- sframe_study_html(instrument, sframe_md_keys(instrument, references), sample)
       if (nzchar(study_html)) sec$study <- sprintf("<section>%s</section>", study_html)
@@ -2495,6 +2497,10 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
          ss <- sframe_report_sample_sentence(data, instrument)
          if (!is.null(ss)) sframe_md_escape(ss)
        },
+       # The sentences after it. The template leaves out the quality summary
+       # when the report has its quality section.
+       sample_extras_md = lapply(sframe_report_sample_extras(data, instrument, include_quality = FALSE),
+                                 sframe_md_escape),
        # The standard report's table: the items no descriptive or frequency
        # research question reports, NULL when none is left, and the line
        # naming what it left out.
