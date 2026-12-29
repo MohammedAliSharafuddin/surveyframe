@@ -67,6 +67,20 @@ authenticates as you, so a private sheet is readable with no sharing
 change.
 }
 
+\section{A supervisor's Sheet}{
+The Sheet can belong to the researcher or to a supervisor. If the
+supervisor owns it, the supervisor makes the Sheet, deploys the collector
+and gives the student the web app address. The student makes the script
+with this function, or downloads it from SurveyStudio's Host stage, and
+sends it to the supervisor. The student needs no access to the Sheet to
+collect. The collector writes with the access of whoever deployed it, and
+the Host stage's test answer goes to the web app address alone. For
+analysis, the supervisor sends a CSV copy or gives view access.
+
+This keeps the student from editing the stored rows. It cannot stop a
+person sending invented answers through the survey.
+}
+
 \examples{
 instr <- read_sframe(
   system.file("extdata", "demos", "two_group.sframe",

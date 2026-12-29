@@ -194,6 +194,14 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   before. surveyframe 0.4.3 reading strictly refuses a Sheet that has the
   new columns, so read such a Sheet with this version.
 
+## Who holds the answers
+
+* The Google Sheet that receives the answers can belong to a supervisor.
+  Host, the `export_google_sheet()` help and the guides say how: the
+  supervisor deploys the collector, and the student collects with the web
+  app address alone. They also say what this cannot stop: a person sending
+  invented answers through the survey.
+
 ## Upgrading from 0.4.3
 
 Code written for 0.4.3 may stop running, or read a column differently,

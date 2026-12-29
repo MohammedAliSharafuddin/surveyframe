@@ -3788,7 +3788,12 @@ ui <- fluidPage(
         tags$div(class = "card",
           tags$div(class = "card-title", "The Google Sheet that receives the answers"),
           tags$p(class = "hint",
-            "Responses go to a Google Sheet you own, through an Apps Script collector bound to it. Keep the sheet private. The collector writes with your access, so the sheet needs no sharing."),
+            "Responses go to a Google Sheet, through an Apps Script collector bound to it. The Sheet can belong to you or to your supervisor. Keep it private. The collector writes with the access of whoever deployed it, so the Sheet needs no sharing."),
+          # A supervisor can hold the Sheet. The collector runs as its
+          # deployer and the Host test posts to the web app address, so the
+          # student collects with the address alone.
+          tags$p(class = "hint", id = "host-supervisor-sheet",
+            "If your supervisor owns it, download the Apps Script in step 1 with the URL left empty and send it to them. They make the Sheet, deploy the collector and give you the web app address, and you go on at step 7. You need no access to the Sheet to collect, and the test below needs only the address. For analysis, your supervisor sends you a CSV copy or gives you view access. This keeps you from editing the stored rows. It cannot stop a person sending invented answers through the survey."),
           tags$p(class = "hint", id = "collect-text-limit",
             "A Google Sheets cell holds at most 50,000 characters, so the survey caps each open answer at 50,000. A longer paste is cut in the form, where the respondent sees it, not later in the Sheet."),
           tags$p(class = "hint", id = "host-computer",

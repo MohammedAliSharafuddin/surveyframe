@@ -91,7 +91,7 @@ your own study.
 |---|---|---|
 | **Design** | Write the questions and preview the survey as respondents see it | `sframe_instrument()`, `preview_survey()` |
 | **Plan** | Tie each research question to its test, variables, hypotheses and decision rule, before any answer arrives | `sframe_plan()` |
-| **Host** | Set up your own Google Sheet, or another survey tool, to receive answers, and pass a test answer | `export_google_sheet()` |
+| **Host** | Set up a Google Sheet, yours or your supervisor's, or another survey tool, to receive answers, and pass a test answer | `export_google_sheet()` |
 | **Collect** | Download the survey as 1 web page and share its link | `export_survey()` |
 | **Responses** | Load the responses, look for failed attention checks, speeding, identical answers across a scale and missing answers, then run the plan as written | `read_responses()`, `sframe_quality_results()`, `run_analysis_plan()` |
 | **Report** | Produce a results report in APA 7 style, with the references and every amendment kept in the file | `render_report()`, `sframe_get_references()`, `amend_sframe()`, `sframe_get_amendments()` |
