@@ -1839,7 +1839,7 @@ function asgiToRes(res, body) {
 var useCaching = false;
 var cacheName = "::shinyliveServiceworker";
 var sfFamily = "sfpreview-0.4.4-";
-var version = sfFamily + "v10-sf-0.4.3-20261226115054";
+var version = sfFamily + "v10-sf-0.4.3-20261229185847";
 // surveyframe: the cache of engine and package files, kept across republishes.
 var sfFilesCache = "sffiles-" + sfFamily;
 var sfMan = null;
@@ -2007,6 +2007,8 @@ self.addEventListener("fetch", function(event) {
     })());
     return;
   }
+  // surveyframe: a cache-only request from the developer tools is not ours.
+  if (request.cache === "only-if-cached" && request.mode !== "same-origin") return;
   if (self.location.origin !== url.origin) {
     // surveyframe: R packages from the webR repository, kept for offline use.
     if (request.method === "GET" && /^https:\/\/(repo|webr)\.r-wasm\.org\//.test(request.url)) {
