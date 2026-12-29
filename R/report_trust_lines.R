@@ -69,11 +69,64 @@ sframe_report_identity_sentence <- function(data) {
   paste0(head, " ", who, ", ", span, " (UTC).")
 }
 
+# The standard report leaves out the data quality section, so it says in 1
+# or 2 sentences what the checks flagged. The numbers come from the quality
+# result the Quality screen shows, over every response received. Each
+# respondent counts once in the total, and the counts for each check can
+# pass it when 1 respondent met 2 checks.
+sframe_report_quality_summary <- function(qr, exclusions_off = FALSE) {
+  if (!inherits(qr, "sframe_quality_report")) return(NULL)
+  n <- as.integer(qr$summary$n_respondents %||% 0L)
+  if (n < 1L) return(NULL)
+  total <- as.integer(qr$summary$n_flagged %||% 0L)
+  no_cut <- if (is.null(qr$timing$threshold_seconds)) "No cut-off for fast answers was set."
+  if (total == 0L) {
+    first <- if (n == 1L) "The quality checks did not flag the 1 response." else
+      sprintf("The quality checks flagged none of the %d responses.", n)
+    return(paste(c(first, no_cut), collapse = " "))
+  }
+  phrase <- c("Attention check" = "failed an attention check",
+              "Too fast" = "answered too fast",
+              "Straight-lining" = "gave the same answer throughout",
+              "Missing answers" = "left too many questions unanswered",
+              "Duplicate" = "repeated an earlier response",
+              "Screening answer" = "gave an answer the plan excludes",
+              "Removed response" = "removed by an amendment",
+              "Outside the accepted range" = "gave an answer outside the accepted range")
+  flags <- qr$flags
+  why <- character(0)
+  if (is.data.frame(flags) && nrow(flags)) {
+    for (chk in intersect(names(phrase), unique(flags$check))) {
+      why <- c(why, paste(length(unique(flags$row[flags$check == chk])), phrase[[chk]]))
+    }
+    met <- tapply(flags$check, flags$row, function(v) length(unique(v)))
+    if (any(met > 1)) why <- c(why, paste(sum(met > 1), "met more than 1 of these"))
+  }
+  ex <- as.integer(qr$summary$n_excluded %||% 0L)
+  excluded <- if (isTRUE(exclusions_off)) {
+    "The plan's exclusions were switched off."
+  } else if (ex == 0L) {
+    if (total == 1L) "The plan excluded none." else "The plan excluded none of them."
+  } else if (ex >= total) {
+    if (total == 1L) "The plan excluded it." else "The plan excluded all of them."
+  } else {
+    sprintf("The plan excluded %d of them.", ex)
+  }
+  first <- sprintf("The quality checks flagged %d of %d %s%s.", total, n,
+                   sframe_plural(n, "response"),
+                   if (length(why)) paste0(": ", sframe_and_list(why)) else "")
+  paste(c(first, excluded, no_cut), collapse = " ")
+}
+
 # The sentences that follow the sample sentence, as plain text, in the order
 # they print. NULL entries are left out.
 sframe_report_sample_extras <- function(data, instrument, include_quality = FALSE) {
   if (is.null(data) || !is.data.frame(data)) return(list())
+  qr <- if (!isTRUE(include_quality))
+    tryCatch(sframe_report_quality(data, instrument), error = function(e) NULL)
   Filter(Negate(is.null), list(
+    quality_summary = if (!isTRUE(include_quality)) sframe_report_quality_summary(
+      qr, exclusions_off = isTRUE(attr(data, "sframe_no_exclusions"))),
     identity = sframe_report_identity_sentence(data)
   ))
 }

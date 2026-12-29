@@ -209,6 +209,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   after the sample sentence that respondents' identity was not verified. It
   gives how many responses carry an arrival time, and the first and last
   date. Both the standard and the full report print it.
+* The standard report says beside the sample sentence what the quality
+  checks flagged and how many the plan excluded, with the numbers the
+  Quality screen shows. The full report keeps its Data Quality section.
 
 ## Upgrading from 0.4.3
 
