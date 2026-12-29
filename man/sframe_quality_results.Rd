@@ -19,7 +19,9 @@ sframe_quality_results(
   exclude = NULL,
   straightline_scope = "scale",
   exclude_answers = NULL,
-  exclude_respondents = NULL
+  exclude_respondents = NULL,
+  burst_count = 20L,
+  burst_minutes = 10
 )
 }
 \arguments{
@@ -116,6 +118,15 @@ responses were removed from the analysis, matched against the
 response data are not changed. In an analysis plan this is the quality
 check's \code{options = list(exclude_respondents = "DEMO-051")}, which
 SurveyStudio's Remove a response sets and records as an amendment.}
+
+\item{burst_count}{Integer or NULL. A burst is any stretch in which at
+least this many responses arrived within \code{burst_minutes}, read from the
+column \code{sframe_received_at} that a surveyframe collector adds. The
+respondent's device sets \code{started_at} and \code{submitted_at}, so they are not
+used. Overlapping stretches join into 1 burst. The check never excludes
+anyone and does not count towards the flags. \code{NULL} turns it off.}
+
+\item{burst_minutes}{Numeric. The length of the stretch, in minutes.}
 }
 \value{
 An object of class \code{sframe_quality_report}, a named list with
@@ -133,7 +144,12 @@ rows that gave an excluding answer),
 the ids the data do not hold),
 \code{flags} (1 row per respondent and reason, with the
 respondent, the check, the reason and whether it excludes) and
-\code{exclusions} (the rows excluded, with their reasons). Use \code{print()} for
+\code{exclusions} (the rows excluded, with their reasons) and
+\code{bursts} (\code{checked}, FALSE when no arrival time exists or the check is
+off, \code{table} with 1 row per burst giving its first and last arrival in
+UTC and its size \code{n}, \code{rows} with the rows of each burst, and
+\code{n_no_time}, the rows left out for a missing or unreadable arrival
+time). Use \code{print()} for
 a formatted summary.
 }
 \description{

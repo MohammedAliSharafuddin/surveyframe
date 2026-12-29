@@ -6703,6 +6703,16 @@ server <- function(input, output, session) {
         }
       ),
 
+      # Many answers in a few minutes, by the time each reached the
+      # collector. Shown, never flagged or excluded.
+      {
+        bl <- sframe_burst_lines(qr$bursts)
+        if (length(bl)) tags$div(class = "card", id = "quality-bursts",
+          tags$div(class = "card-title", "Bursts of answers"),
+          tags$p(bl[1]),
+          if (length(bl) > 1) tags$ul(lapply(bl[-1], tags$li)))
+      },
+
       tags$div(class = "card",
         tags$div(class = "card-title", "Duplicates and missingness"),
         if (isTRUE(qr$duplicates$checked)) {

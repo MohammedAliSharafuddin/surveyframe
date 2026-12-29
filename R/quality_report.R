@@ -259,6 +259,13 @@ sframe_timing_report <- function(
 #'   response data are not changed. In an analysis plan this is the quality
 #'   check's `options = list(exclude_respondents = "DEMO-051")`, which
 #'   SurveyStudio's Remove a response sets and records as an amendment.
+#' @param burst_count Integer or NULL. A burst is any stretch in which at
+#'   least this many responses arrived within `burst_minutes`, read from the
+#'   column `sframe_received_at` that a surveyframe collector adds. The
+#'   respondent's device sets `started_at` and `submitted_at`, so they are not
+#'   used. Overlapping stretches join into 1 burst. The check never excludes
+#'   anyone and does not count towards the flags. `NULL` turns it off.
+#' @param burst_minutes Numeric. The length of the stretch, in minutes.
 #'
 #' @return An object of class `sframe_quality_report`, a named list with
 #'   elements: `summary`, `attention`, `timing`, `straightline`, `missing`,
@@ -275,7 +282,12 @@ sframe_timing_report <- function(
 #'   the ids the data do not hold),
 #'   `flags` (1 row per respondent and reason, with the
 #'   respondent, the check, the reason and whether it excludes) and
-#'   `exclusions` (the rows excluded, with their reasons). Use `print()` for
+#'   `exclusions` (the rows excluded, with their reasons) and
+#'   `bursts` (`checked`, FALSE when no arrival time exists or the check is
+#'   off, `table` with 1 row per burst giving its first and last arrival in
+#'   UTC and its size `n`, `rows` with the rows of each burst, and
+#'   `n_no_time`, the rows left out for a missing or unreadable arrival
+#'   time). Use `print()` for
 #'   a formatted summary.
 #' @export
 #' @seealso [sframe_attention_check()], [read_responses()], [score_scales()]
@@ -312,7 +324,9 @@ sframe_quality_results <- function(
     exclude                 = NULL,
     straightline_scope      = "scale",
     exclude_answers         = NULL,
-    exclude_respondents     = NULL
+    exclude_respondents     = NULL,
+    burst_count             = 20L,
+    burst_minutes           = 10
 ) {
   sframe_check_instrument(instrument)
   stopifnot(is.data.frame(data))
@@ -602,6 +616,11 @@ sframe_quality_results <- function(
     removed$not_found <- setdiff(removed_ids, as.character(ids))
   }
 
+  # --- Bursts ---
+  # Many answers in a few minutes. It has ordinary causes, so it is shown
+  # and never flags or excludes anyone.
+  bursts <- sframe_response_bursts(data, burst_count, burst_minutes)
+
   # --- Summary ---
   total_flags <- length(unique(c(
     removed$rows,
@@ -662,7 +681,8 @@ sframe_quality_results <- function(
       removed      = removed,
       flags        = flags,
       exclude      = exclude,
-      exclusions   = exclusions
+      exclusions   = exclusions,
+      bursts       = bursts
     ),
     class = "sframe_quality_report"
   )
@@ -774,6 +794,11 @@ print.sframe_quality_report <- function(x, ...) {
     n_out <- nrow(rg$values)
     cat(sprintf("\nOutside the accepted range: %d answer%s\n", n_out,
                 if (n_out == 1L) "" else "s"))
+  }
+  bl <- sframe_burst_lines(x$bursts)
+  if (length(bl)) {
+    cat("\n", bl[1], "\n", sep = "")
+    for (s in bl[-1]) cat("  ", s, "\n", sep = "")
   }
   pr <- x$problems
   if (is.data.frame(pr) && nrow(pr) > 0) {
@@ -1259,3 +1284,49 @@ sframe_screening_check <- function(data, instrument, exclude_answers) {
   }
   out
 }
+
+# Bursts of arrivals: each stretch in which at least `count` responses
+# arrived within `minutes`, by the collector's arrival time in UTC.
+# Overlapping stretches join into 1. Rows with no readable arrival time are
+# left out and counted.
+sframe_response_bursts <- function(data, count = 20L, minutes = 10) {
+  empty <- data.frame(first = as.POSIXct(character(0), tz = "UTC"),
+                      last = as.POSIXct(character(0), tz = "UTC"), n = integer(0))
+  out <- list(checked = FALSE, count = count, minutes = minutes, table = empty,
+              rows = list(), n_no_time = 0L)
+  if (is.null(count)) return(out)
+  if (!is.numeric(count) || length(count) != 1L || is.na(count) || count < 2 ||
+      count != round(count)) {
+    rlang::abort("`burst_count` is a whole number of 2 or more, or NULL to turn the check off.",
+                 class = "sframe_error")
+  }
+  if (!is.numeric(minutes) || length(minutes) != 1L || is.na(minutes) || minutes <= 0) {
+    rlang::abort("`burst_minutes` is a number of minutes above 0.", class = "sframe_error")
+  }
+  out$count <- as.integer(count)
+  if (!is.data.frame(data) || !"sframe_received_at" %in% names(data)) return(out)
+  t <- sframe_arrival_times(data$sframe_received_at)
+  out$n_no_time <- sum(is.na(t))
+  if (all(is.na(t))) return(out)
+  out$checked <- TRUE
+  rows <- which(!is.na(t))
+  rows <- rows[order(t[rows])]
+  s <- as.numeric(t[rows])
+  # The last arrival within the stretch that opens at each arrival.
+  end <- findInterval(s + minutes * 60, s)
+  hit <- which(end - seq_along(s) + 1L >= count)
+  if (!length(hit)) return(out)
+  starts <- hit
+  ends <- end[hit]
+  reach <- cummax(ends)
+  group <- cumsum(c(TRUE, starts[-1] > reach[-length(reach)]))
+  first <- tapply(starts, group, min)
+  last <- tapply(ends, group, max)
+  out$rows <- unname(Map(function(a, b) sort(rows[a:b]), first, last))
+  out$table <- data.frame(
+    first = as.POSIXct(s[first], origin = "1970-01-01", tz = "UTC"),
+    last = as.POSIXct(s[last], origin = "1970-01-01", tz = "UTC"),
+    n = as.integer(last - first + 1L), row.names = NULL)
+  out
+}
+

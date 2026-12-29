@@ -122,12 +122,12 @@ sframe_report_quality_summary <- function(qr, exclusions_off = FALSE) {
 # they print. NULL entries are left out.
 sframe_report_sample_extras <- function(data, instrument, include_quality = FALSE) {
   if (is.null(data) || !is.data.frame(data)) return(list())
-  qr <- if (!isTRUE(include_quality))
-    tryCatch(sframe_report_quality(data, instrument), error = function(e) NULL)
+  qr <- tryCatch(sframe_report_quality(data, instrument), error = function(e) NULL)
   Filter(Negate(is.null), list(
     quality_summary = if (!isTRUE(include_quality)) sframe_report_quality_summary(
       qr, exclusions_off = isTRUE(attr(data, "sframe_no_exclusions"))),
-    identity = sframe_report_identity_sentence(data)
+    identity = sframe_report_identity_sentence(data),
+    burst = sframe_report_burst_sentence(qr)
   ))
 }
 
@@ -144,4 +144,59 @@ sframe_report_sample_md <- function(content, include_quality = NULL) {
   extras <- content$sample_extras_md %||% list()
   if (isTRUE(include_quality)) extras$quality_summary <- NULL
   paste(c(content$sample_md, unlist(extras, use.names = FALSE)), collapse = " ")
+}
+
+# 1 clause for each burst: "42 responses arrived between 10:02 and 10:12
+# UTC on 3 March 2027".
+sframe_burst_clauses <- function(bursts) {
+  tb <- bursts$table
+  if (!is.data.frame(tb) || !nrow(tb)) return(character(0))
+  vapply(seq_len(nrow(tb)), function(k) {
+    a <- tb$first[k]; b <- tb$last[k]
+    day_a <- sframe_plan_date_when(a, time = FALSE)
+    day_b <- sframe_plan_date_when(b, time = FALSE)
+    hm <- function(t) format(t, "%H:%M", tz = "UTC")
+    when <- if (identical(day_a, day_b)) {
+      sprintf("between %s and %s UTC on %s", hm(a), hm(b), day_a)
+    } else {
+      sprintf("between %s UTC on %s and %s UTC on %s", hm(a), day_a, hm(b), day_b)
+    }
+    paste(sframe_count_noun(tb$n[k], "response"), "arrived", when)
+  }, character(1))
+}
+
+# The report's burst sentences, printed when the check found a burst.
+sframe_report_burst_sentence <- function(qr) {
+  b <- if (inherits(qr, "sframe_quality_report")) qr$bursts
+  if (!isTRUE(b$checked)) return(NULL)
+  cl <- sframe_burst_clauses(b)
+  if (!length(cl)) return(NULL)
+  shown <- utils::head(cl, 3)
+  more <- length(cl) - length(shown)
+  first <- paste0(paste(shown, collapse = " and "),
+                  if (more > 0) sprintf(", with %d more %s", more, sframe_plural(more, "burst")), ".")
+  one <- length(cl) == 1L
+  paste(first,
+        if (one) "A class, a reminder or a popular post can explain this."
+        else "A class, a reminder or a popular post can explain these.",
+        if (one) "Check it against how the link was shared."
+        else "Check them against how the link was shared.")
+}
+
+# The burst lines the print method and SurveyStudio's Quality screen show.
+sframe_burst_lines <- function(bursts) {
+  if (is.null(bursts)) return(character(0))
+  if (is.null(bursts$count)) return("Bursts: the check is turned off.")
+  head <- sprintf("Bursts of %d or more responses within %s minutes, by arrival time:",
+                  bursts$count, format(bursts$minutes))
+  if (!isTRUE(bursts$checked)) {
+    return(paste(head, "not checked, since no response carries an arrival time."))
+  }
+  cl <- sframe_burst_clauses(bursts)
+  c(paste(head, if (length(cl)) sframe_count_noun(length(cl), "burst") else "none."),
+    cl,
+    if (bursts$n_no_time > 0)
+      sprintf("%s with no readable arrival time left out.",
+              sframe_count_noun(bursts$n_no_time, "response")),
+    if (length(cl)) "A burst never excludes anyone. Check it against how the link was shared.")
 }

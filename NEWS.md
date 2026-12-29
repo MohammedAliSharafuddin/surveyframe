@@ -212,6 +212,12 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * The standard report says beside the sample sentence what the quality
   checks flagged and how many the plan excluded, with the numbers the
   Quality screen shows. The full report keeps its Data Quality section.
+* `sframe_quality_results()` looks for bursts: any stretch in which 20 or
+  more responses arrived within 10 minutes, by the arrival time a
+  surveyframe collector writes. `burst_count` and `burst_minutes` change
+  the size, and `burst_count = NULL` turns it off. A burst never excludes
+  anyone and does not count as a flag. The print method, the Quality
+  screen and both reports say when it happened.
 
 ## Upgrading from 0.4.3
 
