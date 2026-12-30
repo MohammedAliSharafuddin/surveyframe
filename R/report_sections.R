@@ -899,6 +899,9 @@ sframe_report_section_code <- list(
           next
         }
         declare_md(r)
+        # The sources of the method that ran, so they reach the list.
+        mref <- if (use_citations) sframe_method_references_line(r)
+        if (!is.null(mref)) cat(sprintf("**%s:** %s\n\n", mref$label, mref$cite))
         scale_entries <- Filter(function(e) is.list(e) && !is.null(e$scale_id), r)
         # Planned or exploratory, decided by render_report().
         if (isTRUE(r$exploratory)) cat(sprintf("**%s**\n\n", r$exploratory_label))
@@ -979,9 +982,10 @@ sframe_report_section_code <- list(
         }
         interp_md(r)
         # No list of references under each analysis: R and surveyframe are
-        # cited once at the top of the report, the sources the user linked
-        # to this analysis print beside its declaration, and the References
-        # section lists them all, as the built-in engine does.
+        # cited once at the top of the report, the sources of the method and
+        # those the user linked to this analysis print beside its declaration,
+        # and the References section lists them all, as the built-in engine
+        # does.
         if (!use_citations && length(r$citations) > 0)
           fallback_refs <- c(fallback_refs, unlist(r$citations))
       }

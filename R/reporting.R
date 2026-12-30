@@ -1956,6 +1956,10 @@ sframe_clean_interpretations <- function(interpretations) {
         if (!is.null(img)) plot_html <- paste(c(plot_html, sframe_apa_figure(img, ep_title)), collapse = "\n")
       }
       declared <- declaration_html(result)
+      # The sources of the method that ran, so they reach the list.
+      mref <- sframe_method_references_line(result)
+      if (!is.null(mref)) declared <- paste0(declared,
+        sprintf("<p><strong>%s:</strong> %s</p>", mref$label, mref$cite))
       extra <- interp_html(result)
       # A CFA/SEM/PLS-SEM syntax block has no table or chart to show: its
       # entire output is the generated syntax text, so that goes where a

@@ -935,6 +935,11 @@ after these changes.
 
 ## Analysis
 
+* A report with answers cites the sources of each method that ran, such as
+  "Method references: (Cohen, 1988; Field, 2018)", beside its result, and
+  lists them under References. The plan already did. Since 0.4.3 the report
+  listed only R, surveyframe and the sources you added.
+
 * In the declared plan and the codebook, a scale method declared with no
   variables names the scales it runs on, "Every scale: organisation". The
   Variables cell was blank.

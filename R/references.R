@@ -742,6 +742,18 @@ sframe_reference_problems <- function(instrument) {
   problems
 }
 
+# The sources of the method behind 1 result, for the line both report engines
+# print under what the block declared: a label and "[@a; @b]", worded as the
+# plan words it. R and surveyframe are cited once at the top of the report, so
+# they are left out. NULL when the method has no source or did not run.
+sframe_method_references_line <- function(result) {
+  if (!is.null(result$error)) return(NULL)
+  keys <- setdiff(names(result$citations %||% list()), c("r_core", "surveyframe"))
+  if (!length(keys)) return(NULL)
+  list(label = if (length(keys) > 1) "Method references" else "Method reference",
+       cite = sframe_cite_text(keys))
+}
+
 # The citation keys a set of analysis results relies on, in first-use order.
 sframe_method_reference_keys <- function(results) {
   if (is.null(results)) return(character(0))
