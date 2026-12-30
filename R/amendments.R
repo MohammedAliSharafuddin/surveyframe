@@ -471,6 +471,25 @@ sframe_component_changes <- function(before, after) {
   as.list(out)
 }
 
+# True when a change touched wording only: the text of questions, help,
+# answer options, the title, or the welcome, consent and thank-you pages,
+# with the same items, codes and structure. Such a change is a correction,
+# so the dialog starts on it. The builder's sframeWordingOnly() keeps the
+# same rule.
+sframe_amendment_wording_keys <- c("label", "labels", "help", "placeholder", "text",
+  "prompt", "description", "title", "instructions", "intro", "version",
+  "intro_text", "consent_text", "message")
+sframe_amendment_wording_only <- function(pp, np, changed, design) {
+  if (!length(changed) || length(design)) return(FALSE)
+  if (!all(changed %in% c("items", "choices", "meta", "render"))) return(FALSE)
+  strip <- function(v) {
+    if (!is.list(v)) return(v)
+    if (!is.null(names(v))) v <- v[!names(v) %in% sframe_amendment_wording_keys]
+    lapply(v, strip)
+  }
+  all(vapply(changed, function(k) identical(strip(pp[[k]]), strip(np[[k]])), logical(1)))
+}
+
 # What Studio's amendment dialog shows before a change is applied: the
 # fields, the scales whose scoring changes, the models and plan blocks
 # touched, whether the change is design tier whatever is chosen, and the
@@ -493,6 +512,7 @@ sframe_amendment_preview <- function(previous, instrument) {
     changed_fields = d$changed_fields,
     design_changes = d$design_changes,
     design_forced = length(d$design_changes) > 0,
+    wording_only = sframe_amendment_wording_only(pp, np, d$changed_fields, d$design_changes),
     scales = scales,
     models = names(models), model_detail = models,
     plan_blocks = names(plan), plan_detail = plan,

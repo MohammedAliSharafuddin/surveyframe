@@ -4543,12 +4543,13 @@ function updCue(blank){
   if(blank&&!done&&!settingsSaved){if(!s.classList.contains('sf-cue'))s.classList.add('sf-cue');}else{s.classList.remove('sf-cue');}
 }
 function promptSteps(){
+  // Saving is the third step and waits on a question: a new study that Studio opened has none.
   var studio=typeof STUDIO_HOST!=='undefined'&&STUDIO_HOST,save=studio?'Save to Studio':'Save .sframe';
   var qs=S.items.filter(function(i){return i.type!=='section_break'&&i.type!=='text_block';});
   return [
     {t:'Survey settings',b:'Give the survey its title and authors, and describe the study.',done:settingsSaved,btn:'Open survey settings',go:"openSettings('meta')"},
     {t:'Add your first question',b:'Pick a question type from the list.',done:qs.length>0,btn:'Add a question',go:"event.stopPropagation();closeCfgMenu();openMenu('fabMenu','fabMoreBtn')"},
-    {t:save,b:studio?'Make this survey the questionnaire Studio has open.':'Download the survey as a .sframe file.',done:!dirty&&(!!lastSaved||!!openedAt||(studio&&qs.length>0)),btn:save,go:'saveSframe()'}];
+    {t:save,b:studio?'Make this survey the questionnaire Studio has open.':'Download the survey as a .sframe file.',done:qs.length>0&&!dirty&&(!!lastSaved||!!openedAt||studio),btn:save,go:'saveSframe()'}];
 }
 function renderPrompt(){
   var el=document.getElementById('cPrompt');if(!el)return;
@@ -5016,7 +5017,7 @@ function authOrcidMsg(v){
   if(!v||v.replace(/^https?:\/\/(www\.)?orcid\.org\//,'').length<19)return '';
   return orcidId(v)?'':"This ORCID iD is not valid. It is 16 digits in 4 groups, such as 0000-0002-1825-0097, and the last is a check digit.";
 }
-var orcidTried={};
+var orcidTried={},orcidFilled={};
 function authOrcidInput(i,v){
   var r=authRows[i];if(!r)return;r.orcid=v;
   var m=document.getElementById('auth-msg-'+i);if(m)m.textContent=authOrcidMsg(v);
@@ -5030,6 +5031,8 @@ function orcidFetch(i){
   var r=authRows[i];if(!r)return Promise.resolve(false);
   var id=orcidId(r.orcid);
   if(!id){toast(r.orcid.trim()?authOrcidMsg(r.orcid)||'Type the full ORCID iD first.':'Type an ORCID iD first.','err');return Promise.resolve(false);}
+  // A row this iD has already filled, with the name unchanged, needs no second request.
+  if(orcidFilled[id]&&r.name.trim()===orcidFilled[id]){toast('Already filled from ORCID: '+r.name+'.','inf');return Promise.resolve(true);}
   if(typeof fetch!=='function'){toast('This browser cannot reach ORCID. Type the name instead.','err');return Promise.resolve(false);}
   var api='https://pub.orcid.org/v3.0/'+id,opt={headers:{'Accept':'application/json'}};
   function val(x){return x&&x.value?String(x.value).trim():'';}
@@ -5044,7 +5047,7 @@ function orcidFetch(i){
     });
     var row=authRows[i];if(!row||orcidId(row.orcid)!==id)return false;
     if(!full){toast('ORCID shows no public name for this iD. Type the name instead.','err');return false;}
-    if(!row.name.trim())row.name=full;
+    if(!row.name.trim()){row.name=full;orcidFilled[id]=full;}
     if(aff&&!row.affiliation.trim())row.affiliation=aff;
     renderAuths();toast('Filled from ORCID: '+row.name+(aff?', '+aff:'')+'.','ok');return true;
   }).catch(function(){toast('Could not reach ORCID for this iD. Check it, or type the name instead.','err');return false;});
@@ -5636,13 +5639,13 @@ function sframeSuggestVersion(version,tier){
     reason:'A correction fixes data or wording, so the patch number moves.'};
 }
 // True when a save changed only wording: the text of questions, help,
-// options or the title, with the same items, codes and structure. Such a
-// change is a wording correction, so the dialog starts on the pipeline tier,
-// where it started on design for every instrument revision.
-var SFRAME_WORDING_KEYS=['label','labels','help','placeholder','text','prompt','description','title','instructions','intro','version'];
+// options, the title or the welcome, consent and thank-you pages, with the
+// same items, codes and structure. Such a change is a wording correction, so
+// the dialog starts on the pipeline tier. R's sframe_amendment_wording_only() keeps the same rule.
+var SFRAME_WORDING_KEYS=['label','labels','help','placeholder','text','prompt','description','title','instructions','intro','version','intro_text','consent_text','message'];
 function sframeWordingOnly(o,payload,changed){
   if(!changed.length)return false;
-  if(changed.some(function(k){return['items','choices','meta'].indexOf(k)<0;}))return false;
+  if(changed.some(function(k){return['items','choices','meta','render'].indexOf(k)<0;}))return false;
   var strip=function(v){
     if(Array.isArray(v))return v.map(strip);
     if(v&&typeof v==='object'){var r={};Object.keys(v).forEach(function(k){if(SFRAME_WORDING_KEYS.indexOf(k)<0)r[k]=strip(v[k]);});return r;}

@@ -85,7 +85,9 @@ sframe_studio_cite_field <- function(tag, label) {
 sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(),
                                       allow_new = FALSE) {
   code <- defaults$reason_code %||% "instrument_revision"
-  tier <- if (isTRUE(preview$design_forced)) "design" else sframe_amendment_default_tier(code)
+  tier <- if (isTRUE(preview$design_forced)) "design" else
+    if (isTRUE(preview$wording_only) && identical(code, "instrument_revision")) "pipeline" else
+    sframe_amendment_default_tier(code)
   tiers <- c("Correction: data or wording" = "pipeline",
              "Design amendment: what is measured or analysed" = "design")
   if (isTRUE(preview$design_forced)) tiers <- tiers[tiers == "design"]
@@ -150,7 +152,7 @@ sframe_studio_amend_info <- function(preview, start_label, defaults = list(),
     changed_fields = as.list(preview$changed_fields %||% character(0)),
     design_changes = as.list(preview$design_changes %||% character(0)),
     design_forced = isTRUE(preview$design_forced),
-    wording_only = FALSE,
+    wording_only = isTRUE(preview$wording_only),
     can_amend = TRUE,
     suggest_design = sug("design"),
     suggest_pipeline = sug("pipeline"),
@@ -219,7 +221,8 @@ sframe_studio_amend_server <- function(id) {
     shiny::observeEvent(input$reason_code, {
       p <- pending
       if (is.null(p) || isTRUE(p$preview$design_forced)) return()
-      t <- sframe_amendment_default_tier(input$reason_code)
+      t <- if (isTRUE(p$preview$wording_only) && identical(input$reason_code, "instrument_revision")) "pipeline" else
+        sframe_amendment_default_tier(input$reason_code)
       shiny::updateSelectInput(session, "tier", selected = t)
     }, ignoreInit = TRUE)
     shiny::observeEvent(input$tier, {
