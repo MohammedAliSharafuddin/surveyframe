@@ -9,8 +9,11 @@ for stakeholders in 1 connected record.
 
 ## Your steps
 
-1. Install R, RStudio and surveyframe, as the
-   [Get started](../start.html) page shows.
+1. Choose how to start. SurveyStudio runs in the browser at
+   <https://studio.surveyframe.org>, with nothing to install. The first visit
+   downloads about 37 MB, and the work stays in that browser until you press
+   **Download a copy**. For work in code or on large data, install R, RStudio
+   and surveyframe, as the [Get started](../start.html) page shows.
 2. Start from an example. The [questionnaire templates](../templates.html)
    include customer satisfaction, employee engagement and decision-making
    studies to adapt.
