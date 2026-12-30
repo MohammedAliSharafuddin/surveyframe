@@ -26,11 +26,20 @@ has_tidytext   <- requireNamespace("tidytext", quietly = TRUE)
 has_quanteda   <- requireNamespace("quanteda", quietly = TRUE)
 has_stm        <- requireNamespace("stm", quietly = TRUE)
 has_igraph     <- requireNamespace("igraph", quietly = TRUE)
-# The plots are drawn as SVG where the R build has cairo. The network and
-# topic plots are drawn with many fine lines, which a PNG stores at more than
-# twice the size, and the package file has to stay below 5 MB.
-knitr::opts_chunk$set(fig.width = 7, fig.height = 4.2, dpi = 96,
-                      dev = if (isTRUE(capabilities("cairo"))) "svg" else "png")
+# The plots are drawn as SVG where the R build can open the svg device. The
+# network and topic plots are drawn with many fine lines, which a PNG stores
+# at more than twice the size, and the package file has to stay below 5 MB.
+# A Mac without XQuartz reports cairo but cannot load it, so the device is
+# opened once here, and the plots fall back to PNG at 72 dpi when it fails.
+svg_ok <- tryCatch({
+  f <- tempfile(fileext = ".svg")
+  grDevices::svg(f)
+  grDevices::dev.off()
+  unlink(f)
+  TRUE
+}, error = function(e) FALSE, warning = function(w) FALSE)
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.2, dpi = if (svg_ok) 96 else 72,
+                      dev = if (svg_ok) "svg" else "png")
 ```
 
 ```{=html}
