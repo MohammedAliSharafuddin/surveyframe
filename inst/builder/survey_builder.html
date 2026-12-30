@@ -4774,13 +4774,25 @@ var RQ_SAMPLES=[
   'What is the distribution of responses across age groups?',
   'Does the measurement model fit the six-construct structure?'
 ];
-var DR_SAMPLES=[
-  'If p < .05, conclude the groups differ and report the effect size with its direction.',
-  'A positive correlation with p < .05 supports the association. Report r and its magnitude.',
-  'If the coefficient is significant, service quality is retained as a predictor in the model.',
-  'Report the three most frequent categories and their percentages.',
-  'CFI at or above .95 and RMSEA at or below .06 support the hypothesised structure.'
-];
+// The example in the empty Decision rule box, 1 for each kind of method. It is
+// a placeholder only: it never fills the box, is never saved and changes no
+// hash. No p value where no test is run, and a test names its effect size and
+// direction.
+var DR_NONE='Choose a method first, and an example rule for that method shows here.';
+var DR_BY_FAMILY={
+  descriptive:'Report the mean and standard deviation, or the count and percentage of each answer. Describe the pattern. No test is run, so there is no p value.',
+  data_quality:'Exclude a response flagged by 2 or more checks, and report how many were excluded and why.',
+  group_comparison:'If p < .05, conclude that the groups differ. Report the effect size and which group scored higher.',
+  related_samples:'If p < .05, conclude that the scores changed between conditions. Report the effect size and the direction of the change.',
+  association:'If p < .05, conclude that the variables are related. Report the coefficient, its sign and its size.',
+  regression:'If p < .05 for a predictor, keep it in the model. Report its coefficient with its sign, and how well the model fits.',
+  categorical:'If p < .05, conclude that the 2 variables are related. Report Cram\u00e9r\'s V or the odds ratio, and which cells differ most from what was expected.',
+  measurement:'Accept the scale if its values meet the cut-offs set now, for example a reliability of .70 or above. Report each value with the number of items.',
+  model:'Retain the model if it meets the cut-offs set now, for example loadings of .70 or above and, for CB-SEM, a CFI of .95 or above. Report each value.',
+  decision:'Report the weights or the ranking. Accept the judgements if their consistency ratio is below .10, where the method gives one.',
+  text:'Report the most frequent terms, or the topics, with an example passage for each. No test is run, so there is no p value.'
+};
+function drExample(){var el=document.getElementById('rq-interp');if(!el)return;var t=(document.getElementById('rq-test')||{}).value||'',reg=ANALYSIS_REGISTRY[t];el.setAttribute('placeholder',reg?(DR_BY_FAMILY[reg.family]||DR_NONE):DR_NONE);}
 var rqPhTimers=[];
 function animatePlaceholder(elId,samples){
   var el=document.getElementById(elId);if(!el)return null;
@@ -4798,7 +4810,7 @@ function animatePlaceholder(elId,samples){
 function startRQPlaceholders(){
   stopRQPlaceholders();
   rqPhTimers.push(animatePlaceholder('rq-q',RQ_SAMPLES));
-  rqPhTimers.push(animatePlaceholder('rq-interp',DR_SAMPLES));
+  drExample();
   rqPhTimers=rqPhTimers.filter(Boolean);
 }
 function stopRQPlaceholders(){rqPhTimers.forEach(clearInterval);rqPhTimers=[];}
@@ -7285,7 +7297,7 @@ function interpOf(rq){var i=(rq&&rq.interpretation)||'';return i===ruleOf(rq)?''
 function hypLines(rq){var h=rq.hypotheses||{},a=writtenHyp(h.null),b=writtenHyp(h.alternative);return(a?'<div><strong>H0:</strong> '+esc(a)+'</div>':'')+(b?'<div><strong>H1:</strong> '+esc(b)+'</div>':'');}
 function onTestChg(renderRoles){
   if(renderRoles!==false)renderRoleFields({});
-  planOptsRender();rqSizeRender();
+  planOptsRender();rqSizeRender();drExample();
   var t=document.getElementById('rq-test').value,reg=ANALYSIS_REGISTRY[t]||{},cits=reg.refs||[];
   var af=document.getElementById('rq-alpha-field');if(af)af.style.display=reg.showAlpha?'block':'none';
   var hf=document.getElementById('rq-hyp-field');if(hf)hf.style.display=reg.showHypotheses?'block':'none';

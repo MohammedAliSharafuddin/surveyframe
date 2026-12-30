@@ -26,7 +26,9 @@ test_that("Studio's CFA guidance has no semicolon", {
 
 test_that("the builder's sample rules and CFA hint have no semicolon", {
   ctx <- builder_context()
-  expect_false(grepl(";", ctx$eval("DR_SAMPLES.join(' ')"), fixed = TRUE))
+  rules <- ctx$eval("Object.keys(DR_BY_FAMILY).map(function(k){return DR_BY_FAMILY[k];}).concat([DR_NONE]).join(' ')")
+  expect_true(nchar(rules) > 0)
+  expect_false(grepl(";", rules, fixed = TRUE))
   src <- builder_script()
   expect_true(grepl("Justify any construct with fewer than three.", src, fixed = TRUE))
   expect_false(grepl("indicators; fewer than three", src, fixed = TRUE))
