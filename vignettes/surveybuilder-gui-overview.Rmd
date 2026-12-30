@@ -77,9 +77,10 @@ dim(responses)
 
 SurveyBuilder runs entirely in the browser, with no R behind it, so it
 authors the design and leaves the computing to R or SurveyStudio. Its
-Plan mode has 3 tabs, Plan, Declared analyses and Expected outputs, with a 3-panel layout
-underneath: a list of variables and constructs on the left, the research
-questions in the middle, and an output preview with the model builder on the right.
+Plan mode has 3 tabs, Plan, Declared analyses and Expected outputs, with 2
+panes underneath: the variables, an output preview and the model builder on
+the left, and the research questions on the right. On a phone the 2 panes
+stand one above the other, with the research questions first.
 
 The Plan tab is where the research design is written. The "+ Add research question" button
 opens a form that records the research question, the family and method, the
@@ -95,12 +96,13 @@ The Declared analyses tab lists the plans that need data, and Expected outputs
 sketches the report they will fill. Neither computes anything. SurveyBuilder stores each plan
 with an empty result, because the browser cannot run R. The statistics are
 produced later, either in an R session with `run_analysis_plan()` or in
-SurveyStudio. The output preview on the right shows counts, such as the number
+SurveyStudio. The output preview on the left shows counts, such as the number
 of plans, the number of data-dependent run items, and the number of saved
 models.
 
-The model builder, also on the right, creates constructs from the scales and
-adds structural paths. The `.sframe` stores that model specification, and
+The model builder, below the output preview, is closed until you open it,
+and opens by itself when the study already holds a model. It creates
+constructs from the scales and adds structural paths. The `.sframe` stores that model specification, and
 surveyframe can generate lavaan or seminr syntax from it. The Google Sheets
 tab of Survey settings does not collect data on its own. It downloads the Apps
 Script collector with **Generate collector (.gs)** and lists the steps to

@@ -751,6 +751,9 @@ body[data-mode="analyse"] .sidebar{display:none}
 .plan-msg.ok{background:var(--cs-l2);color:var(--cs-t);border-color:var(--cs-bd)}
 .preview-card{border:1px solid var(--cb);border-radius:8px;background:var(--cg);padding:10px;font-size:12px;color:var(--t2);line-height:1.5}
 .preview-card[hidden]{display:none}
+.mb-block>summary{cursor:pointer;list-style-position:inside}
+.mb-block[open]>summary{margin-bottom:8px}
+.an-split>.an-rqs:first-child{border-bottom:1px solid var(--cb)}
 .model-list{font-size:11px;color:var(--t2);margin-top:8px;display:flex;flex-direction:column;gap:5px}
 .model-row{border:1px solid var(--cb);border-radius:7px;background:var(--cf);padding:7px}
 .model-paths{margin-top:4px;display:flex;gap:3px;flex-wrap:wrap}
@@ -1198,8 +1201,8 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
         <div class="an-vars-body">
           <div id="anVars"></div>
           <div class="preview-card" id="anOutputPreview" style="margin:10px 8px">Choose an analysis method to preview planned tables, decision rules, and reporting references.</div>
-          <div class="preview-card" style="margin:0 8px 10px">
-            <strong>Model builder</strong>
+          <details class="preview-card mb-block" id="mbBlock" style="margin:0 8px 10px">
+            <summary class="mb-sum"><strong>Model builder, for CFA, SEM and PLS models</strong></summary>
             <p style="margin:6px 0 10px">Create constructs from scales, choose lavaan or seminr syntax, and save model JSON into the .sframe file.</p>
             <div class="field"><label class="fl" for="mb-type">R package that fits the model</label><div class="fc"><select id="mb-type"><option value="cfa">lavaan CFA</option><option value="cb_sem">lavaan CB-SEM</option><option value="pls_sem">seminr PLS-SEM</option></select></div><span class="fhint">The output engine.</span></div>
             <button type="button" class="btn sf-secondary" onclick="modelFromScales()">Create model from scales</button>
@@ -1212,7 +1215,7 @@ kbd{display:inline-block;padding:1px 5px;border:1px solid var(--cb);
             <button type="button" class="btn sf-secondary" onclick="exportModelSyntax()">Export syntax</button>
             <div id="modelList" class="model-list"></div>
             <textarea id="modelSyntaxOut" class="syntax-box" aria-label="Model syntax or JSON output" readonly placeholder="Model syntax or JSON appears here."></textarea>
-          </div>
+          </details>
         </div>
       </div>
       <div class="an-rqs">
@@ -7601,6 +7604,8 @@ function modelLabelById(id){var m=(S.models||[]).find(function(x){return x.id===
 function alphaText(a){return '\u03b1 = '+String(a).replace(/^0\./,'.');}
 function renderModelBuilder(){
   var models=S.models||[],sel=document.getElementById('mb-model'),from=document.getElementById('mb-from'),to=document.getElementById('mb-to'),list=document.getElementById('modelList');
+  // A study that already holds a model opens the block, once, so a user who closes it is not overruled.
+  var blk=document.getElementById('mbBlock');if(blk){if(models.length&&!blk.dataset.auto){blk.open=true;blk.dataset.auto='1';}else if(!models.length){delete blk.dataset.auto;}}
   if(!sel||!from||!to||!list)return;
   var previous=sel.value;
   sel.innerHTML=models.length?models.map(function(m){return'<option value="'+esc(m.id)+'">'+esc(modelLabel(m))+'</option>';}).join(''):'<option value="">No saved models</option>';
@@ -7660,8 +7665,15 @@ function reportSkeletonHtml(plans){
   out+='</div>';
   return out;
 }
+// Where the Plan panes stack, as on a phone, Research questions comes first.
+// The panes are moved in the page itself, so the reading and Tab order match
+// the screen. On a wide screen Variables and model stays on the left.
+function placeAnPanes(){var sp=document.querySelector('.an-split');if(!sp)return;var v=sp.querySelector(':scope>.an-vars'),r=sp.querySelector(':scope>.an-rqs');if(!v||!r)return;var first=getComputedStyle(sp).display==='grid'?v:r;if(sp.firstElementChild!==first)sp.insertBefore(first,sp.firstElementChild);}
+window.addEventListener('resize',placeAnPanes);
+if(typeof MutationObserver==='function')new MutationObserver(placeAnPanes).observe(document.documentElement,{attributes:true,attributeFilter:['data-size']});
+document.addEventListener('DOMContentLoaded',placeAnPanes);
 function renderAnalyse(){
-  var vl=document.getElementById('anVars');if(!vl)return;
+  var vl=document.getElementById('anVars');if(!vl)return;placeAnPanes();
   renderModelBuilder();
   var vars=getAllVars();
   vl.innerHTML=vars.length?vars.map(function(v){var i=v.item||{},m=v.meta||varLevel(v.id),cs=i.choice_set||'',sc=i.scale_id||'';return'<div class="vmeta"><div class="vmeta-id">'+esc(v.id)+'</div><div class="vmeta-lbl">'+esc((i.label||v.label||'').slice(0,90))+'</div><div class="vmeta-badges"><span class="vbadge '+esc(m.cls)+'">'+esc(m.code)+'</span><span class="vbadge">'+esc(m.type||v.kind)+'</span>'+(cs?'<span class="vbadge">choice: '+esc(cs)+'</span>':'')+(sc?'<span class="vbadge">scale: '+esc(sc)+'</span>':'')+(i.required?'<span class="vbadge">required</span>':'<span class="vbadge">missing allowed</span>')+'</div></div>';}).join(''):'<p style="font-size:11px;color:var(--t3);padding:8px">Define items and scales to see variables here.</p>';
