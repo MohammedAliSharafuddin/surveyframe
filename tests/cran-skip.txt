@@ -8,7 +8,10 @@
 # when NOT_CRAN is "true". Regenerate from tools/time-tests.R.
 # The files added since then were timed the same way on 24 December 2026, and
 # the 83 that took 0.5 s or more were added to the list.
+# The 6 files added for 0.5 on 1 January 2027 took 0.5 s or more each.
 0.3.1-fixes
+access-code
+access-code-browser
 accessors
 ahp-criteria-limit
 ahp-criteria-limit-block
@@ -151,6 +154,7 @@ mcda-steps
 mcdm-fixture
 mcnemar-convention
 mediation-moderation-output
+method-sources
 method-tree
 missing-rule-conflict
 missing-skip-logic
@@ -163,6 +167,7 @@ numeric-limits
 one-sided-tests
 paired-direction
 pdf-attribution
+place-markers
 plan-dating
 plan-dispatch
 plan-document
@@ -257,6 +262,8 @@ scale-validity
 schema-conformance
 seal
 security-fields
+sem-demos
+sem-demos-browser
 seminr-indirect
 serialisation-fixed-point
 sframe-print-status
