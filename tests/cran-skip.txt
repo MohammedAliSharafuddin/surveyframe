@@ -321,6 +321,7 @@ studio-interp-store
 studio-interpret-cards-browser
 studio-item-flags
 studio-layout-browser
+studio-leave-demo-browser
 studio-missing-codebook
 studio-namespace
 studio-new-ask-first

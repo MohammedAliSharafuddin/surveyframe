@@ -27,6 +27,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * A draft in Design saves itself to SurveyStudio, Save settings opens the
   questionnaire with a title alone, and unsaved work opens again after a
   refresh. A source added before the first question is kept.
+* Start a new questionnaire opens Design straight after you leave a demo. On a
+  slow phone it warned of unsaved changes when there were none.
 * The note `library(surveyframe)` prints is shorter. It opens with
   `launch_studio()`, names the citation command, and asks for bug
   reports, with links to the issues page, the website and the repository.
@@ -135,6 +137,18 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   categories, taller for many horizontal bars or wrapped labels. A size you
   state still wins, and `sframe_save_figures()` now sizes each chart this
   way when `width` and `height` are left out.
+* Long words along the x axis of a chart no longer print over each other.
+  Labels that do not fit side by side turn to 90 degrees, and a report draws
+  the chart larger where they need the room.
+* The correlation matrix, interaction and repeated measures charts turn their
+  labels in the same way.
+* A chart in a Word report starts at the left margin. It began half an inch
+  in, so a wide chart ran past the right margin.
+* A DEMATEL map whose factor names would print over each other or over the
+  arrows shows a short code at each point, with a key to the names under it.
+* A DEMATEL map draws its 10 strongest arrows at most, and the note under it
+  says how many relations reach the threshold. A map of 10 factors drew about
+  50 arrows, and none could be followed.
 * `export_redcap()` writes a REDCap data dictionary and
   `export_limesurvey()` a LimeSurvey survey file. Each names the questions
   the platform cannot hold and those it holds in a simpler form.

@@ -186,3 +186,42 @@ test_that("a chart's item label stays with the chart's number", {
   paras <- regmatches(out, gregexpr("<w:p>.*?</w:p>", out, perl = TRUE))[[1]]
   expect_identical(grepl("<w:keepNext />", paras, fixed = TRUE), c(FALSE, TRUE, TRUE, TRUE, FALSE))
 })
+
+test_that("a chart in a Word report has no first-line indent", {
+  # A 6.2-inch word map began half an inch in and ran past the right margin.
+  p <- function(style, inner, ppr = "") paste0("<w:p><w:pPr><w:pStyle w:val=\"", style, "\" />", ppr, "</w:pPr><w:r>", inner, "</w:r></w:p>\n    ")
+  pic <- "<w:drawing><wp:inline /></w:drawing>"
+  xml <- paste0(p("BodyText", "<w:t>Text.</w:t>"), p("BodyText", pic), p("FirstParagraph", pic),
+                p("BodyText", pic, "<w:spacing w:before=\"240\" />"), p("CaptionedFigure", pic), p("FirstParagraph", "<w:t>More.</w:t>"))
+  out <- surveyframe:::sframe_docx_figure_style(xml)
+  styles <- regmatches(out, gregexpr("(?<=w:pStyle w:val=\")[^\"]+", out, perl = TRUE))[[1]]
+  expect_identical(styles, c("BodyText", "Figure", "Figure", "Figure", "CaptionedFigure", "FirstParagraph"))
+  expect_match(out, "<w:pStyle w:val=\"Figure\" /><w:spacing w:before=\"240\" />", fixed = TRUE)
+})
+
+test_that("every chart in a built Word report fits between the margins", {
+  skip_if_not_slow()
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("tidytext")
+  skip_if(!nzchar(Sys.which("quarto")), "Quarto is not installed")
+  skip_on_cran()
+  d <- sframe_demo("open_text")
+  ins <- d$instrument
+  ins$analysis_plan <- Filter(function(b) b$method %in% c("co_occurrence", "term_freq"), ins$analysis_plan)
+  f <- tempfile(fileext = ".docx")
+  dir <- tempfile("docx-")
+  on.exit(unlink(c(f, dir), recursive = TRUE), add = TRUE)
+  suppressMessages(suppressWarnings(render_report(ins, data = d$responses, output_file = f, format = "docx", open = FALSE)))
+  utils::unzip(f, exdir = dir)
+  doc <- paste(readLines(file.path(dir, "word", "document.xml"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  sty <- paste(readLines(file.path(dir, "word", "styles.xml"), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  charts <- regmatches(doc, gregexpr("<w:p>(?:(?!</w:p>).)*?<w:drawing>(?:(?!</w:p>).)*</w:p>", doc, perl = TRUE))[[1]]
+  expect_gt(length(charts), 0L)
+  expect_match(charts, "^<w:p><w:pPr><w:pStyle w:val=\"Figure\" />", perl = TRUE)
+  figure <- regmatches(sty, regexpr("(?s)<w:style [^>]*w:styleId=\"Figure\".*?</w:style>", sty, perl = TRUE))
+  expect_length(figure, 1L)
+  expect_no_match(figure, "w:ind ", fixed = TRUE)
+  # A4 less 2 margins of 1 inch is 9026 twips, at 635 EMU each.
+  width <- as.numeric(regmatches(charts, regexpr("(?<=<wp:extent cx=\")[0-9]+", charts, perl = TRUE)))
+  expect_true(all(width <= 9026 * 635))
+})

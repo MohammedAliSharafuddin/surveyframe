@@ -405,6 +405,30 @@ sframe_report_setup_code <- quote({
     else cat("\n\n", if (nzchar(note)) paste0("*Note.* ", note, "\n\n"), keep_close("Figure"), sep = "")
   }
 
+  # A chart at the figure size of its chunk. One that needs more room, a heat
+  # map of 30 words or a chart with a key under it, is written to its own file
+  # at the size sframe_page_plot() gives, since a chunk has 1 figure size. A
+  # size the user states stays.
+  sized_n <- 0L
+  figure_print <- function(p) {
+    p <- sframe_figure_plot(p)
+    now <- knitr::opts_current$get()
+    stated <- nzchar(params$fig_width %||% "") || nzchar(params$fig_height %||% "")
+    sized <- tryCatch(sframe_page_plot(p, now$fig.width, now$fig.height, fixed = stated),
+                      error = function(e) NULL)
+    if (is.null(sized)) return(print(p))
+    # Called outside a document being knitted, there is no page to fill.
+    if ((sized$width == now$fig.width && sized$height == now$fig.height) ||
+        !isTRUE(getOption("knitr.in.progress"))) return(print(sized$plot))
+    sized_n <<- sized_n + 1L
+    file <- tryCatch(
+      sframe_page_figure(sized, knitr::fig_path(sprintf("-sized-%d", sized_n), now),
+                         now$dev[1], (now$dpi %||% 96) * (if (out_html) now$fig.retina %||% 1 else 1)),
+      error = function(e) NULL)
+    if (is.null(file)) return(print(sized$plot))
+    cat("\n\n![](", file, "){width=", format(sized$width), "in}\n\n", sep = "")
+  }
+
   # Figure size, resolution and format from render_report(figures = ). Empty
   # keeps the defaults. A stated dpi is the pixel density the figure is
   # written at, so retina doubling is turned off.
@@ -758,7 +782,7 @@ sframe_report_section_code <- list(
                        if (!is.null(chart$note)) paste0(chart$note, " \n\n"))
         # Numbered and titled after rendering, as the built-in engine's are.
         figure_start(chart$figure_open, chart$title, lead)
-        if (!is.null(chart$plot)) print(sframe_figure_plot(chart$plot)) else chart$draw()
+        if (!is.null(chart$plot)) figure_print(chart$plot) else chart$draw()
         figure_end()
       }
     }
@@ -970,14 +994,14 @@ sframe_report_section_code <- list(
         # unit per research question.
         if (!is.null(r$plot)) {
           figure_start(r$figure_open, r$caption_text)
-          print(sframe_figure_plot(r$plot))
+          figure_print(r$plot)
           figure_end(r$figure_note)
         }
         # A second chart beside the first: a regression's standardised
         # coefficients, a mediation's path diagram.
         for (ep in r$extra_plots) {
           figure_start(ep$figure_open, ep$caption_text)
-          print(sframe_figure_plot(ep$plot))
+          figure_print(ep$plot)
           figure_end()
         }
         interp_md(r)

@@ -105,7 +105,7 @@ sframe_format_result <- function(result, data, instrument = NULL,
   if (format %in% c("png", "svg")) {
     out$chart_file <- if (inherits(out$chart, "ggplot")) {
       f <- tempfile(fileext = paste0(".", format))
-      ggplot2::ggsave(f, out$chart, width = width, height = height, dpi = dpi,
+      ggplot2::ggsave(f, sframe_turn_x(out$chart, width), width = width, height = height, dpi = dpi,
                       device = format, bg = "white")
       f
     }

@@ -24,7 +24,12 @@ on x and relation (D - R) on y, with a horizontal quadrant line at
 relation = 0 separating causes (above) from effects (below). Causes are
 triangles and effects circles, so the 2 roles stay apart in greyscale,
 and an arrow runs from a criterion to each criterion it influences at or
-above the threshold, the mean of the total-relation matrix. This is
+above the threshold, the mean of the total-relation matrix. Where more than
+10 relations reach it, the map draws the 10 strongest and the note under it
+says how many there are. The result keeps every relation. The names stand
+at their points where every one is clear of the others and of the arrows.
+Otherwise each point takes a short code, such as C1, and a key under the
+chart gives the names. A code the names already open with is kept. This is
 deliberately a different shape from \code{\link[=sframe_plot_decision_ranking]{sframe_plot_decision_ranking()}}:
 DEMATEL classifies criteria on 2 axes. It produces a causal map in place
 of a single ranked score, so a ranking chart would misrepresent it.

@@ -1233,6 +1233,8 @@ studio_ggplot_img <- function(gg, alt = "result chart", width = NULL) {
     # The lines the text gained add height, so the plot itself keeps its own.
     height <- min(12, height + 0.2 * max(0, studio_plot_lines(gg) - before))
   }
+  # The x axis labels lie level where they fit at this width, else upright.
+  gg <- sframe_turn_x(gg, width)
   tmp <- tempfile(fileext = ".png")
   ok <- tryCatch({
     ggplot2::ggsave(tmp, gg, width = width, height = height, dpi = 150, bg = "white")
@@ -3351,6 +3353,7 @@ ui <- fluidPage(
           if (!src || e.source !== src || e.origin !== location.origin) return;
           var d = e.data || {};
           if (d.type === 'need-sframe') {
+            studioBlankSent = false;
             if (studioDesignProblem) {
               studioDesignPost({type: 'sframe-blocked', message: studioDesignProblem});
             } else if (studioDesignText) {
@@ -3373,14 +3376,15 @@ ui <- fluidPage(
               {priority: 'event'});
           } else if (d.type === 'dirty') {
             studioBuilderDirty = d.dirty === true;
-            Shiny.setInputValue('design_dirty', d.dirty === true);
+            if (!studioBlankSent || d.dirty !== true) Shiny.setInputValue('design_dirty', d.dirty === true);
             $('#design_unsaved').toggle(d.dirty === true);
             $('#design_saved').toggle(d.dirty !== true);
             // Unsaved edits in the frame would not reach a new tab, so the
             // tab opens once they are saved.
             if (!studioDesignWin) $('#design_newtab').prop('disabled', d.dirty === true);
           } else if (d.type === 'state') {
-            if (typeof d.items === 'number') Shiny.setInputValue('design_has_draft', d.items > 0);
+            if (d.items === 0) studioBlankSent = false;
+            if (typeof d.items === 'number' && !studioBlankSent) Shiny.setInputValue('design_has_draft', d.items > 0);
             $('#design_undo').prop('disabled', d.undo !== true);
             $('#design_redo').prop('disabled', d.redo !== true);
             $('#design_save').prop('disabled', d.saveDisabled === true);
@@ -3407,6 +3411,7 @@ ui <- fluidPage(
         var studioDesignProblem = null;
         Shiny.addCustomMessageHandler('surveyframe-design-sframe', function(m) {
           studioDesignText = m.text || null;
+          if (studioDesignText) studioBlankSent = false;
           studioDesignProblem = m.problem || null;
           if (studioDesignProblem) {
             studioDesignPost({type: 'sframe-blocked', message: studioDesignProblem});
@@ -3419,9 +3424,17 @@ ui <- fluidPage(
           }
         });
         // Studio dropped the open questionnaire, so the builder starts blank.
+        // studioBlankSent is true until the builder reports that it has.
+        var studioBlankSent = false;
         Shiny.addCustomMessageHandler('surveyframe-design-blank', function(m) {
           studioDesignText = null;
           studioDesignProblem = null;
+          // The builder answers later, on a slow phone by a second or more.
+          // Until it does, its last report is about the dropped questionnaire,
+          // and Start a new questionnaire warned of changes that did not exist.
+          studioBlankSent = true;
+          Shiny.setInputValue('design_dirty', false);
+          Shiny.setInputValue('design_has_draft', false);
           studioDesignPost({type: 'blank'});
         });
         // Packages the browser build lacks, for the builder's method notes.

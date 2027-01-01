@@ -242,16 +242,20 @@ theme_surveyframe <- function(base_size = 12, base_family = "",
 
 # Category labels on a bar chart's x axis wrap onto lines of about 14
 # characters, level and centred, where they used to be angled at 35 degrees
-# and ran into each other. `scale = FALSE` for a chart with its own
-# scale_x_discrete(), whose labels then wrap through sframe_wrap_label().
+# and ran into each other. A single long word has no space to wrap at, so
+# labels that still do not fit side by side turn to 90 degrees
+# (sframe_turn_x()). `p` is the finished chart. `scale = FALSE` for a chart
+# with its own scale_x_discrete(), whose labels then wrap through
+# sframe_wrap_label().
 sframe_wrap_label <- function(x, width = 14) {
   vapply(as.character(x), function(s) {
     if (is.na(s)) s else paste(strwrap(s, width = width), collapse = "\n")
   }, character(1), USE.NAMES = FALSE)
 }
-sframe_wrapped_x <- function(scale = TRUE) {
-  c(list(ggplot2::theme(axis.text.x = ggplot2::element_text(lineheight = 0.9))),
-    if (isTRUE(scale)) list(ggplot2::scale_x_discrete(labels = sframe_wrap_label)))
+sframe_wrapped_x <- function(p, scale = TRUE) {
+  p <- p + ggplot2::theme(axis.text.x = ggplot2::element_text(lineheight = 0.9))
+  if (isTRUE(scale)) p <- p + ggplot2::scale_x_discrete(labels = sframe_wrap_label)
+  sframe_turn_x(p)
 }
 # The axis of a chart of counts marks whole numbers only: 1 answer used to
 # give 0.00, 0.25, 0.50. `counts` that carry decimals, as weighted ones do,
@@ -318,11 +322,9 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
     return(p + ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(x, 32)) +
              ggplot2::coord_flip())
   }
-  p + sframe_wrapped_x() +
-    # A block over 2 or more variables shows one panel per variable
-    if (faceted) {
-      ggplot2::facet_wrap(ggplot2::vars(.data$Variable), scales = "free_x")
-    } else NULL
+  # A block over 2 or more variables shows one panel per variable
+  if (faceted) p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$Variable), scales = "free_x")
+  sframe_wrapped_x(p)
 }
 
 # Word-cloud layout via the actual algorithm the wordcloud/ggwordcloud
@@ -689,15 +691,18 @@ sframe_plot_cooccurrence <- function(result, palette = c("web", "print")) {
   # largest count in the table before asking it which tiles need white text.
   long$label_colour <- sframe_heatmap_label_colour(long$n / max(tbl$n), brand$ink)
   fill_high <- if (palette == "web") brand$teal else brand$muted
-  ggplot2::ggplot(long, ggplot2::aes(x = .data$term_a, y = .data$term_b)) +
+  # A count of 3 digits is wider than a tile of a map of over 15 words.
+  count_size <- if (length(terms) > 15L && max(tbl$n) > 99) 2.2 else 3
+  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data$term_a, y = .data$term_b)) +
     ggplot2::geom_tile(ggplot2::aes(fill = .data$n), colour = brand$ink, linewidth = 0.3) +
-    ggplot2::geom_text(ggplot2::aes(label = .data$n, colour = .data$label_colour), size = 3) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$n, colour = .data$label_colour), size = count_size) +
     ggplot2::scale_colour_identity() +
     ggplot2::scale_fill_gradient(low = "white", high = fill_high,
                                  limits = c(0, max(tbl$n))) +
     ggplot2::labs(title = paste("Term co-occurrence for", result$variable_label %||% result$variable %||% ""),
                   x = "Term", y = "Co-occurring term", fill = "n") +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x()
+    theme_surveyframe(palette = palette)
+  sframe_wrapped_x(p)
 }
 
 sframe_plot_crosstab <- function(result, palette = c("web", "print")) {
@@ -722,8 +727,8 @@ sframe_plot_crosstab <- function(result, palette = c("web", "print")) {
     y_label <- c(row = "Percent of row", column = "Percent of column",
                  total = "Percent of total")[[result$percent]]
   }
-  ggplot2::ggplot(long, ggplot2::aes(x = .data$Row, y = .data$Count,
-                                     fill = .data$Column)) +
+  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data$Row, y = .data$Count,
+                                          fill = .data$Column)) +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.78),
                       width = 0.7, colour = brand$ink, linewidth = 0.3) +
     (if (identical(y_label, "Count")) sframe_count_axis(long$Count)) +
@@ -735,7 +740,8 @@ sframe_plot_crosstab <- function(result, palette = c("web", "print")) {
       x = .sframe_title_case_names(result$vars[1]), y = y_label,
       fill = .sframe_title_case_names(result$vars[2])
     ) +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x()
+    theme_surveyframe(palette = palette)
+  sframe_wrapped_x(p)
 }
 
 sframe_plot_correlation <- function(result, data, palette = c("web", "print")) {
@@ -779,7 +785,7 @@ sframe_plot_regression <- function(result, data, palette = c("web", "print")) {
   if (nrow(num) < 3) return(NULL)
   if (length(predictors) == 1) {
     p <- ggplot2::ggplot(num, ggplot2::aes(x = .data[[predictors]],
-                                           y = .data[[outcome]])) +
+                                                y = .data[[outcome]])) +
       ggplot2::geom_point(colour = brand$teal, alpha = 0.75, size = 2) +
       ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
                            colour = brand$ink, fill = brand$grid,
@@ -1721,15 +1727,16 @@ sframe_plot_reliability <- function(x, palette = c("web", "print")) {
     subtitle <- paste0(subtitle, ". Omega unavailable for: ",
                        paste(noted, collapse = ", "))
   }
-  ggplot2::ggplot(long, ggplot2::aes(x = .data$scale, y = .data$value,
-                                     fill = .data$statistic)) +
+  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data$scale, y = .data$value,
+                                          fill = .data$statistic)) +
     ggplot2::geom_hline(yintercept = 0.70, colour = brand$muted, linetype = "dashed") +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.75), width = 0.65,
                       colour = brand$ink, linewidth = 0.3) +
     ggplot2::scale_fill_manual(values = c(Alpha = brand$fill_duo[1], Omega = brand$fill_duo[2])) +
     ggplot2::labs(title = "Reliability by scale", subtitle = subtitle,
                  x = "Scale", y = "Coefficient", fill = NULL) +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x()
+    theme_surveyframe(palette = palette)
+  sframe_wrapped_x(p)
 }
 
 #' Mosaic plot for a two-way categorical result
@@ -1836,12 +1843,13 @@ sframe_plot_correlation_matrix <- function(data, vars, method = "pearson",
     ggplot2::scale_y_discrete(labels = .sframe_title_case_names) +
     theme_surveyframe(palette = palette)
   if (palette == "web") {
-    p + ggplot2::scale_fill_gradient2(low = "#b91c1c", mid = "white", high = brand$teal,
-                                      midpoint = 0, limits = c(-1, 1))
+    p <- p + ggplot2::scale_fill_gradient2(low = "#b91c1c", mid = "white", high = brand$teal,
+                                           midpoint = 0, limits = c(-1, 1))
   } else {
-    p + ggplot2::aes(fill = abs(.data$r)) +
+    p <- p + ggplot2::aes(fill = abs(.data$r)) +
       ggplot2::scale_fill_gradient(low = "white", high = brand$muted, limits = c(0, 1))
   }
+  sframe_turn_x(p)
 }
 
 #' Quality report plot: straight-lining flag rate by scale
@@ -1885,13 +1893,14 @@ sframe_plot_quality <- function(x, palette = c("web", "print")) {
   # the light neutral fill (a large solid red-analogue area would be just
   # as ink-heavy as black, and the point here is the bar height, not colour).
   bar_fill <- if (palette == "web") brand$accent else brand$fill
-  ggplot2::ggplot(df, ggplot2::aes(x = stats::reorder(.data$scale, -.data$flag_rate),
-                                   y = .data$flag_rate)) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = stats::reorder(.data$scale, -.data$flag_rate),
+                                        y = .data$flag_rate)) +
     ggplot2::geom_col(fill = bar_fill, colour = brand$ink, linewidth = 0.3, width = 0.65) +
     ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(.sframe_title_case_names(x))) +
     ggplot2::scale_y_continuous(labels = scales_percent_fallback) +
     ggplot2::labs(title = "Straight-lining flag rate by scale", x = "Scale", y = "Flag rate") +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x(scale = FALSE)
+    theme_surveyframe(palette = palette)
+  sframe_wrapped_x(p, scale = FALSE)
 }
 
 # Minimal percent-label formatter so the quality plot does not need the
@@ -1959,8 +1968,8 @@ sframe_plot_validity <- function(x, palette = c("web", "print")) {
     times = c("CR", "AVE"), idvar = "construct"
   )
   long <- long[!is.na(long$value), , drop = FALSE]
-  ggplot2::ggplot(long, ggplot2::aes(x = .data$construct, y = .data$value,
-                                     fill = .data$statistic)) +
+  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data$construct, y = .data$value,
+                                          fill = .data$statistic)) +
     ggplot2::geom_hline(yintercept = 0.70, colour = brand$muted, linetype = "dashed") +
     ggplot2::geom_hline(yintercept = 0.50, colour = brand$muted, linetype = "dotted") +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.75), width = 0.65,
@@ -1970,7 +1979,8 @@ sframe_plot_validity <- function(x, palette = c("web", "print")) {
                   subtitle = "Dashed line: 0.70 CR threshold. Dotted line: 0.50 AVE threshold.",
                   x = "Scale", y = "Value", fill = NULL) +
     ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(.sframe_title_case_names(x))) +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x(scale = FALSE)
+    theme_surveyframe(palette = palette)
+  sframe_wrapped_x(p, scale = FALSE)
 }
 
 #' @export
@@ -2025,13 +2035,14 @@ sframe_plot_missingness <- function(x, palette = c("web", "print")) {
     )
   }
   bar_fill <- if (palette == "web") brand$teal else brand$fill
-  ggplot2::ggplot(df, ggplot2::aes(x = stats::reorder(.data$variable, -.data$missing_prop),
-                                   y = .data$missing_prop)) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = stats::reorder(.data$variable, -.data$missing_prop),
+                                        y = .data$missing_prop)) +
     ggplot2::geom_col(fill = bar_fill, colour = brand$ink, linewidth = 0.3, width = 0.65) +
     ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(.sframe_title_case_names(x))) +
     ggplot2::scale_y_continuous(labels = scales_percent_fallback) +
     ggplot2::labs(title = "Missing responses by item", x = "Item", y = "Missing") +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x(scale = FALSE)
+    theme_surveyframe(palette = palette)
+  sframe_wrapped_x(p, scale = FALSE)
 }
 
 #' @export
@@ -2152,7 +2163,7 @@ sframe_plot_item_chart <- function(item, col_data, choice_set = NULL,
       p + ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(x, 32)) +
         ggplot2::coord_flip()
     } else {
-      p + sframe_wrapped_x()
+      sframe_wrapped_x(p)
     }
   } else if (t %in% c("numeric", "slider", "rating")) {
     num <- suppressWarnings(as.numeric(col_data)); num <- num[!is.na(num)]
@@ -2306,7 +2317,11 @@ sframe_plot_descriptives <- function(x, data, palette = c("web", "print")) {
   # unlike folding the number into a shared x-axis label.
   skew_tbl <- tbl[!is.na(tbl$skewness), c("variable", "group", "skewness"), drop = FALSE]
   skew_tbl$variable <- factor(skew_tbl$variable, levels = levels(long$variable))
-  skew_tbl$label <- sprintf("skew %.2f", skew_tbl$skewness)
+  # Past 6 violins side by side the word "skew" runs into the next label, so
+  # the number stands alone. The subtitle says what it is.
+  panels <- if (has_groups) min(3L, length(unique(long$group))) else 1L
+  crowded <- nlevels(droplevels(long$variable)) * panels > 6L
+  skew_tbl$label <- sprintf(if (crowded) "%.2f" else "skew %.2f", skew_tbl$skewness)
   ymax <- stats::aggregate(value ~ variable + group, long, max)
   skew_tbl <- merge(skew_tbl, ymax, by = c("variable", "group"), all.x = TRUE)
 
@@ -2324,11 +2339,11 @@ sframe_plot_descriptives <- function(x, data, palette = c("web", "print")) {
                  x = "Variable", y = if (standardised) "Standardised value" else "Value") +
     ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(.sframe_title_case_names(x))) +
     ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.15))) +
-    theme_surveyframe(palette = palette) + sframe_wrapped_x(scale = FALSE)
+    theme_surveyframe(palette = palette)
   if (has_groups && length(unique(long$group)) > 1) {
     p <- p + ggplot2::facet_wrap(~group)
   }
-  p
+  sframe_wrapped_x(p, scale = FALSE)
 }
 
 #' @export
@@ -2455,9 +2470,9 @@ sframe_plot_interaction <- function(result, data, palette = c("web", "print")) {
   df$line <- in_order(f2)
   k <- nlevels(df$line)
   dodge <- ggplot2::position_dodge(width = 0.25)
-  ggplot2::ggplot(df, ggplot2::aes(x = .data$x, y = .data$mean, group = .data$line,
-                                   colour = .data$line, linetype = .data$line,
-                                   shape = .data$line)) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$x, y = .data$mean, group = .data$line,
+                                        colour = .data$line, linetype = .data$line,
+                                        shape = .data$line)) +
     ggplot2::geom_errorbar(ggplot2::aes(ymin = .data$ci_low, ymax = .data$ci_high),
                            width = 0.12, linewidth = 0.4, linetype = "solid",
                            position = dodge, na.rm = TRUE) +
@@ -2481,6 +2496,7 @@ sframe_plot_interaction <- function(result, data, palette = c("web", "print")) {
         "%d respondents with all 3 answers, as the test used."), n_used)
     ) +
     theme_surveyframe(palette = palette)
+  sframe_turn_x(p)
 }
 
 #' Paired-comparison slope plot
@@ -2583,7 +2599,7 @@ sframe_plot_repeated_measures <- function(result, data, palette = c("web", "prin
       width = 0.12, colour = brand$ink
     )
   }
-  p +
+  p <- p +
     ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(.sframe_title_case_names(x))) +
     ggplot2::labs(
       title = "Ratings across conditions", subtitle = sframe_apa_plain(result$apa),
@@ -2593,6 +2609,7 @@ sframe_plot_repeated_measures <- function(result, data, palette = c("web", "prin
         n_complete)
     ) +
     theme_surveyframe(palette = palette)
+  sframe_turn_x(p)
 }
 
 # Scatter of the residualised x/y values a partial correlation actually
