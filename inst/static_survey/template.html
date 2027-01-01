@@ -344,7 +344,7 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 }
 </style>
 </head>
-<body data-endpoint="{{ENDPOINT_URL}}" data-plan="{{PLAN_FINGERPRINT}}">
+<body data-endpoint="{{ENDPOINT_URL}}" data-plan="{{PLAN_FINGERPRINT}}" data-places="{{PLACES}}">
 
 <!-- Fix A: header region reads R.header for logo and institution -->
 <div id="sf-hdr" class="sf-hdr" style="display:none"></div>
@@ -374,6 +374,16 @@ const ENDPOINT = document.body.dataset.endpoint||'';
 // included, so a host's callback cannot receive a preview answer.
 const PREVIEW  = '{{PREVIEW}}'==='true';
 const MODE     = R.mode||'standard';
+// The markers of the places this survey's link was shared, and the marker in
+// the address this page was opened from (?place=). A marker that is not on
+// the list is sent as unknown, and a link with none sends a blank. null when
+// the survey uses no markers, and then no marker is read or sent.
+const PLACES   = (document.body.dataset.places||'').split(' ').filter(function(m){return /^[a-z][a-z0-9-]*$/.test(m);});
+const PLACE    = PREVIEW||!PLACES.length?null:(function(){
+  var m=/[?&]place=([^&#]*)/.exec(String((window.location||{}).search||''));
+  var v='';try{v=decodeURIComponent(m?m[1]:'').trim().toLowerCase();}catch(e){v='unknown';}
+  return !v||PLACES.indexOf(v)>=0?v:'unknown';
+})();
 // A Google Sheets cell holds at most 50,000 characters, so an open answer
 // is cut here, where the respondent sees it, not later in the Sheet.
 const TEXT_MAX = 50000;
@@ -1434,6 +1444,7 @@ function doSubmit(){
   // sends neither it nor an arrival time, which the collector adds itself.
   var planFp=(document.body.dataset.plan||'').trim();
   if(!PREVIEW&&/^[0-9a-f]{64}$/.test(planFp))row.sframe_plan_fingerprint=planFp;
+  if(PLACE!==null)row.sframe_place=PLACE;
   SF.items.forEach(function(item){
     if(item.type==='section_break'||item.type==='text_block')return;
     if(!isVisible(item.id))return;

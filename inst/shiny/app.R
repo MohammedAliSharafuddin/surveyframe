@@ -2046,6 +2046,10 @@ ui <- fluidPage(
       .sf-copy-row > .form-group { flex: 1; min-width: 0; }
       .sf-copy-row > .sf-copy { margin-bottom: 15px; }
       .sf-share-link { margin-top: 12px; }
+      .sf-places { list-style: none; margin: 12px 0 0; padding: 0; }
+      .sf-place { border-top: 1px solid var(--sf-border); padding: 12px 0; }
+      .sf-place > p { margin: 0 0 8px; }
+      .sf-place > .sf-copy-row > .sf-copy { margin-bottom: 0; }
       .design-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
       .btn.sf-tertiary.design-hist { min-width: 36px; min-height: 36px; justify-content: center; font-size: 18px; text-decoration: none; color: var(--sf-text-2); }
       .design-tab-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px; }
@@ -2173,6 +2177,7 @@ ui <- fluidPage(
       @media (min-width: 1200px) {
         .collect-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
           gap: 16px; align-items: start; }
+        #collect-places-card { grid-column: 1 / -1; }
       }
       .dl-long { display: none; }
       .dl-short { display: inline; }
@@ -4010,7 +4015,26 @@ ui <- fluidPage(
           shiny::conditionalPanel("!output.host_passed",
             tags$a(href = "#", `data-tab` = "responses", class = "btn btn-outline sf-secondary",
                    "Open Responses"))
-        )))
+        ),
+        # 1 link per place the survey is shared. The list stays on this
+        # computer with the Sheet's address, never in the .sframe file.
+        tags$div(class = "card", id = "collect-places-card",
+          tags$div(class = "card-title", "A link for each place (optional)"),
+          tags$p(class = "hint",
+            "To see how many responses each class, mailing list or post brings, give each place a short marker and share its own link. The marker is stored with the answers in the column sframe_place."),
+          textInput("place_name", "Place", width = "100%", placeholder = "Monday morning class"),
+          textInput("place_marker", "Marker", width = "100%", placeholder = "class-a"),
+          tags$p(class = "hint", "1 to 20 lower-case letters, digits or hyphens, starting with a letter. Respondents see it in the link, so put no personal detail in it."),
+          numericInput("place_people", "About how many people will get this link?", value = NA, min = 1, step = 1, width = "100%"),
+          actionButton("place_add", "Add this place", class = "btn-outline sf-secondary"),
+          uiOutput("place_problem"),
+          uiOutput("collect_places_list"),
+          tags$p(class = "hint", id = "collect-places-limits",
+            "A forwarded link keeps its marker, so a count says which link was opened. A marker for a very small group can identify the people in it."),
+          tags$p(class = "hint", id = "collect-places-kept",
+            if (sframe_in_webr()) "The list is remembered in this browser only. It is never put in the .sframe file."
+            else "The list is remembered on this computer only. It is never put in the .sframe file."))
+        ))
       ),
 
       tags$div(id = "screen-responses", class = screen_class("responses"),
@@ -5403,6 +5427,75 @@ server <- function(input, output, session) {
     invisible()
   }
 
+  # The places the link is shared, each with its name, its marker and about
+  # how many people get the link. Kept with the study's Host and Collect
+  # memory. A demo's list lasts for the session.
+  places_session <- reactiveVal(list())
+  collect_places <- reactive(if (nzchar(collect_key())) collect_now()$places %||% list() else places_session())
+  places_field <- function(places, field) vapply(places, function(p) as.character(p[[field]] %||% "")[1], character(1))
+  place_markers <- reactive(places_field(collect_places(), "marker"))
+  place_names <- reactive(stats::setNames(places_field(collect_places(), "name"), place_markers()))
+  collect_set_places <- function(places) {
+    places_session(places)
+    collect_remember(places = if (length(places)) places)
+  }
+  place_problem <- reactiveVal(NULL)
+  observeEvent(input$place_add, {
+    name <- trimws(input$place_name %||% "")
+    marker <- tolower(trimws(input$place_marker %||% ""))
+    people <- suppressWarnings(as.numeric(input$place_people %||% NA))[1]
+    why <- if (!nzchar(name)) "Name the place."
+      else sframe_place_marker_problem(marker, place_markers())
+    if (is.null(why) && (is.na(people) || people < 1))
+      why <- "Say about how many people will get this link, so a group too small for a marker can be caught."
+    place_problem(why)
+    if (!is.null(why)) return()
+    collect_set_places(c(collect_places(), list(list(name = name, marker = marker, people = round(people)))))
+    updateTextInput(session, "place_name", value = "")
+    updateTextInput(session, "place_marker", value = "")
+    updateNumericInput(session, "place_people", value = NA)
+  })
+  observeEvent(input$place_remove, {
+    collect_set_places(Filter(function(p) !identical(p$marker, input$place_remove), collect_places()))
+  })
+  output$place_problem <- renderUI({
+    if (is.null(place_problem())) return(NULL)
+    tags$p(class = "plan-msg", id = "place_problem_text", role = "alert", place_problem())
+  })
+  output$collect_places_list <- renderUI({
+    places <- collect_places()
+    if (!length(places)) return(NULL)
+    url <- trimws(input$collect_survey_link %||% "")
+    rows <- lapply(places, function(p) {
+      few <- as.numeric(p$people %||% NA) < sframe_place_small
+      field <- paste0("place_link_", gsub("-", "_", p$marker, fixed = TRUE))
+      tags$li(class = "sf-place", `data-marker` = p$marker,
+        tags$p(tags$strong(p$name), sprintf(" (%s), about %s", p$marker, sframe_count_noun(p$people, "person", "people"))),
+        if (isTRUE(few)) tags$p(class = "plan-msg",
+          sprintf("Fewer than %d people may get this link, so its marker can identify them. Join this place with another, or share the link without a marker.", sframe_place_small)),
+        if (nzchar(url)) tags$div(class = "sf-copy-row",
+          tags$div(class = "form-group",
+            tags$label(`for` = field, paste("Link for", p$name)),
+            tags$input(id = field, type = "text", class = "form-control", readonly = NA,
+                       value = sframe_place_link(url, p$marker))),
+          studio_copy_button(paste("Copy the link for", p$name), input = field))
+        else tags$p(class = "hint", sprintf("Its link ends in ?place=%s. It shows here once the survey link to share is in.", p$marker)),
+        tags$button(type = "button", class = "btn sf-tertiary", `aria-label` = paste("Remove", p$name),
+          onclick = sprintf("Shiny.setInputValue('place_remove', '%s', {priority: 'event'})", p$marker), "Remove"))
+    })
+    # The file holds the list it was made with, so a change to the list needs
+    # the file again. Until then a new marker is stored as unknown.
+    made <- as.character(unlist(collect_now()$places_file))
+    stale <- !is.null(collect_now()$survey_file_at) && !setequal(made, place_markers())
+    tagList(
+      tags$ul(class = "sf-places", id = "collect_places_rows", rows),
+      if (stale) tags$p(class = "plan-msg", id = "places_file_stale", role = "status",
+        "The list changed after you last downloaded the survey file. Download it again and replace the page on your host. Until then, a marker the page does not know is stored as unknown."))
+  })
+  # The columns the survey sends, the place among them when a list is kept.
+  host_columns <- reactive(c(as.character(sframe_response_template_columns(rv$instrument)),
+                             if (length(collect_places())) sframe_place_column))
+
   # The Host test. The page posts 1 test answer to the web app and hands
   # the reply back. A pass counts for the address it was sent to and the
   # columns it sent, so a new address, or a new question, needs a new test.
@@ -5414,7 +5507,7 @@ server <- function(input, output, session) {
     req(rv$instrument)
     url <- host_endpoint()
     req(nzchar(url))
-    cols <- sframe_response_template_columns(rv$instrument)
+    cols <- host_columns()
     host_last(list(url = url, pass = FALSE, text = "Sending the test answer.", columns = as.character(cols)))
     session$sendCustomMessage("sf_host_test", list(url = url, columns = as.list(cols),
       body = list(`__surveyframe_action` = "test", columns = as.list(cols),
@@ -5425,7 +5518,7 @@ server <- function(input, output, session) {
     res <- input$host_test_result
     url <- as.character(res$url %||% "")[1]
     verdict <- studio_host_verdict(res)
-    sent <- host_last()$columns %||% as.character(sframe_response_template_columns(rv$instrument))
+    sent <- host_last()$columns %||% host_columns()
     host_last(c(verdict, list(url = url)))
     if (identical(url, host_endpoint())) {
       host_session_pass(if (isTRUE(verdict$pass)) list(url = url, columns = sent))
@@ -5443,7 +5536,7 @@ server <- function(input, output, session) {
   host_new_columns <- reactive({
     test <- host_test_kept()
     if (is.null(test) || is.null(rv$instrument)) return(character(0))
-    setdiff(as.character(sframe_response_template_columns(rv$instrument)), as.character(unlist(test$columns)))
+    setdiff(host_columns(), as.character(unlist(test$columns)))
   })
   host_passed_state <- reactive({
     nzchar(host_endpoint()) && !is.null(host_test_kept()) && !length(host_new_columns()) &&
@@ -5806,8 +5899,10 @@ server <- function(input, output, session) {
       tmp <- tempfile(fileext = ".html")
       export_survey(rv$instrument, output_path = tmp, open = FALSE,
                     endpoint_url = if (nzchar(endpoint)) endpoint else NULL,
-                    overwrite = TRUE)
+                    overwrite = TRUE, places = place_markers())
       file.copy(tmp, file, overwrite = TRUE)
+      collect_remember(places_file = as.list(place_markers()),
+                       survey_file_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
     }
   )
 
@@ -6784,10 +6879,21 @@ server <- function(input, output, session) {
         }
       ),
 
+      # The count for each place the link was shared, with the researcher's
+      # own name for it where this computer holds the list.
+      {
+        pl <- sframe_place_lines(qr$places, place_names())
+        if (length(pl)) tags$div(class = "card", id = "quality-places",
+          tags$div(class = "card-title", "Responses by place"),
+          tags$p(pl[1]),
+          tags$ul(lapply(pl[1 + seq_len(nrow(qr$places))], tags$li)),
+          lapply(pl[-seq_len(1 + nrow(qr$places))], function(s) tags$p(class = "hint", s)))
+      },
+
       # Many answers in a few minutes, by the time each reached the
       # collector. Shown, never flagged or excluded.
       {
-        bl <- sframe_burst_lines(qr$bursts)
+        bl <- sframe_burst_lines(qr$bursts, place_names())
         if (length(bl)) tags$div(class = "card", id = "quality-bursts",
           tags$div(class = "card-title", "Bursts of answers"),
           tags$p(bl[1]),

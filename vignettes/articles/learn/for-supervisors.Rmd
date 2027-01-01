@@ -49,6 +49,9 @@ Quality screen. Look for:
 - answers that repeat an earlier answer, which it flags as duplicates;
 - failed attention checks, where the questionnaire has them.
 
+When the survey was shared with a marker for each place, the burst also names
+the places it came from, in the column `sframe_place`.
+
 A burst has ordinary causes, such as a class, a reminder or a popular post.
 Ask the student how and when the link was shared. Where the ethics approval
 and the consent form allow it, the student can contact a few respondents to

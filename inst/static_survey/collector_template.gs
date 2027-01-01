@@ -34,6 +34,9 @@ const MAX_BODY_CHARS = 200000;
 const ACTION_KEY = "__surveyframe_action";
 const TEST_SHEET_NAME = "Test";
 const MAX_COLUMNS = 5000;
+// The marker of the place whose link the respondent opened. A survey shared
+// with no markers never sends it, so its Sheet never gains the column.
+const PLACE_COLUMN = "sframe_place";
 
 // The Sheet the responses go to: the Sheet the script is bound to, else the
 // one in TARGET_SHEET_URL. A standalone script has no active spreadsheet,
@@ -81,7 +84,12 @@ function doPost(e) {
     // deployed while rows arrived in the new order, so every column from the
     // insertion point onward was off by one. Nothing errored, the sheet stayed
     // well-formed, and read_responses() read it happily.
-    const header = readHeader_(sheet, EXPECTED_COLUMNS);
+    // A Sheet that already has a header gains the column for the place at its
+    // right-hand end with the first answer that carries one.
+    const headed = EXPECTED_COLUMNS.length > 0 || sheet.getLastRow() > 0;
+    const expected = EXPECTED_COLUMNS.concat(
+      headed && data[PLACE_COLUMN] !== undefined ? [PLACE_COLUMN] : []);
+    const header = readHeader_(sheet, expected);
     // A copied template Sheet has no columns until the Host test sends
     // them. A response that arrives first has nowhere to go, so it is
     // refused and the survey page keeps its copy.
@@ -126,7 +134,8 @@ function doPost(e) {
 }
 
 // The Host test: writes the survey's columns as the header while the
-// Sheet holds no responses, files the test answer on the Test tab and
+// Sheet holds no responses, adds the column for the place to a Sheet that
+// has some, files the test answer on the Test tab and
 // reports the columns the header lacks and whether answers are stored
 // literally.
 function hostTest_(ss, sheet, data) {
@@ -136,7 +145,9 @@ function hostTest_(ss, sheet, data) {
     throw new Error("The test needs the survey's columns as a list of names.");
   }
   const hasResponses = sheet.getLastRow() > 1;
-  const header = readHeader_(sheet, hasResponses ? [] : columns);
+  // A Sheet with responses keeps its columns. The 1 it gains is the place.
+  const header = readHeader_(sheet, hasResponses
+    ? columns.filter(c => c === PLACE_COLUMN) : columns);
   const missing = columns.filter(col => header.indexOf(col) === -1);
   let test = ss.getSheetByName(TEST_SHEET_NAME);
   if (!test) test = ss.insertSheet(TEST_SHEET_NAME);

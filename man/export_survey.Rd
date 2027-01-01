@@ -10,7 +10,8 @@ export_survey(
   open = interactive(),
   endpoint_url = NULL,
   overwrite = FALSE,
-  preview = FALSE
+  preview = FALSE,
+  places = NULL
 )
 }
 \arguments{
@@ -35,6 +36,10 @@ thank-you screen says the response went nowhere, above the study's own
 message as respondents will read it. This is what SurveyStudio's
 preview uses, which keeps a test answer away from a live study's collector.
 Supplying \code{endpoint_url} alongside it is an error. Defaults to \code{FALSE}.}
+
+\item{places}{Character or NULL. A marker for each place the survey is
+shared, such as \code{c("class-a", "newsletter")}. See the section on places.
+\code{NULL}, the default, adds nothing to the page or the responses.}
 }
 \value{
 The output path, invisibly.
@@ -93,6 +98,25 @@ is cleared once the response is submitted, and kept when delivery fails.
 The exported file works offline. It can be hosted on GitHub Pages,
 Netlify, any static file server or e-mailed as an attachment for
 opening directly from disk.
+}
+
+\section{A link for each place the survey is shared}{
+
+To count the responses each class, mailing list or post brings, give a
+short marker for each place in \code{places} and share the survey's address
+with that marker after it, as in \verb{https://example.org/survey.html?place=class-a}.
+A marker is 1 to 20 lower-case letters, digits or hyphens and starts with a
+letter. The page reads the marker from its own address and sends it with
+the answers in the column \code{sframe_place}. A marker that is not in \code{places}
+is stored as \code{unknown}, and a link with no marker stores a blank. A Google
+Sheet that already holds responses gains the column at its right-hand end.
+\code{\link[=sframe_quality_results]{sframe_quality_results()}} and the report then give the count for each
+place. SurveyStudio's Collect screen keeps the list and makes the links.
+
+A forwarded link keeps its marker, so a count says which link was opened.
+A marker for a group of fewer than 10 people can help identify them, so
+share 1 link across small groups. Anyone who opens the page's source can
+read the markers, so put no personal detail in one.
 }
 
 \section{The page's language}{

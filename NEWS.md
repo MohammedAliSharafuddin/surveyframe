@@ -74,6 +74,22 @@ is reported as such, with its reason, in place of normal-looking numbers.
   frames.
 * `demo_sem_pls` holds the `attendance` column of its demo.
 
+## Collecting
+
+* A survey can be shared with 1 link for each place, such as a class, a
+  mailing list or a post. Collect takes the place, a short marker and about
+  how many people get the link, and makes the link. The page sends the
+  marker from its address in the new column `sframe_place`, and a marker
+  that is not on the list is stored as `unknown`. A Google Sheet that holds
+  responses gains the column at its right-hand end. In R, use
+  `export_survey(places = )`.
+* The Quality screen, `sframe_quality_results()` and the report give the
+  count for each place, and a burst names the places it came from. Collect
+  and Quality warn of a place with fewer than 10 people or responses, since
+  its marker can help identify them. A forwarded link keeps its marker. The
+  list of places stays on the researcher's computer, outside the `.sframe`
+  file.
+
 ## SurveyBuilder
 
 * The model builder declares a higher-order construct from the

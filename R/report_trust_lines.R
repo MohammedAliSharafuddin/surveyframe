@@ -127,6 +127,7 @@ sframe_report_sample_extras <- function(data, instrument, include_quality = FALS
     quality_summary = if (!isTRUE(include_quality)) sframe_report_quality_summary(
       qr, exclusions_off = isTRUE(attr(data, "sframe_no_exclusions"))),
     identity = sframe_report_identity_sentence(data),
+    place = sframe_report_place_sentence(qr),
     burst = sframe_report_burst_sentence(qr)
   ))
 }
@@ -148,7 +149,9 @@ sframe_report_sample_md <- function(content, include_quality = NULL) {
 
 # 1 clause for each burst: "42 responses arrived between 10:02 and 10:12
 # UTC on 3 March 2027".
-sframe_burst_clauses <- function(bursts) {
+# With markers for the places the link was shared, it ends with the places the
+# burst came from. `names` holds the researcher's names for them.
+sframe_burst_clauses <- function(bursts, names = NULL) {
   tb <- bursts$table
   if (!is.data.frame(tb) || !nrow(tb)) return(character(0))
   vapply(seq_len(nrow(tb)), function(k) {
@@ -161,7 +164,8 @@ sframe_burst_clauses <- function(bursts) {
     } else {
       sprintf("between %s UTC on %s and %s UTC on %s", hm(a), day_a, hm(b), day_b)
     }
-    paste(sframe_count_noun(tb$n[k], "response"), "arrived", when)
+    split <- sframe_place_split(if (length(bursts$places) >= k) bursts$places[[k]], names)
+    paste0(sframe_count_noun(tb$n[k], "response"), " arrived ", when, if (nzchar(split)) paste0(", ", split))
   }, character(1))
 }
 
@@ -184,7 +188,7 @@ sframe_report_burst_sentence <- function(qr) {
 }
 
 # The burst lines the print method and SurveyStudio's Quality screen show.
-sframe_burst_lines <- function(bursts) {
+sframe_burst_lines <- function(bursts, names = NULL) {
   if (is.null(bursts)) return(character(0))
   if (is.null(bursts$count)) return("Bursts: the check is turned off.")
   head <- sprintf("Bursts of %d or more responses within %s minutes, by arrival time:",
@@ -192,7 +196,7 @@ sframe_burst_lines <- function(bursts) {
   if (!isTRUE(bursts$checked)) {
     return(paste(head, "not checked, since no response carries an arrival time."))
   }
-  cl <- sframe_burst_clauses(bursts)
+  cl <- sframe_burst_clauses(bursts, names)
   c(paste(head, if (length(cl)) sframe_count_noun(length(cl), "burst") else "none."),
     cl,
     if (bursts$n_no_time > 0)

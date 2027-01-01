@@ -149,7 +149,9 @@ respondent, the check, the reason and whether it excludes) and
 off, \code{table} with 1 row per burst giving its first and last arrival in
 UTC and its size \code{n}, \code{rows} with the rows of each burst, and
 \code{n_no_time}, the rows left out for a missing or unreadable arrival
-time). Use \code{print()} for
+time). When the survey was shared with a marker for each place (see
+\code{\link[=export_survey]{export_survey()}}), \code{places} is a data frame with the responses each
+marker gave, and \code{bursts$places} gives them for each burst. Use \code{print()} for
 a formatted summary.
 }
 \description{

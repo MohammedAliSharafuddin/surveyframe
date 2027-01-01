@@ -103,6 +103,24 @@ sframe_survey_lang_dir <- function(languages) {
 #' Netlify, any static file server or e-mailed as an attachment for
 #' opening directly from disk.
 #'
+#' # A link for each place the survey is shared
+#'
+#' To count the responses each class, mailing list or post brings, give a
+#' short marker for each place in `places` and share the survey's address
+#' with that marker after it, as in `https://example.org/survey.html?place=class-a`.
+#' A marker is 1 to 20 lower-case letters, digits or hyphens and starts with a
+#' letter. The page reads the marker from its own address and sends it with
+#' the answers in the column `sframe_place`. A marker that is not in `places`
+#' is stored as `unknown`, and a link with no marker stores a blank. A Google
+#' Sheet that already holds responses gains the column at its right-hand end.
+#' [sframe_quality_results()] and the report then give the count for each
+#' place. SurveyStudio's Collect screen keeps the list and makes the links.
+#'
+#' A forwarded link keeps its marker, so a count says which link was opened.
+#' A marker for a group of fewer than 10 people can help identify them, so
+#' share 1 link across small groups. Anyone who opens the page's source can
+#' read the markers, so put no personal detail in one.
+#'
 #' # The page's language
 #'
 #' The page's own wording, such as the consent box, the progress line, the
@@ -128,6 +146,9 @@ sframe_survey_lang_dir <- function(languages) {
 #'   message as respondents will read it. This is what SurveyStudio's
 #'   preview uses, which keeps a test answer away from a live study's collector.
 #'   Supplying `endpoint_url` alongside it is an error. Defaults to `FALSE`.
+#' @param places Character or NULL. A marker for each place the survey is
+#'   shared, such as `c("class-a", "newsletter")`. See the section on places.
+#'   `NULL`, the default, adds nothing to the page or the responses.
 #'
 #' @return The output path, invisibly.
 #' @export
@@ -172,7 +193,8 @@ export_survey <- function(
     open         = interactive(),
     endpoint_url = NULL,
     overwrite    = FALSE,
-    preview      = FALSE
+    preview      = FALSE,
+    places       = NULL
 ) {
   sframe_check_instrument(instrument)
   rlang::check_installed("jsonlite", reason = "to serialise the instrument as JSON.")
@@ -193,10 +215,13 @@ export_survey <- function(
   if (isTRUE(preview)) {
     instrument$render$google_sheets_endpoint <- NULL
     instrument$collection <- NULL
+    places <- NULL
     # A redirect would carry the researcher out of the preview to whatever the
     # study points at on completion.
     instrument$render$thankyou$redirect_url <- NULL
   }
+
+  places <- sframe_place_markers(places)
 
   # Fix B: fall back to endpoint stored by the builder if no argument supplied
   endpoint_url <- endpoint_url %||% sframe_collection_endpoint(instrument)
@@ -289,6 +314,9 @@ export_survey <- function(
                               if (isTRUE(preview)) "" else sframe_content_hash(plan_instrument))
   html <- replace_placeholder(html, "{{PREVIEW}}",
                               if (isTRUE(preview)) "true" else "false")
+  # The markers of the places the link is shared (R/places.R). Blank when the
+  # survey uses none, and the page then reads and sends no marker.
+  html <- replace_placeholder(html, "{{PLACES}}", paste(places, collapse = " "))
   lang_dir <- sframe_survey_lang_dir(instrument$meta$languages)
   html <- replace_placeholder(html, "{{LANG}}", lang_dir$lang)
   html <- replace_placeholder(html, "{{DIR}}", lang_dir$dir)

@@ -287,7 +287,9 @@ sframe_timing_report <- function(
 #'   off, `table` with 1 row per burst giving its first and last arrival in
 #'   UTC and its size `n`, `rows` with the rows of each burst, and
 #'   `n_no_time`, the rows left out for a missing or unreadable arrival
-#'   time). Use `print()` for
+#'   time). When the survey was shared with a marker for each place (see
+#'   [export_survey()]), `places` is a data frame with the responses each
+#'   marker gave, and `bursts$places` gives them for each burst. Use `print()` for
 #'   a formatted summary.
 #' @export
 #' @seealso [sframe_attention_check()], [read_responses()], [score_scales()]
@@ -686,6 +688,12 @@ sframe_quality_results <- function(
     ),
     class = "sframe_quality_report"
   )
+  # Only where a marker was used, so every other result is as it was.
+  places <- sframe_response_places(data)
+  if (!is.null(places)) {
+    report$places <- places
+    report$bursts$places <- lapply(bursts$rows, function(r) sframe_place_tally(data[[sframe_place_column]][r]))
+  }
   # The plan's quality question declares its own settings. Marked here so the
   # printed report can point to sframe_plan_quality(), which applies them,
   # and cleared there.
@@ -799,6 +807,11 @@ print.sframe_quality_report <- function(x, ...) {
   if (length(bl)) {
     cat("\n", bl[1], "\n", sep = "")
     for (s in bl[-1]) cat("  ", s, "\n", sep = "")
+  }
+  pl <- sframe_place_lines(x$places)
+  if (length(pl)) {
+    cat("\n", pl[1], "\n", sep = "")
+    for (s in pl[-1]) cat(paste0("  ", strwrap(s, width = 76, exdent = 2), collapse = "\n"), "\n", sep = "")
   }
   pr <- x$problems
   if (is.data.frame(pr) && nrow(pr) > 0) {
