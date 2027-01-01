@@ -138,8 +138,8 @@ sframe_save_figures <- function(results, dir, width = NULL, height = NULL, dpi =
     if (!inherits(r$plot, "ggplot")) next
     id <- as.character(r$block_id %||% names(results)[i] %||% i)[1]
     file <- file.path(dir, paste0(gsub("[^A-Za-z0-9_.-]", "_", id), ".", format))
-    sz <- sframe_plot_size(r$plot, width, height, base = c(6.5, 4))
-    ggplot2::ggsave(file, r$plot, width = sz[["width"]], height = sz[["height"]], dpi = dpi,
+    sized <- sframe_sized_plot(r$plot, width, height, base = c(6.5, 4))
+    ggplot2::ggsave(file, sized$plot, width = sized$width, height = sized$height, dpi = dpi,
                     device = format, bg = "white")
     paths[id] <- file
     # A second chart beside the first, as id_2 and on.
@@ -147,8 +147,8 @@ sframe_save_figures <- function(results, dir, width = NULL, height = NULL, dpi =
       if (!inherits(r$extra_plots[[k]]$plot, "ggplot")) next
       id_k <- paste0(id, "_", k + 1L)
       file_k <- file.path(dir, paste0(gsub("[^A-Za-z0-9_.-]", "_", id_k), ".", format))
-      sz_k <- sframe_plot_size(r$extra_plots[[k]]$plot, width, height, base = c(6.5, 4))
-      ggplot2::ggsave(file_k, r$extra_plots[[k]]$plot, width = sz_k[["width"]], height = sz_k[["height"]],
+      sized_k <- sframe_sized_plot(r$extra_plots[[k]]$plot, width, height, base = c(6.5, 4))
+      ggplot2::ggsave(file_k, sized_k$plot, width = sized_k$width, height = sized_k$height,
                       dpi = dpi, device = format, bg = "white")
       paths[id_k] <- file_k
     }

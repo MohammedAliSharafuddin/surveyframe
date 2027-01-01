@@ -135,6 +135,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   categories, taller for many horizontal bars or wrapped labels. A size you
   state still wins, and `sframe_save_figures()` now sizes each chart this
   way when `width` and `height` are left out.
+* Long words along the x axis of a chart no longer print over each other.
+  Labels that do not fit side by side turn to 90 degrees, and a report draws
+  the chart larger where they need the room.
 * `export_redcap()` writes a REDCap data dictionary and
   `export_limesurvey()` a LimeSurvey survey file. Each names the questions
   the platform cannot hold and those it holds in a simpler form.

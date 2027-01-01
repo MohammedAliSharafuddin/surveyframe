@@ -1233,6 +1233,8 @@ studio_ggplot_img <- function(gg, alt = "result chart", width = NULL) {
     # The lines the text gained add height, so the plot itself keeps its own.
     height <- min(12, height + 0.2 * max(0, studio_plot_lines(gg) - before))
   }
+  # The x axis labels lie level where they fit at this width, else upright.
+  gg <- sframe_turn_x(gg, width)
   tmp <- tempfile(fileext = ".png")
   ok <- tryCatch({
     ggplot2::ggsave(tmp, gg, width = width, height = height, dpi = 150, bg = "white")

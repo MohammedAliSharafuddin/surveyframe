@@ -2141,8 +2141,8 @@ sframe_study_html <- function(instrument, keys = sframe_md_keys(instrument), sam
   tmp <- tempfile(fileext = if (svg) ".svg" else ".png")
   on.exit(unlink(tmp), add = TRUE)
   ok <- tryCatch({
-    sz <- sframe_plot_size(gg, s$width, s$height)
-    ggplot2::ggsave(tmp, gg, width = sz[["width"]], height = sz[["height"]],
+    sized <- sframe_sized_plot(gg, s$width, s$height)
+    ggplot2::ggsave(tmp, sized$plot, width = sized$width, height = sized$height,
                     dpi = s$dpi %||% 150, bg = "white")
     TRUE
   }, error = function(e) FALSE)
