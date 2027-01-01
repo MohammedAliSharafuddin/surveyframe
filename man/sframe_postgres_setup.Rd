@@ -7,9 +7,18 @@
 \alias{sframe_postgres_resume}
 \alias{sframe_postgres_discard}
 \alias{sframe_postgres_delete_unfinished}
+\alias{sframe_postgres_changes}
+\alias{sframe_postgres_change_log}
+\alias{sframe_postgres_delete_response}
 \title{Store survey responses in a PostgreSQL table}
 \usage{
-sframe_postgres_setup(instrument, table, settings = NULL, survey_login = NULL)
+sframe_postgres_setup(
+  instrument,
+  table,
+  settings = NULL,
+  survey_login = NULL,
+  researcher_login = NULL
+)
 
 sframe_postgres_test(instrument, table, settings = NULL)
 
@@ -20,6 +29,12 @@ sframe_postgres_resume(table, settings = NULL)
 sframe_postgres_discard(table, settings = NULL)
 
 sframe_postgres_delete_unfinished(table, settings = NULL)
+
+sframe_postgres_changes(table, settings = NULL)
+
+sframe_postgres_change_log(table, settings = NULL)
+
+sframe_postgres_delete_response(table, respondent_id, settings = NULL)
 }
 \arguments{
 \item{instrument}{An \code{sframe} object.}
@@ -35,13 +50,26 @@ environment variables above.}
 lets it run the 4 functions and takes away any right it had on the
 table. \code{NULL} keeps the login named at an earlier setup, or none, for a
 study where 1 login does both.}
+
+\item{researcher_login}{The database login the researcher reads and
+corrects the responses with, when someone else owns the table. Setup lets
+it read, update and delete responses and count the changes, and gives it no
+right on the log. \code{NULL} keeps the login named at an earlier setup, or none.}
+
+\item{respondent_id}{The ID of the response to delete, as in the
+\code{respondent_id} column.}
 }
 \value{
 \code{sframe_postgres_setup()} returns the table's columns,
 invisibly. \code{sframe_postgres_test()} returns \code{TRUE}, or stops with a
 plain reason. \code{sframe_postgres_store()}, \code{sframe_postgres_resume()} and
 \code{sframe_postgres_discard()} return functions. \code{sframe_postgres_delete_unfinished()} returns the
-number of rows deleted.
+number of rows deleted. \code{sframe_postgres_changes()} returns a list with
+the number of submitted responses changed (\code{changed}) and deleted
+(\code{deleted}) and the time the log began (\code{since}, in UTC).
+\code{sframe_postgres_change_log()} returns a data frame with 1 row per change,
+and the old and new values as JSON text. \code{sframe_postgres_delete_response()}
+returns the number of rows deleted, invisibly.
 }
 \description{
 These functions make PostgreSQL a route for collecting responses. A
@@ -63,6 +91,10 @@ which opens a respondent's saved answers with their resume key.
 which deletes a respondent's saved answers when they press Start again.
 \item \code{sframe_postgres_delete_unfinished()} deletes the responses that were
 started and never submitted. Nothing is deleted on its own.
+\item \code{sframe_postgres_changes()} counts the submitted responses that were
+changed or deleted, and \code{sframe_postgres_change_log()} lists each change.
+\item \code{sframe_postgres_delete_response()} deletes 1 person's response when they
+ask for it, and clears its answers from the log of changes.
 }
 
 The answers are saved after every page and again on Submit. Each
@@ -82,6 +114,33 @@ gives no working link either. Create the survey login in your database's
 dashboard first, then name it here. \code{sframe_postgres_test()} checks the
 login it runs as, so run it in the app with the survey login: the app
 does this each time it starts.
+}
+
+\section{The log of changed answers}{
+
+Setup also creates a second table, named after the first with \code{_changes} at
+its end. From the moment a response is submitted, the database writes a row
+there for each update and each delete: the time, the login, the response's
+ID, and the old and new values of what changed. Answers saved page by page
+before Submit are normal use and are not logged.
+
+Only the login that runs setup, the table's owner, can read or change the
+log. So the researcher whose work it checks should not be the owner. Have
+your supervisor or your IT team run setup, and name your own login in
+\code{researcher_login}. That login reads, corrects and deletes responses, each
+change is logged, and it can count the changes with
+\code{sframe_postgres_changes()}. With 1 login for everything, the log still
+records each change, and its owner could edit it.
+
+When a person asks for their answers to be deleted, the owner runs
+\code{sframe_postgres_delete_response()}. The log keeps the time, the login and
+the fact of the deletion, and every old and new value of that response is
+cleared from it.
+
+The log has limits. Whoever runs the database can switch it off or edit
+it. It starts when setup is run, so a change made earlier is not in it. It
+records changes and deletions, and a response that someone adds by hand is
+not one of them.
 }
 
 \section{Settings}{
@@ -116,6 +175,7 @@ if (interactive() && nzchar(Sys.getenv("SURVEYFRAME_DB_HOST"))) {
 instr <- sframe_demo("two_group")$instrument
 sframe_postgres_setup(instr, "two_group_responses", survey_login = "two_group_survey")
 sframe_postgres_test(instr, "two_group_responses")
+sframe_postgres_changes("two_group_responses")
 }
 }
 \seealso{

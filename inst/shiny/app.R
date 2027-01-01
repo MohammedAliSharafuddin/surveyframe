@@ -1547,7 +1547,11 @@ studio_postgres_host_card <- function() {
         textInput("pg_survey_login", "The survey app's own login", width = "100%",
                   placeholder = "Create it in your database's dashboard first"),
         tags$p(class = "hint",
-          "The survey app connects with this second login. It may save answers and open 1 unfinished response with its private key, and cannot read the table.")),
+          "The survey app connects with this second login. It may save answers and open 1 unfinished response with its private key, and cannot read the table."),
+        textInput("pg_researcher_login", "The researcher's own login (optional)", width = "100%",
+                  placeholder = "When your supervisor or IT team runs this step"),
+        tags$p(class = "hint", id = "pg-log-note",
+          "The database keeps a log of every submitted response that is changed or deleted. Only the login that runs this step can read or edit the log, so ask your supervisor or IT team to run it and to name your own login here. You then read and correct responses with your login, and each change is logged. Whoever runs the database can still switch the log off.")),
       studio_collect_step(3,
         "Create the table and send a test answer. Studio creates the table, or adds the columns a changed questionnaire needs, then writes a test answer, reads it back and undoes it.",
         actionButton("host_pg_test_btn", "Create the table and send a test answer", class = "btn-primary sf-primary"),
@@ -5528,14 +5532,15 @@ server <- function(input, output, session) {
     st <- pg_settings()
     cols <- tryCatch(paste(sframe_pg_columns(rv$instrument), collapse = ","),
                      error = function(e) "")
-    paste(st$host, st$port, st$dbname, st$user, st$sslmode, pg_table_name(), trimws(input$pg_survey_login %||% ""), cols, sep = "\r")
+    paste(st$host, st$port, st$dbname, st$user, st$sslmode, pg_table_name(), trimws(input$pg_survey_login %||% ""),
+          trimws(input$pg_researcher_login %||% ""), cols, sep = "\r")
   })
   pg_passed_for <- reactiveVal(NULL)
   # Remembered by study on this computer, as the Sheet link is. The password
   # is never among them.
-  pg_boxes <- c("pg_host", "pg_port", "pg_dbname", "pg_user", "pg_table", "pg_survey_login")
+  pg_boxes <- c("pg_host", "pg_port", "pg_dbname", "pg_user", "pg_table", "pg_survey_login", "pg_researcher_login")
   observeEvent(list(host_route(), pg_settings()[c("host", "port", "dbname", "user", "sslmode")],
-                    pg_table_name(), input$pg_survey_login, input$collect_app_link, pg_passed_for()), {
+                    pg_table_name(), input$pg_survey_login, input$pg_researcher_login, input$collect_app_link, pg_passed_for()), {
     if (!identical(host_route(), "postgres") && is.null(collect_now()$pg)) return()
     if (!identical(pg_filled(), collect_key())) return()
     kept <- lapply(stats::setNames(pg_boxes, pg_boxes), function(id) trimws(input[[id]] %||% ""))
@@ -5572,8 +5577,10 @@ server <- function(input, output, session) {
     key <- pg_key()
     res <- tryCatch({
       login <- trimws(input$pg_survey_login %||% "")
+      reader <- trimws(input$pg_researcher_login %||% "")
       sframe_postgres_setup(rv$instrument, pg_table_name(), pg_settings(),
-                            survey_login = if (nzchar(login)) login else NULL)
+                            survey_login = if (nzchar(login)) login else NULL,
+                            researcher_login = if (nzchar(reader)) reader else NULL)
       sframe_postgres_test(rv$instrument, pg_table_name(), pg_settings())
     }, error = function(e) e)
     if (inherits(res, "error")) {
@@ -5714,7 +5721,9 @@ server <- function(input, output, session) {
     n <- DBI::dbGetQuery(con, paste0("SELECT ",
       "count(*) FILTER (WHERE sframe_complete IS DISTINCT FROM 'false') AS done, ",
       "count(*) FILTER (WHERE sframe_complete = 'false') AS open FROM ", tbl))
-    list(done = as.numeric(n$done), open = as.numeric(n$open))
+    # NULL for a table from before the log, or a login that may not count.
+    list(done = as.numeric(n$done), open = as.numeric(n$open),
+         changes = tryCatch(sframe_pg_count_changes(con, pg_table_name()), error = function(e) NULL))
   }
   pg_check_text <- reactiveVal(NULL)
   observeEvent(input$collect_pg_check_btn, {
@@ -6837,7 +6846,8 @@ server <- function(input, output, session) {
     x <- pg_counts_now()
     if (is.null(x)) return(NULL)
     tags$p(class = "hint", role = "status", paste0("The table holds ", x$done, " submitted and ",
-                                                   x$open, " unfinished responses."))
+                                                   x$open, " unfinished responses."),
+           tags$span(id = "pg_changes_text", sframe_changes_sentence(x$changes)))
   })
   observeEvent(input$load_pg_btn, {
     req(rv$instrument)
@@ -7041,6 +7051,11 @@ server <- function(input, output, session) {
           rows = rows,
           empty_label = "No multi-item scales.")
       },
+
+      # The database's own count, for responses read from PostgreSQL.
+      if (length(changed <- sframe_changes_sentence(attr(rv$responses, "sframe_changes"))))
+        tags$div(class = "card", id = "quality-changes",
+          tags$div(class = "card-title", "Changes after submission"), tags$p(changed)),
 
       tags$div(class = "card",
         tags$div(class = "card-title", "Completion time"),

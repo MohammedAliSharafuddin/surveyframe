@@ -1299,6 +1299,14 @@ sframe_report_sample_sentence <- function(data, instrument) {
          ", so the analyses use the remaining ", nrow(data), ".", unapplied)
 }
 
+# The sample sentence, then the database's count of changed and deleted
+# responses when they were read from PostgreSQL.
+sframe_report_sample_line <- function(data, instrument) {
+  sample <- sframe_report_sample_sentence(data, instrument)
+  if (is.null(sample)) return(NULL)
+  paste(c(sample, sframe_changes_sentence(attr(sframe_unscreened(data), "sframe_changes"))), collapse = " ")
+}
+
 # Which sections a report has when their include_* argument is NULL.
 # Standard is the report a student writes; full is every section. Studio's
 # Sections choice offers the same two, with Custom for any other mix.
@@ -1661,7 +1669,7 @@ sframe_clean_interpretations <- function(interpretations) {
     # The study the plan serves opens the report, before the data checks.
     # The sample sentence sits in the study, or opens Results when the report
     # has no study section.
-    sample <- sframe_report_sample_sentence(data, instrument)
+    sample <- sframe_report_sample_line(data, instrument)
     if (isTRUE(include_study)) {
       study_html <- sframe_study_html(instrument, sframe_md_keys(instrument, references), sample)
       if (nzchar(study_html)) sec$study <- sprintf("<section>%s</section>", study_html)
@@ -2492,7 +2500,7 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
        demo_data = sframe_is_demo_data(data),
        descriptives = descriptives_full,
        sample_md = {
-         ss <- sframe_report_sample_sentence(data, instrument)
+         ss <- sframe_report_sample_line(data, instrument)
          if (!is.null(ss)) sframe_md_escape(ss)
        },
        # The standard report's table: the items no descriptive or frequency

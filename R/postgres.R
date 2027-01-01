@@ -42,6 +42,10 @@
 #'   which deletes a respondent's saved answers when they press Start again.
 #' - `sframe_postgres_delete_unfinished()` deletes the responses that were
 #'   started and never submitted. Nothing is deleted on its own.
+#' - `sframe_postgres_changes()` counts the submitted responses that were
+#'   changed or deleted, and `sframe_postgres_change_log()` lists each change.
+#' - `sframe_postgres_delete_response()` deletes 1 person's response when they
+#'   ask for it, and clears its answers from the log of changes.
 #'
 #' The answers are saved after every page and again on Submit. Each
 #' respondent's row is keyed on `respondent_id`, so a save that reached the
@@ -61,6 +65,32 @@
 #' dashboard first, then name it here. `sframe_postgres_test()` checks the
 #' login it runs as, so run it in the app with the survey login: the app
 #' does this each time it starts.
+#'
+#' # The log of changed answers
+#'
+#' Setup also creates a second table, named after the first with `_changes` at
+#' its end. From the moment a response is submitted, the database writes a row
+#' there for each update and each delete: the time, the login, the response's
+#' ID, and the old and new values of what changed. Answers saved page by page
+#' before Submit are normal use and are not logged.
+#'
+#' Only the login that runs setup, the table's owner, can read or change the
+#' log. So the researcher whose work it checks should not be the owner. Have
+#' your supervisor or your IT team run setup, and name your own login in
+#' `researcher_login`. That login reads, corrects and deletes responses, each
+#' change is logged, and it can count the changes with
+#' `sframe_postgres_changes()`. With 1 login for everything, the log still
+#' records each change, and its owner could edit it.
+#'
+#' When a person asks for their answers to be deleted, the owner runs
+#' `sframe_postgres_delete_response()`. The log keeps the time, the login and
+#' the fact of the deletion, and every old and new value of that response is
+#' cleared from it.
+#'
+#' The log has limits. Whoever runs the database can switch it off or edit
+#' it. It starts when setup is run, so a change made earlier is not in it. It
+#' records changes and deletions, and a response that someone adds by hand is
+#' not one of them.
 #'
 #' # Settings
 #'
@@ -99,11 +129,22 @@
 #'   lets it run the 4 functions and takes away any right it had on the
 #'   table. `NULL` keeps the login named at an earlier setup, or none, for a
 #'   study where 1 login does both.
+#' @param researcher_login The database login the researcher reads and
+#'   corrects the responses with, when someone else owns the table. Setup lets
+#'   it read, update and delete responses and count the changes, and gives it no
+#'   right on the log. `NULL` keeps the login named at an earlier setup, or none.
+#' @param respondent_id The ID of the response to delete, as in the
+#'   `respondent_id` column.
 #' @return `sframe_postgres_setup()` returns the table's columns,
 #'   invisibly. `sframe_postgres_test()` returns `TRUE`, or stops with a
 #'   plain reason. `sframe_postgres_store()`, `sframe_postgres_resume()` and
 #'   `sframe_postgres_discard()` return functions. `sframe_postgres_delete_unfinished()` returns the
-#'   number of rows deleted.
+#'   number of rows deleted. `sframe_postgres_changes()` returns a list with
+#'   the number of submitted responses changed (`changed`) and deleted
+#'   (`deleted`) and the time the log began (`since`, in UTC).
+#'   `sframe_postgres_change_log()` returns a data frame with 1 row per change,
+#'   and the old and new values as JSON text. `sframe_postgres_delete_response()`
+#'   returns the number of rows deleted, invisibly.
 #' @export
 #' @family Collect functions
 #' @seealso [export_survey_app()], [read_postgres_responses()]
@@ -112,11 +153,14 @@
 #' instr <- sframe_demo("two_group")$instrument
 #' sframe_postgres_setup(instr, "two_group_responses", survey_login = "two_group_survey")
 #' sframe_postgres_test(instr, "two_group_responses")
+#' sframe_postgres_changes("two_group_responses")
 #' }
-sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_login = NULL) {
+sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_login = NULL,
+                                  researcher_login = NULL) {
   sframe_check_instrument(instrument)
   sframe_pg_check_table(table)
   if (!is.null(survey_login)) sframe_pg_check_name(survey_login, "survey_login")
+  if (!is.null(researcher_login)) sframe_pg_check_name(researcher_login, "researcher_login")
   cols <- sframe_pg_columns(instrument)
   con <- sframe_pg_connect(settings)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -128,6 +172,8 @@ sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_log
     # A setup that names no survey login keeps the one named before, so
     # running it again never locks a running survey out.
     login <- survey_login %||% mark$survey_login
+    reader <- researcher_login %||% mark$researcher_login
+    sframe_pg_check_logins(con, login, reader)
     DBI::dbExecute(con, paste0(
       "CREATE TABLE IF NOT EXISTS ", tbl, " (",
       paste0(sframe_pg_q(con, cols), " TEXT", ifelse(cols == "respondent_id", " PRIMARY KEY", ""),
@@ -152,7 +198,12 @@ sframe_postgres_setup <- function(instrument, table, settings = NULL, survey_log
       DBI::dbExecute(con, paste0("REVOKE ALL ON TABLE ", tbl, " FROM ", who))
       for (f in fns) DBI::dbExecute(con, paste0("GRANT EXECUTE ON FUNCTION ", f, " TO ", who))
     }
-    sframe_pg_write_mark(con, table, instrument, login)
+    # A researcher's login named before and replaced now loses its rights.
+    if (!is.null(mark$researcher_login) && !identical(mark$researcher_login, reader)) {
+      DBI::dbExecute(con, paste0("REVOKE ALL ON TABLE ", tbl, " FROM ", sframe_pg_q(con, mark$researcher_login)))
+    }
+    sframe_pg_create_log(con, table, login, reader)
+    sframe_pg_write_mark(con, table, instrument, login, reader)
   }))
   invisible(cols)
 }
@@ -257,13 +308,64 @@ sframe_postgres_delete_unfinished <- function(table, settings = NULL) {
   })
 }
 
+#' @rdname sframe_postgres_setup
+#' @export
+sframe_postgres_changes <- function(table, settings = NULL) {
+  sframe_pg_check_table(table)
+  con <- sframe_pg_connect(settings)
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  sframe_pg_try(con, sframe_pg_count_changes(con, table))
+}
+
+#' @rdname sframe_postgres_setup
+#' @export
+sframe_postgres_change_log <- function(table, settings = NULL) {
+  sframe_pg_check_table(table)
+  con <- sframe_pg_connect(settings)
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  sframe_pg_try(con, {
+    log <- sframe_pg_log_names(con, table)$log
+    DBI::dbGetQuery(con, paste0(
+      "SELECT changed_at, login, action, respondent_id, old_values::text AS old_values, ",
+      "new_values::text AS new_values, cleared_at FROM ", log, " WHERE action <> 'start' ORDER BY changed_at"))
+  })
+}
+
+#' @rdname sframe_postgres_setup
+#' @export
+sframe_postgres_delete_response <- function(table, respondent_id, settings = NULL) {
+  sframe_pg_check_table(table)
+  if (!is.character(respondent_id) || length(respondent_id) != 1L || is.na(respondent_id) || !nzchar(respondent_id)) {
+    rlang::abort("`respondent_id` must be the ID of 1 response.", class = "sframe_error")
+  }
+  con <- sframe_pg_connect(settings)
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  log <- sframe_pg_log_names(con, table)$log
+  id <- DBI::dbQuoteString(con, respondent_id)
+  # Both or neither: the response never goes while its answers stay in the
+  # log. The ID may have been changed, so its earlier IDs are followed too.
+  n <- sframe_pg_try(con, DBI::dbWithTransaction(con, {
+    n <- DBI::dbExecute(con, paste0("DELETE FROM ", sframe_pg_q(con, table), " WHERE ",
+                                    sframe_pg_q(con, "respondent_id"), " = ", id))
+    DBI::dbExecute(con, paste0(
+      "WITH RECURSIVE ids(id) AS (SELECT ", id, "::text UNION SELECT l.respondent_id FROM ", log,
+      " l JOIN ids ON l.new_values ->> 'respondent_id' = ids.id) ",
+      "UPDATE ", log, " SET old_values = NULL, new_values = NULL, cleared_at = clock_timestamp() ",
+      "WHERE respondent_id IN (SELECT id FROM ids)"))
+    n
+  }))
+  invisible(as.numeric(n))
+}
+
 #' Read survey responses from a PostgreSQL table
 #'
 #' Reads the responses a survey app saved with [sframe_postgres_store()] and
 #' checks them against the questionnaire through [read_responses()], as
 #' [read_sheet_responses()] does for a Google Sheet. Responses that were
 #' started and never submitted are left out unless you ask for them. The
-#' resume keys and the stored page state stay in the database.
+#' resume keys and the stored page state stay in the database. The number of
+#' submitted responses changed or deleted in the database comes with the
+#' data, and [render_report()] says it.
 #'
 #' @inheritParams sframe_postgres_setup
 #' @param include_unfinished `TRUE` to read the responses that were never
@@ -283,6 +385,9 @@ read_postgres_responses <- function(instrument, table, include_unfinished = FALS
   con <- sframe_pg_connect(settings)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
   raw <- sframe_pg_try(con, DBI::dbGetQuery(con, paste0("SELECT * FROM ", sframe_pg_q(con, table))))
+  # A table from before the log has none to count, and a login that setup did
+  # not name may not count. The responses read all the same.
+  changes <- tryCatch(sframe_pg_count_changes(con, table), error = function(e) NULL)
   if (!isTRUE(include_unfinished) && "sframe_complete" %in% names(raw)) {
     raw <- raw[is.na(raw$sframe_complete) | raw$sframe_complete != "false", , drop = FALSE]
   }
@@ -292,9 +397,11 @@ read_postgres_responses <- function(instrument, table, include_unfinished = FALS
   raw <- raw[, setdiff(names(raw), c("sframe_page", "sframe_saved_at", "sframe_resume_key", "sframe_answers",
                                      if (!isTRUE(include_unfinished)) "sframe_complete")), drop = FALSE]
   rownames(raw) <- NULL
-  read_responses(raw, instrument, respondent_id = "respondent_id", submitted_at = "submitted_at",
-                 meta_cols = c("started_at", if (isTRUE(include_unfinished)) "sframe_complete"),
-                 strict = FALSE)
+  out <- read_responses(raw, instrument, respondent_id = "respondent_id", submitted_at = "submitted_at",
+                        meta_cols = c("started_at", if (isTRUE(include_unfinished)) "sframe_complete"),
+                        strict = FALSE)
+  attr(out, "sframe_changes") <- changes
+  out
 }
 
 # ---------------------------------------------------------------------------
@@ -440,9 +547,10 @@ sframe_pg_read_mark <- function(con, table) {
   mark
 }
 
-sframe_pg_write_mark <- function(con, table, instrument, login) {
+sframe_pg_write_mark <- function(con, table, instrument, login, reader = NULL) {
   mark <- list(surveyframe_title = sframe_pg_title(instrument))
   if (!is.null(login)) mark$survey_login <- login
+  if (!is.null(reader)) mark$researcher_login <- reader
   DBI::dbExecute(con, paste0("COMMENT ON TABLE ", sframe_pg_q(con, table), " IS ",
                              DBI::dbQuoteString(con, as.character(jsonlite::toJSON(mark, auto_unbox = TRUE)))))
 }
@@ -558,6 +666,122 @@ sframe_pg_create_functions <- function(con, table, cols) {
     " FROM information_schema.columns WHERE table_schema = ", DBI::dbQuoteString(con, schema),
     " AND table_name = ", DBI::dbQuoteString(con, table), " $sframe$"))
   invisible(TRUE)
+}
+
+# ---------------------------------------------------------------------------
+# The log of changed answers
+# ---------------------------------------------------------------------------
+
+# The log table, the trigger function that writes it and the function that
+# counts it.
+sframe_pg_log_names <- function(con, table) {
+  stem <- sframe_pg_stem(table)
+  lapply(c(log = "_changes", write = "_log_change", count = "_count_changes"),
+         function(x) sframe_pg_q(con, paste0(stem, x)))
+}
+
+# The survey's login and the researcher's own are 2 logins, and neither owns
+# the table: an owner could read and edit the log.
+sframe_pg_check_logins <- function(con, login, reader) {
+  if (is.null(reader)) return(invisible(TRUE))
+  if (identical(login, reader)) {
+    stop("sframe_pg_plain: The survey app and the researcher need 2 different logins.")
+  }
+  if (identical(DBI::dbGetQuery(con, "SELECT current_user::text AS u")$u, reader)) {
+    stop("sframe_pg_plain: The login that runs setup owns the log of changed answers, so it cannot be the ",
+         "researcher's login too. Ask the person who owns the database to run setup and name your login there.")
+  }
+  invisible(TRUE)
+}
+
+# Creates the log, or keeps the one there. A trigger on the responses writes
+# it with the owner's rights, so the login that made the change needs none on
+# the log. session_user is the login that connected, whatever rights the
+# change ran with.
+sframe_pg_create_log <- function(con, table, login, reader) {
+  n <- sframe_pg_log_names(con, table)
+  schema <- sframe_pg_q(con, DBI::dbGetQuery(con, "SELECT current_schema() AS s")$s)
+  tbl <- sframe_pg_q(con, table)
+  log <- paste0(schema, ".", n$log)
+  path <- paste0("SET search_path = pg_catalog, ", schema, ", pg_temp")
+  DBI::dbExecute(con, paste0(
+    "CREATE TABLE IF NOT EXISTS ", n$log, " (changed_at timestamptz NOT NULL DEFAULT clock_timestamp(), ",
+    "login text NOT NULL DEFAULT session_user, action text NOT NULL, respondent_id text, ",
+    "old_values jsonb, new_values jsonb, cleared_at timestamptz)"))
+  DBI::dbExecute(con, paste0("CREATE INDEX IF NOT EXISTS ", sframe_pg_q(con, paste0(sframe_pg_stem(table), "_changes_id")),
+                             " ON ", n$log, " (respondent_id)"))
+  DBI::dbExecute(con, paste0("INSERT INTO ", n$log, " (action) SELECT 'start' WHERE NOT EXISTS (SELECT 1 FROM ", n$log, ")"))
+  DBI::dbExecute(con, paste0("ALTER TABLE ", n$log, " ENABLE ROW LEVEL SECURITY"))
+  # The log opens with a response's Submit. A row that is in the log stays
+  # logged, so marking a response unfinished does not hide the next change.
+  # The resume key and the page state are no answers, so they stay out.
+  out <- " - ARRAY['sframe_resume_key', 'sframe_answers']"
+  DBI::dbExecute(con, paste0(
+    "CREATE OR REPLACE FUNCTION ", n$write, "() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER ", path,
+    " AS $sframe$\nDECLARE was jsonb; became jsonb;\nBEGIN\n",
+    "  IF TG_OP = 'TRUNCATE' THEN\n",
+    "    INSERT INTO ", log, " (action, respondent_id, old_values) SELECT 'delete', t.respondent_id, jsonb_strip_nulls(to_jsonb(t)",
+    out, ") FROM ", schema, ".", tbl, " t WHERE t.sframe_complete IS DISTINCT FROM 'false';\n    RETURN NULL;\n  END IF;\n",
+    "  IF OLD.sframe_complete = 'false' AND NOT EXISTS (SELECT 1 FROM ", log,
+    " l WHERE l.respondent_id = OLD.respondent_id) THEN RETURN NULL; END IF;\n",
+    "  was := to_jsonb(OLD)", out, ";\n",
+    "  IF TG_OP = 'DELETE' THEN\n",
+    "    INSERT INTO ", log, " (action, respondent_id, old_values) VALUES ('delete', OLD.respondent_id, jsonb_strip_nulls(was));\n",
+    "    RETURN NULL;\n  END IF;\n",
+    "  became := to_jsonb(NEW)", out, ";\n",
+    "  IF was IS DISTINCT FROM became THEN\n",
+    "    INSERT INTO ", log, " (action, respondent_id, old_values, new_values)\n",
+    "    SELECT 'update', OLD.respondent_id, jsonb_object_agg(k, was -> k), jsonb_object_agg(k, became -> k)\n",
+    "    FROM jsonb_object_keys(became) AS k WHERE was -> k IS DISTINCT FROM became -> k;\n",
+    "  END IF;\n  RETURN NULL;\nEND\n$sframe$"))
+  for (kind in c("row", "all")) {
+    name <- sframe_pg_q(con, paste0("sframe_log_", kind))
+    DBI::dbExecute(con, paste0("DROP TRIGGER IF EXISTS ", name, " ON ", tbl))
+    DBI::dbExecute(con, paste0("CREATE TRIGGER ", name,
+      if (kind == "row") " AFTER UPDATE OR DELETE ON " else " BEFORE TRUNCATE ON ", tbl,
+      if (kind == "row") " FOR EACH ROW" else " FOR EACH STATEMENT", " EXECUTE FUNCTION ", n$write, "()"))
+  }
+  DBI::dbExecute(con, paste0(
+    "CREATE OR REPLACE FUNCTION ", n$count, "() RETURNS TABLE (changed bigint, deleted bigint, since timestamptz)",
+    " LANGUAGE sql STABLE SECURITY DEFINER ", path, " AS $sframe$ SELECT",
+    " count(DISTINCT respondent_id) FILTER (WHERE action = 'update'),",
+    " count(DISTINCT respondent_id) FILTER (WHERE action = 'delete'),",
+    " min(changed_at) FROM ", log, " $sframe$"))
+  sframe_pg_revoke_others(con, "TABLE", n$log)
+  sframe_pg_revoke_others(con, "FUNCTION", paste0(n$write, "()"))
+  sframe_pg_revoke_others(con, "FUNCTION", paste0(n$count, "()"))
+  policy <- sframe_pg_q(con, "sframe_researcher")
+  DBI::dbExecute(con, paste0("DROP POLICY IF EXISTS ", policy, " ON ", tbl))
+  if (!is.null(reader)) {
+    who <- sframe_pg_q(con, reader)
+    DBI::dbExecute(con, paste0("REVOKE ALL ON TABLE ", tbl, " FROM ", who))
+    DBI::dbExecute(con, paste0("GRANT SELECT, UPDATE, DELETE ON TABLE ", tbl, " TO ", who))
+    DBI::dbExecute(con, paste0("CREATE POLICY ", policy, " ON ", tbl, " TO ", who, " USING (true) WITH CHECK (true)"))
+    DBI::dbExecute(con, paste0("GRANT EXECUTE ON FUNCTION ", n$count, "() TO ", who))
+  }
+  invisible(TRUE)
+}
+
+sframe_pg_count_changes <- function(con, table) {
+  got <- DBI::dbGetQuery(con, paste0("SELECT changed, deleted, since FROM ", sframe_pg_log_names(con, table)$count, "()"))
+  since <- as.POSIXct(got$since[1])
+  attr(since, "tzone") <- "UTC"
+  list(changed = as.integer(got$changed[1]), deleted = as.integer(got$deleted[1]), since = since)
+}
+
+# "2 submitted responses were changed and 1 was deleted in the database since
+# 3 March 2027, when its log of changes began." The report and SurveyStudio
+# print it. NULL for responses that came another way.
+sframe_changes_sentence <- function(changes) {
+  if (!is.list(changes) || is.null(changes$since)) return(NULL)
+  since <- paste(as.integer(format(changes$since, "%d", tz = "UTC")), format(changes$since, "%B %Y", tz = "UTC"))
+  when <- paste0(" in the database since ", since, ", when its log of changes began.")
+  n <- c(changes$changed, changes$deleted)
+  if (!any(n > 0)) return(paste0("No submitted response was changed or deleted", when))
+  was <- function(k) if (k == 1L) "was" else "were"
+  if (!n[2]) return(paste0(sframe_count_noun(n[1], "submitted response"), " ", was(n[1]), " changed", when))
+  if (!n[1]) return(paste0(sframe_count_noun(n[2], "submitted response"), " ", was(n[2]), " deleted", when))
+  paste0(sframe_count_noun(n[1], "submitted response"), " ", was(n[1]), " changed and ", n[2], " ", was(n[2]), " deleted", when)
 }
 
 #' Write a survey app that saves to PostgreSQL

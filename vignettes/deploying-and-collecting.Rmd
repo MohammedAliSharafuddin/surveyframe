@@ -342,6 +342,40 @@ started and never submitted, so those respondents start afresh. Nothing is
 deleted on its own. In SurveyStudio, the Delete unfinished answers button on
 Responses shows how many there are and asks before it deletes them.
 
+### The log of changed answers
+
+Setup also makes a second table, named after the first with `_changes` at the
+end. Once a response is submitted, each later change or deletion of it adds 1
+row there: the time, the login, the response's ID and the old and new values.
+Saves after a page are left out, because those answers are still the
+respondent's own work in progress.
+
+The login that runs setup owns both tables and is the only one that can read
+or edit the log. Ask your supervisor or IT team to run setup with their login
+and to name yours:
+
+```{r, eval = FALSE}
+sframe_postgres_setup(instr, "my_survey",
+                      survey_login = "survey_app",
+                      researcher_login = "researcher")
+```
+
+You then read and correct responses with your own login, and every change you
+make is logged. `sframe_postgres_changes("my_survey")` counts the changes.
+SurveyStudio shows the number on Responses and Quality, and the report states
+it. The owner lists each change with `sframe_postgres_change_log("my_survey")`.
+
+If 1 login does everything, that login can edit the log too, and the log then
+shows only honest corrections. Whoever runs the database can switch the log
+off in every case. The log starts at the first setup, and it does not record
+rows that someone adds.
+
+When a person asks for their answers to be deleted, the owner runs
+`sframe_postgres_delete_response("my_survey", respondent_id)`. It deletes the
+response and clears its old and new values from the log. The time, the login
+and the fact of the deletion stay. Backups of the database keep their own
+copies, so ask whoever runs it how long those are held.
+
 ## Updating a live survey
 
 Editing the instrument changes what respondents see and may change the column

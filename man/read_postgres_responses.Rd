@@ -32,7 +32,9 @@ Reads the responses a survey app saved with \code{\link[=sframe_postgres_store]{
 checks them against the questionnaire through \code{\link[=read_responses]{read_responses()}}, as
 \code{\link[=read_sheet_responses]{read_sheet_responses()}} does for a Google Sheet. Responses that were
 started and never submitted are left out unless you ask for them. The
-resume keys and the stored page state stay in the database.
+resume keys and the stored page state stay in the database. The number of
+submitted responses changed or deleted in the database comes with the
+data, and \code{\link[=render_report]{render_report()}} says it.
 }
 \examples{
 if (interactive() && nzchar(Sys.getenv("SURVEYFRAME_DB_HOST"))) {

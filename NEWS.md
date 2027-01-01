@@ -804,6 +804,19 @@ after these changes.
   say otherwise, and a failure is reported in plain words, with the
   database's own message kept to the console. DBI and RPostgres join
   Suggests.
+* The PostgreSQL route keeps a log of changed answers. Setup makes a second
+  table that records each update and each deletion of a submitted response,
+  with the time, the login, the response's ID and the old and new values.
+  Saves after a page are left out. Only the login that owns the table can
+  read or edit the log, so a supervisor or IT team can run setup and name
+  the researcher's own login in `researcher_login`. The researcher reads and
+  corrects responses with that login, and each change is logged.
+  `sframe_postgres_changes()` counts the changes, SurveyStudio shows the
+  number on Responses and Quality, and the report says it.
+  `sframe_postgres_change_log()` lists them for the owner.
+  `sframe_postgres_delete_response()` deletes 1 person's response on
+  request and clears its answers from the log. Whoever runs the database
+  can switch the log off.
 * `export_survey_app()` writes a folder holding a Shiny survey app and its
   questionnaire, ready to deploy. The app tests the database each time it
   starts, and stays closed to respondents until the test passes.
