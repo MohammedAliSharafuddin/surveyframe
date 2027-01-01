@@ -68,7 +68,19 @@ test_that("The report family index separates the two shapes", {
 test_that("The oracle claim matches the suite's coverage", {
   news <- sframe_installed_text("NEWS.md")
   expect_false(grepl("is required to agree", news, fixed = TRUE))
-  expect_match(news, "5 of the 10", fixed = TRUE)
+  # The release that made the claim is in NEWS-archive.md, which stays out of
+  # the package file. The MCDM guide ships with the package and gives the
+  # same count, so the claim is checked in both places the tests run.
+  archive <- sframe_source_path("NEWS-archive.md")
+  if (!is.na(archive)) {
+    old <- paste(readLines(archive, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    expect_false(grepl("is required to agree", old, fixed = TRUE))
+    expect_match(old, "5 of the 10", fixed = TRUE)
+  }
+  guide <- sframe_installed_path("doc", "mcdm-analysis.Rmd")
+  if (is.na(guide)) guide <- sframe_source_path("vignettes", "mcdm-analysis.Rmd")
+  expect_match(paste(readLines(guide, warn = FALSE, encoding = "UTF-8"), collapse = " "),
+               "so its 5 checks are skipped", fixed = TRUE)
   # the count under test: 5 tests gate on RMCDA, one per method it checks
   tests <- list.files(".", pattern = "^test-decision.*[.]R$", full.names = TRUE)
   gated <- vapply(tests, function(f) {
