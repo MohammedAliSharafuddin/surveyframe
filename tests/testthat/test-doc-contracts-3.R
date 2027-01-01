@@ -79,8 +79,11 @@ test_that("The oracle claim matches the suite's coverage", {
   }
   guide <- sframe_installed_path("doc", "mcdm-analysis.Rmd")
   if (is.na(guide)) guide <- sframe_source_path("vignettes", "mcdm-analysis.Rmd")
-  expect_match(paste(readLines(guide, warn = FALSE, encoding = "UTF-8"), collapse = " "),
-               "so its 5 checks are skipped", fixed = TRUE)
+  # An install without its guides, as the coverage run makes, has neither copy.
+  # Where the guides are installed, this one has to be among them.
+  if (is.na(guide)) expect_identical(system.file("doc", package = "surveyframe"), "")
+  else expect_match(paste(readLines(guide, warn = FALSE, encoding = "UTF-8"), collapse = " "),
+                    "so its 5 checks are skipped", fixed = TRUE)
   # the count under test: 5 tests gate on RMCDA, one per method it checks
   tests <- list.files(".", pattern = "^test-decision.*[.]R$", full.names = TRUE)
   gated <- vapply(tests, function(f) {
