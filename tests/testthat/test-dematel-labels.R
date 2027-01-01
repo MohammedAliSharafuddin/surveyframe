@@ -43,3 +43,37 @@ test_that("DEMATEL codes come from the names, or are numbered", {
   # A word that ends in a number is a name.
   expect_identical(sframe_dematel_codes(c("Phase1 cost", "Phase2 cost"))$code, c("C1", "C2"))
 })
+
+test_that("a crowded DEMATEL map draws its 10 strongest arrows and says so", {
+  skip_if_not_installed("ggplot2")
+  arrows <- function(p) {
+    i <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomSegment"), logical(1)))
+    nrow(ggplot2::ggplot_build(p)$data[[i]])
+  }
+  for (n in c(10, 15)) {
+    r <- label_dematel(n)
+    expect_gt(r$n_above_threshold, 40)
+    expect_identical(arrows(sframe_plot_dematel_influence(r)), 10L)
+    expect_match(r$figure_note, sprintf("the 10 strongest of the %d relations at or above %.3f.",
+                                        r$n_above_threshold, r$threshold), fixed = TRUE)
+    v <- r$total_relation[row(r$total_relation) != col(r$total_relation)]
+    cut <- sframe_dematel_arrow_cut(r$total_relation, r$threshold)
+    expect_equal(sort(v[v >= cut]), sort(sort(v, decreasing = TRUE)[1:10]))
+  }
+  # With few relations above the threshold, the map draws every one.
+  r <- label_dematel(4)
+  expect_lte(r$n_above_threshold, 10)
+  expect_identical(arrows(sframe_plot_dematel_influence(r)), r$n_above_threshold)
+  expect_match(r$figure_note, sprintf("Arrows: relations at or above %.3f.", r$threshold), fixed = TRUE)
+})
+
+test_that("equal DEMATEL relations are drawn or left out together", {
+  m <- matrix(1, 6, 6)
+  m[1, 2:5] <- 3
+  m[2, 3:6] <- m[3, 4:6] <- m[4, 5:6] <- 2
+  # 4 relations of 3, then 9 of 2: all 13 would pass 10, so the 9 stay out.
+  expect_identical(sum(m >= sframe_dematel_arrow_cut(m, 1.5) & row(m) != col(m)), 4L)
+  # 30 equal relations leave nothing to choose from.
+  m <- matrix(1, 6, 6)
+  expect_identical(sum(m >= sframe_dematel_arrow_cut(m, 1) & row(m) != col(m)), 30L)
+})

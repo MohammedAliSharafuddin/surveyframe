@@ -380,8 +380,8 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
     n_respondents  = resolved$n_respondents,
     computed       = fit,
     table_note     = table_note,
-    figure_note    = sprintf(
-      "Triangles: causes. Circles: effects. Arrows: relations at or above %.3f.", fit$threshold),
+    figure_note    = paste("Triangles: causes. Circles: effects.",
+                           sframe_dematel_arrow_note(tr, fit$threshold)),
     notes          = notes[!vapply(notes, is.null, logical(1))]
   ))
 }
@@ -397,7 +397,9 @@ sframe_run_dematel <- function(data, roles, options, instrument) {
 #' relation = 0 separating causes (above) from effects (below). Causes are
 #' triangles and effects circles, so the 2 roles stay apart in greyscale,
 #' and an arrow runs from a criterion to each criterion it influences at or
-#' above the threshold, the mean of the total-relation matrix. The names stand
+#' above the threshold, the mean of the total-relation matrix. Where more than
+#' 10 relations reach it, the map draws the 10 strongest and the note under it
+#' says how many there are. The result keeps every relation. The names stand
 #' at their points where every one is clear of the others and of the arrows.
 #' Otherwise each point takes a short code, such as C1, and a key under the
 #' chart gives the names. A code the names already open with is kept. This is
@@ -447,28 +449,14 @@ sframe_plot_dematel_influence <- function(result, palette = c("web", "print")) {
   if (nrow(df) == 0) return(NULL)
   df$role <- factor(ifelse(df$role == "cause", "Cause", "Effect"), levels = c("Cause", "Effect"))
 
-  # Arrows for the relations between 2 criteria at or above the threshold,
-  # from the criterion that influences to the one influenced, stopping short
-  # of both points.
-  edges <- data.frame(x = numeric(0), y = numeric(0), xend = numeric(0), yend = numeric(0))
-  tr <- result$total_relation
-  if (is.matrix(tr) && length(result$threshold) && nrow(tr) == nrow(df)) {
-    ij <- which(tr >= result$threshold & row(tr) != col(tr), arr.ind = TRUE)
-    xr <- diff(range(df$prominence)); yr <- diff(range(df$relation))
-    xr <- if (xr > 0) xr else 1; yr <- if (yr > 0) yr else 1
-    if (nrow(ij)) edges <- do.call(rbind, lapply(seq_len(nrow(ij)), function(k) {
-      a <- ij[k, 1]; b <- ij[k, 2]
-      d <- c((df$prominence[b] - df$prominence[a]) / xr, (df$relation[b] - df$relation[a]) / yr)
-      u <- d / sqrt(sum(d^2)) * 0.07
-      # A pair that influences each other both ways is drawn as 2 arrows
-      # side by side.
-      sh <- if (tr[b, a] >= result$threshold) c(-u[2], u[1]) * 0.35 else c(0, 0)
-      data.frame(x = df$prominence[a] + (u[1] + sh[1]) * xr, y = df$relation[a] + (u[2] + sh[2]) * yr,
-                 xend = df$prominence[b] + (sh[1] - u[1]) * xr, yend = df$relation[b] + (sh[2] - u[2]) * yr)
-    }))
-  }
-
+  # Names where they fit, with arrows that stop well short of the points, or
+  # codes, which leave the arrows room to come closer.
+  edges <- sframe_dematel_edges(df, result, 0.13)
   labels <- sframe_dematel_labels(df, edges)
+  if (labels$coded) {
+    edges <- sframe_dematel_edges(df, result, 0.09)
+    labels <- sframe_dematel_labels(df, edges, names = FALSE)
+  }
   # From each point to its label, 1 path for a label that had to move away.
   moved <- labels$table[labels$table$led, , drop = FALSE]
   leads <- data.frame(x = c(moved$prominence, moved$x), y = c(moved$relation, moved$y),
@@ -517,20 +505,84 @@ sframe_plot_dematel_influence <- function(result, palette = c("web", "print")) {
 # The room round the points of the map, as shares of their range.
 .sframe_dematel_room <- c(x = 0.22, y = 0.25)
 
+# The panel the map is laid out for, in inches: about what a Word figure leaves.
+.sframe_dematel_panel <- c(3.9, 1.9)
+
+# Inches for 1 unit of each axis on that panel.
+sframe_dematel_inches <- function(df, panel = .sframe_dematel_panel) {
+  xr <- diff(range(df$prominence)); yr <- diff(range(df$relation))
+  c(x = panel[1] / (if (xr > 0) xr * (1 + 2 * .sframe_dematel_room[["x"]]) else 1),
+    y = panel[2] / (if (yr > 0) yr * (1 + 2 * .sframe_dematel_room[["y"]]) else 1))
+}
+
+# The most arrows a map draws. Close to half of all relations lie above the
+# mean, so 10 factors gave about 50 arrows and 15 over 100, and none could be
+# followed.
+.sframe_dematel_arrows <- 10L
+
+# The value a relation must reach to be drawn: the threshold where that leaves
+# at most 10 arrows, otherwise the lowest value that does. Equal relations are
+# drawn or left out together. Where more than 10 share the top value, all are
+# drawn.
+sframe_dematel_arrow_cut <- function(tr, threshold, most = .sframe_dematel_arrows) {
+  v <- tr[row(tr) != col(tr)]
+  v <- sort(v[!is.na(v) & v >= threshold], decreasing = TRUE)
+  if (length(v) <= most) return(threshold)
+  # A hair lower, so that rounding does not part equal relations.
+  tied <- function(x) x - 1e-9 * max(1, abs(x))
+  steps <- v[c(TRUE, diff(v) < -1e-9 * max(1, abs(v[1])))]
+  fits <- vapply(steps, function(x) sum(v >= tied(x)) <= most, logical(1))
+  tied(if (any(fits)) min(steps[fits]) else steps[1])
+}
+
+# Arrows for the relations between 2 criteria at or above the threshold, from
+# the criterion that influences to the one influenced, stopping `gap` inches
+# short of both points. A crowded map takes the strongest ones only.
+sframe_dematel_edges <- function(df, result, gap) {
+  none <- data.frame(x = numeric(0), y = numeric(0), xend = numeric(0), yend = numeric(0))
+  tr <- result$total_relation
+  if (!is.matrix(tr) || !length(result$threshold) || nrow(tr) != nrow(df)) return(none)
+  cut <- sframe_dematel_arrow_cut(tr, result$threshold)
+  ij <- which(tr >= cut & row(tr) != col(tr), arr.ind = TRUE)
+  if (!nrow(ij)) return(none)
+  inch <- sframe_dematel_inches(df)
+  do.call(rbind, lapply(seq_len(nrow(ij)), function(k) {
+    a <- ij[k, 1]; b <- ij[k, 2]
+    d <- c((df$prominence[b] - df$prominence[a]) * inch[["x"]],
+           (df$relation[b] - df$relation[a]) * inch[["y"]])
+    far <- sqrt(sum(d^2))
+    u <- if (far > 0) d / far else c(0, 0)
+    short <- u * min(gap, far * 0.3)
+    # A pair that influences each other both ways is drawn as 2 arrows side by
+    # side.
+    sh <- if (tr[b, a] >= cut) c(-u[2], u[1]) * 0.04 else c(0, 0)
+    data.frame(x = df$prominence[a] + (short[1] + sh[1]) / inch[["x"]],
+               y = df$relation[a] + (short[2] + sh[2]) / inch[["y"]],
+               xend = df$prominence[b] + (sh[1] - short[1]) / inch[["x"]],
+               yend = df$relation[b] + (sh[2] - short[2]) / inch[["y"]])
+  }))
+}
+
+# The note under the map, which says how many arrows were left out.
+sframe_dematel_arrow_note <- function(tr, threshold) {
+  v <- tr[row(tr) != col(tr)]
+  cut <- sframe_dematel_arrow_cut(tr, threshold)
+  drawn <- sum(v >= cut)
+  above <- sum(v >= threshold)
+  if (drawn == above) return(sprintf("Arrows: relations at or above %.3f.", threshold))
+  sprintf("Arrows: the %d strongest of the %d relations at or above %.3f.", drawn, above, threshold)
+}
+
 # What the map prints at each point, where, and the key under the chart. The
 # names stand at their points where every one is clear of the other names, the
 # points and the arrows. Where one is not, every point takes a short code and
 # the key gives the names.
 #
-# Places are worked out in inches on a small panel, 3.9 by 1.9, about what a
-# Word figure leaves. On a larger panel the labels move further apart while
-# the text keeps its size, so they stay clear.
-sframe_dematel_labels <- function(df, edges, panel = c(3.9, 1.9)) {
-  room <- .sframe_dematel_room
-  xr <- diff(range(df$prominence)); yr <- diff(range(df$relation))
-  # Inches for 1 unit of each axis.
-  ux <- panel[1] / (if (xr > 0) xr * (1 + 2 * room[["x"]]) else 1)
-  uy <- panel[2] / (if (yr > 0) yr * (1 + 2 * room[["y"]]) else 1)
+# Places are worked out in inches on a small panel. On a larger panel the
+# labels move further apart while the text keeps its size, so they stay clear.
+sframe_dematel_labels <- function(df, edges, names = TRUE, panel = .sframe_dematel_panel) {
+  inch <- sframe_dematel_inches(df, panel)
+  ux <- inch[["x"]]; uy <- inch[["y"]]
   x0 <- mean(range(df$prominence)); y0 <- mean(range(df$relation))
   px <- (df$prominence - x0) * ux; py <- (df$relation - y0) * uy
   seg <- data.frame(x = (edges$x - x0) * ux, y = (edges$y - y0) * uy,
@@ -542,9 +594,11 @@ sframe_dematel_labels <- function(df, edges, panel = c(3.9, 1.9)) {
   }
   up <- df$role == "Cause"
   size <- 0.076
-  at <- sframe_place_labels(px, py, nchar(df$label, type = "width") * size, 0.14, seg, panel, up,
-                            radii = 0.15)
-  if (at$clear) return(finish(at, df$label, FALSE))
+  if (names) {
+    at <- sframe_place_labels(px, py, nchar(df$label, type = "width") * size, 0.14, seg, panel, up,
+                              radii = 0.15)
+    if (at$clear) return(finish(at, df$label, FALSE))
+  }
   codes <- sframe_dematel_codes(df$label)
   at <- sframe_place_labels(px, py, pmax(0.18, nchar(codes$code) * size), 0.18, seg, panel, up,
                             radii = c(0.19, 0.27, 0.36, 0.46, 0.58))

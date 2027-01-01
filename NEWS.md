@@ -142,6 +142,9 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   labels in the same way.
 * A DEMATEL map whose factor names would print over each other or over the
   arrows shows a short code at each point, with a key to the names under it.
+* A DEMATEL map draws its 10 strongest arrows at most, and the note under it
+  says how many relations reach the threshold. A map of 10 factors drew about
+  50 arrows, and none could be followed.
 * `export_redcap()` writes a REDCap data dictionary and
   `export_limesurvey()` a LimeSurvey survey file. Each names the questions
   the platform cannot hold and those it holds in a simpler form.
