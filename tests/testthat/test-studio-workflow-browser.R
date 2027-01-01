@@ -105,12 +105,12 @@ test_that("Analyse shows the declared plan, and a plan change after the data is 
   expect_true(ui2_wait(b, paste0("!", ui1_modal_open), 20))
 })
 
-test_that("Report has 4 local tabs, a choice survives a switch, and Download .sframe sits by the title", {
+test_that("Report has 4 local tabs, a choice survives a switch, and Download a copy sits by the title", {
   b <- ui1_studio("factor_structure")
   expect_true(ui1_screen(b, "export"))
   expect_identical(ui2_js(b, "$('#screen-export .report-tab').map(function(){ return $(this).text(); }).get().join('|')"),
                    "Interpret|Configure|Report preview|Export report|Reproduce and register")
-  expect_true(ui2_wait(b, "$('.screen-head #download_sframe_btn').text().indexOf('Download .sframe') >= 0", 30))
+  expect_true(ui2_wait(b, "$('.screen-head #download_sframe_btn').text().indexOf('Download a copy') >= 0", 30))
   expect_identical(ui2_js(b, "$('#rtab-interpret').attr('aria-selected')"), "true")
 
   ui2_js(b, "$('#rtab-configure').click(); true")
@@ -272,6 +272,7 @@ test_that("the format toolbar shows on an interpretation box's focus, inserts Ma
 
   # The amendment dialog's deviation report takes the same toolbar.
   expect_true(ui1_screen(b, "quality"))
+  expect_true(ui2_wait(b, "!!document.getElementById('quality_amend_btn')", 30))
   ui2_js(b, "$('#quality_amend_btn').click(); true")
   expect_true(ui2_wait(b, ui1_modal_open, 20))
   expect_true(ui2_wait(b, "!!window.studioPickers['amend_dlg-deviation_report']", 10))

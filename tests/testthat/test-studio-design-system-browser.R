@@ -41,7 +41,9 @@ ui3_levels <- function(b, root) {
 # (probed 2026-11-15 with an 8 s wait per screen).
 # The first screen offers Start a new questionnaire and Open the demo as
 # secondaries beside the file primary.
-ui3_secondary_screens <- c("open", "collect", "responses", "quality", "analysis", "export")
+# Host has them since 2026-12-25, when Date your plan began to show with or
+# without a Google Sheet.
+ui3_secondary_screens <- c("open", "host", "collect", "responses", "quality", "analysis", "export")
 
 # Polls a screen's buttons until its primary, and if asked a secondary, has
 # drawn, its download buttons are bound, and the reading holds still across
@@ -100,7 +102,7 @@ test_that("Design and Plan have 1 header row, with undo, redo and Save to Studio
   # The builder's own bar is merged into Studio's head, so it hides.
   expect_true(ui2_js(b, paste0(doc, ".querySelector('.topbar').offsetParent === null")))
   # Left: the title, the instrument and version, the save state. Right: Share
-  # this survey, undo, redo, Download .sframe and the primary Save to
+  # this survey, undo, redo, Download a copy and the primary Save to
   # Studio, last. Quit SurveyStudio sits in the head's menu.
   order <- ui2_js(b, "$('#screen-design > .screen-head').children(':visible').map(function(){ return this.id || this.className; }).get().join('|')")
   # factor_structure is a demo, which is never saved, so the save state

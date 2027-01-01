@@ -70,6 +70,11 @@ test_that("the Export screen offers the report options and stays short", {
                "rpt_csl", "rpt_style")) {
     expect_true(js(paste0("document.getElementById('", id, "') !== null")), info = id)
   }
+  # An empty figure box is empty. It held the text NA, which the browser
+  # reports as not a number.
+  for (id in c("rpt_fig_width", "rpt_fig_height", "rpt_fig_dpi")) {
+    expect_true(js(paste0("document.getElementById('", id, "').getAttribute('value') === null")), info = id)
+  }
   # The Further references box went, so a source is added under
   # References only. It was in the list above until then.
   expect_false(js("document.getElementById('rpt_bibtex') !== null"))

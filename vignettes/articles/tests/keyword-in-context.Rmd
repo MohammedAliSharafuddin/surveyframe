@@ -40,7 +40,7 @@ This method has no power calculation. Enter the planned size in Survey settings,
 
 From the `open_text` demo, in APA 7 style:
 
-> Keyword-in-context for "sessions" in "What worked well?" (*N* = 60 responses, 20 matches). (demonstration data)
+> Keyword-in-context for "sessions" in "What worked well?" (*N* = 60 responses, 28 matches, the first 20 shown). (demonstration data)
 
 | Respondent | Before | Match | After |
 |---|---|---|---|
@@ -57,11 +57,11 @@ From the `open_text` demo, in APA 7 style:
 
 <h3 data-toc-skip>How do I report keyword in context?</h3>
 
-In APA 7 style, for example: Keyword-in-context for "sessions" in "What worked well?" (*N* = 60 responses, 20 matches).
+In APA 7 style, for example: Keyword-in-context for "sessions" in "What worked well?" (*N* = 60 responses, 28 matches, the first 20 shown).
 
 ```{=html}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use keyword in context?","acceptedAnswer":{"@type":"Answer","text":"Use keyword in context when your research question and data follow this path on the method chooser: Text analysis → Concordance (KWIC) → Keyword in context."}},{"@type":"Question","name":"How do I report keyword in context?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Keyword-in-context for \"sessions\" in \"What worked well?\" (N = 60 responses, 20 matches)."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When do I use keyword in context?","acceptedAnswer":{"@type":"Answer","text":"Use keyword in context when your research question and data follow this path on the method chooser: Text analysis → Concordance (KWIC) → Keyword in context."}},{"@type":"Question","name":"How do I report keyword in context?","acceptedAnswer":{"@type":"Answer","text":"In APA 7 style, for example: Keyword-in-context for \"sessions\" in \"What worked well?\" (N = 60 responses, 28 matches, the first 20 shown)."}}]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"Keyword in context","about":"Use keyword in context when your research question and data follow this path on the method chooser: Text analysis → Concordance (KWIC) → Keyword in context.","isPartOf":{"@type":"SoftwareSourceCode","name":"surveyframe"}}

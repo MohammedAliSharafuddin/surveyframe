@@ -1,4 +1,4 @@
-^(?!(DESCRIPTION|NAMESPACE|NEWS\.md|README\.md|LICENSE|R|build|demo|inst|man|tests|vignettes)$)[^/]+$
+^(?!(DESCRIPTION|NAMESPACE|NEWS\.md|README\.md|LICENSE|R|build|data|demo|inst|man|tests|vignettes)$)[^/]+$
 ^.*\.tmp$
 ^.*\.log$
 ^tests/testthat/file[[:alnum:]]+\.html$

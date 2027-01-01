@@ -9,13 +9,20 @@ supervisor and ethics committee may ask for the documents named at each step.
 
 ## Your steps
 
-1. Install R, RStudio and surveyframe, as the
-   [Get started](../start.html) page shows.
+1. Choose how to start. The quickest way is SurveyStudio in your browser at
+   <https://studio.surveyframe.org>, with nothing to install. The first visit
+   downloads about 37 MB, and the start screen tells you the size before it
+   begins. Your work stays in that browser, on that computer, until you press
+   **Download a copy**. To work in code or with a large data file, install R,
+   RStudio and surveyframe instead, as the [Get started](../start.html) page
+   shows.
 2. Choose an example close to your study. The
    [questionnaire templates](../templates.html) are grouped by field, and
    each holds a questionnaire and an example analysis plan to adapt.
 3. Open the example in SurveyStudio, edit the
-   questions on the Design screen and press **Save to Studio**.
+   questions on the Design screen and press **Save to Studio**. In the
+   browser, Save to Studio keeps your work in that browser only, so press
+   **Download a copy** to keep the `.sframe` file.
    [Question types](question-types.html) explains which question fits each
    kind of answer.
 4. On the Plan screen, record each research
@@ -27,6 +34,8 @@ supervisor and ethics committee may ask for the documents named at each step.
 6. Collect and check the responses. The Host screen connects your Google
    Sheet, the Collect screen then gives you the survey web page, the
    Responses screen loads the answers and the Quality screen reviews them.
+   In the browser, download the Sheet as a CSV file and load that file on
+   the Responses screen.
 7. Run the planned analyses on the Analyse screen, then write your
    interpretation and export the APA 7 report on the Report screen. If you changed the
    plan, the report lists each amendment after the study, with its reason

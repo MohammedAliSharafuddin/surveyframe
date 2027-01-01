@@ -34,3 +34,9 @@ inst/csl/modern-language-association.csl
 
 The 4 styles other than APA were copied from QuartoPad's inst/csl/ at commit
 5a5e30095b0659149d57d0891ebeb5aaa8b723b8.
+
+inst/extdata/plan_date_roots/freetsa.pem
+  The public root certificate of FreeTSA, https://freetsa.org/files/cacert.pem,
+  copied 2026-12-25, valid until 2041-03-07. SHA-256 fingerprint
+  a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc.
+  sframe_check_plan_date() uses it to check receipts from that service.

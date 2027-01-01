@@ -65,8 +65,10 @@ test_that("a Design save of an instrument with a history goes through the amendm
                fixed = TRUE)
   expect_match(js(modal_text), "Saved from Design", fixed = TRUE)
   expect_false(js(paste0(frame, ".document.getElementById('m-amend').classList.contains('open')")))
-  # Instrument revision defaults to design, so 1.1.0 is suggested.
-  expect_true(wait("$('#amend_dlg-version').val() === '1.1.0'"))
+  # A reworded label is a wording-only change, so the dialog starts on
+  # Correction and suggests 1.0.1.
+  expect_true(wait("$('#amend_dlg-tier').val() === 'pipeline'"))
+  expect_true(wait("$('#amend_dlg-version').val() === '1.0.1'"))
 
   # Record with no reason: refused, and the dialog stays.
   js("$('#amend_dlg-record').click(); true")

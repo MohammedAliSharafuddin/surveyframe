@@ -29,9 +29,10 @@ test_that("an empty, blank, unknown or non-text field is refused", {
   }
 })
 
-test_that("editing 1 preregistration field changes the hash and needs an amendment", {
+test_that("editing 1 preregistration field changes the hash and, once sealed, needs an amendment", {
   path <- tempfile(fileext = ".sframe")
   write_sframe(prereg_instrument(), path, new_instrument = TRUE)
+  write_sframe(seal_sframe(read_sframe(path), storage = "own_file"), path, overwrite = TRUE)
   read <- read_sframe(path)
   edited <- read
   edited$study$preregistration$stopping_rule <- "At 150 responses."

@@ -96,9 +96,11 @@ criteria reaches the runner, the weights are still computed and the
 consistency ratio is reported as not available, with a note.
 \item ANP: column normalisation, and the limit by power iteration for a
 primitive network or the stationary eigenvector for a periodic one
-(Saaty, 1996). A reducible network is refused, including a hierarchy
-written as a supermatrix with a goal node and alternatives that feed
-nothing back. A plain hierarchy goes to AHP.
+(Saaty, 1996). A node that nothing leads back to, such as a goal at the
+top of the network, gets a weight of 0, and the table note names it. A
+network that ends in 2 or more separate groups of nodes is refused, since
+its limit depends on where it starts. That includes a hierarchy whose
+alternatives lead only to themselves. A plain hierarchy goes to AHP.
 }
 }
 

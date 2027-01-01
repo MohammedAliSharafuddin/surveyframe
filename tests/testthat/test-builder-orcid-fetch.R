@@ -102,3 +102,23 @@ test_that("ticked roles survive Save settings, saving and reopening", {
   again <- read_sframe(builder_save(ctx2))
   expect_identical(sframe_content_hash(again), sframe_content_hash(back))
 })
+
+test_that("Fetch after a pasted iD has filled the name asks ORCID only once", {
+  # A pasted iD fetches by itself. A press of Fetch afterwards fetched again
+  # and showed a second message. It now says the row is already filled.
+  ctx <- orcid_context()
+  ctx$eval("authRows = [{name: '', orcid: '', affiliation: '', roles: []}];
+            authOrcidInput(0, '0000-0002-1825-0097');")
+  expect_identical(ctx$get("authRows[0].name"), "Josiah Carberry")
+  expect_length(ctx$get("__fetched"), 2L)
+  n_toasts <- nrow(builder_toasts(ctx))
+  expect_true(fetch_row(ctx))
+  expect_length(ctx$get("__fetched"), 2L)
+  t <- builder_toasts(ctx)
+  expect_identical(nrow(t), n_toasts + 1L)
+  expect_match(t$msg[nrow(t)], "Already filled from ORCID: Josiah Carberry", fixed = TRUE)
+  # A name the user changes is theirs, and Fetch reads the record again.
+  ctx$eval("authRows[0].name = '';")
+  fetch_row(ctx)
+  expect_length(ctx$get("__fetched"), 4L)
+})

@@ -14,3 +14,21 @@ test_that("the automatic references are surveyframe, R and the planned methods'"
   expect_identical(auto$cited_for[1], "Every report and plan")
   expect_true(all(nzchar(auto$cited_for)))
 })
+
+test_that("the plan and the References screen cite what the report cites", {
+  # Mediation's key was spelled with a small k in 1 place and a capital in
+  # another, and crosstab was in no source's list, so the report printed
+  # sources that the plan and the References screen left out.
+  cits <- surveyframe:::.sframe_citations
+  expect_identical(unname(vapply(cits, function(x) x$key, character(1))), names(cits))
+  expect_true(all(names(cits) %in% names(surveyframe:::.sframe_citation_csl)))
+  expect_identical(surveyframe:::sframe_method_citation_keys("mediation"), "macKinnon_2008")
+  expect_setequal(surveyframe:::sframe_method_citation_keys("crosstab"), c("field_2018", "cohen_1988"))
+
+  # Every planned method that ran cites the same works in both places.
+  for (name in c("mediation", "crosstab")) {
+    keys <- names(surveyframe:::sframe_citations_for_test(name))
+    expect_setequal(setdiff(keys, c("surveyframe", "r_core")),
+                    surveyframe:::sframe_method_citation_keys(name))
+  }
+})

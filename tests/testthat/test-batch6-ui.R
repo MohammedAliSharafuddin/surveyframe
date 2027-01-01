@@ -17,11 +17,11 @@ batch6_app_src <- function() {
                   warn = FALSE), collapse = "\n")
 }
 
-test_that("Quality and Missing data say they are working until they draw (91)", {
+test_that("Quality, Missing data and Reliability say they are working until they draw (91)", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("xml2")
   page <- batch6_ui_page()
-  for (id in c("quality_output", "missing_output")) {
+  for (id in c("quality_output", "missing_output", "reliability_output")) {
     hint <- xml2::xml_find_first(page, sprintf(
       "//div[@id='%s']/p[contains(@class,'studio-pending')]", id))
     expect_false(inherits(hint, "xml_missing"), label = id)

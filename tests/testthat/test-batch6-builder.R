@@ -29,6 +29,7 @@ test_that("a save clears the session's own autosave, and an older one stays offe
 
 test_that("a save to Studio clears the autosave too", {
   src <- sframe_installed_text("inst", "builder", "survey_builder.html")
-  expect_match(src, "dirty=false;lastSaved=Date.now();updSave();clearOwnAutoSave();\n", fixed = TRUE)
+  # Only when no edit was made while the save was on its way.
+  expect_match(src, "if(editSeq===studioSentSeq){dirty=false;updSave();clearOwnAutoSave();}", fixed = TRUE)
   expect_identical(lengths(regmatches(src, gregexpr("clearOwnAutoSave\\(\\)", src))), 3L)
 })

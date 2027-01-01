@@ -85,7 +85,9 @@ sframe_studio_cite_field <- function(tag, label) {
 sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(),
                                       allow_new = FALSE) {
   code <- defaults$reason_code %||% "instrument_revision"
-  tier <- if (isTRUE(preview$design_forced)) "design" else sframe_amendment_default_tier(code)
+  tier <- if (isTRUE(preview$design_forced)) "design" else
+    if (isTRUE(preview$wording_only) && identical(code, "instrument_revision")) "pipeline" else
+    sframe_amendment_default_tier(code)
   tiers <- c("Correction: data or wording" = "pipeline",
              "Design amendment: what is measured or analysed" = "design")
   if (isTRUE(preview$design_forced)) tiers <- tiers[tiers == "design"]
@@ -106,14 +108,14 @@ sframe_studio_amend_modal <- function(ns, preview, start_label, defaults = list(
                     lapply(defaults$summary %||% sframe_studio_amend_summary(preview), shiny::tags$div)),
     shiny::selectInput(ns("reason_code"), "Why was this change made?", choices = sframe_studio_reason_choices,
                        selected = code),
-    shiny::textAreaInput(ns("reason_text"), "What changed and why", rows = 2,
+    shiny::textAreaInput(ns("reason_text"), "What changed and why", rows = 3, width = "100%",
                          value = defaults$reason_text %||% "",
                          placeholder = "Required."),
     shiny::selectInput(ns("tier"), "Type of change", choices = tiers, selected = tier),
     shiny::tags$p(class = "hint", "A correction fixes data or wording. A design amendment changes what is measured or analysed, and needs a deviation report."),
     shiny::conditionalPanel(
       condition = "input.tier == 'design'", ns = ns,
-      sframe_studio_cite_field(shiny::textAreaInput(ns("deviation_report"), "Deviation report", rows = 3,
+      sframe_studio_cite_field(shiny::textAreaInput(ns("deviation_report"), "Deviation report", rows = 3, width = "100%",
         value = defaults$deviation_report %||% "",
         placeholder = "What changed in the research question, method or model, and why."), "Deviation report")),
     shiny::fluidRow(
@@ -150,7 +152,7 @@ sframe_studio_amend_info <- function(preview, start_label, defaults = list(),
     changed_fields = as.list(preview$changed_fields %||% character(0)),
     design_changes = as.list(preview$design_changes %||% character(0)),
     design_forced = isTRUE(preview$design_forced),
-    wording_only = FALSE,
+    wording_only = isTRUE(preview$wording_only),
     can_amend = TRUE,
     suggest_design = sug("design"),
     suggest_pipeline = sug("pipeline"),
@@ -161,6 +163,18 @@ sframe_studio_amend_info <- function(preview, start_label, defaults = list(),
     allow_new = isTRUE(allow_new),
     error = error %||% ""
   )
+}
+
+# What is wrong with a version typed in the dialog, or NULL. Studio takes
+# numbers and dots, the form sframe_suggest_version() counts on, since the
+# version names every downloaded copy. A study already on another scheme, such
+# as "2026-spring", keeps it.
+sframe_studio_version_problem <- function(version, current = NULL) {
+  numbered <- function(v) grepl("^[0-9]+([.][0-9]+){0,2}$", v)
+  current <- trimws(as.character(current %||% "")[1])
+  if (!nzchar(version) || numbered(version)) return(NULL)
+  if (!is.na(current) && nzchar(current) && !numbered(current)) return(NULL)
+  "the version has to be a number such as 1.1.0."
 }
 
 # The module. open(before, after, start_label, on_apply, on_cancel, defaults,
@@ -207,7 +221,8 @@ sframe_studio_amend_server <- function(id) {
     shiny::observeEvent(input$reason_code, {
       p <- pending
       if (is.null(p) || isTRUE(p$preview$design_forced)) return()
-      t <- sframe_amendment_default_tier(input$reason_code)
+      t <- if (isTRUE(p$preview$wording_only) && identical(input$reason_code, "instrument_revision")) "pipeline" else
+        sframe_amendment_default_tier(input$reason_code)
       shiny::updateSelectInput(session, "tier", selected = t)
     }, ignoreInit = TRUE)
     shiny::observeEvent(input$tier, {
@@ -230,6 +245,8 @@ sframe_studio_amend_server <- function(id) {
       p <- pending
       if (is.null(p)) return(invisible(NULL))
       version <- trimws(field(ans, "version"))
+      bad <- sframe_studio_version_problem(version, p$before$meta$version)
+      if (!is.null(bad)) return(refuse(paste("Not recorded:", bad)))
       reason_text <- field(ans, "reason_text")
       if (!is.null(p$must_name) && !grepl(p$must_name, reason_text, fixed = TRUE)) {
         return(refuse(paste0("Not recorded: the reason has to name ", p$must_name, ".")))
@@ -266,8 +283,11 @@ sframe_studio_amend_server <- function(id) {
           identical(p$after$meta$title %||% "", p$before$meta$title %||% ""))) {
         return(refuse("A new questionnaire needs a new version or title. Nothing was saved."))
       }
+      bad <- sframe_studio_version_problem(version, p$before$meta$version)
+      if (!is.null(bad)) return(refuse(paste("Nothing was saved:", bad)))
       fresh <- p$after
       fresh$amendments <- list()
+      fresh$seal <- NULL
       fresh$meta$version <- version
       attr(fresh, "sframe_origin") <- NULL
       attr(fresh, "sframe_verified") <- NULL

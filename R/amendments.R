@@ -46,7 +46,7 @@ sframe_amendment_field_words <- c(
   meta = "questionnaire details", items = "questions", choices = "answer options",
   scales = "scales", branching = "branching rules", checks = "attention checks",
   analysis_plan = "analysis plan", models = "models", render = "page layout",
-  study = "study record", designs = "designs")
+  study = "study record", designs = "designs", references = "references")
 sframe_amendment_changed_label <- function(fields, capital = TRUE) {
   f <- trimws(unlist(strsplit(as.character(unlist(fields)), ",", fixed = TRUE)))
   f <- f[!is.na(f) & nzchar(f)]
@@ -113,6 +113,9 @@ sframe_content_hash <- function(instrument, box = TRUE, empty_render_array = FAL
   # Citing a source is disclosure, not a design change, so a reference added
   # to a published instrument needs no amendment. See R/references.R.
   payload$references <- NULL
+  # Where the answers are sent is how the survey is run. See R/collection.R.
+  payload$collection <- NULL
+  payload$seal <- NULL
   sframe_sha256_json(sframe_hash_json(payload, canonical = TRUE))
 }
 
@@ -148,7 +151,10 @@ sframe_content_hash_candidates <- function(instrument, target = NULL) {
 # an instrument read from a file must keep that file's entries and record any
 # change to its content. Writing changed content as a new instrument is an
 # explicit declaration.
-sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) {
+# A draft, with no seal and no amendment, changes freely. SurveyStudio passes
+# draft_free = FALSE: it knows whether responses are loaded, which also fixes a
+# plan and which no file records.
+sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE, draft_free = TRUE) {
   abort <- function(msg) rlang::abort(msg, class = c("sframe_validation_error", "sframe_error"))
   am <- instrument$amendments %||% list()
   origin <- attr(instrument, "sframe_origin")
@@ -183,6 +189,11 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
   }
 
   if (isTRUE(new_instrument)) {
+    if (length(instrument$seal) > 0) {
+      abort(paste0(
+        "new_instrument = TRUE declares a new instrument, which starts as a ",
+        "draft. Clear the seal first with instrument$seal <- NULL."))
+    }
     if (length(am) > 0) {
       abort(paste0(
         "new_instrument = TRUE declares a new instrument, which cannot carry ",
@@ -214,6 +225,7 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
     return(invisible(TRUE))
   }
 
+  sframe_check_seal_boundary(instrument, origin)
   current <- sframe_content_hash(instrument)
   if (length(am) > 0) {
     last <- am[[length(am)]]$new_hash %||% ""
@@ -251,7 +263,8 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE) 
         "Record changes with amend_sframe() from the instrument as read."),
         origin$path))
     }
-    if (!identical(current, origin$content_hash) && length(now) == length(loaded)) {
+    fixed <- !isTRUE(draft_free) || length(loaded) > 0 || length(origin$seal) > 0
+    if (fixed && !identical(current, origin$content_hash) && length(now) == length(loaded)) {
       abort(sprintf(paste0(
         "This instrument was read from '%s' and its content has changed with ",
         "no amendment recorded. Record the change with amend_sframe(), or write ",
@@ -417,7 +430,7 @@ sframe_plan_without_removals <- function(plan) {
 # The change between 2 serialisation payloads as amend_sframe() records it:
 # the fields that differ, and those of them that make it design tier.
 sframe_amendment_diff <- function(prev_payload, new_payload) {
-  keys <- setdiff(union(names(prev_payload), names(new_payload)), c("hash", "amendments"))
+  keys <- setdiff(union(names(prev_payload), names(new_payload)), c("hash", "amendments", "collection", "seal"))
   changed <- as.character(Filter(
     function(k) !identical(prev_payload[[k]], new_payload[[k]]), keys))
   design <- intersect(changed, c("analysis_plan", "models", "designs", "study"))
@@ -458,6 +471,25 @@ sframe_component_changes <- function(before, after) {
   as.list(out)
 }
 
+# True when a change touched wording only: the text of questions, help,
+# answer options, the title, or the welcome, consent and thank-you pages,
+# with the same items, codes and structure. Such a change is a correction,
+# so the dialog starts on it. The builder's sframeWordingOnly() keeps the
+# same rule.
+sframe_amendment_wording_keys <- c("label", "labels", "help", "placeholder", "text",
+  "prompt", "description", "title", "instructions", "intro", "version",
+  "intro_text", "consent_text", "message")
+sframe_amendment_wording_only <- function(pp, np, changed, design) {
+  if (!length(changed) || length(design)) return(FALSE)
+  if (!all(changed %in% c("items", "choices", "meta", "render"))) return(FALSE)
+  strip <- function(v) {
+    if (!is.list(v)) return(v)
+    if (!is.null(names(v))) v <- v[!names(v) %in% sframe_amendment_wording_keys]
+    lapply(v, strip)
+  }
+  all(vapply(changed, function(k) identical(strip(pp[[k]]), strip(np[[k]])), logical(1)))
+}
+
 # What Studio's amendment dialog shows before a change is applied: the
 # fields, the scales whose scoring changes, the models and plan blocks
 # touched, whether the change is design tier whatever is chosen, and the
@@ -480,6 +512,7 @@ sframe_amendment_preview <- function(previous, instrument) {
     changed_fields = d$changed_fields,
     design_changes = d$design_changes,
     design_forced = length(d$design_changes) > 0,
+    wording_only = sframe_amendment_wording_only(pp, np, d$changed_fields, d$design_changes),
     scales = scales,
     models = names(models), model_detail = models,
     plan_blocks = names(plan), plan_detail = plan,
@@ -497,9 +530,10 @@ sframe_amendment_preview <- function(previous, instrument) {
 #' documented model respecification. The record is kept inside the file,
 #' beside the content it explains.
 #'
-#' [write_sframe()] refuses to write an instrument read from a file whose
-#' content has changed with no amendment recorded, one that changed after its
-#' last amendment, and one whose amendment log was shortened or reordered.
+#' A draft, with no seal and no amendment, is edited and written freely. Once
+#' an instrument is sealed with [seal_sframe()] or carries an amendment,
+#' [write_sframe()] refuses to write it with a change that is not recorded, or
+#' with an amendment log that was shortened or reordered.
 #' [read_sframe()] refuses a file edited on disk without its hash being
 #' recomputed. These checks are local and the hashes are unsigned: someone
 #' who rewrites both a file and its log, and recomputes the hashes, is not
@@ -759,6 +793,8 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
   # audit log, so a caller's incomplete "after" state must never truncate it.
   amended <- instrument
   amended$amendments <- c(previous$amendments %||% list(), list(entry))
+  # The seal belongs to the state amended from, and stays in the file.
+  amended$seal <- previous$seal
 
   # The log descends from the file `previous` was read from, so the write
   # boundary checks it against that file, whatever `instrument` was read from.

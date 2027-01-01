@@ -55,8 +55,10 @@ the hashed content, so changing it after writing breaks the hash.
 Writing checks the amendment log recorded by \code{\link[=amend_sframe]{amend_sframe()}}. Each entry must
 follow the one before it, the instrument must still match its last recorded
 amendment, and an instrument read with \code{\link[=read_sframe]{read_sframe()}} must keep every
-amendment it was read with. Content changed since it was read is refused
-unless the change was recorded with \code{\link[=amend_sframe]{amend_sframe()}}. To publish changed
+amendment it was read with. A draft, with no seal and no amendment, is
+edited and written freely. Once it is sealed with \code{\link[=seal_sframe]{seal_sframe()}} or
+carries an amendment, content changed since it was read is refused unless
+the change was recorded with \code{\link[=amend_sframe]{amend_sframe()}}. To publish changed
 content as a different instrument, remove its amendment log and set
 \code{new_instrument = TRUE}.
 
@@ -94,6 +96,7 @@ Other Design functions:
 \code{\link[=preview_survey]{preview_survey()}},
 \code{\link[=read_sframe]{read_sframe()}},
 \code{\link[=run_survey]{run_survey()}},
+\code{\link[=seal_sframe]{seal_sframe()}},
 \code{\link[=sframe_attention_check]{sframe_attention_check()}},
 \code{\link[=sframe_author]{sframe_author()}},
 \code{\link[=sframe_branch]{sframe_branch()}},

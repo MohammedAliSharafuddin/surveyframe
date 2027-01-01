@@ -776,16 +776,35 @@ sframe_anp_compute <- function(m, max_iter = 1000, tol = 1e-8) {
   # it unchanged while their powers never settle. So the structure is checked
   # first. An irreducible network has one stationary priority vector. When it
   # is also aperiodic, power iteration reaches it. When it is periodic, it is
-  # the Cesaro limit of the powers (Saaty 2004). A reducible network has no
-  # single answer, since its limit depends on the starting node.
+  # the Cesaro limit of the powers (Saaty 2004). A reducible network with 1
+  # final group, a set of nodes the chain ends in and never leaves, still has
+  # 1 answer: that group's priorities, and 0 for every node outside it, such
+  # as a goal that nothing points back to (Kadoic 2018). With 2 final groups
+  # or more the limit depends on the starting node, so it is refused.
   reach <- normalised > 0
   closure <- reach | diag(n) > 0
   for (step in seq_len(n)) closure <- (closure %*% closure) > 0
   if (!all(closure)) {
-    return(list(error = paste0(
-      "The ANP network is reducible: some nodes cannot reach others through ",
-      "the supermatrix, so its limiting priorities depend on where the chain ",
-      "starts. Check that every node is connected.")))
+    # closure[i, j]: the chain gets from j to i. A final node is reached back
+    # from every node it leads to.
+    final <- vapply(seq_len(n), function(j) all(closure[j, closure[, j]]), logical(1))
+    if (!all(closure[final, final])) {
+      return(list(error = paste0(
+        "The ANP network is reducible: it ends in separate groups of nodes ",
+        "that do not lead to each other, so its limiting priorities depend on ",
+        "where the chain starts. Check that every node is connected.")))
+    }
+    ids <- rownames(m) %||% colnames(m) %||% paste("Node", seq_len(n))
+    group <- normalised[final, final, drop = FALSE]
+    fit <- if (sum(final) > 1) sframe_anp_compute(group, max_iter = max_iter, tol = tol) else
+      list(weights = 1, iterations = 0L, converged = TRUE, limit_method = "power")
+    if (!is.null(fit$error)) return(fit)
+    priorities <- stats::setNames(numeric(n), rownames(m) %||% colnames(m))
+    priorities[final] <- as.numeric(fit$weights)
+    return(list(weights = priorities, supermatrix = m, normalised = normalised,
+                limit = sframe_anp_limit(priorities, m),
+                iterations = fit$iterations, converged = fit$converged,
+                limit_method = fit$limit_method, transient = ids[!final]))
   }
   power <- reach
   primitive <- FALSE
@@ -873,6 +892,10 @@ sframe_run_anp <- function(data, roles, options, instrument) {
   table_note <- paste(c(
     sprintf("Limiting weights sum to 1 and run %s, after %s.",
             sframe_decision_range(fit$weights), limit_text),
+    if (length(fit$transient)) sprintf(
+      "%s %s a weight of 0, since no other node leads back to %s once the network settles.",
+      sframe_and_list(fit$transient), if (length(fit$transient) > 1) "have" else "has",
+      if (length(fit$transient) > 1) "them" else "it"),
     cons$note),
     collapse = " ")
 

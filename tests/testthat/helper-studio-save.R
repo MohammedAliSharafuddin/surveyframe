@@ -32,12 +32,18 @@ studio_save_one_question <- function(title = "Study one", wording = "How was you
 # folder, the starting instrument and responses set as launch_studio() sets
 # them. In `code`, `session`, `input` and `output` are the test session's,
 # `srv` is the server function's environment, and `sent(type)` lists the
-# custom messages of 1 type the server sent the page, in order.
+# custom messages of 1 type the server sent the page, in order. Each call
+# has a store of its own, so a test passed in one is not remembered in the
+# next. A test of the remembering sets the option itself.
 studio_save_server <- function(code, path = tempfile("studio-save-"),
                                instrument = NULL, responses = NULL,
                                screen = "design", create = TRUE,
                                demo = NULL, env = parent.frame()) {
   if (create) dir.create(path, showWarnings = FALSE, recursive = TRUE)
+  if (is.null(getOption("surveyframe.interp_store_dir"))) {
+    old_store <- options(surveyframe.interp_store_dir = tempfile("studio-store-"))
+    on.exit(options(old_store), add = TRUE)
+  }
   on.exit(shiny::shinyOptions(surveyframe_instrument = NULL,
     surveyframe_responses = NULL, surveyframe_initial_screen = NULL,
     surveyframe_path = NULL, surveyframe_demo = NULL), add = TRUE)

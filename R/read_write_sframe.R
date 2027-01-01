@@ -181,6 +181,14 @@ sframe_serialization_payload <- function(instrument, hash_value = "", box = TRUE
     payload$references <- unname(lapply(references, sframe_reference_plain))
   }
 
+  # `collection`, the same rule: written only once an address was given.
+  collection <- sframe_collection_plain(instrument$collection)
+  if (!is.null(collection)) payload$collection <- collection
+
+  # `seal`, written only once the survey was sealed.
+  seal <- sframe_seal_plain(instrument$seal)
+  if (!is.null(seal)) payload$seal <- seal
+
   payload
 }
 
@@ -648,8 +656,10 @@ sframe_hash_value <- function(instrument) {
 #' Writing checks the amendment log recorded by [amend_sframe()]. Each entry must
 #' follow the one before it, the instrument must still match its last recorded
 #' amendment, and an instrument read with [read_sframe()] must keep every
-#' amendment it was read with. Content changed since it was read is refused
-#' unless the change was recorded with [amend_sframe()]. To publish changed
+#' amendment it was read with. A draft, with no seal and no amendment, is
+#' edited and written freely. Once it is sealed with [seal_sframe()] or
+#' carries an amendment, content changed since it was read is refused unless
+#' the change was recorded with [amend_sframe()]. To publish changed
 #' content as a different instrument, remove its amendment log and set
 #' `new_instrument = TRUE`.
 #'
@@ -1239,8 +1249,11 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
   # in memory is still what read_sframe() verified.
   attr(instrument, "sframe_read_hash") <- tryCatch(sframe_hash_value(instrument),
                                                    error = function(e) NA_character_)
+  instrument$seal <- sframe_seal_plain(parsed$seal)
   attr(instrument, "sframe_origin") <- list(
     path = path,
+    # The seals read, which a later write keeps.
+    seal = instrument$seal,
     verified = hash_ok,
     # A field R cannot write, such as an empty key, has no R fingerprint. The
     # file still reads, and write_sframe() refuses it with the field named.
@@ -1257,12 +1270,19 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
       instrument$amendments %||% list())
   )
 
+  # Set only when the file holds it, so an older instrument has no new field.
+  instrument$collection <- sframe_collection_plain(parsed$collection)
+
   # A file's hash vouches for the file, and says nothing of whether its
   # amendment log describes the content it holds. A log written by another
   # tool, SurveyBuilder among them, is checked here: each entry follows the
   # one before, and the last ends at this content.
   if (isTRUE(hash_ok) && length(instrument$amendments) > 0) {
     sframe_check_amendment_log_read(instrument, path)
+  } else if (isTRUE(hash_ok) && identical(sframe_seal_state(instrument)$state, "broken")) {
+    rlang::warn(sprintf(paste0(
+      "The survey in '%s' was sealed, and its content has changed since with no ",
+      "amendment recorded."), path), class = c("sframe_amendment_warning", "sframe_warning"))
   }
 
   instrument
