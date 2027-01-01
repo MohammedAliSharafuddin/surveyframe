@@ -107,7 +107,6 @@ opening directly from disk.
 }
 
 \section{A link for each place the survey is shared}{
-
 To count the responses each class, mailing list or post brings, give a
 short marker for each place in \code{places} and share the survey's address
 with that marker after it, as in \verb{https://example.org/survey.html?place=class-a}.
@@ -126,7 +125,6 @@ read the markers, so put no personal detail in one.
 }
 
 \section{An access code}{
-
 For a closed group, such as 1 class or 1 company, the survey can ask for
 1 shared code before its first question. It works with the Google Sheet
 collector alone. Add the code in the Apps Script editor, under Project
