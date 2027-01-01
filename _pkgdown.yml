@@ -371,6 +371,7 @@ reference:
       - sframe_number_check
       - sframe_review
       - sframe_pilot
+      - sframe_add_record
       - sframe_write_record
       - sframe_check_record
       - sframe_ai_entry

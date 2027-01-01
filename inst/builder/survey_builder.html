@@ -5582,8 +5582,8 @@ function sframeNextVersion(v){
 }
 // -- Amendments, as amend_sframe() in R records them ----------------
 // The content fingerprint R's sframe_content_hash() takes: the payload with
-// its hash, amendment log, references, collection address, seal, receipts and
-// registrations left out.
+// its hash, amendment log, references, collection address, seal, receipts,
+// registrations, reviews and pilots left out.
 function sframeContentHash(payload){
   var q=sframeWithoutRecords(JSON.parse(JSON.stringify(payload)));
   delete q.hash;delete q.amendments;delete q.references;delete q.collection;delete q.seal;
@@ -5729,6 +5729,7 @@ async function sframeRevisionGate(){
   }
   S.meta.version=v;
   if(S._carry){delete S._carry.amendments;delete S._carry.seal;delete S._carry.plan_records;}
+  delete S.meta.reviews;delete S.meta.pilots;
   return true;
 }
 // The amendment dialog. Resolves with {mode:'amend', reason_code,
@@ -5795,16 +5796,20 @@ function resAmend(ok){
 // it, as write_sframe() writes it, and sframe-schema's instrument profile
 // requires it. A file opened with an older value is saved in this shape.
 var SFRAME_FORMAT='1.0';
-// A file that holds a dated receipt or a registration is written as 2.0, as
-// R/plan_records.R does, since an older surveyframe would drop it without a
+// A file that holds a dated receipt, a registration, a review or a pilot is
+// written as 2.0, as R/plan_records.R does, since an older surveyframe would drop it without a
 // word. The content fingerprint is always taken with 1.0.
 var SFRAME_FORMAT_RECORDS='2.0';
-function sframeHasRecords(p){return Array.isArray(p.plan_records)&&p.plan_records.length>0;}
+function sframeHasRecords(p){
+  var m=p.meta||{};
+  return [p.plan_records,m.reviews,m.pilots].some(function(x){return Array.isArray(x)&&x.length>0;});
+}
 // The payload without the records that describe it from outside, as
 // sframe_without_records() in R gives it. Changes the object it is given.
 function sframeWithoutRecords(p){
   if(sframeHasRecords(p)||p.sframe_format===SFRAME_FORMAT_RECORDS)p.sframe_format=SFRAME_FORMAT;
   delete p.plan_records;
+  if(p.meta){delete p.meta.reviews;delete p.meta.pilots;}
   return p;
 }
 // A newer major format may hold what this builder cannot keep.

@@ -5,9 +5,12 @@
   "description": "The implemented profile: the shape surveyframe's write_sframe() emits as of 0.4.3. This is Layer 1 (instrument) of the five-layer model in sframe.schema.json, serialised flat rather than nested under `layers`, plus the verification hash. A file conforming to this profile is a complete, verifiable instrument declaration. It is not a complete provenance chain: response, analysis/reporting and manifest layers arrive with surveyframe 0.6.",
   "type": "object",
   "required": ["sframe_format", "hash", "meta", "items"],
-  "if": { "required": ["plan_records"] },
+  "if": { "anyOf": [ { "required": ["plan_records"] }, { "properties": { "meta": { "anyOf": [ { "required": ["reviews"] }, { "required": ["pilots"] } ] } }, "required": ["meta"] } ] },
   "then": { "properties": { "sframe_format": { "pattern": "^2\\.[0-9]+$" } } },
   "$defs": {
+    "hash64": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "recordId": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Made from the record when it is first written and kept afterwards, so 2 copies of a record are known as 1." },
+    "flags": { "type": "object", "description": "Notes keyed by item or scale id. An id may name an item removed since.", "additionalProperties": { "type": ["array", "string"] } },
     "cslNames": {
       "type": "array",
       "description": "CSL names: {\"family\", \"given\"} for a person, {\"literal\"} for an organisation.",
@@ -24,7 +27,7 @@
   "properties": {
     "sframe_format": {
       "type": "string",
-      "description": "Version of the file format itself, distinct from the instrument's own `version` and from the package version. Consumers negotiate on this. surveyframe writes 1.0, and from 0.6 writes 2.0 for a file that holds plan_records. Earlier versions drop that field without a word when they save, and refuse a file whose major format version is newer than their own. The content hash is always taken with 1.0, so adding a record never moves it.",
+      "description": "Version of the file format itself, distinct from the instrument's own `version` and from the package version. Consumers negotiate on this. surveyframe writes 1.0, and from 0.6 writes 2.0 for a file that holds plan_records, meta.reviews or meta.pilots. Earlier versions drop or misread those fields without a word when they save, and refuse a file whose major format version is newer than their own. The content hash is always taken with 1.0, so adding a record never moves it.",
       "pattern": "^[0-9]+\\.[0-9]+$"
     },
     "hash": {
@@ -51,7 +54,56 @@
         "authors": { "type": ["array", "string", "null"], "description": "Author names, as 1 text or a list. From surveyframe 0.4.3 an entry may instead be an object with the name, an optional ORCID iD (16 digits in 4 groups, the last may be X) and an optional affiliation. From surveyframe 0.4.4 an entry may also list the author's CRediT roles (Contributor Roles Taxonomy, ANSI/NISO Z39.104-2022).", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "\\S" }, "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }, "affiliation": { "type": "string", "pattern": "\\S" }, "credit_roles": { "type": "array", "uniqueItems": true, "description": "What the author did, as CRediT role ids.", "items": { "enum": ["conceptualization", "data_curation", "formal_analysis", "funding_acquisition", "investigation", "methodology", "project_administration", "resources", "software", "supervision", "validation", "visualization", "writing_original_draft", "writing_review_editing"] } } } } ] } },
         "languages": { "type": ["array", "string", "null"], "items": { "type": "string" } },
         "validated": { "type": ["boolean", "null"] },
-        "created_at": { "type": ["string", "null"] }
+        "created_at": { "type": ["string", "null"] },
+        "reviews": {
+          "type": "array",
+          "minItems": 1,
+          "description": "From surveyframe 0.6, in a file of format 2.0. What experts said about a version of the instrument, oldest first. The same fields as a separate review record file, with the empty ones left out. Present only when the file holds one. Left out of the content hash, like plan_records, while the file's own hash covers it. A name is stored only when the researcher typed it, and the file travels with it.",
+          "items": {
+            "type": "object",
+            "required": ["record", "content_hash", "recommendation", "date"],
+            "properties": {
+              "record": { "const": "surveyframe review record" },
+              "record_version": { "type": "integer", "minimum": 1 },
+              "record_id": { "$ref": "#/$defs/recordId" },
+              "instrument_hash": { "$ref": "#/$defs/hash64" },
+              "content_hash": { "$ref": "#/$defs/hash64" },
+              "instrument_title": { "type": ["string", "null"] },
+              "instrument_version": { "type": ["string", "null"] },
+              "reviewer": { "type": "string", "pattern": "\\S" },
+              "recommendation": { "enum": ["accept", "accept with changes", "revise and review again", "reject"] },
+              "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "item_flags": { "$ref": "#/$defs/flags" },
+              "scale_flags": { "$ref": "#/$defs/flags" },
+              "comments": { "type": "string" }
+            }
+          }
+        },
+        "pilots": {
+          "type": "array",
+          "minItems": 1,
+          "description": "From surveyframe 0.6, in a file of format 2.0. What a pilot of a version of the instrument showed, oldest first, on the same terms as `reviews`. It holds totals only, and no answer.",
+          "items": {
+            "type": "object",
+            "required": ["record", "content_hash", "n_pilot", "completion_rate", "date"],
+            "properties": {
+              "record": { "const": "surveyframe pilot record" },
+              "record_version": { "type": "integer", "minimum": 1 },
+              "record_id": { "$ref": "#/$defs/recordId" },
+              "instrument_hash": { "$ref": "#/$defs/hash64" },
+              "content_hash": { "$ref": "#/$defs/hash64" },
+              "instrument_title": { "type": ["string", "null"] },
+              "instrument_version": { "type": ["string", "null"] },
+              "n_pilot": { "type": "integer", "minimum": 1 },
+              "completion_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+              "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "flagged_items": { "$ref": "#/$defs/flags" },
+              "reliability": { "type": "object", "additionalProperties": { "type": "number" } },
+              "data_sha256": { "$ref": "#/$defs/hash64" },
+              "notes": { "type": "string" }
+            }
+          }
+        }
       }
     },
     "items": {

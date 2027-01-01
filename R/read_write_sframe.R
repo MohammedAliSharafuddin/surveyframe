@@ -71,8 +71,8 @@ sframe_box_author_roles <- function(meta) {
 #' The version written into a file as `sframe_format`. It tracks the shape of the serialised object. The package version and the
 #' instrument's own version are separate. Bump it only when the file's structure
 #' changes in a way a consumer must react to. `sframe-schema` conformance
-#' profiles are keyed to this value. A file that holds plan records is written
-#' as 2.0, since an older reader would drop them without a word.
+#' profiles are keyed to this value. A file that holds a receipt, a registration,
+#' a review or a pilot is written as 2.0, since an older reader would drop them without a word.
 #' @return A character scalar containing the current `.sframe` format version.
 #' @keywords internal
 SFRAME_FORMAT_VERSION <- "1.0"
@@ -99,7 +99,7 @@ sframe_serialization_payload <- function(instrument, hash_value = "", box = TRUE
     sframe_format = SFRAME_FORMAT_VERSION,
     hash = sframe_hash_object(hash_value),
     version = instrument$meta$version,
-    meta = sframe_box_author_roles(instrument$meta),
+    meta = sframe_meta_records_payload(sframe_box_author_roles(instrument$meta)),
     items    = unname(boxer(lapply(instrument$items,
                                    sframe_normalise_component, sframe_restore_item),
                             sframe_collection_fields$items)),
@@ -1217,6 +1217,9 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
         m <- parsed$meta
         if (!is.null(m$authors)) m$authors <- sframe_restore_authors(m$authors)
         if (!is.null(m$languages)) m$languages <- sframe_as_vector(m$languages, "character")
+        # A list that is not one stays as read, so validation names it.
+        if (is.list(m$reviews)) m$reviews <- lapply(m$reviews, sframe_restore_record, cls = "sframe_review")
+        if (is.list(m$pilots)) m$pilots <- lapply(m$pilots, sframe_restore_record, cls = "sframe_pilot")
         m
       }),
       items     = lapply(parsed$items, sframe_restore_item),
@@ -1267,6 +1270,7 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
     # The records read, which a later write keeps unless one is removed with
     # sframe_drop_plan_record().
     plan_records = sframe_plan_records_plain(instrument$plan_records),
+    records = lapply(sframe_records_held(instrument), sframe_record_bare),
     verified = hash_ok,
     # A field R cannot write, such as an empty key, has no R fingerprint. The
     # file still reads, and write_sframe() refuses it with the field named.

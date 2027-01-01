@@ -15,11 +15,20 @@ one.}
 }
 \value{
 \code{TRUE} or \code{FALSE}, with the reason as the attribute \code{"reason"}.
+The attribute \code{"in_file"} is \code{"same"} or \code{"differs"} when the
+questionnaire holds a copy of the record, and \code{"absent"} when it does
+not.
 }
 \description{
 Compares the content hash a record carries with the content hash of the
 questionnaire. A record about another version, even 1 with a word changed,
-does not match.
+does not match. A seal, a receipt or a record added since leaves the
+content as it was, so the record still matches.
+}
+\details{
+When the questionnaire holds a copy of the record (see
+\code{\link[=sframe_add_record]{sframe_add_record()}}), the 2 are compared as well, and the reason says
+where they differ.
 }
 \examples{
 d <- sframe_demo("two_group")
@@ -28,6 +37,7 @@ sframe_check_record(rv, d$instrument)
 }
 \seealso{
 Other Provenance functions:
+\code{\link[=sframe_add_record]{sframe_add_record()}},
 \code{\link[=sframe_ai_entry]{sframe_ai_entry()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},

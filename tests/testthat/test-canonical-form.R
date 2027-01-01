@@ -254,7 +254,12 @@ test_that("a record added, changed or removed leaves 1 fingerprint in R, SurveyB
   both <- sframe_add_registration(receipt, "osf", id = "10.17605/OSF.IO/ABCDE", date = "2026-12-24")
   changed <- both
   changed$plan_records[[2]]$id <- "10.5281/zenodo.1234567"
-  versions <- list(plain, receipt, both, changed, sframe_drop_plan_record(both, 1))
+  rv <- sframe_review(plain, NULL, "accept", "2027-01-12", comments = "Clear.")
+  pilot <- sframe_pilot(plain, 12, 11 / 12, "2027-01-20")
+  versions <- list(plain, receipt, both, changed, sframe_drop_plan_record(both, 1),
+                   sframe_add_record(plain, rv), sframe_add_record(sframe_add_record(both, rv), pilot),
+                   sframe_add_record(plain, pilot))
+  n <- length(versions)
   texts <- vapply(versions, function(x) {
     f <- tempfile(fileext = ".sframe")
     on.exit(unlink(f))
@@ -262,17 +267,17 @@ test_that("a record added, changed or removed leaves 1 fingerprint in R, SurveyB
     paste(readLines(f, encoding = "UTF-8"), collapse = "\n")
   }, character(1))
   fp <- surveyframe:::sframe_content_hash(plain)
-  expect_identical(vapply(versions, surveyframe:::sframe_content_hash, ""), rep(fp, 5L))
+  expect_identical(vapply(versions, surveyframe:::sframe_content_hash, ""), rep(fp, n))
   for (page in canon_pages()) {
-    expect_identical(canon_fingerprints(page, texts), rep(fp, 5L), label = basename(dirname(page)))
+    expect_identical(canon_fingerprints(page, texts), rep(fp, n), label = basename(dirname(page)))
   }
   # The file's own hash covers the records, so each file has another.
   stored <- vapply(texts, function(t) jsonlite::parse_json(t)$hash$value, "", USE.NAMES = FALSE)
-  expect_length(unique(stored), 5L)
+  expect_length(unique(stored), n)
   # Each verifies on the page, format 2.0 included.
   page <- test_path("..", "..", "pkgdown", "extra", "verify", "index.html")
   skip_if_not(file.exists(page), "the website source is not here")
-  expect_identical(vapply(canon_node(page, texts, mode = "verdict"), function(v) v$verdict %||% "", ""), rep("ok", 5L))
+  expect_identical(vapply(canon_node(page, texts, mode = "verdict"), function(v) v$verdict %||% "", ""), rep("ok", n))
 })
 
 test_that("every demo has R's fingerprint in SurveyBuilder and on the verifier page", {

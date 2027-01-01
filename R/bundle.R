@@ -223,6 +223,14 @@ sframe_bundle <- function(path, instrument, responses, results = NULL, report = 
     add("ai_log", "ai_log.json", entries = nrow(ai_log$entries))
   }
 
+  # A review or pilot record among the extras whose copy inside the
+  # questionnaire says something else. Both stay as they are.
+  conflicts <- sframe_record_conflicts(extras, inst_obj)
+  if (length(conflicts)) {
+    rlang::warn(vapply(conflicts, sframe_record_conflict_sentence, "", folder = "extras/"),
+                class = c("sframe_record_conflict", "sframe_warning"))
+  }
+
   hashes <- vapply(comps, function(x) x$sha256, character(1))
   chain <- sframe_bundle_chain(hashes)
   for (i in seq_along(comps)) comps[[i]]$chain <- chain[i]
@@ -239,6 +247,7 @@ sframe_bundle <- function(path, instrument, responses, results = NULL, report = 
     components = comps,
     root = utils::tail(chain, 1)
   )
+  if (length(conflicts)) manifest$record_conflicts <- lapply(conflicts, function(x) { x$differs_in <- I(x$differs_in); x })
   if (!is.null(key)) {
     text <- sframe_bundle_signed_text(manifest$root, version, time)
     sig <- openssl::ed25519_sign(charToRaw(text), key)
@@ -266,6 +275,7 @@ print.sframe_bundle <- function(x, ...) {
                     sprintf(", %d %s after it", r$amendments_after, if (r$amendments_after == 1L) "amendment" else "amendments")))
     }
   }
+  for (r in x$record_conflicts) cat("  ", sframe_record_conflict_sentence(r, "extras/"), "\n", sep = "")
   cat("  Root: ", x$root, "\n", sep = "")
   cat("  ", if (is.null(x$signature)) "Not signed" else "Signed with an Ed25519 key", "\n", sep = "")
   invisible(x)
@@ -289,8 +299,11 @@ print.sframe_bundle <- function(x, ...) {
 #'   Defaults to `FALSE`, which returns the check.
 #' @return An `sframe_bundle_check` object: `$valid`, `$files` (1 row per
 #'   file with its expected and actual sha256 and whether it matches),
-#'   `$chain` (whether the chain and root match) and `$signature` (`"valid"`,
-#'   `"not signed"`, `"invalid"` or `"another key"`).
+#'   `$chain` (whether the chain and root match), `$signature` (`"valid"`,
+#'   `"not signed"`, `"invalid"` or `"another key"`) and `$record_conflicts`
+#'   (each review or pilot record file whose copy inside the questionnaire
+#'   says something else). A record conflict leaves `$valid` as it is, since
+#'   every file can still match the manifest.
 #' @export
 #' @family Provenance functions
 #' @seealso [sframe_bundle()]
@@ -342,7 +355,13 @@ verify_bundle <- function(path, public_key = NULL, strict = FALSE) {
   }
   sig_ok <- signature == "valid" || (signature == "not signed" && is.null(public_key))
   valid <- all(files$status == "pass") && chain_ok && sig_ok && !length(unlisted)
-  out <- structure(list(valid = valid, files = files, unlisted = unlisted, chain = chain_ok, key_given = !is.null(public_key),
+  # Each file can match the manifest while 2 copies of 1 record disagree, so
+  # this is read from the files and said beside the verdict.
+  inst_file <- file.path(path, "instrument.sframe")
+  records <- tryCatch(sframe_record_conflicts(file.path(path, files$file[files$component == "extras"]),
+                                              suppressWarnings(suppressMessages(read_sframe(inst_file)))),
+                      error = function(e) list())
+  out <- structure(list(valid = valid, record_conflicts = records, files = files, unlisted = unlisted, chain = chain_ok, key_given = !is.null(public_key),
                         root = m$root, signature = signature, created_at = m$created_at,
                         surveyframe = m$surveyframe, path = normalizePath(path)),
                    class = "sframe_bundle_check")
@@ -378,6 +397,7 @@ print.sframe_bundle_check <- function(x, ...) {
   for (i in seq_len(nrow(x$files))) {
     cat(sprintf("  %-4s %-10s %s\n", toupper(x$files$status[i]), x$files$component[i], x$files$file[i]))
   }
+  for (r in x$record_conflicts) cat("  Note: ", sframe_record_conflict_sentence(r, "extras/"), "\n", sep = "")
   cat("  Signature: ", x$signature, "\n", sep = "")
   invisible(x)
 }

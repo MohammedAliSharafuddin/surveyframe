@@ -157,7 +157,8 @@ sframe_codebook <- function(instrument, format = c("html", "md")) {
 
   out <- structure(
     list(
-      instrument_meta = instrument$meta,
+      # A codebook goes further than the file, so it holds no review.
+      instrument_meta = instrument$meta[setdiff(names(instrument$meta), c("reviews", "pilots"))],
       items_table     = items_table,
       choices_table   = choices_table,
       scales_table    = scales_table,

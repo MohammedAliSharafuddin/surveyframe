@@ -35,6 +35,7 @@ sframe_ai_entry("translation", "Example model 1", "Drafted the Spanish wording o
 }
 \seealso{
 Other Provenance functions:
+\code{\link[=sframe_add_record]{sframe_add_record()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},
 \code{\link[=sframe_bundle]{sframe_bundle()}},

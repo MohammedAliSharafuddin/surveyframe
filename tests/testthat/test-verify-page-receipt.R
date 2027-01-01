@@ -164,3 +164,50 @@ test_that("the verify page reads a receipt and a registration inside the file as
   expect_false(grepl("plan-records", got$none$page, fixed = TRUE))
   expect_match(got$none$page, "Add the dated receipt", fixed = TRUE)
 })
+
+test_that("the verify page lists the reviews inside the file without a name or a comment", {
+  skip_on_cran()
+  page <- test_path("..", "..", "pkgdown", "extra", "verify", "index.html")
+  skip_if_not(file.exists(page), "the website source is not here")
+  node <- Sys.which("node")
+  skip_if(!nzchar(node), "node not found")
+  html <- paste(readLines(page, encoding = "UTF-8"), collapse = "\n")
+  js <- regmatches(html, gregexpr("(?s)<script>\n'use strict';.*?</script>", html, perl = TRUE))[[1]]
+  js <- sub("(?s)// -- Wiring.*$", "", sub("^<script>", "", js), perl = TRUE)
+  plan <- read_sframe(test_path("fixtures", "plan_date", "plan.sframe"))
+  held <- sframe_add_record(plan, sframe_review(plan, "Invented Reviewer", "accept with changes", "2027-01-12",
+                                                comments = "An invented comment."))
+  held <- sframe_add_record(held, sframe_pilot(plan, 12, 11 / 12, "2027-01-20"))
+  new <- held
+  new$items[[1]]$label <- "Reworded"
+  amended <- suppressMessages(amend_sframe(held, new, "instrument_revision", "Clearer wording",
+                                           deviation_report = "Wording of question 1 only."))
+  unnamed <- sframe_add_record(plan, sframe_review(plan, NULL, "accept", "2027-01-12"))
+  files <- list(held = held, amended = amended, unnamed = unnamed, none = plan)
+  paths <- vapply(files, function(x) { f <- tempfile(fileext = ".sframe"); write_sframe(x, f); f }, "")
+  script <- tempfile(fileext = ".js")
+  on.exit(unlink(c(paths, script)), add = TRUE)
+  writeLines(c("const fs=require('fs');globalThis.window=globalThis;const els={};",
+    "globalThis.document={getElementById:function(i){return els[i]||(els[i]={style:{},innerHTML:'',focus:function(){}});}};", js, "
+(async function(){
+  const out=[];
+  for(const f of process.argv.slice(2)){await verify(fs.readFileSync(f,'utf8'),null);out.push(els.result.innerHTML);}
+  console.log(JSON.stringify(out));
+})().catch(function(e){console.log('ERROR|'+e.stack);process.exit(1);});"), script, useBytes = TRUE)
+  raw <- system2(node, shQuote(c(script, paths)), stdout = TRUE, stderr = TRUE)
+  expect_false(any(startsWith(raw, "ERROR")), info = paste(raw, collapse = "\n"))
+  got <- stats::setNames(jsonlite::parse_json(paste(raw, collapse = "\n")), names(files))
+  for (n in c("held", "amended")) {
+    expect_match(got[[n]], "Content unchanged", fixed = TRUE)
+    expect_match(got[[n]], "Reviews and pilots in this file (2)", fixed = TRUE)
+    expect_match(got[[n]], "Accept with changes", fixed = TRUE)
+    expect_match(got[[n]], "12 took part, 92% finished", fixed = TRUE)
+    expect_match(got[[n]], "The file names a reviewer.", fixed = TRUE)
+    expect_false(grepl("Invented Reviewer", got[[n]], fixed = TRUE))
+    expect_false(grepl("An invented comment", got[[n]], fixed = TRUE))
+  }
+  expect_match(got$held, "It names this version.", fixed = TRUE)
+  expect_match(got$amended, "1 amendment was made after it.", fixed = TRUE)
+  expect_false(grepl("The file names a reviewer", got$unnamed, fixed = TRUE))
+  expect_false(grepl("review-records", got$none, fixed = TRUE))
+})

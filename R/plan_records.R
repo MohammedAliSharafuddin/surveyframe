@@ -12,6 +12,8 @@
 # block at the next save without a word. So a file that holds a record is
 # written as format 2.0, which those versions refuse with the advice to
 # update. A file with no record is written as before, with the hash it had.
+# The review and pilot records in meta$reviews and meta$pilots follow the same
+# rules: see R/review_pilot.R.
 
 # The top-level formats: 1.0 for every file without records, 2.0 with them.
 # sframe_serialization_payload() sets it, and the fingerprint is always taken
@@ -21,7 +23,7 @@ SFRAME_FORMAT_RECORDS <- "2.0"
 sframe_plan_registries <- c(osf = "OSF", zenodo = "Zenodo", other = "Another registry")
 
 sframe_payload_has_records <- function(payload) {
-  length(payload$plan_records) > 0L
+  length(payload$plan_records) > 0L || length(payload$meta$reviews) > 0L || length(payload$meta$pilots) > 0L
 }
 
 # A payload as it stands without the records that describe it from outside:
@@ -32,6 +34,8 @@ sframe_without_records <- function(payload) {
     payload$sframe_format <- SFRAME_FORMAT_VERSION
   }
   payload$plan_records <- NULL
+  payload$meta$reviews <- NULL
+  payload$meta$pilots <- NULL
   payload
 }
 
@@ -263,6 +267,16 @@ sframe_check_record_boundary <- function(instrument, origin = attr(instrument, "
     rlang::abort(sprintf(paste0(
       "%d plan %s read from '%s' %s missing or altered. Add %s back, or remove %s with ",
       "sframe_drop_plan_record()."), length(lost), if (length(lost) == 1L) "record" else "records", origin$path,
+      if (length(lost) == 1L) "is" else "are", if (length(lost) == 1L) "it" else "them",
+      if (length(lost) == 1L) "it" else "them"), class = c("sframe_validation_error", "sframe_error"))
+  }
+  was <- origin$records %||% list()
+  now <- lapply(sframe_records_held(instrument), sframe_record_bare)
+  lost <- Filter(function(e) !any(vapply(now, identical, logical(1), e)), was)
+  if (length(lost)) {
+    rlang::abort(sprintf(paste0(
+      "%d review or pilot %s read from '%s' %s missing or altered. Add %s back, or remove %s with ",
+      "sframe_drop_record()."), length(lost), if (length(lost) == 1L) "record" else "records", origin$path,
       if (length(lost) == 1L) "is" else "are", if (length(lost) == 1L) "it" else "them",
       if (length(lost) == 1L) "it" else "them"), class = c("sframe_validation_error", "sframe_error"))
   }

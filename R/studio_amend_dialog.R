@@ -289,6 +289,8 @@ sframe_studio_amend_server <- function(id) {
       fresh$amendments <- list()
       fresh$seal <- NULL
       fresh$plan_records <- NULL
+      fresh$meta$reviews <- NULL
+      fresh$meta$pilots <- NULL
       fresh$meta$version <- version
       attr(fresh, "sframe_origin") <- NULL
       attr(fresh, "sframe_verified") <- NULL

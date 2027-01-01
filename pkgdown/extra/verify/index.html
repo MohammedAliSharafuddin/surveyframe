@@ -355,16 +355,22 @@ async function legacyHash(payload){
 }
 // Content hash for amendment entries: matches sframe_content_hash()
 // (R/amendments.R), the canonical form without `hash`, `amendments`,
-// `references`, `collection`, `seal` and `plan_records`, so an entry never
-// records a hash of itself. A file with plan records is written as format 2.0,
+// `references`, `collection`, `seal`, `plan_records`, `meta.reviews` and
+// `meta.pilots`, so an entry never records a hash of itself. A file with any
+// of the last 3 is written as format 2.0,
 // and the content hash is always taken with 1.0, as sframe_without_records()
 // in R/plan_records.R does.
 function planRecords0(p){return Array.isArray(p.plan_records)?p.plan_records.filter(function(r){return r&&typeof r==='object';}):[];}
+function reviews0(p){
+  var m=p.meta||{},get=function(x){return Array.isArray(x)?x.filter(function(r){return r&&typeof r==='object';}):[];};
+  return get(m.reviews).concat(get(m.pilots));
+}
 function amendments0(p){return Array.isArray(p.amendments)&&p.amendments.length>0;}
 async function contentHash(payload){
   var p=JSON.parse(JSON.stringify(payload));
-  if(p.sframe_format==='2.0'||planRecords0(p).length)p.sframe_format='1.0';
+  if(p.sframe_format==='2.0'||planRecords0(p).length||reviews0(p).length)p.sframe_format='1.0';
   delete p.plan_records;
+  if(p.meta){delete p.meta.reviews;delete p.meta.pilots;}
   delete p.hash;
   delete p.amendments;
   delete p.references;
@@ -593,6 +599,19 @@ function afterWords(n){
   return n===null?'It names a version this file\u2019s amendment log does not.':n===0?'It names this version.':
     n+(n===1?' amendment was':' amendments were')+' made after it.';
 }
+// The reviews and pilots kept inside the file, as sframe_get_records() lists
+// them in R, with no name and no comment: the page says what the file holds
+// and where to read it. fps are the content hashes the log names, newest
+// version first and then oldest to latest.
+function heldReviews(parsed,fps){
+  var n=fps.length-1;
+  return reviews0(parsed).map(function(r){
+    var pilot=r.record==='surveyframe pilot record',at=fps.indexOf(String(r.content_hash||''));
+    return {type:pilot?'pilot':'review',date:String(r.date||''),after:at>0?n-at+1:(at===0?0:null),named:!pilot&&!!String(r.reviewer||'').trim(),
+      says:pilot?String(r.n_pilot)+' took part, '+Math.round(100*Number(r.completion_rate))+'% finished':
+        String(r.recommendation||'').replace(/^./,function(c){return c.toUpperCase();})};
+  });
+}
 // sframe-receipt:end
 
 function esc(s){
@@ -776,6 +795,23 @@ async function verify(text,receipt,isCurrent){
         '<td>'+esc(r.type==='registration'?r.date:(isNaN(r.time)?'-':receiptWhen(r.time)))+'</td><td>'+say+'</td><td>'+esc(afterWords(r.after))+'</td></tr>';
     });
     html+='</tbody></table>';
+  }
+
+  var reviews=[];
+  if(reviews0(parsed).length&&window.crypto&&window.crypto.subtle){
+    reviews=heldReviews(parsed,[await contentHash(parsed)].concat(am.map(function(a){return String((a&&a.previous_hash)||'');})));
+    if(isCurrent&&!isCurrent())return;
+  }
+  if(reviews.length){
+    html+='<table id="review-records"><caption>Reviews and pilots in this file ('+reviews.length+')</caption>';
+    html+='<thead><tr><th>Record</th><th>Date</th><th>What it says</th><th>Version</th></tr></thead><tbody>';
+    reviews.forEach(function(r){
+      html+='<tr><td>'+(r.type==='pilot'?'Pilot':'Review')+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.says)+'</td><td>'+esc(afterWords(r.after))+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<p id="review-note">Stated by the researcher, and not checked here. '+
+      (reviews.some(function(r){return r.named;})?'The file names a reviewer. ':'')+
+      'Anyone who has the file can read the full records, names and comments included.</p>';
   }
 
   var amendments=parsed.amendments||[];

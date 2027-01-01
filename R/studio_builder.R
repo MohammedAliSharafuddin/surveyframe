@@ -172,7 +172,10 @@ sframe_builder_state_from_instrument <- function(instrument = NULL) {
       # so a rebuild changed the creation date and moved the hash the
       # amendment boundary rests on. The 2 usually landed in the same second,
       # which is why it showed as a 1-in-25 test failure.
-      created_at = instrument$meta$created_at %||% NULL
+      created_at = instrument$meta$created_at %||% NULL,
+      # Review and pilot records, added on Host, and carried through.
+      reviews = instrument$meta$reviews,
+      pilots = instrument$meta$pilots
     ),
     choices = lapply(instrument$choices %||% list(), sframe_builder_as_choice),
     items = lapply(instrument$items %||% list(), sframe_builder_as_item),
@@ -278,6 +281,7 @@ sframe_builder_compose_instrument <- function(
   if (!is.null(meta$created_at)) {
     instrument$meta$created_at <- as.character(meta$created_at)[1]
   }
+  for (f in c("reviews", "pilots")) if (length(meta[[f]])) instrument$meta[[f]] <- meta[[f]]
 
   # sframe_instrument() has no amendments argument (see its own definition); a
   # freshly built instrument legitimately has none, but one round-tripped

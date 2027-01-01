@@ -43,7 +43,8 @@ Records what a pilot of 1 version of a questionnaire found: how many took
 part, how many finished, the items that caused trouble and the
 reliability of each scale. Give the pilot's responses to record the hash
 of the data beside the counts. Like \code{\link[=sframe_review]{sframe_review()}}, the record carries
-the questionnaire's content hash.
+the questionnaire's content hash, and \code{\link[=sframe_add_record]{sframe_add_record()}} keeps it
+inside the questionnaire.
 }
 \examples{
 d <- sframe_demo("two_group")
@@ -52,6 +53,7 @@ sframe_pilot(d$instrument, n_pilot = 12, completion_rate = 11 / 12, date = "2027
 }
 \seealso{
 Other Provenance functions:
+\code{\link[=sframe_add_record]{sframe_add_record()}},
 \code{\link[=sframe_ai_entry]{sframe_ai_entry()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},

@@ -17,7 +17,8 @@ sframe_review(
 \arguments{
 \item{instrument}{The questionnaire, an \code{sframe} object.}
 
-\item{reviewer}{Who reviewed it, as they want to be named.}
+\item{reviewer}{Who reviewed it, as they want to be named, or \code{NULL} to
+keep the review with no name.}
 
 \item{recommendation}{\code{"accept"}, \code{"accept with changes"},
 \code{"revise and review again"} or \code{"reject"}.}
@@ -37,8 +38,13 @@ An \code{sframe_review} record.
 Records 1 reviewer's verdict on 1 version of a questionnaire, with the
 items and scales they flagged. The record carries the questionnaire's
 content hash, so \code{\link[=sframe_check_record]{sframe_check_record()}} can tell whether it is about the
-version in hand. Write it with \code{\link[=sframe_write_record]{sframe_write_record()}} and pass the file
-to \code{\link[=sframe_bundle]{sframe_bundle()}} among its \code{extras}.
+version in hand. Keep it inside the questionnaire with
+\code{\link[=sframe_add_record]{sframe_add_record()}}, or write it with \code{\link[=sframe_write_record]{sframe_write_record()}} and pass
+the file to \code{\link[=sframe_bundle]{sframe_bundle()}} among its \code{extras}.
+}
+\details{
+The record holds the reviewer's name only when you type it. Whoever gets
+the file the record is in can read it, so ask the reviewer first.
 }
 \examples{
 d <- sframe_demo("two_group")
@@ -49,6 +55,7 @@ sframe_check_record(rv, d$instrument)
 }
 \seealso{
 Other Provenance functions:
+\code{\link[=sframe_add_record]{sframe_add_record()}},
 \code{\link[=sframe_ai_entry]{sframe_ai_entry()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},

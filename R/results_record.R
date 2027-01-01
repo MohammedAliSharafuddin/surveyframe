@@ -185,7 +185,7 @@ sframe_report_provenance <- function(instrument, data, record_sha) {
     stringsAsFactors = FALSE
   )
   pd <- attr(instrument, "sframe_plan_date")
-  records <- sframe_plan_record_rows(instrument)
+  records <- rbind(sframe_plan_record_rows(instrument), sframe_record_count_row(instrument))
   if (!inherits(pd, "sframe_plan_date")) {
     if (is.null(records)) return(out)
     return(rbind(out, records))

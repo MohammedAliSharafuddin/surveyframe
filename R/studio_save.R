@@ -121,6 +121,7 @@ sframe_studio_rest_hash <- function(instrument) {
   p <- tryCatch(sframe_serialization_payload(instrument), error = function(e) NULL)
   if (is.null(p)) return("")
   rest <- p[intersect(c("references", "amendments", "collection", "seal", "plan_records"), names(p))]
+  rest <- c(rest, p$meta[intersect(c("reviews", "pilots"), names(p$meta))])
   paste0("rest:", if (length(rest)) sframe_sha256_json(sframe_hash_json(rest, canonical = TRUE)) else "none")
 }
 

@@ -94,6 +94,7 @@ verify_bundle(dir)
 \code{\link[=verify_bundle]{verify_bundle()}}
 
 Other Provenance functions:
+\code{\link[=sframe_add_record]{sframe_add_record()}},
 \code{\link[=sframe_ai_entry]{sframe_ai_entry()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},

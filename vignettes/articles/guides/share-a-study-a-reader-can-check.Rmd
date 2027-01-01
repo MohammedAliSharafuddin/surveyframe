@@ -36,6 +36,16 @@ sframe_number_check("The groups differed, t(58) = 2.10, p = .040.", dir)
 
 A signature shows which key signed the bundle. It does not show who holds the key, that the data are genuine, or when they were collected. A number the check flags was not found in the results. It may be wrong, or it may come from a calculation the results do not hold. The check also lists every number in the draft it did not read, with its line. Those numbers were not checked, so read them against the results by hand.
 
+To keep an expert's review or a pilot inside the questionnaire file, add it with `sframe_add_record()`. The `.sframe` file then travels with what the record says, the reviewer's name and comments included, and anyone you give the file to can read them. Leave `reviewer` as `NULL` in `sframe_review()` to keep a review with no name. A record can also stay in a file of its own and travel in the bundle among its `extras`. Where the same record is in both places and the 2 differ, `sframe_bundle()` and `verify_bundle()` name the fields that differ and choose neither.
+
+```r
+# A made-up review of a made-up questionnaire.
+review <- sframe_review(d$instrument, NULL, "accept with changes", "2027-01-12",
+                        comments = "Shorten the consent text.")
+with_review <- sframe_add_record(d$instrument, review)
+sframe_get_records(with_review)
+```
+
 ## Related
 
 - [How to prove a questionnaire file is the one you planned](prove-a-questionnaire-file-is-the-one-you-planned.html)

@@ -202,6 +202,12 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE, 
         "the receipts and registrations of another. Clear them first with ",
         "instrument$plan_records <- NULL."))
     }
+    if (length(instrument$meta$reviews) > 0 || length(instrument$meta$pilots) > 0) {
+      abort(paste0(
+        "new_instrument = TRUE declares a new instrument, which cannot carry ",
+        "the reviews and pilots of another. Clear them first with ",
+        "instrument$meta$reviews <- NULL and instrument$meta$pilots <- NULL."))
+    }
     if (length(am) > 0) {
       abort(paste0(
         "new_instrument = TRUE declares a new instrument, which cannot carry ",
@@ -508,8 +514,8 @@ sframe_amendment_wording_only <- function(pp, np, changed, design) {
 sframe_amendment_preview <- function(previous, instrument) {
   prev_v <- as_sframe(validate_sframe(previous, strict = FALSE))
   new_v <- as_sframe(validate_sframe(instrument, strict = FALSE))
-  pp <- sframe_serialization_payload(prev_v)
-  np <- sframe_serialization_payload(new_v)
+  pp <- sframe_without_records(sframe_serialization_payload(prev_v))
+  np <- sframe_without_records(sframe_serialization_payload(new_v))
   d <- sframe_amendment_diff(pp, np)
   sb <- sframe_scale_scoring(pp$scales)
   sa <- sframe_scale_scoring(np$scales)
@@ -567,7 +573,8 @@ sframe_amendment_preview <- function(previous, instrument) {
 #'
 #' `previous_hash` and `new_hash` on each entry are a content fingerprint: a
 #' SHA-256 over a canonical serialisation of the instrument, with the `hash`,
-#' `amendments`, `references`, `collection`, `seal` and `plan_records` fields excluded, taken after validation, so `new_hash` is
+#' `amendments`, `references`, `collection`, `seal` and `plan_records` fields
+#' and any review and pilot records excluded, taken after validation, so `new_hash` is
 #' the content that is written. It is distinct from the file's own integrity
 #' hash from [write_sframe()], which also covers the amendment log. Both
 #' identify content. Neither is byte identity.
@@ -808,6 +815,7 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
   amended$seal <- previous$seal
   # So do its receipts and registrations, each about the version it names.
   amended$plan_records <- sframe_join_plan_records(previous, instrument)
+  for (f in c("reviews", "pilots")) amended$meta[[f]] <- sframe_join_records(previous, instrument, f)
 
   # The log descends from the file `previous` was read from, so the write
   # boundary checks it against that file, whatever `instrument` was read from.

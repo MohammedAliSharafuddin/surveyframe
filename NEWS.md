@@ -39,8 +39,17 @@ classes hold from this release on.
 * `sframe_review()` and `sframe_pilot()` record an expert review and a
   pilot of 1 version of a questionnaire. Each carries the questionnaire's
   content hash, and `sframe_check_record()` says whether a record is about
-  the version in hand. The records are files beside the `.sframe` file and
-  travel in a bundle among its extras. The `.sframe` format is unchanged.
+  the version in hand. A record can be a file beside the `.sframe` file,
+  which travels in a bundle among its extras, or an entry inside it.
+* `sframe_add_record()` keeps a review or a pilot inside the questionnaire,
+  `sframe_get_records()` lists them and `sframe_drop_record()` removes 1.
+  SurveyStudio has a card for it on Host. A reviewer's name is stored only
+  when the researcher types it, and the card says that the file travels
+  with the names in it. Reports, the bundle manifest and the verify page
+  show no names. When a record is in the questionnaire and in a separate
+  file, and the 2 differ, `sframe_add_record()` stops, and
+  `sframe_check_record()`, `sframe_bundle()` and `verify_bundle()` name the
+  fields that differ. None of them picks 1.
 * The questionnaire file can hold the plan's dated receipt and its
   registration. `sframe_add_receipt()` puts a checked `.tsr` receipt inside
   the `.sframe` file, and `sframe_add_registration()` records the DOI or

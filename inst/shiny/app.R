@@ -21,6 +21,7 @@ downloadLink <- shiny::downloadLink
 downloadHandler <- shiny::downloadHandler
 fileInput <- shiny::fileInput
 numericInput <- shiny::numericInput
+updateNumericInput <- shiny::updateNumericInput
 observe <- shiny::observe
 observeEvent <- shiny::observeEvent
 invalidateLater <- shiny::invalidateLater
@@ -3928,6 +3929,30 @@ ui <- fluidPage(
               uiOutput("host_test_status"))
           )
         ),
+        # What experts and a pilot said about this version, kept in the
+        # questionnaire file. Before Seal, since a review changes the draft.
+        shiny::conditionalPanel("output.plan_date_open",
+          tags$div(class = "card", id = "review-card",
+            tags$div(class = "card-title", "Record a review or a pilot (optional)"),
+            tags$p(class = "hint",
+              "Note what an expert said about this version, or how a pilot of it went. The note names this version, so a later change shows that it was made on an earlier one."),
+            tags$p(class = "plan-msg", id = "review_travels",
+              "The questionnaire file travels with this record. Anyone you give the file to can read the reviewer's name and comments. A name is kept only when you type it here, so ask the reviewer first."),
+            selectInput("review_type", "What to record", width = "100%",
+                        choices = c("An expert's review" = "review", "A pilot" = "pilot")),
+            shiny::conditionalPanel("input.review_type !== 'pilot'",
+              textInput("review_reviewer", "Reviewer's name (leave empty to keep no name)", width = "100%"),
+              selectInput("review_recommendation", "Recommendation", width = "100%",
+                          choices = stats::setNames(.sframe_review_recommendations, sframe_capitalise(.sframe_review_recommendations)))),
+            shiny::conditionalPanel("input.review_type === 'pilot'",
+              numericInput("pilot_n", "How many took part", value = NA, min = 1, step = 1, width = "100%"),
+              numericInput("pilot_finished", "How many of them finished", value = NA, min = 0, step = 1, width = "100%")),
+            textInput("review_date", "Date (YYYY-MM-DD)", width = "100%", placeholder = "2027-01-12"),
+            textAreaInput("review_comments", "Comments", width = "100%", rows = 3),
+            uiOutput("review_note"),
+            actionButton("review_add", "Add to the questionnaire", class = "sf-secondary"),
+            fileInput("review_file", "Or add a record file (.json) made in R", accept = c(".json", "application/json"), width = "100%"),
+            uiOutput("review_records_body"))),
         # Seal survey fixes the plan. It is the last step before collection,
         # whichever way the answers are collected, and never blocks Collect.
         shiny::conditionalPanel("output.plan_date_open",
@@ -4553,7 +4578,9 @@ server <- function(input, output, session) {
       languages = if (length(languages) == 0) (m$languages %||% "en") else languages,
       # Carried from the loaded file. Without it the draft is stamped with the
       # time of the edit and an untouched file no longer matches its hash.
-      created_at = m$created_at
+      created_at = m$created_at,
+      reviews = m$reviews,
+      pilots = m$pilots
     )
   })
 
@@ -5221,6 +5248,8 @@ server <- function(input, output, session) {
       loaded$seal <- before$seal
       # So are the receipts and registrations.
       loaded$plan_records <- before$plan_records
+      loaded$meta$reviews <- before$meta$reviews
+      loaded$meta$pilots <- before$meta$pilots
     }
     loaded
   }
@@ -5740,6 +5769,8 @@ server <- function(input, output, session) {
   studio_keep_records <- function(ins) {
     state <- rv$builder
     state$plan_records <- ins$plan_records
+    state$meta$reviews <- ins$meta$reviews
+    state$meta$pilots <- ins$meta$pilots
     state$origin <- attr(ins, "sframe_origin")
     rv$builder <- state
     rv$instrument <- ins
@@ -5871,6 +5902,105 @@ server <- function(input, output, session) {
     showNotification("Registration added. Download the questionnaire file again, so your copy holds it.",
                      type = "message", duration = 10)
   })
+  # -- Reviews and pilots -----------------------------------------------------------
+  review_problem <- reactiveVal(NULL)
+  output$review_note <- renderUI({
+    if (is.null(review_problem())) return(NULL)
+    tags$p(class = "plan-msg", id = "review_problem", role = "alert", review_problem())
+  })
+  # Adds a record, or says why not. TRUE when the questionnaire took it.
+  review_take <- function(make) {
+    review_problem(NULL)
+    kept <- tryCatch(sframe_add_record(rv$instrument, make()), error = function(e) e)
+    if (inherits(kept, "error")) {
+      why <- gsub("`", "", conditionMessage(kept), fixed = TRUE)
+      why <- sub("Remove the copy you do not want with sframe_drop_record(), then add the other.",
+                 "Remove the copy you do not want below, then add the other.", why, fixed = TRUE)
+      review_problem(paste("Not added:", why))
+      return(FALSE)
+    }
+    if (identical(nrow(sframe_get_records(kept)), nrow(sframe_get_records(rv$instrument)))) {
+      review_problem("The questionnaire holds that record already.")
+      return(FALSE)
+    }
+    studio_keep_records(kept)
+    showNotification("Record added. Download the questionnaire file again, so your copy holds it.",
+                     type = "message", duration = 10)
+    TRUE
+  }
+  observeEvent(input$review_add, {
+    req(rv$instrument)
+    text <- function(x) { x <- trimws(x %||% ""); if (nzchar(x)) x }
+    pilot <- identical(input$review_type, "pilot")
+    if (is.null(text(input$review_date))) {
+      review_problem(paste0("Give the date of the ", if (pilot) "pilot" else "review", ", as 2027-01-12."))
+      return()
+    }
+    if (pilot) {
+      n <- suppressWarnings(as.numeric(input$pilot_n %||% NA)); done <- suppressWarnings(as.numeric(input$pilot_finished %||% NA))
+      if (is.na(n) || n < 1 || n %% 1 != 0 || is.na(done) || done < 0 || done > n || done %% 1 != 0) {
+        review_problem("Give how many took part, 1 or more, and how many of them finished.")
+        return()
+      }
+    }
+    ok <- review_take(function() {
+      if (pilot) sframe_pilot(rv$instrument, n, done / n, text(input$review_date), notes = text(input$review_comments) %||% "")
+      else sframe_review(rv$instrument, text(input$review_reviewer), input$review_recommendation %||% "accept",
+                         text(input$review_date), comments = text(input$review_comments) %||% "")
+    })
+    if (!ok) return()
+    for (id in c("review_reviewer", "review_date")) updateTextInput(session, id, value = "")
+    for (id in c("pilot_n", "pilot_finished")) updateNumericInput(session, id, value = NA)
+    updateTextAreaInput(session, "review_comments", value = "")
+  })
+  observeEvent(input$review_file, {
+    req(rv$instrument, input$review_file$datapath)
+    review_take(function() sframe_read_record(input$review_file$datapath))
+  })
+  review_line <- function(r) {
+    who <- if (r$type == "pilot") "" else if (is.na(r$reviewer)) ", reviewer not named" else paste0(", by ", r$reviewer)
+    paste0(sframe_capitalise(r$type), " of ", r$date, who, ". ", r$summary, ". ",
+           if (isTRUE(r$current)) "It is about this version."
+           else if (is.na(r$amendments_after)) "It is about another version."
+           else paste0("It is about an earlier version, before ", r$amendments_after,
+                       if (r$amendments_after == 1L) " amendment." else " amendments."))
+  }
+  output$review_records_body <- renderUI({
+    req(rv$instrument)
+    r <- sframe_get_records(rv$instrument)
+    if (!nrow(r)) return(NULL)
+    tagList(
+      tags$p(class = "hint", "Kept in the questionnaire file. These are not part of the plan's fingerprint, so adding or removing one needs no amendment."),
+      tags$ul(id = "review_records_list", class = "sf-plan-records", lapply(seq_len(nrow(r)), function(i) {
+        tags$li(tags$span(review_line(r[i, ])),
+                actionButton(paste0("review_drop_", i), "Remove", class = "sf-tertiary",
+                             `aria-label` = paste0("Remove the ", r$type[i], " of ", r$date[i]),
+                             onclick = sprintf("Shiny.setInputValue('review_drop', %d, {priority: 'event'})", i)))
+      })),
+      if (!is.null(sframe_download()$text)) downloadButton("review_sframe_dl", "Download the questionnaire file",
+                                                            class = "sf-secondary"))
+  })
+  observeEvent(input$review_drop, {
+    i <- suppressWarnings(as.integer(input$review_drop))
+    r <- sframe_get_records(rv$instrument)
+    req(length(i) == 1, !is.na(i), i %in% r$record)
+    showModal(modalDialog(
+      title = paste0("Remove this ", r$type[i], "?"),
+      tags$p(review_line(r[i, ])),
+      tags$p(class = "hint", "It is taken out of the questionnaire file. Copies you have already downloaded keep it."),
+      footer = tagList(modalButton("Keep it"),
+                       actionButton("review_drop_confirm", "Remove", class = "btn-primary sf-primary"))))
+  })
+  observeEvent(input$review_drop_confirm, {
+    i <- suppressWarnings(as.integer(input$review_drop))
+    removeModal()
+    kept <- tryCatch(sframe_drop_record(rv$instrument, i), error = function(e) NULL)
+    req(kept)
+    review_problem(NULL)
+    studio_keep_records(kept)
+  })
+  # A note about another questionnaire's record goes with that questionnaire.
+  observeEvent(sframe_collect_key(req(rv$instrument)), review_problem(NULL))
   output$plan_records_held <- reactive(length(rv$instrument$plan_records) > 0)
   outputOptions(output, "plan_records_held", suspendWhenHidden = FALSE)
   output$plan_records_body <- renderUI({
@@ -8003,6 +8133,8 @@ server <- function(input, output, session) {
       ins$amendments <- list()
       ins$seal <- NULL
       ins$plan_records <- NULL
+      ins$meta$reviews <- NULL
+      ins$meta$pilots <- NULL
       attr(ins, "sframe_origin") <- NULL
     }
     tmp <- tempfile(fileext = ".sframe")
@@ -8117,6 +8249,7 @@ server <- function(input, output, session) {
   output$head_sframe_dl <- studio_sframe_download_handler()
   output$seal_sframe_dl <- studio_sframe_download_handler()
   output$plan_records_sframe_dl <- studio_sframe_download_handler()
+  output$review_sframe_dl <- studio_sframe_download_handler()
   outputOptions(output, "design_sframe_dl", suspendWhenHidden = FALSE)
 
   output$export_source_ui <- renderUI({

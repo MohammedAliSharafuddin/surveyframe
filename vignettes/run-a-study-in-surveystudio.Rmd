@@ -78,7 +78,9 @@ them on the **Responses** screen.
 Before you collect, **Seal survey** on Host fixes the plan. You can then date
 it with an outside time stamp service, and note where you registered it. The
 receipt and the registration are kept in the `.sframe` file, and the report
-lists them.
+lists them. If an expert reviewed the questionnaire or you piloted it, note
+that on Host too. The file then travels with what you typed, a reviewer's name
+included, so ask the reviewer first or leave the name empty.
 
 ## 3. Responses
 

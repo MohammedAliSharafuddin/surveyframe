@@ -18,8 +18,11 @@ Defaults to \code{FALSE}, which returns the check.}
 \value{
 An \code{sframe_bundle_check} object: \verb{$valid}, \verb{$files} (1 row per
 file with its expected and actual sha256 and whether it matches),
-\verb{$chain} (whether the chain and root match) and \verb{$signature} (\code{"valid"},
-\code{"not signed"}, \code{"invalid"} or \code{"another key"}).
+\verb{$chain} (whether the chain and root match), \verb{$signature} (\code{"valid"},
+\code{"not signed"}, \code{"invalid"} or \code{"another key"}) and \verb{$record_conflicts}
+(each review or pilot record file whose copy inside the questionnaire
+says something else). A record conflict leaves \verb{$valid} as it is, since
+every file can still match the manifest.
 }
 \description{
 Recomputes the sha256 of every file a bundle's manifest lists and the
@@ -42,6 +45,7 @@ verify_bundle(dir)
 \code{\link[=sframe_bundle]{sframe_bundle()}}
 
 Other Provenance functions:
+\code{\link[=sframe_add_record]{sframe_add_record()}},
 \code{\link[=sframe_ai_entry]{sframe_ai_entry()}},
 \code{\link[=sframe_ai_log]{sframe_ai_log()}},
 \code{\link[=sframe_author_declaration]{sframe_author_declaration()}},

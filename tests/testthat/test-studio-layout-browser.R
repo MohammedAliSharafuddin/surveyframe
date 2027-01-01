@@ -502,3 +502,47 @@ test_that("on a phone the whole save button shows, saved or unsaved, with a wide
   s$size(1280, 800)
   expect_gt(s$js("document.querySelector('#design_save .save-long').getBoundingClientRect().width"), 10)
 })
+
+# The review, seal, registration and records cards on Host, in the page's font
+# and in DejaVu Sans. Every name here is invented.
+test_that("a review is added from Host by clicking, and the cards fit at 1280 and 360 px", {
+  skip_without_layout_browser()
+  s <- layout_session(function(port) {
+    library(surveyframe)
+    launch_studio(demo = "two_group", screen = "host", path = tempdir(), port = port, launch.browser = FALSE)
+  })
+  skip_if(is.null(s), "Studio did not start")
+  on.exit({ s$b$close(); s$proc$kill() }, add = TRUE)
+  expect_true(s$wait("$('#screen-host').hasClass('active') && $('#review-card').is(':visible')"))
+  expect_true(s$js("$('#review_travels').is(':visible')"))
+  s$js("$('#review_reviewer').val('Invented Reviewer With A Long Name').trigger('change');
+        $('#review_date').val('2027-01-12').trigger('change');
+        $('#review_comments').val('An invented comment.').trigger('change'); true")
+  Sys.sleep(0.6)
+  s$js("$('#review_add').click(); true")
+  expect_true(s$wait("$('#review_records_list li').length === 1", n = 40))
+  s$js("$('#registration_id').val('10.17605/OSF.IO/ABCDE').trigger('change');
+        $('#registration_date').val('2026-12-24').trigger('change'); true")
+  Sys.sleep(0.6)
+  s$js("$('#registration_add').click(); true")
+  expect_true(s$wait("$('#plan_records_list li').length === 1", n = 40))
+
+  # Nothing in the cards runs past its card, and no button is cut.
+  fits <- paste0("(function(){var bad=[];['review-card','seal-card','registration-card','plan-records-card'].forEach(function(id){",
+    "var c=document.getElementById(id);if(!c)return bad.push(id+' missing');var r=c.getBoundingClientRect();",
+    "if(r.right>window.innerWidth+1)bad.push(id+' wider than the screen');",
+    "c.querySelectorAll('p,li,input,select,textarea,button,a').forEach(function(e){var q=e.getBoundingClientRect();",
+    "if(q.width&&q.right>r.right+1&&e.type!=='file')bad.push(id+' '+(e.id||e.tagName));});});return bad.join(', ');})()")
+  wide <- "var s=document.createElement('style');s.id='wide_font';s.textContent='body,body *:not(i){font-family:\"DejaVu Sans\" !important}';document.head.appendChild(s);true"
+  for (size in list(c(1280, 900), c(360, 740))) {
+    s$size(size[1], size[2], touch = size[1] < 500)
+    Sys.sleep(0.6)
+    expect_identical(s$js(fits), "", info = paste(size[1], "px"))
+    s$js(wide)
+    expect_identical(s$js(fits), "", info = paste(size[1], "px, DejaVu Sans"))
+    s$js("document.getElementById('wide_font').remove();true")
+  }
+  # A pilot shows its own fields, and the review's go.
+  s$js("var z=$('#review_type')[0].selectize;if(z)z.setValue('pilot');else $('#review_type').val('pilot').trigger('change');true")
+  expect_true(s$wait("$('#pilot_n').is(':visible') && !$('#review_reviewer').is(':visible')", n = 20))
+})
