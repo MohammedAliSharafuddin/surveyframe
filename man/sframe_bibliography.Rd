@@ -49,6 +49,7 @@ Other Plan functions:
 \code{\link[=sframe_plan]{sframe_plan()}},
 \code{\link[=sframe_plan<-]{sframe_plan<-()}},
 \code{\link[=sframe_plan_note]{sframe_plan_note()}},
+\code{\link[=sframe_plan_records]{sframe_plan_records()}},
 \code{\link[=sframe_reference]{sframe_reference()}},
 \code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }

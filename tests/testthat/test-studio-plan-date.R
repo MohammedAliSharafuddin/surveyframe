@@ -91,3 +91,74 @@ test_that("the browser version offers the 3 manual ways and no button that sends
     expect_false(grepl("plan_date_btn", body, fixed = TRUE))
   })
 })
+
+test_that("the questionnaire Studio holds and the file it writes keep the receipt", {
+  old <- options(surveyframe.plan_date_roots = list(openssl::read_cert(file.path(pd_dir, "root.pem"))))
+  on.exit(options(old), add = TRUE)
+  folder <- tempfile("studio-records-")
+  on.exit(unlink(folder, recursive = TRUE), add = TRUE)
+  fp <- surveyframe:::sframe_content_hash(pd_sealed())
+  studio_save_server(instrument = pd_sealed(), screen = "host", path = folder, {
+    session$setInputs(plan_receipt_in = list(name = "rsa.tsr", datapath = file.path(pd_dir, "rsa.tsr")))
+    expect_length(srv$rv$instrument$plan_records, 1L)
+    expect_match(as.character(output$plan_date_body$html), "The questionnaire file holds the receipt too.", fixed = TRUE)
+    expect_match(as.character(output$plan_records_body$html), "Dated 23 December 2026", fixed = TRUE)
+    # The draft Studio rebuilds from Design keeps it too, with no amendment.
+    expect_length(srv$draft_result()$instrument$plan_records, 1L)
+    expect_null(srv$draft_result()$revision_problem)
+    expect_length(srv$rv$instrument$amendments, 0L)
+  })
+  f <- list.files(folder, "\\.sframe$", full.names = TRUE)
+  expect_length(f, 1L)
+  back <- read_sframe(f)
+  expect_identical(sframe_check_plan_date(back)$status, "dated")
+  expect_identical(surveyframe:::sframe_content_hash(back), fp)
+  expect_identical(surveyframe:::sframe_seal_state(back)$state, "sealed")
+  # Opened again, Host shows it as dated with no receipt added.
+  studio_save_server(instrument = back, screen = "host", {
+    expect_match(as.character(output$plan_date_body$html), "Dated 23 December 2026", fixed = TRUE)
+    expect_null(srv$rv$plan_receipt)
+  })
+})
+
+test_that("Host records a registration as stated, says what is missing, and removes it when asked", {
+  studio_save_server(instrument = pd_sealed(), screen = "host", {
+    session$setInputs(registration_registry = "osf", registration_id = "", registration_url = "", registration_date = "2026-12-24")
+    session$setInputs(registration_add = 1)
+    expect_match(as.character(output$registration_note$html), "Give the registration's DOI", fixed = TRUE)
+    session$setInputs(registration_id = "ABCDE")
+    session$setInputs(registration_add = 2)
+    expect_match(as.character(output$registration_note$html), "Not added:", fixed = TRUE)
+    expect_length(srv$rv$instrument$plan_records, 0L)
+    session$setInputs(registration_id = "https://doi.org/10.17605/OSF.IO/ABCDE", registration_date = "")
+    session$setInputs(registration_add = 3)
+    expect_match(as.character(output$registration_note$html), "Give the date", fixed = TRUE)
+    session$setInputs(registration_date = "2026-12-24")
+    session$setInputs(registration_add = 4)
+    expect_identical(srv$rv$instrument$plan_records[[1]]$id, "10.17605/OSF.IO/ABCDE")
+    body <- as.character(output$plan_records_body$html)
+    expect_match(body, "stated by the researcher", fixed = TRUE)
+    expect_match(body, "Remove the registration of 2026-12-24", fixed = TRUE)
+    # The same one again is not added twice.
+    session$setInputs(registration_add = 5)
+    expect_match(as.character(output$registration_note$html), "holds that registration already", fixed = TRUE)
+    session$setInputs(plan_record_drop = 1)
+    expect_length(srv$rv$instrument$plan_records, 1L)
+    session$setInputs(plan_record_drop_confirm = 1)
+    expect_length(srv$rv$instrument$plan_records, 0L)
+  })
+})
+
+test_that("another questionnaire does not take the receipt of the one before", {
+  other <- sframe_demo("first_survey")$instrument
+  studio_save_server(instrument = pd_sealed(), screen = "host", {
+    srv$rv$plan_receipt <- pd_bytes("freetsa")
+    session$flushReact()
+    expect_identical(srv$plan_date_now()$status, "dated")
+    srv$rv$builder <- surveyframe:::sframe_builder_state_from_instrument(other)
+    srv$rv$instrument <- other
+    session$flushReact()
+    expect_null(srv$rv$plan_receipt)
+    expect_null(srv$plan_date_now())
+  })
+})

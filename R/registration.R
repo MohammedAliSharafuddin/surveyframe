@@ -225,6 +225,14 @@ sframe_registration_concepts <- function(instrument) {
                                 meta$version %||% "", ", SHA-256 ", sframe_hash_value(instrument),
                                 ". Anyone can check that a file is this one at ", sframe_verify_url,
                                 " or with read_sframe() in R.")
+  # Each receipt and registration the file holds, as the report says them,
+  # with the fingerprint it names.
+  records <- sframe_plan_records(instrument)
+  if (nrow(records)) {
+    out$instrument_file <- c(out$instrument_file,
+      paste0(records$sentence, " Fingerprint: ", records$fingerprint,
+             ifelse(records$current, ", this version's.", ".")))
+  }
   out
 }
 

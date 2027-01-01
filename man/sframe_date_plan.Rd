@@ -36,7 +36,8 @@ the plan with OSF or Zenodo.
 
 Save a copy of the dated \code{.sframe} file beside the receipt, since an
 amended file no longer holds the original wording. An amended file still
-points to its receipt through its amendment log.
+points to its receipt through its amendment log. \code{\link[=sframe_add_receipt]{sframe_add_receipt()}}
+keeps the receipt inside the questionnaire, so the 2 travel together.
 }
 \examples{
 \dontrun{
@@ -55,6 +56,7 @@ Other Plan functions:
 \code{\link[=sframe_plan]{sframe_plan()}},
 \code{\link[=sframe_plan<-]{sframe_plan<-()}},
 \code{\link[=sframe_plan_note]{sframe_plan_note()}},
+\code{\link[=sframe_plan_records]{sframe_plan_records()}},
 \code{\link[=sframe_reference]{sframe_reference()}},
 \code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }

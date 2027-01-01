@@ -377,8 +377,9 @@ print.sframe_codebook <- function(x, ...) {
 #'   option `surveyframe.report_sections` sets the default for a session.
 #' @param plan_receipt Character path to the plan's dated receipt, a `.tsr`
 #'   file from [sframe_date_plan()] or another RFC 3161 service, its bytes
-#'   as a raw vector, or NULL.
-#'   When given, the report says under its hash when the plan was dated and
+#'   as a raw vector, or NULL to use the one kept in the questionnaire with
+#'   [sframe_add_receipt()], if any.
+#'   With a receipt, the report says under its hash when the plan was dated and
 #'   whether the plan came before the first response, and the Provenance
 #'   appendix lists the receipt's checks. See [sframe_check_plan_date()].
 #' @param include_quality Logical or NULL. Whether to include the data
@@ -572,6 +573,8 @@ render_report <- function(
     plan_receipt      = NULL
 ) {
   sframe_check_instrument(instrument)
+  # A receipt given here wins over one kept in the questionnaire.
+  plan_receipt <- plan_receipt %||% sframe_plan_receipt_held(instrument)
   if (!is.null(plan_receipt)) {
     attr(instrument, "sframe_plan_date") <- sframe_check_plan_date(
       instrument, plan_receipt, if (is.data.frame(data)) sframe_unscreened(data))
@@ -1745,6 +1748,9 @@ sframe_clean_interpretations <- function(interpretations) {
   dated <- sframe_report_plan_date_sentence(instrument)
   if (!is.null(dated)) {
     subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-plan-date\">", htmltools_escape(dated))
+  }
+  for (registered in sframe_report_registration_sentences(instrument)) {
+    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-registration\">", htmltools_escape(registered))
   }
 
   html <- sprintf(

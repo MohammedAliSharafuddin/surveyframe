@@ -318,7 +318,8 @@ sframe_plan_date_service_url <- function(service) {
 #'
 #' Save a copy of the dated `.sframe` file beside the receipt, since an
 #' amended file no longer holds the original wording. An amended file still
-#' points to its receipt through its amendment log.
+#' points to its receipt through its amendment log. [sframe_add_receipt()]
+#' keeps the receipt inside the questionnaire, so the 2 travel together.
 #'
 #' @param instrument An `sframe` object, as it will be collected with.
 #' @param path Character. Where to save the receipt, usually `<study>.tsr`
@@ -413,7 +414,11 @@ sframe_plan_date_candidates <- function(instrument) {
 #' the respondent's own clock. All times are UTC.
 #'
 #' @param instrument An `sframe` object.
-#' @param receipt Character path to a `.tsr` file, or a raw vector.
+#' @param receipt Character path to a `.tsr` file, or a raw vector. Leave it
+#'   `NULL` to check the receipt kept in the questionnaire with
+#'   [sframe_add_receipt()]. When it holds more than 1, the check takes the
+#'   one that passes, has the fewest amendments after it and is the earliest.
+#'   A receipt given here wins over any in the questionnaire.
 #' @param responses A data frame of responses, or NULL.
 #' @return An object of class `sframe_plan_date`: a list with `status`
 #'   (`"dated"`, `"unrecognised"`, `"other_plan"` or `"invalid"`),
@@ -428,13 +433,13 @@ sframe_plan_date_candidates <- function(instrument) {
 #' # sframe_check_plan_date(ins, "two_group.tsr")
 #' @family Plan functions
 #' @export
-sframe_check_plan_date <- function(instrument, receipt, responses = NULL) {
+sframe_check_plan_date <- function(instrument, receipt = NULL, responses = NULL) {
   sframe_check_instrument(instrument)
-  x <- if (is.raw(receipt)) receipt else {
-    if (!is.character(receipt) || length(receipt) != 1L || !file.exists(receipt)) {
-      rlang::abort("`receipt` is the path to a .tsr file or its bytes.", class = "sframe_error")
-    }
-    readBin(receipt, "raw", file.size(receipt))
+  x <- if (is.null(receipt)) sframe_plan_receipt_held(instrument) else sframe_receipt_bytes(receipt)
+  if (is.null(x)) {
+    rlang::abort(paste("This questionnaire holds no dated receipt. Give `receipt`, the path to a .tsr file or",
+                       "its bytes, or keep 1 in the questionnaire with sframe_add_receipt()."),
+                 class = "sframe_error")
   }
   cand <- sframe_plan_date_candidates(instrument)
   checked <- NULL; matched <- NA_integer_

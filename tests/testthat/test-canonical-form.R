@@ -232,3 +232,55 @@ test_that("a field with an empty name is refused at write with its path", {
   expect_error(write_sframe(y, tempfile(fileext = ".sframe")),
                "\\$\\.meta\\.custom\\[1\\] has an empty name", class = "sframe_canonical_error")
 })
+
+# The content fingerprint of each text, from the function a page ships:
+# sframeContentHash() in SurveyBuilder and contentHash() in the verifier page.
+canon_fingerprints <- function(page, texts) {
+  inp <- tempfile(fileext = ".json")
+  out <- tempfile(fileext = ".json")
+  on.exit(unlink(c(inp, out)), add = TRUE)
+  writeLines(jsonlite::toJSON(texts), inp, useBytes = TRUE)
+  status <- system2("node", c(shQuote(test_path("fixtures", "canonical", "content_hash.js")),
+                              shQuote(page), shQuote(inp), shQuote(out)))
+  expect_equal(status, 0L)
+  unlist(jsonlite::read_json(out))
+}
+
+test_that("a record added, changed or removed leaves 1 fingerprint in R, SurveyBuilder and the verifier page", {
+  skip_on_cran()
+  skip_if_no_node()
+  plain <- read_sframe(test_path("fixtures", "plan_date", "plan.sframe"))
+  receipt <- sframe_add_receipt(plain, test_path("fixtures", "plan_date", "freetsa.tsr"))
+  both <- sframe_add_registration(receipt, "osf", id = "10.17605/OSF.IO/ABCDE", date = "2026-12-24")
+  changed <- both
+  changed$plan_records[[2]]$id <- "10.5281/zenodo.1234567"
+  versions <- list(plain, receipt, both, changed, sframe_drop_plan_record(both, 1))
+  texts <- vapply(versions, function(x) {
+    f <- tempfile(fileext = ".sframe")
+    on.exit(unlink(f))
+    write_sframe(x, f)
+    paste(readLines(f, encoding = "UTF-8"), collapse = "\n")
+  }, character(1))
+  fp <- surveyframe:::sframe_content_hash(plain)
+  expect_identical(vapply(versions, surveyframe:::sframe_content_hash, ""), rep(fp, 5L))
+  for (page in canon_pages()) {
+    expect_identical(canon_fingerprints(page, texts), rep(fp, 5L), label = basename(dirname(page)))
+  }
+  # The file's own hash covers the records, so each file has another.
+  stored <- vapply(texts, function(t) jsonlite::parse_json(t)$hash$value, "", USE.NAMES = FALSE)
+  expect_length(unique(stored), 5L)
+  # Each verifies on the page, format 2.0 included.
+  page <- test_path("..", "..", "pkgdown", "extra", "verify", "index.html")
+  skip_if_not(file.exists(page), "the website source is not here")
+  expect_identical(vapply(canon_node(page, texts, mode = "verdict"), function(v) v$verdict %||% "", ""), rep("ok", 5L))
+})
+
+test_that("every demo has R's fingerprint in SurveyBuilder and on the verifier page", {
+  skip_on_cran()
+  skip_if_no_node()
+  files <- list.files(system.file("extdata", package = "surveyframe"), "\\.sframe$", recursive = TRUE, full.names = TRUE)
+  files <- files[!grepl("tampered", files)]
+  texts <- vapply(files, function(f) paste(readLines(f, encoding = "UTF-8"), collapse = "\n"), "", USE.NAMES = FALSE)
+  r <- vapply(files, function(f) surveyframe:::sframe_content_hash(suppressMessages(read_sframe(f))), "", USE.NAMES = FALSE)
+  for (page in canon_pages()) expect_identical(canon_fingerprints(page, texts), r, label = basename(dirname(page)))
+})

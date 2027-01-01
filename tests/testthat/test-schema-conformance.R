@@ -99,11 +99,11 @@ test_that("The reader accepts a minimal profile file with only the core fields",
 test_that("A file from a newer major format version is refused clearly", {
   p <- written(singleton_instrument())
   parsed <- p$parsed
-  parsed$sframe_format <- "2.0"
+  parsed$sframe_format <- "3.0"
   parsed$hash$value <- ""
   parsed$hash$value <- sframe_hash_payload(parsed)
   writeLines(jsonlite::toJSON(parsed, auto_unbox = TRUE, null = "null", digits = NA), p$path)
-  expect_error(read_sframe(p$path), "2.0", class = "sframe_error")
+  expect_error(read_sframe(p$path), "3.0", class = "sframe_error")
 })
 
 test_that("The bundled schema agrees with the reader and the writer", {

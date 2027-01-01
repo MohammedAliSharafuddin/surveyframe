@@ -104,7 +104,9 @@ sframe_amendment_entry_hashes <- function(amendments) {
 }
 
 sframe_content_hash <- function(instrument, box = TRUE, empty_render_array = FALSE) {
-  payload <- sframe_serialization_payload(instrument, box = box)
+  # Receipts and registrations name this fingerprint, so they stay out of it.
+  # See R/plan_records.R.
+  payload <- sframe_without_records(sframe_serialization_payload(instrument, box = box))
   # Before 0.4.3 an empty render serialised as [], and amendment logs
   # recorded then hash it that way.
   if (isTRUE(empty_render_array) && length(payload$render) == 0) payload$render <- list()
@@ -194,6 +196,12 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE, 
         "new_instrument = TRUE declares a new instrument, which starts as a ",
         "draft. Clear the seal first with instrument$seal <- NULL."))
     }
+    if (length(instrument$plan_records) > 0) {
+      abort(paste0(
+        "new_instrument = TRUE declares a new instrument, which cannot carry ",
+        "the receipts and registrations of another. Clear them first with ",
+        "instrument$plan_records <- NULL."))
+    }
     if (length(am) > 0) {
       abort(paste0(
         "new_instrument = TRUE declares a new instrument, which cannot carry ",
@@ -226,6 +234,7 @@ sframe_check_amendment_boundary <- function(instrument, new_instrument = FALSE, 
   }
 
   sframe_check_seal_boundary(instrument, origin)
+  sframe_check_record_boundary(instrument, origin)
   current <- sframe_content_hash(instrument)
   if (length(am) > 0) {
     last <- am[[length(am)]]$new_hash %||% ""
@@ -430,6 +439,8 @@ sframe_plan_without_removals <- function(plan) {
 # The change between 2 serialisation payloads as amend_sframe() records it:
 # the fields that differ, and those of them that make it design tier.
 sframe_amendment_diff <- function(prev_payload, new_payload) {
+  prev_payload <- sframe_without_records(prev_payload)
+  new_payload <- sframe_without_records(new_payload)
   keys <- setdiff(union(names(prev_payload), names(new_payload)), c("hash", "amendments", "collection", "seal"))
   changed <- as.character(Filter(
     function(k) !identical(prev_payload[[k]], new_payload[[k]]), keys))
@@ -556,7 +567,7 @@ sframe_amendment_preview <- function(previous, instrument) {
 #'
 #' `previous_hash` and `new_hash` on each entry are a content fingerprint: a
 #' SHA-256 over a canonical serialisation of the instrument, with the `hash`,
-#' `amendments` and `references` fields excluded, taken after validation, so `new_hash` is
+#' `amendments`, `references`, `collection`, `seal` and `plan_records` fields excluded, taken after validation, so `new_hash` is
 #' the content that is written. It is distinct from the file's own integrity
 #' hash from [write_sframe()], which also covers the amendment log. Both
 #' identify content. Neither is byte identity.
@@ -795,6 +806,8 @@ amend_sframe <- function(previous, instrument, reason_code, reason_text,
   amended$amendments <- c(previous$amendments %||% list(), list(entry))
   # The seal belongs to the state amended from, and stays in the file.
   amended$seal <- previous$seal
+  # So do its receipts and registrations, each about the version it names.
+  amended$plan_records <- sframe_join_plan_records(previous, instrument)
 
   # The log descends from the file `previous` was read from, so the write
   # boundary checks it against that file, whatever `instrument` was read from.

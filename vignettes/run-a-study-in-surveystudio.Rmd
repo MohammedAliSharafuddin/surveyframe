@@ -75,6 +75,11 @@ link. Once the test passes, the **Collect** screen downloads your survey as 1
 web page that respondents open in any browser. When the answers arrive, load
 them on the **Responses** screen.
 
+Before you collect, **Seal survey** on Host fixes the plan. You can then date
+it with an outside time stamp service, and note where you registered it. The
+receipt and the registration are kept in the `.sframe` file, and the report
+lists them.
+
 ## 3. Responses
 
 ### Check the answers

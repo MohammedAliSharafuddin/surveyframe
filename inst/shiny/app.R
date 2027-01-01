@@ -2618,6 +2618,9 @@ ui <- fluidPage(
       @media (max-width: 899px) { .studio-main table.sf-table .sf-text { min-width: 11rem; } }
       .sf-plan-date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
       .sf-plan-date-row .btn { margin: 0; }
+      .sf-plan-records { list-style: none; margin: 0 0 16px; padding: 0; }
+      .sf-plan-records li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--sf-border); }
+      .sf-plan-records li > span { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
       @media (max-width: 480px) {
         .sf-plan-date-row .btn { flex: 1 1 100%; justify-content: center; height: auto; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
       }
@@ -3936,7 +3939,26 @@ ui <- fluidPage(
         shiny::conditionalPanel("output.plan_date_open",
           tags$div(class = "card", id = "plan-date-card",
             tags$div(class = "card-title", "Date your plan (optional)"),
-            uiOutput("plan_date_body")))
+            uiOutput("plan_date_body"))),
+        # A registration is made on the registry's own site. This card only
+        # notes where, in the questionnaire, so a reader finds it.
+        shiny::conditionalPanel("output.plan_date_open",
+          tags$div(class = "card", id = "registration-card",
+            tags$div(class = "card-title", "Record a registration (optional)"),
+            tags$p(class = "hint",
+              "If you registered this plan, for example on OSF or Zenodo, note it here. The questionnaire file keeps it, and your report says it is stated by you. SurveyStudio does not contact the registry. Record it before you change the questionnaire, since it belongs to this version."),
+            selectInput("registration_registry", "Registry", width = "100%",
+                        choices = stats::setNames(names(sframe_plan_registries), unname(sframe_plan_registries))),
+            textInput("registration_id", "DOI", width = "100%", placeholder = "10.17605/OSF.IO/ABCDE"),
+            textInput("registration_url", "Web address, if it has no DOI", width = "100%", placeholder = "https://"),
+            textInput("registration_date", "Date you registered it (YYYY-MM-DD)", width = "100%",
+                      placeholder = "2027-01-15"),
+            uiOutput("registration_note"),
+            actionButton("registration_add", "Add to the questionnaire", class = "sf-secondary"))),
+        shiny::conditionalPanel("output.plan_records_held",
+          tags$div(class = "card", id = "plan-records-card",
+            tags$div(class = "card-title", "Kept in the questionnaire file"),
+            uiOutput("plan_records_body")))
       ),
 
       tags$div(id = "screen-collect", class = screen_class("collect"),
@@ -4552,6 +4574,7 @@ server <- function(input, output, session) {
       study = rv$builder$study,
       collection = rv$builder$collection,
       seal = rv$builder$seal,
+      plan_records = rv$builder$plan_records,
       origin = rv$builder$origin
     )
   })
@@ -5196,6 +5219,8 @@ server <- function(input, output, session) {
     if (is.null(is) || is.null(was) || identical(was, is)) {
       loaded$collection <- before$collection
       loaded$seal <- before$seal
+      # So are the receipts and registrations.
+      loaded$plan_records <- before$plan_records
     }
     loaded
   }
@@ -5687,12 +5712,47 @@ server <- function(input, output, session) {
   # -- Dating the plan ----------------------------------------------------------
   # The questionnaire is dated as Studio holds it and saves it, so the
   # receipt matches the .sframe file Studio writes and the report checks.
-  plan_date_now <- reactive({
+  # The receipt added last, else the one the questionnaire file holds.
+  plan_receipt_now <- reactive({
     req(rv$instrument)
-    if (is.null(rv$plan_receipt)) return(NULL)
-    tryCatch(sframe_check_plan_date(rv$instrument, rv$plan_receipt, rv$responses),
+    rv$plan_receipt %||% tryCatch(sframe_plan_receipt_held(rv$instrument), error = function(e) NULL)
+  })
+  plan_date_now <- reactive({
+    receipt <- plan_receipt_now()
+    if (is.null(receipt)) return(NULL)
+    tryCatch(sframe_check_plan_date(rv$instrument, receipt, rv$responses),
              error = function(e) NULL)
   })
+  # Another questionnaire brings its own receipt, or none.
+  plan_receipt_study <- NULL
+  observeEvent(rv$instrument, {
+    study <- sframe_collect_key(rv$instrument)
+    if (!is.null(plan_receipt_study) && !identical(study, plan_receipt_study)) {
+      rv$plan_receipt <- NULL
+      plan_date_status(NULL)
+    }
+    plan_receipt_study <<- study
+  })
+
+  # Puts a questionnaire with a record added or removed where Studio holds
+  # it, and writes it as Save to Studio does. It is no change of content, so
+  # a fixed plan takes it with no amendment. A demo keeps it for the session.
+  studio_keep_records <- function(ins) {
+    state <- rv$builder
+    state$plan_records <- ins$plan_records
+    state$origin <- attr(ins, "sframe_origin")
+    rv$builder <- state
+    rv$instrument <- ins
+    saved <- studio_write_open(ins)
+    if (!is.null(rv$saved_path) && !isTRUE(rv$session_only)) rv$instrument <- saved$instrument
+    saved
+  }
+  studio_keep_receipt <- function(bytes) {
+    rv$plan_receipt <- bytes
+    kept <- tryCatch(sframe_add_receipt(rv$instrument, bytes), error = function(e) NULL)
+    if (!is.null(kept)) studio_keep_records(kept)
+    invisible(!is.null(kept))
+  }
   plan_date_status <- reactiveVal(NULL)
   output$plan_date_open <- reactive(!is.null(rv$instrument))
   outputOptions(output, "plan_date_open", suspendWhenHidden = FALSE)
@@ -5708,7 +5768,7 @@ server <- function(input, output, session) {
         if (length(rv$instrument$seal %||% list())) "The survey changed after it was sealed. Seal this version above first. Then you can date it."
         else "Seal the survey above first. Then you can date the sealed plan with an outside time stamp service."))
     }
-    keep <- if (!is.null(rv$plan_receipt)) tags$div(class = "sf-plan-date-row",
+    keep <- if (!is.null(plan_receipt_now())) tags$div(class = "sf-plan-date-row",
       downloadButton("plan_receipt_dl", "Download the receipt", class = "sf-secondary"),
       downloadButton("plan_dated_sframe_dl", "Download the dated questionnaire", class = "sf-secondary"))
     tagList(
@@ -5729,7 +5789,8 @@ server <- function(input, output, session) {
                  if (dated)
                    paste0("Dated ", sframe_plan_date_when(pd$dated_at),
                           if (!is.na(pd$service)) paste0(", by ", pd$service), ". ",
-                          "Download the receipt and the dated questionnaire, and keep both.")
+                          "Download the receipt and the dated questionnaire, and keep both.",
+                          if (length(rv$instrument$plan_records)) " The questionnaire file holds the receipt too.")
                  else pd$sentence),
           keep),
       if (!is.null(pd) && identical(pd$status, "other_plan")) keep,
@@ -5760,7 +5821,7 @@ server <- function(input, output, session) {
       plan_date_status(conditionMessage(res))
       return()
     }
-    rv$plan_receipt <- readBin(tmp, "raw", file.size(tmp))
+    studio_keep_receipt(readBin(tmp, "raw", file.size(tmp)))
   })
   observeEvent(input$plan_receipt_in, {
     f <- input$plan_receipt_in
@@ -5773,21 +5834,93 @@ server <- function(input, output, session) {
                               if (!is.null(pd)) paste0(": ", pd$sentence) else "."))
       return()
     }
-    rv$plan_receipt <- bytes
+    studio_keep_receipt(bytes)
+  })
+
+  # -- Registrations, and what the file keeps -----------------------------------
+  registration_problem <- reactiveVal(NULL)
+  output$registration_note <- renderUI({
+    if (is.null(registration_problem())) return(NULL)
+    tags$p(class = "plan-msg", id = "registration_problem", role = "alert", registration_problem())
+  })
+  observeEvent(input$registration_add, {
+    req(rv$instrument)
+    registration_problem(NULL)
+    blank <- function(x) { x <- trimws(x %||% ""); if (nzchar(x)) x }
+    if (is.null(blank(input$registration_id)) && is.null(blank(input$registration_url))) {
+      registration_problem("Give the registration's DOI, or its web address if it has none.")
+      return()
+    }
+    if (is.null(blank(input$registration_date))) {
+      registration_problem("Give the date you registered the plan, as 2027-01-15.")
+      return()
+    }
+    kept <- tryCatch(sframe_add_registration(rv$instrument, input$registration_registry %||% "osf",
+      id = blank(input$registration_id), url = blank(input$registration_url), date = blank(input$registration_date)),
+      error = function(e) e)
+    if (inherits(kept, "error")) {
+      registration_problem(paste("Not added:", gsub("`", "", conditionMessage(kept), fixed = TRUE)))
+      return()
+    }
+    if (identical(length(kept$plan_records), length(rv$instrument$plan_records))) {
+      registration_problem("The questionnaire holds that registration already.")
+      return()
+    }
+    studio_keep_records(kept)
+    for (id in c("registration_id", "registration_url", "registration_date")) updateTextInput(session, id, value = "")
+    showNotification("Registration added. Download the questionnaire file again, so your copy holds it.",
+                     type = "message", duration = 10)
+  })
+  output$plan_records_held <- reactive(length(rv$instrument$plan_records) > 0)
+  outputOptions(output, "plan_records_held", suspendWhenHidden = FALSE)
+  output$plan_records_body <- renderUI({
+    req(rv$instrument)
+    r <- sframe_plan_records(rv$instrument)
+    req(nrow(r) > 0)
+    tagList(
+      tags$p(class = "hint", "These travel in the .sframe file. They are not part of the plan's fingerprint, so adding or removing one needs no amendment."),
+      tags$ul(id = "plan_records_list", class = "sf-plan-records", lapply(seq_len(nrow(r)), function(i) {
+        tags$li(tags$span(r$sentence[i], if (r$current[i]) " It names this version."),
+                actionButton(paste0("plan_record_drop_", i), "Remove", class = "sf-tertiary",
+                             `aria-label` = paste0("Remove the ", r$type[i], " of ", substr(r$date[i], 1, 10)),
+                             onclick = sprintf("Shiny.setInputValue('plan_record_drop', %d, {priority: 'event'})", i)))
+      })),
+      if (!is.null(sframe_download()$text)) downloadButton("plan_records_sframe_dl", "Download the questionnaire file",
+                                                            class = "sf-secondary"))
+  })
+  observeEvent(input$plan_record_drop, {
+    i <- suppressWarnings(as.integer(input$plan_record_drop))
+    r <- sframe_plan_records(rv$instrument)
+    req(length(i) == 1, !is.na(i), i %in% r$record)
+    showModal(modalDialog(
+      title = paste0("Remove this ", r$type[i], "?"),
+      tags$p(r$sentence[i]),
+      tags$p(class = "hint", "It is taken out of the questionnaire file. Copies you have already downloaded keep it."),
+      footer = tagList(modalButton("Keep it"),
+                       actionButton("plan_record_drop_confirm", "Remove", class = "btn-primary sf-primary"))))
+  })
+  observeEvent(input$plan_record_drop_confirm, {
+    i <- suppressWarnings(as.integer(input$plan_record_drop))
+    removeModal()
+    kept <- tryCatch(sframe_drop_plan_record(rv$instrument, i), error = function(e) NULL)
+    req(kept)
+    # A receipt removed here is not held for the report either.
+    rv$plan_receipt <- NULL
+    studio_keep_records(kept)
   })
   output$plan_note_dl <- downloadHandler(
     filename = function() paste0(collect_file_stem(), "_plan_note.txt"),
     content = function(file) sframe_plan_note(rv$instrument, file))
   output$plan_receipt_dl <- downloadHandler(
     filename = function() paste0(collect_file_stem(), ".tsr"),
-    content = function(file) writeBin(rv$plan_receipt, file))
+    content = function(file) writeBin(plan_receipt_now(), file))
   output$plan_dated_sframe_dl <- downloadHandler(
     filename = function() paste0(collect_file_stem(), ".sframe"),
     content = function(file) write_sframe(rv$instrument, file, overwrite = TRUE))
   output$collect_plan_date_note <- renderUI({
     req(rv$instrument, isTRUE(host_passed_state()))
     has_responses <- is.data.frame(rv$responses) && nrow(rv$responses) > 0
-    if (!is.null(rv$plan_receipt) || has_responses) return(NULL)
+    if (!is.null(plan_receipt_now()) || has_responses) return(NULL)
     tags$p(class = "hint", id = "collect-plan-date",
            if (length(rv$instrument$seal %||% list()))
              "This plan has no date. You can date it on Host until the first response arrives."
@@ -7869,6 +8002,7 @@ server <- function(input, output, session) {
     if (as_new) {
       ins$amendments <- list()
       ins$seal <- NULL
+      ins$plan_records <- NULL
       attr(ins, "sframe_origin") <- NULL
     }
     tmp <- tempfile(fileext = ".sframe")
@@ -7982,6 +8116,7 @@ server <- function(input, output, session) {
   output$design_sframe_dl <- studio_sframe_download_handler()
   output$head_sframe_dl <- studio_sframe_download_handler()
   output$seal_sframe_dl <- studio_sframe_download_handler()
+  output$plan_records_sframe_dl <- studio_sframe_download_handler()
   outputOptions(output, "design_sframe_dl", suspendWhenHidden = FALSE)
 
   output$export_source_ui <- renderUI({

@@ -185,7 +185,11 @@ sframe_report_provenance <- function(instrument, data, record_sha) {
     stringsAsFactors = FALSE
   )
   pd <- attr(instrument, "sframe_plan_date")
-  if (!inherits(pd, "sframe_plan_date")) return(out)
+  records <- sframe_plan_record_rows(instrument)
+  if (!inherits(pd, "sframe_plan_date")) {
+    if (is.null(records)) return(out)
+    return(rbind(out, records))
+  }
   checks <- if (is.na(pd$failed)) "Every check passes" else paste0("Fails: ", pd$failed)
   rows <- data.frame(
     Field = c("Plan dated", "Plan date service", "Plan date checks", "Plan fingerprint dated",
@@ -198,7 +202,7 @@ sframe_report_provenance <- function(instrument, data, record_sha) {
               if (!is.null(pd$fingerprints)) pd$fingerprints$sentence,
               SFRAME_PLAN_DATE_LIMIT),
     stringsAsFactors = FALSE)
-  rbind(out, rows)
+  rbind(out, rows, records)
 }
 
 # Write the manifest for an output file, its results record beside it.

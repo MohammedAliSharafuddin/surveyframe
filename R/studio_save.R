@@ -120,7 +120,7 @@ sframe_studio_open_label <- function(verification, demo = NULL) {
 sframe_studio_rest_hash <- function(instrument) {
   p <- tryCatch(sframe_serialization_payload(instrument), error = function(e) NULL)
   if (is.null(p)) return("")
-  rest <- p[intersect(c("references", "amendments", "collection", "seal"), names(p))]
+  rest <- p[intersect(c("references", "amendments", "collection", "seal", "plan_records"), names(p))]
   paste0("rest:", if (length(rest)) sframe_sha256_json(sframe_hash_json(rest, canonical = TRUE)) else "none")
 }
 
@@ -222,7 +222,8 @@ sframe_studio_changes <- function(before, after) {
   if (identical(b$meta[setdiff(names(b$meta), "title")], a$meta[setdiff(names(a$meta), "title")])) rest <- setdiff(rest, "meta")
   rest <- Filter(function(k) !identical(b[[k]], a[[k]]), rest)
   words <- c(sframe_amendment_field_words, amendments = "amendment record",
-             collection = "web app address", seal = "seal")
+             collection = "web app address", seal = "seal",
+             plan_records = "receipts and registrations")
   if (length(rest)) {
     out <- c(out, paste0("Also changed: ", sframe_and_list(unique(unname(ifelse(
       rest %in% names(words), words[rest], gsub("_", " ", rest))))), "."))

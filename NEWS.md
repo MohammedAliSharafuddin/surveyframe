@@ -41,6 +41,25 @@ classes hold from this release on.
   content hash, and `sframe_check_record()` says whether a record is about
   the version in hand. The records are files beside the `.sframe` file and
   travel in a bundle among its extras. The `.sframe` format is unchanged.
+* The questionnaire file can hold the plan's dated receipt and its
+  registration. `sframe_add_receipt()` puts a checked `.tsr` receipt inside
+  the `.sframe` file, and `sframe_add_registration()` records the DOI or
+  address of an OSF, Zenodo or other registration. In SurveyStudio, **Date
+  the plan** and **Add a receipt** on Host keep the receipt in the file, and
+  **Record a registration** is a new card there. The report, its Provenance
+  table, the registration answers, a study bundle and the website's verify
+  page list each record, the version it is about and the amendments made
+  after it. A registration is labelled as stated by the researcher, since
+  nothing contacts the registry.
+* Records stay out of the plan's fingerprint, so adding one needs no
+  amendment. A file that holds a record is written as format 2.0, and
+  surveyframe 0.4.4 and older refuse it with the advice to update, because
+  they would drop the record when they save. A file with no record is
+  written as before, with the same hash.
+* `sframe_check_plan_date()` and `render_report()` use the receipt in the
+  questionnaire when none is given. A separate `.tsr` file still works and
+  wins when both are given.
+* SurveyBuilder refuses a `.sframe` file of a newer format than it reads.
 * `sframe_ai_entry()`, `sframe_ai_log()` and `sframe_author_declaration()`
   keep a ledger of each use of a generative AI tool and word it as the
   statement journals ask authors to make. A bundle hashes the ledger, so a

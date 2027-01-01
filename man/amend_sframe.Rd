@@ -94,7 +94,7 @@ what the author records. None of them is independent approval.
 
 \code{previous_hash} and \code{new_hash} on each entry are a content fingerprint: a
 SHA-256 over a canonical serialisation of the instrument, with the \code{hash},
-\code{amendments} and \code{references} fields excluded, taken after validation, so \code{new_hash} is
+\code{amendments}, \code{references}, \code{collection}, \code{seal} and \code{plan_records} fields excluded, taken after validation, so \code{new_hash} is
 the content that is written. It is distinct from the file's own integrity
 hash from \code{\link[=write_sframe]{write_sframe()}}, which also covers the amendment log. Both
 identify content. Neither is byte identity.

@@ -68,10 +68,11 @@ sframe_box_author_roles <- function(meta) {
 
 #' The .sframe format version
 #'
-#' The version written into every file as `sframe_format`. It tracks the shape of the serialised object. The package version and the
+#' The version written into a file as `sframe_format`. It tracks the shape of the serialised object. The package version and the
 #' instrument's own version are separate. Bump it only when the file's structure
 #' changes in a way a consumer must react to. `sframe-schema` conformance
-#' profiles are keyed to this value.
+#' profiles are keyed to this value. A file that holds plan records is written
+#' as 2.0, since an older reader would drop them without a word.
 #' @return A character scalar containing the current `.sframe` format version.
 #' @keywords internal
 SFRAME_FORMAT_VERSION <- "1.0"
@@ -188,6 +189,12 @@ sframe_serialization_payload <- function(instrument, hash_value = "", box = TRUE
   # `seal`, written only once the survey was sealed.
   seal <- sframe_seal_plain(instrument$seal)
   if (!is.null(seal)) payload$seal <- seal
+
+  # `plan_records`, the same rule, and the file's format follows it: see
+  # R/plan_records.R.
+  records <- sframe_plan_records_plain(instrument$plan_records)
+  if (!is.null(records)) payload$plan_records <- records
+  if (sframe_payload_has_records(payload)) payload$sframe_format <- SFRAME_FORMAT_RECORDS
 
   payload
 }
@@ -995,11 +1002,11 @@ sframe_validate_parsed_payload <- function(parsed, path, require_hash = TRUE) {
                "' is not a version number."), path = path)
     }
     major <- as.integer(sub("\\..*$", "", fmt))
-    supported <- as.integer(sub("\\..*$", "", SFRAME_FORMAT_VERSION))
+    supported <- as.integer(sub("\\..*$", "", SFRAME_FORMAT_RECORDS))
     if (major > supported) {
       sframe_abort_import(
         paste0("This .sframe file uses format ", fmt, ", newer than the ",
-               SFRAME_FORMAT_VERSION, " this version of surveyframe reads. ",
+               SFRAME_FORMAT_RECORDS, " this version of surveyframe reads. ",
                "Update surveyframe to read it."), path = path)
     }
   }
@@ -1250,10 +1257,16 @@ read_sframe <- function(path = NULL, validate = TRUE, text = NULL, verify = TRUE
   attr(instrument, "sframe_read_hash") <- tryCatch(sframe_hash_value(instrument),
                                                    error = function(e) NA_character_)
   instrument$seal <- sframe_seal_plain(parsed$seal)
+  # Set with the seal, before the origin is taken, and only when the file
+  # holds any. An empty list stays, so the next write says what is wrong.
+  instrument$plan_records <- parsed$plan_records
   attr(instrument, "sframe_origin") <- list(
     path = path,
     # The seals read, which a later write keeps.
     seal = instrument$seal,
+    # The records read, which a later write keeps unless one is removed with
+    # sframe_drop_plan_record().
+    plan_records = sframe_plan_records_plain(instrument$plan_records),
     verified = hash_ok,
     # A field R cannot write, such as an empty key, has no R fingerprint. The
     # file still reads, and write_sframe() refuses it with the field named.

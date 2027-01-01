@@ -5431,6 +5431,8 @@ function openSframeText(text){
     var hc=sframeHashCanonical(p.hash);
     if(hc.form==='unknown'){toast('This file names its hash\'s canonical form as '+hc.value+', which this builder does not know. The file needs a newer surveyframe.','err');return;}
     if(!src){toast('Invalid .sframe file.','err');return;}
+    var fmtBad=sframeFormatProblem(p);
+    if(fmtBad){toast(fmtBad,'err',12000);return;}
     S.meta=src.meta||S.meta;S.choices=src.choices||[];S.items=src.items||[];
     S.scales=src.scales||[];S.branching=src.branching||[];S.checks=src.checks||[];
     S.analysis_plan=src.analysis_plan||[];S.models=src.models||[];
@@ -5443,7 +5445,7 @@ function openSframeText(text){
     // save. Until 0.4.3 they were dropped, so opening and saving an
     // amended instrument lost its disclosed amendment log.
     if(src.references&&src.references.length)S.references=src.references;else delete S.references;
-    S._carry={};['designs','amendments','study','collection','seal'].forEach(function(k){if(src[k]!==undefined)S._carry[k]=src[k];});
+    S._carry={};['designs','amendments','study','collection','seal','plan_records'].forEach(function(k){if(src[k]!==undefined)S._carry[k]=src[k];});
       // The inspector showed an item from the survey being replaced.
     settingsSaved=true;updPanelLead();
     closeInsp();ra();dirty=false;lastSaved=null;openedAt=Date.now();updSave();
@@ -5580,9 +5582,10 @@ function sframeNextVersion(v){
 }
 // -- Amendments, as amend_sframe() in R records them ----------------
 // The content fingerprint R's sframe_content_hash() takes: the payload with
-// its hash, amendment log, references, collection address and seal left out.
+// its hash, amendment log, references, collection address, seal, receipts and
+// registrations left out.
 function sframeContentHash(payload){
-  var q=JSON.parse(JSON.stringify(payload));
+  var q=sframeWithoutRecords(JSON.parse(JSON.stringify(payload)));
   delete q.hash;delete q.amendments;delete q.references;delete q.collection;delete q.seal;
   return sframeHashSync(q);
 }
@@ -5592,10 +5595,10 @@ function sframeContentHash(payload){
 // as it was, to name the fields an amendment changes.
 function sframeOriginOf(payload){
   payload=JSON.parse(JSON.stringify(payload));if(payload.hash)payload.hash.value='';
-  var am=payload.amendments||[],fields={},order=[];
-  Object.keys(payload).forEach(function(k){
+  var am=payload.amendments||[],fields={},order=[],plain=sframeWithoutRecords(JSON.parse(JSON.stringify(payload)));
+  Object.keys(plain).forEach(function(k){
     if(k==='hash'||k==='amendments')return;
-    order.push(k);fields[k]=sframeCanonStr(payload[k]);
+    order.push(k);fields[k]=sframeCanonStr(plain[k]);
   });
   return {title:S.meta.title,version:S.meta.version,
     baseline:sframeHashSync(payload),
@@ -5604,6 +5607,7 @@ function sframeOriginOf(payload){
 }
 // The fields that differ from the state opened, in R's order.
 function sframeChangedFields(o,payload){
+  payload=sframeWithoutRecords(JSON.parse(JSON.stringify(payload)));
   var keys=o.order.slice();
   Object.keys(payload).forEach(function(k){if(k!=='hash'&&k!=='amendments'&&keys.indexOf(k)<0)keys.push(k);});
   return keys.filter(function(k){
@@ -5724,7 +5728,7 @@ async function sframeRevisionGate(){
     toast('A new questionnaire needs a new version or title. Nothing was saved.','err');return false;
   }
   S.meta.version=v;
-  if(S._carry){delete S._carry.amendments;delete S._carry.seal;}
+  if(S._carry){delete S._carry.amendments;delete S._carry.seal;delete S._carry.plan_records;}
   return true;
 }
 // The amendment dialog. Resolves with {mode:'amend', reason_code,
@@ -5791,6 +5795,25 @@ function resAmend(ok){
 // it, as write_sframe() writes it, and sframe-schema's instrument profile
 // requires it. A file opened with an older value is saved in this shape.
 var SFRAME_FORMAT='1.0';
+// A file that holds a dated receipt or a registration is written as 2.0, as
+// R/plan_records.R does, since an older surveyframe would drop it without a
+// word. The content fingerprint is always taken with 1.0.
+var SFRAME_FORMAT_RECORDS='2.0';
+function sframeHasRecords(p){return Array.isArray(p.plan_records)&&p.plan_records.length>0;}
+// The payload without the records that describe it from outside, as
+// sframe_without_records() in R gives it. Changes the object it is given.
+function sframeWithoutRecords(p){
+  if(sframeHasRecords(p)||p.sframe_format===SFRAME_FORMAT_RECORDS)p.sframe_format=SFRAME_FORMAT;
+  delete p.plan_records;
+  return p;
+}
+// A newer major format may hold what this builder cannot keep.
+function sframeFormatProblem(p){
+  var f=p&&p.sframe_format;if(f===undefined||f===null)return null;
+  var m=/^([0-9]+)\.[0-9]+$/.exec(String(f));
+  if(!m)return 'Invalid .sframe file: its format "'+f+'" is not a version number.';
+  return Number(m[1])>Number(SFRAME_FORMAT_RECORDS.split('.')[0])?'This .sframe file uses format '+f+', newer than the '+SFRAME_FORMAT_RECORDS+' this builder reads. Update surveyframe to open it.':null;
+}
 // The file as saved, hash still empty. Carried fields and references go back
 // in, each only when present, as write_sframe() in R writes them.
 function sframePayload(){
@@ -5801,6 +5824,7 @@ function sframePayload(){
   // study field. One opened as {} was saved as {} again.
   if(payload.hasOwnProperty('study')){var st=studyPlain(payload.study);if(st)payload.study=st;else delete payload.study;}
   if(S.references&&S.references.length)payload.references=S.references;
+  if(sframeHasRecords(payload))payload.sframe_format=SFRAME_FORMAT_RECORDS;
   return payload;
 }
 // The most criteria a pairwise or criteria-weight item may compare, and why.

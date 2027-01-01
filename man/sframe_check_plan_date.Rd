@@ -4,12 +4,16 @@
 \alias{sframe_check_plan_date}
 \title{Check a plan's dated receipt}
 \usage{
-sframe_check_plan_date(instrument, receipt, responses = NULL)
+sframe_check_plan_date(instrument, receipt = NULL, responses = NULL)
 }
 \arguments{
 \item{instrument}{An \code{sframe} object.}
 
-\item{receipt}{Character path to a \code{.tsr} file, or a raw vector.}
+\item{receipt}{Character path to a \code{.tsr} file, or a raw vector. Leave it
+\code{NULL} to check the receipt kept in the questionnaire with
+\code{\link[=sframe_add_receipt]{sframe_add_receipt()}}. When it holds more than 1, the check takes the
+one that passes, has the fewest amendments after it and is the earliest.
+A receipt given here wins over any in the questionnaire.}
 
 \item{responses}{A data frame of responses, or NULL.}
 }
@@ -60,6 +64,7 @@ Other Plan functions:
 \code{\link[=sframe_plan]{sframe_plan()}},
 \code{\link[=sframe_plan<-]{sframe_plan<-()}},
 \code{\link[=sframe_plan_note]{sframe_plan_note()}},
+\code{\link[=sframe_plan_records]{sframe_plan_records()}},
 \code{\link[=sframe_reference]{sframe_reference()}},
 \code{\link[=sframe_sample_size_plan]{sframe_sample_size_plan()}}
 }

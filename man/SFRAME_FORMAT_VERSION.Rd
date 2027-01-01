@@ -10,9 +10,10 @@ SFRAME_FORMAT_VERSION
 A character scalar containing the current \code{.sframe} format version.
 }
 \description{
-The version written into every file as \code{sframe_format}. It tracks the shape of the serialised object. The package version and the
+The version written into a file as \code{sframe_format}. It tracks the shape of the serialised object. The package version and the
 instrument's own version are separate. Bump it only when the file's structure
 changes in a way a consumer must react to. \code{sframe-schema} conformance
-profiles are keyed to this value.
+profiles are keyed to this value. A file that holds plan records is written
+as 2.0, since an older reader would drop them without a word.
 }
 \keyword{internal}

@@ -81,3 +81,86 @@ test_that("the verify page carries the same FreeTSA root as the package", {
   root <- openssl::read_cert(system.file("extdata", "plan_date_roots", "freetsa.pem", package = "surveyframe"))
   expect_identical(der, as.raw(unclass(root)))
 })
+
+test_that("the verify page reads a receipt and a registration inside the file as R does", {
+  skip_on_cran()
+  page <- test_path("..", "..", "pkgdown", "extra", "verify", "index.html")
+  skip_if_not(file.exists(page), "the website source is not here")
+  node <- Sys.which("node")
+  skip_if(!nzchar(node), "node not found")
+  dir <- normalizePath(test_path("fixtures", "plan_date"))
+  js <- regmatches(paste(readLines(page, encoding = "UTF-8"), collapse = "\n"),
+                   gregexpr("(?s)<script>\n'use strict';.*?</script>", paste(readLines(page, encoding = "UTF-8"), collapse = "\n"), perl = TRUE))[[1]]
+  js <- sub("(?s)// -- Wiring.*$", "", sub("^<script>", "", js), perl = TRUE)
+
+  plan <- read_sframe(file.path(dir, "plan.sframe"))
+  entry <- function(name, fp = surveyframe:::sframe_content_hash(plan)) {
+    f <- file.path(dir, paste0(name, ".tsr"))
+    list(type = "receipt", fingerprint = fp, date = "2026-12-24T00:00:00Z",
+         receipt = openssl::base64_encode(readBin(f, "raw", file.size(f))))
+  }
+  amend <- function(x) {
+    new <- x
+    new$items[[1]]$label <- paste0(new$items[[1]]$label, " (reworded)")
+    suppressMessages(amend_sframe(x, new, "instrument_revision", "Clearer wording",
+                                  deviation_report = "Wording of question 1 only."))
+  }
+  free <- sframe_add_receipt(plan, file.path(dir, "freetsa.tsr"))
+  both <- sframe_add_registration(free, "osf", id = "10.17605/OSF.IO/ABCDE", date = "2026-12-24")
+  # Receipts sframe_add_receipt() refuses, put in a file by hand.
+  forced <- function(name) { x <- plan; x$plan_records <- list(entry(name)); x }
+  address <- sframe_add_registration(plan, "other", url = "https://registry.example/plans/12", date = "2026-12-24")
+  files <- list(free = free, both = both, amended = amend(both), rsa = forced("rsa"), forged = forced("forged"),
+                expired = forced("expired"), refused = forced("refused"), other_plan = forced("other_plan"),
+                address = address, none = plan)
+  paths <- vapply(files, function(x) { f <- tempfile(fileext = ".sframe"); write_sframe(x, f); f }, "")
+  script <- tempfile(fileext = ".js")
+  on.exit(unlink(c(paths, script)), add = TRUE)
+  writeLines(c("const fs=require('fs');globalThis.window=globalThis;const els={};",
+    "globalThis.document={getElementById:function(i){return els[i]||(els[i]={style:{},innerHTML:'',focus:function(){}});}};", js, "
+(async function(){
+  const pem=fs.readFileSync(process.argv[2]+'/root.pem','utf8').replace(/-----[^-]+-----|\\s/g,'');
+  const test=Uint8Array.from(Buffer.from(pem,'base64'));
+  const out=[];
+  for(const f of process.argv.slice(3)){
+    const text=fs.readFileSync(f,'utf8'),p=JSON.parse(text);
+    const fps=[await contentHash(p)].concat((p.amendments||[]).map(function(a){return a.previous_hash;}));
+    const held=await heldRecords(p,fps,receiptRoots().concat([test])),best=bestReceipt(held);
+    await verify(text,null);
+    out.push({held:held.map(function(h){return{type:h.type,status:h.status,after:h.after,link:h.link||'',
+      time:h.type==='receipt'&&!isNaN(h.time)?new Date(h.time).toISOString().slice(0,19)+'Z':'',fp:h.fingerprint};}),
+      best:best?best.status:'',page:els.result.innerHTML});
+  }
+  console.log(JSON.stringify(out));
+})().catch(function(e){console.log('ERROR|'+e.stack);process.exit(1);});"), script, useBytes = TRUE)
+  raw <- system2(node, shQuote(c(script, dir, paths)), stdout = TRUE, stderr = TRUE)
+  expect_false(any(startsWith(raw, "ERROR")), info = paste(raw, collapse = "\n"))
+  got <- jsonlite::parse_json(paste(raw, collapse = "\n"))
+  names(got) <- names(files)
+
+  old <- options(surveyframe.plan_date_roots = c(surveyframe:::sframe_ts_roots(),
+                                                 list(openssl::read_cert(file.path(dir, "root.pem")))))
+  on.exit(options(old), add = TRUE)
+  for (n in names(files)) {
+    r <- sframe_plan_records(files[[n]])
+    expect_length(got[[n]]$held, nrow(r))
+    for (i in seq_len(nrow(r))) {
+      h <- got[[n]]$held[[i]]
+      expect_identical(h$type, r$type[i], info = n)
+      expect_identical(h$status, r$status[i], info = n)
+      expect_identical(h$after %||% NA_integer_, r$amendments_after[i], info = n)
+      if (r$status[i] %in% c("dated", "stated")) expect_identical(h$fp, r$fingerprint[i], info = n)
+      if (r$type[i] == "receipt" && r$status[i] == "dated") expect_identical(h$time, r$date[i], info = n)
+      if (r$type[i] == "registration") expect_identical(h$link, r$link[i], info = n)
+    }
+    if (any(r$type == "receipt")) {
+      expect_identical(got[[n]]$best, sframe_check_plan_date(files[[n]])$status, info = n)
+    }
+  }
+  expect_match(got$both$page, "Plan dated 24 December 2026, 19:10 UTC, by Free TSA", fixed = TRUE)
+  expect_match(got$both$page, "Stated by the researcher, and not checked here.", fixed = TRUE)
+  expect_match(got$both$page, 'href="https://doi.org/10.17605/OSF.IO/ABCDE"', fixed = TRUE)
+  expect_match(got$amended$page, "1 amendment was made after it.", fixed = TRUE)
+  expect_false(grepl("plan-records", got$none$page, fixed = TRUE))
+  expect_match(got$none$page, "Add the dated receipt", fixed = TRUE)
+})

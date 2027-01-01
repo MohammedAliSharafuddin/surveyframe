@@ -574,6 +574,9 @@ sframe_report_section_code <- list(
     if (!is.null(sealed)) cat(sframe_md_escape(sealed), "\n\n", sep = "")
     dated <- sframe_report_plan_date_sentence(instrument)
     if (!is.null(dated)) cat(sframe_md_escape(dated), "\n\n", sep = "")
+    for (registered in sframe_report_registration_sentences(instrument)) {
+      cat(sframe_md_escape(registered), "\n\n", sep = "")
+    }
     m <- instrument$meta
     cat(sprintf("**Questionnaire:** %s\n\n", m$title %||% "Untitled"))
     cat(sprintf("**Version:** %s\n\n", m$version %||% ""))

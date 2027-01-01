@@ -71,6 +71,11 @@ never written, since answers to a survey are easy to guess from a hash.
 A bundle holds the response file itself, so share it as you would share
 the data.
 
+A dated receipt or a registration kept in the questionnaire with
+\code{\link[=sframe_add_receipt]{sframe_add_receipt()}} or \code{\link[=sframe_add_registration]{sframe_add_registration()}} is listed in the
+manifest beside it, with the fingerprint it names and the amendments made
+after it. A registration is labelled as stated by the researcher.
+
 With \code{key}, the bundle is signed with Ed25519 through openssl: the
 signature covers the root, the surveyframe version and the time, and the
 public key is stored beside it. A signature shows which key signed the

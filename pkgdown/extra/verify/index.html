@@ -118,7 +118,8 @@
   <p class="lede">
     Checks that a questionnaire file (<code>.sframe</code>) is unchanged since
     it was saved, and reads its amendment log. Add its dated receipt
-    (<code>.tsr</code>) to see when the plan was dated. Everything runs in this
+    (<code>.tsr</code>) to see when the plan was dated. A receipt kept inside
+    the file is read from there. Everything runs in this
     page.
   </p>
 
@@ -354,10 +355,16 @@ async function legacyHash(payload){
 }
 // Content hash for amendment entries: matches sframe_content_hash()
 // (R/amendments.R), the canonical form without `hash`, `amendments`,
-// `references`, `collection` and `seal`, so an entry never records a hash of itself.
+// `references`, `collection`, `seal` and `plan_records`, so an entry never
+// records a hash of itself. A file with plan records is written as format 2.0,
+// and the content hash is always taken with 1.0, as sframe_without_records()
+// in R/plan_records.R does.
+function planRecords0(p){return Array.isArray(p.plan_records)?p.plan_records.filter(function(r){return r&&typeof r==='object';}):[];}
 function amendments0(p){return Array.isArray(p.amendments)&&p.amendments.length>0;}
 async function contentHash(payload){
   var p=JSON.parse(JSON.stringify(payload));
+  if(p.sframe_format==='2.0'||planRecords0(p).length)p.sframe_format='1.0';
+  delete p.plan_records;
   delete p.hash;
   delete p.amendments;
   delete p.references;
@@ -547,6 +554,45 @@ function receiptWhen(ms){
   return d.getUTCDate()+' '+mo[d.getUTCMonth()]+' '+d.getUTCFullYear()+', '+
     String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC';
 }
+// The receipts and registrations kept inside the file, as
+// sframe_plan_records() lists them in R. A receipt is checked from its own
+// bytes, never from the fields beside it. A registration is what the
+// researcher stated, and nothing is looked up.
+var SFRAME_REGISTRIES={osf:'OSF',zenodo:'Zenodo',other:'Another registry'};
+function recordBytes(r){
+  try{return Uint8Array.from(atob(String(r.receipt)),function(c){return c.charCodeAt(0);});}catch(e){return null;}
+}
+async function heldRecords(parsed,fps,rootDers){
+  var out=[],n=fps.length-1;
+  for(var r of planRecords0(parsed)){
+    if(r.type==='receipt'){
+      var b=recordBytes(r),c=b?await checkReceipt(b,fps,rootDers):{status:'invalid',time:NaN,service:'',matched:-1,failed:'The receipt in this file could not be read.'};
+      c.type='receipt';c.after=c.matched>0?n-c.matched+1:(c.matched===0?0:null);
+      c.fingerprint=c.matched>=0?fps[c.matched]:String(r.fingerprint||'');
+      out.push(c);
+    }else if(r.type==='registration'){
+      var at=fps.indexOf(String(r.fingerprint||'')),id=String(r.id||''),url=String(r.url||'');
+      var link=/^10\.\d{4,9}\/\S+$/.test(id)?'https://doi.org/'+id:(/^https:\/\/[^\s\/]\S*$/.test(url)?url:'');
+      out.push({type:'registration',status:'stated',date:String(r.date||''),registry:SFRAME_REGISTRIES[r.registry]||String(r.registry||''),
+        link:link,fingerprint:String(r.fingerprint||''),after:at>0?n-at+1:(at===0?0:null)});
+    }
+  }
+  return out;
+}
+// The held receipt that says most about the plan, in the order
+// sframe_plan_receipt_held() in R takes them: 1 that passes, then the fewest
+// amendments after it, then the earliest.
+function bestReceipt(held){
+  var rank=['dated','unrecognised','other_plan','invalid'],big=function(v){return v===null||v===undefined||isNaN(v)?Infinity:v;};
+  return held.filter(function(r){return r.type==='receipt';}).sort(function(a,b){
+    return (rank.indexOf(a.status)-rank.indexOf(b.status))||(big(a.after)===big(b.after)?0:big(a.after)-big(b.after))||
+      (big(a.time)===big(b.time)?0:big(a.time)-big(b.time));
+  })[0]||null;
+}
+function afterWords(n){
+  return n===null?'It names a version this file\u2019s amendment log does not.':n===0?'It names this version.':
+    n+(n===1?' amendment was':' amendments were')+' made after it.';
+}
 // sframe-receipt:end
 
 function esc(s){
@@ -598,6 +644,13 @@ async function verify(text,receipt,isCurrent){
       '</code>). The file needs a newer surveyframe.</p>';
     return;
   }
+  // A newer major format may hold what this page cannot read.
+  var fmt=/^([0-9]+)\.[0-9]+$/.exec(String(parsed.sframe_format===undefined?'1.0':parsed.sframe_format));
+  if(!fmt||Number(fmt[1])>2){
+    resultEl.innerHTML='<p class="err">Not verified. This file uses format <code>'+esc(parsed.sframe_format)+
+      '</code>, which this page does not know. The file needs a newer surveyframe.</p>';
+    return;
+  }
   var storedHash=(parsed.hash&&parsed.hash.value)||'';
   var canon;
   try{
@@ -629,12 +682,17 @@ async function verify(text,receipt,isCurrent){
   }
 
   // The receipt, against this questionnaire and those its amendments started from.
-  var am=Array.isArray(parsed.amendments)?parsed.amendments:[], rc=null;
-  if(receipt){
+  // One given beside the file wins over those kept inside it.
+  var am=Array.isArray(parsed.amendments)?parsed.amendments:[], rc=null, held=[];
+  if(receipt||planRecords0(parsed).length){
     if(window.crypto&&window.crypto.subtle){
-      rc=await checkReceipt(receipt,[await contentHash(parsed)].concat(am.map(function(a){return String((a&&a.previous_hash)||'');})),receiptRoots());
-      rc.after=rc.matched>0?am.length-rc.matched+1:0;
-    }else rc={status:'unsupported'};
+      var fps=[await contentHash(parsed)].concat(am.map(function(a){return String((a&&a.previous_hash)||'');}));
+      held=await heldRecords(parsed,fps,receiptRoots());
+      if(receipt){
+        rc=await checkReceipt(receipt,fps,receiptRoots());
+        rc.after=rc.matched>0?am.length-rc.matched+1:0;
+      }else rc=bestReceipt(held);
+    }else if(receipt||planRecords0(parsed).some(function(r){return r.type==='receipt';}))rc={status:'unsupported'};
   }
   // A newer choice of files has replaced this one while it was being checked.
   if(isCurrent&&!isCurrent())return;
@@ -677,7 +735,7 @@ async function verify(text,receipt,isCurrent){
     (unchanged?'Shown: the content matches its stored hash.':'Not shown: the content does not match its stored hash.')+'</td></tr>';
   html+='<tr><th>2. Precedence: the plan was fixed before the data</th><td>'+
     (rc&&rc.status==='dated'?'The plan existed by '+esc(when)+'. It came first if the first response arrived after that. This page does not see the responses.':
-      (rc?'Not shown by this receipt.':'Not shown yet. Add the dated receipt (.tsr) to check it.')+' A registration of this plan dated before data collection also shows it.')+'</td></tr>';
+      (rc?'Not shown by this receipt.':'Not shown yet. Add the dated receipt (.tsr) to check it, or a file that holds one.')+' A registration of this plan dated before data collection also shows it.')+'</td></tr>';
   html+='<tr><th>3. Collection witnessed: someone other than the researcher received each response</th><td>Not shown. surveyframe does not watch responses being collected.</td></tr>';
   html+='<tr><th>4. Respondents are people: each response came from a person</th><td>Never shown, by a hash or by surveyframe.</td></tr>';
   html+='</tbody></table>';
@@ -705,6 +763,19 @@ async function verify(text,receipt,isCurrent){
     html+='<p id="seal-line"><strong>Sealed as version '+esc(sl.version)+' on '+esc(String(sl.sealed_at||'').slice(0,10))+'</strong>, by the researcher\u2019s own computer clock. '+since+'</p>';
   }else if(!sl&&!amendments0(parsed)&&status!=='fail'){
     html+='<p id="seal-line">This file holds no seal, so its plan was not fixed with Seal survey.</p>';
+  }
+
+  if(held.length){
+    html+='<table id="plan-records"><caption>Receipts and registrations in this file ('+held.length+')</caption>';
+    html+='<thead><tr><th>Record</th><th>Date</th><th>What it shows</th><th>Version</th></tr></thead><tbody>';
+    held.forEach(function(r){
+      var say=r.type==='registration'?'Stated by the researcher, and not checked here.'+(r.link?' <a href="'+esc(r.link)+'" rel="noopener nofollow">'+esc(r.link)+'</a>':''):
+        {dated:'The receipt passes every check.',unrecognised:'This page does not know the service, so the date is not confirmed.',
+         other_plan:'The receipt dates another questionnaire.',invalid:esc(r.failed||'The receipt is not valid.')}[r.status];
+      html+='<tr><td>'+(r.type==='registration'?'Registration, '+esc(r.registry):'Dated receipt'+(r.service?', '+esc(r.service):''))+'</td>'+
+        '<td>'+esc(r.type==='registration'?r.date:(isNaN(r.time)?'-':receiptWhen(r.time)))+'</td><td>'+say+'</td><td>'+esc(afterWords(r.after))+'</td></tr>';
+    });
+    html+='</tbody></table>';
   }
 
   var amendments=parsed.amendments||[];
@@ -739,7 +810,7 @@ async function verify(text,receipt,isCurrent){
     html+='</tbody></table>';
     html+='<p style="font-size:.85rem;color:var(--sub)">Each amendment records a content fingerprint '+
       'of the questionnaire just before and just after that change. A fingerprint leaves out the hash, '+
-      'the amendments, the references, the seal and the web app address, so it never equals the file hash above. The fingerprints are '+
+      'the amendments, the references, the seal, the web app address and any receipts and registrations, so it never equals the file hash above. The fingerprints are '+
       'not checked again here. They document the questionnaire as it was at each change.</p>';
   }else{
     html+='<p style="font-size:.9rem;color:var(--sub)">No amendments are recorded in this file.</p>';

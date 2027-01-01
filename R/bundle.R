@@ -48,6 +48,21 @@ sframe_bundle_key <- function(key, private = TRUE) {
   key
 }
 
+# The questionnaire's receipts and registrations as the manifest lists them:
+# what each says, the fingerprint it names, whether that is the version in
+# the bundle and how many amendments came after it. The receipt itself stays
+# in the questionnaire.
+sframe_bundle_plan_records <- function(instrument) {
+  r <- sframe_plan_records(instrument)
+  lapply(seq_len(nrow(r)), function(i) {
+    out <- list(type = r$type[i], date = r$date[i], source = r$source[i])
+    if (!is.na(r$link[i]) && nzchar(r$link[i])) out$link <- r$link[i]
+    c(out, list(status = if (r$type[i] == "registration") "stated by the researcher" else r$status[i],
+                fingerprint = r$fingerprint[i], current = r$current[i],
+                amendments_after = r$amendments_after[i]))
+  })
+}
+
 sframe_bundle_copy <- function(from, to) {
   if (!file.exists(from)) sframe_abort_validation(paste0("The file '", from, "' does not exist."))
   ok <- file.copy(from, to, overwrite = TRUE)
@@ -71,6 +86,11 @@ sframe_bundle_copy <- function(from, to) {
 #' never written, since answers to a survey are easy to guess from a hash.
 #' A bundle holds the response file itself, so share it as you would share
 #' the data.
+#'
+#' A dated receipt or a registration kept in the questionnaire with
+#' [sframe_add_receipt()] or [sframe_add_registration()] is listed in the
+#' manifest beside it, with the fingerprint it names and the amendments made
+#' after it. A registration is labelled as stated by the researcher.
 #'
 #' With `key`, the bundle is signed with Ed25519 through openssl: the
 #' signature covers the root, the surveyframe version and the time, and the
@@ -139,8 +159,13 @@ sframe_bundle <- function(path, instrument, responses, results = NULL, report = 
     sframe_check_instrument(instrument)
     write_sframe(instrument, file.path(path, "instrument.sframe"), new_instrument = new_instrument)
   }
-  add("instrument", "instrument.sframe", content_hash = sframe_hex(sframe_hash_value(inst_obj)),
-      version = as.character(inst_obj$meta$version %||% ""))
+  instrument_fields <- list("instrument", "instrument.sframe", content_hash = sframe_hex(sframe_hash_value(inst_obj)),
+                            version = as.character(inst_obj$meta$version %||% ""))
+  # What the questionnaire says of its own dating and registration, so a
+  # reader of the manifest sees it. Only when it holds any.
+  records <- sframe_bundle_plan_records(inst_obj)
+  if (length(records)) instrument_fields$plan_records <- records
+  do.call(add, instrument_fields)
 
   # The responses: the file as exported, and the data as R holds them.
   data_hash <- NA_character_
@@ -232,7 +257,15 @@ sframe_bundle <- function(path, instrument, responses, results = NULL, report = 
 #' @export
 print.sframe_bundle <- function(x, ...) {
   cat("surveyframe study bundle in ", attr(x, "path") %||% "", "\n", sep = "")
-  for (cp in x$components) cat(sprintf("  %-10s %s  %s\n", cp$component, substr(cp$sha256, 1, 12), cp$file))
+  for (cp in x$components) {
+    cat(sprintf("  %-10s %s  %s\n", cp$component, substr(cp$sha256, 1, 12), cp$file))
+    for (r in cp$plan_records) {
+      cat(sprintf("    %s %s, %s, %s%s\n", if (r$type == "receipt") "Receipt" else "Registration",
+                  r$source %||% "", r$date %||% "no date", r$status,
+                  if (isTRUE(r$current)) "" else if (is.null(r$amendments_after) || is.na(r$amendments_after)) ", for another version" else
+                    sprintf(", %d %s after it", r$amendments_after, if (r$amendments_after == 1L) "amendment" else "amendments")))
+    }
+  }
   cat("  Root: ", x$root, "\n", sep = "")
   cat("  ", if (is.null(x$signature)) "Not signed" else "Signed with an Ed25519 key", "\n", sep = "")
   invisible(x)

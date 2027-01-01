@@ -118,6 +118,34 @@ explains each step on its side. Once registered, anyone can check at
 [surveyframe.org/verify](https://surveyframe.org/verify/) that the
 questionnaire you analyse later is the one you registered, by its hash.
 
+## 6. Note the registration in your questionnaire
+
+OSF gives a public registration a DOI. Keep it with the questionnaire, so a
+reader of the file or the report finds the registration.
+
+**In SurveyStudio:** open **Host**, fill in **Record a registration** with
+the registry, the DOI and the date, and select **Add to the questionnaire**.
+Then download the questionnaire file again.
+
+**In R:**
+
+```{r eval = FALSE}
+ins <- read_sframe("my_survey.sframe")
+ins <- sframe_add_registration(ins, "osf", id = "10.17605/OSF.IO/ABCDE",
+                               date = "2026-12-24")
+write_sframe(ins, "my_survey.sframe", overwrite = TRUE)
+```
+
+Do this before you change the questionnaire, since the note belongs to the
+version you registered. It needs no amendment and leaves the plan's
+fingerprint as it was. The file's own hash changes, because the file now
+holds 1 thing more. The report says "stated by the researcher" beside the
+DOI, since surveyframe does not contact the registry.
+
+A dated receipt is kept the same way: **Date the plan** on Host puts it in
+the file, and `sframe_add_receipt()` does so in R. A file with either kind of
+record opens in surveyframe 0.6 or newer.
+
 ## Other registries
 
 The `.sframe` file stays the same whichever registry you use. For
