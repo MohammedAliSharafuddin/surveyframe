@@ -13,7 +13,7 @@ comes back for analysis.
 
 | Route | Where the survey runs | Where each response is stored | Back into R |
 |---|---|---|---|
-| Static page and Google Sheet | Any web host, as 1 HTML file | A row in your own Google Sheet | `read_sheet_responses()` |
+| Static page and Google Sheet | Any web host, as 1 HTML file | A row in a Google Sheet that you or your supervisor own | `read_sheet_responses()` |
 | Static page with no endpoint | The respondent's browser, online or offline | A CSV file the respondent downloads | `read_responses()` |
 | Shiny app | Your Shiny server | Wherever your `on_submit` code writes | `read_responses()` |
 | `run_survey()` on your computer | Your own computer | A CSV file on that computer | `read_responses()` |
@@ -29,12 +29,20 @@ GitHub Pages, Netlify or your university's web space. The page runs in the
 respondent's browser, so no R session or server is involved while they
 answer.
 
-`export_google_sheet()` writes an Apps Script for a Google Sheet you own.
-Deployed as a web app, it receives each response and adds it as a row in
-that Sheet. Keep the Sheet private: the script writes with your access, and
-the web app's "Anyone" setting lets people send a response without giving
-them access to the Sheet. `read_sheet_responses()` reads the Sheet back as
-you, through googlesheets4.
+`export_google_sheet()` writes an Apps Script for a Google Sheet. Deployed
+as a web app, it receives each response and adds it as a row in that Sheet.
+Keep the Sheet private: the script writes with the access of whoever
+deployed it, and the web app's "Anyone" setting lets people send a response
+without giving them access to the Sheet. `read_sheet_responses()` reads the
+Sheet back as you, through googlesheets4.
+
+The Sheet can belong to you or to your supervisor. If your supervisor owns
+it, you send them the Apps Script, and they make the Sheet, deploy the
+script and give you the web app address. You need no access to the Sheet to
+collect, since the Host test sends its answer to that address alone. For
+analysis, your supervisor sends you a CSV copy or gives you view access.
+This keeps you from editing the stored rows. It cannot stop a person sending
+invented answers through the survey.
 
 The page sends each response and shows the thank-you screen. The browser
 cannot read Google's reply, so test the set-up with a pilot response and

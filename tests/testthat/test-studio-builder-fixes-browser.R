@@ -72,6 +72,59 @@ test_that("A response file with the wrong columns leaves its reason on Responses
   expect_true(ui2_wait(b, "!!document.getElementById('responses_error_card')", 20))
   Sys.sleep(8)  # past a notification's life
   expect_match(ui1_text(b, "responses_error_card"), "undeclared columns")
+  # The advice names the tick box, and the reason sits next to the button.
+  expect_match(ui1_text(b, "responses_error_card"), "untick the strict column check", fixed = TRUE)
+  expect_no_match(ui1_text(b, "responses_error_card"), "meta_cols", fixed = TRUE)
+  expect_lt(ui2_js(b, "document.getElementById('responses_error_card').getBoundingClientRect().top - document.getElementById('load_responses_btn').getBoundingClientRect().bottom"), 120)
+})
+
+test_that("A refused file leaves the open questionnaire's badge alone", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "open"))
+  before <- ui1_text(b, "open_status")
+  doc <- b$DOM$getDocument()
+  node <- b$DOM$querySelector(doc$root$nodeId, "#instr_file")
+  bad <- system.file("extdata", "demos", "verification_tampered.sframe", package = "surveyframe")
+  b$DOM$setFileInputFiles(files = list(normalizePath(bad)), nodeId = node$nodeId)
+  expect_true(ui2_wait(b, "!!document.getElementById('open_refused_card')", 30))
+  expect_match(ui1_text(b, "open_refused_card"), "Integrity check failed", fixed = TRUE)
+  expect_match(ui1_text(b, "open_refused_card"), "is still open", fixed = TRUE)
+  expect_identical(ui1_text(b, "open_status"), before)
+})
+
+test_that("The Version box on Open Questionnaire breaks no word", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "open"))
+  expect_true(ui2_wait(b, "!!document.getElementById('open_version')", 20))
+  fits <- "(function(){var e=document.getElementById('open_version'),s=document.createElement('span');s.style.whiteSpace='nowrap';var ok=true,t=e.textContent;t.trim().split(/[ ]+/).forEach(function(w){s.textContent=w;e.appendChild(s);if(s.offsetWidth>e.clientWidth)ok=false;});s.remove();return ok;})()"
+  expect_true(ui2_js(b, fits))
+  # A wide font, as some systems use for the page.
+  ui2_js(b, "var s=document.createElement('style');s.id='wide_font';s.textContent='body,body *:not(i){font-family:\"DejaVu Sans\" !important}';document.head.appendChild(s);true")
+  on.exit(ui2_js(b, "document.getElementById('wide_font').remove();true"), add = TRUE)
+  expect_true(ui2_js(b, fits))
+})
+
+test_that("A response file without a question's column is refused, or loads with a note", {
+  b <- ui1_studio("likert_scale", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "responses"))
+  x <- utils::read.csv(system.file("extdata", "demos", "likert_scale_responses.csv", package = "surveyframe"),
+                       colClasses = "character", check.names = FALSE)
+  f <- tempfile(fileext = ".csv")
+  on.exit(unlink(f))
+  utils::write.csv(x[setdiff(names(x), "org_2")], f, row.names = FALSE, na = "")
+  doc <- b$DOM$getDocument()
+  node <- b$DOM$querySelector(doc$root$nodeId, "#resp_file")
+  b$DOM$setFileInputFiles(files = list(normalizePath(f)), nodeId = node$nodeId)
+  expect_true(ui2_wait(b, "$('#resp_file_progress').text().indexOf('complete') >= 0 || $('#resp_file_progress .progress-bar').width() > 0", 20))
+  Sys.sleep(1)
+  ui2_js(b, "document.getElementById('load_responses_btn').click(); true")
+  expect_true(ui2_wait(b, "!!document.getElementById('responses_error_card')", 20))
+  expect_match(ui1_text(b, "responses_error_card"), "org_2", fixed = TRUE)
+  ui2_js(b, "document.getElementById('resp_strict').click(); true")
+  Sys.sleep(1)
+  ui2_js(b, "document.getElementById('load_responses_btn').click(); true")
+  expect_true(ui2_wait(b, "!!document.getElementById('responses_absent_card')", 30))
+  expect_match(ui1_text(b, "responses_absent_card"), "org_2", fixed = TRUE)
 })
 
 ui1_close()
@@ -146,3 +199,40 @@ test_that("The Plan dialog suggests a method from 2 variables of any kind", {
 })
 
 ui2_close()
+
+test_that("Host shows Date your plan without a Google Sheet, its buttons in even rows", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  expect_true(ui1_screen(b, "host"))
+  expect_true(ui2_wait(b, "$('#plan-date-card').is(':visible') && $('#plan_date_btn').is(':visible')", 20))
+  expect_match(ui1_text(b, "plan_date_body"), "Responses are loaded already", fixed = TRUE)
+  row <- "(function(){var r=['plan_date_btn','plan_note_dl'].map(function(i){return document.getElementById(i).getBoundingClientRect();});return %s;})()"
+  expect_true(ui2_js(b, sprintf(row, "Math.abs(r[0].top-r[1].top)<=1&&Math.abs(r[0].height-r[1].height)<=1&&r[1].left-r[0].right>=8")))
+  # The buttons and the file field start on 1 line down the card.
+  expect_true(ui2_js(b, "Math.abs(document.getElementById('plan_date_btn').getBoundingClientRect().left-document.querySelector('#plan_date_body .shiny-input-container').getBoundingClientRect().left)<=1"))
+  # Host still has 1 primary button.
+  expect_identical(ui2_js(b, "$('#screen-host .sf-primary:visible').length"), 1L)
+})
+
+test_that("a line that says what Studio is working on stays readable, and messages clear an open dialog", {
+  b <- ui1_studio("two_group", width = 1280, height = 900)
+  probe <- "(function(cls){ var d = document.createElement('div'); d.className = 'shiny-html-output recalculating'; d.innerHTML = '<p class=\"hint ' + cls + '\">Working</p>'; document.querySelector('.studio-main').appendChild(d); d.getBoundingClientRect(); var o = parseFloat(getComputedStyle(d).opacity); d.remove(); return o; })('%s')"
+  expect_equal(ui2_js(b, sprintf(probe, "studio-pending")), 1)
+  # What is seen is the line, which Shiny fades on its own when its spinners
+  # are on, so the line is measured after the fade would have run.
+  ui2_js(b, "document.documentElement.setAttribute('data-shiny-busy-spinners', ''); $('.studio-main').append('<div class=\"shiny-html-output recalculating\" id=\"fade-probe\"><p class=\"hint studio-pending\">Working</p><p class=\"hint\">Old</p></div>'); 1")
+  fade <- "parseFloat(getComputedStyle(document.querySelectorAll('#fade-probe > p')[%d]).opacity)"
+  expect_true(ui2_wait(b, paste(sprintf(fade, 1L), "< 0.5"), 10))
+  expect_equal(ui2_js(b, sprintf(fade, 0L)), 1)
+  ui2_js(b, "document.getElementById('fade-probe').remove(); 1")
+  # Analyse and Interpret say so too, where they showed an empty card.
+  src <- sframe_installed_text("inst", "shiny", "app.R")
+  expect_match(src, 'studio_pending_output("analysis_results_output"', fixed = TRUE)
+  expect_match(src, 'studio_pending_output("export_interpretations_ui"', fixed = TRUE)
+  ui2_js(b, "Shiny.notifications.show({html: 'Probe', id: 'probe', duration: null}); 1")
+  expect_true(ui2_wait(b, "!!document.getElementById('shiny-notification-probe')", 10))
+  top <- "document.getElementById('shiny-notification-panel').getBoundingClientRect().top"
+  expect_gt(ui2_js(b, top), 300)
+  ui2_js(b, "document.body.classList.add('modal-open'); 1")
+  expect_lt(ui2_js(b, top), 60)
+  ui2_js(b, "document.body.classList.remove('modal-open'); Shiny.notifications.remove('probe'); 1")
+})

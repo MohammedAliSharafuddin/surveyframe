@@ -257,3 +257,15 @@ test_that("mutation check: lowering the min-response floor lets term_context com
   expect_null(result$error)
   expect_true(is.data.frame(result$table))
 })
+
+test_that("the keyword result counts every match when its table is cut short", {
+  text <- data.frame(q = paste("the coffee was good on day", 1:28), stringsAsFactors = FALSE)
+  run <- function(...) sframe_run_term_context(text, list(item = "q", term = "coffee"), list(...), NULL)
+  r <- run()
+  expect_identical(nrow(r$table), 20L)
+  expect_match(r$apa, "28 matches, the first 20 shown).", fixed = TRUE)
+  # A table that holds every match says only how many there are.
+  expect_match(run(max_matches = 50L)$apa, "N = 28 responses, 28 matches).", fixed = TRUE)
+  one <- sframe_run_term_context(text, list(item = "q", term = "7"), list(), NULL)
+  expect_match(one$apa, "N = 28 responses, 1 match).", fixed = TRUE)
+})

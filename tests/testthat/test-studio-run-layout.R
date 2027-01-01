@@ -23,7 +23,10 @@ test_that("run results sit in a full-width row, outside the declared-plan card",
   row <- regmatches(src, regexpr(
     "output\\$analysis_results_row <- renderUI\\(\\{(?s).*?\\n  \\}\\)", src, perl = TRUE))
   expect_length(row, 1L)
-  expect_match(row, "column(12, uiOutput(\"analysis_results_output\"))", fixed = TRUE)
+  # The full width holds the output and, until it is drawn, the line that says
+  # the results are being worked out.
+  expect_match(row, "fluidRow(column(12, studio_pending_output(\"analysis_results_output\",", fixed = TRUE)
+  expect_match(src, "studio_pending_output <- function(id, text) {\n  htmltools::tagAppendChild(uiOutput(id),", fixed = TRUE)
   expect_no_match(row, "analysis_stage", fixed = TRUE)
   expect_match(src, "uiOutput(\"analysis_results_row\")", fixed = TRUE)
   expect_no_match(src, "analysis_middle_panel|analysis_stage|Run preview|Report outline")

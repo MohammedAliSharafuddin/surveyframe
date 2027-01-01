@@ -37,8 +37,13 @@ writes the formatting and the codebook for you.
 
 ## How are answers collected?
 
-On SurveyStudio's Host screen, connect a Google Sheet you own through the
-Apps Script collector and send a test answer. Once the test passes, the
+On SurveyStudio's Host screen, connect a Google Sheet through the Apps Script
+collector and send a test answer. The Sheet can belong to you or to your
+supervisor. If your supervisor owns it, they make the Sheet, deploy the
+collector and give you the web app address. You need no access to the Sheet
+to collect, and for analysis your supervisor sends you a CSV copy or gives
+you view access. This keeps you from editing the stored rows. It cannot stop
+a person sending invented answers through the survey. Once the test passes, the
 Collect screen gives you the survey as 1 HTML file to put on a web host, such
 as your institution's web space.
 

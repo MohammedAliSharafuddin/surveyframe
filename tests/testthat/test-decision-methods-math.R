@@ -132,3 +132,58 @@ test_that("A cyclic outranking graph reports no kernel", {
   k <- sframe_electre_kernel(cyc)
   expect_false(k$defined)
 })
+
+# Kadoic (2018), doi:10.17535/crorr.2018.0018, Eq. 1: a goal (g), 7 criteria
+# and 3 alternatives. Nothing points back to the goal.
+kadoic_2018 <- function() {
+  v <- scan(text = "
+    0   0   0   0   0   0   0   0   0   0   0
+    .13 0   0   0   0   0   0   0   .13 .20 .27
+    .20 .33 0   0   0   0   0   .50 .20 .13 .07
+    .07 .33 .17 0   .20 0   0   0   .07 .20 .17
+    .13 0   .17 0   0   0   .35 0   .07 .07 .07
+    .13 0   0   0   .13 0   .15 0   .20 .07 .10
+    .20 0   .13 0   .07 .20 0   0   .17 .20 .07
+    .13 0   .20 0   .27 .30 0   0   .17 .13 .27
+    0   .17 .20 .20 .03 .20 .05 .10 0   0   0
+    0   .07 .07 .50 .20 .20 .05 .10 0   0   0
+    0   .10 .07 .30 .10 .10 .40 .30 0   0   0", quiet = TRUE)
+  id <- c("g", paste0("c", 1:7), "a1", "a2", "a3")
+  matrix(v, 11, byrow = TRUE, dimnames = list(id, id))
+}
+
+test_that("A goal node nothing points back to gets 0, and the printed priorities hold", {
+  m <- kadoic_2018()
+  fit <- sframe_anp_compute(m)
+  expect_null(fit$error)
+  expect_identical(names(fit$weights), rownames(m))
+  expect_identical(fit$weights[["g"]], 0)
+  expect_equal(unname(round(fit$weights[-1], 2)),
+               c(.07, .13, .11, .07, .06, .08, .13, .09, .11, .13))
+  expect_identical(fit$transient, "g")
+  # The answer is the same from every start: the columns of a high power agree.
+  p <- Reduce(`%*%`, rep(list(sweep(m, 2, colSums(m), "/")), 300))
+  expect_lt(max(abs(p - fit$weights)), 1e-6)
+  # Leaving the goal out by hand gives the same priorities.
+  expect_equal(fit$weights[-1], sframe_anp_compute(m[-1, -1])$weights, tolerance = 1e-6)
+  res <- sframe_run_anp(data.frame(), list(), list(matrix = m, criteria = rownames(m)), NULL)
+  expect_null(res$error)
+  expect_match(res$table_note, "no other node leads back", fixed = TRUE)
+})
+
+test_that("A network with 2 final groups is still refused", {
+  # The goal feeds 2 pairs that never meet, so the limit depends on the pair.
+  m <- matrix(0, 5, 5)
+  m[2, 1] <- m[4, 1] <- 0.5
+  m[3, 2] <- m[2, 3] <- m[5, 4] <- m[4, 5] <- 1
+  expect_match(sframe_anp_compute(labelled(m))$error, "depend on where")
+})
+
+test_that("A goal above a periodic pair gives the pair its stationary priorities", {
+  m <- matrix(0, 3, 3)
+  m[2, 1] <- 1
+  m[3, 2] <- m[2, 3] <- 1
+  fit <- sframe_anp_compute(labelled(m))
+  expect_equal(unname(fit$weights), c(0, 0.5, 0.5))
+  expect_identical(fit$limit_method, "cesaro")
+})

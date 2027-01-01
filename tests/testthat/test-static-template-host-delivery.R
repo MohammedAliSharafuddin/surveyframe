@@ -97,6 +97,9 @@ test_that("A failed send is kept in the browser and sent again when the page is 
   ctx <- static_survey_context(host_instrument(), pre = pre)
   ctx$eval("responses['q1'] = 'fine'; doSubmit();")
   expect_identical(ctx$get("deliveryState"), "failed")
+  # The page says the answers are kept, since they are.
+  expect_match(app_html(ctx), "They are kept in this browser", fixed = TRUE)
+  expect_no_match(app_html(ctx), "loses them", fixed = TRUE)
   key <- ctx$get("outboxKey()")
   expect_match(key, "^sframe_outbox_")
   expect_identical(ctx$get(sprintf("JSON.parse(window.localStorage.getItem('%s')).q1", key)), "fine")
@@ -104,6 +107,13 @@ test_that("A failed send is kept in the browser and sent again when the page is 
   ctx$eval("window.__ok = true; window.__sent = null; outboxRetry();")
   expect_identical(ctx$get("window.__sent.q1"), "fine")
   expect_null(ctx$get(sprintf("window.localStorage.getItem('%s')", key)))
+})
+
+test_that("A failed send with no browser storage says that leaving loses the answers", {
+  ctx <- static_survey_context(host_instrument(),
+    pre = "window.localStorage = null; window.sframeSendResponse = function(row){ return Promise.reject(new Error('offline')); };")
+  ctx$eval("responses['q1'] = 'fine'; doSubmit();")
+  expect_match(app_html(ctx), "Leaving or reloading this page loses them.", fixed = TRUE)
 })
 
 test_that("A confirmed send says the answers were saved, with their reference", {

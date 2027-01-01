@@ -1,6 +1,6 @@
 ---
 title: "Supervising survey research"
-description: "Guidance for supervisors: review a student's questionnaire and analysis plan, keep the agreed version, compare the completed report with the plan, and inspect recorded amendments and their reasons."
+description: "Guidance for supervisors: review a student's questionnaire and analysis plan, keep the agreed version, check the answers during collection, hand over the data, compare the completed report with the plan, and inspect recorded amendments and their reasons."
 ---
 
 This page is for a supervisor of students conducting survey research. Each
@@ -17,6 +17,56 @@ afterwards.
    [The analysis plan](analysis-plan.html) explains each part.
 3. Store the `.sframe` file and the plan you approved, so you keep the
    agreed version. The plan names the file's hash, a fingerprint of its contents.
+
+## Who holds the Sheet and the file
+
+The student keeps the `.sframe` file and works on it in SurveyStudio. You
+keep the copy you approved. Ask for it again once Host has added the web app
+address, the last change before collection, since that address is part of
+the plan's fingerprint.
+
+The Google Sheet that receives the answers can belong to the student or to
+you. If you own it, you make the Sheet, deploy the Apps Script collector the
+student sends you and give the student the web app address. The student
+pastes it on the Host screen and sends a test answer. The student needs no
+access to the Sheet to collect. The collector writes with the access of
+whoever deployed it, so keep the Sheet private.
+
+This keeps the student from editing the stored rows. It cannot stop a
+person sending invented answers through the survey, so the checks below
+still matter.
+
+## During collection: a weekly check
+
+Once a week, look at what has arrived. Load a CSV copy of the Sheet on the
+Responses screen with Browse CSV file and Load responses, then open the
+Quality screen. Look for:
+
+- the number of answers, against the number the plan expects;
+- a sudden burst, many answers in a few minutes. The column
+  `sframe_received_at` holds the time each answer reached the Sheet, in UTC;
+- very fast answers, which the Quality screen flags as too fast;
+- answers that repeat an earlier answer, which it flags as duplicates;
+- failed attention checks, where the questionnaire has them.
+
+A burst has ordinary causes, such as a class, a reminder or a popular post.
+Ask the student how and when the link was shared. Where the ethics approval
+and the consent form allow it, the student can contact a few respondents to
+confirm they took part.
+
+## Handing over the data
+
+1. When collection closes, download the Sheet as a CSV file, with File, then
+   Download, then Comma-separated values (.csv). Put the date in the file
+   name, for example `responses_2027-03-31.csv`, and keep your own copy.
+2. Send the student that copy, or give the student view access to the
+   Sheet. Analysis needs no edit access.
+3. Compare the version. Each answer sent by the survey page carries the
+   plan's fingerprint in the column `sframe_plan_fingerprint`. Run
+   `sframe_plan_note()` on the `.sframe` file you kept after Host. Its
+   second line gives the fingerprint of that version, and the answers should
+   carry the same one. A different fingerprint means the survey page was
+   made from another version.
 
 ## After analysis: compare the report with the plan
 

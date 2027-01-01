@@ -48,6 +48,14 @@ print.sframe <- function(x, ...) {
       status
     )
   )
+  # A study with no seal prints as before.
+  seal <- sframe_seal_state(x)
+  if (!identical(seal$state, "draft")) {
+    cat(sprintf("  Seal:       sealed as version %s on %s%s\n", seal$version, sframe_seal_date(seal$sealed_at),
+                switch(seal$state, sealed = "",
+                       amended = paste0(", ", sframe_count_noun(seal$since, "amendment"), " since"),
+                       broken = ", changed since with no amendment recorded")))
+  }
   if (isFALSE(attr(x, "sframe_verified"))) {
     cat("  Hash:       unverified, read with verify = FALSE\n")
   }

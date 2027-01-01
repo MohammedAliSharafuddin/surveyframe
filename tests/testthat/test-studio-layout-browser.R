@@ -260,6 +260,14 @@ test_that("on a phone, 1 head row sits above the content", {
   # A demo shows as a tag in the head row, with Leave demo in More actions.
   expect_false(s$js("$('#studio_demo_banner').is(':visible')"))
   expect_true(s$js("$('#studio_headrow .studio-head-demo').is(':visible')"))
+  # The tag is short on a phone, so the title has room for a word or 2.
+  s$size(360, 740, touch = TRUE)
+  expect_gte(s$js("document.getElementById('studio_head_title').getBoundingClientRect().width"), 50)
+  # The same in a wide font, as some systems use for the page.
+  s$js("var s=document.createElement('style');s.id='wide_font';s.textContent='body,body *:not(i){font-family:\"DejaVu Sans\" !important}';document.head.appendChild(s);true")
+  expect_gte(s$js("document.getElementById('studio_head_title').getBoundingClientRect().width"), 50)
+  s$js("document.getElementById('wide_font').remove();true")
+  s$size(390, 844, touch = TRUE)
   expect_true(s$js("$('#studio_more_menu #leave_demo_menu').closest('li').css('display') !== 'none'"))
   # The head row names the screen, so the screen repeats no title.
   expect_false(s$js("$('#screen-open .screen-title').is(':visible')"))
@@ -474,7 +482,7 @@ test_that("on a phone the whole save button shows, saved or unsaved, with a wide
                   launch.browser = FALSE)
   })
   skip_if(is.null(s), "Studio did not start")
-  withr::defer({ s$b$close(); s$proc$kill_tree() })
+  on.exit({ s$b$close(); s$proc$kill_tree() }, add = TRUE)
   expect_true(s$wait("!!document.getElementById('design_save') && document.getElementById('design_save').offsetParent !== null"))
   # Download joins the row a moment later and takes 48 px of it.
   expect_true(s$wait("!!document.getElementById('design_sframe_dl') && document.getElementById('design_sframe_dl').offsetParent !== null"))

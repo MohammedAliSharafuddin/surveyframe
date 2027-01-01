@@ -46,7 +46,7 @@ test_that("term frequencies equal a hand count and tidytext's", {
                    c(7L, 7L, 5L, 5L, 1L, 1L))
   # Case folded, punctuation gone, stop words gone, numbers kept.
   expect_false(any(c("the", "STAFF", "great,", "and") %in% r$table$term))
-  expect_equal(r$table$pct, round(100 * r$table$n / sum(hand), 1))
+  expect_equal(r$table$pct, round(100 * r$table$n / sum(hand), 2))
   skip_if_not_installed("tidytext")
   cp <- sv_corpus()
   d <- cp$data[!is.na(cp$data$fb) & nzchar(cp$data$fb), ]

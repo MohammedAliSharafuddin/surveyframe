@@ -140,6 +140,19 @@ sframe_plan_table <- function(instrument) {
   )
 }
 
+# The plan table as the Codebook screen and a report print it, with each
+# method in words, as the pre-analysis plan names it. sframe_codebook() keeps
+# the method's id, which code reads.
+sframe_codebook_plan_display <- function(instrument) {
+  out <- sframe_plan_table(instrument)
+  out$method <- vapply(instrument$analysis_plan %||% list(), function(b) {
+    m <- sframe_analysis_method(b)
+    if (length(m) != 1L || is.na(m) || !nzchar(m)) return("")
+    sframe_block_method_words(b)
+  }, character(1))
+  out
+}
+
 sframe_models_table <- function(instrument) {
   models <- instrument$models %||% list()
   if (length(models) == 0) {

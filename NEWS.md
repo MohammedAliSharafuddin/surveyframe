@@ -94,8 +94,96 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * SurveyStudio fits phones, tablets and large screens, and on a phone its
   6 stages, Design, Plan, Host, Collect, Responses and Report, sit in a bar
   at the bottom of the window.
+* On a phone, SurveyStudio wraps a chart's title, result line and axis title to
+  the width it is drawn at. Reliability and validity, Analyse and Interpret
+  say when they are working out results, and a message no longer covers a
+  dialog's buttons.
+* A draft in Design saves itself to SurveyStudio, Save settings opens the
+  questionnaire with a title alone, and unsaved work opens again after a
+  refresh. A source added before the first question is kept.
+* The note `library(surveyframe)` prints is shorter. It opens with
+  `launch_studio()`, names the citation command, and asks for bug
+  reports, with links to the issues page, the website and the repository.
+* Checking a time stamp receipt no longer lists its certificates through
+  openssl, a call that could crash R on macOS.
+* The data quality question in Plan can leave a person out by an answer, such as
+  No to a screening question. Before, only R could set it.
+* Quality says when a study has written exclusion rules that its plan does not
+  set, as Analyse and the report do. The amendment dialog takes a version
+  number only, and the note beside Build preview no longer overlaps itself on
+  a phone.
+* Responses with no ID are named in Quality and stay in the analysis. They were
+  read as 1 repeated ID, and the duplicate rule could leave them out.
+* Percentages in the frequency, counts, term and n-gram tables, and Mode %
+  in the descriptives table, are right to the 2 decimals they print. They
+  were rounded to 1 decimal first, so 23 of 54 printed as 42.60 and now
+  prints as 42.59.
+* The figure width, height and resolution boxes on Report are empty until
+  you fill them. They held the text NA, which the browser reported as not a
+  number.
+* Printing a sealed study in R shows its seal: the version, the date and
+  any amendments since.
+* The answers of 22 demos are datasets, such as `demo_two_group`, listed by
+  `data(package = "surveyframe")`. `sframe_demo()` is unchanged and gives
+  the same answers with their questionnaire and analysis plan. Each dataset
+  has a help page that explains its columns.
+* Keyword in context counts every match. Its table stops at 20 matches unless
+  the plan says otherwise, and the sentence gave the rows of the table as the
+  number found.
+* ANP accepts a network whose goal nothing points back to. The goal gets a
+  weight of 0 and the table note says so. A network that ends in separate
+  groups is still refused.
+* The pairs `sframe_posthoc_results()` tests after Cochran's Q follow the
+  rule of a McNemar question: the exact test when fewer than 25 respondents
+  changed, otherwise chi-square with no continuity correction. `p_method`
+  names the one used.
+* Remove a response refuses an ID that is on 2 rows, since it would leave out
+  both, and names the rows.
+* Analyse and the report say when a study states exclusion rules in words and
+  its plan sets none of them.
+* `write_sframe()` writes an edited draft with no amendment. Once an instrument
+  is sealed or amended, each change still has to be recorded.
+* Interpret says Saving until your text is in the saved file, then Written.
+* Another study opens with its own Sheet address, report title and authors, and
+  Analyse numbers the questions as Interpret and the report do.
+* After a failed send, the survey page says that the answers are kept in the
+  browser and sent again when the page is next opened.
+* References can change a source's key and where it is used. Every citation of
+  the old key changes with it.
+* The planned sample size says at once when a number cannot be used, and notes
+  a sample under 30. "Presentation mode" in Survey settings is now "Question
+  layout".
+* The Codebook screen and the report's codebook name each method in words, and
+  on a phone a long question in a report table or in Analyse's assumption
+  checks keeps a readable width.
+* `validate_sframe()` notes a branch rule with no value, a check with no ID, an
+  analysis family it does not know, and question IDs that read as a value
+  (`NA`, `TRUE`) or differ only by capitals. The file still opens.
+* The plan and the References screen name the sources for mediation and
+  cross-tabulation, as the report does.
 * Host is a new stage that connects your Google Sheet and sends a test
   answer, and Collect shares the survey's link only once that test passes.
+* Host and Collect remember the web app address, the Google Sheet link, the
+  passed test and the link you share. The web app address is saved in the
+  `.sframe` file with its date, in a new `collection` field outside the content
+  hash. The Sheet link stays on your computer and is never put in the file. A
+  new question asks for a new test and names its column.
+* Seal survey, on Host and in More actions, fixes a version of the questions,
+  scales and analysis plan. A draft is edited, saved, exported and shared
+  freely, and its exported plan is marked Draft. After the seal each change is
+  an amendment. The seal is stored in the `.sframe` file and needs no account.
+  In R, use `seal_sframe()`. Exporting a plan no longer fixes it.
+* The study can say where the answers are stored, who can see them and how
+  long they are kept (`study$storage`). This is part of the seal.
+* surveyframe 0.4.3 opens a file that holds a web app address. It refuses a
+  file that holds `study$storage` and names the field, and it does not show or
+  keep a seal. Use 0.4.4 or later for sealed files.
+* SurveyStudio shows Draft, Sealed or Plan fixed beside the title and says why. In the
+  browser it shows when your work was last saved and whether a downloaded copy
+  holds it. Download a copy names each file by its version, state and time.
+* Opening a file over an open study lists what differs and asks first.
+* Responses opens your Google Sheet and fills the ID and time columns from the
+  file you choose.
 * Each MCDA result now shows its calculation steps in SurveyStudio and in
   a report appendix, and DEMATEL reads one matrix question per factor.
 * `read_responses()` reads a Qualtrics CSV export as it comes, and reads
@@ -150,8 +238,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 ## Dating the plan
 
 * `sframe_date_plan()` sends the SHA-256 of the questionnaire's plan note,
-  and a random number, to an RFC 3161 time stamp service, DigiCert unless
-  you choose Sectigo or another, and saves its reply as a receipt (`.tsr`).
+  and a random number, to an RFC 3161 time stamp service, FreeTSA unless
+  you give another's address, and saves its reply as a receipt (`.tsr`).
   Nothing else leaves the computer, and nothing is sent unless you ask.
   `sframe_plan_note()` writes the note itself, 2 lines built from the
   content fingerprint, so any time stamp service, an OSF registration or
@@ -159,16 +247,18 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * `sframe_check_plan_date()` checks a receipt offline: that it dates this
   plan, that its signature matches, that the certificate is for time
   stamping only, that it chains to a known root and that the date falls
-  inside the certificate's validity. A receipt dated before an amendment
-  still matches through the amendment log.
+  inside the certificate's validity. The certificates are judged by the
+  receipt's date, so a receipt still passes after they expire. A receipt
+  dated before an amendment still matches through the amendment log.
 * `render_report(plan_receipt = )` says under the questionnaire's hash when
   the plan was dated and whether it came before the first response, and
   lists the receipt's checks in Provenance. A receipt shows that the plan
   existed by its date. It does not show that no other plan was dated.
-* On Host, once the test answer passes, SurveyStudio offers Date the plan,
-  Save the plan note and Add a receipt. The browser version offers the
-  manual routes: OSF, an e-mail to a supervisor, or a time stamp website.
-* The public verifier explains how to check a receipt.
+* On Host, SurveyStudio offers Date the plan, Save the plan note and Add a
+  receipt. The browser version offers the manual routes: OSF, an e-mail to a
+  supervisor, or a time stamp website.
+* The website's verify page checks a receipt beside its questionnaire, in
+  the browser, and says when the plan was dated.
 * Each response collected by a surveyframe survey page or the Shiny route
   carries the plan's fingerprint, `sframe_plan_fingerprint`, and its
   arrival time, `sframe_received_at`. The Apps Script collector sets the
@@ -177,6 +267,31 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   fingerprint. A preview sends neither. Responses without them read as
   before. surveyframe 0.4.3 reading strictly refuses a Sheet that has the
   new columns, so read such a Sheet with this version.
+
+## Who holds the answers
+
+* The Google Sheet that receives the answers can belong to a supervisor.
+  Host, the `export_google_sheet()` help and the guides say how: the
+  supervisor deploys the collector, and the student collects with the web
+  app address alone. They also say what this cannot stop: a person sending
+  invented answers through the survey.
+* The guide for supervisors gains 2 sections. During collection gives a
+  weekly check of the answers. Handing over the data says how to pass on
+  a dated CSV copy and compare its plan fingerprint with the version the
+  supervisor kept.
+* When the responses came through a surveyframe collector, the report says
+  after the sample sentence that respondents' identity was not verified. It
+  gives how many responses carry an arrival time, and the first and last
+  date. Both the standard and the full report print it.
+* The standard report says beside the sample sentence what the quality
+  checks flagged and how many the plan excluded, with the numbers the
+  Quality screen shows. The full report keeps its Data Quality section.
+* `sframe_quality_results()` looks for bursts: any stretch in which 20 or
+  more responses arrived within 10 minutes, by the arrival time a
+  surveyframe collector writes. `burst_count` and `burst_minutes` change
+  the size, and `burst_count = NULL` turns it off. A burst never excludes
+  anyone and does not count as a flag. The print method, the Quality
+  screen and both reports say when it happened.
 
 ## Upgrading from 0.4.3
 
@@ -242,23 +357,19 @@ after these changes.
   earlier in the same session, and a file of the same name from elsewhere
   keeps its content while the save takes the name `<title> (2).sframe`.
   Under webR, or when the folder takes no writes, the Design screen reads
-  "Saved in this session" and its Download .sframe button writes the file.
+  "Saved in this session" and its Download a copy button writes the file.
 * A questionnaire built from a blank start in Design saves again. In 0.4.3
   the second save failed, because the builder leaves the creation time
   empty and SurveyStudio stamped a new one on every rebuild, so the content
   moved away from the hash it was read with. SurveyStudio now stamps the
   creation time once, on the first save.
-* A draft saves freely until its plan is exported or responses are loaded.
-  Before that point, Save to Studio writes each change directly to the
-  file. The first Export pre-analysis plan or the first load of responses
-  locks the questionnaire, and each later change goes through the
-  amendment dialog as in 0.4.3. A file opened with an amendment log, or
-  opened together with responses, is locked from the start. The first
-  plan export asks first, in a dialog that says the export fixes the
-  questionnaire, with Export and Not yet. Later exports go straight
-  through.
-* Download .sframe names the file after the questionnaire's title, as in
-  `Visit study.sframe`, and replaces only the characters that file systems
+* A draft saves freely until the survey is sealed or responses are loaded.
+  Seal survey or the first load of responses fixes the questionnaire, and
+  each later change goes through the amendment dialog. A file opened with a
+  seal, an amendment log or responses is fixed from the start.
+* Download a copy names the file after the questionnaire's title, version,
+  state and time, as in `Visit study_v0.1.0_draft_2027-01-15_1015.sframe`,
+  and replaces only the characters that file systems
   refuse. In 0.4.3 an unrecorded change made the download fail, and Chrome
   saved an error page as `download_sframe_btn.html`. The button now shows
   only when the file can be written, and the Design screen has the same
@@ -319,7 +430,7 @@ after these changes.
   it covered the first bar.
 
 * Quality and Missing data say they are working while they draw, which takes
-  a few seconds the first time in the browser version. The screens were
+  a minute or two the first time in the browser version. The screens were
   blank meanwhile.
 
 * In the browser version, Missing data says Little's MCAR test runs in
@@ -458,8 +569,20 @@ after these changes.
   row alone. After a save, Design's own state reads "Saved", and the head
   row says where.
 * A demo reads "Demo, not saved" in the head row, as its banner says that
-  changes are not saved. On a phone the demo tag reads the same. Design no
-  longer shows "Saved" beside it in a demo.
+  changes are not saved. On a narrow phone the tag shows "Demo", so the
+  title has room beside it. Design no longer shows "Saved" beside it in a
+  demo.
+* A response file without a question's column no longer loads in silence.
+  With the strict column check on, Responses refuses the file and names the
+  missing columns, as the check's label says. With it off, and for a Google
+  Sheet, the file loads and Quality names them. The reason for a refusal now
+  sits under Load responses and names the tick box, where it named arguments
+  of `read_responses()`.
+* A .sframe file that fails its check no longer marks the questionnaire
+  already open as "Not verified". A card names the refused file and says
+  which questionnaire is still open.
+* In Record an amendment, the reason and the deviation report take the
+  dialog's full width, and the amendment log gives the reason room to read.
 * Open the demo, and Or load the bundled demo on Responses, now ask first
   when the open questionnaire has changes in no file yet or a saved study
   is open. Keep working leaves it open. With a blank start, or a demo with

@@ -525,6 +525,62 @@ sframe_flatten_references <- function(x) {
   out
 }
 
+# A citation key changed in a text: every [@old] becomes [@new], alone or in a
+# group such as [see @old, p. 4; -@other]. Only a whole key counts, so a key
+# that starts with the old one keeps its own name.
+sframe_rename_citations <- function(text, old, new) {
+  if (!is.character(text) || !length(text)) return(text)
+  esc <- gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", old)
+  # The key ends where the next key character run ends. A full stop or colon
+  # at the end of a key is punctuation, as in sframe_resolve_citations().
+  pat <- paste0("@", esc, "(?![A-Za-z0-9_])(?![:.#$%&+?<>~/-]+[A-Za-z0-9_])")
+  out <- text
+  for (i in which(!is.na(text) & grepl("@", text, fixed = TRUE))) {
+    m <- gregexpr("\\[[^][]*@[^][]*\\]", out[i], perl = TRUE)
+    regmatches(out[i], m) <- lapply(regmatches(out[i], m), function(g)
+      gsub(pat, paste0("@", new), g, perl = TRUE))
+  }
+  out
+}
+
+# Renames a reference's key in an instrument, and every citation of it in the
+# study and the plan with it.
+sframe_rename_reference <- function(instrument, old, new) {
+  refs <- instrument$references %||% list()
+  ids <- vapply(refs, function(r) as.character(r$id %||% "")[1], character(1))
+  if (!old %in% ids) sframe_abort_validation(paste0("There is no reference with key ", old, "."))
+  if (identical(old, new)) return(instrument)
+  if (length(new) != 1 || is.na(new) || !grepl(sframe_reference_id_pattern, new, perl = TRUE)) {
+    sframe_abort_validation(paste0("The key '", new, "' is not valid. Use letters, digits and _ : . - with no spaces."))
+  }
+  if (new %in% ids) sframe_abort_validation(paste0("A reference with key ", new, " is already here."))
+  walk <- function(x) {
+    if (is.character(x)) {
+      at <- attributes(x)
+      x <- sframe_rename_citations(x, old, new)
+      attributes(x) <- at
+      x
+    } else if (is.list(x)) {
+      x[] <- lapply(x, walk)
+      x
+    } else x
+  }
+  refs[[match(old, ids)]]$id <- new
+  instrument$references <- refs
+  if (!is.null(instrument$study)) instrument$study <- walk(instrument$study)
+  if (length(instrument$analysis_plan)) {
+    instrument$analysis_plan <- lapply(instrument$analysis_plan, function(b) {
+      b <- walk(b)
+      # A plan block can also name its sources by key alone.
+      for (f in intersect(c("citations", "reporting_references"), names(b))) {
+        if (is.character(b[[f]])) b[[f]][b[[f]] == old] <- new
+      }
+      b
+    })
+  }
+  instrument
+}
+
 #' List an instrument's references
 #'
 #' Returns the references stored in an instrument, all of them or only those

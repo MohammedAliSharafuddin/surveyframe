@@ -9,7 +9,7 @@ test_that("01_frequency matches its reference at 1e-6", {
 
   sf <- sframe_run_frequency(fixture, "group2")
   tbl <- sort(table(fixture$group2), decreasing = TRUE)
-  pct <- round(prop.table(tbl) * 100, 1)
+  pct <- round(prop.table(tbl) * 100, 2)
 
   rows <- data.frame(
     field = paste0("freq_", names(tbl)),

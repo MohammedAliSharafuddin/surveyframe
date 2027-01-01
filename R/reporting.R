@@ -1244,6 +1244,12 @@ sframe_report_amendment_sentence <- function(instrument) {
   sprintf("The questionnaire has %d %s, listed under Amendments.", n, noun)
 }
 
+# The seal in one sentence, for a sealed questionnaire. A draft says nothing.
+sframe_report_seal_sentence <- function(instrument) {
+  if (identical(sframe_seal_state(instrument)$state, "draft")) return(NULL)
+  sframe_seal_sentence(instrument)
+}
+
 # The plan's date in one sentence, under the amendments sentence, when the
 # report was given a receipt. NULL otherwise.
 sframe_report_plan_date_sentence <- function(instrument) {
@@ -1259,11 +1265,13 @@ sframe_report_plan_date_sentence <- function(instrument) {
 sframe_report_sample_sentence <- function(data, instrument) {
   if (is.null(data) || !is.data.frame(data)) return(NULL)
   n_all <- nrow(sframe_unscreened(data))
+  unapplied <- if (sframe_exclusions_unapplied(instrument))
+    paste0(" ", sframe_exclusions_unapplied_note)
   ex <- attr(data, "sframe_exclusions")
   if (is.null(ex) || !nrow(ex)) {
     off <- isTRUE(attr(data, "sframe_no_exclusions"))
     return(paste0("The analyses use all ", sframe_count_noun(n_all, "response"),
-                  if (off) ", with the plan's exclusions switched off", "."))
+                  if (off) ", with the plan's exclusions switched off", ".", unapplied))
   }
   qr <- tryCatch(sframe_report_quality(data, instrument), error = function(e) NULL)
   flags <- qr$flags
@@ -1275,15 +1283,20 @@ sframe_report_sample_sentence <- function(data, instrument) {
                 "Straight-lining" = "gave the same answer throughout",
                 "Missing answers" = "left too many questions unanswered",
                 "Duplicate" = "duplicated another response",
+                "Screening answer" = "gave an answer the plan excludes",
+                "Removed response" = "removed by an amendment",
                 "Outside the accepted range" = "gave an answer outside the accepted range")
     for (chk in intersect(names(phrase), unique(flags$check))) {
       k <- length(unique(flags$row[flags$check == chk]))
       why <- c(why, paste(k, phrase[[chk]]))
     }
+    # 1 respondent can meet 2 rules, so the counts can pass the total.
+    met <- tapply(flags$check, flags$row, function(v) length(unique(v)))
+    if (any(met > 1)) why <- c(why, paste(sum(met > 1), "met more than 1 of these"))
   }
   paste0("Of ", sframe_count_noun(n_all, "response"), ", the plan excludes ",
          nrow(ex), if (length(why)) paste0(" (", sframe_and_list(why), ")"),
-         ", so the analyses use the remaining ", nrow(data), ".")
+         ", so the analyses use the remaining ", nrow(data), ".", unapplied)
 }
 
 # Which sections a report has when their include_* argument is NULL.
@@ -1484,7 +1497,7 @@ sframe_clean_interpretations <- function(interpretations) {
       if (!is.null(cb$plan_table) && nrow(cb$plan_table) > 0) {
         codebook_parts <- c(
           codebook_parts,
-          .render_report_table(cb$plan_table, "Pre-declared analysis plan",
+          .render_report_table(sframe_codebook_plan_display(instrument), "Pre-declared analysis plan",
             col.names = c("ID", "Research question", "Method", "Variables",
                           "Decision rule"))
         )
@@ -1648,7 +1661,9 @@ sframe_clean_interpretations <- function(interpretations) {
     # The study the plan serves opens the report, before the data checks.
     # The sample sentence sits in the study, or opens Results when the report
     # has no study section.
-    sample <- sframe_report_sample_sentence(data, instrument)
+    sample <- sframe_report_sample_paragraph(
+      sframe_report_sample_sentence(data, instrument),
+      sframe_report_sample_extras(data, instrument, include_quality = include_quality))
     if (isTRUE(include_study)) {
       study_html <- sframe_study_html(instrument, sframe_md_keys(instrument, references), sample)
       if (nzchar(study_html)) sec$study <- sprintf("<section>%s</section>", study_html)
@@ -1723,6 +1738,10 @@ sframe_clean_interpretations <- function(interpretations) {
   if (!is.null(amend)) {
     subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-amendments\">", htmltools_escape(amend))
   }
+  sealed <- sframe_report_seal_sentence(instrument)
+  if (!is.null(sealed)) {
+    subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-seal\">", htmltools_escape(sealed))
+  }
   dated <- sframe_report_plan_date_sentence(instrument)
   if (!is.null(dated)) {
     subtitle <- paste0(subtitle, "</p>\n<p class=\"meta sf-plan-date\">", htmltools_escape(dated))
@@ -1763,6 +1782,7 @@ sframe_clean_interpretations <- function(interpretations) {
       "th { font-weight: 700; background: none; }",
       "th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }",
       "th[colspan] { text-align: center; border-bottom: 1px solid var(--sf-rule); }",
+      "@media screen and (max-width: 40rem) { .sf-text { min-width: 11rem; } }",
       "thead tr + tr { border-top: none; }",
       ".tbl-note { font-size: .85em; font-style: italic; color: #333; margin-top: 3px; margin-bottom: 16px; }",
       ".meta { color: var(--sf-muted); margin-bottom: 24px; }",
@@ -2218,7 +2238,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       f <- table(v)
       top <- names(f)[f == max(f)]
       shown <- ifelse(top %in% names(labels), unname(labels[top]), top)
-      c(sframe_and_list(shown), round(100 * max(f) / length(v), 1))
+      c(sframe_and_list(shown), 100 * max(f) / length(v))
     }
     modes <- t(vapply(raw_ids[categorical], mode_of, character(2)))
     cat_df <- tab[categorical, counts, drop = FALSE]
@@ -2281,11 +2301,12 @@ sframe_descriptives_reported <- function(instrument) {
 # you?" (RQ 2).
 sframe_descriptives_not_repeated <- function(instrument, reported) {
   if (!length(reported)) return(NULL)
+  plan_labels <- sframe_plan_labels(instrument$analysis_plan %||% list())
   labels <- vapply(names(reported), function(id) {
     item <- Filter(function(i) identical(i$id, id), instrument$items %||% list())
     lab <- if (length(item)) as.character(item[[1]]$label %||% id)[1] else id
-    sprintf("\u201c%s\u201d (RQ %s)", trimws(gsub("\\s+", " ", lab)),
-            paste(reported[[id]], collapse = ", "))
+    sprintf("\u201c%s\u201d (%s)", trimws(gsub("\\s+", " ", lab)),
+            gsub(", RQ ", ", ", paste(plan_labels[reported[[id]]], collapse = ", "), fixed = TRUE))
   }, character(1))
   paste0(if (length(labels) == 1) "Reported under its research question"
          else "Reported under their research questions",
@@ -2478,6 +2499,10 @@ sframe_report_content <- function(instrument, data = NULL, plot_palette = "web",
          ss <- sframe_report_sample_sentence(data, instrument)
          if (!is.null(ss)) sframe_md_escape(ss)
        },
+       # The sentences after it. The template leaves out the quality summary
+       # when the report has its quality section.
+       sample_extras_md = lapply(sframe_report_sample_extras(data, instrument, include_quality = FALSE),
+                                 sframe_md_escape),
        # The standard report's table: the items no descriptive or frequency
        # research question reports, NULL when none is left, and the line
        # naming what it left out.

@@ -27,7 +27,10 @@ sframe_posthoc_results(
 \item{table_vars}{Two categorical variables for chi-square residuals and
 pairwise proportion tests.}
 
-\item{measures}{Repeated binary measures for pairwise McNemar tests.}
+\item{measures}{Repeated binary measures for pairwise McNemar tests. Each
+pair takes the exact test when fewer than 25 respondents changed, and the
+chi-square test with no continuity correction otherwise, as a McNemar
+question does. \code{p_method} names the one used.}
 
 \item{correction}{Multiple-comparison correction: \code{"holm"} (the default),
 \code{"bonferroni"} or \code{"BH"}.}

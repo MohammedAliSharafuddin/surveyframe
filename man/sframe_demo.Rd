@@ -40,6 +40,26 @@ datasets: \code{"tourism_services"}, a realistic multi-scale instrument,
 SurveyStudio support in a single instrument, and \code{"collected_elsewhere"},
 which reads 2,800 published responses from \code{psych::bfi}.
 }
+\section{2 ways to load a demo}{
+
+\strong{The whole demo:} \code{demo <- sframe_demo("two_group")} loads everything:
+\itemize{
+\item \code{demo$instrument}: the questionnaire, with its analysis plan in
+\code{demo$instrument$analysis_plan}
+\item \code{demo$responses}: the answers
+\item \code{utils::read.csv(demo$codebook_path)}: what each column and code means
+\item \code{utils::read.csv(demo$results_path)}: the results to expect
+}
+
+\code{run_analysis_plan(demo$responses, demo$instrument)} then works out the
+results. Use this way to score, analyse or report.
+
+\strong{The answers only:} \code{demo_two_group} is the same answers as a plain data
+frame, for use with any R function. \code{data(package = "surveyframe")} lists
+all 22. The demos that share another demo's answers have no dataset of
+their own, and \code{"collected_elsewhere"} uses \code{psych::bfi}.
+}
+
 \section{How the demos may be used}{
 
 The responses of the 25 teaching demos and of \code{"tourism_services"} and
@@ -61,7 +81,11 @@ anyone. The stamp keeps that clear to every reader of a copied output.
 \examples{
 demo <- sframe_demo("two_group")
 demo
-head(demo$responses)
+head(demo$responses, 3)
+# the results to expect
+names(utils::read.csv(demo$results_path))
+# the answers only
+head(demo_two_group, 3)
 }
 \seealso{
 \code{\link[=sframe_list_demos]{sframe_list_demos()}}, \code{\link[=export_responses]{export_responses()}}

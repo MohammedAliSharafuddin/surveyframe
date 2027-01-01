@@ -570,6 +570,8 @@ sframe_report_section_code <- list(
         "\n\n---\n\n", sep = "")
     amend <- sframe_report_amendment_sentence(instrument)
     if (!is.null(amend)) cat(sframe_md_escape(amend), "\n\n", sep = "")
+    sealed <- sframe_report_seal_sentence(instrument)
+    if (!is.null(sealed)) cat(sframe_md_escape(sealed), "\n\n", sep = "")
     dated <- sframe_report_plan_date_sentence(instrument)
     if (!is.null(dated)) cat(sframe_md_escape(dated), "\n\n", sep = "")
     m <- instrument$meta
@@ -610,7 +612,8 @@ sframe_report_section_code <- list(
       if (use_citations && length(cited_keys("study")))
         cat(sprintf("**Sources:** %s\n\n", cite(cited_keys("study"))))
       # The sample: responses in, the plan's exclusions, responses analysed.
-      if (has_data && length(content$sample_md)) cat(content$sample_md, "\n\n", sep = "")
+      if (has_data && length(content$sample_md))
+        cat(sframe_report_sample_md(content, params$include_quality), "\n\n", sep = "")
       if (!is.null(s$trace))
         print(apa_kable(s$trace, caption = "Objectives and the research questions that serve them"))
       if (length(s$unlinked))
@@ -823,7 +826,7 @@ sframe_report_section_code <- list(
       # The sample sentence opens Results when no study section carries it.
       if (has_data && length(content$sample_md) &&
           !(isTRUE(params$include_study %||% params$include_analysis) && !is.null(content$study)))
-        cat(content$sample_md, "\n\n", sep = "")
+        cat(sframe_report_sample_md(content, params$include_quality), "\n\n", sep = "")
       # The setup the code under each result runs after, printed once.
       if (show_code && has_data && length(content$code_setup)) {
         if (out_html) {
@@ -1013,7 +1016,7 @@ sframe_report_section_code <- list(
                         col.names = c("ID", "Label", "Method", "Items (n)", "Item IDs"),
                         align = c("l", "l", "l", "c", "l")))
       if (!is.null(cb$plan_table) && nrow(cb$plan_table) > 0)
-        print(apa_kable(cb$plan_table, caption = "Pre-declared analysis plan", raw = TRUE,
+        print(apa_kable(sframe_codebook_plan_display(instrument), caption = "Pre-declared analysis plan", raw = TRUE,
                         col.names = c("ID", "Research question", "Method", "Variables", "Decision rule"),
                         align = c("l", "l", "l", "l", "l")))
       # Where each item and scale comes from, cited in text. The works

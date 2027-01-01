@@ -6,8 +6,17 @@
 # the time it gives. It does not show that no other plan was dated. Reading
 # a receipt needs a small DER reader, since openssl has none for RFC 3161.
 
-SFRAME_TS_SERVICES <- c(digicert = "http://timestamp.digicert.com",
-                        sectigo  = "http://timestamp.sectigo.com")
+# FreeTSA states that any project may use it, commercial use included, at
+# 1 request a second. Read at https://freetsa.org/freetsa.html, 2026-12-25.
+SFRAME_TS_SERVICES <- c(freetsa = "https://freetsa.org/tsr")
+
+# The roots a receipt may chain to: the public ones openssl carries, and the
+# root of each service named above, kept in inst/extdata/plan_date_roots.
+sframe_ts_roots <- function() {
+  own <- list.files(system.file("extdata", "plan_date_roots", package = "surveyframe"),
+                    pattern = "[.]pem$", full.names = TRUE)
+  c(openssl::ca_bundle(), lapply(own, openssl::read_cert))
+}
 
 SFRAME_PLAN_DATE_LIMIT <- "A receipt shows that this plan existed by the date given. It does not show that no other plan was dated."
 
@@ -70,6 +79,89 @@ sframe_cert_tbs <- function(ct) {
   list(d = d, t = if (t[[1]]$tag == 0xa0) t[-1] else t)
 }
 
+# Whether a certificate chained to a known root on a past date. openssl
+# judges a chain by today's date only, so a receipt would stop passing once
+# its service's certificate expired. Each link is checked here: the issuer's
+# name, its signature, that it may issue certificates, and that both
+# certificates were valid on the date.
+sframe_ts_sig_hashes <- c("1.2.840.113549.1.1.11" = "sha256", "1.2.840.113549.1.1.12" = "sha384",
+                          "1.2.840.113549.1.1.13" = "sha512", "1.2.840.10045.4.3.2" = "sha256",
+                          "1.2.840.10045.4.3.3" = "sha384", "1.2.840.10045.4.3.4" = "sha512")
+# The dates and the public key are read from the certificate itself. Listing a
+# certificate through openssl also works out its names, and that call has
+# crashed R on macOS.
+sframe_cert_validity <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  s <- vapply(sframe_der_kids(b$d, b$t[[4]]), function(n) {
+    v <- rawToChar(sframe_der_val(b$d, n))
+    # A UTCTime has a 2-digit year: 50 and later are 1950 to 1999.
+    if (n$tag == 0x17) paste0(if (substr(v, 1, 2) >= "50") "19" else "20", v) else v
+  }, character(1))
+  as.POSIXct(ifelse(grepl("^[0-9]{14}Z$", s), s, NA), format = "%Y%m%d%H%M%SZ", tz = "UTC")
+}
+sframe_cert_pubkey <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  openssl::read_pubkey(sframe_der_all(b$d, b$t[[6]]), der = TRUE)
+}
+# The subject as openssl writes it, last part first, with the characters that
+# separate parts escaped.
+sframe_cert_name_oids <- c("2.5.4.3" = "CN", "2.5.4.5" = "serialNumber", "2.5.4.6" = "C", "2.5.4.7" = "L",
+                           "2.5.4.8" = "ST", "2.5.4.10" = "O", "2.5.4.11" = "OU", "2.5.4.97" = "organizationIdentifier",
+                           "1.2.840.113549.1.9.1" = "emailAddress")
+sframe_cert_subject <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  part <- vapply(sframe_der_kids(b$d, b$t[[5]]), function(s) {
+    paste(vapply(sframe_der_kids(b$d, s), function(a) {
+      k <- sframe_der_kids(b$d, a)
+      oid <- sframe_der_oid(b$d, k[[1]])
+      v <- sframe_der_val(b$d, k[[2]])
+      v <- if (k[[2]]$tag == 0x1e) iconv(list(v), "UTF-16BE", "UTF-8") else rawToChar(v)
+      if (k[[2]]$tag == 0x14) v <- iconv(v, "latin1", "UTF-8")
+      Encoding(v) <- "UTF-8"
+      paste0(if (oid %in% names(sframe_cert_name_oids)) sframe_cert_name_oids[[oid]] else oid, "=",
+             gsub("([,+\"\\\\<>;])", "\\\\\\1", v))
+    }, character(1)), collapse = "+")
+  }, character(1))
+  paste(rev(part), collapse = ",")
+}
+sframe_cert_valid_at <- function(ct, at) {
+  v <- sframe_cert_validity(ct)
+  length(v) == 2L && !anyNA(v) && !is.na(at) && at >= v[1] && at <= v[2]
+}
+sframe_cert_issues <- function(ct) {
+  b <- sframe_cert_tbs(ct)
+  ext <- Filter(function(n) n$tag == 0xa3, b$t)
+  if (!length(ext)) return(FALSE)
+  for (e in sframe_der_kids(b$d, sframe_der_kids(b$d, ext[[1]])[[1]])) {
+    k <- sframe_der_kids(b$d, e)
+    if (sframe_der_oid(b$d, k[[1]]) != "2.5.29.19") next
+    v <- sframe_der_val(b$d, k[[length(k)]])
+    ca <- sframe_der_kids(v, sframe_der_node(v, 1L, length(v)))
+    return(length(ca) > 0L && ca[[1]]$tag == 0x01 && identical(sframe_der_val(v, ca[[1]]), as.raw(0xff)))
+  }
+  FALSE
+}
+sframe_cert_signed_by <- function(ct, issuer) {
+  b <- sframe_cert_tbs(ct); i <- sframe_cert_tbs(issuer)
+  if (!identical(sframe_der_all(b$d, b$t[[3]]), sframe_der_all(i$d, i$t[[5]]))) return(FALSE)
+  top <- sframe_der_kids(b$d, sframe_der_node(b$d, 1L, length(b$d)))
+  h <- unname(sframe_ts_sig_hashes[sframe_der_oid(b$d, sframe_der_kids(b$d, top[[2]])[[1]])])
+  if (is.na(h)) return(FALSE)
+  # The first byte of a bit string counts its unused bits.
+  isTRUE(tryCatch(openssl::signature_verify(sframe_der_all(b$d, top[[1]]), sframe_der_val(b$d, top[[3]])[-1],
+                                            hash = getExportedValue("openssl", h),
+                                            pubkey = sframe_cert_pubkey(issuer)), error = function(e) FALSE))
+}
+sframe_ts_chained_at <- function(ct, others, roots, at, depth = 5L) {
+  if (depth < 1L || !sframe_cert_valid_at(ct, at)) return(FALSE)
+  for (r in roots) if (sframe_cert_valid_at(r, at) && sframe_cert_signed_by(ct, r)) return(TRUE)
+  for (i in seq_along(others)) {
+    if (sframe_cert_issues(others[[i]]) && sframe_cert_signed_by(ct, others[[i]]) &&
+        sframe_ts_chained_at(others[[i]], others[-i], roots, at, depth - 1L)) return(TRUE)
+  }
+  FALSE
+}
+
 SFRAME_TS_CHECKS <- c(
   granted   = "The reply is well formed and granted",
   imprint   = "The dated value is this plan's note",
@@ -84,7 +176,7 @@ SFRAME_TS_CHECKS <- c(
 # caller can name the first that failed. A check that could not be reached
 # because an earlier one failed is FALSE. The nonce is NA when none is given.
 sframe_ts_check <- function(x, imprint, nonce = NULL, roots = NULL) {
-  roots <- roots %||% getOption("surveyframe.plan_date_roots") %||% openssl::ca_bundle()
+  roots <- roots %||% getOption("surveyframe.plan_date_roots") %||% sframe_ts_roots()
   ok <- stats::setNames(rep(FALSE, length(SFRAME_TS_CHECKS)), names(SFRAME_TS_CHECKS))
   if (is.null(nonce)) ok[["nonce"]] <- NA
   res <- list(time = as.POSIXct(NA, tz = "UTC"), service = NA_character_, checks = ok,
@@ -141,10 +233,10 @@ sframe_ts_check <- function(x, imprint, nonce = NULL, roots = NULL) {
       identical(sframe_der_all(b$d, b$t[[3]]), sframe_der_all(x, more$sid[[1]]))
   }, more$certs)
   if (length(signer) == 1L) {
-    res$service <- as.list(signer[[1]])$subject
+    res$service <- sframe_cert_subject(signer[[1]])
     signed <- sframe_der_all(x, more$sa); signed[1] <- as.raw(0x31)
     ok[["signature"]] <- !is.null(hash_fn) && isTRUE(tryCatch(openssl::signature_verify(signed,
-      sframe_der_val(x, more$si[[6]]), hash = hash_fn, pubkey = as.list(signer[[1]])$pubkey),
+      sframe_der_val(x, more$si[[6]]), hash = hash_fn, pubkey = sframe_cert_pubkey(signer[[1]])),
       error = function(e) FALSE))
     # Only a certificate issued for time stamping alone, with that use marked
     # critical, may date a plan. Without this, a receipt signed again with an
@@ -161,8 +253,9 @@ sframe_ts_check <- function(x, imprint, nonce = NULL, roots = NULL) {
     }, error = function(e) FALSE))
     others <- more$certs[!vapply(more$certs, identical, logical(1), signer[[1]])]
     ok[["trusted"]] <- isTRUE(tryCatch(openssl::cert_verify(c(signer, others), roots),
-                                       error = function(e) FALSE))
-    val <- as.POSIXct(as.list(signer[[1]])$validity, format = "%b %d %H:%M:%S %Y", tz = "UTC")
+                                       error = function(e) FALSE)) ||
+      isTRUE(tryCatch(sframe_ts_chained_at(signer[[1]], others, roots, res$time), error = function(e) FALSE))
+    val <- sframe_cert_validity(signer[[1]])
     ok[["validity"]] <- length(val) == 2L && !anyNA(val) && !is.na(res$time) &&
       res$time >= val[1] && res$time <= val[2]
   }
@@ -198,14 +291,14 @@ sframe_plan_note <- function(instrument, path = NULL) {
 }
 
 sframe_plan_date_service_url <- function(service) {
-  service <- service %||% "digicert"
+  service <- service %||% "freetsa"
   if (!is.character(service) || length(service) != 1L || is.na(service)) {
-    rlang::abort("`service` is a service name, \"digicert\" or \"sectigo\", or the address of an RFC 3161 service.",
+    rlang::abort("`service` is \"freetsa\" or the address of another RFC 3161 service.",
                  class = "sframe_error")
   }
   if (tolower(service) %in% names(SFRAME_TS_SERVICES)) return(SFRAME_TS_SERVICES[[tolower(service)]])
   if (!grepl("^https?://", service)) {
-    rlang::abort(paste0("`service` is \"digicert\", \"sectigo\" or the address of an RFC 3161 service, not \"",
+    rlang::abort(paste0("`service` is \"freetsa\" or the address of another RFC 3161 service, not \"",
                         service, "\"."), class = "sframe_error")
   }
   service
@@ -218,6 +311,11 @@ sframe_plan_date_service_url <- function(service) {
 #' the receipt. Nothing else leaves the computer: no title, name, path or R
 #' version. It runs only when called, with 1 try and a 15 second limit.
 #'
+#' The default service is FreeTSA, <https://freetsa.org>, an independent
+#' project that any software may use at up to 1 request a second. It has no
+#' outside audit and promises no uptime. For stronger evidence, also register
+#' the plan with OSF or Zenodo.
+#'
 #' Save a copy of the dated `.sframe` file beside the receipt, since an
 #' amended file no longer holds the original wording. An amended file still
 #' points to its receipt through its amendment log.
@@ -225,8 +323,8 @@ sframe_plan_date_service_url <- function(service) {
 #' @param instrument An `sframe` object, as it will be collected with.
 #' @param path Character. Where to save the receipt, usually `<study>.tsr`
 #'   beside `<study>.sframe`.
-#' @param service Character or NULL. `"digicert"` (the default) or
-#'   `"sectigo"`, or the address of another RFC 3161 service.
+#' @param service Character or NULL. `"freetsa"` (the default), or the
+#'   address of another RFC 3161 service whose terms allow your use.
 #' @param overwrite Logical. Whether to replace an existing receipt.
 #' @return The checked receipt, as [sframe_check_plan_date()] returns it,
 #'   invisibly. The time stamp service not answering is an error of class
@@ -303,8 +401,10 @@ sframe_plan_date_candidates <- function(instrument) {
 #' The checks, in order: the reply is well formed and granted, it dates this
 #' plan's note, its content digest and signature match, the signing
 #' certificate is for time stamping only, it chains to a root in
-#' `openssl::ca_bundle()`, and the date falls inside the certificate's
-#' validity. A receipt that passes every check but the root is reported as
+#' `openssl::ca_bundle()` or to FreeTSA's own root, which surveyframe carries,
+#' and the date falls inside the certificate's validity. The certificates are
+#' judged by the receipt's date, so a receipt still passes after they expire.
+#' A receipt that passes every check but the root is reported as
 #' dated by a service surveyframe does not recognise, and its timing is not
 #' confirmed.
 #'

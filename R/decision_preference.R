@@ -271,9 +271,10 @@ sframe_electre_compute <- function(x, weights, criteria_types,
   anp = paste(
     "ANP normalises each column of the supermatrix to sum to 1 and takes its limit (Saaty, 1996),",
     "by power iteration when the network is primitive and as the stationary eigenvector when it is",
-    "periodic. A reducible network is refused, since its limit depends on where it starts. That",
-    "includes a hierarchy written as a supermatrix, with a goal node and alternatives that feed",
-    "nothing back: a plain hierarchy goes to AHP."),
+    "periodic. A node that nothing leads back to, such as a goal at the top of the network, gets",
+    "a weight of 0. A network that ends in 2 or more separate groups of nodes is refused, since",
+    "its limit depends on where it starts. That includes a hierarchy whose alternatives lead only",
+    "to themselves: a plain hierarchy goes to AHP."),
   topsis = paste(
     "TOPSIS normalises each criterion by its vector (Euclidean) norm, weights it, and ranks the",
     "alternatives by their relative closeness to the ideal point (Hwang & Yoon, 1981)."),

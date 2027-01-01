@@ -1216,7 +1216,10 @@ print.sframe_assumption_report <- function(x, ...) {
 #' @param group Grouping variable for group comparisons.
 #' @param table_vars Two categorical variables for chi-square residuals and
 #'   pairwise proportion tests.
-#' @param measures Repeated binary measures for pairwise McNemar tests.
+#' @param measures Repeated binary measures for pairwise McNemar tests. Each
+#'   pair takes the exact test when fewer than 25 respondents changed, and the
+#'   chi-square test with no continuity correction otherwise, as a McNemar
+#'   question does. `p_method` names the one used.
 #' @param correction Multiple-comparison correction: `"holm"` (the default),
 #'   `"bonferroni"` or `"BH"`.
 #'
@@ -1281,13 +1284,15 @@ sframe_posthoc_results <- function(
   if (method == "cochran_q" && length(measures %||% character(0)) >= 2) {
     pairs <- utils::combn(measures, 2, simplify = FALSE)
     tables$pairwise_mcnemar <- do.call(rbind, lapply(pairs, function(pair) {
-      tbl <- table(data[[pair[1]]], data[[pair[2]]])
-      mt <- tryCatch(stats::mcnemar.test(tbl), error = function(e) NULL)
+      # The rule a McNemar question follows: the exact test below 25 changed
+      # pairs, otherwise chi-square with no continuity correction.
+      mt <- sframe_run_mcnemar(data, list(variables = pair))
       data.frame(
         measure_1 = pair[1],
         measure_2 = pair[2],
-        statistic = if (!is.null(mt)) unname(mt$statistic) else NA_real_,
-        p = if (!is.null(mt)) mt$p.value else NA_real_,
+        statistic = mt$statistic %||% NA_real_,
+        p = mt$p %||% NA_real_,
+        p_method = mt$p_method %||% NA_character_,
         stringsAsFactors = FALSE
       )
     }))
@@ -1587,7 +1592,7 @@ sframe_choice_counts_table <- function(data, columns, kinds, instrument,
           Value = if (option %in% names(labels)) unname(labels[option]) else option,
           Code = col,
           Frequency = if (is.null(w)) as.integer(picked) else picked,
-          Percent = if (valid > 0) round(picked / valid * 100, 1) else NA_real_,
+          Percent = if (valid > 0) round(picked / valid * 100, 2) else NA_real_,
           stringsAsFactors = FALSE))
       }
       fr <- sframe_frequency_one(d, col, d_w, instrument)
@@ -1605,7 +1610,7 @@ sframe_choice_counts_table <- function(data, columns, kinds, instrument,
         }, numeric(1))
       }
       valid <- sum(one$Frequency)
-      one$Percent <- if (valid > 0) round(one$Frequency / valid * 100, 1) else NA_real_
+      one$Percent <- if (valid > 0) round(one$Frequency / valid * 100, 2) else NA_real_
       cbind(data.frame(Variable = rep(label_of(col), nrow(one)), stringsAsFactors = FALSE), one)
     })
     out <- do.call(rbind, rows)

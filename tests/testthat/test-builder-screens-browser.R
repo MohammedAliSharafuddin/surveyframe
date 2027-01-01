@@ -461,6 +461,19 @@ narrow_overflow <- "(function(){function inScroller(e,w){for(var p=e.parentEleme
 # The elements counted above, named, so a failure says which one is wide.
 narrow_overflow_who <- "(function(){function inScroller(e,w){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var x=getComputedStyle(p).overflowX;if((x==='auto'||x==='scroll')&&p.getBoundingClientRect().right<=w+1)return true;}return false;}var w=innerWidth,o=[];document.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width>0&&r.right>w+1&&getComputedStyle(e).visibility!=='hidden'&&!inScroller(e,w))o.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\\s+/).join('.'):'')+' to '+Math.round(r.right)+' px');});return o.join(', ');})()"
 
+test_that("the bar for unsaved work fits a phone, whichever buttons it shows", {
+  s <- ui2_builder(centre_instrument(), width = 390, height = 844)
+  for (w in c(390, 320)) {
+    s$Emulation$setDeviceMetricsOverride(width = w, height = 844, deviceScaleFactor = 1, mobile = TRUE)
+    for (ids in c("['recOffer','recRestore','recDrop']", "['recOpen','recKeep','recDrop']")) {
+      js(s, sprintf("document.getElementById('recTime').textContent='59 minutes';document.getElementById('recBan').hidden=false;['recOffer','recRestore','recOpen','recKeep','recDrop'].forEach(function(i){document.getElementById(i).hidden=%s.indexOf(i)<0;});1", ids))
+      out <- js(s, "[].filter.call(document.querySelectorAll('#recBan,#recBan *'),function(e){var r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth||r.left<0);}).map(function(e){return e.id||e.tagName;}).join(',')")
+      expect_identical(out, "", info = paste(w, ids))
+      expect_identical(js(s, "[].filter.call(document.querySelectorAll('#recBan .btn'),function(e){return e.getClientRects().length>0;}).length"), 2L)
+    }
+  }
+})
+
 test_that("at 390 x 844 Design shows 1 pane at a time, and no page is wider than the viewport", {
   s <- ui2_builder(centre_instrument(), width = 390, height = 844)
   shown <- function(sel) js(s, sprintf("getComputedStyle(document.querySelector('%s')).display!=='none'", sel))

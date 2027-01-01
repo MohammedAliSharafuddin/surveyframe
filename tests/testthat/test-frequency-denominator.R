@@ -15,7 +15,7 @@ cfb_region_freq <- function(method, roles) {
 test_that("the frequency, weighted and descriptives tables agree on North", {
   f <- cfb_region_freq("frequency", list(variable = "g3", weights = "w"))
   north <- f$table$Percent[f$table$Value %in% "North"]
-  expect_equal(north, round(26 / 72 * 100, 1))
+  expect_equal(north, round(26 / 72 * 100, 2))
   expect_equal(f$weighted_table$Weighted_Percent[f$weighted_table$Value %in% "North"], north)
   expect_true(is.na(f$table$Percent[is.na(f$table$Code)]))
   expect_equal(f$table$Frequency[is.na(f$table$Code)], 18L)
