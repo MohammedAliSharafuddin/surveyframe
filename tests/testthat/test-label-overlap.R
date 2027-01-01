@@ -103,3 +103,25 @@ test_that("a Word report gives a 30 word heat map the room it needs", {
   expect_gt(inches[1, 2], 6)
   expect_equal(inches[2, ], c(5, 4), tolerance = 0.02)
 })
+
+test_that("12 long words do not overlap on a correlation, interaction or repeated measures chart", {
+  skip_if_not_installed("ggplot2")
+  skip_on_cran()
+  w <- label_words14
+  set.seed(3)
+  d <- as.data.frame(matrix(sample(1:5, 40 * 12, TRUE), 40, 12))
+  names(d) <- w
+  cells <- data.frame(word = rep(w, each = 8), group = rep(c("Guest", "Staff"), 48),
+                      score = rep(1:4, 24) + rep(1:12, each = 8) / 6)
+  charts <- list(
+    `correlation matrix` = function(palette) sframe_plot_correlation_matrix(d, w, palette = palette),
+    `repeated measures` = function(palette) sframe_plot_repeated_measures(
+      list(test = "repeated_anova", vars = w), d, palette),
+    interaction = function(palette) sframe_plot_interaction(
+      list(test = "anova_two", vars = c("word", "group", "score")), cells, palette)
+  )
+  for (nm in names(charts)) {
+    expect_clear_labels(charts[[nm]], nm, palettes = "web")
+    expect_clear_labels(charts[[nm]], nm, "word", palettes = "print")
+  }
+})

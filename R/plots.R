@@ -1843,12 +1843,13 @@ sframe_plot_correlation_matrix <- function(data, vars, method = "pearson",
     ggplot2::scale_y_discrete(labels = .sframe_title_case_names) +
     theme_surveyframe(palette = palette)
   if (palette == "web") {
-    p + ggplot2::scale_fill_gradient2(low = "#b91c1c", mid = "white", high = brand$teal,
-                                      midpoint = 0, limits = c(-1, 1))
+    p <- p + ggplot2::scale_fill_gradient2(low = "#b91c1c", mid = "white", high = brand$teal,
+                                           midpoint = 0, limits = c(-1, 1))
   } else {
-    p + ggplot2::aes(fill = abs(.data$r)) +
+    p <- p + ggplot2::aes(fill = abs(.data$r)) +
       ggplot2::scale_fill_gradient(low = "white", high = brand$muted, limits = c(0, 1))
   }
+  sframe_turn_x(p)
 }
 
 #' Quality report plot: straight-lining flag rate by scale
@@ -2469,9 +2470,9 @@ sframe_plot_interaction <- function(result, data, palette = c("web", "print")) {
   df$line <- in_order(f2)
   k <- nlevels(df$line)
   dodge <- ggplot2::position_dodge(width = 0.25)
-  ggplot2::ggplot(df, ggplot2::aes(x = .data$x, y = .data$mean, group = .data$line,
-                                   colour = .data$line, linetype = .data$line,
-                                   shape = .data$line)) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$x, y = .data$mean, group = .data$line,
+                                        colour = .data$line, linetype = .data$line,
+                                        shape = .data$line)) +
     ggplot2::geom_errorbar(ggplot2::aes(ymin = .data$ci_low, ymax = .data$ci_high),
                            width = 0.12, linewidth = 0.4, linetype = "solid",
                            position = dodge, na.rm = TRUE) +
@@ -2495,6 +2496,7 @@ sframe_plot_interaction <- function(result, data, palette = c("web", "print")) {
         "%d respondents with all 3 answers, as the test used."), n_used)
     ) +
     theme_surveyframe(palette = palette)
+  sframe_turn_x(p)
 }
 
 #' Paired-comparison slope plot
@@ -2597,7 +2599,7 @@ sframe_plot_repeated_measures <- function(result, data, palette = c("web", "prin
       width = 0.12, colour = brand$ink
     )
   }
-  p +
+  p <- p +
     ggplot2::scale_x_discrete(labels = function(x) sframe_wrap_label(.sframe_title_case_names(x))) +
     ggplot2::labs(
       title = "Ratings across conditions", subtitle = sframe_apa_plain(result$apa),
@@ -2607,6 +2609,7 @@ sframe_plot_repeated_measures <- function(result, data, palette = c("web", "prin
         n_complete)
     ) +
     theme_surveyframe(palette = palette)
+  sframe_turn_x(p)
 }
 
 # Scatter of the residualised x/y values a partial correlation actually
