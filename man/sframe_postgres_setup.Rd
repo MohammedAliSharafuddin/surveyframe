@@ -117,8 +117,7 @@ does this each time it starts.
 }
 
 \section{The log of changed answers}{
-
-Setup also creates a second table, named after the first with \code{_changes} at
+Setup also creates a second table, named after the first with \verb{_changes} at
 its end. From the moment a response is submitted, the database writes a row
 there for each update and each delete: the time, the login, the response's
 ID, and the old and new values of what changed. Answers saved page by page
