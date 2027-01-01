@@ -5424,6 +5424,8 @@ function openSframeText(text){
     var hc=sframeHashCanonical(p.hash);
     if(hc.form==='unknown'){toast('This file names its hash\'s canonical form as '+hc.value+', which this builder does not know. The file needs a newer surveyframe.','err');return;}
     if(!src){toast('Invalid .sframe file.','err');return;}
+    var fmtBad=sframeFormatProblem(p);
+    if(fmtBad){toast(fmtBad,'err',12000);return;}
     S.meta=src.meta||S.meta;S.choices=src.choices||[];S.items=src.items||[];
     S.scales=src.scales||[];S.branching=src.branching||[];S.checks=src.checks||[];
     S.analysis_plan=src.analysis_plan||[];S.models=src.models||[];
@@ -5784,6 +5786,14 @@ function resAmend(ok){
 // it, as write_sframe() writes it, and sframe-schema's instrument profile
 // requires it. A file opened with an older value is saved in this shape.
 var SFRAME_FORMAT='1.0';
+// A newer major format may hold what this builder cannot keep. It is refused
+// in the words read_sframe() uses, and the survey already open stays.
+function sframeFormatProblem(p){
+  var f=p&&p.sframe_format;if(f===undefined||f===null)return null;
+  var m=/^([0-9]+)\.[0-9]+$/.exec(String(f));
+  if(!m)return 'Invalid .sframe file: its format "'+f+'" is not a version number.';
+  return Number(m[1])>Number(SFRAME_FORMAT.split('.')[0])?'This .sframe file uses format '+f+', newer than the '+SFRAME_FORMAT+' this version of surveyframe reads. Update surveyframe to open it.':null;
+}
 // The file as saved, hash still empty. Carried fields and references go back
 // in, each only when present, as write_sframe() in R writes them.
 function sframePayload(){
