@@ -29,7 +29,7 @@ reads 2,800 published responses from \code{psych::bfi}.
 }
 \examples{
 sframe_list_demos()
-head(as.data.frame(sframe_list_demos())[, c("name", "focus")], 3)
+as.data.frame(sframe_list_demos())[1, c("name", "focus")]
 }
 \seealso{
 \code{\link[=sframe_demo]{sframe_demo()}}, \code{\link[=sframe_demo_qmd]{sframe_demo_qmd()}}

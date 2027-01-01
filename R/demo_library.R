@@ -154,7 +154,7 @@ sframe_reference_demo <- function(name) {
 #' @seealso [sframe_demo()], [sframe_demo_qmd()]
 #' @examples
 #' sframe_list_demos()
-#' head(as.data.frame(sframe_list_demos())[, c("name", "focus")], 3)
+#' as.data.frame(sframe_list_demos())[1, c("name", "focus")]
 #' @family Demo functions
 sframe_list_demos <- function() {
   structure(rbind(sframe_demo_index(), sframe_reference_demo_index()),
