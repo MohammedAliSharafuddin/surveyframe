@@ -110,6 +110,26 @@ test_that("marking a response unfinished does not hide the next change", {
   expect_identical(jsonlite::fromJSON(log$old_values[2]), list(q1 = "2"))
 })
 
+test_that("a new ID given in the same step does not hide the next change either", {
+  # The check for earlier log rows looked for the new ID alone, so an answer
+  # changed between these 2 steps went unlogged.
+  st <- log_study()
+  on.exit(st$drop(), add = TRUE)
+  st$save("R1", "2")
+  log_sql(st$researcher, "UPDATE answers SET sframe_complete = 'false', respondent_id = 'X1' WHERE respondent_id = 'R1'", FALSE)
+  log_sql(st$researcher, "UPDATE answers SET respondent_id = 'X2' WHERE respondent_id = 'X1'", FALSE)
+  log_sql(st$researcher, "UPDATE answers SET q1 = '5' WHERE respondent_id = 'X2'", FALSE)
+  log_sql(st$researcher, "UPDATE answers SET sframe_complete = 'true', respondent_id = 'R1' WHERE respondent_id = 'X2'", FALSE)
+  log <- sframe_postgres_change_log("answers", st$owner)
+  expect_identical(nrow(log), 4L)
+  expect_identical(log$respondent_id, c("R1", "X1", "X2", "X2"))
+  expect_identical(jsonlite::fromJSON(log$old_values[3]), list(q1 = "2"))
+  # Deleting the response on request still clears every row about it.
+  sframe_postgres_delete_response("answers", "R1", st$owner)
+  log <- sframe_postgres_change_log("answers", st$owner)
+  expect_true(all(is.na(log$old_values)) && all(is.na(log$new_values)))
+})
+
 test_that("the researcher and the survey login can neither read nor change the log", {
   st <- log_study()
   on.exit(st$drop(), add = TRUE)

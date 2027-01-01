@@ -713,7 +713,8 @@ sframe_pg_create_log <- function(con, table, login, reader) {
   DBI::dbExecute(con, paste0("INSERT INTO ", n$log, " (action) SELECT 'start' WHERE NOT EXISTS (SELECT 1 FROM ", n$log, ")"))
   DBI::dbExecute(con, paste0("ALTER TABLE ", n$log, " ENABLE ROW LEVEL SECURITY"))
   # The log opens with a response's Submit. A row that is in the log stays
-  # logged, so marking a response unfinished does not hide the next change.
+  # logged, so marking a response unfinished does not hide the next change,
+  # and nor does giving it a new ID in the same step.
   # The resume key and the page state are no answers, so they stay out.
   out <- " - ARRAY['sframe_resume_key', 'sframe_answers']"
   DBI::dbExecute(con, paste0(
@@ -723,7 +724,7 @@ sframe_pg_create_log <- function(con, table, login, reader) {
     "    INSERT INTO ", log, " (action, respondent_id, old_values) SELECT 'delete', t.respondent_id, jsonb_strip_nulls(to_jsonb(t)",
     out, ") FROM ", schema, ".", tbl, " t WHERE t.sframe_complete IS DISTINCT FROM 'false';\n    RETURN NULL;\n  END IF;\n",
     "  IF OLD.sframe_complete = 'false' AND NOT EXISTS (SELECT 1 FROM ", log,
-    " l WHERE l.respondent_id = OLD.respondent_id) THEN RETURN NULL; END IF;\n",
+    " l WHERE OLD.respondent_id IN (l.respondent_id, l.new_values ->> 'respondent_id')) THEN RETURN NULL; END IF;\n",
     "  was := to_jsonb(OLD)", out, ";\n",
     "  IF TG_OP = 'DELETE' THEN\n",
     "    INSERT INTO ", log, " (action, respondent_id, old_values) VALUES ('delete', OLD.respondent_id, jsonb_strip_nulls(was));\n",
