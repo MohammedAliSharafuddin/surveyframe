@@ -1,0 +1,434 @@
+{
+  "sframe_format": "1.0",
+  "hash": {
+    "algo": "sha256",
+    "value": "d1585034e2713517d1997e17d2266de181693b3054b11423d63d5085cda2e1e6",
+    "canonical": "rfc8785"
+  },
+  "version": "1.0.0",
+  "meta": {
+    "title": "What makes attendees recommend an event?",
+    "version": "1.0.0",
+    "description": "A covariance-based structural equation model of why attendees recommend an event: whether programme quality and staff support build trust in the organiser, and trust leads to recommendation. The answers are made up, and the model fits without fitting perfectly, so 1 item, 3 AVE values and 1 path need a judgement.",
+    "authors": "Demo author",
+    "languages": "en",
+    "validated": true,
+    "created_at": "2027-01-01T10:30:24Z"
+  },
+  "items": [
+    {
+      "id": "pq_1",
+      "label": "The sessions covered what I came for.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "pq",
+      "reverse": false
+    },
+    {
+      "id": "pq_2",
+      "label": "The speakers explained things clearly.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "pq",
+      "reverse": false
+    },
+    {
+      "id": "pq_3",
+      "label": "The programme was well put together.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "pq",
+      "reverse": false
+    },
+    {
+      "id": "pq_4",
+      "label": "The timetable left room for questions.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "pq",
+      "reverse": false
+    },
+    {
+      "id": "ss_1",
+      "label": "Staff were easy to find.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "ss",
+      "reverse": false
+    },
+    {
+      "id": "ss_2",
+      "label": "Staff answered my questions.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "ss",
+      "reverse": false
+    },
+    {
+      "id": "ss_3",
+      "label": "Staff treated me with respect.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "ss",
+      "reverse": false
+    },
+    {
+      "id": "tr_1",
+      "label": "The organiser keeps its promises.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "tr",
+      "reverse": false
+    },
+    {
+      "id": "tr_2",
+      "label": "I can rely on the organiser.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "tr",
+      "reverse": false
+    },
+    {
+      "id": "tr_3",
+      "label": "The organiser is honest about what it offers.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "tr",
+      "reverse": false
+    },
+    {
+      "id": "tr_4",
+      "label": "The organiser is honest about its prices.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "tr",
+      "reverse": false
+    },
+    {
+      "id": "re_1",
+      "label": "I would recommend the event to a colleague.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "re",
+      "reverse": false
+    },
+    {
+      "id": "re_2",
+      "label": "I would speak well of the event.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "re",
+      "reverse": false
+    },
+    {
+      "id": "re_3",
+      "label": "I have posted about the event online.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "re",
+      "reverse": false
+    }
+  ],
+  "choices": [
+    {
+      "id": "agree5",
+      "values": [1, 2, 3, 4, 5],
+      "labels": ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"],
+      "allow_other": false,
+      "randomise": false
+    }
+  ],
+  "scales": [
+    {
+      "id": "pq",
+      "label": "Programme quality",
+      "items": ["pq_1", "pq_2", "pq_3", "pq_4"],
+      "method": "mean",
+      "min_valid": null
+    },
+    {
+      "id": "ss",
+      "label": "Staff support",
+      "items": ["ss_1", "ss_2", "ss_3"],
+      "method": "mean",
+      "min_valid": null
+    },
+    {
+      "id": "tr",
+      "label": "Trust in the organiser",
+      "items": ["tr_1", "tr_2", "tr_3", "tr_4"],
+      "method": "mean",
+      "min_valid": null
+    },
+    {
+      "id": "re",
+      "label": "Recommendation",
+      "items": ["re_1", "re_2", "re_3"],
+      "method": "mean",
+      "min_valid": null
+    }
+  ],
+  "branching": [],
+  "checks": [],
+  "analysis_plan": [
+    {
+      "id": "RQ1",
+      "research_question": "Do the items measure the 4 constructs they were written for?",
+      "family": "model",
+      "method": "cfa_fit",
+      "roles": {
+        "model": "measurement"
+      },
+      "objective": "O1",
+      "decision_rule": "Accept the measurement model when CFI and TLI are .95 or above, RMSEA .06 or below and SRMR .08 or below. Discuss any item that loads below .50, any AVE below .50 and any HTMT of .85 or above.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "cfa_fit",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ2",
+      "research_question": "Do programme quality and staff support lead to recommendation through trust in the organiser?",
+      "family": "model",
+      "method": "sem_fit",
+      "roles": {
+        "model": "structural"
+      },
+      "options": {
+        "bootstrap": 1000
+      },
+      "objective": "O2",
+      "hypotheses": {
+        "null": "Trust in the organiser does not carry the effect of programme quality to recommendation.",
+        "alternative": "Trust in the organiser carries part of the effect of programme quality to recommendation."
+      },
+      "decision_rule": "Treat a path or an indirect effect as present when its 95% confidence interval excludes 0.",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "sem_fit",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ3",
+      "research_question": "Could a common method explain the correlations?",
+      "family": "model",
+      "method": "cmv",
+      "roles": {
+        "model": "structural"
+      },
+      "objective": "O3",
+      "decision_rule": "Treat common method variance as a concern when the first component explains .50 or more of the variance, or a full collinearity VIF reaches 3.3.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "cmv",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ4",
+      "research_question": "What lavaan syntax fits the same model?",
+      "family": "measurement",
+      "method": "sem_lavaan_syntax",
+      "roles": {
+        "model": "structural"
+      },
+      "objective": "O2",
+      "hypotheses": {
+        "null": "Trust in the organiser does not carry the effect of programme quality to recommendation.",
+        "alternative": "Trust in the organiser carries part of the effect of programme quality to recommendation."
+      },
+      "decision_rule": "Fit the syntax in lavaan and read it by the rule of RQ2.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "sem_lavaan_syntax",
+      "interpretation": "",
+      "citations": []
+    }
+  ],
+  "models": [
+    {
+      "id": "measurement",
+      "label": "Measurement model",
+      "type": "cfa",
+      "engine": "lavaan",
+      "measurement": {
+        "constructs": [
+          {
+            "id": "pq",
+            "label": "Programme quality",
+            "mode": "reflective",
+            "items": ["pq_1", "pq_2", "pq_3", "pq_4"],
+            "weights": null
+          },
+          {
+            "id": "ss",
+            "label": "Staff support",
+            "mode": "reflective",
+            "items": ["ss_1", "ss_2", "ss_3"],
+            "weights": null
+          },
+          {
+            "id": "tr",
+            "label": "Trust in the organiser",
+            "mode": "reflective",
+            "items": ["tr_1", "tr_2", "tr_3", "tr_4"],
+            "weights": null
+          },
+          {
+            "id": "re",
+            "label": "Recommendation",
+            "mode": "reflective",
+            "items": ["re_1", "re_2", "re_3"],
+            "weights": null
+          }
+        ]
+      },
+      "structural": {
+        "paths": [],
+        "covariances": [],
+        "indirect": []
+      },
+      "options": []
+    },
+    {
+      "id": "structural",
+      "label": "Trust as the route to recommendation",
+      "type": "cb_sem",
+      "engine": "lavaan",
+      "measurement": {
+        "constructs": [
+          {
+            "id": "pq",
+            "label": "Programme quality",
+            "mode": "reflective",
+            "items": ["pq_1", "pq_2", "pq_3", "pq_4"],
+            "weights": null
+          },
+          {
+            "id": "ss",
+            "label": "Staff support",
+            "mode": "reflective",
+            "items": ["ss_1", "ss_2", "ss_3"],
+            "weights": null
+          },
+          {
+            "id": "tr",
+            "label": "Trust in the organiser",
+            "mode": "reflective",
+            "items": ["tr_1", "tr_2", "tr_3", "tr_4"],
+            "weights": null
+          },
+          {
+            "id": "re",
+            "label": "Recommendation",
+            "mode": "reflective",
+            "items": ["re_1", "re_2", "re_3"],
+            "weights": null
+          }
+        ]
+      },
+      "structural": {
+        "paths": [
+          {
+            "from": "pq",
+            "to": "tr",
+            "label": null
+          },
+          {
+            "from": "ss",
+            "to": "tr",
+            "label": null
+          },
+          {
+            "from": "tr",
+            "to": "re",
+            "label": null
+          },
+          {
+            "from": "pq",
+            "to": "re",
+            "label": null
+          },
+          {
+            "from": "ss",
+            "to": "re",
+            "label": null
+          }
+        ],
+        "covariances": [],
+        "indirect": [
+          {
+            "from": "pq",
+            "through": "tr",
+            "to": "re",
+            "label": null
+          },
+          {
+            "from": "ss",
+            "through": "tr",
+            "to": "re",
+            "label": null
+          }
+        ]
+      },
+      "options": []
+    }
+  ],
+  "render": {
+    "welcome": {
+      "title": "What makes attendees recommend an event?",
+      "intro_text": "Thank you for taking part. This survey takes a few minutes.",
+      "consent_text": "I agree to take part, and for my answers to be used for this study.",
+      "consent_required": true,
+      "start_label": "Start"
+    },
+    "thankyou": {
+      "message": "Thank you for completing this survey."
+    }
+  },
+  "study": {
+    "problem": "An organiser sees that satisfied attendees do not always recommend its events, and wants to know whether trust in the organiser is the missing step.",
+    "objectives": [
+      {
+        "id": "O1",
+        "text": "Check that the items measure the 4 constructs."
+      },
+      {
+        "id": "O2",
+        "text": "Estimate the paths from programme quality and staff support, through trust, to recommendation."
+      },
+      {
+        "id": "O3",
+        "text": "Check whether a common method could explain the results."
+      }
+    ],
+    "sampling": {
+      "population": "Attendees of a professional event",
+      "method": "convenience",
+      "planned_n": 300
+    }
+  }
+}

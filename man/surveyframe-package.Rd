@@ -20,7 +20,7 @@ screen the left menu groups the same screens as Design and Plan, Host and
 Collect, Responses, and Report. \code{launch_studio(demo = "first_survey")} opens it on a
 whole survey to try, and in RStudio the Addins menu opens the same
 screens. In code, \code{sframe_demo("first_survey")} loads the same survey,
-and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 25 teaching demos.
+and \code{\link[=sframe_list_demos]{sframe_list_demos()}} lists 27 teaching demos.
 
 The functions below are grouped by stage: Design, Plan, Collect, Analyse
 and Report. Design covers

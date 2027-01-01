@@ -46,9 +46,8 @@ test_that("sframe_list_demos() lists the reference datasets apart", {
   expect_setequal(ref$name, c("tourism_services", "input_types", "collected_elsewhere"))
   # listed after the teaching demos
   expect_identical(utils::tail(idx$name, 3), ref$name)
-  # 25 since weighted_survey, citing_sources and mediation_moderation were
-  # added.
-  expect_identical(sum(idx$focus != "reference"), 25L)
+  # 27 since cb_sem and pls_sem were added.
+  expect_identical(sum(idx$focus != "reference"), 27L)
 })
 
 test_that("the old loaders forward to sframe_demo()", {

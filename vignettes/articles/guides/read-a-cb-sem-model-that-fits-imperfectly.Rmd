@@ -1,0 +1,41 @@
+---
+title: "How to read a CB-SEM model that fits imperfectly"
+description: "Fit a covariance-based structural equation model and judge the parts that fall short of its plan."
+---
+
+Fit a covariance-based structural equation model and judge the parts that fall short of its plan.
+
+The example in this guide is *What makes attendees recommend an event?*, a covariance-based structural equation model of why attendees recommend an event: whether programme quality and staff support build trust in the organiser, and trust leads to recommendation. The answers are made up, and the model fits without fitting perfectly, so 1 item, 3 AVE values and 1 path need a judgement.
+
+## In SurveyStudio
+
+1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `cb_sem`.
+2. On **Design**, see the 4 scales. Each construct of the model is 1 scale.
+3. Open **Plan**. RQ1 checks the measurement model, and RQ2 fits the paths once it has reported that check.
+4. On **Analyse**, read RQ1 first. 1 item loads below the plan's .50, and 3 constructs have an AVE just under .50. Look at the item's wording, decide whether to keep it and say so in your report.
+5. Read RQ2. The path from staff support to recommendation has an interval that includes 0, so report it as not shown by these data. Do not report it as no effect.
+
+## In R
+
+```r
+d <- sframe_demo("cb_sem")
+results <- run_analysis_plan(d$responses, d$instrument)
+results$RQ2$apa
+```
+
+## The research questions and what the report gives
+
+| Research question | Method | What the report gives |
+|---|---|---|
+| Do the items measure the 4 constructs they were written for? | Confirmatory factor analysis (fitted with lavaan) | The APA 7 sentence and a table, with a chart where the method has one |
+| Do programme quality and staff support lead to recommendation through trust in the organiser? | Structural equation model (fitted with lavaan) | The APA 7 sentence and a table, with a chart where the method has one |
+| Could a common method explain the correlations? | Common method variance checks | The APA 7 sentence and a table, with a chart where the method has one |
+| What lavaan syntax fits the same model? | Structural equation model (lavaan syntax) | The model syntax, ready for you to fit in lavaan or seminr |
+
+Run the example in SurveyStudio or R to see the results, each marked as demonstration data.
+
+## Related
+
+- [Questionnaire templates](../templates.html)
+- [All how-to guides](../guides.html)
+

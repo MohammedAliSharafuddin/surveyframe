@@ -1,5 +1,5 @@
 # data-raw/build_demo_library.R
-# Builds the surveyframe demo library: 22 small, single-purpose instruments
+# Builds the surveyframe demo library: 27 small, single-purpose instruments
 # with seeded response data, written to inst/extdata/demos/.
 #
 # Each demo does one job, so a failure points at one method rather than at a
@@ -1611,6 +1611,137 @@ to100 <- function(z) round(pmin(100, pmax(0, 50 + 15 * z)))
 mm$workload <- to100(w); mm$support <- to100(su)
 mm$stress <- to100(st); mm$wellbeing <- to100(wb)
 write_demo("mediation_moderation", mediation_moderation, mm)
+
+# --- 26. cb_sem ------------------------------------------------------------
+# CB-SEM as it usually comes out: a model that fits without fitting
+# perfectly, 1 weak item and 1 path whose interval includes 0. The misfit is
+# put there on purpose. tr_3 and tr_4 share wording, so their errors
+# correlate, and pq_4 also carries some staff support, which the declared
+# model leaves out. re_3 loads .44, below the plan's .50. Staff support has
+# almost no direct path to recommendation.
+set.seed(4126)
+n <- 300
+cb_items <- list(
+  pq = c("The sessions covered what I came for.", "The speakers explained things clearly.",
+         "The programme was well put together.", "The timetable left room for questions."),
+  ss = c("Staff were easy to find.", "Staff answered my questions.", "Staff treated me with respect."),
+  tr = c("The organiser keeps its promises.", "I can rely on the organiser.",
+         "The organiser is honest about what it offers.", "The organiser is honest about its prices."),
+  re = c("I would recommend the event to a colleague.", "I would speak well of the event.",
+         "I have posted about the event online."))
+cb_names <- c(pq = "Programme quality", ss = "Staff support", tr = "Trust in the organiser", re = "Recommendation")
+cb_ids <- lapply(stats::setNames(names(cb_items), names(cb_items)), function(k) paste0(k, "_", seq_along(cb_items[[k]])))
+cb_constructs <- lapply(names(cb_items), function(k) sf_construct(k, label = cb_names[[k]], items = cb_ids[[k]]))
+cb_sem <- sf_instrument(
+  title = "What makes attendees recommend an event?", version = "1.0.0",
+  description = "A covariance-based structural equation model, from its measurement model to its paths.",
+  components = c(
+    list(agree5()),
+    unlist(lapply(names(cb_items), function(k) mk(k, cb_items[[k]], k)), recursive = FALSE),
+    lapply(names(cb_items), function(k) sf_scale(k, cb_names[[k]], items = cb_ids[[k]]))),
+  models = list(
+    sf_model(id = "measurement", label = "Measurement model", type = "cfa", engine = "lavaan",
+             constructs = cb_constructs),
+    sf_model(id = "structural", label = "Trust as the route to recommendation", type = "cb_sem", engine = "lavaan",
+             constructs = cb_constructs,
+             paths = list(sf_path("pq", "tr"), sf_path("ss", "tr"), sf_path("tr", "re"),
+                          sf_path("pq", "re"), sf_path("ss", "re")),
+             indirect = list(sf_indirect("pq", "tr", "re"), sf_indirect("ss", "tr", "re")))),
+  analysis_plan = list(
+    list(id = "RQ1", research_question = "Do the items measure the 4 constructs they were written for?",
+         family = "model", method = "cfa_fit", roles = list(model = "measurement")),
+    # 1,000 bootstrap draws keep the demo quick. A study keeps the default.
+    list(id = "RQ2", research_question = "Do programme quality and staff support lead to recommendation through trust in the organiser?",
+         family = "model", method = "sem_fit", roles = list(model = "structural"), options = list(bootstrap = 1000)),
+    list(id = "RQ3", research_question = "Could a common method explain the correlations?",
+         family = "model", method = "cmv", roles = list(model = "structural")),
+    list(id = "RQ4", research_question = "What lavaan syntax fits the same model?",
+         family = "measurement", method = "sem_lavaan_syntax", roles = list(model = "structural")))
+)
+cbs <- frame_of(n, 26)
+local({
+  lam <- list(pq = c(.78, .72, .75), ss = c(.80, .74, .70), tr = c(.76, .80, .68, .66), re = c(.84, .78, .44))
+  e <- matrix(stats::rnorm(n * 4), n)
+  pq <- e[, 1]
+  ss <- .40 * pq + sqrt(1 - .40^2) * e[, 2]
+  tr <- .48 * pq + .24 * ss
+  tr <- tr + sqrt(1 - stats::var(tr)) * e[, 3]
+  re <- .46 * tr + .20 * pq + .04 * ss
+  re <- re + sqrt(1 - stats::var(re)) * e[, 4]
+  shared <- stats::rnorm(n)
+  f <- list(pq = pq, ss = ss, tr = tr, re = re)
+  for (k in names(f)) for (j in seq_along(cb_items[[k]])) {
+    noise <- stats::rnorm(n)
+    x <- if (k == "pq" && j == 4) .50 * pq + .28 * ss + .76 * noise else {
+      if (k == "tr" && j > 2) noise <- sqrt(.35) * shared + sqrt(.65) * noise
+      lam[[k]][j] * f[[k]] + sqrt(1 - lam[[k]][j]^2) * noise
+    }
+    cbs[[paste0(k, "_", j)]] <<- lik(x)
+  }
+})
+write_demo("cb_sem", cb_sem, cbs)
+
+# --- 27. pls_sem -----------------------------------------------------------
+# PLS-SEM with what CB-SEM cannot hold: a formative construct. Event
+# organisation is made up of 4 separate parts, and the last of them, the
+# catering, was drawn with almost no weight, so its p value is above .05. it_3
+# loads near .60, below the .708 usually asked for, and 2 direct paths to
+# intention have intervals that include 0.
+set.seed(4127)
+n <- 200
+pls_items <- list(
+  og = c("Registration was quick.", "The signs made it easy to find each room.",
+         "The sessions started on time.", "The catering suited my needs."),
+  co = c("The content was useful to my work.", "The content was up to date.", "The content went deep enough."),
+  va = c("The event was worth its price.", "The event was worth my time.", "I got more from the event than I paid for."),
+  it = c("I intend to come next year.", "I have next year's dates in mind.", "I would come even if it cost more."))
+pls_names <- c(og = "Event organisation", co = "Content", va = "Perceived value", it = "Intention to return")
+pls_ids <- lapply(stats::setNames(names(pls_items), names(pls_items)), function(k) paste0(k, "_", seq_along(pls_items[[k]])))
+pls_sem <- sf_instrument(
+  title = "What makes an event worth coming back to?", version = "1.0.0",
+  description = "A partial least squares structural equation model with 1 formative construct.",
+  components = c(
+    list(agree5()),
+    # Event organisation is no scale: its items are its parts, and they need
+    # not agree with each other.
+    lapply(seq_along(pls_items$og), function(k) sf_item(pls_ids$og[k], pls_items$og[k], type = "likert", choice_set = "agree5")),
+    unlist(lapply(c("co", "va", "it"), function(k) mk(k, pls_items[[k]], k)), recursive = FALSE),
+    lapply(c("co", "va", "it"), function(k) sf_scale(k, pls_names[[k]], items = pls_ids[[k]]))),
+  models = list(
+    sf_model(id = "value", label = "Value as the route to return", type = "pls_sem", engine = "seminr",
+             constructs = lapply(names(pls_items), function(k) sf_construct(
+               k, label = pls_names[[k]], items = pls_ids[[k]], mode = if (k == "og") "formative" else "reflective")),
+             paths = list(sf_path("og", "va"), sf_path("co", "va"), sf_path("va", "it"),
+                          sf_path("og", "it"), sf_path("co", "it")))),
+  analysis_plan = list(
+    list(id = "RQ1", research_question = "Do organisation and content raise the intention to return, and does perceived value?",
+         family = "model", method = "pls_sem_fit", roles = list(model = "value"), options = list(bootstrap = 1000)),
+    list(id = "RQ2", research_question = "Are the 3 scales reliable enough to read on their own?",
+         family = "reliability", method = "reliability_omega", roles = list(scales = c("co", "va", "it"))),
+    list(id = "RQ3", research_question = "What seminr syntax fits the same model?",
+         family = "measurement", method = "seminr_syntax", roles = list(model = "value")))
+)
+pls <- frame_of(n, 27)
+local({
+  og <- matrix(stats::rnorm(n * 4), n)
+  R <- matrix(.30, 4, 4)
+  diag(R) <- 1
+  og <- og %*% chol(R)
+  org <- drop(og %*% c(.55, .40, .30, .02))
+  org <- org / stats::sd(org)
+  co <- .35 * org + sqrt(1 - .35^2) * stats::rnorm(n)
+  va <- .28 * org + .42 * co
+  va <- va + sqrt(1 - stats::var(va)) * stats::rnorm(n)
+  it <- .50 * va + .16 * co + .05 * org
+  it <- it + sqrt(1 - stats::var(it)) * stats::rnorm(n)
+  lam <- list(co = c(.84, .80, .76), va = c(.86, .82, .78), it = c(.88, .82, .50))
+  f <- list(co = co, va = va, it = it)
+  for (j in 1:4) pls[[paste0("og_", j)]] <<- lik(og[, j])
+  for (k in names(f)) for (j in 1:3) {
+    pls[[paste0(k, "_", j)]] <<- lik(lam[[k]][j] * f[[k]] + sqrt(1 - lam[[k]][j]^2) * stats::rnorm(n))
+  }
+})
+write_demo("pls_sem", pls_sem, pls)
 
 # --- 21. instrument_revision ----------------------------------------------
 # A disclosed amendment: what changed, why, and who signed it off.

@@ -5,7 +5,7 @@
 # tests/testthat/test-demo-data.R fails when a dataset and its demo differ.
 #
 # 5 demos reuse the answers of another demo, and collected_elsewhere reads
-# psych::bfi, which belongs to the psych package, so 22 of the 28 have a
+# psych::bfi, which belongs to the psych package, so 24 of the 30 have a
 # dataset of their own.
 
 pkgload::load_all(".", quiet = TRUE)

@@ -1,5 +1,5 @@
 # R/demo_library.R
-# The demo library: 22 small, single-purpose demos that serve twice over, as
+# The demo library: 27 small, single-purpose demos that serve twice over, as
 # fixtures that point at one method when something breaks, and as worked
 # examples somebody can follow for their own survey.
 #
@@ -45,6 +45,10 @@ sframe_demo_index <- function() {
       "likert", "efa_readiness, efa_solution"),
     d("sem_pls", "analysis", "A declared path model, and the syntax it generates",
       "likert", "sem_lavaan_syntax, seminr_syntax, mediation"),
+    d("cb_sem", "analysis", "A CB-SEM model that fits without fitting perfectly, and how to read it",
+      "likert", "cfa_fit, sem_fit, cmv, sem_lavaan_syntax"),
+    d("pls_sem", "analysis", "A PLS-SEM model with a formative construct, and how to read it",
+      "likert", "pls_sem_fit, reliability_omega, seminr_syntax"),
     d("branching", "analysis", "Skip logic, and why a skipped question differs from a missing answer",
       "single_choice, numeric, text", "frequency, descriptives, missing_data"),
     d("open_text", "analysis", "What surveyframe can do with free text",
@@ -133,7 +137,7 @@ sframe_reference_demo <- function(name) {
 #' failure points at one method and a reader can hold the whole questionnaire
 #' in view. Use [sframe_demo()] to load one.
 #'
-#' The 25 teaching demos come first. The last 3 rows, with focus
+#' The 27 teaching demos come first. The last 3 rows, with focus
 #' `"reference"`, are larger datasets: `"tourism_services"`, a realistic
 #' multi-scale instrument, `"input_types"`, which uses every input type
 #' SurveyBuilder and SurveyStudio support, and `"collected_elsewhere"`, which
@@ -193,7 +197,7 @@ sframe_demo_dir <- function() {
 
 #' Load one bundled demo
 #'
-#' One of the 25 demos in the teaching library: 19 analysis examples, 3
+#' One of the 27 demos in the teaching library: 21 analysis examples, 3
 #' presentation examples and 3 provenance examples. Or 1 of the 3 reference
 #' datasets: `"tourism_services"`, a realistic multi-scale instrument,
 #' `"input_types"`, which uses every input type SurveyBuilder and
@@ -238,7 +242,7 @@ sframe_demo_dir <- function() {
 #' their own, and `"collected_elsewhere"` uses `psych::bfi`.
 #'
 #' @section How the demos may be used:
-#' The responses of the 25 teaching demos and of `"tourism_services"` and
+#' The responses of the 27 teaching demos and of `"tourism_services"` and
 #' `"input_types"` are simulated. Each respondent id starts with `DEMO-`, and
 #' a `data_status` column says
 #' "Demonstration data, not collected from participants". Every output made

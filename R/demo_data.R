@@ -420,7 +420,7 @@
 #' The answers are made up for teaching.
 #'
 #'
-#' @format A data frame with 150 rows and 13 columns:
+#' @format A data frame with 150 rows and 14 columns:
 #' \describe{
 #'   \item{\code{respondent_id}}{An ID for each respondent.}
 #'   \item{\code{started_at}}{When the respondent opened the survey.}
@@ -435,6 +435,7 @@
 #'   \item{\code{it_1}}{I will attend next year.}
 #'   \item{\code{it_2}}{I would recommend it to a colleague.}
 #'   \item{\code{it_3}}{I would pay to attend again.}
+#'   \item{\code{attendance}}{Had you attended this programme before?}
 #' }
 #' @section 2 ways to load this demo:
 #' **The answers only:** `demo_sem_pls` is a plain data frame, ready for any R
@@ -454,6 +455,99 @@
 #' @seealso [sframe_demo()], [sframe_list_demos()]
 #' @keywords datasets
 "demo_sem_pls"
+
+#' Demo answers: What makes attendees recommend an event?
+#'
+#' The answers of the `cb_sem` demo, as a plain data frame.
+#' A CB-SEM model that fits without fitting perfectly, and how to read it.
+#' The answers are made up for teaching.
+#'
+#'
+#' @format A data frame with 300 rows and 18 columns:
+#' \describe{
+#'   \item{\code{respondent_id}}{An ID for each respondent.}
+#'   \item{\code{started_at}}{When the respondent opened the survey.}
+#'   \item{\code{submitted_at}}{When the answers were sent.}
+#'   \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
+#'   \item{\code{pq_1}}{The sessions covered what I came for.}
+#'   \item{\code{pq_2}}{The speakers explained things clearly.}
+#'   \item{\code{pq_3}}{The programme was well put together.}
+#'   \item{\code{pq_4}}{The timetable left room for questions.}
+#'   \item{\code{ss_1}}{Staff were easy to find.}
+#'   \item{\code{ss_2}}{Staff answered my questions.}
+#'   \item{\code{ss_3}}{Staff treated me with respect.}
+#'   \item{\code{tr_1}}{The organiser keeps its promises.}
+#'   \item{\code{tr_2}}{I can rely on the organiser.}
+#'   \item{\code{tr_3}}{The organiser is honest about what it offers.}
+#'   \item{\code{tr_4}}{The organiser is honest about its prices.}
+#'   \item{\code{re_1}}{I would recommend the event to a colleague.}
+#'   \item{\code{re_2}}{I would speak well of the event.}
+#'   \item{\code{re_3}}{I have posted about the event online.}
+#' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_cb_sem` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("cb_sem")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
+#' @source Made up by the surveyframe authors.
+#' @examples
+#' head(demo_cb_sem[1:6], 3)
+#' # The same answers with their questionnaire and plan
+#' demo <- sframe_demo("cb_sem")
+#' demo$instrument
+#' @seealso [sframe_demo()], [sframe_list_demos()]
+#' @keywords datasets
+"demo_cb_sem"
+
+#' Demo answers: What makes an event worth coming back to?
+#'
+#' The answers of the `pls_sem` demo, as a plain data frame.
+#' A PLS-SEM model with a formative construct, and how to read it.
+#' The answers are made up for teaching.
+#'
+#'
+#' @format A data frame with 200 rows and 17 columns:
+#' \describe{
+#'   \item{\code{respondent_id}}{An ID for each respondent.}
+#'   \item{\code{started_at}}{When the respondent opened the survey.}
+#'   \item{\code{submitted_at}}{When the answers were sent.}
+#'   \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
+#'   \item{\code{og_1}}{Registration was quick.}
+#'   \item{\code{og_2}}{The signs made it easy to find each room.}
+#'   \item{\code{og_3}}{The sessions started on time.}
+#'   \item{\code{og_4}}{The catering suited my needs.}
+#'   \item{\code{co_1}}{The content was useful to my work.}
+#'   \item{\code{co_2}}{The content was up to date.}
+#'   \item{\code{co_3}}{The content went deep enough.}
+#'   \item{\code{va_1}}{The event was worth its price.}
+#'   \item{\code{va_2}}{The event was worth my time.}
+#'   \item{\code{va_3}}{I got more from the event than I paid for.}
+#'   \item{\code{it_1}}{I intend to come next year.}
+#'   \item{\code{it_2}}{I have next year's dates in mind.}
+#'   \item{\code{it_3}}{I would come even if it cost more.}
+#' }
+#' @section 2 ways to load this demo:
+#' **The answers only:** `demo_pls_sem` is a plain data frame, ready for any R
+#' function.
+#'
+#' **The whole demo:** `demo <- sframe_demo("pls_sem")` loads the
+#' questionnaire with its analysis plan (`demo$instrument`) and the same answers
+#' (`demo$responses`), with files for the codebook (`demo$codebook_path`) and
+#' the results to expect (`demo$results_path`).
+#' `run_analysis_plan(demo$responses, demo$instrument)` works out the results.
+#' @source Made up by the surveyframe authors.
+#' @examples
+#' head(demo_pls_sem[1:6], 3)
+#' # The same answers with their questionnaire and plan
+#' demo <- sframe_demo("pls_sem")
+#' demo$instrument
+#' @seealso [sframe_demo()], [sframe_list_demos()]
+#' @keywords datasets
+"demo_pls_sem"
 
 #' Demo answers: Questions that depend on who you are
 #'

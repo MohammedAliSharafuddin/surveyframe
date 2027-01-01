@@ -67,6 +67,12 @@ is reported as such, with its reason, in place of normal-looking numbers.
 * An EFA with an oblimin or varimax rotation runs the rotation to full
   convergence. At GPArotation's default stopping point a loading near 0
   differed by platform in its 5th decimal.
+* 2 teaching demos give 1 model each to judge. `cb_sem` fits a CB-SEM whose
+  fit is good and whose weakest item and 1 path fall short of the plan.
+  `pls_sem` fits a PLS-SEM with a formative construct. The answers of both
+  are made up, and `demo_cb_sem` and `demo_pls_sem` hold them as plain data
+  frames.
+* `demo_sem_pls` holds the `attendance` column of its demo.
 
 ## SurveyBuilder
 

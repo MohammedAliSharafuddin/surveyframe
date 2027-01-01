@@ -1,0 +1,335 @@
+{
+  "sframe_format": "1.0",
+  "hash": {
+    "algo": "sha256",
+    "value": "8cdd2b1e9753ee49005f6a3c70b4b03dae0cc12dcb69ccdfad59b9abef677201",
+    "canonical": "rfc8785"
+  },
+  "version": "1.0.0",
+  "meta": {
+    "title": "What makes an event worth coming back to?",
+    "version": "1.0.0",
+    "description": "A partial least squares structural equation model of why attendees come back: whether the organisation and the content of an event raise its perceived value, and value the intention to return. Event organisation is formative, made up of 4 parts. The answers are made up, and 1 part, 1 item and 2 paths need a judgement.",
+    "authors": "Demo author",
+    "languages": "en",
+    "validated": true,
+    "created_at": "2027-01-01T10:30:53Z"
+  },
+  "items": [
+    {
+      "id": "og_1",
+      "label": "Registration was quick.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "reverse": false
+    },
+    {
+      "id": "og_2",
+      "label": "The signs made it easy to find each room.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "reverse": false
+    },
+    {
+      "id": "og_3",
+      "label": "The sessions started on time.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "reverse": false
+    },
+    {
+      "id": "og_4",
+      "label": "The catering suited my needs.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "reverse": false
+    },
+    {
+      "id": "co_1",
+      "label": "The content was useful to my work.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "co",
+      "reverse": false
+    },
+    {
+      "id": "co_2",
+      "label": "The content was up to date.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "co",
+      "reverse": false
+    },
+    {
+      "id": "co_3",
+      "label": "The content went deep enough.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "co",
+      "reverse": false
+    },
+    {
+      "id": "va_1",
+      "label": "The event was worth its price.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "va",
+      "reverse": false
+    },
+    {
+      "id": "va_2",
+      "label": "The event was worth my time.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "va",
+      "reverse": false
+    },
+    {
+      "id": "va_3",
+      "label": "I got more from the event than I paid for.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "va",
+      "reverse": false
+    },
+    {
+      "id": "it_1",
+      "label": "I intend to come next year.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "it",
+      "reverse": false
+    },
+    {
+      "id": "it_2",
+      "label": "I have next year's dates in mind.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "it",
+      "reverse": false
+    },
+    {
+      "id": "it_3",
+      "label": "I would come even if it cost more.",
+      "type": "likert",
+      "required": false,
+      "choice_set": "agree5",
+      "scale_id": "it",
+      "reverse": false
+    }
+  ],
+  "choices": [
+    {
+      "id": "agree5",
+      "values": [1, 2, 3, 4, 5],
+      "labels": ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"],
+      "allow_other": false,
+      "randomise": false
+    }
+  ],
+  "scales": [
+    {
+      "id": "co",
+      "label": "Content",
+      "items": ["co_1", "co_2", "co_3"],
+      "method": "mean",
+      "min_valid": null
+    },
+    {
+      "id": "va",
+      "label": "Perceived value",
+      "items": ["va_1", "va_2", "va_3"],
+      "method": "mean",
+      "min_valid": null
+    },
+    {
+      "id": "it",
+      "label": "Intention to return",
+      "items": ["it_1", "it_2", "it_3"],
+      "method": "mean",
+      "min_valid": null
+    }
+  ],
+  "branching": [],
+  "checks": [],
+  "analysis_plan": [
+    {
+      "id": "RQ1",
+      "research_question": "Do organisation and content raise the intention to return, and does perceived value?",
+      "family": "model",
+      "method": "pls_sem_fit",
+      "roles": {
+        "model": "value"
+      },
+      "options": {
+        "bootstrap": 1000
+      },
+      "objective": "O1",
+      "hypotheses": {
+        "null": "Perceived value has no effect on the intention to return.",
+        "alternative": "Perceived value has an effect on the intention to return."
+      },
+      "decision_rule": "Treat a path as present when its 95% bootstrap confidence interval excludes 0, and a formative weight when its p value is below .05. Discuss any outer loading below .708 and any indicator VIF of 5 or above.",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "pls_sem_fit",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ2",
+      "research_question": "Are the 3 scales reliable enough to read on their own?",
+      "family": "reliability",
+      "method": "reliability_omega",
+      "roles": {
+        "scales": [
+          "co",
+          "va",
+          "it"
+        ]
+      },
+      "objective": "O2",
+      "decision_rule": "Treat a scale as reliable when omega is .70 or above.",
+      "options": [],
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "reliability_omega",
+      "interpretation": "",
+      "citations": []
+    },
+    {
+      "id": "RQ3",
+      "research_question": "What seminr syntax fits the same model?",
+      "family": "measurement",
+      "method": "seminr_syntax",
+      "roles": {
+        "model": "value"
+      },
+      "objective": "O1",
+      "options": [],
+      "decision_rule": "",
+      "reporting_references": [],
+      "status": "draft",
+      "requires_data": true,
+      "test": "seminr_syntax",
+      "interpretation": "",
+      "citations": []
+    }
+  ],
+  "models": [
+    {
+      "id": "value",
+      "label": "Value as the route to return",
+      "type": "pls_sem",
+      "engine": "seminr",
+      "measurement": {
+        "constructs": [
+          {
+            "id": "og",
+            "label": "Event organisation",
+            "mode": "formative",
+            "items": ["og_1", "og_2", "og_3", "og_4"],
+            "weights": null
+          },
+          {
+            "id": "co",
+            "label": "Content",
+            "mode": "reflective",
+            "items": ["co_1", "co_2", "co_3"],
+            "weights": null
+          },
+          {
+            "id": "va",
+            "label": "Perceived value",
+            "mode": "reflective",
+            "items": ["va_1", "va_2", "va_3"],
+            "weights": null
+          },
+          {
+            "id": "it",
+            "label": "Intention to return",
+            "mode": "reflective",
+            "items": ["it_1", "it_2", "it_3"],
+            "weights": null
+          }
+        ]
+      },
+      "structural": {
+        "paths": [
+          {
+            "from": "og",
+            "to": "va",
+            "label": null
+          },
+          {
+            "from": "co",
+            "to": "va",
+            "label": null
+          },
+          {
+            "from": "va",
+            "to": "it",
+            "label": null
+          },
+          {
+            "from": "og",
+            "to": "it",
+            "label": null
+          },
+          {
+            "from": "co",
+            "to": "it",
+            "label": null
+          }
+        ],
+        "covariances": [],
+        "indirect": []
+      },
+      "options": []
+    }
+  ],
+  "render": {
+    "welcome": {
+      "title": "What makes an event worth coming back to?",
+      "intro_text": "Thank you for taking part. This survey takes a few minutes.",
+      "consent_text": "I agree to take part, and for my answers to be used for this study.",
+      "consent_required": true,
+      "start_label": "Start"
+    },
+    "thankyou": {
+      "message": "Thank you for completing this survey."
+    }
+  },
+  "study": {
+    "problem": "An organiser has money for 1 improvement and needs to know which part of the event raises its value to attendees and their intention to return.",
+    "objectives": [
+      {
+        "id": "O1",
+        "text": "Estimate which parts of the organisation, and how much the content, raise perceived value and the intention to return."
+      },
+      {
+        "id": "O2",
+        "text": "Check that the 3 scales are reliable."
+      }
+    ],
+    "sampling": {
+      "population": "Attendees of a professional event",
+      "method": "convenience",
+      "planned_n": 200
+    }
+  }
+}

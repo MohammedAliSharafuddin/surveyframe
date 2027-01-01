@@ -29,6 +29,8 @@ Follow a complete task, from setting up a questionnaire to analysing responses a
 - [How to predict a yes or no, an ordered rating or a choice](guides/predict-a-yes-or-no-an-ordered-rating-or-a-choice.html)
 - [How to check whether your items measure the factors you assumed](guides/check-whether-your-items-measure-the-factors-you-assumed.html)
 - [How to test a measurement and structural model](guides/test-a-measurement-and-structural-model.html)
+- [How to read a CB-SEM model that fits imperfectly](guides/read-a-cb-sem-model-that-fits-imperfectly.html)
+- [How to read a PLS-SEM model with a formative construct](guides/read-a-pls-sem-model-with-a-formative-construct.html)
 - [How to analyse open-ended answers](guides/analyse-open-ended-answers.html)
 - [How to choose between options on multiple criteria](guides/choose-between-options-on-multiple-criteria.html)
 - [How to analyse a survey with fewer than 30 respondents](guides/analyse-a-survey-with-fewer-than-30-respondents.html)

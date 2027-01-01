@@ -135,4 +135,4 @@ The same 6 stages run in SurveyStudio. See
 [Run a study in SurveyStudio](run-a-study-in-surveystudio.html).
 
 To practise on a study close to yours, [Learn by example](learn-by-example.html)
-walks through 25 teaching demos, from a first survey to models and provenance.
+walks through 27 teaching demos, from a first survey to models and provenance.

@@ -264,6 +264,37 @@ demo_stories <- list(
               RQ9 = "Treat common method variance as a concern when the first component explains .50 or more of the variance, or a full collinearity VIF reaches 3.3.",
               RQ10 = "Accept each level of invariance when CFI drops by .01 or less from the level before.")),
 
+  cb_sem = list(
+    description = "A covariance-based structural equation model of why attendees recommend an event: whether programme quality and staff support build trust in the organiser, and trust leads to recommendation. The answers are made up, and the model fits without fitting perfectly, so 1 item, 3 AVE values and 1 path need a judgement.",
+    study = list(
+      problem = "An organiser sees that satisfied attendees do not always recommend its events, and wants to know whether trust in the organiser is the missing step.",
+      objectives = obj(O1 = "Check that the items measure the 4 constructs.",
+                       O2 = "Estimate the paths from programme quality and staff support, through trust, to recommendation.",
+                       O3 = "Check whether a common method could explain the results."),
+      sampling = list(population = "Attendees of a professional event", method = "convenience", planned_n = 300L)),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3", RQ4 = "O2"),
+    hyp = list(RQ2 = hyp("Trust in the organiser does not carry the effect of programme quality to recommendation.",
+                         "Trust in the organiser carries part of the effect of programme quality to recommendation."),
+               RQ4 = hyp("Trust in the organiser does not carry the effect of programme quality to recommendation.",
+                         "Trust in the organiser carries part of the effect of programme quality to recommendation.")),
+    rules = c(RQ1 = "Accept the measurement model when CFI and TLI are .95 or above, RMSEA .06 or below and SRMR .08 or below. Discuss any item that loads below .50, any AVE below .50 and any HTMT of .85 or above.",
+              RQ2 = "Treat a path or an indirect effect as present when its 95% confidence interval excludes 0.",
+              RQ3 = "Treat common method variance as a concern when the first component explains .50 or more of the variance, or a full collinearity VIF reaches 3.3.",
+              RQ4 = "Fit the syntax in lavaan and read it by the rule of RQ2.")),
+
+  pls_sem = list(
+    description = "A partial least squares structural equation model of why attendees come back: whether the organisation and the content of an event raise its perceived value, and value the intention to return. Event organisation is formative, made up of 4 parts. The answers are made up, and 1 part, 1 item and 2 paths need a judgement.",
+    study = list(
+      problem = "An organiser has money for 1 improvement and needs to know which part of the event raises its value to attendees and their intention to return.",
+      objectives = obj(O1 = "Estimate which parts of the organisation, and how much the content, raise perceived value and the intention to return.",
+                       O2 = "Check that the 3 scales are reliable."),
+      sampling = list(population = "Attendees of a professional event", method = "convenience", planned_n = 200L)),
+    serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O1"),
+    hyp = list(RQ1 = hyp("Perceived value has no effect on the intention to return.",
+                         "Perceived value has an effect on the intention to return.")),
+    rules = c(RQ1 = "Treat a path as present when its 95% bootstrap confidence interval excludes 0, and a formative weight when its p value is below .05. Discuss any outer loading below .708 and any indicator VIF of 5 or above.",
+              RQ2 = "Treat a scale as reliable when omega is .70 or above.")),
+
   branching = list(
     description = "A survey with skip logic, asking about sessions only of those who attended them, to separate a skipped question from a missing answer.",
     study = list(

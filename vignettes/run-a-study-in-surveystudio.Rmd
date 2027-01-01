@@ -120,4 +120,4 @@ Every stage above can also be run in R, on the same `.sframe` file. See
 [Run a study in R](run-a-study-in-r.html).
 
 To practise on a study close to yours, [Learn by example](learn-by-example.html)
-walks through 25 teaching demos, from a first survey to models and provenance.
+walks through 27 teaching demos, from a first survey to models and provenance.

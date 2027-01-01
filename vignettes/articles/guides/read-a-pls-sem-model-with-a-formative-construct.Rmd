@@ -1,0 +1,40 @@
+---
+title: "How to read a PLS-SEM model with a formative construct"
+description: "Fit a partial least squares structural equation model with a formative construct and judge its weights, loadings and paths."
+---
+
+Fit a partial least squares structural equation model with a formative construct and judge its weights, loadings and paths.
+
+The example in this guide is *What makes an event worth coming back to?*, a partial least squares structural equation model of why attendees come back: whether the organisation and the content of an event raise its perceived value, and value the intention to return. Event organisation is formative, made up of 4 parts. The answers are made up, and 1 part, 1 item and 2 paths need a judgement.
+
+## In SurveyStudio
+
+1. In RStudio, open the **Addins** menu, choose **surveyframe: Try a demo** and pick `pls_sem`.
+2. On **Design**, see the 4 questions on event organisation. They are the parts of 1 formative construct, so they have no scale.
+3. Open **Plan**. RQ1 fits the model, with bootstrap intervals for its paths and weights.
+4. On **Analyse**, read the weights. The catering question's weight is close to 0 and its p value is above .05. Before dropping it, ask whether event organisation still means the same without it.
+5. Read the paths. Perceived value leads to the intention to return, and the 2 direct paths have intervals that include 0.
+
+## In R
+
+```r
+d <- sframe_demo("pls_sem")
+results <- run_analysis_plan(d$responses, d$instrument)
+results$RQ1$apa
+```
+
+## The research questions and what the report gives
+
+| Research question | Method | What the report gives |
+|---|---|---|
+| Do organisation and content raise the intention to return, and does perceived value? | PLS structural equation model (fitted with seminr) | The APA 7 sentence and a table, with a chart where the method has one |
+| Are the 3 scales reliable enough to read on their own? | McDonald's omega (internal consistency) | The APA 7 sentence and a table, with a chart where the method has one |
+| What seminr syntax fits the same model? | PLS structural equation model (seminr syntax) | The model syntax, ready for you to fit in lavaan or seminr |
+
+Run the example in SurveyStudio or R to see the results, each marked as demonstration data.
+
+## Related
+
+- [Questionnaire templates](../templates.html)
+- [All how-to guides](../guides.html)
+

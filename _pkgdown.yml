@@ -182,7 +182,7 @@ articles:
       - starts_with("articles/compare/")
   - title: "Start here"
     desc: >
-      The 5 stages of a study, in SurveyStudio or in R, then 25 small surveys,
+      The 5 stages of a study, in SurveyStudio or in R, then 27 small surveys,
       each doing 1 job, with the whole path from the questionnaire to the
       report. Choose the demo that matches the data you have.
     navbar: ~
@@ -499,7 +499,7 @@ reference:
 
   - title: "Demos"
     desc: >
-      25 small teaching demos, each doing one job, and 3 larger reference
+      27 small teaching demos, each doing one job, and 3 larger reference
       datasets. Each comes with an instrument and response data, and the
       teaching demos with a codebook and the results surveyframe produced.
       See the "Learn by example" article.
@@ -510,7 +510,7 @@ reference:
 
   - title: "Demo answers"
     desc: >
-      The answers of 22 demos as plain data frames, ready in any R session.
+      The answers of 24 demos as plain data frames, ready in any R session.
       `sframe_demo()` gives the same answers with their questionnaire and
       analysis plan.
     contents:

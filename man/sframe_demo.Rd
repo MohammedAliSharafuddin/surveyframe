@@ -33,7 +33,7 @@ same data through another package. The 3 reference datasets omit
 codebook or results table, so those 2 paths are \code{NA}.
 }
 \description{
-One of the 25 demos in the teaching library: 19 analysis examples, 3
+One of the 27 demos in the teaching library: 21 analysis examples, 3
 presentation examples and 3 provenance examples. Or 1 of the 3 reference
 datasets: \code{"tourism_services"}, a realistic multi-scale instrument,
 \code{"input_types"}, which uses every input type SurveyBuilder and
@@ -62,7 +62,7 @@ their own, and \code{"collected_elsewhere"} uses \code{psych::bfi}.
 
 \section{How the demos may be used}{
 
-The responses of the 25 teaching demos and of \code{"tourism_services"} and
+The responses of the 27 teaching demos and of \code{"tourism_services"} and
 \code{"input_types"} are simulated. Each respondent id starts with \verb{DEMO-}, and
 a \code{data_status} column says
 "Demonstration data, not collected from participants". Every output made

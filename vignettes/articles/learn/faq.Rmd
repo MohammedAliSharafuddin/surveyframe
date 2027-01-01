@@ -57,7 +57,7 @@ OSF.
 
 ## Are the demo data real?
 
-The 25 teaching demos and 2 of the 3 reference datasets hold simulated
+The 27 teaching demos and 2 of the 3 reference datasets hold simulated
 responses. Each of their respondent ids
 starts with `DEMO-`, and every result and report made from them says
 "demonstration data". The `collected_elsewhere` demo holds 2,800 published

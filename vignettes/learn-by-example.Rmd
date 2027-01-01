@@ -1,12 +1,12 @@
 ---
 lang: en-GB
-title: "Learn by example: 25 small surveys"
+title: "Learn by example: 27 small surveys"
 output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{03 Learn by example: 25 small surveys}
+  %\VignetteIndexEntry{03 Learn by example: 27 small surveys}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -47,7 +47,7 @@ This article is for readers who learn from worked studies. It starts from
 the survey you are trying to run and shows the whole path, from the
 questionnaire to the report.
 
-There are 25 teaching demos: 19 analysis examples, 3 presentation examples
+There are 27 teaching demos: 21 analysis examples, 3 presentation examples
 and 3 provenance examples. `sframe_list_demos()` also lists 3 reference
 datasets, described below the table. Each has an instrument, response data, a codebook,
 and surveyframe's expected results. Presentation and provenance demos reuse the
@@ -69,7 +69,7 @@ The package stores the compact instruments and datasets, and generates a
 notebook only when you ask: `sframe_demo_qmd()` creates one for whichever demo
 you choose.
 
-The answers of 22 demos are also ready as plain data frames, listed by
+The answers of 24 demos are also ready as plain data frames, listed by
 `data(package = "surveyframe")`: `demo_two_group` holds the answers of the
 `two_group` demo. `sframe_demo()` adds the questionnaire and its analysis plan.
 
@@ -108,6 +108,8 @@ Choose by the data you have, and let the name of the test follow from it.
 | A yes/no, ordered, or multi-category outcome | Logistic regression | `logistic` |
 | Many items and a hunch about the structure | Factor analysis | `factor_structure` |
 | Constructs and a path model | SEM and PLS | `sem_pls` |
+| A path model of reflective constructs | CB-SEM | `cb_sem` |
+| A path model with a formative construct | PLS-SEM | `pls_sem` |
 | Questions only some people should see | Skip logic | `branching` |
 | Free-text answers | Text analysis | `open_text` |
 | A decision between options on 4 criteria | MCDA | `mcdm_choice` |
@@ -128,7 +130,7 @@ method from the tables above:
 | Integrity checking and a deliberately altered file | `verification` |
 | Citing the sources of a scale and a method where they are used | `citing_sources` |
 
-Beside the 25 teaching demos, 3 larger reference datasets serve as test
+Beside the 27 teaching demos, 3 larger reference datasets serve as test
 material. `tourism_services` is a
 multi-scale instrument with 120 responses, `input_types` holds every input
 type SurveyBuilder and SurveyStudio support, and `collected_elsewhere` reads
@@ -273,6 +275,14 @@ estimate a different model from the one you declared.
 sem <- sframe_demo("sem_pls")
 vapply(sframe_get_models(sem$instrument), function(m) m$type, character(1))
 ```
+
+2 demos give 1 model each and ask you to judge it. `cb_sem` fits a CB-SEM
+through lavaan. The model fits, 1 item loads below the plan's .50, 3 constructs
+have an AVE just under .50, and 1 path has an interval that includes 0.
+`pls_sem` fits a PLS-SEM through seminr with a formative construct. 1 of its 4
+parts has a weight close to 0, 1 item loads below .708, and 2 direct paths have
+intervals that include 0. The answers of both are made up, so read them for the
+method alone.
 
 ## Question types worth meeting
 

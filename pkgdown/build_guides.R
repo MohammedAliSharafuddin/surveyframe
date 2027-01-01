@@ -26,6 +26,8 @@ guides <- c(
   logistic = "How to predict a yes or no, an ordered rating or a choice",
   factor_structure = "How to check whether your items measure the factors you assumed",
   sem_pls = "How to test a measurement and structural model",
+  cb_sem = "How to read a CB-SEM model that fits imperfectly",
+  pls_sem = "How to read a PLS-SEM model with a formative construct",
   branching = "How to ask questions only of those they apply to",
   open_text = "How to analyse open-ended answers",
   mcdm_choice = "How to choose between options on multiple criteria",
@@ -45,7 +47,7 @@ groups <- list(
   "Run a complete study" = "first_survey",
   "Design the questionnaire" = c("branching", "branded_survey", "conversational_survey", "conversational_branching"),
   "Analyse and report" = c("likert_scale", "matrix_likert", "two_group", "paired", "multi_group", "repeated",
-                           "categorical", "correlation_regression", "logistic", "factor_structure", "sem_pls",
+                           "categorical", "correlation_regression", "logistic", "factor_structure", "sem_pls", "cb_sem", "pls_sem",
                            "open_text", "mcdm_choice", "small_sample", "multi_response", "weighted_survey",
                            "mediation_moderation"),
   "Record your research" = c("instrument_revision", "verification", "citing_sources")
