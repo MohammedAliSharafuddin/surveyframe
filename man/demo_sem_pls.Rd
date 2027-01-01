@@ -5,7 +5,7 @@
 \alias{demo_sem_pls}
 \title{Demo answers: Does content quality bring people back?}
 \format{
-A data frame with 150 rows and 13 columns:
+A data frame with 150 rows and 14 columns:
 \describe{
 \item{\code{respondent_id}}{An ID for each respondent.}
 \item{\code{started_at}}{When the respondent opened the survey.}
@@ -20,6 +20,7 @@ A data frame with 150 rows and 13 columns:
 \item{\code{it_1}}{I will attend next year.}
 \item{\code{it_2}}{I would recommend it to a colleague.}
 \item{\code{it_3}}{I would pay to attend again.}
+\item{\code{attendance}}{Had you attended this programme before?}
 }
 }
 \source{

@@ -420,7 +420,7 @@
 #' The answers are made up for teaching.
 #'
 #'
-#' @format A data frame with 150 rows and 13 columns:
+#' @format A data frame with 150 rows and 14 columns:
 #' \describe{
 #'   \item{\code{respondent_id}}{An ID for each respondent.}
 #'   \item{\code{started_at}}{When the respondent opened the survey.}
@@ -435,6 +435,7 @@
 #'   \item{\code{it_1}}{I will attend next year.}
 #'   \item{\code{it_2}}{I would recommend it to a colleague.}
 #'   \item{\code{it_3}}{I would pay to attend again.}
+#'   \item{\code{attendance}}{Had you attended this programme before?}
 #' }
 #' @section 2 ways to load this demo:
 #' **The answers only:** `demo_sem_pls` is a plain data frame, ready for any R
