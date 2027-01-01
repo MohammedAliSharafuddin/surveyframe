@@ -668,6 +668,12 @@ after these changes.
 
 ## SurveyBuilder
 
+* SurveyBuilder refuses a `.sframe` file of a newer format, as
+  `read_sframe()` does, and asks you to update surveyframe. The survey that
+  is open stays as it was. Before, it opened the file and could drop a field
+  it did not know at the next save. The website's verify page says that it
+  does not know the format and gives no verdict.
+
 * In the plan editor, DEMATEL's 2 sources of judgements are now one
   choice, "Where the influence judgements come from", each option with a
   sentence, and only the chosen option's picker shows.

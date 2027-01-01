@@ -598,6 +598,13 @@ async function verify(text,receipt,isCurrent){
       '</code>). The file needs a newer surveyframe.</p>';
     return;
   }
+  // A newer major format may hold what this page cannot read.
+  var fmt=/^([0-9]+)\.[0-9]+$/.exec(String(parsed.sframe_format==null?'1.0':parsed.sframe_format));
+  if(!fmt||Number(fmt[1])>1){
+    resultEl.innerHTML='<p class="err">Not verified. This file uses format <code>'+esc(parsed.sframe_format)+
+      '</code>, which this page does not know. The file needs a newer surveyframe.</p>';
+    return;
+  }
   var storedHash=(parsed.hash&&parsed.hash.value)||'';
   var canon;
   try{
