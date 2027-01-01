@@ -140,6 +140,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   the chart larger where they need the room.
 * The correlation matrix, interaction and repeated measures charts turn their
   labels in the same way.
+* A DEMATEL map whose factor names would print over each other or over the
+  arrows shows a short code at each point, with a key to the names under it.
 * `export_redcap()` writes a REDCap data dictionary and
   `export_limesurvey()` a LimeSurvey survey file. Each names the questions
   the platform cannot hold and those it holds in a simpler form.
