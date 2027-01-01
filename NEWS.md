@@ -98,6 +98,8 @@ is reported as such, with its reason, in place of normal-looking numbers.
   answers were saved, and a repeated send is stored once. A code does not
   show who answered, and a respondent can pass it on. In R, use
   `export_survey(ask_access_code = TRUE)`.
+* Start a new questionnaire opens Design straight after you leave a demo. On a
+  slow phone it warned of unsaved changes when there were none.
 
 ## SurveyBuilder
 
