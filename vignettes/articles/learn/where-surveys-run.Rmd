@@ -44,10 +44,22 @@ analysis, your supervisor sends you a CSV copy or gives you view access.
 This keeps you from editing the stored rows. It cannot stop a person sending
 invented answers through the survey.
 
-The page sends each response and shows the thank-you screen. The browser
-cannot read Google's reply, so test the set-up with a pilot response and
+The page sends each response and shows the thank-you screen. It does not
+read Google's reply, so test the set-up with a pilot response and
 check that the row arrives before you share the link. In SurveyStudio the
 Host step runs this test for you.
+
+For a closed group, such as 1 class or 1 company, the survey can ask for 1
+shared access code before its first question. You add the code to the Apps
+Script as the script property `ACCESS_CODE`, and the script stores only the
+answers that come after a right code. The code is never in the survey page,
+the `.sframe` file, the report or the Sheet. With a code, the page reads the
+script's reply, so the respondent sees that the answers were saved.
+
+An access code stops people who find the link and do not have the code. It
+does not stop a respondent from passing the code on, and it does not show
+who answered. Use 8 characters or more with letters and digits, since a
+short or common word can be guessed.
 
 ## Static page with no endpoint, in the lab or in the field
 

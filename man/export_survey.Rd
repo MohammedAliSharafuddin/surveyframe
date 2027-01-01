@@ -11,7 +11,8 @@ export_survey(
   endpoint_url = NULL,
   overwrite = FALSE,
   preview = FALSE,
-  places = NULL
+  places = NULL,
+  ask_access_code = FALSE
 )
 }
 \arguments{
@@ -40,6 +41,11 @@ Supplying \code{endpoint_url} alongside it is an error. Defaults to \code{FALSE}
 \item{places}{Character or NULL. A marker for each place the survey is
 shared, such as \code{c("class-a", "newsletter")}. See the section on places.
 \code{NULL}, the default, adds nothing to the page or the responses.}
+
+\item{ask_access_code}{Logical. \code{TRUE} makes the welcome page ask for the
+access code set in the Google Apps Script. See the section on access
+codes. Needs the web app address. Defaults to \code{FALSE}, which leaves the
+page as it was.}
 }
 \value{
 The output path, invisibly.
@@ -117,6 +123,25 @@ A forwarded link keeps its marker, so a count says which link was opened.
 A marker for a group of fewer than 10 people can help identify them, so
 share 1 link across small groups. Anyone who opens the page's source can
 read the markers, so put no personal detail in one.
+}
+
+\section{An access code}{
+
+For a closed group, such as 1 class or 1 company, the survey can ask for
+1 shared code before its first question. It works with the Google Sheet
+collector alone. Add the code in the Apps Script editor, under Project
+Settings, then Script Properties, as the property \code{ACCESS_CODE}, and export
+the survey with \code{ask_access_code = TRUE}. The code is never given to R.
+The page sends what the respondent types to the collector, which replies
+whether it is right, and stores only answers that come after a right code.
+5 wrong tries in 1 visit stop that visit for 10 minutes.
+
+A code keeps out people who have only the link. It does not show who
+answered, and a respondent can pass it on. A short or common word can be
+guessed by a script that opens the survey again and again, so use 8
+characters or more with letters and digits. A page whose host sends the
+answers through \code{window.sframeSendResponse} cannot check a code and lets no
+one in.
 }
 
 \section{The page's language}{

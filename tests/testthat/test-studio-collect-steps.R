@@ -50,7 +50,7 @@ test_that("the Host screen sets out the sheet route as 8 numbered steps", {
       if (is.na(a)) xml2::xml_attr(b, "data-copy-href") else a
     }, character(1))
   }
-  expect_setequal(copy_targets("host"), c("collect_gs_dl", "collect_endpoint"))
+  expect_setequal(copy_targets("host"), c("collect_gs_dl", "collect_endpoint", "__access"))
   expect_setequal(copy_targets("collect"), "collect_survey_link")
 
   # The survey link shows once a Host test has passed.

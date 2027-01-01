@@ -57,6 +57,10 @@ body[data-only] .prog-bar-wrap,body[data-only] .sf-hdr{display:none!important}
 .ty-msg{color:var(--t2);text-align:center;font-size:15px;margin-bottom:22px;white-space:pre-wrap}
 .ty-status{font-weight:600;margin-bottom:10px}
 .outbox-note{max-width:640px;margin:12px auto}
+.access-box{margin:0 0 16px}
+.access-box label{display:block;font-weight:600;margin-bottom:6px}
+.access-box input{max-width:280px}
+.access-box .item-err.busy{color:var(--t2)}
 .ty-note{background:var(--tint);border:1px solid var(--tint-bd);border-radius:6px;
   padding:10px 14px;font-size:13px;color:var(--t2);text-align:center;margin-bottom:16px}
 .ty-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -344,7 +348,7 @@ textarea.inp-std:focus{border-color:var(--cp);box-shadow:0 0 0 3px color-mix(in 
 }
 </style>
 </head>
-<body data-endpoint="{{ENDPOINT_URL}}" data-plan="{{PLAN_FINGERPRINT}}" data-places="{{PLACES}}">
+<body data-endpoint="{{ENDPOINT_URL}}" data-plan="{{PLAN_FINGERPRINT}}" data-places="{{PLACES}}" data-access="{{ACCESS}}">
 
 <!-- Fix A: header region reads R.header for logo and institution -->
 <div id="sf-hdr" class="sf-hdr" style="display:none"></div>
@@ -379,6 +383,9 @@ const MODE     = R.mode||'standard';
 // the list is sent as unknown, and a link with none sends a blank. null when
 // the survey uses no markers, and then no marker is read or sent.
 const PLACES   = (document.body.dataset.places||'').split(' ').filter(function(m){return /^[a-z][a-z0-9-]*$/.test(m);});
+// Whether the survey asks for an access code. The page never holds the code:
+// it sends what the respondent typed to the collector and reads the reply.
+const ACCESS   = !PREVIEW&&document.body.dataset.access==='on';
 const PLACE    = PREVIEW||!PLACES.length?null:(function(){
   var m=/[?&]place=([^&#]*)/.exec(String((window.location||{}).search||''));
   var v='';try{v=decodeURIComponent(m?m[1]:'').trim().toLowerCase();}catch(e){v='unknown';}
@@ -484,6 +491,14 @@ en:{
   rank_moved:'{label} moved to position {n} of {total}.',
   cw_help:'Divide 100 points across the criteria. The total must be 100.',
   st_handed:'Your answers were submitted.',
+  ac_label:'Access code',
+  ac_hint:'The person who sent you this survey gives you the code.',
+  ac_checking:'Checking the code',
+  ac_empty:'Please type the access code.',
+  ac_wrong:'This code is not right. Tries left: {n}.',
+  ac_wait:'Too many wrong tries. Please wait {n} minutes, then try again.',
+  ac_unread:'The code could not be checked. Check your connection, then try again.',
+  ac_cannot:'This survey asks for an access code, which cannot be checked on this page. Please tell the person who sent it to you.',
   st_none:'Your answers have not been saved.',
   save_failed:'Your answers could not be saved. They are still on this page, so you can try again.',
   step_failed:'Your answers are saved. A follow-up step failed. Trying again repeats that step alone, and will not record your answers twice.',
@@ -561,6 +576,14 @@ ar:{
   rank_moved:'نُقل {label} إلى الموضع {n} من {total}.',
   cw_help:'يرجى توزيع 100 نقطة على المعايير. يجب أن يكون المجموع 100.',
   st_handed:'أُرسلت إجاباتك.',
+  ac_label:'رمز الدخول',
+  ac_hint:'يزودك بالرمز الشخص الذي أرسل إليك هذا الاستبيان.',
+  ac_checking:'جارٍ التحقق من الرمز',
+  ac_empty:'يرجى إدخال رمز الدخول.',
+  ac_wrong:'هذا الرمز غير صحيح. المحاولات المتبقية: {n}.',
+  ac_wait:'عدد المحاولات الخاطئة كبير. يرجى الانتظار {n} دقائق ثم المحاولة مرة أخرى.',
+  ac_unread:'تعذّر التحقق من الرمز. يرجى التحقق من الاتصال ثم المحاولة مرة أخرى.',
+  ac_cannot:'يطلب هذا الاستبيان رمز دخول لا يمكن التحقق منه في هذه الصفحة. يرجى إبلاغ الشخص الذي أرسله إليك.',
   st_none:'لم تُحفَظ إجاباتك.',
   save_failed:'تعذّر حفظ إجاباتك. لا تزال في هذه الصفحة، لذا يمكنك المحاولة مرة أخرى.',
   step_failed:'حُفظت إجاباتك، لكن تعذّر إتمام خطوة لاحقة. إعادة المحاولة تكرر تلك الخطوة وحدها، ولن تُسجَّل إجاباتك مرتين.',
@@ -1392,10 +1415,55 @@ function startSurvey(){
       return;
     }
   }
+  if(needsAccess()){askAccess(startSurvey);return;}
   consentGiven=true;
   screen='survey';
   currentPage=1;
   renderScreen();
+}
+// ── Access code ────────────────────────────────────────────────────────────
+// The welcome page sends the typed code to the collector and reads the
+// reply, so a wrong code is known before the first question. A right code
+// brings a pass for this visit, which goes with the answers in its place. A
+// page whose host sends the answers itself cannot ask the collector, and an
+// unreadable reply lets no one in.
+var accessPass=null;
+var accessBusy=false;
+function needsAccess(){return ACCESS&&accessPass===null;}
+function accessNote(text,bad,busy){
+  var e=document.getElementById('access-err');if(!e)return;
+  e.textContent=text;e.classList.add('show');
+  if(busy)e.classList.add('busy');else e.classList.remove('busy');
+  var i=document.getElementById('access-code');
+  if(i&&bad){i.setAttribute('aria-invalid','true');i.focus();}
+}
+// The collector's reply, read. text/plain keeps the request free of a CORS
+// preflight, which Apps Script does not answer. The reply comes by way of a
+// redirect to googleusercontent.com, which any page may read.
+function askCollector(body){
+  return fetch(ENDPOINT,{method:'POST',redirect:'follow',credentials:'omit',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    .then(function(r){return r.text();}).then(function(s){return JSON.parse(s);});
+}
+function askAccess(next){
+  if(accessBusy)return;
+  if(!ENDPOINT||hostSender()){accessNote(t('ac_cannot'),false);return;}
+  var i=document.getElementById('access-code');
+  accessBusy=true;accessNote(t('ac_checking'),false,true);
+  askCollector({__surveyframe_action:'access',respondent_id:respId,code:i?i.value:''}).then(function(r){
+    accessBusy=false;
+    if(r&&r.status==='ok'&&typeof r.pass==='string'&&r.pass){accessPass=r.pass;if(i)i.value='';next();return;}
+    accessNote(r&&r.status==='empty'?t('ac_empty'):r&&r.status==='wrong'?t('ac_wrong',{n:r.left})
+      :r&&r.status==='wait'?t('ac_wait',{n:r.minutes}):t('ac_unread'),true);
+  },function(){accessBusy=false;accessNote(t('ac_unread'),true);});
+}
+function accessHtml(){
+  if(!ACCESS)return '';
+  return '<div class="access-box"><label for="access-code">'+t('ac_label')+'</label>'
+    +'<input type="text" id="access-code" class="inp-std" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="100" aria-describedby="access-hint access-err"'
+    +' onkeydown="if(event.key===\'Enter\'){event.preventDefault();startSurvey();}">'
+    +'<div id="access-hint" class="item-help">'+t('ac_hint')+'</div>'
+    +'<div class="item-err" id="access-err" role="alert"></div></div>';
 }
 // Scrolling alone told a keyboard or screen-reader user that something was
 // wrong somewhere off screen. Focus moves to the question with the problem, so
@@ -1553,6 +1621,17 @@ function sendResponse(row){
     },function(){deliveryState='failed';outboxSave(row);renderScreen();});
     return;
   }
+  // With an access code the reply is read, so the page knows whether the
+  // answers were stored. The collector stores a repeated send once.
+  if(ACCESS){
+    var coded=withPass(row);
+    askCollector(coded).then(function(r){
+      var s=r&&r.status;
+      if(s!=='ok'&&s!=='unmapped')throw new Error('not stored');
+      deliveryState=s==='ok'?'confirmed':'sent';clearDraft();outboxClear();renderScreen();
+    }).catch(function(){deliveryState='failed';outboxSave(coded);renderScreen();});
+    return;
+  }
   // no-cors with a text/plain body: an application/json header triggers a
   // CORS preflight that Google Apps Script never answers, so the POST is
   // silently blocked in real deployments. Apps Script parses the body
@@ -1564,6 +1643,11 @@ function sendResponse(row){
 // A response whose send failed is kept in this browser, and sent again
 // without asking when the page is next opened, then removed. It holds only
 // the respondent's own answers, on their own device, as the download does.
+function withPass(row){
+  var o={};Object.keys(row).forEach(function(k){o[k]=row[k];});
+  if(accessPass)o.__surveyframe_access=accessPass;
+  return o;
+}
 function outboxKey(){return draftKey().replace('sframe_draft_','sframe_outbox_');}
 function outboxStore(){try{return window.localStorage||null;}catch(e){return null;}}
 // Whether this browser holds the answers, which the message on the page says.
@@ -1581,6 +1665,7 @@ function outboxRetry(){
     p.then(done,function(){});
     return;
   }
+  if(ACCESS){askCollector(row).then(function(r){if(r&&(r.status==='ok'||r.status==='unmapped'))done();}).catch(function(){});return;}
   fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)})
     .then(done).catch(function(){});
 }
@@ -1667,6 +1752,7 @@ function resumeDraft(){
       return false;
     }
   }
+  if(needsAccess()){screen='welcome';askAccess(resumeDraft);return false;}
   consentGiven=true;
   Object.keys(d.responses).forEach(function(k){responses[k]=d.responses[k];});
   if(d.order&&typeof d.order==='object')displayOrders=d.order;
@@ -1755,7 +1841,7 @@ function consentHtml(){if(!WL.consent_required)return WL.consent_text?'<div clas
 function renderWelcome(){
   var el=document.getElementById('app');
   var draft=loadDraft();
-  if(!WL.intro_text&&!WL.consent_text&&!WL.consent_required){
+  if(!WL.intro_text&&!WL.consent_text&&!WL.consent_required&&!needsAccess()){
     if(draft&&resumeDraft())return;
     startSurvey();return;
   }
@@ -1770,6 +1856,7 @@ function renderWelcome(){
     +(WL.intro_text?'<div class="wl-intro">'+esc(WL.intro_text)+'</div>':'')
     +consentHtml()
     +'<div class="item-err" id="consent-err" style="margin-bottom:12px"></div>'
+    +accessHtml()
     +resume
     +'<button type="button" class="btn '+(draft?'btn-s':'btn-p')+' btn-lg" onclick="startSurvey()">'+esc(WL.start_label||t('start'))+'</button>'
     +'</div></div>';

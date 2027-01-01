@@ -121,6 +121,24 @@ sframe_survey_lang_dir <- function(languages) {
 #' share 1 link across small groups. Anyone who opens the page's source can
 #' read the markers, so put no personal detail in one.
 #'
+#' # An access code
+#'
+#' For a closed group, such as 1 class or 1 company, the survey can ask for
+#' 1 shared code before its first question. It works with the Google Sheet
+#' collector alone. Add the code in the Apps Script editor, under Project
+#' Settings, then Script Properties, as the property `ACCESS_CODE`, and export
+#' the survey with `ask_access_code = TRUE`. The code is never given to R.
+#' The page sends what the respondent types to the collector, which replies
+#' whether it is right, and stores only answers that come after a right code.
+#' 5 wrong tries in 1 visit stop that visit for 10 minutes.
+#'
+#' A code keeps out people who have only the link. It does not show who
+#' answered, and a respondent can pass it on. A short or common word can be
+#' guessed by a script that opens the survey again and again, so use 8
+#' characters or more with letters and digits. A page whose host sends the
+#' answers through `window.sframeSendResponse` cannot check a code and lets no
+#' one in.
+#'
 #' # The page's language
 #'
 #' The page's own wording, such as the consent box, the progress line, the
@@ -149,6 +167,10 @@ sframe_survey_lang_dir <- function(languages) {
 #' @param places Character or NULL. A marker for each place the survey is
 #'   shared, such as `c("class-a", "newsletter")`. See the section on places.
 #'   `NULL`, the default, adds nothing to the page or the responses.
+#' @param ask_access_code Logical. `TRUE` makes the welcome page ask for the
+#'   access code set in the Google Apps Script. See the section on access
+#'   codes. Needs the web app address. Defaults to `FALSE`, which leaves the
+#'   page as it was.
 #'
 #' @return The output path, invisibly.
 #' @export
@@ -194,7 +216,8 @@ export_survey <- function(
     endpoint_url = NULL,
     overwrite    = FALSE,
     preview      = FALSE,
-    places       = NULL
+    places       = NULL,
+    ask_access_code = FALSE
 ) {
   sframe_check_instrument(instrument)
   rlang::check_installed("jsonlite", reason = "to serialise the instrument as JSON.")
@@ -216,6 +239,7 @@ export_survey <- function(
     instrument$render$google_sheets_endpoint <- NULL
     instrument$collection <- NULL
     places <- NULL
+    ask_access_code <- FALSE
     # A redirect would carry the researcher out of the preview to whatever the
     # study points at on completion.
     instrument$render$thankyou$redirect_url <- NULL
@@ -225,6 +249,11 @@ export_survey <- function(
 
   # Fix B: fall back to endpoint stored by the builder if no argument supplied
   endpoint_url <- endpoint_url %||% sframe_collection_endpoint(instrument)
+  if (isTRUE(ask_access_code) && !nzchar(endpoint_url)) {
+    rlang::abort(
+      "`ask_access_code = TRUE` needs `endpoint_url`, the web app that checks the code.",
+      class = "sframe_error")
+  }
 
   # Resolve output path
   if (is.null(output_path)) {
@@ -317,6 +346,8 @@ export_survey <- function(
   # The markers of the places the link is shared (R/places.R). Blank when the
   # survey uses none, and the page then reads and sends no marker.
   html <- replace_placeholder(html, "{{PLACES}}", paste(places, collapse = " "))
+  # Whether the page asks for an access code. The page never holds the code.
+  html <- replace_placeholder(html, "{{ACCESS}}", if (isTRUE(ask_access_code)) "on" else "")
   lang_dir <- sframe_survey_lang_dir(instrument$meta$languages)
   html <- replace_placeholder(html, "{{LANG}}", lang_dir$lang)
   html <- replace_placeholder(html, "{{DIR}}", lang_dir$dir)

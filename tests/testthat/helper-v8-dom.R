@@ -53,7 +53,8 @@ var document = {
     return __els[id];
   },
   body:{ dataset:{ endpoint: __endpoint, plan: (typeof __plan === 'undefined' ? '' : __plan),
-           places: (typeof __places === 'undefined' ? '' : __places) }, classList:__mkClassList() },
+           places: (typeof __places === 'undefined' ? '' : __places),
+           access: (typeof __access === 'undefined' ? '' : __access) }, classList:__mkClassList() },
   documentElement:{ style:{ setProperty:function(){} } },
   addEventListener:function(){},
   querySelector:function(sel){
@@ -125,6 +126,8 @@ static_survey_context <- function(instrument, endpoint_url = "", pre = NULL,
   # The markers of the places the survey is shared, in its data-places.
   places <- regmatches(html, regexec('<body[^>]*data-places="([^"]*)"', html))[[1]][2]
   ctx$assign("__places", if (is.na(places)) "" else places)
+  access <- regmatches(html, regexec('<body[^>]*data-access="([^"]*)"', html))[[1]][2]
+  ctx$assign("__access", if (is.na(access)) "" else access)
   ctx$eval(static_dom_stub)
   if (!is.null(pre)) ctx$eval(pre)
   ctx$eval(script)

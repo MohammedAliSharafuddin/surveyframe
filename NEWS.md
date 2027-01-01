@@ -89,6 +89,15 @@ is reported as such, with its reason, in place of normal-looking numbers.
   its marker can help identify them. A forwarded link keeps its marker. The
   list of places stays on the researcher's computer, outside the `.sframe`
   file.
+* A survey for a closed group can ask for an access code before its first
+  question, on the Google Sheet route. Host has the switch, off by default.
+  The code is kept in the researcher's Apps Script alone, and the collector
+  stores only the answers that come after a right code. A wrong code is
+  refused on the welcome page. 5 wrong tries stop a visit for 10 minutes.
+  The page reads the collector's reply, so the respondent sees that the
+  answers were saved, and a repeated send is stored once. A code does not
+  show who answered, and a respondent can pass it on. In R, use
+  `export_survey(ask_access_code = TRUE)`.
 
 ## SurveyBuilder
 

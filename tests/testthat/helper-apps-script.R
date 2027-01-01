@@ -122,6 +122,22 @@ var __lock = { waited: 0, released: 0 };
 var LockService = { getScriptLock: function(){ return {
   waitLock: function(){ __lock.waited++; },
   releaseLock: function(){ __lock.released++; } }; } };
+// Script Properties, the cache and the signing call, for the access code.
+// The signature is a stand-in: it only has to change with the value and key.
+var __props = {}, __cache = {}, __uuid = 0;
+var PropertiesService = { getScriptProperties: function(){ return {
+  getProperty: function(k){ return __props[k] === undefined ? null : __props[k]; },
+  setProperty: function(k, v){ __props[k] = String(v); } }; } };
+var CacheService = { getScriptCache: function(){ return {
+  get: function(k){ return __cache[k] === undefined ? null : __cache[k].value; },
+  put: function(k, v, s){ __cache[k] = { value: String(v), seconds: s }; } }; } };
+var Utilities = {
+  getUuid: function(){ __uuid++; return 'uuid-' + __uuid; },
+  computeHmacSha256Signature: function(value, key){ return [key, value]; },
+  base64EncodeWebSafe: function(x){ var s = x.join('|'), h1 = 7, h2 = 11;
+    for (var i = 0; i < s.length; i++) { h1 = (h1 * 31 + s.charCodeAt(i)) % 1000000007; h2 = (h2 * 37 + s.charCodeAt(i)) % 998244353; }
+    return 'sig' + h1.toString(36) + h2.toString(36); }
+};
 var ContentService = {
   createTextOutput: function(t){ return { setMimeType: function(){ return t; } }; },
   MimeType: { JSON: 'json' }

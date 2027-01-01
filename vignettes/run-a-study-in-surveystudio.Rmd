@@ -75,6 +75,14 @@ link. Once the test passes, the **Collect** screen downloads your survey as 1
 web page that respondents open in any browser. When the answers arrive, load
 them on the **Responses** screen.
 
+A survey for 1 class or 1 company can ask for an access code before its
+first question. Switch it on in **Host**, which gives the steps. The code
+keeps out people who have only the link. It does not show who answered, and
+a respondent can pass it on, so leave it off for an open survey.
+
+To see how many responses each class, mailing list or post brings, give each
+place a short marker on **Collect** and share its own link.
+
 ## 3. Responses
 
 ### Check the answers

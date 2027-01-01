@@ -1579,8 +1579,10 @@ studio_collect_step <- function(n, text, ...) {
 
 # What a Host test reply means, in plain words. `res` is the page's report:
 # ok is FALSE when the web app could not be reached, and reply is the
-# collector's own answer.
-studio_host_verdict <- function(res) {
+# collector's own answer. `access` is whether the survey asks for an access
+# code, which the script has to know how to check. A script that asks while
+# the survey does not would refuse every answer.
+studio_host_verdict <- function(res, access = FALSE) {
   if (!isTRUE(res$ok)) {
     return(list(pass = FALSE, text = paste(
       "Studio could not reach the web app. Check that the address ends in /exec",
@@ -1607,9 +1609,26 @@ studio_host_verdict <- function(res) {
       paste(missing, collapse = ", "),
       ". Use a new Sheet for this version of the survey, or add these columns at the right of the header.")))
   }
-  list(pass = TRUE, text = paste(
+  code <- as.character(reply$access %||% "")[1]
+  if (isTRUE(access) && !code %in% c("on", "off", "short")) {
+    return(list(pass = FALSE, text = paste(
+      "The test reached the Sheet, but its script is an older one that cannot check an access code.",
+      "Download the Apps Script in step 1 again, paste it over the old one and deploy a new version,",
+      "then send the test again.")))
+  }
+  if (!isTRUE(access) && code %in% c("on", "short")) {
+    return(list(pass = FALSE, text = paste(
+      "The test reached the Sheet, but its script asks for an access code and this survey does not,",
+      "so every answer would be refused. Delete the script property ACCESS_CODE, or switch the access code on below.")))
+  }
+  list(pass = TRUE, text = paste(c(
     "The test passed. The answer is on the Sheet's Test tab. Collect now offers",
-    "the survey file to host and a box for its link."))
+    "the survey file to host and a box for its link.",
+    if (isTRUE(access)) switch(code,
+      on = "The script asks for the access code.",
+      short = "The script asks for the access code, but the code is short enough to guess. Use 8 characters or more, with letters and digits.",
+      off = "The script has no access code yet, so anyone with the link can answer until you add ACCESS_CODE.")),
+    collapse = " "))
 }
 
 # A Copy button. It copies the value of a text field, or the text of the
@@ -2046,6 +2065,11 @@ ui <- fluidPage(
       .sf-copy-row > .form-group { flex: 1; min-width: 0; }
       .sf-copy-row > .sf-copy { margin-bottom: 15px; }
       .sf-share-link { margin-top: 12px; }
+      .sf-access-code { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 0 0 8px; }
+      .sf-access-code > label { flex: 1 1 220px; margin: 0; }
+      .sf-access-code input { margin-top: 4px; }
+      .sf-access-steps { padding-left: 20px; }
+      .sf-access-steps > li { margin: 0 0 8px; }
       .sf-places { list-style: none; margin: 12px 0 0; padding: 0; }
       .sf-place { border-top: 1px solid var(--sf-border); padding: 12px 0; }
       .sf-place > p { margin: 0 0 8px; }
@@ -3582,7 +3606,7 @@ ui <- fluidPage(
           };
           var field = btn.getAttribute('data-copy-input');
           if (field) {
-            var el = document.getElementById(field);
+            var el = field === '__access' ? document.querySelector('.sf-access-code input') : document.getElementById(field);
             var value = el ? (el.value || '').trim() : '';
             if (value && navigator.clipboard) navigator.clipboard.writeText(value).then(done);
             return;
@@ -3599,6 +3623,27 @@ ui <- fluidPage(
           } else {
             text.then(function(t) { return navigator.clipboard.writeText(t); }).then(done);
           }
+        });
+        // An access code made in the page: 12 letters and digits that are
+        // not easily mistaken for each other. Nothing here reaches R.
+        function studioCodeStrong(v) {
+          v = v.replace(/[\\s-]/g, '');
+          return v.length >= 8 && /[a-z]/i.test(v) && /[0-9]/.test(v);
+        }
+        $(document).on('click', '.sf-access-make', function() {
+          var set = 'ACDEFGHJKMNPQRTUVWXY34679', out = '';
+          while (!studioCodeStrong(out)) {
+            out = '';
+            while (out.length < 12) {
+              var r = crypto.getRandomValues(new Uint8Array(1))[0];
+              if (r < 250) out += set.charAt(r % 25);
+            }
+          }
+          $('.sf-access-code input').val(out.replace(/(.{4})(?=.)/g, '$1-')).trigger('input');
+        });
+        $(document).on('input', '.sf-access-code input', function() {
+          $('.sf-access-weak').text(!this.value || studioCodeStrong(this.value) ? '' :
+            'This code is short enough to guess. Use 8 characters or more, with letters and digits.');
         });
         window.studioCopyResultBlock = function(btn) {
           var block = btn.closest('.result-canvas-block');
@@ -3928,6 +3973,39 @@ ui <- fluidPage(
               uiOutput("host_test_status"))
           )
         ),
+        # An access code for a closed group. The code lives in the Apps
+        # Script alone: its box has no id, so Shiny never reads it and the
+        # code never reaches R, a log or a file.
+        tags$div(class = "card", id = "host-access-card",
+          tags$div(class = "card-title", "An access code (optional)"),
+          tags$p(class = "hint",
+            "For a closed group, such as 1 class or 1 company. Respondents type 1 shared code before the first question, and the collector stores only the answers that come after a right code. An open survey leaves it off."),
+          checkboxInput("access_on", "Ask respondents for an access code", FALSE),
+          shiny::conditionalPanel("input.access_on === true",
+            tags$div(class = "sf-access-code",
+              tags$label("The code",
+                tags$input(type = "text", class = "form-control", autocomplete = "off", spellcheck = "false",
+                           maxlength = "100", placeholder = "Type a code or make one")),
+              tags$button(type = "button", class = "btn btn-outline sf-secondary sf-access-make", "Make a code"),
+              studio_copy_button("Copy the access code", input = "__access")),
+            tags$p(class = "hint sf-access-weak", role = "status"),
+            tags$p(class = "hint", id = "access-kept",
+              "The code stays in this page until you leave it. SurveyStudio keeps no copy, so write it down where you will find it."),
+            tags$ol(class = "sf-access-steps",
+              tags$li("If the collector came from an earlier version of surveyframe, download the Apps Script in step 1 again and paste it over the old one. Then click Deploy, Manage deployments and Edit, and pick New version. The address stays the same."),
+              tags$li("Send a test answer above, then download the survey file from Collect and put it on your host."),
+              tags$li("In the Apps Script editor, open Project Settings. Under Script Properties, click Add script property. Type ACCESS_CODE as the property and the code as its value, and save."),
+              tags$li("Send the test again. It says whether the script asks for a code.")),
+            tags$p(class = "hint",
+              "Keep this order when people are already answering. Once the script has a code, it refuses answers from a page that does not ask for one."),
+            tags$p(class = "hint",
+              "To change the code, edit the value of ACCESS_CODE. It works at once, and people who are already answering can finish. Record the day here."),
+            actionButton("access_changed", "I changed the code today", class = "btn-outline sf-secondary"),
+            tags$p(class = "hint", id = "access-limits",
+              "A code keeps out people who have only the link. It does not show who answered, and a respondent can pass it on. Anyone who can edit the script can read it. 5 wrong tries stop a visit for 10 minutes, so the rest of a class is not held up. A script can open visit after visit, so use 8 characters or more with letters and digits."),
+            tags$p(class = "hint", id = "access-routes",
+              "This works with the survey file you host yourself. A survey run inside R, or on a platform that sends the answers itself, cannot check a code, so leave the switch off there.")),
+          uiOutput("access_log")),
         # Seal survey fixes the plan. It is the last step before collection,
         # whichever way the answers are collected, and never blocks Collect.
         shiny::conditionalPanel("output.plan_date_open",
@@ -3996,6 +4074,7 @@ ui <- fluidPage(
           shiny::conditionalPanel("output.host_passed",
             downloadButton("collect_survey_dl", "Download survey (.html)",
                            class = "btn-outline sf-secondary"),
+            uiOutput("collect_file_access"),
             tags$p(class = "hint",
               "Opened on your own computer, the file is an offline preview. Answers sent from it reach your sheet too."))
         ),
@@ -5492,6 +5571,48 @@ server <- function(input, output, session) {
       if (stale) tags$p(class = "plan-msg", id = "places_file_stale", role = "status",
         "The list changed after you last downloaded the survey file. Download it again and replace the page on your host. Until then, a marker the page does not know is stored as unknown."))
   })
+  # Whether the survey asks for an access code, and the days that was
+  # switched on or off or the code changed. Kept beside the collection
+  # address on this computer, and outside the .sframe file, whose format has
+  # no field for it. The code itself is never here.
+  access_session <- reactiveVal(NULL)
+  access_state <- reactive((if (nzchar(collect_key())) collect_now()$access else access_session()) %||% list(on = FALSE))
+  access_on <- reactive(isTRUE(access_state()$on))
+  access_record <- function(what) {
+    now <- isolate(access_state())
+    now$on <- !identical(what, "off")
+    now$changes <- c(now$changes %||% list(), list(list(at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), what = what)))
+    access_session(now)
+    collect_remember(access = now)
+  }
+  observeEvent(input$access_on, {
+    if (!identical(isTRUE(input$access_on), access_on())) access_record(if (isTRUE(input$access_on)) "on" else "off")
+  }, ignoreInit = TRUE)
+  observeEvent(input$access_changed, access_record("changed"))
+  output$access_log <- renderUI({
+    log <- access_state()$changes
+    if (!length(log)) return(NULL)
+    words <- c(on = "Switched on", off = "Switched off", changed = "Code changed")
+    day <- function(at) sframe_plan_date_when(as.POSIXct(at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), time = FALSE)
+    tagList(
+      if (!access_on()) tags$p(class = "plan-msg", id = "access_off_note", role = "status",
+        "Delete the script property ACCESS_CODE before you share a survey file that does not ask for a code. While it is there, the collector refuses answers that come without one. Then send the test again."),
+      tags$ul(class = "hint", id = "access_log_rows",
+        lapply(log, function(e) tags$li(sprintf("%s: %s.", words[[e$what]], day(e$at))))))
+  })
+  # The last file downloaded may not match the switch.
+  output$collect_file_access <- renderUI({
+    now <- collect_now()
+    test <- host_test_kept()
+    tagList(
+      if (!is.null(now$survey_file_at) && !identical(isTRUE(now$survey_file_access), access_on()))
+        tags$p(class = "plan-msg", id = "access_file_stale", role = "status",
+          if (access_on()) "The survey file you downloaded last does not ask for the access code. Download it again and replace the page on your host before you add the code to the script."
+          else "The survey file you downloaded last still asks for an access code. Download it again and replace the page on your host."),
+      if (access_on() && !is.null(test) && identical(test$access_state, "off"))
+        tags$p(class = "plan-msg", id = "access_not_set", role = "status",
+          "The script had no access code at the last test, so anyone with the link can answer. Add ACCESS_CODE as on Host, then send the test again."))
+  })
   # The columns the survey sends, the place among them when a list is kept.
   host_columns <- reactive(c(as.character(sframe_response_template_columns(rv$instrument)),
                              if (length(collect_places())) sframe_place_column))
@@ -5517,13 +5638,16 @@ server <- function(input, output, session) {
   observeEvent(input$host_test_result, {
     res <- input$host_test_result
     url <- as.character(res$url %||% "")[1]
-    verdict <- studio_host_verdict(res)
+    asks <- access_on()
+    verdict <- studio_host_verdict(res, asks)
+    code_state <- as.character(res$reply$access %||% "")[1]
     sent <- host_last()$columns %||% host_columns()
     host_last(c(verdict, list(url = url)))
     if (identical(url, host_endpoint())) {
-      host_session_pass(if (isTRUE(verdict$pass)) list(url = url, columns = sent))
+      host_session_pass(if (isTRUE(verdict$pass)) list(url = url, columns = sent, access = asks, access_state = code_state))
       collect_remember(test = if (isTRUE(verdict$pass))
-        list(url = url, at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), columns = sent))
+        c(list(url = url, at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), columns = sent),
+          if (asks) list(access = TRUE, access_state = code_state)))
     }
   })
   # A demo's pass counts for this session.
@@ -5540,6 +5664,7 @@ server <- function(input, output, session) {
   })
   host_passed_state <- reactive({
     nzchar(host_endpoint()) && !is.null(host_test_kept()) && !length(host_new_columns()) &&
+      identical(isTRUE(host_test_kept()$access), access_on()) &&
       !isTRUE(host_storage_differs())
   })
   # A sealed plan names where its answers go. A web app address means a
@@ -5577,6 +5702,9 @@ server <- function(input, output, session) {
                if (length(new) == 1) "this new column: " else "these new columns: ",
                paste(utils::head(new, 8), collapse = ", "),
                if (length(new) > 8) sprintf(" and %d more", length(new) - 8), ". Send 1 more test answer.")
+      } else if (!is.null(host_test_kept()) && !identical(isTRUE(host_test_kept()$access), access_on())) {
+        if (access_on()) "The access code was switched on after the last test. Send 1 more test answer, so Studio can see that the script knows how to check a code."
+        else "The access code was switched off after the last test. Send 1 more test answer, so Studio can see that the script no longer asks for it."
       } else if (!is.null(rv$instrument$collection$endpoint)) {
         "The web app address was found with this questionnaire. Send 1 test answer from this computer to unlock the survey file."
       } else {
@@ -5638,6 +5766,15 @@ server <- function(input, output, session) {
     # The Responses box follows, so another study's Sheet never stays in it.
     if (nzchar(now$sheet_url %||% "") || !unsaved) fill("sheet_url", now$sheet_url)
     fill("collect_survey_link", now$survey_link)
+    # What was set in a study with no key yet goes with its first save.
+    if (unsaved && nzchar(key)) {
+      if (is.null(now$access) && !is.null(access_session())) collect_remember(access = access_session())
+      if (is.null(now$places) && length(places_session())) collect_remember(places = places_session())
+      now <- collect_now()
+    }
+    access_session(NULL)
+    places_session(list())
+    updateCheckboxInput(session, "access_on", value = isTRUE(now$access$on))
     if (typed) {
       if (!nzchar(sframe_collection_endpoint(rv$instrument))) collect_take_endpoint(input$collect_endpoint)
       if (is.null(now$sheet_url)) collect_remember(sheet_url = trimws(input$collect_sheet_url %||% ""))
@@ -5899,9 +6036,10 @@ server <- function(input, output, session) {
       tmp <- tempfile(fileext = ".html")
       export_survey(rv$instrument, output_path = tmp, open = FALSE,
                     endpoint_url = if (nzchar(endpoint)) endpoint else NULL,
-                    overwrite = TRUE, places = place_markers())
+                    overwrite = TRUE, places = place_markers(),
+                    ask_access_code = access_on() && nzchar(endpoint))
       file.copy(tmp, file, overwrite = TRUE)
-      collect_remember(places_file = as.list(place_markers()),
+      collect_remember(places_file = as.list(place_markers()), survey_file_access = access_on(),
                        survey_file_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
     }
   )

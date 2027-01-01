@@ -37,6 +37,18 @@ const MAX_COLUMNS = 5000;
 // The marker of the place whose link the respondent opened. A survey shared
 // with no markers never sends it, so its Sheet never gains the column.
 const PLACE_COLUMN = "sframe_place";
+// An access code for respondents, optional and off until you add it. In
+// the Apps Script editor: Project Settings > Script Properties > Add script
+// property, with the name ACCESS_CODE and the code as its value. The code
+// stays there. Anyone who can edit this script can read it. Changing it
+// takes effect at once, with no new deployment.
+const ACCESS_PROPERTY = "ACCESS_CODE";
+const ACCESS_SECRET_PROPERTY = "SURVEYFRAME_ACCESS_SECRET";
+// The pass a page gets for a right code. It goes with the answers in place
+// of the code, and is taken off before anything is written.
+const ACCESS_KEY = "__surveyframe_access";
+const MAX_WRONG_TRIES = 5;
+const WAIT_MINUTES = 10;
 
 // The Sheet the responses go to: the Sheet the script is bound to, else the
 // one in TARGET_SHEET_URL. A standalone script has no active spreadsheet,
@@ -52,6 +64,16 @@ function targetSpreadsheet_() {
 }
 
 function doPost(e) {
+  // A check of the access code writes nothing to the Sheet, so a class that
+  // opens the survey in the same minute does not queue for the lock.
+  const asked = accessRequest_(e);
+  if (asked) {
+    try {
+      return jsonReply_(checkAccess_(asked));
+    } catch (err) {
+      return jsonReply_({ status: "error", message: err.toString() });
+    }
+  }
   // Header work and the append run inside a script lock, so 2 submissions
   // cannot interleave while the header is created or extended.
   const lock = LockService.getScriptLock();
@@ -76,6 +98,13 @@ function doPost(e) {
     if (data[ACTION_KEY] === "test") {
       return jsonReply_(hostTest_(ss, sheet, data));
     }
+    // With a code set, an answer with no valid pass is not stored.
+    const passed = data[ACCESS_KEY] !== undefined;
+    if (accessCode_() && !validPass_(data)) {
+      return jsonReply_({ status: "access",
+        message: "This survey asks for an access code, so the response was NOT saved." });
+    }
+    delete data[ACCESS_KEY];
 
     // Rows are mapped to the sheet's own header by name, never positionally
     // against EXPECTED_COLUMNS. Writing the header once at creation and then
@@ -86,6 +115,11 @@ function doPost(e) {
     // well-formed, and read_responses() read it happily.
     // A Sheet that already has a header gains the column for the place at its
     // right-hand end with the first answer that carries one.
+    // The page sends again when it cannot read a reply, so an answer that
+    // came with a pass and is already on the Sheet is not stored twice.
+    if (passed && alreadyStored_(sheet, data.respondent_id)) {
+      return jsonReply_({ status: "ok", stored: "raw", duplicate: true });
+    }
     const headed = EXPECTED_COLUMNS.length > 0 || sheet.getLastRow() > 0;
     const expected = EXPECTED_COLUMNS.concat(
       headed && data[PLACE_COLUMN] !== undefined ? [PLACE_COLUMN] : []);
@@ -106,7 +140,8 @@ function doPost(e) {
     if (problem) {
       let unmapped = ss.getSheetByName(UNMAPPED_SHEET_NAME);
       if (!unmapped) unmapped = ss.insertSheet(UNMAPPED_SHEET_NAME);
-      appendDiagnosticRow_(unmapped, [new Date().toISOString(), problem, e.postData.contents]);
+      appendDiagnosticRow_(unmapped, [new Date().toISOString(), problem,
+        passed ? JSON.stringify(data) : e.postData.contents]);
       return ContentService
         .createTextOutput(JSON.stringify({ status: "unmapped", message: problem }))
         .setMimeType(ContentService.MimeType.JSON);
@@ -154,7 +189,100 @@ function hostTest_(ss, sheet, data) {
   appendDiagnosticRow_(test, [new Date().toISOString(), JSON.stringify(data.answer || {})]);
   return { status: "ok", test: true, columns: header.length, missing: missing,
            responses: Math.max(0, sheet.getLastRow() - 1),
-           literal: !!sheetsApiAvailable_() };
+           literal: !!sheetsApiAvailable_(), access: accessState_() };
+}
+
+// The code as compared: spaces and hyphens dropped, in capitals, so a code
+// read off a slide and typed on a phone still matches. "" when none is set.
+function plainCode_(x) {
+  return String(x === null || x === undefined ? "" : x).replace(/[\s-]/g, "").toUpperCase();
+}
+
+function accessCode_() {
+  if (typeof PropertiesService === "undefined") return "";
+  return plainCode_(PropertiesService.getScriptProperties().getProperty(ACCESS_PROPERTY));
+}
+
+// What the Host test reports: whether a code is set, and whether it is long
+// enough to hold against guessing. It never reports the code.
+function accessState_() {
+  const code = accessCode_();
+  if (!code) return "off";
+  return code.length >= 8 && /[A-Z]/.test(code) && /[0-9]/.test(code) ? "on" : "short";
+}
+
+function accessRequest_(e) {
+  const body = e && e.postData && e.postData.contents;
+  if (!body || body.length > 2000 || body.indexOf(ACTION_KEY) === -1) return null;
+  try {
+    const data = JSON.parse(body);
+    return data && data[ACTION_KEY] === "access" ? data : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+// The reply to 1 try. Wrong tries count against the visit that made them.
+// Google gives a script no network address, and a limit over the whole
+// survey would let 1 person lock out a class, so a longer code is what
+// stops a script that opens visit after visit.
+function checkAccess_(data) {
+  const visit = String(data.respondent_id || "");
+  if (!visit || visit.length > 100) throw new Error("The check needs the visit's ID.");
+  const code = accessCode_();
+  if (!code) return { status: "ok", access: "open", pass: accessPass_(visit, accessSecret_()) };
+  const cache = CacheService.getScriptCache();
+  const key = "tries_" + visit;
+  const wrong = Number(cache.get(key) || 0);
+  if (wrong >= MAX_WRONG_TRIES) return { status: "wait", minutes: WAIT_MINUTES };
+  const typed = plainCode_(data.code);
+  if (!typed) return { status: "empty" };
+  if (typed !== code) {
+    cache.put(key, String(wrong + 1), WAIT_MINUTES * 60);
+    const left = MAX_WRONG_TRIES - wrong - 1;
+    return left > 0 ? { status: "wrong", left: left } : { status: "wait", minutes: WAIT_MINUTES };
+  }
+  return { status: "ok", access: "granted", pass: accessPass_(visit, accessSecret_()) };
+}
+
+// A pass is the visit's ID signed with a secret this script makes for
+// itself, so it holds no part of the code and fits 1 response. It stays valid
+// when the code changes, so a respondent who is already answering can finish.
+function accessPass_(visit, secret) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(visit, secret));
+}
+
+function validPass_(data) {
+  const secret = PropertiesService.getScriptProperties().getProperty(ACCESS_SECRET_PROPERTY);
+  return !!secret && typeof data[ACCESS_KEY] === "string" &&
+    data[ACCESS_KEY] === accessPass_(String(data.respondent_id || ""), secret);
+}
+
+// Made once, under the lock, so 2 first visits never hold 2 secrets.
+function accessSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty(ACCESS_SECRET_PROPERTY);
+  if (secret) return secret;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    secret = props.getProperty(ACCESS_SECRET_PROPERTY);
+    if (!secret) {
+      secret = Utilities.getUuid() + Utilities.getUuid();
+      props.setProperty(ACCESS_SECRET_PROPERTY, secret);
+    }
+    return secret;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function alreadyStored_(sheet, id) {
+  if (!id || sheet.getLastRow() < 2) return false;
+  const col = readHeader_(sheet, []).indexOf("respondent_id");
+  if (col === -1) return false;
+  return sheet.getRange(2, col + 1, sheet.getLastRow() - 1, 1).getValues()
+              .some(r => String(r[0]) === String(id));
 }
 
 function jsonReply_(obj) {
