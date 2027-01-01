@@ -33,6 +33,13 @@ is reported as such, with its reason, in place of normal-looking numbers.
 * `sframe_registration_answers()` states each fitted block's estimator,
   missing data rule, bootstrap with its seed and cutoffs in the
   statistical models section.
+* Every planned method now names its source in the plan, on SurveyStudio's
+  References screen and in the report, and all 3 read 1 list. The methods
+  that gained a source include McNemar's test, Cochran's Q, the Friedman
+  test, item diagnostics, missing data, data quality, EFA, CFA, CB-SEM,
+  PLS-SEM and the topic models. A source tied to a choice is cited only when
+  it applies, such as Little's test when it ran. Counts, percentages, means
+  and standard deviations need no source.
 
 ## Models
 

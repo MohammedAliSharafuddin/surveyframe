@@ -450,7 +450,7 @@ sframe_plan_blocks <- function(instrument, title = NULL, authors = NULL,
     # The method's references and the block's own in one citation, as APA
     # writes it, "(Cohen, 1988; Field, 2018)", where each key was cited on
     # its own and printed "(Field, 2018) (Cohen, 1988)".
-    keys <- setdiff(sframe_method_citation_keys(m), c("r_core", "surveyframe"))
+    keys <- setdiff(sframe_method_citation_keys(m, b$options), c("r_core", "surveyframe"))
     own <- vapply(Filter(function(r) paste0("plan:", b$id %||% "") %in% (r$cited_by %||% character(0)),
                          instrument$references %||% list()),
                   function(r) as.character(r$id), character(1))
@@ -591,16 +591,18 @@ sframe_ahp_plan_note <- function(n) {
          "small errors in the judgements do not change the order [@saaty_1987, p. 172].")
 }
 
-# The built-in reference keys a method cites, and every planned method's.
-sframe_method_citation_keys <- function(method) {
-  keys <- vapply(Filter(function(cit) method %in% cit$use, .sframe_citations),
+# The built-in reference keys a method cites, given its block's options, and
+# every planned method's. The report reads the same list through
+# sframe_citations_for_test().
+sframe_method_citation_keys <- function(method, options = list()) {
+  keys <- vapply(Filter(function(cit) sframe_citation_applies(cit, method, options), .sframe_citations),
                  function(cit) cit$key, character(1))
   unname(keys[keys %in% names(.sframe_citation_csl)])
 }
 
 sframe_plan_method_keys <- function(instrument) {
   unique(unlist(lapply(instrument$analysis_plan %||% list(), function(b) {
-    sframe_method_citation_keys(sframe_analysis_method(b))
+    sframe_method_citation_keys(sframe_analysis_method(b), b$options)
   })))
 }
 
@@ -614,7 +616,7 @@ sframe_auto_references <- function(instrument) {
   cited_for <- c(surveyframe = "Every report and plan", r_core = "Every report and plan")
   for (b in instrument$analysis_plan %||% list()) {
     m <- sframe_analysis_method(b)
-    for (k in sframe_method_citation_keys(m)) {
+    for (k in sframe_method_citation_keys(m, b$options)) {
       what <- sframe_method_words(m)
       cited_for[[k]] <- if (k %in% names(cited_for)) paste(unique(c(strsplit(cited_for[[k]], "; ")[[1]], what)), collapse = "; ") else what
       keys <- c(keys, k)

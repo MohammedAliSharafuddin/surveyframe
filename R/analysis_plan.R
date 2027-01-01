@@ -85,7 +85,9 @@
   horn_1965 = list(
     key  = "horn_1965",
     apa  = "Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. *Psychometrika*, *30*(2), 179-185. https://doi.org/10.1007/BF02289447",
-    use  = c("pca", "efa")
+    use  = c("pca", "efa", "efa_readiness", "efa_solution"),
+    # A plan that declares the number of factors runs no parallel analysis.
+    when = list(efa_solution = function(options, result) is.null(options[["nfactors"]]))
   ),
   hair_2019 = list(
     key  = "hair_2019",
@@ -220,6 +222,117 @@
     apa  = "Fruchterman, T. M. J., & Reingold, E. M. (1991). Graph drawing by force-directed placement. *Software: Practice and Experience*, *21*(11), 1129-1164. https://doi.org/10.1002/spe.4380211102",
     use  = "co_occurrence_network"
   ),
+  # Sources added for 0.5. Each work, or its abstract, was opened on
+  # 2027-01-01 and supports what the method reports. Where the work first
+  # proposing a statistic could not be opened, a later one that describes it
+  # is cited in its place: Tate and Brown for Cochran's Q, Tomczak and
+  # Tomczak for the Friedman test and Kendall's W, Cerny and Kaiser for the
+  # measure of sampling adequacy, Tobias and Carlson for Bartlett's test.
+  mcnemar_1947 = list(
+    key  = "mcnemar_1947",
+    apa  = "McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika*, *12*(2), 153-157. https://doi.org/10.1007/BF02295996",
+    use  = "mcnemar"
+  ),
+  tate_1970 = list(
+    key  = "tate_1970",
+    apa  = "Tate, M. W., & Brown, S. M. (1970). Note on the Cochran Q test. *Journal of the American Statistical Association*, *65*(329), 155-160. https://doi.org/10.1080/01621459.1970.10481069",
+    use  = "cochran_q"
+  ),
+  tomczak_2014 = list(
+    key  = "tomczak_2014",
+    apa  = "Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates revisited. An overview of some recommended measures of effect size. *Trends in Sport Sciences*, *1*(21), 19-25.",
+    use  = "friedman"
+  ),
+  cerny_1977 = list(
+    key  = "cerny_1977",
+    apa  = "Cerny, B. A., & Kaiser, H. F. (1977). A study of a measure of sampling adequacy for factor-analytic correlation matrices. *Multivariate Behavioral Research*, *12*(1), 43-47. https://doi.org/10.1207/s15327906mbr1201_3",
+    use  = c("efa_readiness", "pca", "efa")
+  ),
+  tobias_1969 = list(
+    key  = "tobias_1969",
+    apa  = "Tobias, S., & Carlson, J. E. (1969). Brief report: Bartlett's test of sphericity and chance findings in factor analysis. *Multivariate Behavioral Research*, *4*(3), 375-377. https://doi.org/10.1207/s15327906mbr0403_8",
+    use  = c("efa_readiness", "pca", "efa")
+  ),
+  # Minimum residual extraction and the direct oblimin rotation, the
+  # defaults of efa_solution and efa.
+  harman_1966 = list(
+    key  = "harman_1966",
+    apa  = "Harman, H. H., & Jones, W. H. (1966). Factor analysis by minimizing residuals (minres). *Psychometrika*, *31*(3), 351-368. https://doi.org/10.1007/BF02289468",
+    use  = c("efa_solution", "efa"),
+    when = list(efa = function(options, result) identical(as.character(options[["extraction"]] %||% "minres")[1], "minres"))
+  ),
+  jennrich_1966 = list(
+    key  = "jennrich_1966",
+    apa  = "Jennrich, R. I., & Sampson, P. F. (1966). Rotation for simple loadings. *Psychometrika*, *31*(3), 313-323. https://doi.org/10.1007/BF02289465",
+    use  = c("efa_solution", "efa"),
+    when = list(efa = function(options, result) identical(as.character(options[["rotation"]] %||% "oblimin")[1], "oblimin"))
+  ),
+  kaiser_1958 = list(
+    key  = "kaiser_1958",
+    apa  = "Kaiser, H. F. (1958). The varimax criterion for analytic rotation in factor analysis. *Psychometrika*, *23*(3), 187-200. https://doi.org/10.1007/BF02289233",
+    use  = c("pca", "efa"),
+    when = list(pca = function(options, result) identical(as.character(options[["rotation"]] %||% "none")[1], "varimax"),
+                efa = function(options, result) identical(as.character(options[["rotation"]] %||% "oblimin")[1], "varimax"))
+  ),
+  # The minimum average partial, shown beside the parallel analysis.
+  velicer_1976 = list(
+    key  = "velicer_1976",
+    apa  = "Velicer, W. F. (1976). Determining the number of components from the matrix of partial correlations. *Psychometrika*, *41*(3), 321-327. https://doi.org/10.1007/BF02293557",
+    use  = "efa"
+  ),
+  little_1988 = list(
+    key  = "little_1988",
+    apa  = "Little, R. J. A. (1988). A test of missing completely at random for multivariate data with missing values. *Journal of the American Statistical Association*, *83*(404), 1198-1202. https://doi.org/10.1080/01621459.1988.10478722",
+    use  = "missing_data",
+    # A plan names the test. A report cites it only when the test ran.
+    when = list(missing_data = function(options, result) is.null(result) || isTRUE(result$mcar$available))
+  ),
+  # The correlation of an item with the sum of the other items of its scale.
+  henrysson_1963 = list(
+    key  = "henrysson_1963",
+    apa  = "Henrysson, S. (1963). Correction of item-total correlations in item analysis. *Psychometrika*, *28*(2), 211-218. https://doi.org/10.1007/BF02289618",
+    use  = "item_diagnostics"
+  ),
+  meade_2012 = list(
+    key  = "meade_2012",
+    apa  = "Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in survey data. *Psychological Methods*, *17*(3), 437-455. https://doi.org/10.1037/a0028085",
+    use  = "quality"
+  ),
+  curran_2016 = list(
+    key  = "curran_2016",
+    apa  = "Curran, P. G. (2016). Methods for the detection of carelessly invalid responses in survey data. *Journal of Experimental Social Psychology*, *66*, 4-19. https://doi.org/10.1016/j.jesp.2015.07.006",
+    use  = "quality"
+  ),
+  rosseel_2012 = list(
+    key  = "rosseel_2012",
+    apa  = "Rosseel, Y. (2012). lavaan: An R package for structural equation modeling. *Journal of Statistical Software*, *48*(2). https://doi.org/10.18637/jss.v048.i02",
+    use  = c("cfa_lavaan_syntax", "sem_lavaan_syntax", "cfa_fit", "sem_fit", "invariance")
+  ),
+  hair_2021 = list(
+    key  = "hair_2021",
+    apa  = "Hair, J. F., Hult, G. T. M., Ringle, C. M., Sarstedt, M., Danks, N. P., & Ray, S. (2021). *Partial least squares structural equation modeling (PLS-SEM) using R: A workbook*. Springer. https://doi.org/10.1007/978-3-030-80519-7",
+    use  = c("pls_sem", "seminr_syntax", "pls_sem_fit")
+  ),
+  blei_2003 = list(
+    key  = "blei_2003",
+    apa  = "Blei, D. M., Ng, A. Y., & Jordan, M. I. (2003). Latent Dirichlet allocation. *Journal of Machine Learning Research*, *3*, 993-1022. https://www.jmlr.org/papers/v3/blei03a.html",
+    use  = "topic_model_lda"
+  ),
+  grun_2011 = list(
+    key  = "grun_2011",
+    apa  = "Gr\u00fcn, B., & Hornik, K. (2011). topicmodels: An R package for fitting topic models. *Journal of Statistical Software*, *40*(13). https://doi.org/10.18637/jss.v040.i13",
+    use  = "topic_model_lda"
+  ),
+  roberts_2019 = list(
+    key  = "roberts_2019",
+    apa  = "Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package for structural topic models. *Journal of Statistical Software*, *91*(2). https://doi.org/10.18637/jss.v091.i02",
+    use  = "stm_topics"
+  ),
+  benoit_2018 = list(
+    key  = "benoit_2018",
+    apa  = "Benoit, K., Watanabe, K., Wang, H., Nulty, P., Obeng, A., M\u00fcller, S., & Matsuo, A. (2018). quanteda: An R package for the quantitative analysis of textual data. *Journal of Open Source Software*, *3*(30), 774. https://doi.org/10.21105/joss.00774",
+    use  = "quanteda_dfm"
+  ),
   r_core = list(
     key  = "r_core",
     apa  = "R Core Team. ({r_year}). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing.",
@@ -232,10 +345,26 @@
   )
 )
 
-sframe_citations_for_test <- function(test) {
+# The methods that need no source: counts, percentages, means and standard
+# deviations, and words counted or shown in their context. A test holds
+# every method to a source above or a place here, so a new method cannot
+# ship with neither.
+.sframe_no_source_methods <- c("frequency", "descriptives", "scale_descriptives",
+                               "term_freq", "ngram_freq", "term_context", "co_occurrence")
+
+# Whether a work is cited for a method. `when` holds the methods for which a
+# work is cited only in some cases, each a function of the block's options
+# and its result. The result is NULL while the study is still a plan.
+sframe_citation_applies <- function(cit, test, options = list(), result = NULL) {
+  if (!test %in% cit$use) return(FALSE)
+  cond <- cit$when[[test]]
+  is.null(cond) || isTRUE(cond(options %||% list(), result))
+}
+
+sframe_citations_for_test <- function(test, options = list(), result = NULL) {
   citations <- .sframe_citations
   matching <- Filter(function(cit) {
-    "all" %in% cit$use || test %in% cit$use
+    "all" %in% cit$use || sframe_citation_applies(cit, test, options, result)
   }, citations)
   # Fill the templates from the installed package and the running R, so the
   # version and the years never go stale on a release bump or a new year.
@@ -2971,7 +3100,7 @@ sframe_run_one_block_core <- function(block, data, instrument, plots = FALSE,
   result$hypotheses        <- block$hypotheses %||% NULL
   result$decision_rule     <- block$decision_rule %||% ""
   result$interpretation    <- block$interpretation %||% ""
-  result$citations         <- sframe_citations_for_test(test)
+  result$citations         <- sframe_citations_for_test(test, options, result)
   # The labels of the model's variables, for the tables built from
   # result$vars (the mediation paths, the moderation conditional effects),
   # which printed ids such as content_quality beside the labels.
