@@ -38,6 +38,7 @@ updateCheckboxGroupInput <- shiny::updateCheckboxGroupInput
 updateSelectInput <- shiny::updateSelectInput
 updateTextAreaInput <- shiny::updateTextAreaInput
 updateTextInput <- shiny::updateTextInput
+updateNumericInput <- shiny::updateNumericInput
 selectizeInput <- shiny::selectizeInput
 updateSelectizeInput <- shiny::updateSelectizeInput
 plotOutput <- shiny::plotOutput
