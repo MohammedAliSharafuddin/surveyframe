@@ -140,6 +140,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   the chart larger where they need the room.
 * The correlation matrix, interaction and repeated measures charts turn their
   labels in the same way.
+* A chart in a Word report starts at the left margin. It began half an inch
+  in, so a wide chart ran past the right margin.
 * A DEMATEL map whose factor names would print over each other or over the
   arrows shows a short code at each point, with a key to the names under it.
 * A DEMATEL map draws its 10 strongest arrows at most, and the note under it

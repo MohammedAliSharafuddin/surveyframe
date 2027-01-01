@@ -3235,6 +3235,15 @@ sframe_docx_space_after_tables <- function(xml) {
        "\\1<w:spacing w:before=\"240\" />", xml, perl = TRUE)
 }
 
+# A Word chart sits in the reference document's Figure style, as in
+# sframe_odt_fit_figures(), which has no first-line indent. pandoc put each
+# chart in a body text paragraph, whose half-inch indent pushed a 6.2-inch
+# chart past the right margin.
+sframe_docx_figure_style <- function(xml) {
+  gsub("<w:p><w:pPr><w:pStyle w:val=\"(?:BodyText|FirstParagraph)\" />(?=(?:(?!</w:pPr>).)*</w:pPr><w:r>(?:<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?<w:drawing>)",
+       "<w:p><w:pPr><w:pStyle w:val=\"Figure\" />", xml, perl = TRUE)
+}
+
 # The table of contents of a Word report, filled in. pandoc writes the TOC
 # field with nothing in it and marks it for Word to refresh, so it opened
 # empty in LibreOffice, Word on the web and Google Docs, and in Word until
@@ -3364,7 +3373,7 @@ sframe_docx_keep_rows <- function(path) {
   xml <- gsub("<w:trPr>", "<w:trPr><w:cantSplit/>", xml, fixed = TRUE)
   xml <- gsub("<w:tr>(?!<w:trPr>)", "<w:tr><w:trPr><w:cantSplit/></w:trPr>", xml, perl = TRUE)
   xml <- sframe_docx_space_after_tables(sframe_docx_keep_together(sframe_docx_fit_tables(xml)))
-  xml <- sframe_docx_fill_toc(xml)
+  xml <- sframe_docx_fill_toc(sframe_docx_figure_style(xml))
   writeLines(xml, doc, useBytes = TRUE)
   sty <- file.path(dir, "word", "styles.xml")
   if (file.exists(sty) && grepl("w:pStyle w:val=\"TOC1\"", xml, fixed = TRUE)) {
