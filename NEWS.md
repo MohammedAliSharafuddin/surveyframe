@@ -27,6 +27,8 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
 * A draft in Design saves itself to SurveyStudio, Save settings opens the
   questionnaire with a title alone, and unsaved work opens again after a
   refresh. A source added before the first question is kept.
+* Start a new questionnaire opens Design straight after you leave a demo. On a
+  slow phone it warned of unsaved changes when there were none.
 * The note `library(surveyframe)` prints is shorter. It opens with
   `launch_studio()`, names the citation command, and asks for bug
   reports, with links to the issues page, the website and the repository.
