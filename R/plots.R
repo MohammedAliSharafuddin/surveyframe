@@ -300,6 +300,16 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
   if ("Code" %in% names(tbl)) shown <- shown & !is.na(tbl$Code)
   tbl <- tbl[shown, , drop = FALSE]
   if (nrow(tbl) == 0) return(NULL)
+  # With a weight, the bars are the weighted counts the question asks for.
+  y_name <- "Frequency"
+  wt <- result$weighted_table
+  if (is.data.frame(wt) && !is.null(tbl$Code)) {
+    at <- match(as.character(tbl$Code), as.character(wt$Code %||% wt$Value))
+    if (!anyNA(at)) {
+      tbl$Frequency <- wt$Weighted_Frequency[at]
+      y_name <- "Weighted frequency"
+    }
+  }
   brand <- sframe_brand(palette)
   faceted <- "Variable" %in% names(tbl)
   # 1 variable with many categories or long labels reads as horizontal bars,
@@ -315,7 +325,7 @@ sframe_plot_frequency <- function(result, palette = c("web", "print")) {
     # outside a plan run). Faceted bars name each question in their strips.
     ggplot2::labs(x = if (!faceted && length(result$variable) == 1)
                     sframe_wrap_label(.sframe_title_case_names(result$variable), 60) else "Response",
-                  y = "Frequency") +
+                  y = y_name) +
     sframe_count_axis(tbl$Frequency) +
     theme_surveyframe(palette = palette)
   if (flip) {

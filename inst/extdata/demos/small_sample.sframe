@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "9e62dde6a6a15521306555e7dbc4f91005c71f653f282613b0222c870b1ea255",
+    "value": "5dbdcd66ebfa335c5a18d941206e5db75cf8dcaa9203636ec4d06323d0deea62",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -96,8 +96,8 @@
       },
       "objective": "O2",
       "hypotheses": {
-        "null": "Format and returning are independent.",
-        "alternative": "Format and returning are associated."
+        "null": "Format and the intention to return are independent.",
+        "alternative": "Format and the intention to return are associated."
       },
       "decision_rule": "Reject H0 if the exact p < .05.",
       "options": [],
@@ -119,8 +119,8 @@
       },
       "objective": "O3",
       "hypotheses": {
-        "null": "Sessions attended do not change the odds of returning.",
-        "alternative": "Sessions attended change the odds of returning."
+        "null": "Sessions attended are not associated with the odds of intending to return.",
+        "alternative": "Sessions attended are associated with the odds of intending to return."
       },
       "decision_rule": "Reject H0 if the penalised likelihood p < .05, and report the odds ratio with its 95% confidence interval.",
       "options": [],
@@ -154,11 +154,11 @@
       },
       {
         "id": "O2",
-        "text": "Test whether format is associated with returning."
+        "text": "Test whether format is associated with the intention to return."
       },
       {
         "id": "O3",
-        "text": "Test whether sessions attended predict returning."
+        "text": "Test whether sessions attended predict the intention to return."
       }
     ],
     "sampling": {

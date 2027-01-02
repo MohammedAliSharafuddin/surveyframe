@@ -11,7 +11,7 @@ A data frame with 50 rows and 7 columns:
 \item{\code{started_at}}{When the respondent opened the survey.}
 \item{\code{submitted_at}}{When the answers were sent.}
 \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
-\item{\code{attendee_type}}{In what role did you attend?}
+\item{\code{attendee_type}}{What was your main role at the event?}
 \item{\code{sessions_attended}}{How many sessions did you attend?}
 \item{\code{comment}}{Anything you would change about the programme?}
 }

@@ -11,8 +11,8 @@ A data frame with 50 rows and 8 columns:
 \item{\code{started_at}}{When the respondent opened the survey.}
 \item{\code{submitted_at}}{When the answers were sent.}
 \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
-\item{\code{confidence_before}}{Before the training, how confident were you applying this skill? (0 to 100)}
-\item{\code{confidence_after}}{After the training, how confident are you applying this skill? (0 to 100)}
+\item{\code{confidence_before}}{Thinking back to before the training, how confident were you in giving feedback to a colleague? (0 = not at all, 100 = completely)}
+\item{\code{confidence_after}}{How confident are you now in giving feedback to a colleague? (0 = not at all, 100 = completely)}
 \item{\code{recommend_before}}{Before the training, would you have recommended it to a colleague?}
 \item{\code{recommend_after}}{After the training, would you recommend it to a colleague?}
 }

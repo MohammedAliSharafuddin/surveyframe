@@ -1492,6 +1492,8 @@ sframe_run_descriptives_result <- function(data, roles, options = list(),
     conf_level = options$conf_level %||% 0.95,
     weights = weights
   )
+  asked <- sframe_asked_counts(out$table, data, instrument)
+  out$table <- asked$table
   # The runtime report keeps the classed object for sframe_plot_for_result() to
   # dispatch plot() on, same pattern as sframe_result_from_report() elsewhere:
   # the unclassed, merged result list is not safe to treat as report-shaped.
@@ -1512,7 +1514,34 @@ sframe_run_descriptives_result <- function(data, roles, options = list(),
     res$note <- note
     res$apa <- paste(res$apa, note)
   }
+  if (!is.null(asked$note)) res$table_note <- paste(asked$note, res$table_note)
+  if (length(weights) && !is.na(weights) && weights %in% colnames(data)) {
+    res$table_note <- paste(res$table_note,
+      "The SD, SE and confidence interval are of the unweighted answers.")
+  }
   res
+}
+
+# Respondents the skip logic never asked are left out of N and Missing in a
+# descriptives table, as the missing-data table leaves them out, and a note
+# says how many. A table split by group keeps its counts.
+sframe_asked_counts <- function(table, data, instrument) {
+  none <- list(table = table, note = NULL)
+  if (!is.data.frame(table) || !nrow(table) || !inherits(instrument, "sframe") ||
+      !"variable" %in% names(table) ||
+      ("group" %in% names(table) && any(table$group != "All"))) return(none)
+  vars <- intersect(as.character(table$variable), names(data))
+  hidden <- colSums(sframe_hidden_cells(data, instrument, vars) &
+                      is.na(as.data.frame(lapply(data[vars], function(v) replace(v, !is.na(v) & as.character(v) == "", NA)))))
+  hidden <- hidden[hidden > 0]
+  if (!length(hidden)) return(none)
+  at <- match(names(hidden), as.character(table$variable))
+  table$n[at] <- as.integer(table$n[at] - hidden)
+  table$missing_n[at] <- as.integer(table$missing_n[at] - hidden)
+  note <- paste0("N counts the respondents who were asked. Not asked, by skip logic: ",
+                 paste(sprintf("%s (%d)", sframe_text_var(names(hidden)), as.integer(hidden)),
+                       collapse = ", "), ".")
+  list(table = table, note = note)
 }
 
 sframe_descriptives_sentence <- function(table, variables, split_by = NULL, weights = NULL) {
@@ -2752,12 +2781,21 @@ sframe_boot_indirect <- function(df, predictor, mediator, outcome, nboot = 5000L
                                  observed = NA_real_) {
   n <- nrow(df)
   reps <- numeric(nboot)
+  # .lm.fit() is the least squares routine lm() calls, without the formula and
+  # model frame lm() sets up each time. It gives the same coefficients about 10
+  # times faster. lm() gives NA for a column that adds nothing, so a resample
+  # short of full rank is NA here.
+  xa <- cbind(1, df[[predictor]])
+  xb <- cbind(1, df[[predictor]], df[[mediator]])
+  ya <- df[[mediator]]
+  yb <- df[[outcome]]
   for (i in seq_len(nboot)) {
     idx <- sample.int(n, n, replace = TRUE)
-    bdf <- df[idx, , drop = FALSE]
     reps[[i]] <- tryCatch({
-      a <- stats::coef(stats::lm(stats::as.formula(paste(mediator, "~", predictor)), data = bdf))[[predictor]]
-      b <- stats::coef(stats::lm(stats::as.formula(paste(outcome, "~", predictor, "+", mediator)), data = bdf))[[mediator]]
+      fa <- stats::.lm.fit(xa[idx, , drop = FALSE], ya[idx])
+      fb <- stats::.lm.fit(xb[idx, , drop = FALSE], yb[idx])
+      a <- if (fa$rank == 2L) fa$coefficients[[2]] else NA_real_
+      b <- if (fb$rank == 3L) fb$coefficients[[3]] else NA_real_
       a * b
     }, error = function(e) NA_real_)
   }

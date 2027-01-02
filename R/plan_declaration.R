@@ -211,7 +211,7 @@ sframe_decision_term_label <- function(terms) {
 }
 
 # One decision sentence: "H0 rejected: p = .003 is below .05.", or with a
-# term, "H0 kept for \"Age\": p = .21 is not below .05.".
+# term, "H0 not rejected for \"Age\": p = .21 is not below .05.".
 sframe_decision_sentence <- function(p, threshold, term = "") {
   a <- threshold$value
   at_or_below <- identical(threshold$op, "<=")
@@ -231,7 +231,7 @@ sframe_decision_sentence <- function(p, threshold, term = "") {
   } else {
     if (rejected) "is below" else "is not below"
   }
-  sprintf("H0 %s%s: p %s %s %s.", if (rejected) "rejected" else "kept",
+  sprintf("H0 %s%s: p %s %s %s.", if (rejected) "rejected" else "not rejected",
           if (nzchar(term %||% "")) paste0(" for ", term) else "",
           p_text, relation, a_text)
 }

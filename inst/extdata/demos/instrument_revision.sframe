@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "0b6085fbedc74cbec301d148298400a496e63caffd5d0a43f866acb56aa165f6",
+    "value": "d3a80b08fd889c71da038bcf9b4bab4911cdaa86f12f0a9cdf290568c7c101f4",
     "canonical": "rfc8785"
   },
   "version": "1.1.0",
   "meta": {
     "title": "Event feedback",
     "version": "1.1.0",
-    "description": "A short feedback survey for a three-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
+    "description": "A short feedback survey for a 3-day professional event, run to find what share of attendees came for the first time and whether first-time attendees are a different age from returning ones, before the programme is planned again.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -201,15 +201,15 @@
   },
   "amendments": [
     {
-      "timestamp": "2026-10-25T19:10:39Z",
+      "timestamp": "2027-01-02T05:45:15Z",
       "reason_code": "instrument_revision",
       "reason_text": "Reworded the open question after a face-validity pass: readers were listing several changes at once, so the answers were hard to code.",
       "tier": "design",
       "author": "M. A. Sharafuddin",
-      "deviation_report": "The open question moved from an unbounded prompt to a single-change prompt. No analysis block changed. Responses collected before this amendment remain analysable and are reported separately.",
+      "deviation_report": "The open question moved from an unbounded prompt to a single-change prompt. No analysis block changed. All the responses supplied with this demo came before the amendment, so they answer the earlier wording. No revised responses are available.",
       "signoff": "none",
-      "previous_hash": "a172fbc105984c04fe1377f753f81014846ea50510c9a094303e5731d672e8e0",
-      "new_hash": "5fea70346c0765371ed3e8cd9e3b6aa0eaa8a6edd5d6132813b47e112b73c3ba",
+      "previous_hash": "6496ec047876eebf3c49befc504ab5886819b759a1ab2059d04652d7ceb60902",
+      "new_hash": "8bc2c170a1548cab1adc4aaa473008490a0af6ed0dbf8b22bd4750c3e855677d",
       "changed_fields": ["version", "meta", "items"]
     }
   ],

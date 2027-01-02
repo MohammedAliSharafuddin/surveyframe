@@ -18,7 +18,7 @@
 "RQ3","mediation","95% CI UL [4]","0.444132"
 "RQ3","mediation","95% CI UL [5]","NA"
 "RQ4","cfa_lavaan_syntax","apa","CFA lavaan syntax generated. (demonstration data)"
-"RQ5","moderation","apa","The interaction of ""Content quality"" and ""Satisfaction"" on ""Intention to return"" was b = 0.19, 95% CI [-0.04, 0.41], t(146) = 1.65, p = .101. (demonstration data)"
+"RQ5","moderation","apa","The interaction of ""Content quality"" and ""Satisfaction"" on ""Behavioural intention"" was b = 0.19, 95% CI [-0.04, 0.41], t(146) = 1.65, p = .101. (demonstration data)"
 "RQ5","moderation","B [1]","4.27271"
 "RQ5","moderation","B [2]","-0.609116"
 "RQ5","moderation","B [3]","-0.319387"

@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "7ab9a7b07b01163977fa5e412e619b257018071dbc562d966ba81e0d1e2eb59c",
+    "value": "8d62d693194f4c3d789e4ce06d2c49df9bf8f2ed571d4eb87f81568d64ec5431",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Does content quality bring people back?",
     "version": "1.0.0",
-    "description": "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
+    "description": "A measurement and structural model study: whether the quality of a programme's content is linked to satisfaction, and satisfaction to behavioural intention. The 3 intention items ask about returning, recommending and paying, which are different commitments. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -124,7 +124,7 @@
     },
     {
       "id": "intention",
-      "label": "Intention to return",
+      "label": "Behavioural intention",
       "items": ["it_1", "it_2", "it_3"],
       "method": "mean",
       "min_valid": null

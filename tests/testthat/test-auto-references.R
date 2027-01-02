@@ -32,3 +32,22 @@ test_that("the plan and the References screen cite what the report cites", {
                     surveyframe:::sframe_method_citation_keys(name))
   }
 })
+
+test_that("the References screen says where each of the questionnaire's sources is used", {
+  uses <- surveyframe:::sframe_reference_uses
+  ins <- list(
+    scales = list(list(id = "pu", label = "Perceived Usefulness")),
+    analysis_plan = list(
+      list(id = "a", family = "reliability", method = "reliability_alpha", reporting_references = "cronbach_1951"),
+      list(id = "b", method = "t_test_ind", objective = "O1", reporting_references = c("field_2018", "cohen_1988"),
+           options = list(if_assumptions_fail = "mann_whitney"))))
+  # A source the plan names for a research question was listed as
+  # "instrument", as if no analysis used it.
+  expect_identical(uses(list(id = "cohen_1988", cited_by = "instrument"), ins), "RQ 1")
+  expect_identical(uses(list(id = "cronbach_1951"), ins), "Check 1")
+  expect_identical(uses(list(id = "mann_1947"), ins), "RQ 1")
+  expect_identical(uses(list(id = "davis_1989", cited_by = "instrument"), ins), "Questionnaire")
+  expect_identical(uses(list(id = "davis_1989", cited_by = c("scale:pu", "hypothesis:b", "plan:b")), ins),
+                   "Scale Perceived Usefulness, Hypotheses of RQ 1, RQ 1")
+  expect_identical(uses(list(id = "x"), list()), "Questionnaire")
+})

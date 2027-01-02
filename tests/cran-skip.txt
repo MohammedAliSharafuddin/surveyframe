@@ -71,6 +71,7 @@ builder-settings
 builder-settings-fields
 builder-settings-tabs-phone
 builder-study
+builder-study-rq-label
 builder-teaching-defects
 builder-text-options
 builder-yes-no-order
@@ -234,6 +235,7 @@ report-quarto-no-package
 report-reproducibility
 report-result-code
 report-results-record
+report-reuse
 report-scoring-parity
 report-sections-standard
 report-software-citation
@@ -241,6 +243,7 @@ report-source-roundtrip
 report-speed
 report-study
 report-tables-formats
+report-weighted-skips
 required-questions
 respondent-title
 response-problems

@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "3e7656df23f5a4f2906c4b957825770d1668f1d75961f76983394d86cf28154e",
+    "value": "649559141ca0eab4ffb50d47c04b624abfc4e1b58bc4ece6758165ce1adc1365",
     "canonical": "rfc8785"
   },
   "version": "0.3.0",
   "meta": {
     "title": "Visitor experience survey",
     "version": "0.3.0",
-    "description": "A visitor experience study of how online information, service and value relate to overall rating and the intention to recommend or reuse a service, asked with every kind of question a survey can hold.",
+    "description": "A visitor experience study of how online information, service and value relate to overall rating and the intention to recommend or reuse a service, asked with every kind of question a survey can hold. The construct names come from a 2024 article on tourism services in Thailand (doi:10.3390/admsci14110273). The wording and the answers were written for this demo and are not a validated scale.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -121,7 +121,7 @@
       "id": "digital_trust",
       "label": "The online information appeared trustworthy.",
       "type": "likert",
-      "required": true,
+      "required": false,
       "choice_set": "agree5",
       "scale_id": "digital_experience",
       "reverse": false,

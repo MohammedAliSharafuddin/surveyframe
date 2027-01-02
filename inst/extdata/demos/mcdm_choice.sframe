@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "429b0a83758576eac2f26a7802628821e9933cc75c916b0752c4f1ef757243ae",
+    "value": "b59623a8d968c89f67bc0ab77f9f815c8b80695dca7ca4d01653b49ec3178b2b",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Choosing next year's venue",
     "version": "1.0.0",
-    "description": "A decision study choosing next year's venue from candidate venues, weighting the criteria by 3 methods and ranking the venues by 7.",
+    "description": "A decision study choosing next year's venue from candidate venues, weighting the criteria by 3 methods and ranking the venues by 7. Cost is an affordability score and capacity a size score, each from 1 to 5 with higher better. Transport is the group transfer and catering the price for each person, both in US dollars with lower better. Simple multi-attribute rating takes its weights from the 100-point question and the other methods take theirs from the pairwise one, so a different winner can come from the weights as well as the method.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "0d1fe703f1a2a846022060b78f29fbe6b0a9cb19c342fd8d9fc3392ec40de642",
+    "value": "6a1dbcc06de70aba798981cca9cb1417c8a74a885a8cbca7099e02c5130e48ab",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -18,7 +18,7 @@
   "items": [
     {
       "id": "attendee_type",
-      "label": "In what role did you attend?",
+      "label": "What was your main role at the event?",
       "type": "single_choice",
       "required": true,
       "choice_set": "who",
@@ -141,7 +141,7 @@
     }
   },
   "study": {
-    "problem": "Exhibitors and day visitors do not attend sessions, so asking them about sessions gives answers that mean nothing.",
+    "problem": "At this event exhibitors and day visitors have no access to sessions, so asking them about sessions gives answers that mean nothing.",
     "objectives": [
       {
         "id": "O1",

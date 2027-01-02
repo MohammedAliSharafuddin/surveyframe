@@ -39,7 +39,7 @@ reference_stories <- list(
     model_labels = c(tourism_cfa = "Measurement model of the 5 scales",
                      tourism_sem = "Paths to satisfaction and intention",
                      tourism_pls = "The same paths, as PLS-SEM syntax"),
-    description = "A tourism services study of how digital marketing, service quality and sustainability communication relate to visitor satisfaction and the intention to return or recommend.",
+    description = "A tourism services study of how digital marketing, service quality and sustainability communication relate to visitor satisfaction and the intention to return or recommend. The construct names come from a 2024 article on tourism services in Thailand (doi:10.3390/admsci14110273). The wording and the answers were written for this demo and are not a validated scale.",
     study = list(
       problem = "Tourism providers invest in digital marketing and sustainability messages without knowing how far these, beside service quality, shape satisfaction and return intention.",
       objectives = obj(O1 = "Describe the visitors and check the quality of their answers.",
@@ -99,7 +99,7 @@ reference_stories <- list(
     labels = c(info_block = "A text block gives respondents information, such as an instruction or a consent statement. It collects no answer.",
                service_matrix = "How far do you agree that each part of the service was good?",
                overall_rating = "Overall, how would you rate your visit?"),
-    description = "A visitor experience study of how online information, service and value relate to overall rating and the intention to recommend or reuse a service, asked with every kind of question a survey can hold.",
+    description = "A visitor experience study of how online information, service and value relate to overall rating and the intention to recommend or reuse a service, asked with every kind of question a survey can hold. The construct names come from a 2024 article on tourism services in Thailand (doi:10.3390/admsci14110273). The wording and the answers were written for this demo and are not a validated scale.",
     study = list(
       problem = "A service wants to know how the online information visitors use before a visit relates to how they rate the visit and whether they would come back.",
       objectives = obj(O1 = "Describe the visitors and check the quality and reliability of their answers.",

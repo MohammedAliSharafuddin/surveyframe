@@ -76,6 +76,10 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   Analyse numbers the questions as Interpret and the report do.
 * After a failed send, the survey page says that the answers are kept in the
   browser and sent again when the page is next opened.
+* Survey settings, Study no longer shows a research question's number twice,
+  as in "RQ 1: RQ1:", when the number was typed in front of the question.
+* The References screen names the research questions and checks that use each
+  source, where it listed every source as cited by the instrument.
 * References can change a source's key and where it is used. Every citation of
   the old key changes with it.
 * The planned sample size says at once when a number cannot be used, and notes
@@ -130,6 +134,20 @@ Versions 0.4.4 and 0.4.5 were built separately and ship together as
   under 1 spanning heading, with APA rules above and below the header and
   below the last row. Decimals line up in a column whose cells carry
   different numbers of decimals.
+* The report downloads faster. It uses the results Report has already worked
+  out, and it worked every one of them out a second time before. Progress names
+  each research question.
+* A weighted frequency or cross-tabulation prints its weighted counts and
+  shares in the report, the chart draws them, and the R code beside a weighted
+  mean gives the weighted mean. The sentence named shares no table held.
+* Descriptives leave a respondent the skip logic never asked out of N and
+  Missing, and a note gives the number.
+* The demos were reviewed 1 by 1. Bookings in `input_types` now come before the
+  visit, 1 of its rating questions is optional, 2 scales are described as
+  written for the demo, comments in `open_text` vary and include negation, and
+  the research questions of the weighted, logistic, mediation, paired and
+  small-sample demos say what their data can answer.
+* A decision line reads "H0 not rejected" where it read "H0 kept".
 * A result can declare its table's layout: decimals for each column, a
   column's kind, spanning groups, rows set in under the row above,
   footnote marks, and general, specific and probability notes.

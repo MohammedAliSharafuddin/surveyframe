@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "9a5a50e6857ecd68a4e72539acea25ca6f583b475591a0a9f099d68bb3673510",
+    "value": "e488a920027053665efb22c960a6313218a8c0b84e1380d356232cf93694782a",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -18,7 +18,7 @@
   "items": [
     {
       "id": "confidence_before",
-      "label": "Before the training, how confident were you applying this skill? (0 to 100)",
+      "label": "Thinking back to before the training, how confident were you in giving feedback to a colleague? (0 = not at all, 100 = completely)",
       "type": "slider",
       "required": false,
       "reverse": false,
@@ -28,7 +28,7 @@
     },
     {
       "id": "confidence_after",
-      "label": "After the training, how confident are you applying this skill? (0 to 100)",
+      "label": "How confident are you now in giving feedback to a colleague? (0 = not at all, 100 = completely)",
       "type": "slider",
       "required": false,
       "reverse": false,
@@ -68,7 +68,7 @@
   "analysis_plan": [
     {
       "id": "RQ1",
-      "research_question": "Did confidence change from before to after the training?",
+      "research_question": "Does confidence now differ from recalled confidence before the training?",
       "family": "group_comparison",
       "method": "t_test_pair",
       "roles": {
@@ -77,8 +77,8 @@
       },
       "objective": "O1",
       "hypotheses": {
-        "null": "Mean confidence is the same before and after the training.",
-        "alternative": "Mean confidence differs before and after the training."
+        "null": "Mean confidence now equals mean recalled confidence.",
+        "alternative": "Mean confidence now differs from mean recalled confidence."
       },
       "decision_rule": "Reject H0 if p < .05, and report the effect size with its 95% confidence interval.",
       "options": [],
@@ -91,7 +91,7 @@
     },
     {
       "id": "RQ2",
-      "research_question": "Did confidence change, without assuming normality?",
+      "research_question": "Does confidence now differ from recalled confidence, without assuming normality?",
       "family": "group_comparison",
       "method": "wilcoxon_pair",
       "roles": {
@@ -150,11 +150,11 @@
     }
   },
   "study": {
-    "problem": "A training unit needs evidence that a one-day workshop changes participants' confidence, not only that they enjoyed it.",
+    "problem": "A training unit wants to know how confident participants feel after a one-day feedback workshop, compared with how confident they recall being. Recall and a changed standard can both affect the comparison.",
     "objectives": [
       {
         "id": "O1",
-        "text": "Measure the change in confidence from before to after the training."
+        "text": "Compare recalled confidence before the training with confidence now."
       },
       {
         "id": "O2",

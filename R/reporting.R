@@ -843,7 +843,7 @@ render_report <- function(
   plan_results <- NULL
   if (!identical(format, "qmd") && !is.null(data) && isTRUE(include_analysis) &&
       length(instrument$analysis_plan %||% list()) > 0) {
-    plan_results <- tryCatch(
+    plan_results <- sframe_plan_results_ready(data, instrument, plot_palette) %||% tryCatch(
       run_analysis_plan(data, instrument,
                         plots = requireNamespace("ggplot2", quietly = TRUE),
                         plot_palette = plot_palette),
@@ -1635,7 +1635,7 @@ sframe_clean_interpretations <- function(interpretations) {
         )
         paste(
           "<h2>Reliability and validity</h2>",
-          "<p>Cronbach's alpha and McDonald's omega total by scale. Omega above alpha means the items load unequally on their scale.</p>",
+          "<p>Cronbach's alpha and McDonald's omega total by scale. Unequal loadings can contribute to a difference between the 2, so inspect the fitted loadings and their uncertainty.</p>",
           .render_report_table(rel_tbl, "Scale reliability"),
           if (any(rel_tbl$Omega == sframe_not_applicable_cell))
             sprintf("<p class=\"tbl-note\"><em>Note.</em> %s</p>", htmltools_escape(sframe_omega_dash_note)),
@@ -2205,6 +2205,7 @@ sframe_report_descriptives <- function(instrument, data, weights = NULL,
       else "Their answers are analysed under Results."), class = "sframe_error")
   }
   dr <- sframe_descriptives_results(data, variables = ids, weights = weights)
+  dr$table <- sframe_asked_counts(dr$table, data, instrument)$table
   raw_ids <- as.character(dr$table$variable)
   tab <- sframe_report_labels(dr$table, instrument)
   if ("group" %in% names(tab) && all(tab$group == "All")) tab$group <- NULL

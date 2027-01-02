@@ -166,8 +166,8 @@
 #'   \item{\code{started_at}}{When the respondent opened the survey.}
 #'   \item{\code{submitted_at}}{When the answers were sent.}
 #'   \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
-#'   \item{\code{confidence_before}}{Before the training, how confident were you applying this skill? (0 to 100)}
-#'   \item{\code{confidence_after}}{After the training, how confident are you applying this skill? (0 to 100)}
+#'   \item{\code{confidence_before}}{Thinking back to before the training, how confident were you in giving feedback to a colleague? (0 = not at all, 100 = completely)}
+#'   \item{\code{confidence_after}}{How confident are you now in giving feedback to a colleague? (0 = not at all, 100 = completely)}
 #'   \item{\code{recommend_before}}{Before the training, would you have recommended it to a colleague?}
 #'   \item{\code{recommend_after}}{After the training, would you recommend it to a colleague?}
 #' }
@@ -470,7 +470,7 @@
 #'   \item{\code{started_at}}{When the respondent opened the survey.}
 #'   \item{\code{submitted_at}}{When the answers were sent.}
 #'   \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
-#'   \item{\code{attendee_type}}{In what role did you attend?}
+#'   \item{\code{attendee_type}}{What was your main role at the event?}
 #'   \item{\code{sessions_attended}}{How many sessions did you attend?}
 #'   \item{\code{comment}}{Anything you would change about the programme?}
 #' }
@@ -627,17 +627,18 @@
 #' The answers are made up for teaching.
 #'
 #'
-#' @format A data frame with 60 rows and 12 columns:
+#' @format A data frame with 60 rows and 13 columns:
 #' \describe{
 #'   \item{\code{respondent_id}}{An ID for each respondent.}
 #'   \item{\code{started_at}}{When the respondent opened the survey.}
 #'   \item{\code{submitted_at}}{When the answers were sent.}
 #'   \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
-#'   \item{\code{sessions_chosen__keynote}}{Which did you attend? Choose any. Part: keynote.}
-#'   \item{\code{sessions_chosen__workshop}}{Which did you attend? Choose any. Part: workshop.}
-#'   \item{\code{sessions_chosen__panel}}{Which did you attend? Choose any. Part: panel.}
-#'   \item{\code{sessions_chosen__poster}}{Which did you attend? Choose any. Part: poster.}
-#'   \item{\code{sessions_chosen__social}}{Which did you attend? Choose any. Part: social.}
+#'   \item{\code{sessions_chosen__keynote}}{Which did you attend? Choose any, or None of these. Part: keynote.}
+#'   \item{\code{sessions_chosen__workshop}}{Which did you attend? Choose any, or None of these. Part: workshop.}
+#'   \item{\code{sessions_chosen__panel}}{Which did you attend? Choose any, or None of these. Part: panel.}
+#'   \item{\code{sessions_chosen__poster}}{Which did you attend? Choose any, or None of these. Part: poster.}
+#'   \item{\code{sessions_chosen__social}}{Which did you attend? Choose any, or None of these. Part: social.}
+#'   \item{\code{sessions_chosen__none}}{Which did you attend? Choose any, or None of these. Part: none.}
 #'   \item{\code{rank_priorities__content}}{Rank your reasons for attending. Part: content.}
 #'   \item{\code{rank_priorities__networking}}{Rank your reasons for attending. Part: networking.}
 #'   \item{\code{rank_priorities__location}}{Rank your reasons for attending. Part: location.}

@@ -523,6 +523,22 @@ sframe_kw_eta_sq <- function(outcome, group) {
   max(0, (H - k + 1) / (n - k))
 }
 
+sframe_kw_eta_sq_codes <- function(outcome, code, n_levels) {
+  nj <- tabulate(code, n_levels)
+  used <- nj > 0L
+  k <- sum(used)
+  n <- length(outcome)
+  if (k < 2 || n <= k) return(NA_real_)
+  r <- rank(outcome)
+  Rj <- as.vector(rowsum(r, code, reorder = TRUE))
+  H <- 12 / (n * (n + 1)) * sum(Rj^2 / nj[used]) - 3 * (n + 1)
+  # Ranks step by halves, so twice a rank is a whole number to count by.
+  ties <- as.numeric(tabulate(as.integer(round(2 * r))))
+  corr <- 1 - sum(ties^3 - ties) / (n^3 - n)
+  if (!is.finite(corr) || corr <= 0) return(NA_real_)
+  max(0, (H / corr - k + 1) / (n - k))
+}
+
 sframe_kw_eta_sq_ci <- function(outcome, group, R = 5000, conf.level = 0.95,
                                 seed = NULL) {
   if (!is.null(seed)) {
@@ -535,10 +551,15 @@ sframe_kw_eta_sq_ci <- function(outcome, group, R = 5000, conf.level = 0.95,
   if (n < 3 || is.na(obs)) {
     return(c(estimate = unname(obs), lower = NA_real_, upper = NA_real_))
   }
-  boots <- replicate(R, {
-    idx <- sample.int(n, replace = TRUE)
-    sframe_kw_eta_sq(outcome[idx], group[idx])
-  })
+  # The groups as whole numbers, so each resample is counted without building a
+  # factor and 3 tables. The values are those of sframe_kw_eta_sq().
+  code <- as.integer(group)
+  one <- if (anyNA(code) || anyNA(outcome)) {
+    function(idx) sframe_kw_eta_sq(outcome[idx], group[idx])
+  } else {
+    function(idx) sframe_kw_eta_sq_codes(outcome[idx], code[idx], nlevels(group))
+  }
+  boots <- replicate(R, one(sample.int(n, replace = TRUE)))
   sframe_percentile_ci(boots, obs, conf.level)
 }
 

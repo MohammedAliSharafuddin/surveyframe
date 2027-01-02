@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "a34eec2444921dae4009cfcf215b5b5a5f63d1b72ae15fbd33baa3891d304b4f",
+    "value": "f156d8a9f3fc528b3f8ba04c031c0f99757fd66f1c79b0b06fa89c46d3bd4fb6",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Trust in a new team leader",
     "version": "1.0.0",
-    "description": "A study of trust in a new team leader, measured with items adapted from a published model of trust, with each source cited where it is used.",
+    "description": "A study of trust in a new team leader, measured with items written for this example from a published model of trust, with each source cited where it is used.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -154,7 +154,7 @@
     }
   },
   "study": {
-    "problem": "Teams with a new leader report low trust, and the organisation needs a short measure grounded in an established model of trust.",
+    "problem": "Teams with a new leader report low trust, and the organisation needs a short measure of perceived trustworthiness, based on an established model. The .70 rule for alpha is a teaching convention.",
     "objectives": [
       {
         "id": "O1",

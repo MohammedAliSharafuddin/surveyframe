@@ -5123,8 +5123,14 @@ function planLabel(i){
   var c=isCheck(plan[i]);
   return (c?'Check ':'RQ ')+plan.slice(0,i+1).filter(function(b){return isCheck(b)===c;}).length;
 }
+// The question without a number typed in front of it, so "RQ1: To what extent"
+// prints as "RQ 1: To what extent". As sframe_plan_question() in R.
+function planQuestion(q,label){
+  q=String(q||'').replace(/^\s*(RQ|Research question)\s*[0-9]+[a-z]?\s*[:.)-]\s*/i,'');
+  return label.indexOf('Check')===0?q.replace(/^\s*Measurement check\s*:\s*/i,''):q;
+}
 function studyRqLine(rq,i){
-  return '<li><span>'+esc(planLabel(i)+': '+(rq.research_question||'(untitled)'))+'</span> '
+  return '<li><span>'+esc(planLabel(i)+': '+(planQuestion(rq.research_question,planLabel(i))||'(untitled)'))+'</span> '
     +'<button type="button" class="btn sf-tertiary obj-rq-edit" aria-label="Edit '+planLabel(i)+' in Plan" onclick="studyEditPlan(\''+esc(rq.id)+'\')">Edit in Plan</button></li>';
 }
 function renderStudyObjs(){

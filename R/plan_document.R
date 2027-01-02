@@ -629,6 +629,43 @@ sframe_auto_references <- function(instrument) {
              cited_for = unname(cited_for[keys]), stringsAsFactors = FALSE, row.names = NULL)
 }
 
+# Where one of the questionnaire's own references is used, in words, for the
+# References screen's "Cited by" column. Joins the places its cited_by names
+# with the research questions whose plan names it as a source or cites it for
+# the test or its fallback. "Questionnaire" shows when no single part is named.
+sframe_reference_uses <- function(ref, instrument) {
+  id <- as.character(ref$id %||% "")[1]
+  plan <- instrument$analysis_plan %||% list()
+  labels <- sframe_plan_labels(plan)
+  plan_ids <- vapply(plan, function(b) as.character(b$id %||% "")[1], character(1))
+  named <- vapply(plan, function(b) {
+    fallback <- b$options$if_assumptions_fail %||% character(0)
+    keys <- c(unlist(b$reporting_references), unlist(b$citations),
+              unlist(lapply(c(sframe_analysis_method(b), fallback), sframe_method_citation_keys)))
+    id %in% keys
+  }, logical(1))
+  targets <- as.character(unlist(ref$cited_by %||% character(0)))
+  named <- named | paste0("plan:", plan_ids) %in% targets
+  words <- vapply(targets[!grepl("^(plan:|instrument$)", targets)], function(target) {
+    at <- sub("^[a-z]+:", "", target)
+    switch(sub(":.*$", "", target),
+      study = "Study",
+      item = paste("Item", at),
+      model = paste("Model", at),
+      scale = {
+        s <- Find(function(s) identical(as.character(s$id), at), instrument$scales %||% list())
+        paste("Scale", s$label %||% at)
+      },
+      hypothesis = {
+        i <- match(at, plan_ids)
+        paste("Hypotheses of", if (is.na(i)) at else labels[i])
+      },
+      target)
+  }, character(1), USE.NAMES = FALSE)
+  out <- unique(c(words, labels[named]))
+  if (length(out)) paste(out, collapse = ", ") else "Questionnaire"
+}
+
 # The plan's date in words, 14 November 2026, as plan.qmd's title shows it.
 sframe_plan_date <- function(date = Sys.Date()) {
   sub("^0", "", format(as.Date(date), "%d %B %Y"))

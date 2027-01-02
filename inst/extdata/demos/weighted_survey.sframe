@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "c63f30fec8d4096ca45aaa87d3e22344d462be460b079724c47cc03fbe6c6742",
+    "value": "da651a10d82350a0806b223f3a59ff0aaa98721d52270642adbac36836afec7b",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -126,7 +126,7 @@
     },
     {
       "id": "RQ4",
-      "research_question": "Is region associated with recommending the service, weighted?",
+      "research_question": "In this sample, is region associated with recommending the service?",
       "family": "categorical",
       "method": "chi_square",
       "roles": {
@@ -136,8 +136,8 @@
       },
       "objective": "O3",
       "hypotheses": {
-        "null": "Weighted to the population, region and recommending are independent.",
-        "alternative": "Weighted to the population, region and recommending are associated."
+        "null": "Region and recommending are independent.",
+        "alternative": "Region and recommending are associated."
       },
       "decision_rule": "Reject H0 if p < .05, and report the effect size with its 95% confidence interval.",
       "options": [],
@@ -175,7 +175,7 @@
       },
       {
         "id": "O3",
-        "text": "Test whether region is associated with recommending the service, in the population."
+        "text": "Test whether region is associated with recommending the service among those who answered."
       }
     ],
     "sampling": {

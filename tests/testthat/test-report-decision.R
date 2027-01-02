@@ -1,7 +1,7 @@
 # tests/testthat/test-report-decision.R
 #
 # Every research question with a planned decision rule says what its result
-# means for that rule: "H0 rejected: p = .001 is below .05." or "H0 kept".
+# means for that rule: "H0 rejected: p = .001 is below .05." or "H0 not rejected".
 # A regression or a factorial ANOVA says it for each term. A rule with no p
 # threshold leaves the judgement to the reader, in plain words. The line
 # prints in the built-in HTML report, the Markdown sections behind the Word,
@@ -25,7 +25,7 @@ test_that("a p threshold rule is applied to the test's p", {
   expect_identical(decision(r[[2]]), paste0("H0 rejected: ", p_apa, " is below .05."))
   kept <- r[[1]]
   kept$p <- 0.21
-  expect_identical(decision(kept), "H0 kept: p = .210 is not below .05.")
+  expect_identical(decision(kept), "H0 not rejected: p = .210 is not below .05.")
 })
 
 test_that("a regression says the decision for the model and each predictor", {
@@ -46,7 +46,7 @@ test_that("a factorial ANOVA says the decision for each effect, kept ones includ
   two <- Filter(function(r) identical(r$test, "anova_two"), res)[[1]]
   out <- decision(two)
   expect_length(out, 3)
-  expect_true(any(grepl("^H0 kept for \"How did you attend\\?\": p = .959 is not below .05\\.$", out)))
+  expect_true(any(grepl("^H0 not rejected for \"How did you attend\\?\": p = .959 is not below .05\\.$", out)))
 })
 
 test_that("a rule with no p threshold leaves the judgement to the reader", {
@@ -71,7 +71,7 @@ test_that("the rule's threshold is read in its usual spellings", {
   expect_null(f("Keep an item whose loading is above .40"))
   s <- surveyframe:::sframe_decision_sentence
   expect_identical(s(0.05, list(value = 0.05, op = "<=")), "H0 rejected: p = .050 is at or below .05.")
-  expect_identical(s(0.06, list(value = 0.05, op = "<=")), "H0 kept: p = .060 is above .05.")
+  expect_identical(s(0.06, list(value = 0.05, op = "<=")), "H0 not rejected: p = .060 is above .05.")
 })
 
 test_that("the built-in HTML report prints the decision under the result", {

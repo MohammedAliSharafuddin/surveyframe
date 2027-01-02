@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "f0920c464d9805da7553e21cb87dd51766a3d1c46ef998f11c50f3fab669dc66",
+    "value": "75d11cafa17380002008b58a7de4d787746fddfdbca6352efd4aed917c4f859c",
     "canonical": "rfc8785"
   },
   "version": "0.3.0",
   "meta": {
     "title": "Tourism services experience survey",
     "version": "0.3.0",
-    "description": "A tourism services study of how digital marketing, service quality and sustainability communication relate to visitor satisfaction and the intention to return or recommend.",
+    "description": "A tourism services study of how digital marketing, service quality and sustainability communication relate to visitor satisfaction and the intention to return or recommend. The construct names come from a 2024 article on tourism services in Thailand (doi:10.3390/admsci14110273). The wording and the answers were written for this demo and are not a validated scale.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,

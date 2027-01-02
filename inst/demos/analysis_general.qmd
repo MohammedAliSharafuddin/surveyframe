@@ -91,10 +91,11 @@ codebook <- as.data.frame(sframe_codebook(instrument))
 knitr::kable(codebook[, c("id", "label", "type")])
 ```
 
-## The plan, declared before the data existed
+## The plan stored in this instrument
 
-This is what makes the analysis a contract rather than a search. The blocks
-below were written into the instrument at design time.
+These are the analyses the questionnaire file declares. A plan agreed before
+the data were collected protects against choosing tests by their results. If
+yours was, state the date here.
 
 ```{r plan}
 knitr::kable(plan_table(instrument))

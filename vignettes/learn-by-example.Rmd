@@ -345,7 +345,7 @@ sframe_demo("two_group", branded = TRUE)
 Plain, then the welcome page a respondent meets first, then the questions:
 
 ```{r plain-shot, echo = FALSE, results = "markup", fig.show = "asis", out.width = "100%", fig.alt = "The plain Event feedback survey: all 5 questions on 1 page with a Submit button and no branding."}
-knitr::include_graphics("figures/presentation-plain.png")
+knitr::include_graphics("figures/survey-first-survey.png")
 ```
 
 ```{r welcome-shot, echo = FALSE, results = "markup", fig.show = "asis", out.width = "100%", fig.alt = "A welcome page headed Thank you for coming, with the Riverside Conference Centre name, the expected time, a consent checkbox and a Start button."}

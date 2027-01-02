@@ -9,7 +9,7 @@
 "RQ1","frequency","Cumulative percent [1]","64.17"
 "RQ1","frequency","Cumulative percent [2]","85.83"
 "RQ1","frequency","Cumulative percent [3]","100"
-"RQ2","frequency","apa","Frequency distribution for ""Which region do you live in?"" (N = 120). (demonstration data)"
+"RQ2","frequency","apa","Frequency distribution for ""Which region do you live in?"" (N = 120). The shares weighted by survey_weight are in the weighted table. (demonstration data)"
 "RQ2","frequency","Frequency [1]","77"
 "RQ2","frequency","Frequency [2]","26"
 "RQ2","frequency","Frequency [3]","17"

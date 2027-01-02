@@ -98,20 +98,20 @@ demo_stories <- list(
 
   paired = list(
     description = "A training evaluation taken at the end of a 1-day workshop: in 1 sitting, participants rate their confidence and say whether they would recommend the training, as they recall it before the workshop and as it is now.",
-    labels = c(confidence_before = "Before the training, how confident were you applying this skill? (0 to 100)",
-               confidence_after = "After the training, how confident are you applying this skill? (0 to 100)",
+    labels = c(confidence_before = "Thinking back to before the training, how confident were you in giving feedback to a colleague? (0 = not at all, 100 = completely)",
+               confidence_after = "How confident are you now in giving feedback to a colleague? (0 = not at all, 100 = completely)",
                recommend_before = "Before the training, would you have recommended it to a colleague?",
                recommend_after = "After the training, would you recommend it to a colleague?"),
     study = list(
-      problem = "A training unit needs evidence that a one-day workshop changes participants' confidence, not only that they enjoyed it.",
-      objectives = obj(O1 = "Measure the change in confidence from before to after the training.",
+      problem = "A training unit wants to know how confident participants feel after a one-day feedback workshop, compared with how confident they recall being. Recall and a changed standard can both affect the comparison.",
+      objectives = obj(O1 = "Compare recalled confidence before the training with confidence now.",
                        O2 = "Measure the change in willingness to recommend it."),
       sampling = list(population = "Staff attending the workshop", method = "census", planned_n = 50L)),
     serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2"),
-    rq = c(RQ1 = "Did confidence change from before to after the training?",
-           RQ2 = "Did confidence change, without assuming normality?"),
-    hyp = list(RQ1 = hyp("Mean confidence is the same before and after the training.",
-                         "Mean confidence differs before and after the training."),
+    rq = c(RQ1 = "Does confidence now differ from recalled confidence before the training?",
+           RQ2 = "Does confidence now differ from recalled confidence, without assuming normality?"),
+    hyp = list(RQ1 = hyp("Mean confidence now equals mean recalled confidence.",
+                         "Mean confidence now differs from mean recalled confidence."),
                RQ2 = hyp("Confidence ratings are not shifted from before to after the training.",
                          "Confidence ratings are shifted from before to after the training."),
                RQ3 = hyp("The share willing to recommend is the same before and after.",
@@ -191,22 +191,22 @@ demo_stories <- list(
     rules = c(RQ1 = rule_p, RQ2 = rule_np, RQ3 = rule_np, RQ4 = rule_p, RQ5 = rule_p)),
 
   logistic = list(
-    description = "A customer return-intention study: whether more use of a service predicts that customers return, how satisfied they are and which offer they prefer.",
+    description = "A customer return-intention study: whether more use of a service predicts that customers intend to return, how satisfied they are and which offer they prefer.",
     labels = c(sessions_attended = "How many times did you use the service in the last 12 months?",
                will_return = "Will you use the service again in the next 12 months?",
                satisfaction = "I was satisfied with the service.",
                preferred_session_type = "Which of our offers do you value most?"),
     study = list(
-      problem = "A training provider wants to know whether customers who use its services more are the ones who come back.",
-      objectives = obj(O1 = "Test whether use predicts returning.",
+      problem = "A training provider wants to know whether customers who use its services more are the ones who intend to come back.",
+      objectives = obj(O1 = "Test whether use predicts the intention to return.",
                        O2 = "Test whether use predicts satisfaction.",
                        O3 = "Test whether use predicts the offer a customer prefers."),
       sampling = list(population = "Customers of a training provider who used its services in the last 12 months", method = "simple_random", planned_n = 150L)),
     serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
-    rq = c(RQ1 = "Does using the service more predict returning?",
+    rq = c(RQ1 = "Does using the service more predict the intention to return?",
            RQ2 = "Does using the service more predict a higher satisfaction rating?",
            RQ3 = "Does using the service more predict which offer a customer values most?"),
-    hyp = list(RQ1 = hyp("Use does not change the odds of returning.", "Use changes the odds of returning."),
+    hyp = list(RQ1 = hyp("Use is not associated with the odds of intending to return.", "Use is associated with the odds of intending to return."),
                RQ2 = hyp("Use does not change the odds of a higher satisfaction rating.", "Use changes the odds of a higher satisfaction rating."),
                RQ3 = hyp("Use does not change which offer is preferred.", "Use changes which offer is preferred.")),
     rules = c(RQ1 = "Reject H0 if p < .05 for the use coefficient, and report its odds ratio with a 95% confidence interval.",
@@ -235,7 +235,7 @@ demo_stories <- list(
               RQ2 = "Retain the factors parallel analysis supports, and read loadings of .40 or above.")),
 
   sem_pls = list(
-    description = "A measurement and structural model study: whether the quality of a programme's content builds satisfaction, and satisfaction the intention to return. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
+    description = "A measurement and structural model study: whether the quality of a programme's content is linked to satisfaction, and satisfaction to behavioural intention. The 3 intention items ask about returning, recommending and paying, which are different commitments. The CB-SEM, CFA and PLS-SEM parts give syntax to fit in lavaan and seminr. The mediation and moderation are estimated directly.",
     study = list(
       problem = "A provider believes content quality drives return intention through satisfaction, and needs the measurement and the structural paths tested together.",
       objectives = obj(O1 = "Specify the measurement model for the 3 constructs.",
@@ -258,7 +258,7 @@ demo_stories <- list(
   branching = list(
     description = "A survey with skip logic, asking about sessions only of those who attended them, to separate a skipped question from a missing answer.",
     study = list(
-      problem = "Exhibitors and day visitors do not attend sessions, so asking them about sessions gives answers that mean nothing.",
+      problem = "At this event exhibitors and day visitors have no access to sessions, so asking them about sessions gives answers that mean nothing.",
       objectives = obj(O1 = "Describe the roles in which people attended.",
                        O2 = "Describe the sessions attended by those who were asked about them.",
                        O3 = "Tell questions skipped by design apart from answers that are missing."),
@@ -277,7 +277,7 @@ demo_stories <- list(
                RQ7 = "O1", RQ8 = "O1", RQ9 = "O1", RQ10 = "O1")),
 
   mcdm_choice = list(
-    description = "A decision study choosing next year's venue from candidate venues, weighting the criteria by 3 methods and ranking the venues by 7.",
+    description = "A decision study choosing next year's venue from candidate venues, weighting the criteria by 3 methods and ranking the venues by 7. Cost is an affordability score and capacity a size score, each from 1 to 5 with higher better. Transport is the group transfer and catering the price for each person, both in US dollars with lower better. Simple multi-attribute rating takes its weights from the 100-point question and the other methods take theirs from the pairwise one, so a different winner can come from the weights as well as the method.",
     study = list(
       problem = "The organising committee must choose a venue on 4 criteria at once and needs a defensible ranking in place of a vote.",
       objectives = obj(O1 = "Weight the decision criteria.",
@@ -292,15 +292,15 @@ demo_stories <- list(
     study = list(
       problem = "Before a full study, a pilot must show whether the main comparisons are worth testing, with too few people for large-sample methods.",
       objectives = obj(O1 = "Compare the 2 formats on sessions attended.",
-                       O2 = "Test whether format is associated with returning.",
-                       O3 = "Test whether sessions attended predict returning."),
+                       O2 = "Test whether format is associated with the intention to return.",
+                       O3 = "Test whether sessions attended predict the intention to return."),
       sampling = list(population = "Attendees of a pilot event", method = "convenience", planned_n = 18L)),
     serves = c(RQ1 = "O1", RQ2 = "O2", RQ3 = "O3"),
     hyp = list(RQ1 = hyp("Sessions attended have the same distribution in both formats.",
                          "Sessions attended tend to be higher in one format."),
-               RQ2 = hyp("Format and returning are independent.", "Format and returning are associated."),
-               RQ3 = hyp("Sessions attended do not change the odds of returning.",
-                         "Sessions attended change the odds of returning.")),
+               RQ2 = hyp("Format and the intention to return are independent.", "Format and the intention to return are associated."),
+               RQ3 = hyp("Sessions attended are not associated with the odds of intending to return.",
+                         "Sessions attended are associated with the odds of intending to return.")),
     rules = c(RQ1 = rule_np, RQ2 = "Reject H0 if the exact p < .05.",
               RQ3 = "Reject H0 if the penalised likelihood p < .05, and report the odds ratio with its 95% confidence interval.")),
 
@@ -352,17 +352,17 @@ demo_stories <- list(
       problem = "An online sample drew most of its answers from the north, so unweighted figures would overstate the north's view of the service.",
       objectives = obj(O1 = "Compare the sample's regional shares with the population's.",
                        O2 = "Estimate satisfaction in the population.",
-                       O3 = "Test whether region is associated with recommending the service, in the population."),
+                       O3 = "Test whether region is associated with recommending the service among those who answered."),
       sampling = list(population = "Adult residents of the 3 regions", method = "convenience", planned_n = 120L)),
     serves = c(RQ1 = "O1", RQ2 = "O1", RQ3 = "O2", RQ4 = "O3"),
-    hyp = list(RQ4 = hyp("Weighted to the population, region and recommending are independent.",
-                         "Weighted to the population, region and recommending are associated.")),
+    hyp = list(RQ4 = hyp("Region and recommending are independent.",
+                         "Region and recommending are associated.")),
     rules = c(RQ4 = rule_p)),
 
   citing_sources = list(
-    description = "A study of trust in a new team leader, measured with items adapted from a published model of trust, with each source cited where it is used.",
+    description = "A study of trust in a new team leader, measured with items written for this example from a published model of trust, with each source cited where it is used.",
     study = list(
-      problem = "Teams with a new leader report low trust, and the organisation needs a short measure grounded in an established model of trust.",
+      problem = "Teams with a new leader report low trust, and the organisation needs a short measure of perceived trustworthiness, based on an established model. The .70 rule for alpha is a teaching convention.",
       objectives = obj(O1 = "Measure trust in the new leader.",
                        O2 = "Check that the trust scale holds together.",
                        O3 = "Compare the trust of newer and longer-serving team members."),
@@ -374,17 +374,17 @@ demo_stories <- list(
               RQ3 = rule_p)),
 
   mediation_moderation = list(
-    description = "An employee wellbeing study of whether stress carries the effect of workload to wellbeing, and whether a manager's support weakens the link from workload to stress.",
+    description = "An employee wellbeing study of an indirect association between workload and wellbeing through stress, and of whether the link from workload to stress varies with a manager's support.",
     study = list(
-      problem = "Heavy workloads are linked to poor wellbeing, and an organisation needs to know whether stress is the route and whether managers can soften it.",
-      objectives = obj(O1 = "Test whether stress mediates the effect of workload on wellbeing.",
-                       O2 = "Test whether manager support moderates the effect of workload on stress."),
+      problem = "Heavy workloads are linked to poor wellbeing, and an organisation wants to know whether stress is part of that link and whether the link is weaker where managers give support. All answers cover the same month, so the study cannot show which came first.",
+      objectives = obj(O1 = "Estimate the indirect association of workload with wellbeing through stress.",
+                       O2 = "Test whether the association of workload with stress varies with manager support."),
       sampling = list(population = "Employees of 1 organisation", method = "simple_random", planned_n = 200L)),
     serves = c(RQ1 = "O1", RQ2 = "O2"),
-    hyp = list(RQ1 = hyp("Stress does not carry the effect of workload to wellbeing.",
-                         "Stress carries part of the effect of workload to wellbeing."),
-               RQ2 = hyp("The effect of workload on stress does not depend on manager support.",
-                         "The effect of workload on stress depends on manager support.")),
+    hyp = list(RQ1 = hyp("The indirect association of workload with wellbeing through stress is 0.",
+                         "The indirect association of workload with wellbeing through stress differs from 0."),
+               RQ2 = hyp("The association of workload with stress does not vary with manager support.",
+                         "The association of workload with stress varies with manager support.")),
     rules = c(RQ1 = "Treat the indirect effect as present when its 95% bootstrap confidence interval excludes 0.",
               RQ2 = "Reject H0 if p < .05 for the interaction term, and report the simple slopes.")),
 

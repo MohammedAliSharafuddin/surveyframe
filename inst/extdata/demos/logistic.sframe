@@ -2,14 +2,14 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "86076e2fa86484e41d4b012f87709fcb46423797eebac162c2a43585c52ed09a",
+    "value": "b0e45a69ad3cf8fc9bf47de2788139818ce9b904a9c6f191c659ad77f91e3284",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
   "meta": {
     "title": "Will they come back?",
     "version": "1.0.0",
-    "description": "A customer return-intention study: whether more use of a service predicts that customers return, how satisfied they are and which offer they prefer.",
+    "description": "A customer return-intention study: whether more use of a service predicts that customers intend to return, how satisfied they are and which offer they prefer.",
     "authors": "Demo author",
     "languages": "en",
     "validated": true,
@@ -79,7 +79,7 @@
   "analysis_plan": [
     {
       "id": "RQ1",
-      "research_question": "Does using the service more predict returning?",
+      "research_question": "Does using the service more predict the intention to return?",
       "family": "regression",
       "method": "regression_logistic_binary",
       "roles": {
@@ -88,8 +88,8 @@
       },
       "objective": "O1",
       "hypotheses": {
-        "null": "Use does not change the odds of returning.",
-        "alternative": "Use changes the odds of returning."
+        "null": "Use is not associated with the odds of intending to return.",
+        "alternative": "Use is associated with the odds of intending to return."
       },
       "decision_rule": "Reject H0 if p < .05 for the use coefficient, and report its odds ratio with a 95% confidence interval.",
       "options": [],
@@ -161,11 +161,11 @@
     }
   },
   "study": {
-    "problem": "A training provider wants to know whether customers who use its services more are the ones who come back.",
+    "problem": "A training provider wants to know whether customers who use its services more are the ones who intend to come back.",
     "objectives": [
       {
         "id": "O1",
-        "text": "Test whether use predicts returning."
+        "text": "Test whether use predicts the intention to return."
       },
       {
         "id": "O2",

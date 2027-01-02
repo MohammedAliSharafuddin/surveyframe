@@ -5945,7 +5945,7 @@ server <- function(input, output, session) {
       tags$tr(
         tags$td(tags$code(paste0("[@", r$id, "]"))),
         tags$td(paste0(studio_ref_short(r), ". ", r$title %||% "")),
-        tags$td(paste(r$cited_by %||% "instrument", collapse = ", "))
+        tags$td(sframe_reference_uses(r, rv$instrument))
       )
     })
     tagList(
@@ -7120,11 +7120,9 @@ server <- function(input, output, session) {
       plan_run$total <- st$total
     })
   })
-  observe({
-    plan_run$gen
-    st <- plan_state
-    if (is.null(st)) return()
-    more <- isolate({
+  # Runs the next research question and files its result. TRUE while more wait.
+  plan_step_once <- function(st) {
+    isolate({
       if (st$done >= st$total) return(FALSE)
       gen <- plan_run$gen
       ok <- tryCatch({
@@ -7146,6 +7144,12 @@ server <- function(input, output, session) {
       }
       k < st$total
     })
+  }
+  observe({
+    plan_run$gen
+    st <- plan_state
+    if (is.null(st)) return()
+    more <- plan_step_once(st)
     # The next research question runs after the page has the results so
     # far, which also lets the browser build paint between them.
     if (isTRUE(more)) invalidateLater(0)
@@ -7154,6 +7158,26 @@ server <- function(input, output, session) {
     if (!is.null(plan_run$error)) return(plan_run$error)
     plan_run$final
   })
+  # Runs `code`, a report, with the results of this run lent to it, so the
+  # report does not run the plan again. A run still under way is finished
+  # first, and the progress note counts its research questions.
+  studio_with_plan <- function(code, on = !is.null(isolate(rv$responses))) {
+    if (!isTRUE(on)) return(force(code))
+    isolate({
+      st <- plan_state
+      if (!is.null(st) && is.null(plan_run$error)) {
+        while (isTRUE(plan_step_once(st))) {
+          shiny::setProgress(value = 0.1 + 0.6 * st$done / st$total,
+            detail = sprintf("Research question %d of %d", st$done + 1L, st$total))
+        }
+      }
+      shiny::setProgress(value = 0.7, detail = "Writing the file")
+      ready <- if (!is.null(st) && is.null(plan_run$error) && !is.null(plan_run$final)) list(
+        results = plan_run$final, data = rv$responses, instrument = rv$instrument,
+        palette = input$rpt_palette %||% "web", exclusions = !isFALSE(input$apply_exclusions))
+    })
+    sframe_with_plan_results(ready, code)
+  }
   # A result card's own result, once its research question has finished.
   plan_slot_r <- function(k) {
     slot <- plan_slots[[as.character(k)]]
@@ -8215,8 +8239,9 @@ server <- function(input, output, session) {
     if (plan_only) args$data <- NULL
     # In the browser the build can take a minute, so a progress note shows
     # it is under way and the button is not pressed twice.
-    made <- shiny::withProgress(message = "Building the print view", value = 0.3, tryCatch({
-      studio_excl(do.call(render_report, c(args, list(format = "html", output_file = tmp))))
+    made <- shiny::withProgress(message = "Building the print view", value = 0.1, tryCatch({
+      studio_excl(studio_with_plan(do.call(render_report, c(args, list(format = "html", output_file = tmp))),
+                                   on = !plan_only))
       TRUE
     }, error = function(e) {
       showNotification(paste(if (plan_only) "Plan error:" else "Report error:", conditionMessage(e)),
@@ -8271,8 +8296,8 @@ server <- function(input, output, session) {
     name <- sprintf("preview-%s.html", format(Sys.time(), "%H%M%OS3"))
     out <- file.path(preview_dir, gsub("[^A-Za-z0-9.-]", "", name))
     key <- studio_preview_key()
-    res <- shiny::withProgress(message = "Building the preview", value = 0.3, tryCatch({
-      studio_excl(do.call(render_report, c(studio_report_args(), list(format = "html", output_file = out))))
+    res <- shiny::withProgress(message = "Building the preview", value = 0.1, tryCatch({
+      studio_excl(studio_with_plan(do.call(render_report, c(studio_report_args(), list(format = "html", output_file = out)))))
       NULL
     }, error = function(e) conditionMessage(e)))
     if (is.null(res) && file.exists(out)) {
@@ -8365,8 +8390,8 @@ server <- function(input, output, session) {
       # The file arrives only when the build ends, so a progress note shows
       # the export is under way.
       shiny::withProgress(message = if (plan_only) "Building the plan" else "Building the report",
-                          value = 0.3, tryCatch({
-        studio_excl(do.call(render_report, c(studio_report_args(), list(format = studio_report_format(), output_file = file))))
+                          value = 0.1, tryCatch({
+        studio_excl(studio_with_plan(do.call(render_report, c(studio_report_args(), list(format = studio_report_format(), output_file = file)))))
       }, error = function(e) {
         showNotification(paste("Report error:", conditionMessage(e)), type = "error")
       }))

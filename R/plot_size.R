@@ -203,7 +203,8 @@ sframe_turned_height <- function(ax, width) {
 
 # Inches for a caption of 3 lines or more, as the key of a DEMATEL map can be.
 sframe_caption_height <- function(gg) {
-  cap <- sframe_plot_labs(gg)$caption
+  # A caption is always stated by the chart, so the chart is not built to read it.
+  cap <- gg$labels$caption
   if (!is.character(cap) || length(cap) != 1L || is.na(cap)) return(0)
   0.15 * max(0L, lengths(strsplit(cap, "\n", fixed = TRUE)) - 2L)
 }

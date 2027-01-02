@@ -5,17 +5,18 @@
 \alias{demo_multi_response}
 \title{Demo answers: Which sessions, and why come at all?}
 \format{
-A data frame with 60 rows and 12 columns:
+A data frame with 60 rows and 13 columns:
 \describe{
 \item{\code{respondent_id}}{An ID for each respondent.}
 \item{\code{started_at}}{When the respondent opened the survey.}
 \item{\code{submitted_at}}{When the answers were sent.}
 \item{\code{data_status}}{The same note on every row: demonstration data, not collected from participants.}
-\item{\code{sessions_chosen__keynote}}{Which did you attend? Choose any. Part: keynote.}
-\item{\code{sessions_chosen__workshop}}{Which did you attend? Choose any. Part: workshop.}
-\item{\code{sessions_chosen__panel}}{Which did you attend? Choose any. Part: panel.}
-\item{\code{sessions_chosen__poster}}{Which did you attend? Choose any. Part: poster.}
-\item{\code{sessions_chosen__social}}{Which did you attend? Choose any. Part: social.}
+\item{\code{sessions_chosen__keynote}}{Which did you attend? Choose any, or None of these. Part: keynote.}
+\item{\code{sessions_chosen__workshop}}{Which did you attend? Choose any, or None of these. Part: workshop.}
+\item{\code{sessions_chosen__panel}}{Which did you attend? Choose any, or None of these. Part: panel.}
+\item{\code{sessions_chosen__poster}}{Which did you attend? Choose any, or None of these. Part: poster.}
+\item{\code{sessions_chosen__social}}{Which did you attend? Choose any, or None of these. Part: social.}
+\item{\code{sessions_chosen__none}}{Which did you attend? Choose any, or None of these. Part: none.}
 \item{\code{rank_priorities__content}}{Rank your reasons for attending. Part: content.}
 \item{\code{rank_priorities__networking}}{Rank your reasons for attending. Part: networking.}
 \item{\code{rank_priorities__location}}{Rank your reasons for attending. Part: location.}

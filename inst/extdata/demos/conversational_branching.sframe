@@ -2,7 +2,7 @@
   "sframe_format": "1.0",
   "hash": {
     "algo": "sha256",
-    "value": "67b9dfdef628f16515f0b994b29a05e27888e5bcf122a4b0a144e11cff83d0e4",
+    "value": "854b9713bee7b59d31e32c1405eb441fd7d023a3c89cb740254fd8e54b5242a4",
     "canonical": "rfc8785"
   },
   "version": "1.0.0",
@@ -18,7 +18,7 @@
   "items": [
     {
       "id": "attendee_type",
-      "label": "In what role did you attend?",
+      "label": "What was your main role at the event?",
       "type": "single_choice",
       "required": true,
       "choice_set": "who",

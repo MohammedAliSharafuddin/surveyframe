@@ -310,7 +310,10 @@ sframe_syntax_call <- function(result, frame = "scored") {
           "chisq.test(tab, correct = FALSE, simulate.p.value = TRUE)"
         } else {
           "chisq.test(tab, correct = FALSE)"
-        })
+        },
+        if (length(result$weights)) c(
+          "# The weighted counts. The test above uses the unweighted ones.",
+          sprintf("xtabs(%s[[\"%s\"]] ~ %s + %s)", frame, result$weights, col(1), col(2))))
     },
     fisher_exact = c(
       sprintf("tab <- table(%s, %s)", col(1), col(2)),
@@ -343,7 +346,14 @@ sframe_syntax_call <- function(result, frame = "scored") {
         "    M = m, SD = s, Mdn = median(x), IQR = IQR(x), Min = min(x), Max = max(x),",
         "    skewness = mean((x - m)^3) / s^3, kurtosis = mean((x - m)^4) / s^4 - 3,",
         "    SE = se, CI_lower = m - tq * se, CI_upper = m + tq * se)",
-        "}))")
+        "}))",
+        if (length(result$weights)) c(
+          "# The weighted means. SD, SE and the interval above are of the unweighted answers.",
+          sprintf("w <- %s[[\"%s\"]]", frame, result$weights),
+          sprintf("sapply(%s[vars], function(v) {", frame),
+          "  x <- as.numeric(as.character(v)); ok <- !is.na(x) & !is.na(w)",
+          "  weighted.mean(x[ok], w[ok])",
+          "})"))
     },
     NULL
   )

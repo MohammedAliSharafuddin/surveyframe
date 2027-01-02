@@ -181,10 +181,15 @@ sframe_figure_plot <- function(p) {
 # A chart's labels. ggplot2 3.5.2 added get_labs(), which also fills in the
 # labels that come from the aesthetics. Before it, those labels sit in
 # p$labels, so older ggplot2 versions read them from there.
-sframe_plot_labs <- function(p) {
+# `built` is the chart already built, where the caller has it: get_labs() builds
+# the chart again when it is given the chart itself.
+sframe_plot_labs <- function(p, built = NULL) {
   get_labs <- if (utils::packageVersion("ggplot2") >= "3.5.2")
     getExportedValue("ggplot2", "get_labs")
-  labs <- if (is.function(get_labs)) tryCatch(get_labs(p), error = function(e) NULL)
+  labs <- if (is.function(get_labs)) {
+    (if (!is.null(built)) tryCatch(get_labs(built), error = function(e) NULL)) %||%
+      tryCatch(get_labs(p), error = function(e) NULL)
+  }
   labs %||% p$labels %||% list()
 }
 
@@ -222,7 +227,8 @@ sframe_fit_plot <- function(p, width = NULL, height = NULL) {
     floor(inches * 72 / (pt * if (bold) 0.62 else 0.55))
   }
   upright <- if (inherits(p$coordinates, "CoordFlip")) "x" else "y"
-  labs <- sframe_plot_labs(p)
+  b <- tryCatch(ggplot2::ggplot_build(p), error = function(e) NULL)
+  labs <- sframe_plot_labs(p, b)
   size <- c(title = 14, subtitle = 12, caption = 9, x = 12, y = 12)
   new <- list()
   for (nm in intersect(names(size), names(labs))) {
@@ -241,7 +247,6 @@ sframe_fit_plot <- function(p, width = NULL, height = NULL) {
       new[[nm]] <- sframe_wrap_text(v, chars_for(11, TRUE))
     }
   }
-  b <- tryCatch(ggplot2::ggplot_build(p), error = function(e) NULL)
   axis_wrap <- function(v) sframe_wrap_text(v, 18)
   legend_wrap <- function(v) sframe_wrap_text(v, 30)
   legend_hidden <- identical(p$theme$legend.position, "none")

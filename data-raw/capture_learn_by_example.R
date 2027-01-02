@@ -38,7 +38,6 @@ shots <- list(
   list("paired", "survey-paired.png"), list("multi_group", "survey-multi-group.png"),
   list("likert_scale", "survey-likert-scale.png"), list("matrix_likert", "survey-matrix-likert.png"),
   list("branching", "survey-branching.png"),
-  list("first_survey", "presentation-plain.png"),
   list("branded_survey", "presentation-welcome.png", start = FALSE),
   list("branded_survey", "presentation-branded.png"),
   list("conversational_survey", "presentation-conversational.png"),

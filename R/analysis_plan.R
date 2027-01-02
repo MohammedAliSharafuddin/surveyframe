@@ -553,6 +553,10 @@ sframe_run_frequency <- function(data, vars, weights = NULL, instrument = NULL) 
     one <- parts[[1]]
     one$test <- "frequency"
     one$weights_dropped <- usable$dropped
+    if (is.data.frame(one$weighted_table)) {
+      one$apa <- paste(one$apa, sprintf("The shares weighted by %s are in the weighted table.",
+                                        sframe_text_var(weights)))
+    }
     if (!is.null(usable$note)) {
       one$note <- usable$note
       one$apa <- paste(one$apa, usable$note)
@@ -2154,6 +2158,12 @@ sframe_result_supplement <- function(result) {
 
   # A cross-tab with percent set: each count with its percentage beside it,
   # totals included, as APA 7 shows a contingency table.
+  if (identical(test, "crosstab") && is.data.frame(result$weighted_table)) {
+    return(sframe_weighted_supplement(result))
+  }
+  if (identical(test, "frequency") && !is.null(result$weights)) {
+    return(sframe_weighted_supplement(result))
+  }
   if (identical(test, "crosstab") && is.data.frame(result$percent_table)) {
     tot <- result$totals
     pct <- result$percent_table
@@ -2181,6 +2191,55 @@ sframe_result_supplement <- function(result) {
                 caption = "Counts and percentages for choice items"))
   }
   NULL
+}
+
+# The counts a weight gives, beside the raw counts of a frequency or a
+# cross-tab block. The result sentence names this table, and until 0.4.4 no
+# report printed it. A cross-tab with percentages keeps its raw counts with
+# percentages in the same table, above the weighted ones.
+sframe_weighted_supplement <- function(result) {
+  w <- sframe_text_var(result$weights)
+  if (identical(result$test, "frequency")) {
+    parts <- result$tables %||% stats::setNames(list(result), result$variable[1])
+    rows <- lapply(names(parts), function(v) {
+      wt <- parts[[v]]$weighted_table
+      tb <- parts[[v]][["table"]]
+      if (!is.data.frame(wt)) return(NULL)
+      tb <- tb[!is.na(tb$Code), , drop = FALSE]
+      at <- match(as.character(tb$Code), as.character(wt$Code %||% wt$Value))
+      out <- data.frame(Value = tb$Value, n = tb$Frequency,
+                        `Weighted n` = wt$Weighted_Frequency[at],
+                        `Weighted %` = wt$Weighted_Percent[at],
+                        check.names = FALSE, stringsAsFactors = FALSE)
+      if (length(parts) > 1) out <- cbind(Variable = v, out, stringsAsFactors = FALSE)
+      out
+    })
+    rows <- do.call(rbind, rows)
+    if (is.null(rows)) return(NULL)
+    rownames(rows) <- NULL
+    return(list(table = rows, caption = sprintf("Counts and shares weighted by %s", w)))
+  }
+  wt <- result$weighted_table
+  cols <- names(wt)
+  total <- rowSums(wt)
+  cell <- function(x, base) sprintf("%.1f (%.1f%%)", x, ifelse(base > 0, 100 * x / base, NA))
+  margin <- result$percent %||% "row"
+  base <- function(j) switch(margin, column = sum(wt[[j]]), total = sum(total), total)
+  out <- data.frame(row.names(wt), check.names = FALSE, stringsAsFactors = FALSE)
+  names(out) <- if (is.null(result$totals)) "Row" else sframe_text_var(names(result$totals)[1])
+  for (j in cols) out[[j]] <- cell(wt[[j]], base(j))
+  out$Total <- sprintf("%.1f", total)
+  if (is.data.frame(result$percent_table)) {
+    raw <- result$totals
+    for (j in names(raw)[-1]) {
+      raw[[j]] <- sprintf("%s (%.1f%%)", format(raw[[j]], trim = TRUE), result$percent_table[[j]])
+    }
+    names(raw) <- names(out)
+    out <- rbind(cbind(Counts = "Unweighted", raw), cbind(Counts = "Weighted", out))
+  }
+  label <- c(row = "row percentages", column = "column percentages",
+             total = "percentages of the total")[[margin]]
+  list(table = out, caption = sprintf("Counts weighted by %s, with %s", w, label))
 }
 
 # v0.3.4: formatted result tables for the inferential runners, suitable for
@@ -2505,8 +2564,8 @@ sframe_reliability_table <- function(rr, columns) {
 
 # The APA sentence of a reliability block, 1 clause per scale. The omega
 # block gives alpha beside omega, since the gap between them is the point:
-# omega above alpha says the items load unequally on the scale, which alpha
-# assumes away (McDonald, 1999).
+# unequal loadings can hold alpha below omega, since alpha assumes they are
+# equal (McDonald, 1999). A gap between 2 sample estimates does not show it.
 sframe_reliability_apa <- function(result) {
   rr <- sframe_runtime(result, "report")
   if (is.null(rr) || !length(rr)) return(result)
@@ -3409,6 +3468,35 @@ sframe_with_exclusions <- function(apply, code) {
   .sframe_text_label_env$exclusions <- isTRUE(apply)
   on.exit(.sframe_text_label_env$exclusions <- old, add = TRUE)
   force(code)
+}
+
+# Lends render_report() the results SurveyStudio has already computed, while
+# `code` runs, so a report does not run the whole plan a second time. In a
+# browser that second run took minutes. `ready` is a list of the results and
+# what they came from: data, instrument, palette, exclusions.
+sframe_with_plan_results <- function(ready, code) {
+  old <- .sframe_plan_ready$ready
+  .sframe_plan_ready$ready <- ready
+  on.exit(.sframe_plan_ready$ready <- old, add = TRUE)
+  force(code)
+}
+.sframe_plan_ready <- new.env(parent = emptyenv())
+
+# The lent results, or NULL. They are used only when the responses, the
+# questionnaire, the chart colours, the exclusions switch and the figure size
+# are all the ones this report asks for, so a report never shows results from
+# other data.
+sframe_plan_results_ready <- function(data, instrument, plot_palette = "web") {
+  r <- .sframe_plan_ready$ready
+  if (is.null(r) || !inherits(r$results, "sframe_analysis_results")) return(NULL)
+  s <- .sframe_figure_env$settings
+  same <- identical(as.numeric(s$width %||% 6.5), 6.5) &&
+    identical(as.numeric(s$height %||% 4), 4) &&
+    identical(r$palette, plot_palette) &&
+    identical(r$exclusions, sframe_exclusions_on() && sframe_exclusions_on(data)) &&
+    identical(r$instrument, instrument) &&
+    identical(r$data, sframe_unscreened(data))
+  if (same) r$results else NULL
 }
 
 #' @exportS3Method print sframe_analysis_results

@@ -1012,7 +1012,7 @@ sem_comp <- c(
              "I would pay to attend again."), "intention"),
   list(sf_scale("content_quality", "Content quality", items = paste0("cq_", 1:3)),
        sf_scale("satisfaction", "Satisfaction", items = paste0("sa_", 1:3)),
-       sf_scale("intention", "Intention to return", items = paste0("it_", 1:3)))
+       sf_scale("intention", "Behavioural intention", items = paste0("it_", 1:3)))
 )
 sem_model <- sf_model(
   id = "m1", label = "Content quality to intention", type = "cb_sem",
@@ -1121,7 +1121,7 @@ branching <- sf_instrument(
   components = list(
     sf_choices("who", c("delegate", "speaker", "exhibitor", "visitor"),
                c("Delegate", "Speaker", "Exhibitor", "Day visitor")),
-    sf_item("attendee_type", "In what role did you attend?", type = "single_choice",
+    sf_item("attendee_type", "What was your main role at the event?", type = "single_choice",
             choice_set = "who", required = TRUE),
     sf_item("sessions_attended", "How many sessions did you attend?",
             type = "numeric", slider_min = 0, slider_max = 20),
@@ -1206,19 +1206,35 @@ open_text <- sf_instrument(
 good_in <- c("the sessions were excellent and well organised",
              "excellent speakers and useful practical sessions",
              "networking was valuable and the venue was good",
-             "well organised sessions with useful handouts")
+             "well organised sessions with useful handouts",
+             "not many handouts, but the speakers were clear",
+             "the venue was easy to access and well organised",
+             "no networking for me, but the sessions were excellent",
+             "practical content and good speakers")
 good_on <- c("the online platform worked well and was easy",
              "useful sessions and the recordings were excellent",
              "easy to join and the speakers were clear",
-             "good content and easy access from home")
+             "good content and easy access from home",
+             "no handouts, but the recordings were useful",
+             "not easy to join, but the content was good",
+             "the online sessions worked well",
+             "clear speakers and well organised sessions")
 bad_in  <- c("the breaks were too short and rooms were crowded",
              "more practical sessions and longer breaks please",
              "catering was poor and signage was confusing",
-             "too crowded and the rooms were hard to find")
+             "too crowded and the rooms were hard to find",
+             "not enough breaks, and the rooms were hard to find",
+             "the catering was not bad but the signage was poor",
+             "nothing, the sessions were practical",
+             "shorter sessions and longer breaks")
 bad_on  <- c("the platform was slow and hard to navigate",
              "more interaction please and better audio quality",
              "audio was poor and it was hard to ask questions",
-             "slow platform and little chance to interact")
+             "slow platform and little chance to interact",
+             "the audio was not clear",
+             "no chance to ask questions",
+             "I would not change the platform, only the audio",
+             "not much interaction, and the platform was slow")
 ot <- frame_of(n, 14)
 ot$format <- sample(c("in_person", "online"), n, TRUE, c(0.55, 0.45))
 ot$what_worked <- ifelse(ot$format == "in_person",
@@ -1234,15 +1250,17 @@ write_demo("open_text", open_text, ot)
 set.seed(4117)
 n <- 60
 sess <- c("keynote", "workshop", "panel", "poster", "social")
+# "None of these" keeps a person who attended nothing apart from one who left
+# the question blank. The analyses count the 5 sessions.
 reasons <- c("content", "networking", "location")
 multi_response <- sf_instrument(
   title = "Which sessions, and why come at all?", version = "1.0.0",
   description = "Two items that expand into one column per option.",
   components = list(
-    sf_choices("sessions", sess,
+    sf_choices("sessions", c(sess, "none"),
                c("Opening keynote", "Workshops", "Panel discussion",
-                 "Poster session", "Social evening")),
-    sf_item("sessions_chosen", "Which did you attend? Choose any.",
+                 "Poster session", "Social evening", "None of these")),
+    sf_item("sessions_chosen", "Which did you attend? Choose any, or None of these.",
             type = "multiple_choice", choice_set = "sessions", required = TRUE),
     sf_choices("reasons", reasons,
                c("The content", "The networking", "The location")),
@@ -1256,8 +1274,8 @@ multi_response <- sf_instrument(
     list(id = "RQ2", research_question = "Do the sessions differ in how often they were chosen?",
          family = "categorical", method = "cochran_q",
          roles = list(measures = paste0("sessions_chosen__", sess))),
-    list(id = "RQ3", research_question = "What did attendees come for?",
-         family = "descriptive", method = "descriptives",
+    list(id = "RQ3", research_question = "Which reason did attendees rank first?",
+         family = "descriptive", method = "frequency",
          roles = list(variables = paste0("rank_priorities__", reasons)))
   )
 )
@@ -1269,6 +1287,7 @@ for (sname in sess) {
   mr[[paste0("sessions_chosen__", sname)]] <-
     as.integer(stats::runif(n) < probs[[sname]])
 }
+mr$sessions_chosen__none <- as.integer(rowSums(mr[paste0("sessions_chosen__", sess)]) == 0)
 # a consensus order with content first, and some disagreement
 for (r in seq_len(n)) {
   ord <- if (stats::runif(1) < 0.65) c("content", "networking", "location") else
@@ -1299,8 +1318,10 @@ mcdm_components <- list(
           comparison_scale = "influence", required = TRUE)
 )
 
-# The audited figures every matrix method scores. Cost and transport time are
-# cost criteria, where lower is better.
+# The audited figures every matrix method scores. The columns are an
+# affordability score for the venue hire and a capacity score, each from 1 to
+# 5 with higher better, then group transfers and catering for each person in
+# US dollars, with lower better. The demo's description says so too.
 perf <- list(c(4.1, 3.0, 210, 36), c(3.6, 4.5, 180, 48), c(4.8, 2.5, 260, 24),
              c(3.9, 4.0, 150, 72), c(4.4, 3.8, 230, 30))
 # SMART takes its weights from the direct 100-point allocation, which is how
@@ -1483,7 +1504,7 @@ weighted_survey <- sf_instrument(
     list(id = "RQ3", research_question = "How satisfied are residents, weighted to the population?",
          family = "descriptive", method = "descriptives",
          roles = list(variables = "satisfied", weights = "survey_weight")),
-    list(id = "RQ4", research_question = "Is region associated with recommending the service, weighted?",
+    list(id = "RQ4", research_question = "In this sample, is region associated with recommending the service?",
          family = "categorical", method = "chi_square",
          roles = list(row = "region", column = "recommend", weights = "survey_weight"))
   )
@@ -1612,9 +1633,10 @@ instrument_revision <- amend_sframe(
   author = "M. A. Sharafuddin",
   deviation_report = paste("The open question moved from an unbounded prompt",
                            "to a single-change prompt. No analysis block",
-                           "changed. Responses collected before this",
-                           "amendment remain analysable and are reported",
-                           "separately.")
+                           "changed. All the responses supplied with this demo",
+                           "came before the amendment, so they answer the",
+                           "earlier wording. No revised responses are",
+                           "available.")
 )
 write_demo("instrument_revision", instrument_revision, fs,
            reuse_responses = "first_survey")
